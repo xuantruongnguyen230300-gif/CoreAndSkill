@@ -1,0 +1,12 @@
+<div class="auth-page">
+  <main class="auth-page__main">
+    @if (brandName()) {
+      <div class="auth-page__thuong-hieu">
+        <p class="auth-page__ten">{{ brandName() }}</p>
+        <div class="auth-page__them"><ng-content select="[coreAuthBrand]" /></div>
+      </div>
+    }
+    <ng-content />
+  </main>
+  <ng-content select="[coreAuthFooter]" />
+</div>

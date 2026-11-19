@@ -1,0 +1,75 @@
+<app-trung-bay-muc
+  ma="filter"
+  tieuDe="Filter và chip điều kiện"
+  moTa='Nút "Bộ lọc" mở panel neo chứa các trường do nơi dùng đặt, áp một lần bằng "Áp dụng"; điều kiện đang áp hiện thành chip gỡ được. Bộ lọc đầu bấm thử được: chọn điều kiện, áp dụng, rồi gỡ chip.'
+  tuongTac
+>
+  <ng-template #truongLoc>
+    <core-form-field label="Phòng ban">
+      <core-combobox
+        clearable
+        [options]="phongBan"
+        [value]="loc.draft().phongBan"
+        (valueChange)="loc.set('phongBan', $event)"
+      />
+    </core-form-field>
+    <core-checkbox
+      label="Chỉ nhân viên đang hoạt động"
+      [checked]="loc.draft().hoatDong"
+      (toggled)="loc.set('hoatDong', $event.checked)"
+    />
+  </ng-template>
+
+  <app-trung-bay-hang tieuDe="core-filter — nút và panel">
+    <app-trung-bay-mau nhan="Bấm thử: panel, số điều kiện đang áp và hàng chip" rong>
+      <core-inline gap="sm" align="start">
+        <core-filter
+          #nutLoc
+          title="Lọc nhân viên"
+          [activeCount]="loc.activeCount()"
+          (opened)="loc.edit()"
+          (applied)="loc.apply()"
+          (reset)="loc.resetDraft()"
+        >
+          <ng-container [ngTemplateOutlet]="truongLoc" />
+        </core-filter>
+      </core-inline>
+      <core-filter-chips
+        [chips]="chip()"
+        [returnFocusTo]="nutLoc"
+        (remove)="goChip($event)"
+        (clearAll)="loc.clearAll()"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="size=sm">
+      <core-filter size="sm" title="Lọc nhân viên">
+        <core-checkbox label="Chỉ nhân viên đang hoạt động" />
+      </core-filter>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="activeCount=2">
+      <core-filter title="Lọc nhân viên" [activeCount]="2">
+        <core-checkbox label="Chỉ nhân viên đang hoạt động" />
+      </core-filter>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="applyDisabled">
+      <core-filter title="Lọc nhân viên">
+        <core-checkbox label="Chỉ nhân viên đang hoạt động" />
+      </core-filter>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled">
+      <core-filter title="Lọc nhân viên" disabled>
+        <core-checkbox label="Chỉ nhân viên đang hoạt động" />
+      </core-filter>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="core-filter-chips — chip gỡ được, chip chỉ đọc">
+    <app-trung-bay-mau nhan="Chip chỉ đọc đứng trước, kèm lý do khi rê chuột hay focus" rong>
+      <core-filter-chips [chips]="chipTinh()" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Không điều kiện nào: hàng chip biến mất" rong>
+      <core-filter-chips [chips]="[]" />
+      <p class="ghi-chu">Phía trên không có hàng chip nào được vẽ.</p>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

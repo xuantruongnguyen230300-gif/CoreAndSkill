@@ -49,13 +49,21 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.ban-cai.ts"
+                },
+                {
+                  "replace": "src/app/trung-bay.routes.ts",
+                  "with": "src/app/trung-bay.routes.production.ts"
+                },
+                {
+                  "replace": "src/app/sample-catalog.assembly.ts",
+                  "with": "src/app/sample-catalog.assembly.empty.ts"
                 }
               ],
               "budgets": [
                 {
                   "type": "initial",
                   "maximumWarning": "600kB",
-                  "maximumError": "900kB"
+                  "maximumError": "700kB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -78,6 +86,10 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.e2e.ts"
+                },
+                {
+                  "replace": "src/app/sample-catalog.assembly.ts",
+                  "with": "src/app/sample-catalog.assembly.empty.ts"
                 }
               ]
             },
@@ -91,7 +103,8 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
-            }
+            },
+            "test": {}
           },
           "defaultConfiguration": "production"
         },
@@ -123,25 +136,16 @@
           "builder": "@angular/build:extract-i18n"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
+            "runner": "vitest",
+            "buildTarget": "fe:build:test",
             "tsConfig": "tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "inlineStyleLanguage": "scss",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "src/styles"
-              ]
-            },
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
+            "runnerConfig": "vitest.config.ts",
+            "browsers": [
+              "ChromiumHeadless"
             ],
-            "styles": [
-              "src/styles/styles.scss"
-            ]
+            "browserViewport": "749x429"
           }
         },
         "lint": {

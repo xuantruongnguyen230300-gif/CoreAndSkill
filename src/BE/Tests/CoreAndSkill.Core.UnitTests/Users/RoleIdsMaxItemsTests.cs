@@ -7,7 +7,7 @@ using Xunit;
 
 namespace CoreAndSkill.Core.UnitTests.Users;
 
-// docs/contracts/users.md §5, §7 và "Ghi chú — trần 50 phần tử của roleIds": hàng rào KỸ THUẬT chặn kích thước payload và
+// docs/contracts/users.md §5, §6, §7 và "Ghi chú — trần 50 phần tử của roleIds": hàng rào KỸ THUẬT chặn kích thước payload và
 // giữ phép kiểm leo thang đặc quyền trong khối lượng có trần. Vượt trần ⇒ fieldErrors["RoleIds"] mã CORE.VALIDATION.MAX_ITEMS,
 // messageParams khoá MaxItems (docs/quy-uoc/be-cqrs-handler.md §7.1) — cùng hình dạng ở cả hai lệnh.
 public class RoleIdsMaxItemsTests
@@ -19,13 +19,13 @@ public class RoleIdsMaxItemsTests
     private static ValidationResult ValidateCreate(int count)
         => new CreateUserCommandValidator().Validate(new CreateUserCommand("an.nv", "an@vd.vn", "Nguyễn Văn An", "Temp@123", Ids(count)));
 
-    private static ValidationResult ValidateAssign(int count)
-        => new AssignUserRolesCommandValidator().Validate(new AssignUserRolesCommand(Guid.NewGuid(), Ids(count), "v1"));
+    private static ValidationResult ValidateUpdate(int count)
+        => new UpdateUserCommandValidator().Validate(new UpdateUserCommand(Guid.NewGuid(), "an@vd.vn", "An", Ids(count), "v1"));
 
     public static TheoryData<string, Func<int, ValidationResult>> Validators => new()
     {
         { "create", ValidateCreate },
-        { "assign", ValidateAssign },
+        { "update", ValidateUpdate },
     };
 
     [Theory]
@@ -60,7 +60,7 @@ public class RoleIdsMaxItemsTests
         _ = validate;
         var result = name == "create"
             ? new CreateUserCommandValidator().Validate(new CreateUserCommand("an.nv", "an@vd.vn", "An", "Temp@123", null!))
-            : new AssignUserRolesCommandValidator().Validate(new AssignUserRolesCommand(Guid.NewGuid(), null!, "v1"));
+            : new UpdateUserCommandValidator().Validate(new UpdateUserCommand(Guid.NewGuid(), "an@vd.vn", "An", null!, "v1"));
 
         result.Errors.Select(e => e.ErrorCode).ShouldBe([CommonErrors.Required.Code]);
     }

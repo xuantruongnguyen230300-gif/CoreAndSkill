@@ -5,8 +5,9 @@ import type { TuyChonLuoi } from './e2e/ha-tang/fixture';
 // ADR-0117 QC1, QC3. Chromium do Playwright cài theo đúng bản đã ghim (quyết định 4): cùng một lệnh
 // trên máy dev và CI, không phụ thuộc Chrome hệ thống.
 //
-// Bốn project = ba khung nhìn × hai theme theo QC3: `rong` 1280×800 (Sidebar cố định, $bp-lg), `vua` 1024×768
-// ($bp-md…$bp-lg), `hep` 390×844 giả lập cảm ứng (dưới $bp-xs; cảm ứng để `(hover: hover)` sai như máy thật);
+// Bốn project = ba khung nhìn × hai theme theo QC3: `rong` 1280×800 (dải điều hướng cố định), `vua` 1024×768
+// (đúng $bp-lg — F58 đổi ngưỡng khung ứng dụng sang 1024, nên đây là khung đầy đủ chứ không còn là khung thu hẹp),
+// `hep` 390×844 giả lập cảm ứng (dưới $bp-lg: dải điều hướng là drawer; dưới $bp-xs; cảm ứng để `(hover: hover)` sai như máy thật);
 // `sang` ở cả ba, `toi` chỉ ở `rong`. `rong-sang` là project đủ — chạy mọi spec. Ba project còn lại chỉ chạy
 // các spec màn dưới e2e/man/ (đợt 1 xác thực, đợt 2 sau đăng nhập) và chỉ những test mang thẻ của khoảng QC3 ứng với nó:
 //   @mac-dinh-a    lớp A ở trạng thái mặc định     → cả bốn project

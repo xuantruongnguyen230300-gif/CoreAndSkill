@@ -1,0 +1,133 @@
+<app-trung-bay-muc
+  ma="button"
+  tieuDe="Button"
+  moTa="Bốn biến thể, ba cỡ, nút chỉ có icon, nút bật/tắt và liên kết mang hình nút."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Biến thể">
+    @for (v of bienThe; track v) {
+      <app-trung-bay-mau [nhan]="v">
+        <button coreButton [variant]="v" type="button">Lưu</button>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Kích thước">
+    @for (c of kichCo; track c) {
+      <app-trung-bay-mau [nhan]="c">
+        <button coreButton variant="primary" [size]="c" type="button">Lưu</button>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Vô hiệu (disabled)">
+    @for (v of bienThe; track v) {
+      <app-trung-bay-mau [nhan]="v + ' · disabled'">
+        <button coreButton [variant]="v" disabled type="button">Lưu</button>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Đang tải (loading)">
+    @for (v of bienThe; track v) {
+      <app-trung-bay-mau [nhan]="v + ' · loading'">
+        <button coreButton [variant]="v" loading type="button">Lưu</button>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Nút bật/tắt">
+    <app-trung-bay-mau nhan="secondary · pressed">
+      <button coreButton variant="secondary" [(pressed)]="dangBat" type="button">
+        Chỉ hiện việc của tôi
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="secondary · pressed=false">
+      <button coreButton variant="secondary" [(pressed)]="dangTat" type="button">
+        Chỉ hiện việc của tôi
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="ghost · pressed">
+      <button coreButton variant="ghost" [pressed]="true" type="button">
+        Chỉ hiện việc của tôi
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="pressed · disabled">
+      <button coreButton variant="secondary" [pressed]="true" disabled type="button">
+        Chỉ hiện việc của tôi
+      </button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Kèm icon">
+    <app-trung-bay-mau nhan="Icon đứng trước nhãn">
+      <button coreButton variant="primary" type="button">
+        <core-icon name="add" />Thêm người dùng
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Icon đứng sau nhãn">
+      <button coreButton variant="secondary" type="button">
+        Xuất tệp<core-icon name="download" />
+      </button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Nút chỉ có icon">
+    @for (v of bienThe; track v) {
+      <app-trung-bay-mau [nhan]="'coreIconButton · ' + v">
+        <button coreIconButton [variant]="v" type="button" aria-label="Xoá vai trò Kế toán" coreTooltip="Xoá vai trò Kế toán">
+          <core-icon name="delete" />
+        </button>
+      </app-trung-bay-mau>
+    }
+    @for (c of kichCo; track c) {
+      <app-trung-bay-mau [nhan]="'coreIconButton · ' + c">
+        <button
+          coreIconButton
+          variant="secondary"
+          [size]="c"
+          type="button"
+          aria-label="Xoá vai trò Kế toán" coreTooltip="Xoá vai trò Kế toán"
+        >
+          <core-icon name="delete" />
+        </button>
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="coreIconButton · disabled">
+      <button
+        coreIconButton
+        variant="secondary"
+        disabled
+        type="button"
+        aria-label="Xoá vai trò Kế toán" coreTooltip="Xoá vai trò Kế toán"
+      >
+        <core-icon name="delete" />
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="coreIconButton · loading">
+      <button
+        coreIconButton
+        variant="secondary"
+        loading
+        type="button"
+        aria-label="Xoá vai trò Kế toán" coreTooltip="Xoá vai trò Kế toán"
+      >
+        <core-icon name="delete" />
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="coreIconButton · pressed">
+      <button coreIconButton variant="ghost" [pressed]="true" type="button" aria-label="Ghim bộ lọc" coreTooltip="Ghim bộ lọc">
+        <core-icon name="pushpin-off" />
+      </button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Liên kết mang hình nút">
+    <app-trung-bay-mau nhan="a[coreButton]">
+      <a coreButton variant="secondary" [routerLink]="[]" fragment="button"> Về đầu mục </a>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="a[coreButton] · disabled">
+      <a coreButton variant="secondary" disabled [routerLink]="[]" fragment="button"> Về đầu mục </a>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

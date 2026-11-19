@@ -51,16 +51,17 @@ public sealed class RoleAssignDeleteRaceDatabaseTests(PostgresFixture db) : IAsy
 
     public async Task DisposeAsync() => await _host.DisposeAsync();
 
-    // Chiều 1, cả hai đường gán: PUT /users/{id}/roles (§7) và POST /users kèm roleIds (§5).
+    // Chiều 1, cả hai đường gán: PUT /users/{id} mang roleIds (§6, §7) và POST /users kèm roleIds (§5).
     [Theory]
-    [InlineData(true)]  // PUT /users/{id}/roles — tài khoản đã có
+    [InlineData(true)]  // PUT /users/{id} — tài khoản đã có
     [InlineData(false)] // POST /users — tài khoản mới
     public async Task RoleDeleteCommitsWhileTheAssignmentWaits_AssignmentGets422RoleNotFound_AndWritesNothing(bool existingAccount)
     {
         var tenant = await _host.CreateTenantAsync("DV-E17");
         using var client = Client(tenant);
         var roleId = await CreateRoleAsync(client, "Vai trò sắp xoá");
-        var userId = existingAccount ? await CreateUserAsync(client, "an.nv", "an@vd.vn") : Guid.Empty;
+        var seedRole = await SeedRoleIdAsync(tenant.Id);
+        var userId = existingAccount ? await CreateUserAsync(client, "an.nv", "an@vd.vn", seedRole) : Guid.Empty;
         var v0 = existingAccount ? await GetVersionAsync(client, userId) : null;
 
         // Lượt xoá của người khác: dòng vai trò đã xoá, CHƯA commit — giữ khoá dòng mà câu DELETE lấy.
@@ -69,7 +70,8 @@ public sealed class RoleAssignDeleteRaceDatabaseTests(PostgresFixture db) : IAsy
             new NpgsqlParameter("role", roleId), new NpgsqlParameter("tenant", tenant.Id));
 
         var request = existingAccount
-            ? client.PutAsJsonAsync($"{UsersUrl}/{userId}/roles", new { roleIds = new[] { roleId }, version = v0 })
+            ? client.PutAsJsonAsync($"{UsersUrl}/{userId}",
+                new { email = "an@vd.vn", fullName = "Nguyễn Văn An", roleIds = new[] { seedRole, roleId }, version = v0 })
             : client.PostAsJsonAsync(UsersUrl, NewUserBody("binh.tv", "binh@vd.vn", [roleId]));
 
         await LockContention.WaitUntilSomeSessionWaitsOnALockAsync(db, request);
@@ -84,7 +86,7 @@ public sealed class RoleAssignDeleteRaceDatabaseTests(PostgresFixture db) : IAsy
         (await db.CountAsync("SELECT count(*) FROM core.app_role WHERE id = @id", new NpgsqlParameter("id", roleId))).ShouldBe(0);
         if (existingAccount)
         {
-            (await RoleIdsInDatabaseAsync(userId)).ShouldBeEmpty();
+            (await RoleIdsInDatabaseAsync(userId)).ShouldBe([seedRole]);
             (await StampInDatabaseAsync(userId)).ShouldBe(v0, "422 thì transaction quay lại — kể cả phép đổi token");
         }
         else
@@ -102,7 +104,8 @@ public sealed class RoleAssignDeleteRaceDatabaseTests(PostgresFixture db) : IAsy
         var tenant = await _host.CreateTenantAsync("DV-E17");
         using var client = Client(tenant);
         var roleId = await CreateRoleAsync(client, "Vai trò đang được gán");
-        var userId = await CreateUserAsync(client, "an.nv", "an@vd.vn");
+        var seedRole = await SeedRoleIdAsync(tenant.Id);
+        var userId = await CreateUserAsync(client, "an.nv", "an@vd.vn", seedRole);
 
         // Lượt gán của người khác: dòng gán đã chèn, CHƯA commit — phép kiểm khoá ngoại của nó giữ FOR KEY SHARE trên dòng
         // vai trò, đúng chế độ RoleRowLocks lấy ở đường gán.
@@ -122,7 +125,7 @@ public sealed class RoleAssignDeleteRaceDatabaseTests(PostgresFixture db) : IAsy
         error.MessageParams!["Count"].ShouldBe("1", "câu đếm chạy SAU khoá — thấy dòng vừa commit");
 
         (await db.CountAsync("SELECT count(*) FROM core.app_role WHERE id = @id", new NpgsqlParameter("id", roleId))).ShouldBe(1);
-        (await RoleIdsInDatabaseAsync(userId)).ShouldBe([roleId], "dòng vừa gán không bị cascade gỡ");
+        (await RoleIdsInDatabaseAsync(userId)).ShouldBe([seedRole, roleId], ignoreOrder: true, "dòng vừa gán không bị cascade gỡ");
     }
 
     // ---- Hạ tầng của test --------------------------------------------------------------------
@@ -136,9 +139,16 @@ public sealed class RoleAssignDeleteRaceDatabaseTests(PostgresFixture db) : IAsy
         roleIds,
     };
 
-    private static async Task<Guid> CreateUserAsync(HttpClient client, string userName, string email)
+    // Vai trò seed (không phải hệ thống) của FakeTenantSeedSource — roleIds bắt buộc nên tài khoản nào cũng cần một vai trò.
+    private async Task<Guid> SeedRoleIdAsync(Guid tenantId)
+        => (await db.QueryAsync(
+            "SELECT id FROM core.app_role WHERE tenant_id = @t AND name = @n",
+            r => r.GetGuid(0),
+            new NpgsqlParameter("t", tenantId), new NpgsqlParameter("n", FakeTenantSeedSource.RoleName))).ShouldHaveSingleItem();
+
+    private static async Task<Guid> CreateUserAsync(HttpClient client, string userName, string email, Guid roleId)
     {
-        var response = await client.PostAsJsonAsync(UsersUrl, NewUserBody(userName, email, []));
+        var response = await client.PostAsJsonAsync(UsersUrl, NewUserBody(userName, email, [roleId]));
         response.StatusCode.ShouldBe(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
         return (await ReadEnvelope(response)).Data.GetProperty("id").GetGuid();
     }

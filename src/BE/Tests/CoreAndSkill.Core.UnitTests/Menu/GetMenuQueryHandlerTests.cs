@@ -18,7 +18,7 @@ public class GetMenuQueryHandlerTests
     {
         var userId = Guid.NewGuid();
         _currentUser.UserId.Returns(userId);
-        IReadOnlyList<MenuItemDto> menu = [new MenuItemDto(Guid.NewGuid(), null, "quan-tri", "menu.quan-tri", "pi-cog", null, 90)];
+        IReadOnlyList<MenuItemDto> menu = [new MenuItemDto(Guid.NewGuid(), null, "quan-tri", "menu.quan-tri", "settings", null, 90)];
         _menuQuery.GetVisibleMenuAsync(userId, Arg.Any<CancellationToken>()).Returns(menu);
 
         var result = await CreateHandler().Handle(new GetMenuQuery(), CancellationToken.None);

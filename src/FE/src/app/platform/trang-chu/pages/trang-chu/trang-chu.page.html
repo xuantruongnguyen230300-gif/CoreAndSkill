@@ -1,2 +1,72 @@
-<h1>{{ 'trangChu.loiChao' | translate: { hoTen: auth.nguoiDung()?.fullName ?? '' } }}</h1>
-<p>{{ 'trangChu.tenDonVi' | translate: { tenDonVi: auth.nguoiDung()?.tenantName ?? '' } }}</p>
+<core-page-header
+  [title]="'trangChu.tieuDe' | translate"
+  [description]="
+    'trangChu.loiChao'
+      | translate
+        : { hoTen: auth.nguoiDung()?.fullName ?? '', tenDonVi: auth.nguoiDung()?.tenantName ?? '' }
+  "
+/>
+
+@switch (trangThai()) {
+  @case ('loading') {
+    <span class="sr-only" aria-live="polite">{{ 'chung.dangTai' | translate }}</span>
+    <core-card state="loading" [loadingText]="'chung.dangTai' | translate" />
+  }
+  @case ('error') {
+    <core-empty-state variant="error"
+      [headingLevel]="2"
+      [title]="'trangChu.loi.taiThatBai' | translate"
+      [description]="moTaLoi() ?? null"
+    >
+      <button coreEmptyActions coreButton variant="secondary" type="button" (click)="thuLai()">
+        {{ 'chung.thuLai' | translate }}
+      </button>
+    </core-empty-state>
+  }
+  @case ('rong') {
+    <core-empty-state
+      variant="no-permission"
+      [headingLevel]="2"
+      [title]="'trangChu.trong.tieuDe' | translate"
+      [description]="'trangChu.trong.moTa' | translate"
+    />
+  }
+  @default {
+    <nav [attr.aria-label]="'trangChu.loiTat.nhan' | translate">
+      <core-grid columns="auto" minItem="lg" gap="md">
+        @if (loiTatGoc().length > 0) {
+          <core-card>
+            <ul class="loi-tat">
+              @for (muc of loiTatGoc(); track muc.id) {
+                <li>
+                  <a class="loi-tat__lien" [routerLink]="muc.route">
+                    @if (muc.icon; as icon) {
+                      <core-icon [name]="icon" />
+                    }
+                    {{ muc.nhan | translate }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </core-card>
+        }
+        @for (nhom of nhomLoiTat(); track nhom.id) {
+          <core-card [title]="nhom.tieuDe | translate" [headingLevel]="2">
+            <ul class="loi-tat">
+              @for (muc of nhom.muc; track muc.id) {
+                <li>
+                  <a class="loi-tat__lien" [routerLink]="muc.route">
+                    @if (muc.icon; as icon) {
+                      <core-icon [name]="icon" />
+                    }
+                    {{ muc.nhan | translate }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </core-card>
+        }
+      </core-grid>
+    </nav>
+  }
+}

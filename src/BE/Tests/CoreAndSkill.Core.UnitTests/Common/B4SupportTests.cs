@@ -369,14 +369,4 @@ public partial class B4SupportTests
     [Fact]
     public void TabularFormatException_CarriesOnlyItsMessage()
         => new TabularFormatException("x").Message.ShouldBe("x");
-
-    [Fact]
-    public void ImportRowResult_OkAndFailedShapes()
-    {
-        ImportRowResult.Ok.IsSuccess.ShouldBeTrue();
-        var failed = ImportRowResult.Failed(ImportErrors.RowNotSaved, "Email");
-
-        failed.IsSuccess.ShouldBeFalse();
-        failed.Field.ShouldBe("Email");
-    }
 }

@@ -2,6 +2,7 @@ using CoreAndSkill.Core.Application.Common.Interfaces;
 using CoreAndSkill.Core.Domain.Audit;
 using CoreAndSkill.Core.Domain.Files;
 using CoreAndSkill.Core.Domain.Jobs;
+using CoreAndSkill.Core.Domain.ListViews;
 using CoreAndSkill.Core.Domain.Menu;
 using CoreAndSkill.Core.Domain.Notifications;
 using CoreAndSkill.Core.Domain.Outbox;
@@ -30,13 +31,13 @@ public sealed class CoreDbContext(
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
-    public DbSet<MenuItemRole> MenuItemRoles => Set<MenuItemRole>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<StoredFile> Files => Set<StoredFile>();
     public DbSet<Job> Jobs => Set<Job>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<NotificationRecipient> NotificationRecipients => Set<NotificationRecipient>();
+    public DbSet<UserListView> UserListViews => Set<UserListView>();
 
     // IDataProtectionKeyContext — docs/adr/0014-mot-instance-key-ring-postgres.md §2.
     public DbSet<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey> DataProtectionKeys

@@ -1,0 +1,14 @@
+// Mặc định của token tầng component `value-help` (fe-ui-conventions.md §3.7; Design/Components/ValueHelp.md mục *Token
+// dùng*). Chỉ biến Sass, không phát CSS. Bảng, ô tìm, ô đánh dấu, EmptyState có token của chính chúng — không đọc ở đây.
+
+$row-height: var(--core-value-help-row-height, var(--core-size-row-md));
+$summary-text: var(--core-value-help-summary-text, var(--core-color-text-subtle));
+$bar-bg: var(--core-value-help-bar-bg, var(--core-color-bg-subtle));
+$bar-text: var(--core-value-help-bar-text, var(--core-color-text-default));
+$pick-text: var(--core-value-help-pick-text, var(--core-color-text-link));
+$pick-text-hover: var(--core-value-help-pick-text-hover, var(--core-color-text-link-hover));
+// Rê hàng trong hộp thoại, ngăn kéo (lớp nổi): bậc `-raised` (DESIGN.md §2); ngoài lớp nổi bảng tự đọc `-bg-surface-hover`.
+$row-bg-hover-raised: var(--core-color-bg-surface-raised-hover);
+$current-bg: var(--core-value-help-current-bg, var(--core-color-bg-selected));
+$radius: var(--core-value-help-radius, var(--core-radius-control));
+$match-text: var(--core-value-help-match-text, var(--core-color-text-strong));

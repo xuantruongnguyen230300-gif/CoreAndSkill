@@ -1,0 +1,255 @@
+<!-- DataGrid.md: khung = Toolbar · vùng cuộn chứa <table> · Pagination; không chèn vùng nào giữa Toolbar và lưới. -->
+@if (toolbarConfig(); as cfg) {
+  <core-toolbar
+    class="thanh-cong-cu"
+    placement="attached"
+    [config]="cfg"
+    [(searchText)]="searchText"
+    [selection]="luaChon()"
+    [totalCount]="totalCount()"
+    [bulkLimit]="bulkLimit()"
+    [busy]="toolbarBusy()"
+    [columns]="cotToolbar()"
+    [(columnLayout)]="columnLayout"
+    [filterTemplate]="filterTemplate()"
+    [chipsTemplate]="chipsTemplate()"
+    [viewsTemplate]="viewsTemplate()"
+    (actionTriggered)="toolbarAction.emit($event)"
+    (clearSelection)="boChon()"
+    (allResultsToggled)="allResults.set($event)"
+  />
+}
+
+<div class="vung-cuon" tabindex="0" role="region" [attr.aria-label]="label()">
+  <table class="bang" [attr.aria-busy]="ban() || null">
+    <caption class="core-visually-hidden">
+      {{
+        label()
+      }}
+    </caption>
+    <colgroup>
+      @if (coCotChon()) {
+        <col class="cot-chon" />
+      }
+      @for (c of cot(); track c.key) {
+        <col [style.width]="beRongCot(c)" />
+      }
+      @if (rowActionsTemplate()) {
+        <col class="cot-hanh-dong" />
+      }
+    </colgroup>
+    <thead>
+      <tr>
+        @if (coCotChon()) {
+          <th scope="col" class="o-chon ghim-dau">
+            <input
+              type="checkbox"
+              class="hop-chon"
+              [checked]="trangChon() === 'all'"
+              [indeterminate]="trangChon() === 'some'"
+              [disabled]="!dongHien().length"
+              [attr.aria-label]="'chung.luoi.chonTrang' | translate"
+              (change)="chonCaTrang($event)"
+            />
+          </th>
+        }
+        @for (c of cot(); track c.key) {
+          <th
+            scope="col"
+            class="o"
+            [class.ghim-hai]="c.identifier"
+            [class.can-cuoi]="c.align === 'end'"
+            [attr.data-col]="c.key"
+            [attr.aria-sort]="ariaSort(c)"
+          >
+            @if (c.sortable) {
+              <button type="button" class="nut-sap-xep" (click)="sapXep(c)">
+                <span class="chu-cot">{{ c.labelKey | translate }}</span>
+                @if (sortBy() !== c.key) {
+                  <core-icon class="mo" name="sort" />
+                } @else if (sortDescending()) {
+                  <core-icon name="sort-descending" />
+                } @else {
+                  <core-icon name="sort-ascending" />
+                }
+              </button>
+            } @else {
+              {{ c.labelKey | translate }}
+            }
+            <!-- Tay cầm đổi cỡ: đúng một phần tử ở ô tiêu đề, không gì ở ô thân; cột grow không có (ADR-0150). -->
+            @if (!c.grow) {
+              <span
+                class="tay-cam"
+                [coreDataGridColResize]="daKeo(c)"
+                [attr.aria-label]="
+                  'chung.luoi.doiCoCot' | translate: { cot: (c.labelKey | translate) }
+                "
+                (widthChange)="doiCo(c, $event)"
+              ></span>
+            }
+          </th>
+        }
+        @if (rowActionsTemplate()) {
+          <th scope="col" class="o-hanh-dong ghim-cuoi">
+            <span class="core-visually-hidden">{{ 'chung.luoi.thaoTac' | translate }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+
+    @if (coDong() && !hienGiuCho()) {
+      <!-- Ô bị cắt bằng …: chữ đủ nằm trong DOM; MỘT Tooltip ủy quyền cho cả thân (DataGrid.md *Kích thước*) hiện
+           toàn văn khi ô hay con trực tiếp bị cắt — không gắn Tooltip từng ô (ngân sách DOM, ADR-0146). -->
+      @let coChon = coCotChon();
+      <tbody
+        class="than"
+        coreTooltip
+        coreTooltipDelegate="td.o, th.o"
+        [attr.data-ban]="state() === 'loading' || null"
+      >
+        @for (row of dongHien(); track khoa(row)) {
+          @let chon = coChon && dangChon(row);
+          <tr data-row [attr.aria-selected]="coChon ? chon : null" [class.da-chon]="chon">
+            @if (coChon) {
+              <td class="o-chon ghim-dau">
+                <input
+                  type="checkbox"
+                  class="hop-chon"
+                  [checked]="chon"
+                  [attr.aria-label]="nhanChon().get(khoa(row))"
+                  (change)="chonMotDong(row, $event)"
+                />
+              </td>
+            }
+            <!-- Ô định danh (luôn đầu) vẽ ngoài vòng lặp cột: mỗi ô thường bớt một nhánh khi dựng 100 hàng (F82). -->
+            @if (oThan().dinhDanh; as d) {
+              @let vd = giaTriO(row, d.c.key);
+              <th
+                scope="row"
+                class="o ghim-hai"
+                [class.can-cuoi]="d.c.align === 'end'"
+                [attr.data-col]="d.c.key"
+              >
+                @if (d.m) {
+                  <ng-container
+                    [ngTemplateOutlet]="d.m"
+                    [ngTemplateOutletContext]="{ $implicit: row, value: vd }"
+                  />
+                } @else {
+                  {{ vd }}
+                }
+              </th>
+            }
+            @for (x of oThan().khac; track x.c.key) {
+              @let v = giaTriO(row, x.c.key);
+              <td class="o" [class.can-cuoi]="x.c.align === 'end'" [attr.data-col]="x.c.key">
+                @if (x.m) {
+                  <ng-container
+                    [ngTemplateOutlet]="x.m"
+                    [ngTemplateOutletContext]="{ $implicit: row, value: v }"
+                  />
+                } @else {
+                  {{ v }}
+                }
+              </td>
+            }
+            @if (rowActionsTemplate(); as t) {
+              <td class="o-hanh-dong ghim-cuoi">
+                <ng-container
+                  [ngTemplateOutlet]="t"
+                  [ngTemplateOutletContext]="{ $implicit: row }"
+                />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    } @else if (state() === 'loading-first' || hienGiuCho()) {
+      <!-- Trước trễ LW14: thân trống (không hàng nào); sau trễ: hàng giữ chỗ. Còn hiện tối thiểu một lúc dù dữ liệu đã về. -->
+      <tbody class="than than--giu-cho" data-core-loop aria-hidden="true">
+        @if (hienGiuCho()) {
+          @for (i of hangGiuCho(); track i) {
+            <tr>
+              @if (coCotChon()) {
+                <td class="o-chon ghim-dau"></td>
+              }
+              @for (c of cot(); track c.key) {
+                <td class="o" [class.ghim-hai]="c.identifier"><core-skeleton /></td>
+              }
+              @if (rowActionsTemplate()) {
+                <td class="o-hanh-dong ghim-cuoi"></td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    } @else {
+      <tbody class="than">
+        <tr>
+          <td class="o-trang-thai" [attr.colspan]="soCot()">
+            <div class="trang-thai" [attr.data-state]="state()">
+              @if (state() === 'error') {
+                @if (errorTemplate(); as t) {
+                  <ng-container
+                    [ngTemplateOutlet]="t"
+                    [ngTemplateOutletContext]="{ state: state() }"
+                  />
+                } @else {
+                  <p class="tieu-de">{{ 'chung.luoi.khongTaiDuoc' | translate }}</p>
+                  <button coreButton type="button" data-role="retry" (click)="retry.emit()">
+                    {{ 'chung.thuLai' | translate }}
+                  </button>
+                }
+              } @else if (emptyTemplate(); as t) {
+                <ng-container
+                  [ngTemplateOutlet]="t"
+                  [ngTemplateOutletContext]="{ state: state() }"
+                />
+              } @else if (state() === 'empty-filtered') {
+                <p class="tieu-de">{{ 'chung.luoi.khongKhop.tieuDe' | translate }}</p>
+                <p class="mo-ta">{{ 'chung.luoi.khongKhop.moTa' | translate }}</p>
+              } @else {
+                <p class="tieu-de">{{ 'chung.luoi.trong.tieuDe' | translate }}</p>
+              }
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    }
+  </table>
+</div>
+
+<core-pagination
+  class="phan-trang"
+  [label]="null"
+  [totalCount]="state() === 'empty' || state() === 'empty-filtered' ? 0 : totalCount()"
+  [(page)]="page"
+  [(pageSize)]="pageSize"
+  [busy]="ban()"
+  [disabled]="state() === 'error'"
+  (pageStateChange)="pageStateChange.emit($event)"
+/>
+
+<!-- Vùng báo kết quả DUY NHẤT (DataGrid.md *Accessibility*): Toolbar, Pagination không mang aria-live. -->
+<div class="core-visually-hidden" role="status">
+  @switch (state()) {
+    @case ('ready') {
+      {{ 'chung.luoi.ketQua' | translate: khoang() }}
+    }
+    @case ('error') {
+      {{ 'chung.luoi.khongTaiDuoc' | translate }}
+    }
+    @case ('empty') {
+      {{ 'chung.luoi.khongCoKetQua' | translate }}
+    }
+    @case ('empty-filtered') {
+      {{ 'chung.luoi.khongCoKetQua' | translate }}
+    }
+    @default {
+      {{ 'chung.luoi.dangTai' | translate }}
+    }
+  }
+  @if (luaChon().count > 0) {
+    <span>{{ 'chung.thanhCongCu.daChon' | translate: { n: so(luaChon().count) } }}</span>
+  }
+</div>

@@ -1,0 +1,136 @@
+<app-trung-bay-muc
+  ma="card"
+  tieuDe="Card và Stat"
+  moTa="Thẻ một bề mặt không biến thể hình thức: khác nhau ở đầu thẻ, điều hướng, vùng đệm và bốn trạng thái. Stat là chỉ số kèm xu hướng so với kỳ trước."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Đầu thẻ">
+    <app-trung-bay-mau nhan="Chỉ có tiêu đề và thân" rong>
+      <core-card title="Nhân viên mới" [headingLevel]="3">
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Phụ đề, trạng thái, bộ đếm 5/12, hành động và chân" rong>
+      <core-card
+        title="Nhân viên mới"
+        [headingLevel]="3"
+        subtitle="Trong tháng này"
+        [count]="5"
+        [total]="12"
+        [countLabel]="'{{count}} trên {{total}} nhân viên'"
+      >
+        <core-tag coreCardStatus tone="success">Hoạt động</core-tag>
+        <button coreCardActions coreButton variant="secondary" size="sm" type="button">
+          Làm mới
+        </button>
+        <p>Nội dung của thẻ nằm ở đây.</p>
+        <p coreCardFooter class="chan">Chân thẻ do nơi dùng đặt.</p>
+      </core-card>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="coreCardKpi" rong>
+      <core-card title="Tổng nhân viên" [headingLevel]="3">
+        <core-stat coreCardKpi [value]="'1.284'" [icon]="'group'" />
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Không có heading: không vẽ đầu thẻ" rong>
+      <core-card>
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Điều hướng">
+    <app-trung-bay-mau nhan="link · viewAllLabel" rong>
+      <core-card
+        title="Nhân viên mới"
+        [headingLevel]="3"
+        link="/trung-bay"
+        viewAllLabel="Xem tất cả"
+      >
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="link · clickable" rong>
+      <core-card title="Tổng nhân viên" [headingLevel]="3" link="/trung-bay" clickable>
+        <core-stat coreCardKpi [value]="'1.284'" [icon]="'group'" />
+        <p>Cả thẻ là một liên kết tới một đích duy nhất.</p>
+      </core-card>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Vùng đệm (padding)">
+    @for (p of vungDem; track p) {
+      <app-trung-bay-mau [nhan]="'padding=' + p" rong>
+        <core-card title="Nhân viên mới" [headingLevel]="3" [padding]="p">
+          <p class="o-dem">Nội dung của thẻ nằm ở đây.</p>
+        </core-card>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="state=ready" rong>
+      <core-card title="Nhân viên mới" [headingLevel]="3" state="ready">
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="state=loading" rong>
+      <core-card
+        title="Nhân viên mới"
+        [headingLevel]="3"
+        state="loading"
+        link="/trung-bay"
+        viewAllLabel="Xem tất cả"
+      >
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="state=empty" rong>
+      <core-card
+        title="Nhân viên mới"
+        [headingLevel]="3"
+        state="empty"
+        emptyText="Chưa có nhân viên mới trong tháng."
+      >
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="state=error" rong>
+      <core-card
+        title="Nhân viên mới"
+        [headingLevel]="3"
+        state="error"
+        errorText="Không tải được danh sách nhân viên mới."
+        link="/trung-bay"
+        viewAllLabel="Xem tất cả"
+      >
+        <button coreCardStateAction coreButton variant="secondary" size="sm" type="button">
+          {{ 'chung.thuLai' | translate }}
+        </button>
+        <p>Nội dung của thẻ nằm ở đây.</p>
+      </core-card>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="core-stat — xu hướng và tông">
+    @for (s of stat; track s.nhan) {
+      <app-trung-bay-mau [nhan]="s.nhan">
+        <core-stat
+          [label]="s.nhanChu"
+          [value]="s.giaTri"
+          [delta]="s.delta"
+          [trend]="s.trend"
+          [deltaTone]="s.tone"
+          caption="So với tháng trước"
+        />
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="icon · unit">
+      <core-stat label="Tổng nhân viên" value="1.284" unit="người" icon="group" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="value">
+      <core-stat value="87%" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

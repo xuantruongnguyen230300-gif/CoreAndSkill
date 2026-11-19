@@ -6,6 +6,7 @@ export function mapVaiTro(dto: VaiTroDto): VaiTro {
   return {
     id: dto.id,
     name: dto.name,
+    description: dto.description,
     isSystem: dto.isSystem,
     userCount: dto.userCount,
     createdAt: dto.createdAt ? new Date(dto.createdAt) : null,

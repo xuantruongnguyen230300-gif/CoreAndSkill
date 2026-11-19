@@ -3,11 +3,12 @@
   <head>
     <!--
       Script nội tuyến DUY NHẤT — đặt TRƯỚC mọi <link rel="stylesheet"> (kể cả bundle style toàn
-      cục do Angular tự chèn khi build). Đọc lựa chọn theme đã lưu và đặt data-theme trên <html>
+      cục do Angular tự chèn khi build). Đọc lựa chọn theme đã lưu và đặt data-core-color trên <html>
       TRƯỚC khung hình đầu tiên — thiếu bước này người dùng chọn tối sẽ thấy một nháy sáng trước
       khi theme tối kịp áp (fe-ui-conventions.md §3.5, DESIGN.md §8).
-      Giá trị lưu → thuộc tính: 'light'/'dark' → đặt nguyên; 'system' → BỎ thuộc tính (theo hệ
-      điều hành); vắng hoặc giá trị lạ → 'light' (mặc định — KHÔNG đọc prefers-color-scheme).
+      Giá trị lưu → thuộc tính (hợp đồng theme của token sinh, ADR-0139 quyết định 11): 'light'/'dark' → đặt
+      nguyên; 'system' → 'auto' (theo hệ điều hành); vắng hoặc giá trị lạ → 'light' (mặc định — KHÔNG đọc
+      prefers-color-scheme).
       CSP cho script này đi qua hash 'sha256-…' trong script-src (đặt ở tầng phục vụ, chưa tới pha
       này) — đổi một ký tự trong script thì hash phải tính lại.
     -->
@@ -17,10 +18,10 @@
         try {
           t = localStorage.getItem('theme');
         } catch (e) {}
-        if (t === 'system') {
-          return;
-        }
-        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute(
+          'data-core-color',
+          t === 'dark' ? 'dark' : t === 'system' ? 'auto' : 'light',
+        );
       })();
     </script>
     <meta charset="utf-8" />

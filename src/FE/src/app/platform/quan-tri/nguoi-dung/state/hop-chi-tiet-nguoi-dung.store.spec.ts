@@ -8,9 +8,15 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, Subject, firstValueFrom, from, of, throwError } from 'rxjs';
+import type { Mock, Mocked } from 'vitest';
 
 import { ApiFailure, ApiFailureError, ApiFieldError } from '../../../../core/http/api-result.model';
+import {
+  BenHienLoiGhiLai,
+  provideBenHienLoiGhiLai,
+} from '../../../../core/hien-loi/ben-hien-loi.testing';
 import { ToastService } from '../../../../core/toast/toast.service';
+import type { YeuCauVaiTroSua } from '../models/nguoi-dung-hop.model';
 import { NguoiDung } from '../models/nguoi-dung.model';
 import { NguoiDungService } from '../services/nguoi-dung.service';
 import { HopChiTietNguoiDungStore } from './hop-chi-tiet-nguoi-dung.store';
@@ -25,9 +31,13 @@ const NGUOI_DUNG: NguoiDung = {
   lockoutEnd: null,
   lockedByAdmin: false,
   mustChangePassword: false,
+  hasPermissionBypass: false,
   createdAt: null,
   version: 'v-7',
 };
+
+/** Ô chỉ đọc / đích mang cờ: gửi lại đúng tập vai trò hiện có. */
+const GIU: YeuCauVaiTroSua = { kieu: 'giu' };
 
 function loiApi(
   code: string,
@@ -50,9 +60,9 @@ function datDauVet(store: HopChiTietNguoiDungStore): void {
   store.guiDatLai(NGUOI_DUNG, () => undefined);
   store.xuLyLoi(loiApi('CORE.USER.SOMETHING'), null);
   store.xuLyLoi(loiApi('CORE.CONCURRENCY.CONFLICT'), null);
-  expect(store.daGui()).withContext('tiền điều kiện daGui').toBeTrue();
-  expect(store.loiHop()).withContext('tiền điều kiện loiHop').not.toBeNull();
-  expect(store.xungDot()).withContext('tiền điều kiện xungDot').toBeTrue();
+  expect(store.daGui(), 'tiền điều kiện daGui').toBe(true);
+  expect(store.loiHop(), 'tiền điều kiện loiHop').not.toBeNull();
+  expect(store.xungDot(), 'tiền điều kiện xungDot').toBe(true);
 }
 
 const BAT_BUOC: readonly ApiFieldError[] = [
@@ -60,20 +70,28 @@ const BAT_BUOC: readonly ApiFieldError[] = [
 ];
 
 describe('HopChiTietNguoiDungStore', () => {
-  let service: jasmine.SpyObj<NguoiDungService>;
-  let toast: jasmine.SpyObj<ToastService>;
+  let service: Mocked<
+    Pick<NguoiDungService, 'suaThongTin' | 'datLaiMatKhau' | 'buocDangXuat' | 'khoa' | 'moKhoa'>
+  >;
+  let toast: Mocked<Pick<ToastService, 'thanhCong' | 'canhBao' | 'loi'>>;
+  /** Hộp thông báo lỗi (mất kết nối, lớp xuyên suốt) — ghi lại, không mở hộp thật. Lỗi thường và xung đột đi toast. */
+  let benHienLoi: BenHienLoiGhiLai;
   let store: HopChiTietNguoiDungStore;
-  let xong: jasmine.Spy;
+  let xong: Mock;
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', [
-      'suaThongTin',
-      'datLaiMatKhau',
-      'ganVaiTro',
-      'khoa',
-      'moKhoa',
-    ]);
-    toast = jasmine.createSpyObj<ToastService>('ToastService', ['thanhCong', 'canhBao', 'loi']);
+    service = {
+      suaThongTin: vi.fn<NguoiDungService['suaThongTin']>(),
+      datLaiMatKhau: vi.fn<NguoiDungService['datLaiMatKhau']>(),
+      buocDangXuat: vi.fn<NguoiDungService['buocDangXuat']>(),
+      khoa: vi.fn<NguoiDungService['khoa']>(),
+      moKhoa: vi.fn<NguoiDungService['moKhoa']>(),
+    };
+    toast = {
+      thanhCong: vi.fn<ToastService['thanhCong']>(),
+      canhBao: vi.fn<ToastService['canhBao']>(),
+      loi: vi.fn<ToastService['loi']>(),
+    };
     const translate = {
       instant: (khoa: string, tham?: Record<string, string>) =>
         tham && Object.keys(tham).length > 0 ? `[${khoa}:${JSON.stringify(tham)}]` : `[${khoa}]`,
@@ -84,11 +102,13 @@ describe('HopChiTietNguoiDungStore', () => {
         HopChiTietNguoiDungStore,
         { provide: NguoiDungService, useValue: service },
         { provide: ToastService, useValue: toast },
+        provideBenHienLoiGhiLai(),
         { provide: TranslateService, useValue: translate },
       ],
     });
     store = TestBed.inject(HopChiTietNguoiDungStore);
-    xong = jasmine.createSpy('xong');
+    benHienLoi = TestBed.inject(BenHienLoiGhiLai);
+    xong = vi.fn();
   });
 
   describe('Sửa', () => {
@@ -96,78 +116,83 @@ describe('HopChiTietNguoiDungStore', () => {
 
     it('moHopSua() điền form từ người dùng (email null → chuỗi rỗng) và mở đúng hộp', () => {
       expect(store.hopDangMo()).toBe('sua');
-      expect(store.formSua.getRawValue()).toEqual({ email: 'an@b.vn', fullName: 'Nguyễn An' });
+      expect(store.formSua.getRawValue()).toStrictEqual({
+        email: 'an@b.vn',
+        fullName: 'Nguyễn An',
+        roleIds: [],
+      });
 
       store.moHopSua({ ...NGUOI_DUNG, email: null });
       expect(store.formSua.controls.email.value).toBe('');
     });
 
     it('THÀNH CÔNG → đóng hộp, toast, gọi xong(); gửi kèm version của bản ghi', () => {
-      service.suaThongTin.and.returnValue(of(undefined));
-      store.formSua.setValue({ email: 'moi@b.vn', fullName: 'An Mới' });
+      service.suaThongTin.mockReturnValue(of(undefined));
+      store.formSua.setValue({ email: 'moi@b.vn', fullName: 'An Mới', roleIds: [] });
 
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
 
-      expect(service.suaThongTin).toHaveBeenCalledOnceWith('u1', {
+      expect(service.suaThongTin).toHaveBeenCalledExactlyOnceWith('u1', {
         email: 'moi@b.vn',
         fullName: 'An Mới',
+        roleIds: [],
         version: 'v-7',
       });
       expect(store.hopDangMo()).toBeNull();
-      expect(store.dangGui()).toBeFalse();
-      expect(toast.thanhCong).toHaveBeenCalledOnceWith('[nguoiDung.thongBao.suaThanhCong]');
+      expect(store.dangGui()).toBe(false);
+      expect(toast.thanhCong).toHaveBeenCalledExactlyOnceWith('[nguoiDung.thongBao.suaThanhCong]');
       expect(xong).toHaveBeenCalledTimes(1);
     });
 
     it('form không hợp lệ → không gọi service, hộp giữ mở, daGui bật, lanGuiSai tăng (đưa focus về ô sai)', () => {
       store.formSua.controls.email.setValue('abc');
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(service.suaThongTin).not.toHaveBeenCalled();
       expect(store.hopDangMo()).toBe('sua');
-      expect(store.daGui()).toBeTrue();
+      expect(store.daGui()).toBe(true);
       expect(store.lanGuiSai()).toBe(1);
       expect(xong).not.toHaveBeenCalled();
 
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(store.lanGuiSai()).toBe(2);
     });
 
     it('form hợp lệ → lanGuiSai KHÔNG tăng', () => {
-      service.suaThongTin.and.returnValue(of(undefined));
-      store.guiSua(NGUOI_DUNG, xong);
+      service.suaThongTin.mockReturnValue(of(undefined));
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(store.lanGuiSai()).toBe(0);
     });
 
     it('đang gửi → dangGui() bật và dong() bị khoá', () => {
-      service.suaThongTin.and.returnValue(new Subject<void>());
-      store.guiSua(NGUOI_DUNG, xong);
-      expect(store.dangGui()).toBeTrue();
+      service.suaThongTin.mockReturnValue(new Subject<void>());
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
+      expect(store.dangGui()).toBe(true);
       store.dong();
       expect(store.hopDangMo()).toBe('sua');
     });
 
     it('EMAIL_DUPLICATED → lỗi vào ô email, không banner, hộp giữ mở', () => {
-      service.suaThongTin.and.returnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
-      store.guiSua(NGUOI_DUNG, xong);
-      expect(store.formSua.controls.email.errors?.['server']).toEqual([
+      service.suaThongTin.mockReturnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
+      expect(store.formSua.controls.email.errors?.['server']).toStrictEqual([
         '[loi.CORE.USER.EMAIL_DUPLICATED]',
       ]);
       expect(store.loiHop()).toBeNull();
       expect(store.hopDangMo()).toBe('sua');
-      expect(store.dangGui()).toBeFalse();
+      expect(store.dangGui()).toBe(false);
       expect(xong).not.toHaveBeenCalled();
     });
 
     // Mã trùng xuống ô Email, nhưng mã con đi kèm vẫn theo luật chung — không bị nuốt.
     it('EMAIL_DUPLICATED kèm fieldErrors khoá khớp ô khác → CẢ HAI ô mang lỗi, không banner', () => {
-      service.suaThongTin.and.returnValue(
+      service.suaThongTin.mockReturnValue(
         throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED', { FullName: BAT_BUOC })),
       );
-      store.guiSua(NGUOI_DUNG, xong);
-      expect(store.formSua.controls.email.errors?.['server']).toEqual([
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
+      expect(store.formSua.controls.email.errors?.['server']).toStrictEqual([
         '[loi.CORE.USER.EMAIL_DUPLICATED]',
       ]);
-      expect(store.formSua.controls.fullName.errors?.['server']).toEqual([
+      expect(store.formSua.controls.fullName.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
       expect(store.loiHop()).toBeNull();
@@ -177,77 +202,77 @@ describe('HopChiTietNguoiDungStore', () => {
     it('EMAIL_DUPLICATED ở hộp Đặt lại mật khẩu → banner mang câu của mã, không ô nào bị đặt lỗi', () => {
       store.moHopDatLai();
       store.formDatLai.setValue({ tempPassword: 'Tam-Pass-1' });
-      service.datLaiMatKhau.and.returnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
+      service.datLaiMatKhau.mockReturnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
       store.guiDatLai(NGUOI_DUNG, xong);
       expect(store.loiHop()).toBe('[loi.CORE.USER.EMAIL_DUPLICATED]');
       expect(store.formDatLai.controls.tempPassword.errors).toBeNull();
     });
 
     it('VALIDATION.FAILED có khoá khớp → lỗi vào ô; chỉ khoá lạ → banner mang câu của MÃ CON (§6.2)', () => {
-      service.suaThongTin.and.returnValue(
+      service.suaThongTin.mockReturnValue(
         throwError(() => loiApi('CORE.VALIDATION.FAILED', { FullName: BAT_BUOC })),
       );
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(store.formSua.controls.fullName.errors?.['server']).toBeDefined();
       expect(store.loiHop()).toBeNull();
 
       // Lỗi server nằm lại trên ô tới khi giá trị đổi (form invalid) — mở lại để có form sạch.
       store.moHopSua(NGUOI_DUNG);
-      service.suaThongTin.and.returnValue(
+      service.suaThongTin.mockReturnValue(
         throwError(() => loiApi('CORE.USER.UPDATE_FAILED', { KhoaLa: BAT_BUOC })),
       );
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(store.loiHop()).toBe('[loi.CORE.VALIDATION.REQUIRED]');
     });
 
-    // Service tắt toast (BO_QUA_TOAST_LOI) nên hộp là nơi DUY NHẤT hiện lỗi — không được im (§6.2).
+    // Service tắt toast (MAN_TU_HIEN_LOI) nên hộp là nơi DUY NHẤT hiện lỗi — không được im (§6.2).
     it('UPDATE_FAILED với fieldErrors = null hoặc {} → banner mang câu của mã, không im', () => {
       for (const fieldErrors of [null, {}]) {
         store.moHopSua(NGUOI_DUNG);
-        service.suaThongTin.and.returnValue(
+        service.suaThongTin.mockReturnValue(
           throwError(() => loiApi('CORE.USER.UPDATE_FAILED', fieldErrors)),
         );
-        store.guiSua(NGUOI_DUNG, xong);
-        expect(store.loiHop())
-          .withContext(`fieldErrors = ${JSON.stringify(fieldErrors)}`)
-          .toBe('[loi.CORE.USER.UPDATE_FAILED]');
+        store.yeuCauSua(NGUOI_DUNG, GIU, xong);
+        expect(store.loiHop(), `fieldErrors = ${JSON.stringify(fieldErrors)}`).toBe(
+          '[loi.CORE.USER.UPDATE_FAILED]',
+        );
       }
     });
 
     it('CONCURRENCY.CONFLICT → bật xungDot, không banner lỗi', () => {
-      service.suaThongTin.and.returnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
-      store.guiSua(NGUOI_DUNG, xong);
-      expect(store.xungDot()).toBeTrue();
+      service.suaThongTin.mockReturnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
+      expect(store.xungDot()).toBe(true);
       expect(store.loiHop()).toBeNull();
     });
 
     // fe-ui-conventions.md §6.2: store không chọn câu theo một danh sách mã chép từ card. BE thêm
     // `fieldErrors` cho một mã chưa từng có trong danh sách đó thì câu vẫn phải là của MÃ CON.
     it('mã NGOÀI danh sách cũ kèm fieldErrors: khoá khớp → lỗi vào ô; chỉ khoá lạ → banner mang câu của MÃ CON', () => {
-      service.suaThongTin.and.returnValue(
+      service.suaThongTin.mockReturnValue(
         throwError(() => loiApi('CORE.USER.MA_NGOAI_DANH_SACH', { FullName: BAT_BUOC })),
       );
-      store.guiSua(NGUOI_DUNG, xong);
-      expect(store.formSua.controls.fullName.errors?.['server']).toEqual([
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
+      expect(store.formSua.controls.fullName.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
       expect(store.loiHop()).toBeNull();
 
       store.moHopSua(NGUOI_DUNG);
-      service.suaThongTin.and.returnValue(
+      service.suaThongTin.mockReturnValue(
         throwError(() => loiApi('CORE.USER.MA_NGOAI_DANH_SACH', { KhoaLa: BAT_BUOC })),
       );
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(store.loiHop()).toBe('[loi.CORE.VALIDATION.REQUIRED]');
     });
 
     it('mã khác → banner chung theo mã; không phải ApiFailureError → câu dự phòng', () => {
-      service.suaThongTin.and.returnValue(throwError(() => loiApi('CORE.USER.SOMETHING')));
-      store.guiSua(NGUOI_DUNG, xong);
+      service.suaThongTin.mockReturnValue(throwError(() => loiApi('CORE.USER.SOMETHING')));
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(store.loiHop()).toBe('[loi.CORE.USER.SOMETHING]');
 
-      service.suaThongTin.and.returnValue(throwError(() => new Error('boom')));
-      store.guiSua(NGUOI_DUNG, xong);
+      service.suaThongTin.mockReturnValue(throwError(() => new Error('boom')));
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(store.loiHop()).toBe('[loi.CORE.CLIENT.NO_CONNECTION]');
     });
 
@@ -272,17 +297,17 @@ describe('HopChiTietNguoiDungStore', () => {
     });
 
     it('THÀNH CÔNG → đóng hộp, toast kèm tên đăng nhập, gửi kèm version', () => {
-      service.datLaiMatKhau.and.returnValue(of(undefined));
+      service.datLaiMatKhau.mockReturnValue(of(undefined));
       store.formDatLai.setValue({ tempPassword: 'Tam-Pass-1' });
 
       store.guiDatLai(NGUOI_DUNG, xong);
 
-      expect(service.datLaiMatKhau).toHaveBeenCalledOnceWith('u1', {
+      expect(service.datLaiMatKhau).toHaveBeenCalledExactlyOnceWith('u1', {
         tempPassword: 'Tam-Pass-1',
         version: 'v-7',
       });
       expect(store.hopDangMo()).toBeNull();
-      expect(toast.thanhCong).toHaveBeenCalledOnceWith(
+      expect(toast.thanhCong).toHaveBeenCalledExactlyOnceWith(
         '[nguoiDung.thongBao.datLaiThanhCong:{"tenDangNhap":"an.nguyen"}]',
       );
       expect(xong).toHaveBeenCalledTimes(1);
@@ -297,7 +322,7 @@ describe('HopChiTietNguoiDungStore', () => {
 
     it('RESET_PASSWORD_FAILED có khoá khớp → lỗi vào ô; chỉ khoá lạ → banner mang câu của MÃ CON (§6.2)', () => {
       store.formDatLai.setValue({ tempPassword: 'x' });
-      service.datLaiMatKhau.and.returnValue(
+      service.datLaiMatKhau.mockReturnValue(
         throwError(() => loiApi('CORE.USER.RESET_PASSWORD_FAILED', { TempPassword: BAT_BUOC })),
       );
       store.guiDatLai(NGUOI_DUNG, xong);
@@ -306,7 +331,7 @@ describe('HopChiTietNguoiDungStore', () => {
 
       store.moHopDatLai();
       store.formDatLai.setValue({ tempPassword: 'x' });
-      service.datLaiMatKhau.and.returnValue(
+      service.datLaiMatKhau.mockReturnValue(
         throwError(() => loiApi('CORE.USER.RESET_PASSWORD_FAILED', { KhoaLa: BAT_BUOC })),
       );
       store.guiDatLai(NGUOI_DUNG, xong);
@@ -317,40 +342,40 @@ describe('HopChiTietNguoiDungStore', () => {
       for (const fieldErrors of [null, {}]) {
         store.moHopDatLai();
         store.formDatLai.setValue({ tempPassword: 'x' });
-        service.datLaiMatKhau.and.returnValue(
+        service.datLaiMatKhau.mockReturnValue(
           throwError(() => loiApi('CORE.USER.RESET_PASSWORD_FAILED', fieldErrors)),
         );
         store.guiDatLai(NGUOI_DUNG, xong);
-        expect(store.loiHop())
-          .withContext(`fieldErrors = ${JSON.stringify(fieldErrors)}`)
-          .toBe('[loi.CORE.USER.RESET_PASSWORD_FAILED]');
+        expect(store.loiHop(), `fieldErrors = ${JSON.stringify(fieldErrors)}`).toBe(
+          '[loi.CORE.USER.RESET_PASSWORD_FAILED]',
+        );
       }
     });
 
     it('mã NGOÀI danh sách cũ kèm fieldErrors: khoá khớp → lỗi vào ô; chỉ khoá lạ → banner mang câu của MÃ CON', () => {
       store.formDatLai.setValue({ tempPassword: 'x' });
-      service.datLaiMatKhau.and.returnValue(
+      service.datLaiMatKhau.mockReturnValue(
         throwError(() => loiApi('CORE.USER.MA_NGOAI_DANH_SACH', { TempPassword: BAT_BUOC })),
       );
       store.guiDatLai(NGUOI_DUNG, xong);
-      expect(store.formDatLai.controls.tempPassword.errors?.['server']).toEqual([
+      expect(store.formDatLai.controls.tempPassword.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
       expect(store.loiHop()).toBeNull();
 
       store.moHopDatLai();
       store.formDatLai.setValue({ tempPassword: 'x' });
-      service.datLaiMatKhau.and.returnValue(
+      service.datLaiMatKhau.mockReturnValue(
         throwError(() => loiApi('CORE.USER.MA_NGOAI_DANH_SACH', { KhoaLa: BAT_BUOC })),
       );
       store.guiDatLai(NGUOI_DUNG, xong);
       expect(store.loiHop()).toBe('[loi.CORE.VALIDATION.REQUIRED]');
     });
 
-    // users.md §9: đích là tài khoản vận hành hệ thống cũng nhận mã này (403 nghiệp vụ, không toast).
+    // users.md §9: đích là tài khoản vận hành hệ thống cũng nhận mã này (403 nghiệp vụ, không hộp thông báo).
     it('403 RESET_PASSWORD_TARGET_FORBIDDEN → banner trong hộp mang câu của mã, hộp giữ mở', () => {
       store.formDatLai.setValue({ tempPassword: 'Tam-Pass-1' });
-      service.datLaiMatKhau.and.returnValue(
+      service.datLaiMatKhau.mockReturnValue(
         throwError(() => loiApi('CORE.USER.RESET_PASSWORD_TARGET_FORBIDDEN')),
       );
 
@@ -358,15 +383,17 @@ describe('HopChiTietNguoiDungStore', () => {
 
       expect(store.loiHop()).toBe('[loi.CORE.USER.RESET_PASSWORD_TARGET_FORBIDDEN]');
       expect(store.hopDangMo()).toBe('dat-lai');
+      expect(benHienLoi.daHien).toHaveLength(0);
       expect(toast.loi).not.toHaveBeenCalled();
+      expect(toast.canhBao).not.toHaveBeenCalled();
       expect(xong).not.toHaveBeenCalled();
     });
   });
 
-  describe('xuLyLoi dùng chung (cả cho hộp không phải form: khoá, gán vai trò)', () => {
+  describe('xuLyLoi dùng chung (cả cho hộp không phải form: khoá, buộc đăng xuất)', () => {
     it('hop = null: CONFLICT vẫn bật xungDot; mã khác → banner; không có ô nào bị chạm', () => {
       store.xuLyLoi(loiApi('CORE.CONCURRENCY.CONFLICT'), null);
-      expect(store.xungDot()).toBeTrue();
+      expect(store.xungDot()).toBe(true);
 
       store.xuLyLoi(loiApi('CORE.USER.EMAIL_DUPLICATED'), null);
       expect(store.loiHop()).toBe('[loi.CORE.USER.EMAIL_DUPLICATED]');
@@ -374,147 +401,224 @@ describe('HopChiTietNguoiDungStore', () => {
     });
   });
 
-  describe('Gán vai trò', () => {
+  describe('Sửa kèm tập vai trò — một lời gọi (users.md §6, §7; ADR-0159 quyết định 12)', () => {
     const VT_A = { id: 'a', name: 'A', isSystem: false };
     const VT_B = { id: 'b', name: 'B', isSystem: false };
     const CO_HAI_VAI_TRO: NguoiDung = { ...NGUOI_DUNG, roles: [VT_A, VT_B] };
+    const SUA = (...tapDich: string[]): YeuCauVaiTroSua => ({ kieu: 'sua', tapDich });
 
-    beforeEach(() => store.moHopGanVaiTro());
+    beforeEach(() => store.moHopSua(CO_HAI_VAI_TRO));
 
-    it('không gỡ vai trò nào → gửi ngay tập đích; thành công đóng hộp, toast, gọi xong()', () => {
-      service.ganVaiTro.and.returnValue(of(undefined));
+    it('không gỡ vai trò nào → gửi NGAY hồ sơ cùng TOÀN BỘ tập đích và version; thành công đóng hộp, toast, gọi xong()', () => {
+      service.suaThongTin.mockReturnValue(of(undefined));
 
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b', 'c'], xong);
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a', 'b', 'c'), xong);
 
-      expect(service.ganVaiTro).toHaveBeenCalledOnceWith('u1', {
+      expect(service.suaThongTin).toHaveBeenCalledExactlyOnceWith('u1', {
+        email: 'an@b.vn',
+        fullName: 'Nguyễn An',
         roleIds: ['a', 'b', 'c'],
         version: 'v-7',
       });
       expect(store.hopXacNhanGo()).toBeNull();
       expect(store.hopDangMo()).toBeNull();
-      expect(toast.thanhCong).toHaveBeenCalledOnceWith(
-        '[nguoiDung.thongBao.ganVaiTroThanhCong:{"tenDangNhap":"an.nguyen"}]',
-      );
+      expect(toast.thanhCong).toHaveBeenCalledExactlyOnceWith('[nguoiDung.thongBao.suaThanhCong]');
       expect(xong).toHaveBeenCalledTimes(1);
     });
 
-    it('CÓ gỡ vai trò → hỏi xác nhận kèm số vai trò gỡ, CHƯA gửi; huỷ thì không gửi gì', () => {
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a'], xong);
+    it('CÓ gỡ vai trò → hỏi xác nhận kèm số vai trò gỡ, CHƯA gửi; huỷ thì hộp sửa ở lại, không gửi gì', () => {
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a'), xong);
       expect(store.hopXacNhanGo()).toBe(1);
-      expect(service.ganVaiTro).not.toHaveBeenCalled();
+      expect(service.suaThongTin).not.toHaveBeenCalled();
 
       store.huyXacNhanGo();
 
       expect(store.hopXacNhanGo()).toBeNull();
-      expect(service.ganVaiTro).not.toHaveBeenCalled();
-      expect(store.hopDangMo()).toBe('gan-vai-tro');
+      expect(service.suaThongTin).not.toHaveBeenCalled();
+      expect(store.hopDangMo()).toBe('sua');
     });
 
-    it('xác nhận gỡ → đóng hộp hỏi rồi mới gửi đúng tập đích đã chốt lúc bấm', () => {
-      service.ganVaiTro.and.returnValue(of(undefined));
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, [], xong);
-      expect(store.hopXacNhanGo()).toBe(2);
+    it('xác nhận gỡ → gửi đúng tập đích đã chốt lúc bấm, kèm version của bản ghi chốt lúc bấm', () => {
+      service.suaThongTin.mockReturnValue(of(undefined));
+      store.yeuCauSua({ ...CO_HAI_VAI_TRO, version: 'v-9' }, SUA('b'), xong);
+      expect(store.hopXacNhanGo()).toBe(1);
 
       store.xacNhanGoVaiTro();
 
       expect(store.hopXacNhanGo()).toBeNull();
-      expect(service.ganVaiTro).toHaveBeenCalledOnceWith('u1', { roleIds: [], version: 'v-7' });
+      expect(service.suaThongTin).toHaveBeenCalledExactlyOnceWith('u1', {
+        email: 'an@b.vn',
+        fullName: 'Nguyễn An',
+        roleIds: ['b'],
+        version: 'v-9',
+      });
       expect(xong).toHaveBeenCalledTimes(1);
-    });
-
-    // users.md §7 (ADR-0082): `version` bắt buộc — token của TÀI KHOẢN ĐÍCH từ `GET` chi tiết gần
-    // nhất, không phải bản store tự giữ từ lần trước.
-    it('gửi version của bản ghi truyền vào lần bấm này — sau 409 và tải lại, lần gán kế mang version MỚI', () => {
-      service.ganVaiTro.and.returnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b'], xong);
-      expect(service.ganVaiTro).toHaveBeenCalledOnceWith('u1', {
-        roleIds: ['a', 'b'],
-        version: 'v-7',
-      });
-
-      service.ganVaiTro.calls.reset();
-      service.ganVaiTro.and.returnValue(of(undefined));
-      store.yeuCauGanVaiTro({ ...CO_HAI_VAI_TRO, version: 'v-8' }, ['a', 'b'], xong);
-
-      expect(service.ganVaiTro).toHaveBeenCalledOnceWith('u1', {
-        roleIds: ['a', 'b'],
-        version: 'v-8',
-      });
-    });
-
-    it('xác nhận gỡ gửi version của bản ghi CHỐT lúc bấm Lưu', () => {
-      service.ganVaiTro.and.returnValue(of(undefined));
-      store.yeuCauGanVaiTro({ ...CO_HAI_VAI_TRO, version: 'v-9' }, ['a'], xong);
-
-      store.xacNhanGoVaiTro();
-
-      expect(service.ganVaiTro).toHaveBeenCalledOnceWith('u1', { roleIds: ['a'], version: 'v-9' });
     });
 
     it('xacNhanGoVaiTro() khi chưa có yêu cầu nào → không gửi gì', () => {
       store.xacNhanGoVaiTro();
-      expect(service.ganVaiTro).not.toHaveBeenCalled();
+      expect(service.suaThongTin).not.toHaveBeenCalled();
     });
 
-    it('CONFLICT → bật xungDot ở hộp gán (có nút Thử lại), hộp giữ mở, không gọi xong()', () => {
-      service.ganVaiTro.and.returnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b'], xong);
+    it('ô chọn RỖNG (ca sửa được) → KHÔNG gửi, ô Vai trò hiện lỗi "bắt buộc", lanGuiSai tăng (luật S34) — kể cả khi chỉ sửa email', () => {
+      store.yeuCauSua({ ...NGUOI_DUNG, roles: [] }, SUA(), xong);
 
-      expect(store.xungDot()).toBeTrue();
-      expect(store.hopDangMo()).toBe('gan-vai-tro');
-      expect(store.dangGui()).toBeFalse();
+      expect(service.suaThongTin).not.toHaveBeenCalled();
+      expect(store.hopXacNhanGo()).toBeNull();
+      expect(store.loiSua().roleIds).toBe('[chung.batBuoc]');
+      expect(store.lanGuiSai()).toBe(1);
+      expect(store.hopDangMo()).toBe('sua');
+
+      store.xoaLoiVaiTro();
+      expect(store.loiSua().roleIds).toBeNull();
+    });
+
+    it('ca ô chỉ đọc hay đích mang cờ (`giu`) → gửi lại ĐÚNG tập vai trò hiện có, không hỏi gỡ, rỗng được', () => {
+      service.suaThongTin.mockReturnValue(of(undefined));
+
+      store.yeuCauSua(CO_HAI_VAI_TRO, GIU, xong);
+      expect(service.suaThongTin.mock.calls[0][1].roleIds).toEqual(['a', 'b']);
+      expect(store.hopXacNhanGo()).toBeNull();
+
+      store.moHopSua(NGUOI_DUNG);
+      store.yeuCauSua({ ...NGUOI_DUNG, hasPermissionBypass: true }, GIU, xong);
+      expect(service.suaThongTin.mock.calls[1][1].roleIds).toEqual([]);
+    });
+
+    it('CONFLICT → bật xungDot trong hộp sửa (có nút Tải lại), hộp giữ mở, không gọi xong()', () => {
+      service.suaThongTin.mockReturnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a', 'b'), xong);
+
+      expect(store.xungDot()).toBe(true);
+      expect(store.hopDangMo()).toBe('sua');
+      expect(store.dangGui()).toBe(false);
       expect(xong).not.toHaveBeenCalled();
     });
 
-    it('lần gán trước lỗi (banner) hoặc xung đột → yêu cầu mới có gỡ vai trò KHÔNG mang dấu vết cũ sang hộp hỏi', () => {
-      service.ganVaiTro.and.returnValue(throwError(() => loiApi('CORE.USER.ROLE_NOT_FOUND')));
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b'], xong);
+    it('lần gửi trước lỗi (banner) hoặc xung đột → yêu cầu mới có gỡ vai trò KHÔNG mang dấu vết cũ sang hộp hỏi', () => {
+      service.suaThongTin.mockReturnValue(throwError(() => loiApi('CORE.USER.ROLE_NOT_FOUND')));
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a', 'b'), xong);
       expect(store.loiHop()).toBe('[loi.CORE.USER.ROLE_NOT_FOUND]');
-      store.xuLyLoi(loiApi('CORE.CONCURRENCY.CONFLICT'), 'gan-vai-tro');
-      expect(store.xungDot()).toBeTrue();
+      store.xuLyLoi(loiApi('CORE.CONCURRENCY.CONFLICT'), 'sua');
+      expect(store.xungDot()).toBe(true);
 
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a'], xong);
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a'), xong);
 
       expect(store.hopXacNhanGo()).toBe(1);
-      expect(store.loiHop()).withContext('loiHop').toBeNull();
-      expect(store.xungDot()).withContext('xungDot').toBeFalse();
+      expect(store.loiHop(), 'loiHop').toBeNull();
+      expect(store.xungDot(), 'xungDot').toBe(false);
     });
 
-    // users.md §7: `roleIds` quá 50 phần tử → VALIDATION.FAILED, fieldErrors["RoleIds"] mã
-    // CORE.VALIDATION.MAX_ITEMS, messageParams { MaxItems }. Hộp gán không có ô nào để gắn
-    // (10-nguoi-dung.md: "không gắn vào ô") → banner phải mang CÂU CỦA LỖI ĐÓ kèm tham số, không
-    // phải câu chung "kiểm tra lại các trường được đánh dấu" (09-forms-validation.md §4.3).
-    it('VALIDATION.FAILED kèm fieldErrors RoleIds MAX_ITEMS → banner mang câu MAX_ITEMS với tham số MaxItems', () => {
-      service.ganVaiTro.and.returnValue(
+    // users.md §6: `fieldErrors["RoleIds"]` (REQUIRED, MAX_ITEMS) hiện dưới ô "Vai trò", không ở banner.
+    it('VALIDATION.FAILED kèm fieldErrors RoleIds → lỗi nằm dưới ô Vai trò (roleIds), banner trống', () => {
+      service.suaThongTin.mockReturnValue(
         throwError(() =>
           loiApi('CORE.VALIDATION.FAILED', {
-            RoleIds: [{ code: 'CORE.VALIDATION.MAX_ITEMS', messageParams: { MaxItems: '50' } }],
+            RoleIds: [{ code: 'CORE.VALIDATION.REQUIRED', messageParams: null }],
           }),
         ),
       );
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b'], xong);
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a', 'b'), xong);
 
-      expect(store.loiHop()).toBe('[loi.CORE.VALIDATION.MAX_ITEMS:{"MaxItems":"50"}]');
-      expect(store.hopDangMo()).toBe('gan-vai-tro');
+      expect(store.loiSua().roleIds).toBe('[loi.CORE.VALIDATION.REQUIRED]');
+      expect(store.loiHop()).toBeNull();
       expect(xong).not.toHaveBeenCalled();
     });
 
-    it('VALIDATION.FAILED KHÔNG kèm fieldErrors → banner mang câu của chính mã', () => {
-      service.ganVaiTro.and.returnValue(throwError(() => loiApi('CORE.VALIDATION.FAILED')));
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b'], xong);
-      expect(store.loiHop()).toBe('[loi.CORE.VALIDATION.FAILED]');
+    it('mã lỗi khác → banner theo mã; DUPLICATE_ROLE_ENTRY là lỗi dựng payload nên cũng lên banner', () => {
+      service.suaThongTin.mockReturnValue(
+        throwError(() => loiApi('CORE.USER.DUPLICATE_ROLE_ENTRY')),
+      );
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a', 'b'), xong);
+      expect(store.loiHop()).toBe('[loi.CORE.USER.DUPLICATE_ROLE_ENTRY]');
     });
 
-    it('mã lỗi khác → banner theo mã', () => {
-      service.ganVaiTro.and.returnValue(throwError(() => loiApi('CORE.USER.SOMETHING')));
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b'], xong);
-      expect(store.loiHop()).toBe('[loi.CORE.USER.SOMETHING]');
+    it('đang gửi → dangGui() bật; bấm lần hai không gửi thêm, không mở hộp hỏi gỡ', () => {
+      service.suaThongTin.mockReturnValue(new Subject<void>());
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a', 'b'), xong);
+      expect(store.dangGui()).toBe(true);
+
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA('a', 'b'), xong);
+      store.yeuCauSua(CO_HAI_VAI_TRO, SUA(), xong);
+
+      expect(service.suaThongTin).toHaveBeenCalledTimes(1);
+      expect(store.hopXacNhanGo()).toBeNull();
+    });
+  });
+
+  describe('Buộc đăng xuất (users.md §14, ADR-0160)', () => {
+    it('moXacNhanBuocDangXuat() mở hộp xác nhận và xoá dấu vết của lần trước', () => {
+      datDauVet(store);
+
+      store.moXacNhanBuocDangXuat();
+
+      expect(store.hienThiXacNhanBuocDangXuat()).toBe(true);
+      expect(store.loiHop()).toBeNull();
+      expect(store.xungDot()).toBe(false);
     });
 
-    it('đang gửi → dangGui() bật', () => {
-      service.ganVaiTro.and.returnValue(new Subject<void>());
-      store.yeuCauGanVaiTro(CO_HAI_VAI_TRO, ['a', 'b'], xong);
-      expect(store.dangGui()).toBeTrue();
+    it('THÀNH CÔNG → đóng hộp, toast kèm tên đăng nhập, gọi xong() (tải lại — thao tác đổi version)', () => {
+      service.buocDangXuat.mockReturnValue(of(undefined));
+      store.moXacNhanBuocDangXuat();
+
+      store.xacNhanBuocDangXuat(NGUOI_DUNG, xong);
+
+      expect(service.buocDangXuat).toHaveBeenCalledExactlyOnceWith('u1');
+      expect(store.hienThiXacNhanBuocDangXuat()).toBe(false);
+      expect(toast.thanhCong).toHaveBeenCalledExactlyOnceWith(
+        '[nguoiDung.thongBao.buocDangXuatThanhCong:{"tenDangNhap":"an.nguyen"}]',
+      );
+      expect(xong).toHaveBeenCalledTimes(1);
+    });
+
+    it('lỗi của luật 3, luật 4 (422 CANNOT_LOCK_SELF, 403 SYSTEM_ROLE_LOCK_FORBIDDEN) → khối lỗi trong chính hộp, hộp giữ mở, không tải lại', () => {
+      store.moXacNhanBuocDangXuat();
+
+      service.buocDangXuat.mockReturnValue(throwError(() => loiApi('CORE.USER.CANNOT_LOCK_SELF')));
+      store.xacNhanBuocDangXuat(NGUOI_DUNG, xong);
+      expect(store.loiHop()).toBe('[loi.CORE.USER.CANNOT_LOCK_SELF]');
+
+      service.buocDangXuat.mockReturnValue(
+        throwError(() => loiApi('CORE.USER.SYSTEM_ROLE_LOCK_FORBIDDEN')),
+      );
+      store.xacNhanBuocDangXuat(NGUOI_DUNG, xong);
+
+      expect(store.loiHop()).toBe('[loi.CORE.USER.SYSTEM_ROLE_LOCK_FORBIDDEN]');
+      expect(store.hienThiXacNhanBuocDangXuat()).toBe(true);
+      expect(benHienLoi.daHien).toHaveLength(0);
+      expect(toast.loi).not.toHaveBeenCalled();
+      expect(toast.canhBao).not.toHaveBeenCalled();
+      expect(xong).not.toHaveBeenCalled();
+    });
+
+    it('409 (lần thử lại duy nhất của máy chủ cũng trượt) → câu xung đột ngay trong hộp, không banner warning', () => {
+      service.buocDangXuat.mockReturnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
+      store.moXacNhanBuocDangXuat();
+
+      store.xacNhanBuocDangXuat(NGUOI_DUNG, xong);
+
+      expect(store.loiHop()).toBe('[loi.CORE.CONCURRENCY.CONFLICT]');
+      expect(store.xungDot()).toBe(false);
+      expect(store.hienThiXacNhanBuocDangXuat()).toBe(true);
+    });
+
+    it('huyXacNhanBuocDangXuat() đóng hộp VÀ xoá lỗi; đang gửi thì bị khoá; bấm hai lần chỉ một request', () => {
+      const nguon = new Subject<void>();
+      service.buocDangXuat.mockReturnValue(nguon);
+      store.moXacNhanBuocDangXuat();
+
+      store.xacNhanBuocDangXuat(NGUOI_DUNG, xong);
+      store.xacNhanBuocDangXuat(NGUOI_DUNG, xong);
+      store.huyXacNhanBuocDangXuat();
+
+      expect(service.buocDangXuat).toHaveBeenCalledTimes(1);
+      expect(store.hienThiXacNhanBuocDangXuat()).toBe(true);
+
+      nguon.error(loiApi('CORE.USER.CANNOT_LOCK_SELF'));
+      expect(store.loiHop()).not.toBeNull();
+      store.huyXacNhanBuocDangXuat();
+      expect(store.hienThiXacNhanBuocDangXuat()).toBe(false);
+      expect(store.loiHop()).toBeNull();
     });
   });
 
@@ -524,54 +628,55 @@ describe('HopChiTietNguoiDungStore', () => {
 
       store.moXacNhanKhoa();
 
-      expect(store.hienThiXacNhanKhoa()).toBeTrue();
+      expect(store.hienThiXacNhanKhoa()).toBe(true);
       expect(store.loiHop()).toBeNull();
-      expect(store.xungDot()).toBeFalse();
+      expect(store.xungDot()).toBe(false);
     });
 
     it('THÀNH CÔNG → đóng hộp xác nhận, toast, gọi xong(); gửi kèm version', () => {
-      service.khoa.and.returnValue(of(undefined));
+      service.khoa.mockReturnValue(of(undefined));
       store.moXacNhanKhoa();
 
       store.xacNhanKhoa(NGUOI_DUNG, xong);
 
-      expect(service.khoa).toHaveBeenCalledOnceWith('u1', { version: 'v-7' });
-      expect(store.hienThiXacNhanKhoa()).toBeFalse();
-      expect(toast.thanhCong).toHaveBeenCalledOnceWith(
+      expect(service.khoa).toHaveBeenCalledExactlyOnceWith('u1', { version: 'v-7' });
+      expect(store.hienThiXacNhanKhoa()).toBe(false);
+      expect(toast.thanhCong).toHaveBeenCalledExactlyOnceWith(
         '[nguoiDung.thongBao.khoaThanhCong:{"tenDangNhap":"an.nguyen"}]',
       );
       expect(xong).toHaveBeenCalledTimes(1);
     });
 
-    // Hộp xác nhận khoá KHÔNG có chỗ hiện `xungDot`, và service tắt toast của interceptor — nên
-    // nhánh này là chỗ duy nhất người dùng biết bản ghi đã đổi. Không được im, và không được để
-    // gửi lại cùng `version` cũ (xung đột lặp vô tận).
-    it('CONFLICT → cảnh báo cho người dùng, đóng hộp, tải lại (xong()) để lấy version mới', () => {
-      service.khoa.and.returnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
+    // Hộp xác nhận khoá KHÔNG có chỗ hiện `xungDot`, và request mang `MAN_TU_HIEN_LOI` — nên nhánh này là chỗ
+    // duy nhất người dùng biết bản ghi đã đổi. Không được im, và không được để gửi lại cùng `version` cũ (xung đột
+    // lặp vô tận). Kênh: toast CẢNH BÁO (2026-11-18), cùng câu.
+    it('CONFLICT → toast cảnh báo cho người dùng, đóng hộp xác nhận, tải lại (xong()) để lấy version mới', () => {
+      service.khoa.mockReturnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
       store.moXacNhanKhoa();
 
       store.xacNhanKhoa(NGUOI_DUNG, xong);
 
-      expect(toast.canhBao).toHaveBeenCalledOnceWith('[loi.CORE.CONCURRENCY.CONFLICT]');
-      expect(store.hienThiXacNhanKhoa()).toBeFalse();
-      expect(store.dangGui()).toBeFalse();
+      expect(toast.canhBao).toHaveBeenCalledExactlyOnceWith('[loi.CORE.CONCURRENCY.CONFLICT]');
+      expect(benHienLoi.daHien).toHaveLength(0);
+      expect(store.hienThiXacNhanKhoa()).toBe(false);
+      expect(store.dangGui()).toBe(false);
       expect(xong).toHaveBeenCalledTimes(1);
     });
 
     it('mã lỗi khác → banner trong hộp xác nhận, hộp giữ mở, không tải lại', () => {
-      service.khoa.and.returnValue(throwError(() => loiApi('CORE.USER.CANNOT_LOCK_SELF')));
+      service.khoa.mockReturnValue(throwError(() => loiApi('CORE.USER.CANNOT_LOCK_SELF')));
       store.moXacNhanKhoa();
 
       store.xacNhanKhoa(NGUOI_DUNG, xong);
 
       expect(store.loiHop()).toBe('[loi.CORE.USER.CANNOT_LOCK_SELF]');
-      expect(store.hienThiXacNhanKhoa()).toBeTrue();
+      expect(store.hienThiXacNhanKhoa()).toBe(true);
       expect(xong).not.toHaveBeenCalled();
     });
 
-    // Hộp xác nhận không có form nào để gắn `fieldErrors` — cùng luật với hộp Gán vai trò (§6.2).
+    // Hộp xác nhận không có form nào để gắn `fieldErrors` (§6.2).
     it('mã kèm fieldErrors → banner trong hộp xác nhận mang câu của MÃ CON, không phải mã gốc', () => {
-      service.khoa.and.returnValue(
+      service.khoa.mockReturnValue(
         throwError(() => loiApi('CORE.USER.MA_NGOAI_DANH_SACH', { KhoaLa: BAT_BUOC })),
       );
       store.moXacNhanKhoa();
@@ -579,13 +684,13 @@ describe('HopChiTietNguoiDungStore', () => {
       store.xacNhanKhoa(NGUOI_DUNG, xong);
 
       expect(store.loiHop()).toBe('[loi.CORE.VALIDATION.REQUIRED]');
-      expect(store.hienThiXacNhanKhoa()).toBeTrue();
+      expect(store.hienThiXacNhanKhoa()).toBe(true);
       expect(xong).not.toHaveBeenCalled();
     });
 
     // users.md §2 luật 4: đích là tài khoản vận hành hệ thống thì luôn chặn, cùng mã (403 nghiệp vụ).
-    it('403 SYSTEM_ROLE_LOCK_FORBIDDEN → banner trong hộp xác nhận, hộp giữ mở, không toast, không tải lại', () => {
-      service.khoa.and.returnValue(
+    it('403 SYSTEM_ROLE_LOCK_FORBIDDEN → banner trong hộp xác nhận, hộp giữ mở, không hộp thông báo, không tải lại', () => {
+      service.khoa.mockReturnValue(
         throwError(() => loiApi('CORE.USER.SYSTEM_ROLE_LOCK_FORBIDDEN')),
       );
       store.moXacNhanKhoa();
@@ -593,46 +698,48 @@ describe('HopChiTietNguoiDungStore', () => {
       store.xacNhanKhoa(NGUOI_DUNG, xong);
 
       expect(store.loiHop()).toBe('[loi.CORE.USER.SYSTEM_ROLE_LOCK_FORBIDDEN]');
-      expect(store.hienThiXacNhanKhoa()).toBeTrue();
+      expect(store.hienThiXacNhanKhoa()).toBe(true);
+      expect(benHienLoi.daHien).toHaveLength(0);
       expect(toast.loi).not.toHaveBeenCalled();
+      expect(toast.canhBao).not.toHaveBeenCalled();
       expect(xong).not.toHaveBeenCalled();
     });
 
     it('huyXacNhanKhoa() đóng hộp VÀ xoá lỗi để hộp Sửa/Đặt lại mở sau đó không mang câu của lần khoá', () => {
-      service.khoa.and.returnValue(throwError(() => loiApi('CORE.USER.CANNOT_LOCK_SELF')));
+      service.khoa.mockReturnValue(throwError(() => loiApi('CORE.USER.CANNOT_LOCK_SELF')));
       store.moXacNhanKhoa();
       store.xacNhanKhoa(NGUOI_DUNG, xong);
       expect(store.loiHop()).not.toBeNull();
 
       store.huyXacNhanKhoa();
 
-      expect(store.hienThiXacNhanKhoa()).toBeFalse();
-      expect(store.loiHop()).withContext('ngay sau khi huỷ').toBeNull();
-      expect(store.xungDot()).toBeFalse();
+      expect(store.hienThiXacNhanKhoa()).toBe(false);
+      expect(store.loiHop(), 'ngay sau khi huỷ').toBeNull();
+      expect(store.xungDot()).toBe(false);
 
       store.moHopSua(NGUOI_DUNG);
-      expect(store.loiHop()).withContext('sau khi mở hộp Sửa').toBeNull();
+      expect(store.loiHop(), 'sau khi mở hộp Sửa').toBeNull();
     });
 
     it('đang gửi → huyXacNhanKhoa() bị khoá', () => {
-      service.khoa.and.returnValue(new Subject<void>());
+      service.khoa.mockReturnValue(new Subject<void>());
       store.moXacNhanKhoa();
       store.xacNhanKhoa(NGUOI_DUNG, xong);
 
       store.huyXacNhanKhoa();
 
-      expect(store.hienThiXacNhanKhoa()).toBeTrue();
+      expect(store.hienThiXacNhanKhoa()).toBe(true);
     });
   });
 
   describe('Mở khoá', () => {
     it('THÀNH CÔNG → toast kèm tên đăng nhập, gọi xong(); gửi kèm version', () => {
-      service.moKhoa.and.returnValue(of(undefined));
+      service.moKhoa.mockReturnValue(of(undefined));
 
       store.moKhoa(NGUOI_DUNG, xong);
 
-      expect(service.moKhoa).toHaveBeenCalledOnceWith('u1', { version: 'v-7' });
-      expect(toast.thanhCong).toHaveBeenCalledOnceWith(
+      expect(service.moKhoa).toHaveBeenCalledExactlyOnceWith('u1', { version: 'v-7' });
+      expect(toast.thanhCong).toHaveBeenCalledExactlyOnceWith(
         '[nguoiDung.thongBao.moKhoaThanhCong:{"tenDangNhap":"an.nguyen"}]',
       );
       expect(xong).toHaveBeenCalledTimes(1);
@@ -640,49 +747,59 @@ describe('HopChiTietNguoiDungStore', () => {
 
     it('bấm đúp: gọi moKhoa() hai lần liên tiếp → chỉ MỘT request; xong thì hạ cờ và cho gửi lại', () => {
       const nguon = new Subject<void>();
-      service.moKhoa.and.returnValue(nguon);
+      service.moKhoa.mockReturnValue(nguon);
 
       store.moKhoa(NGUOI_DUNG, xong);
-      expect(store.dangGui()).toBeTrue();
+      expect(store.dangGui()).toBe(true);
       store.moKhoa(NGUOI_DUNG, xong);
 
       expect(service.moKhoa).toHaveBeenCalledTimes(1);
 
       nguon.next();
       nguon.complete();
-      expect(store.dangGui()).toBeFalse();
+      expect(store.dangGui()).toBe(false);
       expect(xong).toHaveBeenCalledTimes(1);
 
-      service.moKhoa.and.returnValue(of(undefined));
+      service.moKhoa.mockReturnValue(of(undefined));
       store.moKhoa(NGUOI_DUNG, xong);
       expect(service.moKhoa).toHaveBeenCalledTimes(2);
     });
 
     it('lỗi → cờ đang gửi cũng được hạ (không kẹt nút)', () => {
-      service.moKhoa.and.returnValue(throwError(() => loiApi('CORE.USER.SOMETHING')));
+      service.moKhoa.mockReturnValue(throwError(() => loiApi('CORE.USER.SOMETHING')));
       store.moKhoa(NGUOI_DUNG, xong);
-      expect(store.dangGui()).toBeFalse();
+      expect(store.dangGui()).toBe(false);
     });
 
-    it('CONFLICT → cảnh báo và tải lại, không toast lỗi', () => {
-      service.moKhoa.and.returnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
+    it('CONFLICT → toast CẢNH BÁO (không phải toast lỗi, không hộp) cùng câu, rồi tải lại', () => {
+      service.moKhoa.mockReturnValue(throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT')));
 
       store.moKhoa(NGUOI_DUNG, xong);
 
-      expect(toast.canhBao).toHaveBeenCalledOnceWith('[loi.CORE.CONCURRENCY.CONFLICT]');
+      expect(toast.canhBao).toHaveBeenCalledExactlyOnceWith('[loi.CORE.CONCURRENCY.CONFLICT]');
       expect(toast.loi).not.toHaveBeenCalled();
+      expect(benHienLoi.daHien).toHaveLength(0);
       expect(xong).toHaveBeenCalledTimes(1);
     });
 
-    // Service tắt toast chung nên toast này là thông báo DUY NHẤT — phải mang traceId (fe-api-client.md §1.1).
-    it('mã khác → toast lỗi theo mã KÈM traceId; mất mạng → câu dự phòng, traceId null', () => {
-      service.moKhoa.and.returnValue(throwError(() => loiApi('CORE.USER.SOMETHING')));
+    // Request mang `MAN_TU_HIEN_LOI` nên thông báo này là DUY NHẤT — phải mang traceId (fe-api-client.md §1.1).
+    // Kênh (2026-11-18): lỗi 4xx thường là toast LỖI kèm traceId ở dòng chi tiết; mất kết nối vào hộp thông báo.
+    it('mã khác → toast lỗi theo mã KÈM traceId; mất mạng → hộp câu dự phòng, traceId null', () => {
+      service.moKhoa.mockReturnValue(throwError(() => loiApi('CORE.USER.SOMETHING')));
       store.moKhoa(NGUOI_DUNG, xong);
-      expect(toast.loi).toHaveBeenCalledWith('[loi.CORE.USER.SOMETHING]', 't');
+      expect(toast.loi).toHaveBeenCalledExactlyOnceWith('[loi.CORE.USER.SOMETHING]', {
+        details: '[chung.thongBao.maTheoDoi:{"traceId":"t"}]',
+      });
+      expect(benHienLoi.daHien).toHaveLength(0);
 
-      service.moKhoa.and.returnValue(throwError(() => new Error('boom')));
+      service.moKhoa.mockReturnValue(throwError(() => new Error('boom')));
       store.moKhoa(NGUOI_DUNG, xong);
-      expect(toast.loi).toHaveBeenCalledWith('[loi.CORE.CLIENT.NO_CONNECTION]', null);
+      expect(benHienLoi.daHien.at(-1)).toMatchObject({
+        cau: '[loi.CORE.CLIENT.NO_CONNECTION]',
+        traceId: null,
+      });
+      expect(benHienLoi.daHien).toHaveLength(1);
+      expect(toast.loi).toHaveBeenCalledTimes(1);
       expect(xong).not.toHaveBeenCalled();
     });
   });
@@ -693,20 +810,20 @@ describe('HopChiTietNguoiDungStore', () => {
   describe('chống gửi hai lần — mọi luồng ghi: gọi lần hai khi lần một chưa xong → chỉ MỘT request', () => {
     it('guiSua', () => {
       const nguon = new Subject<void>();
-      service.suaThongTin.and.returnValue(nguon);
+      service.suaThongTin.mockReturnValue(nguon);
       store.moHopSua(NGUOI_DUNG);
 
-      store.guiSua(NGUOI_DUNG, xong);
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
 
       expect(service.suaThongTin).toHaveBeenCalledTimes(1);
       nguon.next();
       nguon.complete();
-      expect(store.dangGui()).toBeFalse();
+      expect(store.dangGui()).toBe(false);
     });
 
     it('guiDatLai', () => {
-      service.datLaiMatKhau.and.returnValue(new Subject<void>());
+      service.datLaiMatKhau.mockReturnValue(new Subject<void>());
       store.moHopDatLai();
       store.formDatLai.setValue({ tempPassword: 'Tam-Pass-1' });
 
@@ -717,7 +834,7 @@ describe('HopChiTietNguoiDungStore', () => {
     });
 
     it('guiDatLai: lần hai KHÔNG làm hỏng trạng thái của lần một (daGui/loiHop giữ nguyên)', () => {
-      service.datLaiMatKhau.and.returnValue(new Subject<void>());
+      service.datLaiMatKhau.mockReturnValue(new Subject<void>());
       store.moHopDatLai();
       store.formDatLai.setValue({ tempPassword: 'Tam-Pass-1' });
       store.guiDatLai(NGUOI_DUNG, xong);
@@ -728,47 +845,50 @@ describe('HopChiTietNguoiDungStore', () => {
       expect(store.loiHop()).toBe('[loi.CORE.USER.SOMETHING]');
     });
 
-    it('yeuCauGanVaiTro (không gỡ vai trò) và xacNhanGoVaiTro', () => {
-      service.ganVaiTro.and.returnValue(new Subject<void>());
+    it('yeuCauSua (không gỡ vai trò) và xacNhanGoVaiTro', () => {
+      service.suaThongTin.mockReturnValue(new Subject<void>());
       const co = { ...NGUOI_DUNG, roles: [{ id: 'a', name: 'A', isSystem: false }] };
+      store.moHopSua(co);
 
-      store.yeuCauGanVaiTro(co, ['a', 'b'], xong);
-      store.yeuCauGanVaiTro(co, ['a', 'b'], xong);
-      expect(service.ganVaiTro).toHaveBeenCalledTimes(1);
+      store.yeuCauSua(co, { kieu: 'sua', tapDich: ['a', 'b'] }, xong);
+      store.yeuCauSua(co, { kieu: 'sua', tapDich: ['a', 'b'] }, xong);
+      expect(service.suaThongTin).toHaveBeenCalledTimes(1);
 
       // Đang gửi thì cũng không mở hộp hỏi gỡ.
-      store.yeuCauGanVaiTro(co, [], xong);
+      store.yeuCauSua(co, { kieu: 'sua', tapDich: ['x'] }, xong);
       expect(store.hopXacNhanGo()).toBeNull();
-      expect(service.ganVaiTro).toHaveBeenCalledTimes(1);
+      expect(service.suaThongTin).toHaveBeenCalledTimes(1);
     });
 
     it('xacNhanGoVaiTro: xác nhận hai lần liên tiếp → một request', () => {
-      service.ganVaiTro.and.returnValue(new Subject<void>());
+      service.suaThongTin.mockReturnValue(new Subject<void>());
       const co = { ...NGUOI_DUNG, roles: [{ id: 'a', name: 'A', isSystem: false }] };
-      store.yeuCauGanVaiTro(co, [], xong);
+      store.moHopSua(co);
+      store.yeuCauSua(co, { kieu: 'sua', tapDich: ['b'] }, xong);
 
       store.xacNhanGoVaiTro();
       store.xacNhanGoVaiTro();
 
-      expect(service.ganVaiTro).toHaveBeenCalledTimes(1);
+      expect(service.suaThongTin).toHaveBeenCalledTimes(1);
     });
 
     it('xacNhanGoVaiTro khi đang có một lần ghi khác chạy (dangGui) → không gửi thêm', () => {
       const co = { ...NGUOI_DUNG, roles: [{ id: 'a', name: 'A', isSystem: false }] };
-      store.yeuCauGanVaiTro(co, [], xong);
+      store.moHopSua(co);
+      store.yeuCauSua(co, { kieu: 'sua', tapDich: ['b'] }, xong);
       expect(store.hopXacNhanGo()).toBe(1);
       // Một lần ghi KHÁC (khoá) đang bay → `dangGui` bật bằng đường thật của store.
-      service.khoa.and.returnValue(new Subject<void>());
+      service.khoa.mockReturnValue(new Subject<void>());
       store.xacNhanKhoa(NGUOI_DUNG, xong);
-      expect(store.dangGui()).toBeTrue();
+      expect(store.dangGui()).toBe(true);
 
       store.xacNhanGoVaiTro();
 
-      expect(service.ganVaiTro).not.toHaveBeenCalled();
+      expect(service.suaThongTin).not.toHaveBeenCalled();
     });
 
     it('xacNhanKhoa', () => {
-      service.khoa.and.returnValue(new Subject<void>());
+      service.khoa.mockReturnValue(new Subject<void>());
       store.moXacNhanKhoa();
 
       store.xacNhanKhoa(NGUOI_DUNG, xong);
@@ -778,11 +898,11 @@ describe('HopChiTietNguoiDungStore', () => {
     });
 
     it('xong một lần thì gửi lại được (cờ hạ)', () => {
-      service.suaThongTin.and.returnValue(of(undefined));
+      service.suaThongTin.mockReturnValue(of(undefined));
       store.moHopSua(NGUOI_DUNG);
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       store.moHopSua(NGUOI_DUNG);
-      store.guiSua(NGUOI_DUNG, xong);
+      store.yeuCauSua(NGUOI_DUNG, GIU, xong);
       expect(service.suaThongTin).toHaveBeenCalledTimes(2);
     });
   });
@@ -791,7 +911,7 @@ describe('HopChiTietNguoiDungStore', () => {
     const cachMo: readonly [string, (s: HopChiTietNguoiDungStore) => void][] = [
       ['moHopSua', (s) => s.moHopSua(NGUOI_DUNG)],
       ['moHopDatLai', (s) => s.moHopDatLai()],
-      ['moHopGanVaiTro', (s) => s.moHopGanVaiTro()],
+      ['moXacNhanBuocDangXuat', (s) => s.moXacNhanBuocDangXuat()],
     ];
 
     for (const [ten, mo] of cachMo) {
@@ -800,9 +920,9 @@ describe('HopChiTietNguoiDungStore', () => {
 
         mo(store);
 
-        expect(store.daGui()).withContext('daGui').toBeFalse();
-        expect(store.loiHop()).withContext('loiHop').toBeNull();
-        expect(store.xungDot()).withContext('xungDot').toBeFalse();
+        expect(store.daGui(), 'daGui').toBe(false);
+        expect(store.loiHop(), 'loiHop').toBeNull();
+        expect(store.xungDot(), 'xungDot').toBe(false);
       });
     }
   });
@@ -815,23 +935,23 @@ describe('HopChiTietNguoiDungStore', () => {
       store.dong();
 
       expect(store.hopDangMo()).toBeNull();
-      expect(store.daGui()).toBeFalse();
+      expect(store.daGui()).toBe(false);
       expect(store.loiHop()).toBeNull();
-      expect(store.xungDot()).toBeFalse();
+      expect(store.xungDot()).toBe(false);
     });
 
     it('onDismissAttempted() hỏi; huyXacNhanHuy() giữ hộp; xacNhanHuy() đóng hộp', () => {
       store.moHopSua(NGUOI_DUNG);
       store.onDismissAttempted();
-      expect(store.hienThiXacNhanHuy()).toBeTrue();
+      expect(store.hienThiXacNhanHuy()).toBe(true);
 
       store.huyXacNhanHuy();
-      expect(store.hienThiXacNhanHuy()).toBeFalse();
+      expect(store.hienThiXacNhanHuy()).toBe(false);
       expect(store.hopDangMo()).toBe('sua');
 
       store.onDismissAttempted();
       store.xacNhanHuy();
-      expect(store.hienThiXacNhanHuy()).toBeFalse();
+      expect(store.hienThiXacNhanHuy()).toBe(false);
       expect(store.hopDangMo()).toBeNull();
     });
   });
@@ -870,8 +990,8 @@ describe('HopChiTietNguoiDungStore — câu lỗi trùng email qua bảng dịch
   });
 
   async function dung(loader: Type<TranslateLoader>): Promise<HopChiTietNguoiDungStore> {
-    const service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', ['suaThongTin']);
-    service.suaThongTin.and.returnValue(throwError(() => TRUNG_EMAIL));
+    const service = { suaThongTin: vi.fn<NguoiDungService['suaThongTin']>() };
+    service.suaThongTin.mockReturnValue(throwError(() => TRUNG_EMAIL));
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -879,7 +999,9 @@ describe('HopChiTietNguoiDungStore — câu lỗi trùng email qua bảng dịch
         { provide: NguoiDungService, useValue: service },
         {
           provide: ToastService,
-          useValue: jasmine.createSpyObj<ToastService>('ToastService', ['thanhCong', 'loi']),
+          useValue: {
+            thanhCong: vi.fn<ToastService['thanhCong']>(),
+          },
         },
         provideTranslateService({
           lang: 'vi',
@@ -896,18 +1018,20 @@ describe('HopChiTietNguoiDungStore — câu lỗi trùng email qua bảng dịch
 
   it('câu dưới ô Email mang địa chỉ thật, không còn "{{Email}}"; hộp không có banner', async () => {
     const store = await dung(ViJsonThatLoader);
-    store.guiSua(NGUOI_DUNG, () => undefined);
+    store.yeuCauSua(NGUOI_DUNG, GIU, () => undefined);
 
-    expect(store.formSua.controls.email.errors?.['server']).toEqual(['Email an@b.vn đã tồn tại.']);
+    expect(store.formSua.controls.email.errors?.['server']).toStrictEqual([
+      'Email an@b.vn đã tồn tại.',
+    ]);
     expect(store.loiSua().email).toBe('Email an@b.vn đã tồn tại.');
     expect(store.loiHop()).toBeNull();
   });
 
   it('bảng dịch thiếu khoá → câu dưới ô là câu BE gửi kèm, không phải khoá dịch thô', async () => {
     const store = await dung(BangDichRongLoader);
-    store.guiSua(NGUOI_DUNG, () => undefined);
+    store.yeuCauSua(NGUOI_DUNG, GIU, () => undefined);
 
-    expect(store.formSua.controls.email.errors?.['server']).toEqual([
+    expect(store.formSua.controls.email.errors?.['server']).toStrictEqual([
       'Email an@b.vn already exists.',
     ]);
   });

@@ -1,0 +1,53 @@
+// Design/Components/Tooltip.md — lời chú nổi neo vào phần tử: nền đảo, không bóng, không viền; hiện mờ `opacity`, ẩn
+// tức thì; không chiếm chỗ, không `backdrop-filter`. Khe với phần tử neo là `margin` ở phía CDK đặt panel (CDK lật phía
+// khi thiếu chỗ), nên không có số đo viết cứng trong TypeScript.
+@use '../token' as tp;
+
+@layer core.components {
+  .core-tooltip-pane {
+    pointer-events: auto;
+  }
+
+  .core-tooltip {
+    display: block;
+    box-sizing: border-box;
+    max-inline-size: tp.$max-width;
+    padding: tp.$padding-block tp.$padding-inline;
+    border-radius: tp.$radius;
+    background: tp.$bg;
+    color: tp.$text;
+    font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    overflow-wrap: anywhere;
+    animation: core-tooltip-in var(--core-motion-duration-fast) var(--core-motion-ease-standard);
+  }
+
+  .core-tooltip-pane--above .core-tooltip {
+    margin-block-end: tp.$offset;
+  }
+
+  .core-tooltip-pane--below .core-tooltip {
+    margin-block-start: tp.$offset;
+  }
+
+  .core-tooltip-pane--end .core-tooltip {
+    margin-inline-start: tp.$offset;
+  }
+
+  .core-tooltip-pane--start .core-tooltip {
+    margin-inline-end: tp.$offset;
+  }
+
+  @keyframes core-tooltip-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // Chế độ màu cưỡng bức: viền hệ thống để panel không biến mất.
+  @media (forced-colors: active) {
+    .core-tooltip {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

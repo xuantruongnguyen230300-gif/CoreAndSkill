@@ -1,0 +1,50 @@
+<app-trung-bay-muc
+  ma="progress"
+  tieuDe="Progress"
+  moTa="Thanh tiến độ của một đại lượng đã biết tổng; con số cạnh thanh do nơi dùng đặt."
+>
+  <app-trung-bay-hang tieuDe="Bốn tông">
+    @for (t of tong; track t) {
+      <app-trung-bay-mau [nhan]="t" rong>
+        <div class="thanh">
+          <core-progress
+            [value]="60"
+            [tone]="t"
+            label="Tỉ lệ nộp hồ sơ"
+            [valueText]="60 + ' trên ' + 100 + ' hồ sơ'"
+          />
+          <span class="thanh__so">60%</span>
+        </div>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Giá trị">
+    @for (v of muc; track v) {
+      <app-trung-bay-mau [nhan]="'value=' + v" rong>
+        <div class="thanh">
+          <core-progress [value]="v" label="Tỉ lệ nộp hồ sơ" />
+          <span class="thanh__so">{{ v }}%</span>
+        </div>
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="Giá trị vượt max → kẹp ở max" rong>
+      <div class="thanh">
+        <core-progress [value]="150" tone="danger" label="Tỉ lệ nộp hồ sơ" />
+        <span class="thanh__so">150/100</span>
+      </div>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="max khác 100" rong>
+      <div class="thanh">
+        <core-progress
+          [value]="3"
+          [max]="5"
+          tone="success"
+          label="Các bước đã xong"
+          [valueText]="3 + ' trên ' + 5 + ' bước'"
+        />
+        <span class="thanh__so">3/5</span>
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

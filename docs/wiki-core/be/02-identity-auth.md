@@ -208,7 +208,7 @@ Ba phương án, và vì sao chọn phương án thứ ba:
 - **Không đường nào đặt cờ lên một tài khoản ĐÃ TỒN TẠI.** Cờ chỉ sinh ra **cùng lúc** với chính tài khoản mang nó — bởi lệnh bootstrap lúc cài đặt, bởi `POST /system/tenants` khi tạo một đơn vị mới, hoặc bởi `POST /system/tenants/{id}/admins` khi tạo thêm tài khoản quản trị ([`../../contracts/tenants.md`](../../contracts/tenants.md) §2, §6); cả ba đi qua service tạo đơn vị dùng chung ([`../../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../../adr/0023-dich-vu-tao-don-vi-dung-chung.md)). Luật **M12**.
 - Lệnh bootstrap tạo đơn vị hệ thống, đơn vị nghiệp vụ đầu tiên và hai tài khoản: `superadmin` mang `is_system_operator` **và** cờ bắt buộc đổi mật khẩu ở đơn vị hệ thống; `admin` mang cờ này cùng cờ **bắt buộc đổi mật khẩu ở lần đăng nhập đầu** ở đơn vị nghiệp vụ đầu tiên ([`../../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../../adr/0023-dich-vu-tao-don-vi-dung-chung.md)). Việc tạo được ghi vào nhật ký kiểm toán. Máy dev và bản thật dùng cùng lệnh đó — [`17-multi-tenant.md`](17-multi-tenant.md) §10.
 - Phản hồi phiên lấy `permissions` từ tập quyền hiệu lực mà **chính bộ kiểm quyền** cấp — nên tài khoản mang cờ nhận toàn bộ danh mục mà handler phiên không đọc cờ, và luật *"một chỗ"* ở bảng rủi ro dưới vẫn giữ; FE không có nhánh riêng cho cờ — [`../../quy-uoc/be-api-controller.md`](../../quy-uoc/be-api-controller.md) §4.3 · [`../../contracts/auth.md`](../../contracts/auth.md) §5.
-- Sau khi dựng xong bộ vai trò thật, tài khoản mang cờ **tự từ bỏ** cờ qua endpoint từ bỏ ở [`../../contracts/profile.md`](../../contracts/profile.md): một chiều, và bị từ chối khi đơn vị chưa có tài khoản nào khác giữ `core.permission.write` qua vai trò — chống tự khoá khỏi màn phân quyền. Luật M12 cấm **bật** cờ trên tài khoản đã tồn tại, không cấm tắt.
+- Sau khi dựng xong bộ vai trò thật, tài khoản mang cờ **tự từ bỏ** cờ qua endpoint từ bỏ ở [`../../contracts/profile.md`](../../contracts/profile.md): một chiều, và bị từ chối khi đơn vị chưa có tài khoản nào khác giữ `core.role.grant` qua vai trò — chống tự khoá khỏi màn phân quyền. Luật M12 cấm **bật** cờ trên tài khoản đã tồn tại, không cấm tắt.
 
 **Rủi ro của phương án này và cách canh:**
 
@@ -318,13 +318,16 @@ Tài khoản do quản trị viên tạo mang mật khẩu tạm. Cần một c�
 
 | Tình huống | Phải xảy ra gì |
 | --- | --- |
-| Người dùng bấm đăng xuất | Xoá cookie phiên; **và** làm mất hiệu lực phiếu ở server nếu có kho phiếu |
+| Người dùng bấm đăng xuất | Mọi phiên của tài khoản hết hiệu lực ở request kế tiếp — trên mọi máy, kể cả bản sao cookie; rồi xoá cookie của trình duyệt đang gọi |
+| Quản trị buộc một người đăng xuất | Mọi phiên của tài khoản đích hết hiệu lực ở request kế tiếp; người đó đăng nhập lại được ngay |
 | Quản trị viên khoá một tài khoản | Phiên đang mở của tài khoản đó phải trượt ở request kế tiếp, không đợi hết hạn |
 | Quản trị đặt lại mật khẩu hộ, hoặc tài khoản vận hành khôi phục mật khẩu quản trị đơn vị | Phiên đang mở của tài khoản đích phải trượt ở request kế tiếp, không đợi hết hạn |
 | Người dùng đổi mật khẩu | Mọi phiên khác của chính người đó nên bị đẩy ra |
 | Quyền của một vai trò thay đổi | Quyền phải có hiệu lực ở request kế tiếp |
 
-**Khoá, đặt lại mật khẩu và đổi mật khẩu đạt được mà không cần kho phiếu:** phiếu mang theo một dấu đồng thời của bản ghi người dùng — security stamp; mỗi thao tác trên đổi dấu đó, và mỗi request kiểm dấu còn khớp DB không. Đây là một lần đọc thêm mỗi request — chi phí thật, nhưng nó là cái giá của "thu hồi tức thì", tức là chính lý do chọn cookie ở §1.3. Thao tác nào đổi dấu và cách đổi: [`../../quy-uoc/be-api-controller.md`](../../quy-uoc/be-api-controller.md) §7.4.
+**Đăng xuất, buộc đăng xuất, khoá, đặt lại mật khẩu và đổi mật khẩu đạt được mà không cần kho phiếu:** phiếu mang theo một dấu đồng thời của bản ghi người dùng — security stamp; mỗi thao tác trên đổi dấu đó, và mỗi request kiểm dấu còn khớp DB không. Đây là một lần đọc thêm mỗi request — chi phí thật, nhưng nó là cái giá của "thu hồi tức thì", tức là chính lý do chọn cookie ở §1.3. Thao tác nào đổi dấu và cách đổi: [`../../quy-uoc/be-api-controller.md`](../../quy-uoc/be-api-controller.md) §7.4.
+
+Cái giá của việc đăng xuất bằng dấu này, không bằng kho phiếu: đăng xuất ở một máy đá mọi máy khác của cùng tài khoản — người dùng chốt ([`../../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md`](../../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md)).
 
 **Dòng về quyền không đi qua dấu đó:** kiểm quyền đọc tập quyền hiệu lực từ DB ở mỗi request, không từ phiếu — [`../../quy-uoc/be-api-controller.md`](../../quy-uoc/be-api-controller.md) §4.3.
 
@@ -359,9 +362,9 @@ chuẩn hoá, nên **một mình nó không còn định danh được một ng�
 
 Cách giải đã chốt: **mã đơn vị đi cùng request đăng nhập**, cùng cấp với tên đăng nhập. Đó
 không phải màn chọn tenant — mã có mặt **trước** khi xác thực, không phải chọn **sau** khi xác
-thực. Người dùng thường không gõ mã: mỗi công ty một bản cài, FE lấy mã đơn vị nghiệp vụ từ cấu
-hình bản cài; ô mã đơn vị chỉ hiện ở chế độ vận hành của trang đăng nhập
-([`../../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md`](../../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md)).
+thực. Người dùng không gõ mã: trang đăng nhập cho **chọn** đơn vị từ danh sách công khai mọi đơn vị
+đang hoạt động, kể cả đơn vị hệ thống — một form cho mọi tài khoản
+([`../../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md`](../../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)).
 Hai phương án khác (tên đăng nhập duy nhất toàn hệ; suy tenant từ tên miền) đã
 được cân nhắc và loại — lý do ở [`17-multi-tenant.md`](17-multi-tenant.md) §11.
 
@@ -389,7 +392,9 @@ không thêm một lần đọc mới — nó thêm một điều kiện vào l�
 
 > **Không phân biệt thông điệp.** Mã đơn vị không tồn tại, đơn vị đã ngưng hoạt động, sai tên
 > đăng nhập, sai mật khẩu — bốn ca trả về **cùng một** câu. Phân biệt chúng là mở đường dò: một
-> người ngoài thử lần lượt các mã đơn vị và biết được cơ quan nào đang dùng hệ thống. Cùng họ
+> người ngoài thử lần lượt các mã đơn vị và biết được cơ quan nào đang dùng hệ thống. Từ khi
+> danh sách đơn vị đang hoạt động được công khai ở trang đăng nhập, phần *đơn vị* của luật chỉ
+> còn che đơn vị đã ngưng; phần *sai tên hay sai mật khẩu* giữ nguyên giá trị. Cùng họ
 > với chống dò tài khoản ở [`09-security-beyond-auth.md`](09-security-beyond-auth.md).
 
 ### 6.4 Cờ bootstrap KHÔNG vượt qua ranh giới tenant
@@ -415,12 +420,13 @@ hệ thống: nó thấy danh sách đơn vị, không thấy dữ liệu bên t
 | Cờ bootstrap | ✅ sẽ có | §3.6. **Không** gỡ bộ lọc tenant — §6.4 |
 | Bắt đổi mật khẩu lần đầu | ✅ sẽ có | Kiểm ở server |
 | Claim `TenantId` trong phiếu xác thực | ✅ sẽ có | §6.1. Nguồn duy nhất của tenant ở mọi request |
-| Mã đơn vị gửi cùng request đăng nhập — lấy từ cấu hình bản cài; ô nhập chỉ ở chế độ vận hành | ✅ sẽ có | §6.2. **Không** phải màn chọn tenant |
+| Mã đơn vị gửi cùng request đăng nhập — chọn từ danh sách công khai, một form cho mọi tài khoản | ✅ sẽ có | §6.2. **Không** phải màn chọn tenant sau xác thực |
 | Đặt lại mật khẩu hộ trong đơn vị; khôi phục quản trị đơn vị qua khu hệ thống | ✅ sẽ có | §4.4 |
 | Từ bỏ cờ bypass, một chiều, chống tự khoá | ✅ sẽ có | §3.6 |
 | **Quên mật khẩu tự phục vụ** | ❌ chưa | §4.4. Ngoài v1 — [`../../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md`](../../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md) |
 | Tên đăng nhập / email duy nhất theo cặp với tenant | ✅ sẽ có | §6.2 · [`../../database/schema-core.md`](../../database/schema-core.md) §4.1 |
 | Chặn đơn vị ngưng hoạt động ở **hai** chỗ | ✅ sẽ có | §6.3 |
+| Đăng xuất mọi máy, quản trị buộc đăng xuất | ✅ sẽ có | §5 — qua dấu đồng thời |
 | **Kho phiếu phía server** | ❌ chưa | Thu hồi đạt được qua dấu đồng thời; kho phiếu chỉ cần khi muốn quản lý phiên theo từng thiết bị |
 | **Xác thực nhiều yếu tố** | ❌ chưa | Identity có sẵn cơ chế. Bật khi có yêu cầu tuân thủ |
 | **Đăng nhập qua nhà cung cấp ngoài / SSO** | ❌ chưa | Khi cần, dùng thư viện chuẩn — không tự phát token |

@@ -20,7 +20,7 @@ describe('traFocus — focus sau khi gửi hỏng (AuthCard.md §Accessibility)'
     expect(truoc).toBe(o2);
     o2.disabled = true; // lúc khoá
     o2.disabled = false; // sau khi mở
-    const phuongAn = jasmine.createSpy('phuongAn');
+    const phuongAn = vi.fn();
     traFocus(truoc, phuongAn);
     expect(document.activeElement).toBe(o2);
     expect(phuongAn).not.toHaveBeenCalled();
@@ -38,7 +38,7 @@ describe('traFocus — focus sau khi gửi hỏng (AuthCard.md §Accessibility)'
     o2.focus();
     const truoc = phanTuDangFocus(goc);
     o2.disabled = true;
-    const phuongAn = jasmine.createSpy('phuongAn').and.callFake(() => o1.focus());
+    const phuongAn = vi.fn(() => o1.focus());
     traFocus(truoc, phuongAn);
     expect(phuongAn).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(o1);
@@ -47,9 +47,61 @@ describe('traFocus — focus sau khi gửi hỏng (AuthCard.md §Accessibility)'
   it('không có phần tử nào giữ focus lúc khoá (null) → phương án', () => {
     (document.activeElement as HTMLElement | null)?.blur();
     expect(phanTuDangFocus(goc)).toBeNull();
-    const phuongAn = jasmine.createSpy('phuongAn');
+    const phuongAn = vi.fn();
     traFocus(null, phuongAn);
     expect(phuongAn).toHaveBeenCalledTimes(1);
+  });
+
+  describe('hộp chặn đang mở (hộp lỗi của lớp xuyên suốt, ADR-0142)', () => {
+    let hop: HTMLElement;
+    let nutHop: HTMLButtonElement;
+    const choQuanSat = () => new Promise<void>((xong) => setTimeout(xong));
+
+    beforeEach(() => {
+      hop = document.createElement('div');
+      hop.setAttribute('aria-modal', 'true');
+      nutHop = document.createElement('button');
+      hop.append(nutHop);
+      document.body.append(hop);
+    });
+    afterEach(() => hop.remove());
+
+    it('không kéo focus ra sau hộp; hộp rời DOM khi focus bỏ trống → focus về đúng ô cũ', async () => {
+      o2.focus();
+      const truoc = phanTuDangFocus(goc);
+      nutHop.focus();
+      const phuongAn = vi.fn();
+
+      traFocus(truoc, phuongAn);
+      expect(document.activeElement, 'hộp vẫn giữ focus').toBe(nutHop);
+
+      hop.remove();
+      await choQuanSat();
+      expect(document.activeElement).toBe(o2);
+      expect(phuongAn).not.toHaveBeenCalled();
+    });
+
+    it('hộp đóng mà focus đã ở phần tử khác → không giành lại focus', async () => {
+      o2.focus();
+      const truoc = phanTuDangFocus(goc);
+      nutHop.focus();
+      traFocus(truoc, vi.fn());
+
+      hop.remove();
+      o1.focus();
+      await choQuanSat();
+      expect(document.activeElement).toBe(o1);
+    });
+
+    it('hộp chứa chính ô (form nằm trong hộp) → trả focus ngay như thường', () => {
+      hop.append(goc);
+      o2.focus();
+      const truoc = phanTuDangFocus(goc);
+      (document.activeElement as HTMLElement).blur();
+
+      traFocus(truoc, vi.fn());
+      expect(document.activeElement).toBe(o2);
+    });
   });
 
   it('focus nằm ngoài vùng bọc → phanTuDangFocus trả null', () => {

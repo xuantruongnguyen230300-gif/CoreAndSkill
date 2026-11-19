@@ -1,5 +1,25 @@
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK nên chủ của nó không được chiếm khe của cột flex chứa nó
+// (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}
+
+// Thân hộp thoại: cột báo lỗi chung chỉ chiếm chỗ khi có `Alert` (vùng `aria-live` luôn có mặt, rỗng thì không
+// đẩy form xuống).
+.hop-tao-nguoi-dung__bao-loi:not(:empty) {
+  margin-block-end: var(--core-space-gap-md);
+}
+
+// Khối lỗi của lần tìm vai trò: câu lỗi và nút "Thử lại" cạnh ô, trong luồng (Combobox.md hàng 16).
 .hop-tao-nguoi-dung__loi-tim {
-  padding: var(--sp-3);
-  color: var(--color-danger);
-  font-size: var(--fs-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+  color: var(--core-color-text-danger);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+
+  p {
+    margin: 0;
+  }
 }

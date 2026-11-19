@@ -34,7 +34,9 @@ public sealed class RolesEndpointTests(RolesHostFixture fixture) : IClassFixture
     {
         var user = Guid.NewGuid();
         _host.Permissions.Grant(user, CorePermissions.RoleRead);
-        _host.Permissions.Grant(user, CorePermissions.RoleWrite);
+        _host.Permissions.Grant(user, CorePermissions.RoleCreate);
+        _host.Permissions.Grant(user, CorePermissions.RoleUpdate);
+        _host.Permissions.Grant(user, CorePermissions.RoleDelete);
         return _host.CreateClient(user);
     }
 
@@ -131,6 +133,74 @@ public sealed class RolesEndpointTests(RolesHostFixture fixture) : IClassFixture
         error.FieldErrors!.Keys.ShouldContain("Name");
     }
 
+    // roles.md §1, §5: `description` có mặt ở danh sách và chi tiết, kể cả khi null.
+    [Fact]
+    public async Task ListAndDetail_CarryDescription()
+    {
+        var (id, _) = _roles.Add("Kế toán", "Duyệt chứng từ");
+        using var client = RoleAdmin();
+
+        var list = (await ReadEnvelope(await client.GetAsync(Url))).Data;
+        list.GetProperty("items").EnumerateArray().Single().GetProperty("description").GetString().ShouldBe("Duyệt chứng từ");
+
+        var detail = (await ReadEnvelope(await client.GetAsync($"{Url}/{id}"))).Data;
+        detail.GetProperty("description").GetString().ShouldBe("Duyệt chứng từ");
+    }
+
+    // roles.md §2: POST nhận `description`; vai trò tạo ra mang đúng mô tả.
+    [Fact]
+    public async Task Post_WithDescription_StoresIt()
+    {
+        using var client = RoleAdmin();
+
+        var response = await client.PostAsJsonAsync(Url, new { name = "Kế toán", description = "Duyệt chứng từ" });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        var id = (await ReadEnvelope(response)).Data.GetProperty("id").GetGuid();
+        _roles.DescriptionOf(id).ShouldBe("Duyệt chứng từ");
+    }
+
+    // roles.md §3: PUT đổi cả tên lẫn mô tả, trả bản ghi mang mô tả mới.
+    [Fact]
+    public async Task Put_ChangesDescription_AndReturnsIt()
+    {
+        var (id, stamp) = _roles.Add("Kế toán", "Cũ");
+        using var client = RoleAdmin();
+
+        var response = await client.PutAsJsonAsync($"{Url}/{id}", new { name = "Kế toán", description = "Mới", version = stamp });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        (await ReadEnvelope(response)).Data.GetProperty("description").GetString().ShouldBe("Mới");
+    }
+
+    // roles.md §2, §3: mô tả tối đa 500 ký tự — chặn ở validator, trước tầng ghi, khoá "Description".
+    [Fact]
+    public async Task Post_DescriptionOver500_Returns400_OnDescription()
+    {
+        using var client = RoleAdmin();
+
+        var response = await client.PostAsJsonAsync(Url, new { name = "Kế toán", description = new string('a', 501) });
+        var error = (await ReadEnvelope(response)).Error!;
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        error.Code.ShouldBe("CORE.VALIDATION.FAILED");
+        error.FieldErrors!.Keys.ShouldContain("Description");
+    }
+
+    // Thiếu khoá riêng của thao tác: core.role.update một mình không tạo được vai trò (core.role.create), và ngược lại.
+    [Fact]
+    public async Task Post_WithOnlyRoleUpdate_Returns403()
+    {
+        var user = Guid.NewGuid();
+        _host.Permissions.Grant(user, CorePermissions.RoleRead);
+        _host.Permissions.Grant(user, CorePermissions.RoleUpdate);
+        using var client = _host.CreateClient(user);
+
+        var response = await client.PostAsJsonAsync(Url, new { name = "Kế toán" });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
     private static async Task<ApiEnvelope<JsonElement>> ReadEnvelope(HttpResponseMessage response)
         => JsonSerializer.Deserialize<ApiEnvelope<JsonElement>>(await response.Content.ReadAsStringAsync(), Json)!;
 }
@@ -172,19 +242,21 @@ public sealed class RolesHostFixture : IAsyncLifetime
 // Vai trò trong bộ nhớ, token theo đúng luật §6.3: so nguyên chuỗi, null không khớp, ghi xong thì token đổi.
 internal sealed class InMemoryRoles : IRoleQueryService, IRoleAdminService
 {
-    public ConcurrentDictionary<Guid, (string Name, string Stamp)> Rows { get; } = new();
+    public ConcurrentDictionary<Guid, (string Name, string? Description, string Stamp)> Rows { get; } = new();
 
-    public (Guid Id, string Stamp) Add(string name)
+    public (Guid Id, string Stamp) Add(string name, string? description = null)
     {
         var id = Guid.NewGuid();
         var stamp = Guid.NewGuid().ToString();
-        Rows[id] = (name, stamp);
+        Rows[id] = (name, description, stamp);
         return (id, stamp);
     }
 
     public string NameOf(Guid id) => Rows[id].Name;
 
-    private RoleSummaryDto ToDto(Guid id) => new(id, Rows[id].Name, false, 0, null, Rows[id].Stamp);
+    public string? DescriptionOf(Guid id) => Rows[id].Description;
+
+    private RoleSummaryDto ToDto(Guid id) => new(id, Rows[id].Name, Rows[id].Description, false, 0, null, Rows[id].Stamp);
 
     public Task<PagedList<RoleSummaryDto>> SearchAsync(RoleSearchCriteria criteria, CancellationToken ct)
         => Task.FromResult(new PagedList<RoleSummaryDto>
@@ -208,9 +280,10 @@ internal sealed class InMemoryRoles : IRoleQueryService, IRoleAdminService
 
     public Task<bool> UserHoldsAnySystemRoleAsync(Guid userId, CancellationToken ct) => Task.FromResult(false);
 
-    public Task<Result<Guid>> CreateAsync(string name, CancellationToken ct) => Task.FromResult(Result.Success(Add(name).Id));
+    public Task<Result<Guid>> CreateAsync(string name, string? description, CancellationToken ct)
+        => Task.FromResult(Result.Success(Add(name, description).Id));
 
-    public Task<Result> RenameAsync(Guid roleId, string name, string? version, CancellationToken ct)
+    public Task<Result> UpdateAsync(Guid roleId, string name, string? description, string? version, CancellationToken ct)
     {
         if (!Rows.TryGetValue(roleId, out var row))
             return Task.FromResult(Result.Failure(RoleErrors.NotFound));
@@ -218,7 +291,7 @@ internal sealed class InMemoryRoles : IRoleQueryService, IRoleAdminService
         if (!string.Equals(version, row.Stamp, StringComparison.Ordinal))
             return Task.FromResult(Result.Failure(CommonErrors.ConcurrencyConflict));
 
-        Rows[roleId] = (name, Guid.NewGuid().ToString());
+        Rows[roleId] = (name, description, Guid.NewGuid().ToString());
         return Task.FromResult(Result.Success());
     }
 

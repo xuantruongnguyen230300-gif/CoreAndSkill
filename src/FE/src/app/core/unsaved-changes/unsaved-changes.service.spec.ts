@@ -12,7 +12,7 @@ describe('UnsavedChangesService', () => {
   });
 
   it('chưa có màn nào đăng ký → coThayDoiChuaLuu() là false', () => {
-    expect(service.coThayDoiChuaLuu()).toBeFalse();
+    expect(service.coThayDoiChuaLuu()).toBe(false);
   });
 
   it('xinRoiTrang() không có thay đổi chưa lưu → resolve true NGAY, không mở hộp', async () => {
@@ -20,21 +20,21 @@ describe('UnsavedChangesService', () => {
 
     const roiDuoc = await service.xinRoiTrang();
 
-    expect(roiDuoc).toBeTrue();
-    expect(service.dangHoi()).toBeFalse();
+    expect(roiDuoc).toBe(true);
+    expect(service.dangHoi()).toBe(false);
   });
 
   it('xinRoiTrang() còn thay đổi chưa lưu → mở hộp, treo tới khi xacNhanRoiDi()/huy()', async () => {
     service.dangKy(() => true);
 
     const cho = service.xinRoiTrang();
-    expect(service.dangHoi()).toBeTrue();
+    expect(service.dangHoi()).toBe(true);
 
     service.xacNhanRoiDi();
     const roiDuoc = await cho;
 
-    expect(roiDuoc).toBeTrue();
-    expect(service.dangHoi()).toBeFalse();
+    expect(roiDuoc).toBe(true);
+    expect(service.dangHoi()).toBe(false);
   });
 
   it('huy() → resolve false, thay đổi giữ nguyên (đường "Ở lại")', async () => {
@@ -44,24 +44,24 @@ describe('UnsavedChangesService', () => {
     service.huy();
     const roiDuoc = await cho;
 
-    expect(roiDuoc).toBeFalse();
-    expect(service.dangHoi()).toBeFalse();
+    expect(roiDuoc).toBe(false);
+    expect(service.dangHoi()).toBe(false);
   });
 
   it('huyDangKy() bằng ĐÚNG hàm đã đăng ký → coThayDoiChuaLuu() về false', () => {
     const kiemTra = (): boolean => true;
     service.dangKy(kiemTra);
-    expect(service.coThayDoiChuaLuu()).toBeTrue();
+    expect(service.coThayDoiChuaLuu()).toBe(true);
 
     service.huyDangKy(kiemTra);
-    expect(service.coThayDoiChuaLuu()).toBeFalse();
+    expect(service.coThayDoiChuaLuu()).toBe(false);
   });
 
   it('huyDangKy() bằng hàm KHÁC hàm đang đăng ký → không xoá nhầm đăng ký hiện tại', () => {
     service.dangKy(() => true);
     service.huyDangKy(() => true);
 
-    expect(service.coThayDoiChuaLuu()).toBeTrue();
+    expect(service.coThayDoiChuaLuu()).toBe(true);
   });
 
   it('lượt hỏi cũ còn treo mà mở lượt mới → lượt cũ tự resolve false (coi như "ở lại")', async () => {
@@ -69,7 +69,7 @@ describe('UnsavedChangesService', () => {
     const choLanDau = service.xinRoiTrang();
     service.xinRoiTrang(); // mở lượt hai — lượt đầu phải tự đóng lại, không treo mãi
 
-    expect(await choLanDau).toBeFalse();
+    expect(await choLanDau).toBe(false);
   });
 
   // "Không hỏi lần hai" khi đăng xuất THÀNH CÔNG do `unsavedChangesGuard` lo (phiên đã dọn → cho rời
@@ -79,13 +79,13 @@ describe('UnsavedChangesService', () => {
     service.dangKy(() => true);
     const choLanMot = service.xinRoiTrang();
     service.xacNhanRoiDi();
-    expect(await choLanMot).toBeTrue();
+    expect(await choLanMot).toBe(true);
 
     const choLanHai = service.xinRoiTrang();
 
-    expect(service.dangHoi()).toBeTrue();
+    expect(service.dangHoi()).toBe(true);
     service.huy();
-    expect(await choLanHai).toBeFalse();
+    expect(await choLanHai).toBe(false);
   });
 
   it('roiTrangChacChan() → gỡ đăng ký: coThayDoiChuaLuu() về false, xin rời lần sau không mở hộp', async () => {
@@ -93,9 +93,9 @@ describe('UnsavedChangesService', () => {
 
     service.roiTrangChacChan();
 
-    expect(service.coThayDoiChuaLuu()).toBeFalse();
-    expect(await service.xinRoiTrang()).toBeTrue();
-    expect(service.dangHoi()).toBeFalse();
+    expect(service.coThayDoiChuaLuu()).toBe(false);
+    expect(await service.xinRoiTrang()).toBe(true);
+    expect(service.dangHoi()).toBe(false);
   });
 
   it('roiTrangChacChan() khi còn lượt hỏi treo → lượt đó nhận false ("ở lại") và hộp đóng', async () => {
@@ -104,8 +104,8 @@ describe('UnsavedChangesService', () => {
 
     service.roiTrangChacChan();
 
-    expect(service.dangHoi()).toBeFalse();
-    expect(await cho).toBeFalse();
+    expect(service.dangHoi()).toBe(false);
+    expect(await cho).toBe(false);
   });
 });
 
@@ -114,7 +114,7 @@ describe('UnsavedChangesService', () => {
  * Bắt callback THẬT đã đăng ký bằng cách spy `window.addEventListener` TRƯỚC khi service được
  * khởi tạo, rồi gọi callback đó trực tiếp với event giả.
  *
- * KHÔNG dùng `window.dispatchEvent(new Event('beforeunload'))`: ChromeHeadless coi đây là một
+ * KHÔNG dùng `window.dispatchEvent(new Event('beforeunload'))`: Chromium headless coi đây là một
  * điều hướng thật ("Some of your tests did a full page reload!") và disconnect cả run — dispatch
  * thật, dù không preventDefault, vẫn không an toàn trong môi trường test.
  */
@@ -123,12 +123,12 @@ describe('UnsavedChangesService — đóng tab/tải lại (window "beforeunload
   let onBeforeUnload: (e: BeforeUnloadEvent) => void;
 
   beforeEach(() => {
-    const addEventListenerSpy = spyOn(window, 'addEventListener').and.callThrough();
+    const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
 
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
     service = TestBed.inject(UnsavedChangesService);
 
-    const goiDangKy = addEventListenerSpy.calls.allArgs().find(([ten]) => ten === 'beforeunload');
+    const goiDangKy = addEventListenerSpy.mock.calls.find(([ten]) => ten === 'beforeunload');
     if (!goiDangKy) {
       throw new Error(
         'UnsavedChangesService không đăng ký listener "beforeunload" trên window ở constructor',
@@ -139,7 +139,7 @@ describe('UnsavedChangesService — đóng tab/tải lại (window "beforeunload
 
   function taoEventGia(): BeforeUnloadEvent {
     return {
-      preventDefault: jasmine.createSpy('preventDefault'),
+      preventDefault: vi.fn(),
       returnValue: '',
     } as unknown as BeforeUnloadEvent;
   }
@@ -161,9 +161,9 @@ describe('UnsavedChangesService — đóng tab/tải lại (window "beforeunload
     service.dangKy(() => true);
     const cho = service.xinRoiTrang();
     service.xacNhanRoiDi();
-    expect(await cho).toBeTrue();
+    expect(await cho).toBe(true);
 
-    expect(service.coThayDoiChuaLuu()).toBeTrue();
+    expect(service.coThayDoiChuaLuu()).toBe(true);
     const event = taoEventGia();
     onBeforeUnload(event);
     expect(event.preventDefault).toHaveBeenCalled();

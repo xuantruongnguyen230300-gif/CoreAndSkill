@@ -1,15 +1,36 @@
-@use 'spacing' as s;
-
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex
+// dọc; host của `core-data-grid` tự ăn phần còn lại và mang sàn chiều cao. Khe giữa PageHeader và khối danh sách do
+// bố cục màn đặt (PageHeader.md *Cần chốt* 1): PageHeader không còn khoảng ngoài.
 :host {
-  @include s.man-danh-sach;
+  gap: var(--core-space-section-sm);
+}
+
+// Trường của panel lọc và khối lỗi của lần tìm đi liền nhau: khe nhỏ giữa chúng.
+.danh-sach-nguoi-dung__truong {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+}
+
+// Câu lỗi và nút "Thử lại" cạnh ô, trong luồng (Combobox.md hàng 16).
+.danh-sach-nguoi-dung__loi-tim {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+  color: var(--core-color-text-danger);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+
+  p {
+    margin: 0;
+  }
 }
 
 .danh-sach-nguoi-dung__vai-tro-rong {
-  color: var(--color-text-muted);
+  color: var(--core-color-text-subtle);
 }
 
-// Liên kết ở ô tên đăng nhập: màu link của DESIGN.md §2 (`--color-brand`), không dùng màu mặc định
-// của trình duyệt (xanh đậm trên nền tối không đạt tương phản).
+// Liên kết ở ô tên đăng nhập: màu link của DESIGN.md.
 .danh-sach-nguoi-dung__lien-ket {
-  color: var(--color-brand);
+  color: var(--core-color-text-link);
 }

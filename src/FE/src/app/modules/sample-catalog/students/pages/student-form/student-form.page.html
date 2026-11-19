@@ -1,0 +1,235 @@
+@let editMode = store.mode() === 'edit';
+@let e = store.errors();
+<core-page-header
+  [title]="title() | translate: titleParams()"
+  [breadcrumb]="store.notFound() ? [] : breadcrumb()"
+>
+  <a
+    coreIconButton
+    corePageBack
+    [routerLink]="backUrl"
+    queryParamsHandling="preserve"
+    variant="ghost"
+    size="sm"
+    [attr.aria-label]="'sampleCatalog.students.detail.back' | translate"
+    [coreTooltip]="'sampleCatalog.students.detail.back' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+</core-page-header>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'sampleCatalog.students.notFound.title' | translate"
+    [description]="'sampleCatalog.students.notFound.description' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="backUrl"
+      queryParamsHandling="preserve"
+    >
+      {{ 'sampleCatalog.students.notFound.back' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <!-- Một <form> bọc cả ba phần và thanh chân: Lưu là nút submit, Enter trong ô một dòng gửi form. -->
+  <form #formEl class="student-form__body" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <core-object-page navigation="anchors" [collapsible]="false" [pinnable]="false">
+      <core-object-page-section
+        id="student-form-basic"
+        [title]="'sampleCatalog.students.form.section.basic' | translate"
+      >
+        <core-grid gap="lg">
+          <core-form-field
+            [coreSpan]="half"
+            [label]="label.code | translate"
+            required
+            [readonly]="editMode"
+            [error]="e.code"
+          >
+            <input coreInput autocomplete="off" id="student-form-code" formControlName="code" />
+          </core-form-field>
+          <core-form-field
+            [coreSpan]="half"
+            [label]="label.name | translate"
+            required
+            [error]="e.name"
+          >
+            <input coreInput autocomplete="off" id="student-form-name" formControlName="name" />
+          </core-form-field>
+          <core-form-field
+            [coreSpan]="half"
+            [label]="label.birthDate | translate"
+            required
+            [error]="e.birthDate"
+          >
+            <core-date-picker id="student-form-birthDate" formControlName="birthDate" />
+          </core-form-field>
+          <core-radio-group
+            [coreSpan]="half"
+            orientation="horizontal"
+            required
+            id="student-form-gender"
+            [label]="label.gender | translate"
+            [error]="e.gender"
+            formControlName="gender"
+          >
+            @for (g of genders; track g.value) {
+              <core-radio [value]="g.value" [label]="g.labelKey | translate" />
+            }
+          </core-radio-group>
+        </core-grid>
+      </core-object-page-section>
+
+      <core-object-page-section
+        id="student-form-study"
+        [title]="'sampleCatalog.students.form.section.study' | translate"
+      >
+        <core-grid gap="lg">
+          <core-form-field
+            [coreSpan]="half"
+            [label]="label.className | translate"
+            required
+            [error]="e.className"
+          >
+            <core-combobox
+              searchMode="local"
+              id="student-form-className"
+              [placeholder]="'sampleCatalog.students.form.classPlaceholder' | translate"
+              [options]="classOptions"
+              [error]="e.className !== null"
+              formControlName="className"
+            />
+          </core-form-field>
+          <core-form-field [coreSpan]="half" [label]="label.grade | translate" readonly>
+            <input coreInput id="student-form-grade" tabindex="-1" [value]="store.grade() ?? ''" />
+          </core-form-field>
+          <core-switch
+            [coreSpan]="half"
+            labelPosition="top"
+            [label]="'sampleCatalog.students.form.field.studying' | translate"
+            formControlName="studying"
+          />
+          @if (store.showStatus()) {
+            <core-radio-group
+              [coreSpan]="half"
+              orientation="horizontal"
+              required
+              id="student-form-status"
+              [label]="label.status | translate"
+              [error]="e.status"
+              formControlName="status"
+            >
+              @for (s of inactiveStatuses; track s.value) {
+                <core-radio [value]="s.value" [label]="s.labelKey | translate" />
+              }
+            </core-radio-group>
+          }
+          <core-form-field
+            [coreSpan]="half"
+            [label]="label.enrollmentDate | translate"
+            required
+            [error]="e.enrollmentDate"
+          >
+            <core-date-picker id="student-form-enrollmentDate" formControlName="enrollmentDate" />
+          </core-form-field>
+        </core-grid>
+      </core-object-page-section>
+
+      <core-object-page-section
+        id="student-form-contact"
+        [title]="'sampleCatalog.students.form.section.contact' | translate"
+      >
+        <core-grid gap="lg">
+          <core-form-field
+            [coreSpan]="half"
+            [label]="label.phone | translate"
+            required
+            [error]="e.phone"
+          >
+            <input
+              coreInput
+              inputmode="tel"
+              autocomplete="off"
+              id="student-form-phone"
+              formControlName="phone"
+            />
+          </core-form-field>
+          <core-form-field [coreSpan]="half" [label]="label.email | translate" [error]="e.email">
+            <input
+              coreInput
+              inputmode="email"
+              autocomplete="off"
+              id="student-form-email"
+              formControlName="email"
+            />
+          </core-form-field>
+          <core-form-field coreSpan="full" [label]="label.address | translate" [error]="e.address">
+            <input
+              coreInput
+              autocomplete="off"
+              id="student-form-address"
+              formControlName="address"
+            />
+          </core-form-field>
+          <core-checkbox
+            coreSpan="full"
+            [label]="label.consent | translate"
+            formControlName="consent"
+          />
+          <core-form-field
+            coreSpan="full"
+            counter
+            [label]="label.note | translate"
+            [error]="e.note"
+          >
+            <textarea
+              coreInput
+              rows="4"
+              id="student-form-note"
+              [attr.maxlength]="noteMax"
+              formControlName="note"
+            ></textarea>
+          </core-form-field>
+        </core-grid>
+      </core-object-page-section>
+
+      <!-- Thanh chân dính đáy vùng cuộn: nút thông báo (chỉ khi còn lỗi), rồi [Huỷ] [Lưu] — nút chính ngoài cùng phải. -->
+      <core-action-bar coreObjectPageFooter [messages]="store.messages()">
+        <button
+          coreButton
+          variant="secondary"
+          type="button"
+          [disabled]="store.saving()"
+          (click)="cancel()"
+        >
+          {{ 'chung.huy' | translate }}
+        </button>
+        <button
+          coreButton
+          variant="primary"
+          type="submit"
+          [loading]="store.saving()"
+          [disabled]="store.loading()"
+        >
+          {{ 'chung.luu' | translate }}
+        </button>
+      </core-action-bar>
+    </core-object-page>
+    <core-busy-indicator [busy]="store.loading()" />
+  </form>
+}
+
+<core-dialog-confirm
+  [open]="discardOpen()"
+  severity="ask"
+  [title]="'sampleCatalog.students.form.discard.title' | translate"
+  message=""
+  [confirmLabel]="'sampleCatalog.students.form.discard.confirm' | translate"
+  [cancelLabel]="'sampleCatalog.students.form.discard.stay' | translate"
+  (confirmed)="confirmDiscard()"
+  (cancelled)="discardOpen.set(false)"
+/>

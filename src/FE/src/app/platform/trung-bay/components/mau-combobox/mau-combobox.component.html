@@ -1,0 +1,94 @@
+<app-trung-bay-muc
+  ma="combobox"
+  tieuDe="Combobox"
+  moTa="Chọn một hay nhiều giá trị bằng cách gõ vài chữ, có dấu hay không dấu. Danh sách mở khi bấm, gõ hay nhấn Enter — không dựng tĩnh."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Biến thể">
+    <app-trung-bay-mau nhan="Một giá trị" rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox [options]="phongBan" [(value)]="mot" placeholder="Gõ để tìm phòng ban" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="multiple" rong>
+      <core-form-field label="Phòng ban tham gia">
+        <core-combobox multiple [options]="phongBan" [(values)]="nhieu" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="clearable" rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox clearable [options]="phongBan" [value]="'KD'" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="valueHelp" rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox valueHelp [options]="phongBan" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="size=sm" rong>
+      <core-form-field label="Phòng ban" size="sm">
+        <core-combobox [options]="phongBan" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Đứng một mình (label)" rong>
+      <core-combobox label="Phòng ban" [options]="phongBan" [value]="'SX'" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Chế độ máy chủ và trạng thái danh sách">
+    <app-trung-bay-mau nhan="searchMode=server · (query)" rong>
+      <core-form-field label="Phòng ban" hint="Gõ vài chữ: danh sách do trang trả về.">
+        <core-combobox
+          searchMode="server"
+          [options]="tuMay()"
+          [(value)]="daChonMay"
+          [debounce]="0"
+          (query)="khiTim($event)"
+        />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="minChars=2" rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox [options]="phongBan" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="loading" rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox searchMode="server" [options]="khongCo" loading />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan='Không có mục — mở danh sách để thấy dòng "Không có kết quả"' rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox [options]="khongCo" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Lỗi của lần tìm (error)" rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox searchMode="server" [options]="khongCo" />
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="disabled" rong>
+      <core-form-field label="Phòng ban">
+        <core-combobox disabled [options]="phongBan" [value]="'NS'" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly" rong>
+      <core-form-field label="Phòng ban" readonly>
+        <core-combobox [options]="phongBan" [value]="'NS'" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="error · required" rong>
+      <core-form-field label="Phòng ban" required error="Chọn một phòng ban.">
+        <core-combobox [options]="phongBan" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="multiple · disabled" rong>
+      <core-form-field label="Phòng ban tham gia">
+        <core-combobox multiple disabled [options]="phongBan" [values]="['KT', 'NS']" />
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

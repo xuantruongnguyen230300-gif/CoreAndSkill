@@ -41,11 +41,20 @@ private readonly ctl = inject(NgControl, { self: true, optional: true });
 private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);"
 cham F11 "chỉ inject token trong bảng được tha (kể cả kèm tuỳ chọn, kể cả inject<T>) -> PASS" xanh
 
+dung_ban_sao; cam "$TEP" "private readonly id = inject(new HostAttributeToken('id'), { optional: true });"
+cham F11 "inject(new HostAttributeToken('id'), { optional: true }) -> PASS (dạng new Token trong bảng)" xanh
+
+dung_ban_sao; cam "$TEP" "private readonly x = inject(new Foo('x'));"
+cham F11 "inject(new Foo('x')) với Foo ngoài bảng -> FAIL" do
+
+dung_ban_sao; cam "$TEP" "private readonly d = inject(new HostAttributeToken('id')); private readonly h = inject(HttpClient);"
+cham F11 "inject(new HostAttributeToken(..)) và service dữ liệu trên CÙNG một dòng -> FAIL" do
+
 dung_ban_sao; cam src/app/shared/components/zz/zz.component.spec.ts "TestBed.inject(HttpClient); inject(HttpClient);"
 cham F11 "*.spec.ts dưới shared/components/ -> PASS (phạm vi là mã chạy thật)" xanh
 
-dung_ban_sao; cam src/app/shared/ui/zz/zz.component.ts "private readonly http = inject(HttpClient);"
-cham F11 "shared/ui/ nằm ngoài phạm vi câu luật F11 -> PASS" xanh
+dung_ban_sao; cam src/app/shared/directives/zz/zz.directive.ts "private readonly http = inject(HttpClient);"
+cham F11 "shared/directives/ nằm ngoài phạm vi câu luật F11 -> PASS" xanh
 
 dung_ban_sao; rm -rf "$DIR/src/app/shared/components"
 cham F11 "không có thư mục shared/components/ -> FAIL (không xanh rỗng)" do

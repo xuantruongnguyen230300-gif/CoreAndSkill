@@ -1,0 +1,165 @@
+// Design/Components/Table.md — cấu kiện bảng trên `<table>` gốc, hình iOS đơn giản (ADR-0143): hàng 32, CHỈ vạch ngang
+// mảnh, tiêu đề chữ phụ không chữ hoa, rê hàng rất nhẹ, hàng chọn nền `bg-selected`, không bóng trên từng hàng
+// (DESIGN.md §5.1). Màu nền hàng đọc qua `--_nen`.
+// Dải tô sáng, hàng đang mở, vạch cột ghim (`_danh-dau.scss`), tải, giữ chỗ (`_tai.scss`), cột thao tác, tiêu đề sắp xếp
+// (`_thao-tac.scss`) ở tệp style thứ hai `table.danh-dau.scss` — cùng `styleUrls` của component (ngân sách style của một
+// tệp, như `calendar`, `data-grid`).
+@use './token' as tp;
+
+@layer core.components {
+  .core-table {
+    // Bề rộng cột chọn, cũng là điểm bắt đầu của cột ghim đứng ngay sau nó.
+    --_select-size: calc(
+      var(--core-space-inset-lg) + var(--core-size-icon-lg) + var(--core-space-inset-md)
+    );
+    // Hướng đầu / cuối dòng cho ảnh nền dạng dải (không logic được): đảo ở RTL.
+    --_to-start: to right;
+    --_to-end: to left;
+
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: tp.$bg;
+    color: var(--core-color-text-default);
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-table:dir(rtl) {
+    --_to-start: to left;
+    --_to-end: to right;
+  }
+
+  // Ô xuống dòng, căn giữa dọc; hàng giãn theo ô cao nhất. Ba dải đánh dấu (tô sáng, đang mở, vạch ghim) là ảnh nền.
+  .core-table th,
+  .core-table td {
+    box-sizing: border-box;
+    padding-block: var(--core-space-inset-xs);
+    padding-inline: var(--core-space-inset-lg);
+    border-block-end: var(--core-border-width-default) solid tp.$row-border;
+    background-image:
+      var(--_mark-highlight, none), var(--_mark-current, none), var(--_mark-divider, none);
+    overflow-wrap: break-word;
+    text-align: start;
+    vertical-align: middle;
+    white-space: normal;
+  }
+
+  .core-table thead th {
+    block-size: tp.$header-height;
+    background-color: tp.$header-bg;
+    color: tp.$header-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-table[data-sticky] thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--core-z-sticky);
+  }
+
+  .core-table tbody td,
+  .core-table tbody th {
+    block-size: tp.$row-height;
+  }
+
+  .core-table tbody th {
+    font-weight: inherit;
+  }
+
+  .core-table .core-table__wrap {
+    min-inline-size: var(--core-layout-item-min-sm);
+  }
+
+  // Phần tử đang focus không bị tiêu đề dính che (WCAG 2.4.11).
+  .core-table[data-sticky] tbody :focus {
+    scroll-margin-block-start: tp.$header-height;
+  }
+
+  // Nền hàng nằm ở `--_nen` để ô ghim, ô thao tác vẽ cùng màu. Mọi đổi nền là tức thì (DESIGN.md §7).
+  .core-table tbody tr {
+    --_nen: #{tp.$bg};
+
+    background-color: var(--_nen);
+  }
+
+  .core-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  // Rê chuột chỉ ở thiết bị có chuột; hàng giữ focus bàn phím (cho biết Tab đang ở hàng nào) nhận cùng nền.
+  @media (hover: hover) {
+    .core-table tbody tr:hover {
+      --_nen: #{tp.$row-bg-hover};
+    }
+  }
+
+  .core-table tbody tr:has(:focus-visible) {
+    --_nen: #{tp.$row-bg-hover};
+  }
+
+  // Hàng đang mở ở ngăn chi tiết: nền trung tính (không dùng màu chọn) kèm dải đầu hàng.
+  .core-table tbody tr[aria-current='true'] {
+    --_nen: #{tp.$row-bg-current};
+  }
+
+  .core-table tbody tr[aria-selected='true'] {
+    --_nen: #{tp.$row-bg-selected};
+  }
+
+  @media (hover: hover) {
+    .core-table tbody tr[aria-selected='true']:hover {
+      --_nen: #{tp.$row-bg-selected-hover};
+    }
+  }
+
+  .core-table .core-table__num {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  // Liên kết trong ô (lối vào chi tiết ở ô định danh, Table.md): chữ màu liên kết đậm vừa, không gạch chân — gạch chân
+  // khi rê hoặc focus bàn phím. Liên kết mang hình nút (`a[coreButton]`) tự có kiểu riêng.
+  .core-table tbody :is(td, th) a:not(.core-button) {
+    color: tp.$link-text;
+    font-weight: var(--core-typography-label-md-weight);
+    text-decoration: none;
+  }
+
+  .core-table tbody :is(td, th) a:not(.core-button):focus-visible {
+    text-decoration: underline;
+  }
+
+  @media (hover: hover) {
+    .core-table tbody :is(td, th) a:not(.core-button):hover {
+      color: tp.$link-text-hover;
+      text-decoration: underline;
+    }
+  }
+
+  .core-table .core-table__select {
+    inline-size: var(--_select-size);
+    min-inline-size: var(--_select-size);
+    padding-inline-end: 0;
+  }
+}
+
+// Vùng cuộn
+@layer core.components {
+  .core-table-scroll {
+    display: block;
+    min-inline-size: 0;
+    overflow: auto;
+  }
+
+  .core-table-scroll[data-fill] {
+    flex: 1 1 0;
+    min-block-size: tp.$scroll-min-height;
+  }
+
+  .core-table-scroll:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
+  }
+}

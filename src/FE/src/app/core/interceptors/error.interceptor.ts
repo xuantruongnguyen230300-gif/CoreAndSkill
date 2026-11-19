@@ -14,11 +14,11 @@ import { Observable, catchError, from, switchMap, tap, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { SessionExpiryHandler } from '../auth/session-expiry.handler';
 import { XsrfTokenStore } from '../auth/xsrf-token.store';
-import { ToastService } from '../toast/toast.service';
+import { HienLoiThaoTac } from '../hien-loi/hien-loi-thao-tac';
 import {
   ApiFailureError,
   BO_QUA_HET_PHIEN,
-  BO_QUA_TOAST_LOI,
+  MAN_TU_HIEN_LOI,
   CO_TAC_DUNG_PHU,
   docEnvelopeLoi,
 } from '../http/api-result.model';
@@ -76,7 +76,7 @@ async function bocThanBlob(err: HttpErrorResponse): Promise<HttpErrorResponse> {
 /** Nơi DUY NHẤT dịch lỗi HTTP. Page không `catchError`, không `try/catch` (fe-api-client.md §3). */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   // inject() gọi Ở ĐÂY — callback của catchError KHÔNG phải injection context (bẫy §5.2, 02-http-envelope.md).
-  const toast = inject(ToastService);
+  const hienLoi = inject(HienLoiThaoTac);
   const translate = inject(TranslateService);
   const auth = inject(AuthService);
   const hetPhien = inject(SessionExpiryHandler);
@@ -101,6 +101,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       boThuLoi.ghiNhanTuPhanHoi(body);
       // Mọi nhánh trả lỗi về người gọi qua đây — mang status thật để màn nhận diện lớp xuyên suốt.
       const nem = (): Observable<never> => throwError(() => new ApiFailureError(body, err.status));
+      // Hiện lỗi qua `HienLoiThaoTac`: lớp lỗi xuyên suốt, mất kết nối vào hộp thông báo lỗi (cổng của core/, ADR-0142);
+      // lỗi thường vào toast `loi`, xung đột và siết tần suất vào toast `canhBao` — kênh do `kenhHienLoi` chọn.
+      const hien = (cau: string): void => hienLoi.hien(cau, err.status, body);
 
       // 403 CSRF — lấy token mới rồi gửi lại ĐÚNG MỘT lần; cờ trên context chặn vòng lặp.
       // CORE.AUTH.ORIGIN_REJECTED KHÔNG vào nhánh này. Chỉ LỆNH GHI mới được thử lại: BE bỏ qua kiểm
@@ -114,9 +117,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         duocGuiLai &&
         !yeuCau.context.get(DA_THU_LAI_XSRF)
       ) {
-        // Lỗi của CHÍNH lần lấy token được dịch ở lượt GET đó — mang cờ tắt toast của request gốc
-        // theo, để màn tự hiện lỗi không bị toast chồng (fe-ui-conventions.md §6.2).
-        return xsrf.lamMoi({ boQuaToastLoi: yeuCau.context.get(BO_QUA_TOAST_LOI) }).pipe(
+        // Lỗi của CHÍNH lần lấy token được dịch ở lượt GET đó — mang cờ tắt hộp lỗi của request gốc
+        // theo, để màn tự hiện lỗi không bị hộp lỗi chồng (fe-ui-conventions.md §6.2).
+        return xsrf.lamMoi({ manTuHienLoi: yeuCau.context.get(MAN_TU_HIEN_LOI) }).pipe(
           switchMap((token) => {
             const guiLai = yeuCau.clone({
               setHeaders: { 'X-XSRF-TOKEN': token },
@@ -129,7 +132,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         );
       }
 
-      // 401 — phiên chết. Không toast. Request mang BO_QUA_HET_PHIEN tự xử lý (fe-api-client.md §2.5).
+      // 401 — phiên chết. Không hiện lỗi. Request mang BO_QUA_HET_PHIEN tự xử lý (fe-api-client.md §2.5).
       if (err.status === 401) {
         if (!yeuCau.context.get(BO_QUA_HET_PHIEN)) {
           hetPhien.handle();
@@ -141,52 +144,49 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (err.status === 403 && body?.error.code === 'CORE.AUTH.FORBIDDEN') {
         auth.lamMoiQuyen();
       } else if (err.status === 403 && body?.error.code === 'CORE.AUTH.PASSWORD_CHANGE_REQUIRED') {
-        // Cờ buộc đổi mật khẩu bật giữa phiên: làm mới phiên, guard lo phần còn lại (F2). KHÔNG điều hướng, KHÔNG toast.
+        // Cờ buộc đổi mật khẩu bật giữa phiên: làm mới phiên, guard lo phần còn lại (F2). KHÔNG điều hướng, KHÔNG hiện lỗi.
         void auth.lamMoiPhien();
         return nem();
       } else if (err.status === 403 && body !== null && !body.error.code.startsWith('CORE.AUTH.')) {
-        // 403 mang mã nghiệp vụ — màn tự xử lý theo card. Không toast chung, không làm mới quyền.
+        // 403 mang mã nghiệp vụ — màn tự xử lý theo card. Không hiện lỗi chung, không làm mới quyền.
         return nem();
       }
 
-      // Lớp xuyên suốt (5xx, 403 CORE.AUTH.* còn lại) — LUÔN toast kèm traceId, KHÔNG xét
-      // BO_QUA_TOAST_LOI: khu lỗi của màn bỏ qua lớp này (`laLoiXuyenSuot`), nên toast là chỗ hiện duy nhất.
+      // Lớp xuyên suốt (5xx, 403 CORE.AUTH.* còn lại) — LUÔN mở hộp lỗi kèm traceId, KHÔNG xét
+      // MAN_TU_HIEN_LOI: khu lỗi của màn bỏ qua lớp này (`laLoiXuyenSuot`), nên hộp là chỗ hiện duy nhất.
       if (laLoiXuyenSuot(err.status, body)) {
         // 5xx không envelope (proxy trả 502/504 dạng HTML): `body` null → `dichLoi` chọn câu của mã
         // phía client theo status (fe-api-client.md §2.2, be-cqrs-handler.md §7.4, luật F45). 403
         // không envelope không vào lớp này, nên `body === null` ở đây luôn là 5xx.
-        toast.loi(dichLoi(translate, body, err.status), body?.traceId ?? null);
+        hien(dichLoi(translate, body, err.status));
         return nem();
       }
 
-      // 429 — siết tần suất. Số giây chờ đọc từ Retry-After.
+      // 429 — siết tần suất → toast cảnh báo. Số giây chờ đọc từ Retry-After.
       if (err.status === 429) {
-        if (!yeuCau.context.get(BO_QUA_TOAST_LOI)) {
-          toast.loi(
-            dichLoi(translate, body, err.status, thamSoRetryAfter(err)),
-            body?.traceId ?? null,
-          );
+        if (!yeuCau.context.get(MAN_TU_HIEN_LOI)) {
+          hien(dichLoi(translate, body, err.status, thamSoRetryAfter(err)));
         }
         return nem();
       }
 
       // 409 CORE.CONCURRENCY.CONFLICT — người khác đã ghi sau khi màn đọc.
-      // Toast rồi trả lỗi về màn. KHÔNG gửi lại, KHÔNG tải lại hộ.
+      // Toast cảnh báo rồi trả lỗi về màn. KHÔNG gửi lại, KHÔNG tải lại hộ.
       if (err.status === 409 && body?.error.code === 'CORE.CONCURRENCY.CONFLICT') {
-        if (!yeuCau.context.get(BO_QUA_TOAST_LOI)) {
-          toast.loi(dichLoi(translate, body, err.status), body?.traceId ?? null);
+        if (!yeuCau.context.get(MAN_TU_HIEN_LOI)) {
+          hien(dichLoi(translate, body, err.status));
         }
         return nem();
       }
 
-      // 400/409/422 kèm fieldErrors — lỗi thuộc về form, KHÔNG toast. Trường thật ở body.error.fieldErrors.
+      // 400/409/422 kèm fieldErrors — lỗi thuộc về form, KHÔNG hiện lỗi chung. Trường thật ở body.error.fieldErrors.
       if (body?.error?.fieldErrors) {
         return nem();
       }
 
-      // Màn tự hiển thị lỗi của mình thì tắt toast cho ĐÚNG request đó.
-      if (!yeuCau.context.get(BO_QUA_TOAST_LOI)) {
-        toast.loi(dichLoi(translate, body, err.status), body?.traceId ?? null);
+      // Còn lại: toast lỗi (4xx nghiệp vụ), hộp khi mất kết nối. Màn tự hiển thị lỗi của mình thì tắt cho ĐÚNG request đó.
+      if (!yeuCau.context.get(MAN_TU_HIEN_LOI)) {
+        hien(dichLoi(translate, body, err.status));
       }
       return nem();
     };

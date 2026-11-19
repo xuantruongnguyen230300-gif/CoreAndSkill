@@ -1,0 +1,130 @@
+// Design/Components/AppShell.md — khung: cột gồm thanh đầu phủ toàn bề rộng rồi hàng dưới (dải | nội dung).
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow: hidden;
+    background: tp.$bg;
+    color: var(--core-color-text-default);
+  }
+
+  .core-app-shell__skip {
+    position: absolute;
+    inset-block-start: var(--core-space-gap-sm);
+    inset-inline-start: var(--core-space-gap-sm);
+    z-index: var(--core-z-tooltip);
+    padding: var(--core-space-inset-sm) var(--core-space-inset-md);
+    border-radius: var(--core-radius-control);
+    background: tp.$skip-bg;
+    color: tp.$skip-text;
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-label-md-size);
+    font-weight: var(--core-typography-label-md-weight);
+    line-height: var(--core-typography-leading);
+    transform: translateY(-200%);
+  }
+
+  .core-app-shell__skip:focus-visible {
+    transform: none;
+  }
+
+  // Thanh đầu nằm trên dải; tách bằng vạch hairline của chính nó, không bóng.
+  .core-app-shell__dau {
+    position: relative;
+    z-index: var(--core-z-sticky);
+    flex: none;
+  }
+
+  // Khe `[coreShellBanner]`: hàng riêng dưới thanh đầu, trên hàng (dải | nội dung). Không cuộn theo vùng nội dung ở
+  // `scroll="container"`; ở `scroll="page"` khe nằm trong luồng tài liệu (khung của sản phẩm dùng `container`).
+  .core-app-shell__dai {
+    flex: none;
+  }
+
+  .core-app-shell__dai:empty {
+    display: none;
+  }
+
+  .core-app-shell__than {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .core-app-shell__nav {
+    display: flex;
+    flex: none;
+    min-block-size: 0;
+  }
+
+  // Cột, để màn lấp đầy chiều cao bằng [coreFill] và chỉ bảng của nó cuộn. Vùng chứa truy vấn `core-trang`: đệm của
+  // khuôn trang đổi theo bề rộng CỦA TRANG, không của khung nhìn.
+  .core-app-shell__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+    container: core-trang / inline-size;
+  }
+
+  .core-app-shell__main:focus {
+    outline: none;
+  }
+
+  // ---------- dưới 600px: dải phủ toàn bề rộng hàng dưới thanh đầu, trượt từ trái, không lớp mờ ----------
+  :host([data-mobile]) .core-app-shell__nav {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--core-z-overlay);
+    inline-size: 100%;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--core-motion-duration-normal) var(--core-motion-ease-standard),
+      visibility 0s linear var(--core-motion-duration-normal);
+  }
+
+  :host([data-mobile]) .core-app-shell__nav[data-open] {
+    visibility: visible;
+    transform: none;
+    transition: transform var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+  }
+
+  // ---------- scroll="page": tài liệu cuộn, thanh đầu và dải dính ----------
+  :host([data-scroll='page']) {
+    block-size: auto;
+    min-block-size: 100dvh;
+    overflow: visible;
+  }
+
+  :host([data-scroll='page']) > .core-app-shell__dau {
+    position: sticky;
+    inset-block-start: 0;
+  }
+
+  :host([data-scroll='page']) .core-app-shell__nav {
+    position: sticky;
+    inset-block-start: tp.$topbar-height;
+    align-self: start;
+    block-size: calc(100dvh - #{tp.$topbar-height});
+  }
+
+  :host([data-scroll='page']) .core-app-shell__main {
+    display: block;
+    overflow: visible;
+  }
+
+  :host([data-mobile][data-scroll='page']) .core-app-shell__nav {
+    position: fixed;
+    inset-block-start: tp.$topbar-height;
+  }
+}

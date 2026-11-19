@@ -1,0 +1,118 @@
+// Vùng cuối thanh đầu của khung: nút theme và nút tài khoản (Design/Components/AppShell.md, thanh đầu). Nội dung khe
+// `[coreTopbarEnd]` của `core-topbar` là của sản phẩm; hai nút thành mục của vùng cuối, khe giữa do thanh đầu đặt.
+// Cỡ nút đọc token của thanh đầu qua partial của chính nó — một nguồn mặc định (luật F73).
+@use '../../../shared/components/app-shell/token' as tp;
+
+:host,
+.thanh-tai-khoan {
+  display: contents;
+}
+
+// Nút theme: cỡ nút hành động của thanh đầu — `ShellBar.css`, selector `.ui5-shellbar-action-button` (2.25rem),
+// AppShell.md §Kích thước. Icon giữ cỡ của nút trong suốt.
+.thanh-tai-khoan__theme {
+  flex: none;
+  inline-size: tp.$topbar-action-size;
+  block-size: tp.$topbar-action-size;
+}
+
+.thanh-tai-khoan__khoi {
+  position: relative;
+  display: flex;
+}
+
+.thanh-tai-khoan__nut {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--core-radius-pill);
+  background: transparent;
+  color: var(--core-color-text-default);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .thanh-tai-khoan__nut:hover {
+    background: var(--core-color-bg-surface-hover);
+  }
+}
+
+// Chỗ neo của danh sách ngôn ngữ: phủ nút tài khoản, bấm xuyên qua.
+.thanh-tai-khoan__neo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// Menu tài khoản theo `ui5-user-menu` (AppShell.md mục *Menu tài khoản*). Khung lớp nổi, đệm thân, chân là của
+// `core-popover`; ở đây chỉ phần nội dung: đầu căn giữa (ảnh đại diện, họ tên, tên đơn vị), danh sách mục.
+.menu-tai-khoan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  min-inline-size: var(--core-layout-item-min-sm);
+}
+
+.menu-tai-khoan__dau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--core-space-gap-xs);
+  text-align: center;
+}
+
+.menu-tai-khoan__ten {
+  margin: 0;
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow-wrap: anywhere;
+}
+
+.menu-tai-khoan__don-vi {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow-wrap: anywhere;
+}
+
+// Danh sách `role="menu"` không khung, không vạch ngăn (Fiori `List` `separators: "None"`): mục là hàng chữ kèm icon.
+.menu-tai-khoan__ds {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-tai-khoan__muc {
+  --core-icon-size: var(--core-size-icon-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+  min-block-size: var(--core-size-row-md);
+  padding-inline: var(--core-space-inset-sm);
+  border: 0;
+  border-radius: var(--core-radius-control);
+  background: transparent;
+  color: var(--core-color-text-default);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .menu-tai-khoan__muc:hover {
+    background: var(--core-color-bg-surface-hover);
+  }
+}
+
+.menu-tai-khoan__muc:focus-visible {
+  outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+  outline-offset: calc(-1 * var(--core-focus-ring-width));
+}
+
+// Chân: nút "Đăng xuất" trong suốt, dồn cuối dòng (Fiori `ui5-user-menu-sign-out-btn`).
+.menu-tai-khoan__chan {
+  display: contents;
+}

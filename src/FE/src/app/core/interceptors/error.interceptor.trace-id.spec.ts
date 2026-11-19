@@ -15,7 +15,7 @@ import { Observable, of } from 'rxjs';
 import { provideCoreI18n } from '../config/core-i18n';
 import { CORE_ROUTES } from '../config/core-routes';
 import { ClientErrorReporter } from '../observability/client-error-reporter';
-import { ToastService } from '../toast/toast.service';
+import { BEN_HIEN_LOI } from '../hien-loi/ben-hien-loi';
 import { errorInterceptor } from './error.interceptor';
 
 class DichRong extends TranslateLoader {
@@ -40,6 +40,8 @@ describe('errorInterceptor — ghi traceId cho bộ thu lỗi runtime', () => {
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
+        // Kênh hiện lỗi không phải đối tượng của tệp này (ADR-0142) — chỉ cần có mặt.
+        { provide: BEN_HIEN_LOI, useValue: { hien: () => undefined } },
         provideCoreI18n({
           languages: [
             {
@@ -71,7 +73,6 @@ describe('errorInterceptor — ghi traceId cho bộ thu lỗi runtime', () => {
     http = TestBed.inject(HttpClient);
     httpMock = TestBed.inject(HttpTestingController);
     boThuLoi = TestBed.inject(ClientErrorReporter);
-    spyOn(TestBed.inject(ToastService), 'loi');
   });
 
   afterEach(() => httpMock.verify());
@@ -82,7 +83,7 @@ describe('errorInterceptor — ghi traceId cho bộ thu lỗi runtime', () => {
       .expectOne('/ok')
       .flush({ success: true, data: { a: 1 }, error: null, traceId: 'trace-thanh-cong' });
 
-    expect(boThuLoi.traceIdGanDay()).toEqual(['trace-thanh-cong']);
+    expect(boThuLoi.traceIdGanDay()).toStrictEqual(['trace-thanh-cong']);
   });
 
   it('phản hồi lỗi có envelope → traceId của nó được ghi, sau cái trước', () => {
@@ -105,7 +106,7 @@ describe('errorInterceptor — ghi traceId cho bộ thu lỗi runtime', () => {
       { status: 422, statusText: 'x' },
     );
 
-    expect(boThuLoi.traceIdGanDay()).toEqual(['trace-1', 'trace-2']);
+    expect(boThuLoi.traceIdGanDay()).toStrictEqual(['trace-1', 'trace-2']);
   });
 
   it('phản hồi không phải envelope (HTML của proxy, tệp tải về) → không ghi gì, không ném', () => {
@@ -116,6 +117,6 @@ describe('errorInterceptor — ghi traceId cho bộ thu lỗi runtime', () => {
       .expectOne('/proxy')
       .flush('<html>Bad Gateway</html>', { status: 502, statusText: 'x' });
 
-    expect(boThuLoi.traceIdGanDay()).toEqual([]);
+    expect(boThuLoi.traceIdGanDay()).toStrictEqual([]);
   });
 });

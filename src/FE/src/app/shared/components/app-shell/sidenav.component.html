@@ -1,0 +1,221 @@
+<nav class="core-sidenav__nav" [id]="navId" [attr.aria-label]="nhanNav()">
+  <ng-content select="[coreSidenavTop]" />
+  <div class="core-sidenav__than">
+    @if (rail()) {
+      <!-- Dải icon: menubar dọc. -->
+      <ul
+        class="core-sidenav__list"
+        role="menubar"
+        aria-orientation="vertical"
+        [attr.aria-label]="nhanNav()"
+      >
+        @for (item of items(); track $index; let i = $index) {
+          @let khoa = 'g' + i;
+          @if (item.heading && !item.children?.length) {
+            <li class="core-sidenav__vach" role="separator"></li>
+          } @else if (item.children?.length) {
+            <li role="none">
+              <!-- [attr.role]: CdkMenuTrigger đặt role="button" lúc dựng khi không có menu cha; ràng buộc chạy sau nó. -->
+              <button
+                type="button"
+                class="core-sidenav__item"
+                [attr.role]="'menuitemradio'"
+                aria-haspopup="menu"
+                [class.has-active]="hinhChonNhom(khoa, item)"
+                [attr.aria-checked]="hinhChonNhom(khoa, item)"
+                [attr.data-khoa]="khoa"
+                [attr.tabindex]="diemTab() === khoa ? 0 : -1"
+                [coreMenuTriggerFor]="flyout"
+                [coreMenuPosition]="flyoutPositions"
+                [coreTooltip]="item.label"
+                coreTooltipPosition="end"
+                (focus)="khiFocus(khoa)"
+              >
+                <core-icon class="core-sidenav__icon" [name]="item.icon ?? 'record'" />
+                <span class="core-sidenav__label">{{ item.label }}</span>
+                @if (item.badge !== undefined) {
+                  <span class="core-sidenav__badge">{{ item.badge }}</span>
+                }
+              </button>
+              <ng-template #flyout>
+                <div coreMenu class="core-sidenav__flyout">
+                  <div coreMenuLabel>{{ item.label }}</div>
+                  @for (con of phanTuCon(item); track $index) {
+                    @if (con.heading) {
+                      <div coreMenuSeparator></div>
+                      <div coreMenuLabel>{{ con.label }}</div>
+                    } @else if (con.disabled) {
+                      <a coreMenuItem [disabled]="true">{{ con.label }}</a>
+                    } @else {
+                      <a
+                        coreMenuItem
+                        [routerLink]="con.link"
+                        [class.is-active]="dangChon(con)"
+                        [attr.aria-current]="dangChon(con) ? 'page' : null"
+                        (click)="khiChon()"
+                        >{{ con.label }}</a
+                      >
+                    }
+                  }
+                </div>
+              </ng-template>
+            </li>
+          } @else if (item.disabled) {
+            <li role="none">
+              <span
+                role="menuitemradio"
+                class="core-sidenav__item is-disabled"
+                aria-checked="false"
+                aria-disabled="true"
+                [attr.data-khoa]="khoa"
+                [attr.tabindex]="diemTab() === khoa ? 0 : -1"
+                [coreTooltip]="loiChuVoHieu(item)"
+                coreTooltipPosition="end"
+                (focus)="khiFocus(khoa)"
+              >
+                <core-icon class="core-sidenav__icon" [name]="item.icon ?? 'record'" />
+                <span class="core-sidenav__label">{{ item.label }}</span>
+              </span>
+            </li>
+          } @else {
+            <li role="none">
+              <a
+                role="menuitemradio"
+                class="core-sidenav__item"
+                [class.is-active]="dangChon(item)"
+                [attr.aria-checked]="dangChon(item)"
+                [attr.aria-current]="dangChon(item) ? 'page' : null"
+                [attr.data-khoa]="khoa"
+                [attr.tabindex]="diemTab() === khoa ? 0 : -1"
+                [routerLink]="item.link"
+                [coreTooltip]="item.label"
+                coreTooltipPosition="end"
+                (focus)="khiFocus(khoa)"
+                (click)="khiChon()"
+              >
+                <core-icon class="core-sidenav__icon" [name]="item.icon ?? 'record'" />
+                <span class="core-sidenav__label">{{ item.label }}</span>
+                @if (item.badge !== undefined) {
+                  <span class="core-sidenav__badge">{{ item.badge }}</span>
+                }
+              </a>
+            </li>
+          }
+        }
+      </ul>
+    } @else {
+      <!-- Dải đầy đủ: cây, một điểm dừng Tab, phím mũi tên. -->
+      <ul class="core-sidenav__list" role="tree" [attr.aria-label]="nhanNav()">
+        @for (item of items(); track $index; let i = $index) {
+          @if (item.heading && !item.children?.length) {
+            <li class="core-sidenav__heading" role="none">{{ item.label }}</li>
+          } @else {
+            <ng-container
+              *ngTemplateOutlet="nut; context: { $implicit: item, khoa: 'g' + i, cap: 1 }"
+            />
+          }
+        }
+      </ul>
+    }
+  </div>
+</nav>
+<!-- Chân dải: NGOÀI <nav> để Footer giữ vai contentinfo; không vẽ ở dải icon (AppShell.md §Cấu tạo). -->
+@if (!rail()) {
+  <div class="core-sidenav__chan"><ng-content select="[coreSidenavFooter]" /></div>
+}
+
+<ng-template #nut let-item let-khoa="khoa" let-cap="cap">
+  @if (item.children?.length) {
+    @let mo = moNhom(khoa, item);
+    <li class="core-sidenav__nhom" role="none">
+      <div
+        role="treeitem"
+        aria-selected="false"
+        class="core-sidenav__item"
+        [class.is-heading]="item.heading"
+        [class.has-active]="hinhChonNhom(khoa, item)"
+        [attr.aria-level]="cap"
+        [attr.aria-expanded]="mo"
+        [attr.data-khoa]="khoa"
+        [attr.tabindex]="diemTab() === khoa ? 0 : -1"
+        (click)="daoNhom(khoa, item)"
+        (keydown.enter)="daoNhom(khoa, item, $event)"
+        (keydown.space)="daoNhom(khoa, item, $event)"
+        (focus)="khiFocus(khoa)"
+      >
+        @if (item.icon && !item.heading) {
+          <core-icon class="core-sidenav__icon" [name]="item.icon" />
+        }
+        <span class="core-sidenav__label">{{ item.label }}</span>
+        @if (item.badge !== undefined) {
+          <span class="core-sidenav__badge">{{ item.badge }}</span>
+        }
+        <core-icon
+          class="core-sidenav__mo"
+          [name]="mo ? 'navigation-down-arrow' : 'navigation-right-arrow'"
+        />
+      </div>
+      <ul class="core-sidenav__con" role="group" [hidden]="!mo">
+        @for (con of item.children; track $index; let j = $index) {
+          @if (con.heading) {
+            <li class="core-sidenav__heading" role="none">{{ con.label }}</li>
+          } @else {
+            <ng-container
+              *ngTemplateOutlet="
+                nut;
+                context: { $implicit: con, khoa: khoa + '-' + j, cap: cap + 1 }
+              "
+            />
+          }
+        }
+      </ul>
+    </li>
+  } @else if (item.disabled) {
+    <li role="none">
+      <div
+        role="treeitem"
+        class="core-sidenav__item is-disabled"
+        aria-selected="false"
+        aria-disabled="true"
+        [attr.data-cap]="cap"
+        [attr.aria-level]="cap"
+        [attr.data-khoa]="khoa"
+        [attr.tabindex]="diemTab() === khoa ? 0 : -1"
+        [coreTooltip]="item.hint ?? ''"
+        [coreTooltipDisabled]="!item.hint"
+        coreTooltipPosition="end"
+        (focus)="khiFocus(khoa)"
+      >
+        @if (item.icon) {
+          <core-icon class="core-sidenav__icon" [name]="item.icon" />
+        }
+        <span class="core-sidenav__label">{{ item.label }}</span>
+      </div>
+    </li>
+  } @else {
+    <li role="none">
+      <a
+        role="treeitem"
+        class="core-sidenav__item"
+        [class.is-active]="dangChon(item)"
+        [attr.data-cap]="cap"
+        [attr.aria-level]="cap"
+        [attr.aria-selected]="dangChon(item)"
+        [attr.aria-current]="dangChon(item) ? 'page' : null"
+        [attr.data-khoa]="khoa"
+        [attr.tabindex]="diemTab() === khoa ? 0 : -1"
+        [routerLink]="item.link"
+        (focus)="khiFocus(khoa)"
+        (click)="khiChon()"
+      >
+        @if (item.icon) {
+          <core-icon class="core-sidenav__icon" [name]="item.icon" />
+        }
+        <span class="core-sidenav__label">{{ item.label }}</span>
+        @if (item.badge !== undefined) {
+          <span class="core-sidenav__badge">{{ item.badge }}</span>
+        }
+      </a>
+    </li>
+  }
+</ng-template>

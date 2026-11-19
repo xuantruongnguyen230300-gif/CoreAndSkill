@@ -18,6 +18,10 @@ public static class AnonymousEndpointAllowlist
         // docs/contracts/auth.md §3 — chưa đăng nhập thì chưa có gì để đòi quyền.
         "POST /api/v1/core/auth/login",
 
+        // docs/contracts/auth.md §12 — danh sách đơn vị cho ô chọn ở màn đăng nhập; công khai có chủ đích, chỉ mang code, name,
+        // isSystem của đơn vị đang hoạt động (luật S36; docs/adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md).
+        "GET /api/v1/core/auth/tenants",
+
         // docs/contracts/auth.md §2 — cần để gửi được request ghi đầu tiên; không rate-limit
         // (docs/quy-uoc/be-api-controller.md §6.3).
         "GET /api/v1/core/antiforgery/token",

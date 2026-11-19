@@ -13,6 +13,7 @@ internal static class MessageParamPolicy
         "MaxLength",
         "MinLength",
         "MaxItems",
+        "MaxDays", // CORE.VALIDATION.DATE_RANGE_TOO_LONG — bộ lọc khoảng ngày (docs/contracts/audit-logs.md §1)
     };
 
     public static IReadOnlyDictionary<string, string> Filter(IDictionary<string, object>? placeholderValues)

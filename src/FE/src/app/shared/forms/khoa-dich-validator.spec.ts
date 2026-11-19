@@ -62,9 +62,7 @@ describe('khoá dịch của validator phía client trong vi.json', () => {
       const ra = fieldErrorText(control, true, translate);
 
       expect(khoaDaTra).toMatch(/^loi\.CORE\.CLIENT\.VALIDATION_[A-Z]+$/);
-      expect(ra)
-        .withContext(`thiếu khoá ${khoaDaTra} trong public/i18n/vi.json`)
-        .not.toBe(khoaDaTra);
+      expect(ra, `thiếu khoá ${khoaDaTra} trong public/i18n/vi.json`).not.toBe(khoaDaTra);
       expect(ra?.length ?? 0).toBeGreaterThan(0);
     });
   }

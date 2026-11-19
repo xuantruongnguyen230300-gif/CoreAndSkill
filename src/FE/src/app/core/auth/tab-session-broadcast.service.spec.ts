@@ -23,7 +23,9 @@ describe('TabSessionBroadcastService', () => {
   });
 
   it('không ném lỗi khi localStorage.setItem hỏng (chế độ riêng tư, dung lượng đầy)', () => {
-    spyOn(localStorage, 'setItem').and.throwError('quota exceeded');
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('quota exceeded');
+    });
     expect(() => service.baoPhienKetThuc()).not.toThrow();
   });
 });

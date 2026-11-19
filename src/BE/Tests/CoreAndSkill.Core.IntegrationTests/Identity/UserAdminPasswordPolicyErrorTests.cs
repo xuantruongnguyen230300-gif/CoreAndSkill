@@ -30,7 +30,7 @@ public sealed class UserAdminPasswordPolicyErrorTests
     public async Task CreateUser_ShortPassword_FieldErrorsCarryTheEnforcedPolicyValues()
     {
         await using var db = OfflineCoreDbContext.Create(Guid.NewGuid());
-        var service = new UserAdminService(BuildUserManager(db), db, TimeProvider.System, Substitute.For<ICurrentUser>());
+        var service = new UserAdminService(BuildUserManager(db), db);
 
         var result = await service.CreateAsync(
             new CreateUserInput("binh.tv", "binh@vd.vn", "Trần Văn Bình", "Ab1!"), CancellationToken.None);

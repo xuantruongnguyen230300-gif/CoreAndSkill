@@ -1,0 +1,149 @@
+// Design/Components/Tabs.md — dải tab là đường trượt `--core-color-bg-track` bo `--core-radius-segment`; tab đang chọn
+// là núm nổi `--core-elevation-xs` bo `--core-radius-segment-thumb`; không vạch dưới (người dùng chốt 2026-11-16). Đổi
+// chữ khi rê chuột TỨC THÌ; chuyển tab không trượt núm; vòng focus là bóng quanh tab (vẽ `inset` vì đường trượt cắt
+// phần tràn); không `backdrop-filter`.
+@use '../token' as tp;
+
+@layer core.components {
+  .core-tabs {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .core-tabs__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+  }
+
+  // Bề rộng nội tại bằng 0: tab không bao giờ làm trang rộng ra; phần không vừa vào "Xem thêm".
+  .core-tabs__list {
+    display: flex;
+    flex: 1 1 0;
+    gap: var(--core-space-gap-xs);
+    inline-size: 0;
+    min-inline-size: 0;
+    padding: var(--core-space-gap-xs);
+    overflow: hidden;
+    border-radius: var(--core-radius-segment);
+    background: tp.$track-bg;
+  }
+
+  // Tab không vừa nằm ở "Xem thêm"; chỉ hiện lại lúc đo.
+  .core-tabs__tab[data-overflow] {
+    display: none;
+  }
+
+  .core-tabs[data-measuring] .core-tabs__tab[data-overflow],
+  .core-tabs[data-measuring] .core-tabs__more[data-hidden] {
+    display: inline-flex;
+  }
+
+  .core-tabs__more {
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    box-sizing: border-box;
+    min-block-size: tp.$height;
+    padding-inline: var(--core-space-inset-sm);
+    border: 0;
+    border-radius: var(--core-radius-segment-thumb);
+    background: transparent;
+    color: tp.$text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  // Không dùng [hidden]: quy tắc [hidden] toàn cục là !important và thắng lúc đo.
+  .core-tabs__more[data-hidden] {
+    display: none;
+  }
+
+  .core-tabs__tab {
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    box-sizing: border-box;
+    min-block-size: tp.$height;
+    padding-inline: var(--core-space-inset-lg);
+    border: 0;
+    border-radius: var(--core-radius-segment-thumb);
+    background: transparent;
+    color: tp.$text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .core-tabs__tab:hover:not(:disabled),
+    .core-tabs__more:hover {
+      color: tp.$text-hover;
+    }
+  }
+
+  .core-tabs__tab[aria-selected='true'] {
+    background: tp.$thumb-bg;
+    color: tp.$text-selected;
+    box-shadow: var(--core-elevation-xs);
+  }
+
+  .core-tabs__tab:focus-visible,
+  .core-tabs__more:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-tabs__tab[aria-selected='true']:focus-visible {
+    box-shadow:
+      var(--core-elevation-xs),
+      inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-tabs__tab:disabled {
+    opacity: var(--core-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .core-tabs__count {
+    box-sizing: border-box;
+    min-inline-size: tp.$count-height;
+    padding-inline: var(--core-space-inset-xs);
+    border-radius: tp.$count-radius;
+    background: tp.$count-bg;
+    color: tp.$count-text;
+    font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .core-tabs__tab[aria-selected='true'] .core-tabs__count {
+    background: tp.$count-bg-selected;
+    color: tp.$count-text-selected;
+  }
+
+  .core-tabs__panel {
+    padding-block-start: var(--core-space-gap-lg);
+  }
+
+  .core-tabs__panel:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  @media (forced-colors: active) {
+    .core-tabs__tab[aria-selected='true'] {
+      border: var(--core-border-width-default) solid Highlight;
+    }
+  }
+}

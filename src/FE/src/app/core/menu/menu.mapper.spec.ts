@@ -7,7 +7,7 @@ const PHANG: readonly MenuItemDto[] = [
     parentId: null,
     code: 'trang-chu',
     labelKey: 'menu.trang-chu',
-    icon: 'pi-home',
+    icon: 'home',
     route: '/trang-chu',
     displayOrder: 10,
   },
@@ -16,7 +16,7 @@ const PHANG: readonly MenuItemDto[] = [
     parentId: null,
     code: 'quan-tri',
     labelKey: 'menu.quan-tri',
-    icon: 'pi-cog',
+    icon: 'settings',
     route: null,
     displayOrder: 90,
   },
@@ -25,7 +25,7 @@ const PHANG: readonly MenuItemDto[] = [
     parentId: '2',
     code: 'quan-tri-nguoi-dung',
     labelKey: 'menu.quan-tri-nguoi-dung',
-    icon: 'pi-users',
+    icon: 'group',
     route: '/quan-tri/nguoi-dung',
     displayOrder: 10,
   },
@@ -67,7 +67,7 @@ describe('dungCayMenu()', () => {
       { ...PHANG[0], id: 'c', code: 'c', parentId: null, displayOrder: 10 },
     ];
 
-    expect(dungCayMenu(nghichThuTu).map((n) => n.code)).toEqual(['a', 'b', 'c']);
+    expect(dungCayMenu(nghichThuTu).map((n) => n.code)).toStrictEqual(['a', 'b', 'c']);
   });
 
   it('GIỮ NGUYÊN thứ tự máy chủ trả ở cấp con (meta-menu.md §1)', () => {
@@ -79,11 +79,11 @@ describe('dungCayMenu()', () => {
 
     const cay = dungCayMenu([cha, ...con]);
 
-    expect(cay[0].children.map((n) => n.code)).toEqual(['c2', 'c1']);
+    expect(cay[0].children.map((n) => n.code)).toStrictEqual(['c2', 'c1']);
   });
 
   it('danh sách rỗng → cây rỗng', () => {
-    expect(dungCayMenu([])).toEqual([]);
+    expect(dungCayMenu([])).toStrictEqual([]);
   });
 
   it('model KHÔNG mang trường của dây (parentId, displayOrder) — mapper rút về đúng thứ màn cần (fe-api-client.md §4.2)', () => {
@@ -91,7 +91,7 @@ describe('dungCayMenu()', () => {
     const goc = cay[1] as unknown as Record<string, unknown>;
     const con = cay[1].children[0] as unknown as Record<string, unknown>;
 
-    expect(Object.keys(goc).sort()).toEqual([
+    expect(Object.keys(goc).sort()).toStrictEqual([
       'children',
       'code',
       'icon',
@@ -99,22 +99,22 @@ describe('dungCayMenu()', () => {
       'labelKey',
       'route',
     ]);
-    expect('parentId' in con).toBeFalse();
-    expect('displayOrder' in con).toBeFalse();
+    expect('parentId' in con).toBe(false);
+    expect('displayOrder' in con).toBe(false);
   });
 
   it('không quyền nào trong nhóm "Quản trị" → không có nhãn nhóm; cây rỗng thì mảng rỗng', () => {
     const chiNhom = PHANG.filter((m) => m.code === 'quan-tri');
-    expect(dungCayMenu(chiNhom)).toEqual([]);
+    expect(dungCayMenu(chiNhom)).toStrictEqual([]);
 
     const cay = dungCayMenu(PHANG.filter((m) => m.code !== 'quan-tri-nguoi-dung'));
-    expect(cay.map((n) => n.code)).toEqual(['trang-chu']);
+    expect(cay.map((n) => n.code)).toStrictEqual(['trang-chu']);
   });
 
   it('một quyền trong nhóm → nhóm hiện với đúng một mục; mục có route không con thì giữ', () => {
     const cay = dungCayMenu(PHANG);
 
-    expect(cay.map((n) => n.code)).toEqual(['trang-chu', 'quan-tri']);
-    expect(cay[1].children.map((n) => n.code)).toEqual(['quan-tri-nguoi-dung']);
+    expect(cay.map((n) => n.code)).toStrictEqual(['trang-chu', 'quan-tri']);
+    expect(cay[1].children.map((n) => n.code)).toStrictEqual(['quan-tri-nguoi-dung']);
   });
 });

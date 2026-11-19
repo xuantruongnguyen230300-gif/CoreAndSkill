@@ -1,33 +1,24 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # NoticeBanner
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có thật ở `src/FE/src/app/shared/components/notice-banner/` — selector `app-notice-banner`, class `NoticeBannerComponent`. Bảng dưới khai **đúng những mục đã mở ba tệp `.ts` / `.html` / `.scss` ra so, ngày 2026-09-20**; mục không có tên trong bảng thì chưa ai đối chiếu.
-
-| Mục trong spec | Có thật hôm nay (neo bằng chuỗi trong `src/FE`) | Sẽ thành |
-| --- | --- | --- |
-| Bốn vai ở §Biến thể | Đủ bốn khối `.notice-banner--info` … `.notice-banner--danger` trong `notice-banner.component.scss`, mỗi khối gán đúng cặp `--color-<vai>-bg` / `--color-<vai>-border` | Giữ nguyên |
-| Icon theo vai | `icon` là `computed` trong `notice-banner.component.ts`, trả `info-circle` / `check-circle` / `exclamation-triangle` / `times-circle` (so 2026-09-24) | Bốn tên đó đúng bảng [`../Icons.md`](../Icons.md) §5; giữ nguyên bốn nghĩa |
-| Tên icon ở API — tên trần | Khớp [`../Icons.md`](../Icons.md) §5: `.ts` trả tên trần, `notice-banner.component.html` chuỗi `pi pi-{{ icon() }}` ghép tiền tố (so 2026-09-24) | Giữ nguyên |
-| Thân `--color-text`, chỉ tiêu đề màu vai | `.notice-banner` khai `color: var(--color-text)`; `.notice-banner__tieu-de` chỉ nhận màu vai bên trong khối từng vai | Giữ nguyên. Thân giữ ngắt dòng: `.notice-banner__than` khai `white-space: pre-line` (so 2026-09-24) |
-| Hình dạng: `--radius-md`, dải trái `--border-w-strong` | `.notice-banner` khai `border-radius: var(--radius-md)` và `border-left-width: var(--border-w-strong)` | Giữ nguyên |
-| Icon căn theo dòng đầu | `.notice-banner` khai `align-items: flex-start` | Giữ nguyên |
-| Khe `--sp-4` icon↔chữ, `--sp-2` tiêu đề↔thân | `.notice-banner` khai `gap: var(--sp-4)`; `.notice-banner__noi-dung` khai `gap: var(--sp-2)` | Giữ nguyên |
-| Đệm và cỡ chữ theo `size` | Input `size` có thật; `.notice-banner` `--sp-6`/`--fs-md`, `.notice-banner--sm` hạ về `--sp-4`/`--fs-sm` | Giữ nguyên |
-| Cỡ icon theo `size` | `.notice-banner__icon` cố định `font-size: var(--icon-lg)`, không có luật riêng cho `--sm` | `sm` phải hạ icon về `--icon-md` theo bảng §Kích thước |
-| `role` ARIA | `role` là `computed` trong `.ts`, trả `alert` khi `severity() === 'danger'` và `status` cho ba vai còn lại; template gắn qua `[attr.role]`; không có `aria-live` chồng lên | Giữ nguyên |
-| Icon là kênh nhìn | Thẻ `<i class="pi pi-{{ icon() }} notice-banner__icon" aria-hidden="true">` trong `notice-banner.component.html` | Giữ nguyên |
-| `headingLevel` | Input `headingLevel` **có khai** trong `.ts` nhưng template **luôn** vẽ `<strong class="notice-banner__tieu-de">`, không đọc tới nó | Vẽ heading thật khi `headingLevel` là 2/3/4 |
-| `dismissible`, `dismissed`, nút đóng, focus sau khi đóng | **Chưa có gì.** `.ts` không khai `dismissible` cũng không khai `output` nào; `.html` không có nút đóng | Dựng theo §API dự kiến và §Accessibility |
-| Input `icon` ghi đè | **Chưa có.** `icon` trong `.ts` là `computed` `protected`, nơi gọi không truyền vào được | Đổi thành `input()` có mặc định theo vai, hoặc gỡ khỏi spec |
-| Hàng hành động (slot) và khe `--sp-5` | **Chưa có.** `.html` chỉ có một `<ng-content>` duy nhất, đặt trong `.notice-banner__than` | Thêm slot hành động |
-| §Responsive | **Chưa có.** `notice-banner.component.scss` không chứa `@media` nào | Dựng cả ba ngưỡng ở §Responsive |
-
-📐 **Những mục dưới đây CHƯA đối chiếu, và vẫn là đích đến:** trạng thái `focus-visible` (component chưa có phần tử tương tác nào để so), hành vi `empty` (thuộc nơi gọi, không đọc ra được từ ba tệp này), tiền tố chữ theo vai, khoản i18n, khoản thứ tự đọc trong DOM, §Khi nào dùng / khi nào KHÔNG dùng và §Do / Don't.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Component `NoticeBanner` được thay bởi [`Alert.md`](./Alert.md): `severity` thành `tone`, `heading` giữ tên, thêm `[coreAlertActions]` và `dismissible`; `role` không còn tự đặt mà đi qua vùng đọc-lên `[coreLiveRegion]`. Mã cũ của component đã xoá khỏi `src/FE` ngày 2026-11-10, cùng lượt chuyển nơi dùng sang `core-alert` (đối chiếu 2026-11-10: `ls src/FE/src/app/shared/components/` không còn thư mục `notice-banner`; `grep -rln 'notice-banner\|NoticeBanner' src/FE/src src/FE/e2e` không in dòng nào). Rút vì component được thay, không phải vì spec sai. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp và bảng khai phần đã so với mã của `app-notice-banner` (nay đã bỏ khỏi tệp) | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8. Mã mà bảng đó neo vào không còn; trạng thái thi công của bản thay đọc ở đầu [`Alert.md`](./Alert.md) |
+> | Selector `app-notice-banner`; input `severity`, `heading`, `headingLevel`, `size`, `icon`, `dismissible` | `core-alert`: `tone`, `heading`, `dismissible`; bỏ `headingLevel`, `size`, `icon` — [`Alert.md`](./Alert.md) mục *Danh sách hành vi*, hàng 5–7, 10 |
+> | `role="alert"` cho `danger`, `status` cho ba vai còn lại, tự đặt | Alert không tự đặt `role`; thông báo xuất hiện sau thao tác nằm trong `[coreLiveRegion]` — [`Alert.md`](./Alert.md) hàng 5 |
+> | Hai cỡ `sm` / `md` | Một kích thước — [`Alert.md`](./Alert.md) hàng 6 |
+> | Icon `pi-*` | Icon bộ Tabler theo tông: `info-circle`, `circle-check`, `alert-triangle`, `alert-circle` — [`Alert.md`](./Alert.md) hàng 1 |
+>
+> Nguồn sống: [`Alert.md`](./Alert.md) và hàng `alert` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** tự dựng, không bọc PrimeNG. Lý do ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 — nó nằm **trong luồng bố cục**, không nổi lên trên, nên không có phần khó nào của một lớp nổi: không định vị theo viewport, không hàng đợi, không tự hẹn giờ. Đó cũng chính là điều tách nó khỏi [`Toast.md`](./Toast.md), thứ **có** bọc thư viện vì đúng những lý do đó.
 
@@ -42,8 +33,8 @@ Nói một điều về **bối cảnh hiện tại của trang**, ngay tại ch
 | Dùng | Không dùng |
 | --- | --- |
 | Một điều kiện còn đúng **liên tục**: "Tài khoản chưa xác thực", "Bạn đang xem dữ liệu của kỳ đã khoá" | 🛑 Xác nhận một hành động vừa xong ("Đã lưu") → [`Toast.md`](./Toast.md). Nó nổi lên, tự biến mất, và không chiếm chỗ vĩnh viễn |
-| Giải thích vì sao một vùng đang trống hoặc đang bị khoá thao tác | 🛑 Lỗi của **một trường** trong form → [`FormRow.md`](./FormRow.md); lỗi phải nằm ngay dưới trường đó, không nằm ở đầu trang |
-| Tổng kết lỗi của cả một form dài sau khi gửi, kèm liên kết nhảy tới từng trường | 🛑 Câu hỏi bắt người dùng quyết định trước khi đi tiếp → [`ConfirmDialog.md`](./ConfirmDialog.md); banner không chặn được gì |
+| Giải thích vì sao một vùng đang trống hoặc đang bị khoá thao tác | 🛑 Lỗi của **một trường** trong form → [`FormField.md`](./FormField.md); lỗi phải nằm ngay dưới trường đó, không nằm ở đầu trang |
+| Tổng kết lỗi của cả một form dài sau khi gửi, kèm liên kết nhảy tới từng trường | 🛑 Câu hỏi bắt người dùng quyết định trước khi đi tiếp → hộp xác nhận của [`Dialog.md`](./Dialog.md); banner không chặn được gì |
 | Hàng lỗi hoặc hàng cảnh báo chiếm hết cột trong [`Table.md`](./Table.md) | 🛑 Một nhãn gắn vào một bản ghi → [`Badge.md`](./Badge.md); banner nói cho cả vùng, không cho một đối tượng |
 
 **Ranh giới với `Toast` là ranh giới quan trọng nhất của component này**, và nó nằm ở hai câu hỏi: *thông tin này còn đúng bao lâu*, và *nếu người dùng bỏ lỡ nó thì có sao không*. `Toast` biến mất sau vài giây, nên nó chỉ được mang thứ mà bỏ lỡ cũng không sao — một lời xác nhận. `NoticeBanner` ở lại, nên nó mang thứ mà bỏ lỡ thì hỏng việc — một điều kiện đang chi phối cái người dùng sắp làm.
@@ -131,7 +122,7 @@ Banner luôn chiếm hết bề rộng vùng chứa, ở mọi ngưỡng. Một 
 | Banner có sẵn lúc tải trang | `role` vẫn giữ, nhưng đừng trông chờ nó được đọc lên: vùng live chỉ thông báo những gì **thêm vào sau** khi nó đã tồn tại. Banner quan trọng có sẵn từ đầu phải nằm sớm trong thứ tự đọc, ngay dưới tiêu đề trang |
 | Icon vai | `aria-hidden="true"`. Nó là kênh **nhìn**; kênh **nghe** là tiền tố chữ trong tiêu đề — [`../Icons.md`](../Icons.md) §7 |
 | Tiền tố chữ | Tiêu đề mở đầu bằng vai ("Lỗi:", "Cảnh báo:"). Đây là thứ duy nhất nói cho người dùng trình đọc màn hình biết banner này thuộc vai nào |
-| Nút đóng | [`IconButton.md`](./IconButton.md) với `pi-times`, `aria-label` nói rõ đóng cái gì ("Đóng thông báo lỗi lưu"), không chỉ "Đóng" |
+| Nút đóng | [`Button.md`](./Button.md) với `pi-times`, `aria-label` nói rõ đóng cái gì ("Đóng thông báo lỗi lưu"), không chỉ "Đóng" |
 | Focus sau khi đóng | Focus phải trả về một chỗ hợp lý — phần tử trước banner trong thứ tự đọc. Để focus rơi về `<body>` là ném người dùng bàn phím về đầu trang |
 | Thứ tự đọc | Banner đặt **ngay trước** vùng nội dung nó nói về. Một banner ở cuối DOM nhưng được CSS kéo lên đầu là hai thứ tự khác nhau cho hai nhóm người dùng |
 | Liên kết nhảy trường | Banner tổng kết lỗi form **là** `NoticeBanner` vai `danger`, không phải component riêng: thân qua slot chứa danh sách liên kết tới từng trường; bấm vào phải **đặt focus** vào trường đó, không chỉ cuộn tới |

@@ -40,7 +40,7 @@ async function voiTrangThai(
   try {
     // Theme tối mà không áp thật thì mọi phép đo đọc token của theme sáng và xanh nhầm — kiểm trước khi đo.
     await expect(page.locator('html')).toHaveAttribute(
-      'data-theme',
+      'data-core-color',
       theme === 'toi' ? 'dark' : 'light',
     );
     await fn();

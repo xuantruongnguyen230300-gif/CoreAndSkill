@@ -1,0 +1,21 @@
+// Khe giữa PageHeader và nội dung do bố cục màn đặt (Design/Components/PageHeader.md *Cần chốt* 1): PageHeader
+// không còn khoảng ngoài, nên cột của màn đặt `gap` bằng `--core-space-section-sm`.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+// Vùng chứa lớp phủ bận của thân trang: chỉ báo `overlay` phủ phần tử cha của nó — phần tử cha phải là khối định vị
+// (BusyIndicator.md).
+.chi-tiet-vai-tro__than {
+  position: relative;
+}
+
+// Khu Người dùng khi thiếu `core.user.read`: một dòng chữ phụ nêu số người và lý do không thấy danh sách.
+.chi-tiet-vai-tro__khong-quyen {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

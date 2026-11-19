@@ -1,5 +1,6 @@
 using CoreAndSkill.Core.Application.Auth;
 using CoreAndSkill.Core.Application.Identity;
+using CoreAndSkill.Core.Application.Users;
 using CoreAndSkill.Core.Domain.Common;
 using Microsoft.AspNetCore.Identity;
 
@@ -9,7 +10,12 @@ namespace CoreAndSkill.Core.Infrastructure.Identity;
 // docs/adr/0026-ranh-gioi-identity-va-cookie.md). Tự đếm lần sai / khoá tài khoản đúng thứ tự ở
 // docs/wiki-core/be/02-identity-auth.md §4.2 — SignInManager làm việc này trong MỘT lời gọi, ở đây
 // viết tay theo bốn ca của bảng đó.
-internal sealed class IdentityService(UserManager<AppUser> userManager, PasswordRehashScope rehashScope)
+//
+// userStore: kho người dùng của Core (AppUserStore, đăng ký thay kho mặc định). `UserManager.Store` là `protected internal` nên không
+// với tới từ đây — chỉ RevokeSessionsAsync cần nó, để gỡ bản ghi đã xung đột khỏi bộ theo dõi. Tham số tuỳ chọn: test dựng
+// IdentityService với kho giả không đi qua đường đó.
+internal sealed class IdentityService(
+    UserManager<AppUser> userManager, PasswordRehashScope rehashScope, IUserStore<AppUser>? userStore = null)
     : IIdentityService
 {
     public async Task<Result<CredentialCheck>> CheckCredentialsAsync(string userName, string password, CancellationToken ct)
@@ -117,6 +123,40 @@ internal sealed class IdentityService(UserManager<AppUser> userManager, Password
 
         var currentStamp = await userManager.GetSecurityStampAsync(user);
         return string.Equals(currentStamp, securityStamp, StringComparison.Ordinal);
+    }
+
+    // docs/adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md quyết
+    // định 1, 2, 3 — một phép xoay cho đăng xuất và buộc đăng xuất. Hai lượt: lượt đầu trượt vì xung đột (ai ghi chen giữa lúc đọc
+    // và lúc ghi) thì gỡ bản đang theo dõi, đọc lại, xoay thêm đúng một lần.
+    //
+    // Vì sao vòng thử lại nằm ở đây, không ở handler: chỉ tầng này chạm được bộ theo dõi, mà đọc lại mà không gỡ bản cũ thì
+    // FindByIdAsync trả chính thực thể cũ và lượt hai trượt y như lượt một.
+    //
+    // Tra theo đơn vị CỦA NGỮ CẢNH (bộ lọc đơn vị của db.Users). Tài khoản vận hành đang làm việc trong một đơn vị phải đăng xuất ở
+    // đơn vị GỐC của nó (ADR-0159 quyết định 19) — chỗ gọi mở phạm vi đơn vị gốc trước khi gọi hàm này; quên thì FindByIdAsync không thấy
+    // tài khoản và hàm trả NOT_FOUND (đóng, không im lặng). Chế độ làm việc chưa dựng ở lô này.
+    public async Task<Result> RevokeSessionsAsync(Guid userId, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var user = await userManager.FindByIdAsync(userId.ToString());
+            if (user is null)
+                return Result.Failure(UserErrors.NotFound);
+
+            var result = await userManager.UpdateSecurityStampAsync(user);
+            if (result.Succeeded)
+                return Result.Success();
+
+            // Lỗi ngoài xung đột (bộ kiểm người dùng từ chối bản ghi) là điều không ai lường — ném để thành 500, không nuốt (luật E20).
+            var conflict = IdentityConcurrency.DetectConflict(result)
+                ?? throw new InvalidOperationException(
+                    "RevokeSessionsAsync thất bại ngoài dự kiến: " + string.Join(", ", result.Errors.Select(e => e.Code)));
+
+            if (attempt == 2)
+                return Result.Failure(conflict);
+
+            (userStore as AppUserStore)?.Detach(user);
+        }
     }
 
     // docs/contracts/auth.md §6 "Ghi chú": PasswordMismatch nói về mật khẩu HIỆN TẠI → CurrentPassword; lỗi chính sách

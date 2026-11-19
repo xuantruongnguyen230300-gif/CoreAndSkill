@@ -1,5 +1,4 @@
 using CoreAndSkill.Core.Application.Common;
-using CoreAndSkill.Core.Application.Common.Interfaces;
 using CoreAndSkill.Core.Application.Identity;
 using CoreAndSkill.Core.Application.Users;
 using CoreAndSkill.Core.Domain.Common;
@@ -17,9 +16,7 @@ namespace CoreAndSkill.Core.Infrastructure.Identity;
 // lỗi Identity.
 internal sealed class UserAdminService(
     UserManager<AppUser> userManager,
-    CoreDbContext db,
-    TimeProvider timeProvider,
-    ICurrentUser currentUser)
+    CoreDbContext db)
     : IUserAdminService
 {
     // Id các tài khoản CreateAsync của chính instance này đã tạo thành công — căn cứ duy nhất của GrantInitialRolesAsync.
@@ -40,6 +37,20 @@ internal sealed class UserAdminService(
         return Result.Success(user.Id);
     }
 
+    // Phép so-và-đổi token (ADR-0082) là câu UPDATE có điều kiện của UserManager.UpdateAsync: WHERE concurrency_stamp = <stamp vừa
+    // đọc> và đặt stamp mới trong CÙNG câu. Nó là câu GHI đầu tiên của thao tác — chỉ câu đặt thời hạn chờ khoá (LockTimeout)
+    // đứng trước — và chạy trước mọi thay đổi app_user_role, kể cả khi tập vai trò đích bằng tập hiện có. Câu UPDATE giữ khoá dòng
+    // tài khoản tới hết transaction: lượt sửa thứ hai chờ ở chính câu đó, tối đa bằng thời hạn LockTimeout, rồi PostgreSQL đánh
+    // giá lại WHERE trên bản dòng vừa commit — stamp đã đổi ⇒ 0 dòng ⇒ ConcurrencyFailure ⇒ 409. Lượt sau không bao giờ tới được
+    // lệnh INSERT vào khoá chính (user_id, role_id), nên không còn 500. Đọc tập vai trò hiện có SAU câu đó thấy đúng tập lượt
+    // trước vừa commit.
+    //
+    // Vai trò được THÊM bị khoá dòng (FOR KEY SHARE) SAU phép so-và-đổi và TRƯỚC khi thêm dòng — nợ E17, cặp khoá với đường xoá
+    // vai trò ở RoleRowLocks: vai trò vừa bị xoá ⇒ 422 ROLE_NOT_FOUND, không phải 23503 ⇒ 500. Vai trò bị GỠ không cần khoá: lượt
+    // xoá đếm người mang dưới khoá của nó, thấy dòng còn đó ⇒ IN_USE, không cascade.
+    //
+    // Thay đổi vai trò đi qua ChangeTracker (luật S21): TransactionBehavior lưu chúng ở cuối lệnh, và AuditLogInterceptor sinh dòng
+    // core.user.role_assign — bên cạnh dòng core.user.update của lượt lưu hồ sơ (users.md §7 mục "Nhật ký kiểm toán").
     public async Task<Result> UpdateAsync(Guid userId, UpdateUserInput input, CancellationToken ct)
     {
         var user = await userManager.FindByIdAsync(userId.ToString());
@@ -58,6 +69,12 @@ internal sealed class UserAdminService(
         user.Email = input.Email;
         user.ChangeFullName(input.FullName);
 
+        // Thời hạn chờ phải có TRƯỚC câu UPDATE giữ khoá đầu tiên (06-concurrency-control.md §7 quy tắc 3). Command luôn chạy trong
+        // TransactionBehavior; thiếu transaction thì khoá dòng nhả ngay sau câu lệnh — phần đổi vai trò bên dưới từ chối chạy
+        // (RoleRowLocks) thay vì ghi dở.
+        if (db.Database.CurrentTransaction is not null)
+            await LockTimeout.SetForCurrentTransactionAsync(db, ct);
+
         var identityResult = await userManager.UpdateAsync(user);
         if (!identityResult.Succeeded)
         {
@@ -66,6 +83,34 @@ internal sealed class UserAdminService(
                 ? Result.Failure(conflict)
                 : Result.Failure(MapFailure(identityResult.Errors, user, UserErrors.UpdateFailed));
         }
+
+        var currentRoleIds = await db.UserRoles
+            .Where(ur => ur.UserId == userId)
+            .Select(ur => ur.RoleId)
+            .ToListAsync(ct);
+
+        var desired = input.RoleIds.ToHashSet();
+        var current = currentRoleIds.ToHashSet();
+
+        var toRemove = current.Except(desired).ToList();
+        // Theo thứ tự payload — vai trò vắng mặt ĐẦU TIÊN quyết định messageParams, như phép kiểm của handler.
+        var toAdd = input.RoleIds.Distinct().Where(id => !current.Contains(id)).ToList();
+
+        var missing = await FirstMissingRoleAsync(toAdd, ct);
+        if (missing is { } missingRoleId)
+            return Result.Failure(UserErrors.RoleNotFound.WithParams(("RoleId", missingRoleId)));
+
+        if (toRemove.Count > 0)
+        {
+            var rowsToRemove = await db.UserRoles
+                .Where(ur => ur.UserId == userId && toRemove.Contains(ur.RoleId))
+                .ToListAsync(ct);
+            db.UserRoles.RemoveRange(rowsToRemove);
+        }
+
+        // TenantId gán bằng interceptor lúc Added (docs/quy-uoc/be-entity-domain.md §5.1) — không gán tay ở đây.
+        foreach (var roleId in toAdd)
+            db.UserRoles.Add(new AppUserRole { UserId = userId, RoleId = roleId });
 
         return Result.Success();
     }
@@ -107,53 +152,35 @@ internal sealed class UserAdminService(
         return Result.Success();
     }
 
-    // docs/contracts/users.md §7 mục "Ghi chú — đồng thời", docs/adr/0082-gan-vai-tro-dung-token-cua-tai-khoan.md.
-    //
-    // Phép so-và-đổi token là câu ĐẦU TIÊN chạm dữ liệu — chỉ câu đặt thời hạn chờ khoá (LockTimeout) đứng trước nó — trước cả
-    // lần đọc tập vai trò hiện có, nên nó chạy trước mọi thay đổi app_user_role bất kể tập đích có khác tập hiện có hay không
-    // (card §7 ràng buộc 3: PUT không đổi vai trò nào vẫn so version; ở đây nó còn đổi token — card cho phép). Câu UPDATE giữ
-    // khoá dòng tài khoản tới hết transaction: PUT thứ hai chờ ở chính câu đó, tối đa bằng thời hạn LockTimeout, rồi
-    // PostgreSQL đánh giá lại WHERE trên bản dòng vừa commit — token đã đổi ⇒ 0 dòng ⇒ 409. Lượt sau
-    // không bao giờ tới được lệnh INSERT vào khoá chính (user_id, role_id), nên không còn 500. Đọc tập hiện có SAU khoá thì
-    // thấy đúng tập lượt trước vừa commit.
-    //
-    // Vai trò được THÊM bị khoá dòng (FOR KEY SHARE) SAU phép so-và-đổi token và TRƯỚC câu INSERT — nợ E17, cặp khoá với
-    // đường xoá vai trò ở RoleRowLocks. Phép kiểm "vai trò tồn tại" của handler chạy ngoài khoá; phép kiểm dưới khoá này là
-    // phép chốt: vai trò vừa bị xoá ⇒ 422 ROLE_NOT_FOUND, không phải 23503 ⇒ 500. Vai trò bị GỠ không cần khoá: lượt xoá
-    // đếm người mang dưới khoá của nó, thấy dòng còn đó ⇒ IN_USE, không cascade.
-    public async Task<Result> AssignRolesAsync(Guid userId, IReadOnlyCollection<Guid> roleIds, string? version, CancellationToken ct)
+    // Xoá mềm — docs/contracts/users.md §10 mục "Ghi chú — xoá làm gì", ADR-0154 quyết định 2. Luật 6 đã duyệt ở handler.
+    // Tài khoản đã xoá vắng ở FindByIdAsync (bộ lọc SoftDeleteKey) ⇒ NOT_FOUND, như tài khoản không có.
+    public async Task<Result> DeleteAsync(Guid userId, CancellationToken ct)
     {
-        if (!await TryClaimAccountVersionAsync(userId, version, ct))
-            return Result.Failure(CommonErrors.ConcurrencyConflict);
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+            return Result.Failure(UserErrors.NotFound);
 
-        var currentRoleIds = await db.UserRoles
-            .Where(ur => ur.UserId == userId)
-            .Select(ur => ur.RoleId)
-            .ToListAsync(ct);
+        // Gỡ mọi vai trò QUA ChangeTracker — luật S21: AuditLogInterceptor sinh đúng một dòng core.user.role_assign (revoked là
+        // các vai trò vừa gỡ) trong cùng lượt lưu của lệnh ghi Identity bên dưới. ExecuteDelete thì interceptor không thấy
+        // (users.md §7 mục "Nhật ký kiểm toán" điểm 3). Vai trò còn gắn thì tài khoản đã xoá vẫn bị đếm ở CORE.ROLE.IN_USE.
+        var roleRows = await db.UserRoles.Where(ur => ur.UserId == userId).ToListAsync(ct);
+        db.UserRoles.RemoveRange(roleRows);
 
-        var desired = roleIds.ToHashSet();
-        var current = currentRoleIds.ToHashSet();
+        user.MarkDeleted();
 
-        var toRemove = current.Except(desired).ToList();
-        // Theo thứ tự payload — vai trò vắng mặt ĐẦU TIÊN quyết định messageParams, như phép kiểm của handler.
-        var toAdd = roleIds.Distinct().Where(id => !current.Contains(id)).ToList();
+        // MỘT lệnh ghi Identity mang ba thay đổi đầu — is_deleted, vai trò gỡ, security stamp mới: UserStore.UpdateAsync lưu mọi
+        // thứ đang theo dõi, và câu UPDATE so concurrency_stamp đọc lúc FindByIdAsync — lượt ghi khác chen giữa ⇒
+        // ConcurrencyFailure ⇒ 409, transaction không commit. Stamp mới ⇒ phiên đang mở của tài khoản trả 401 ở request kế tiếp.
+        // Hỏng thì dừng ngay, không ghi gì thêm (luật E20).
+        var stampResult = await userManager.UpdateSecurityStampAsync(user);
+        if (!stampResult.Succeeded)
+            return Result.Failure(IdentityConcurrency.DetectConflict(stampResult) ?? UserErrors.DeleteFailed);
 
-        var missing = await FirstMissingRoleAsync(toAdd, ct);
-        if (missing is { } missingRoleId)
-            return Result.Failure(UserErrors.RoleNotFound.WithParams(("RoleId", missingRoleId)));
-
-        if (toRemove.Count > 0)
-        {
-            var rowsToRemove = await db.UserRoles
-                .Where(ur => ur.UserId == userId && toRemove.Contains(ur.RoleId))
-                .ToListAsync(ct);
-            db.UserRoles.RemoveRange(rowsToRemove);
-        }
-
-        // TenantId gán bằng interceptor lúc Added (docs/quy-uoc/be-entity-domain.md §5.1) — không
-        // gán tay ở đây.
-        foreach (var roleId in toAdd)
-            db.UserRoles.Add(new AppUserRole { UserId = userId, RoleId = roleId });
+        // Giải phóng email cho tài khoản tạo lại — ADR-0154 quyết định 3. SAU lệnh ghi Identity, không qua UserManager: bộ kiểm
+        // người dùng (RequireUniqueEmail) từ chối email rỗng. Thay đổi nằm trong bộ theo dõi; TransactionBehavior lưu nó ở cuối
+        // lệnh, cùng transaction. Lượt lưu đó không xung đột được: câu UPDATE ở trên giữ khoá dòng tài khoản tới hết transaction.
+        user.Email = null;
+        user.NormalizedEmail = null;
 
         return Result.Success();
     }
@@ -161,16 +188,16 @@ internal sealed class UserAdminService(
     public async Task<Result> GrantInitialRolesAsync(Guid newUserId, IReadOnlyCollection<Guid> roleIds, CancellationToken ct)
     {
         // Chỉ tài khoản do CreateAsync của chính instance này tạo. Mọi tài khoản khác — kể cả một tài khoản cũ đang nằm trong
-        // bộ theo dõi — là tài khoản đã tồn tại: đường đó PHẢI đi qua AssignRolesAsync và phép so token (ADR-0082, "Dấu hiệu
+        // bộ theo dõi — là tài khoản đã tồn tại: đường đó PHẢI đi qua UpdateAsync và phép so token (ADR-0082, "Dấu hiệu
         // quyết định này bắt đầu sai").
         if (!_createdByThisService.Contains(newUserId))
             throw new InvalidOperationException(
                 $"GrantInitialRolesAsync chỉ dành cho tài khoản vừa tạo bằng CreateAsync trong cùng đơn vị công việc; {newUserId} " +
-                "không phải — đổi vai trò của tài khoản đã có đi qua AssignRolesAsync.");
+                "không phải — đổi vai trò của tài khoản đã có đi qua UpdateAsync.");
 
         var toAdd = roleIds.Distinct().ToList();
 
-        // Cùng khoá với AssignRolesAsync, cùng lý do (nợ E17): mọi vai trò của tài khoản mới đều là vai trò được THÊM.
+        // Cùng khoá với UpdateAsync, cùng lý do (nợ E17): mọi vai trò của tài khoản mới đều là vai trò được THÊM.
         var missing = await FirstMissingRoleAsync(toAdd, ct);
         if (missing is { } missingRoleId)
             return Result.Failure(UserErrors.RoleNotFound.WithParams(("RoleId", missingRoleId)));
@@ -196,43 +223,6 @@ internal sealed class UserAdminService(
         }
 
         return null;
-    }
-
-    // MỘT câu UPDATE có điều kiện trên core.app_user: so token client gửi lên VÀ đổi sang token mới trong cùng câu. Không
-    // tách thành đọc-rồi-so: hai PUT cùng đọc một stamp đều qua phép so (ADR-0082 phương án B, "đọc-rồi-so").
-    //
-    // Qua db.Users nên câu mang bộ lọc đơn vị (luật M6 không cần SQL thô). ExecuteUpdate không đi qua ChangeTracker nên
-    // AuditInterceptor không chạy — tự điền hai cột vết (docs/quy-uoc/be-performance.md §7.1). Đổi token không phải một
-    // thay đổi nhật ký kiểm toán cần ghi: dòng core.user.role_assign do AuditLogInterceptor sinh từ chính thay đổi vai trò.
-    private async Task<bool> TryClaimAccountVersionAsync(Guid userId, string? version, CancellationToken ct)
-    {
-        // null không bao giờ khớp — và EF dịch "== null" thành IS NULL, nên phải chặn trước khi dựng câu.
-        if (version is null)
-            return false;
-
-        // Ngoài transaction, khoá dòng nhả ngay sau câu lệnh và token đã đổi dù phần ghi vai trò sau đó hỏng. Lỗi lập trình:
-        // command luôn chạy trong TransactionBehavior.
-        if (db.Database.CurrentTransaction is null)
-            throw new InvalidOperationException(
-                "UserAdminService.AssignRolesAsync phải chạy trong transaction của người gọi (TransactionBehavior).");
-
-        // Câu UPDATE dưới đây là lượt giữ khoá ĐẦU TIÊN của thao tác: PUT thứ hai chờ khoá dòng tài khoản ở chính nó. Thời hạn
-        // chờ phải có TRƯỚC câu đó (docs/wiki-core/be/06-concurrency-control.md §7 quy tắc 3) — đặt muộn hơn, ở khoá dòng vai trò,
-        // thì lượt chờ ở đây chỉ bị chặn bởi CommandTimeout.
-        await LockTimeout.SetForCurrentTransactionAsync(db, ct);
-
-        var newStamp = Guid.NewGuid().ToString();
-        var now = timeProvider.GetUtcNow();
-        var actor = currentUser.UserName ?? SystemActor.UserName;
-
-        var claimed = await db.Users
-            .Where(u => u.Id == userId && u.ConcurrencyStamp == version)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(u => u.ConcurrencyStamp, newStamp)
-                .SetProperty(u => u.UpdatedAt, (DateTimeOffset?)now)
-                .SetProperty(u => u.UpdatedBy, actor), ct);
-
-        return claimed == 1;
     }
 
     private async Task<Result> SetLockoutAsync(Guid userId, string? version, bool locked, CancellationToken ct)

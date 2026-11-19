@@ -9,7 +9,7 @@ internal sealed class CreateRoleCommandHandler(IRoleAdminService roleAdmin)
 {
     public async Task<Result<CreatedIdDto>> Handle(CreateRoleCommand command, CancellationToken ct)
     {
-        var result = await roleAdmin.CreateAsync(command.Name, ct);
+        var result = await roleAdmin.CreateAsync(command.Name, command.Description, ct);
         return result.IsSuccess ? Result.Success(new CreatedIdDto(result.Value)) : Result.Failure<CreatedIdDto>(result.Error!);
     }
 }

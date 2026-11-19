@@ -1,0 +1,180 @@
+/* Câu khai thứ tự lớp, reset, base, tiện ích toàn cục của Core — mã viết tay (từng chép từ NXT; ADR-0143 quyết định 8).
+   Nạp sau CSS token (styles.scss). CSS ngoài mọi lớp luôn thắng các lớp `core.*` mà không cần !important. */
+@layer cdk-overlay, core.reset, core.base, core.components, core.patterns, core.utilities;
+
+@layer core.reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  img,
+  picture,
+  video,
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  :where([hidden]:not([hidden='until-found'])) {
+    display: none !important; /* core-allow: important — [hidden] must always hide */
+  }
+}
+
+@layer core.base {
+  /* Gốc giữ cỡ 100% (16px): `rem` của mọi token tính từ đây. Phông thân đặt ở `body`, không ở gốc. */
+  :root {
+    font-size: 100%;
+    color: var(--core-color-text-default);
+    background-color: var(--core-color-bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  :focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+  }
+
+  ::selection {
+    background-color: var(--core-color-bg-selected);
+    color: var(--core-color-text-strong);
+  }
+
+  a {
+    color: var(--core-color-text-link);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--core-color-text-link-hover);
+  }
+
+  hr {
+    border: 0;
+    border-block-start: var(--core-border-width-default) solid var(--core-color-border-default);
+  }
+}
+
+@layer core.utilities {
+  /* Vai chữ — cùng tên vai của token `--core-typography-<vai>-size` / `-weight` (DESIGN.md §3). */
+  .core-text-heading-lg {
+    font: var(--core-typography-heading-lg-weight) var(--core-typography-heading-lg-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    letter-spacing: var(--core-typography-tracking-title);
+  }
+  .core-text-heading-md {
+    font: var(--core-typography-heading-md-weight) var(--core-typography-heading-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+  .core-text-heading-sm {
+    font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+  .core-text-body-md {
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+  .core-text-body-sm {
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+  .core-text-label-md {
+    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+  .core-text-label-sm {
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+  .core-text-caption {
+    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+  .core-text-code {
+    font: var(--core-typography-code-weight) var(--core-typography-code-size) /
+      var(--core-typography-leading) var(--core-font-family-mono);
+  }
+
+  .core-text-subtle {
+    color: var(--core-color-text-subtle);
+  }
+  .core-text-strong {
+    color: var(--core-color-text-strong);
+  }
+
+  /* Numbers that must line up in columns (amounts, dates, codes). */
+  .core-tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Truncate one line; pair with a tooltip or title for the full value. */
+  .core-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* [coreFill] (@core/ui/layout): grow into the free height of a flex-column parent and stack children in a
+     column, down to the one region that scrolls. Page styles may change `display` (e.g. grid). */
+  .core-fill {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  /* [coreLiveRegion] (@core/ui/alert): when empty, out of the flow (no room, no flex/grid gap) but still in the
+     accessibility tree, so messages inserted later are announced. Never display: none. */
+  .core-live-region:empty {
+    position: absolute;
+  }
+
+  /* Visually hidden but announced by screen readers. */
+  .core-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0085 — Không ai trong đơn vị khoá được tài khoản mang `has_permission_bypass`; người gọi mang cờ đó được tính như mang vai trò hệ thống khi khoá
 
-> **Trạng thái:** Đã chấp nhận (2026-09-24) · Bổ sung bởi ADR-0087 (2026-09-24) — [`0087-khoi-phuc-quan-tri-khong-go-khoa.md`](0087-khoi-phuc-quan-tri-khong-go-khoa.md)
+> **Trạng thái:** Đã chấp nhận (2026-09-24) · Bổ sung bởi ADR-0087 (2026-09-24) — [`0087-khoi-phuc-quan-tri-khong-go-khoa.md`](0087-khoi-phuc-quan-tri-khong-go-khoa.md) · Sửa một phần bởi ADR-0159 (2026-11-18)
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): tài khoản vận hành đang làm việc trong một đơn vị khoá được tài khoản mang bypass của đơn vị đó; mọi người gọi khác vẫn bị chặn.
 
 ## Bối cảnh
 

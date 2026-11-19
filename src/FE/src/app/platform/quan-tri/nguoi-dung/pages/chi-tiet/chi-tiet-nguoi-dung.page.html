@@ -1,168 +1,180 @@
+@let nd = nguoiDung();
+@let thayThan = khongTimThay() || khongCoQuyen();
+<core-page-header
+  [title]="!thayThan && nd ? nd.fullName : ('nguoiDung.chiTiet' | translate)"
+  [breadcrumb]="thayThan ? [] : duongDan()"
+  [loading]="quaNguongTai()"
+>
+  <a
+    coreIconButton
+    corePageBack
+    routerLink=".."
+    queryParamsHandling="preserve"
+    variant="ghost"
+    size="sm"
+    [attr.aria-label]="'nguoiDung.chiTietTrang.quayLai' | translate"
+    [coreTooltip]="'nguoiDung.chiTietTrang.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+  @if (nd && !thayThan) {
+    <span corePageMeta>
+      @if (nd.isLocked) {
+        <core-tag tone="warning" inverted>{{ 'nguoiDung.trangThai.daKhoa' | translate }}</core-tag>
+      } @else {
+        <core-tag tone="success" inverted>{{
+          'nguoiDung.trangThai.hoatDong' | translate
+        }}</core-tag>
+      }
+    </span>
+  }
+  <div corePageActions>
+    @if (nd && !thayThan) {
+      @let muc = mucMenu(nd);
+      @if (muc.length > 0) {
+        <button
+          coreIconButton
+          variant="ghost"
+          [loading]="hop.dangGui()"
+          [coreMenuTriggerFor]="menuHanhDong"
+          [attr.aria-label]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
+          [coreTooltip]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
+        >
+          <core-icon name="overflow" />
+        </button>
+        <ng-template #menuHanhDong>
+          <core-menu-list
+            [items]="muc"
+            [ariaLabel]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
+            (selected)="onChonMenu($event)"
+          />
+        </ng-template>
+      }
+      <button
+        coreButton
+        *coreHasPermission="'core.user.update'"
+        variant="primary"
+        (click)="moHopSua()"
+      >
+        <core-icon name="edit" />{{ 'nguoiDung.hanhDong.sua' | translate }}
+      </button>
+    }
+  </div>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
 @if (khongTimThay()) {
-  <app-page-header
-    [title]="'nguoiDung.chiTiet' | translate"
-    backRoute=".."
-    [backLabel]="'nguoiDung.chiTietTrang.quayLai' | translate"
-  />
-  <app-empty-state
+  <core-empty-state
     variant="record-not-found"
-    size="page"
     [headingLevel]="2"
     [title]="'nguoiDung.chiTietTrang.khongTimThay' | translate"
     [description]="'nguoiDung.chiTietTrang.khongTimThayMoTa' | translate"
-    [actionLabel]="'nguoiDung.chiTietTrang.veDanhSach' | translate"
-    actionRoute=".."
+  >
+    <a coreEmptyActions coreButton variant="secondary" routerLink="..">
+      {{ 'nguoiDung.chiTietTrang.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (khongCoQuyen()) {
+  <core-empty-state
+    variant="no-permission"
+    [headingLevel]="2"
+    [title]="'nguoiDung.chiTietTrang.khongCoQuyen' | translate"
+    [description]="'nguoiDung.chiTietTrang.khongCoQuyenMoTa' | translate"
   />
 } @else {
-  <app-page-header
-    [title]="nguoiDung()?.fullName ?? ('nguoiDung.chiTiet' | translate)"
-    [loading]="dangTai() && !nguoiDung()"
-    backRoute=".."
-    [backLabel]="'nguoiDung.chiTietTrang.quayLai' | translate"
-  >
-    @if (nguoiDung(); as nd) {
-      <span slot="badge">
-        @if (nd.isLocked) {
-          <app-badge variant="danger">{{ 'nguoiDung.trangThai.daKhoa' | translate }}</app-badge>
-        } @else {
-          <app-badge variant="success">{{ 'nguoiDung.trangThai.hoatDong' | translate }}</app-badge>
-        }
-      </span>
-    }
-    @if (nguoiDung(); as nd) {
-      <app-button
-        *appHasPermission="'core.user.write'"
-        variant="primary"
-        icon="pencil"
-        (clicked)="moHopSua()"
-        >{{ 'nguoiDung.hanhDong.sua' | translate }}</app-button
-      >
-      @if (!laChinhMinh()) {
-        <app-button
-          *appHasPermission="'core.user.reset-password'"
-          variant="secondary"
-          icon="key"
-          (clicked)="hop.moHopDatLai()"
-          >{{ 'nguoiDung.hanhDong.datLaiMatKhau' | translate }}</app-button
-        >
-        @if (!nd.isLocked) {
-          <app-button
-            *appHasPermission="'core.user.lock'"
-            variant="secondary"
-            icon="lock"
-            (clicked)="hop.moXacNhanKhoa()"
-            >{{ 'nguoiDung.hanhDong.khoa' | translate }}</app-button
-          >
-        }
-      }
-      @if (nd.isLocked) {
-        <app-button
-          *appHasPermission="'core.user.lock'"
-          variant="secondary"
-          icon="lock-open"
-          [loading]="hop.dangGui()"
-          (clicked)="moKhoa()"
-          >{{ 'nguoiDung.hanhDong.moKhoa' | translate }}</app-button
-        >
-      }
-    }
-  </app-page-header>
-
-  @if (loiTai(); as loi) {
-    <app-card [heading]="'nguoiDung.chiTietTrang.theThongTin' | translate">
-      <ng-container
-        [ngTemplateOutlet]="khoiLoiTai"
-        [ngTemplateOutletContext]="{ $implicit: loi }"
-      />
-    </app-card>
-    <app-card [heading]="'nguoiDung.chiTietTrang.theVaiTro' | translate">
-      <ng-container
-        [ngTemplateOutlet]="khoiLoiTai"
-        [ngTemplateOutletContext]="{ $implicit: loi }"
-      />
-    </app-card>
-  } @else if (dangTai() && !nguoiDung()) {
-    <span class="sr-only" aria-live="polite">{{ 'chung.dangTai' | translate }}</span>
-    <app-card [heading]="'nguoiDung.chiTietTrang.theThongTin' | translate" [loading]="true">
-      <app-skeleton-loader variant="text" [lines]="3" />
-    </app-card>
-    <app-card [heading]="'nguoiDung.chiTietTrang.theVaiTro' | translate" [loading]="true">
-      <app-skeleton-loader variant="text" />
-    </app-card>
-  } @else if (nguoiDung(); as nd) {
-    @if (nd.mustChangePassword) {
-      <app-notice-banner severity="warning">{{
-        'nguoiDung.chiTietTrang.bannerDoiMatKhau' | translate
-      }}</app-notice-banner>
-    }
-
-    <app-the-thong-tin-nguoi-dung [nguoiDung]="nd" />
-
-    <app-the-vai-tro-nguoi-dung
-      [roles]="nd.roles"
-      [coQuyenGan]="coQuyenGanVaiTro()"
-      (gan)="moHopGanVaiTro()"
-    />
+  @if (nd && !loiTai() && nd.mustChangePassword) {
+    <core-alert tone="warning">{{
+      'nguoiDung.chiTietTrang.bannerDoiMatKhau' | translate
+    }}</core-alert>
   }
-}
 
-<!-- Card `error` (Card.md §Trạng thái): thân là NoticeBanner danger + Thử lại, dùng cho cả hai thẻ. -->
-<ng-template #khoiLoiTai let-loi>
-  <app-notice-banner severity="danger" [heading]="'nguoiDung.chiTietTrang.loiTai' | translate">
-    @if (loi.than) {
-      {{ loi.than }}
-    }
-    <div>
-      <app-button variant="secondary" size="sm" icon="refresh" (clicked)="thuLaiTaiChiTiet()">{{
-        'chung.thuLai' | translate
-      }}</app-button>
-    </div>
-  </app-notice-banner>
-</ng-template>
+  <!-- Khối lỗi tải: dựng một lần, đặt vào CẢ HAI phần (Screens/10 §Trạng thái, dòng lỗi). -->
+  <ng-template #khoiLoiTai let-loi>
+    <core-alert tone="danger" [title]="'nguoiDung.chiTietTrang.loiTai' | translate">
+      @if (loi.than) {
+        {{ loi.than }}
+      }
+      <button
+        coreAlertActions
+        coreButton
+        variant="secondary"
+        size="sm"
+        type="button"
+        (click)="thuLaiTaiChiTiet()"
+      >
+        <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+      </button>
+    </core-alert>
+  </ng-template>
+
+  <!-- Thân trang: lớp phủ bận ba chấm khi lần tải đầu quá 1000 ms (Screens/10 §Trạng thái; Fiori BusyIndicator). -->
+  <div class="chi-tiet-nguoi-dung__than">
+    <core-object-page navigation="anchors">
+      <core-object-page-section
+        id="thong-tin"
+        [title]="'nguoiDung.chiTietTrang.theThongTin' | translate"
+        [busy]="dangTai() && !nd"
+      >
+        @if (loiTai(); as loi) {
+          <ng-container
+            [ngTemplateOutlet]="khoiLoiTai"
+            [ngTemplateOutletContext]="{ $implicit: loi }"
+          />
+        } @else {
+          <app-the-thong-tin-nguoi-dung [nguoiDung]="nd" />
+        }
+      </core-object-page-section>
+
+      <core-object-page-section
+        id="vai-tro"
+        [title]="'nguoiDung.chiTietTrang.theVaiTro' | translate"
+        [busy]="dangTai() && !nd"
+      >
+        @if (loiTai(); as loi) {
+          <ng-container
+            [ngTemplateOutlet]="khoiLoiTai"
+            [ngTemplateOutletContext]="{ $implicit: loi }"
+          />
+        } @else {
+          <app-the-vai-tro-nguoi-dung
+            [roles]="nd?.roles ?? null"
+            [toanQuyen]="nd?.hasPermissionBypass ?? false"
+          />
+        }
+      </core-object-page-section>
+    </core-object-page>
+    <core-busy-indicator [busy]="dangTaiLanDau()" />
+  </div>
+}
 
 <app-hop-sua-nguoi-dung
   [hienThi]="hop.hopDangMo() === 'sua'"
-  [tenDangNhap]="nguoiDung()?.userName ?? ''"
+  [tenDangNhap]="nd?.userName ?? ''"
   [form]="hop.formSua"
   [loiTruong]="hop.loiSua()"
   [xungDot]="hop.xungDot()"
   [loiChung]="hop.loiHop()"
   [dangGui]="hop.dangGui()"
   [lanGuiSai]="hop.lanGuiSai()"
+  [kieuVaiTro]="kieuVaiTro()"
+  [vaiTro]="ganVaiTro.vaiTroChon()"
+  [vaiTroDirty]="ganVaiTro.dirty()"
+  [heThongCuaMinh]="ganVaiTro.heThongCuaMinh()"
+  [vaiTroHienCo]="nd?.roles ?? []"
   (submitted)="guiSua()"
   (closed)="hop.dong()"
   (dismissAttempted)="hop.onDismissAttempted()"
   (thuLai)="thuLaiSauXungDot()"
-/>
-
-<app-hop-gan-vai-tro
-  [hienThi]="hop.hopDangMo() === 'gan-vai-tro'"
-  [tenDangNhap]="nguoiDung()?.userName ?? ''"
-  [dirty]="ganVaiTro.dirty()"
-  [vaiTro]="{
-    options: ganVaiTro.timVaiTro.options(),
-    loading: ganVaiTro.timVaiTro.loading(),
-    error: ganVaiTro.timVaiTro.error(),
-    selected: ganVaiTro.dangChon(),
-  }"
-  [heThongCuaMinh]="ganVaiTro.heThongCuaMinh()"
-  [xungDot]="hop.xungDot()"
-  [loiChung]="hop.loiHop()"
-  [dangGui]="hop.dangGui()"
-  (submitted)="guiGanVaiTro()"
-  (closed)="hop.dong()"
-  (dismissAttempted)="hop.onDismissAttempted()"
-  (thuLai)="thuLaiSauXungDot()"
   (timKiem)="ganVaiTro.timKiem($event)"
-  (chon)="ganVaiTro.chon($event)"
+  (chon)="chonVaiTro($event)"
 />
 
-<app-confirm-dialog
+<core-dialog-confirm
   [open]="hop.hopXacNhanGo() !== null"
   severity="warning"
   [title]="
     'nguoiDung.goVaiTro.tieuDe'
-      | translate: { soLuong: hop.hopXacNhanGo(), tenDangNhap: nguoiDung()?.userName ?? '' }
+      | translate: { soLuong: hop.hopXacNhanGo(), tenDangNhap: nd?.userName ?? '' }
   "
   [message]="'nguoiDung.goVaiTro.moTa' | translate"
   [confirmLabel]="'nguoiDung.goVaiTro.xacNhan' | translate"
@@ -172,7 +184,7 @@
 
 <app-hop-dat-lai-mat-khau
   [hienThi]="hop.hopDangMo() === 'dat-lai'"
-  [tenDangNhap]="nguoiDung()?.userName ?? ''"
+  [tenDangNhap]="nd?.userName ?? ''"
   [form]="hop.formDatLai"
   [loiMatKhau]="hop.loiMatKhau()"
   [xungDot]="hop.xungDot()"
@@ -185,10 +197,23 @@
   (thuLai)="thuLaiSauXungDot()"
 />
 
-<app-confirm-dialog
+<!-- Buộc đăng xuất (ADR-0160): mức warning, nút xác nhận nhấn mạnh; lỗi hiện trong chính hộp. -->
+<core-dialog-confirm
+  [open]="hop.hienThiXacNhanBuocDangXuat()"
+  severity="warning"
+  [title]="'nguoiDung.buocDangXuat.tieuDe' | translate: { tenDangNhap: nd?.userName ?? '' }"
+  [message]="'nguoiDung.buocDangXuat.moTa' | translate"
+  [confirmLabel]="'nguoiDung.buocDangXuat.xacNhan' | translate"
+  [loading]="hop.dangGui()"
+  [error]="hop.loiHop()"
+  (confirmed)="xacNhanBuocDangXuat()"
+  (cancelled)="hop.huyXacNhanBuocDangXuat()"
+/>
+
+<core-dialog-confirm
   [open]="hop.hienThiXacNhanKhoa()"
   severity="warning"
-  [title]="'nguoiDung.khoa.tieuDe' | translate: { tenDangNhap: nguoiDung()?.userName ?? '' }"
+  [title]="'nguoiDung.khoa.tieuDe' | translate: { tenDangNhap: nd?.userName ?? '' }"
   [message]="'nguoiDung.khoa.moTa' | translate"
   [confirmLabel]="'nguoiDung.khoa.xacNhan' | translate"
   [loading]="hop.dangGui()"
@@ -197,8 +222,20 @@
   (cancelled)="hop.huyXacNhanKhoa()"
 />
 
+<core-dialog-confirm
+  [open]="hop.hienThiXacNhanXoa()"
+  severity="danger"
+  [title]="'nguoiDung.xoa.tieuDe' | translate: { tenDangNhap: nd?.userName ?? '' }"
+  [message]="'nguoiDung.xoa.moTa' | translate"
+  [confirmLabel]="'nguoiDung.xoa.xacNhan' | translate"
+  [loading]="hop.dangGui()"
+  [error]="hop.loiHop()"
+  (confirmed)="xacNhanXoa()"
+  (cancelled)="huyXacNhanXoa()"
+/>
+
 <!-- Dùng chung cho cả ba hộp thoại form phía trên — chỉ một hộp mở tại một thời điểm (hopDangMo). -->
-<app-confirm-dialog
+<core-dialog-confirm
   [open]="hop.hienThiXacNhanHuy()"
   severity="ask"
   [title]="'chung.roiTrang.tieuDe' | translate"

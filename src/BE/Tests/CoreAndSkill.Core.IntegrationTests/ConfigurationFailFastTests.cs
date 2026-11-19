@@ -20,9 +20,9 @@ public class ConfigurationFailFastTests
             ["ConnectionStrings:Core"] = "",
         });
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        var exception = factory.ShouldFailToStart();
 
-        CollectMessages(exception).ShouldContain(m => m.Contains("Core", StringComparison.Ordinal));
+        AssertMessagesContain(exception, "Core");
     }
 
     // Pha B4 (be-architecture.md §4.3, 14-file-storage.md §2): mỗi khoá cấu hình mới chặn tiến trình khởi động khi sai,
@@ -62,9 +62,9 @@ public class ConfigurationFailFastTests
             [key] = value,
         });
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        var exception = factory.ShouldFailToStart();
 
-        CollectMessages(exception).ShouldContain(m => m.Contains(expectedInMessage, StringComparison.Ordinal));
+        AssertMessagesContain(exception, expectedInMessage);
     }
 
     // Biên hợp lệ của hàng rào 1: đúng trần 100 và đúng sàn 60 vẫn khởi động được.
@@ -94,9 +94,9 @@ public class ConfigurationFailFastTests
             [CoreWebApplicationFactory.AllowedOriginsKey] = null,
         });
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        var exception = factory.ShouldFailToStart();
 
-        CollectMessages(exception).ShouldContain(m => m.Contains("AllowedOrigins", StringComparison.Ordinal));
+        AssertMessagesContain(exception, "AllowedOrigins");
     }
 
     // Origin sai dạng không làm hỏng gì lúc chạy — CORS và kiểm Origin của antiforgery lặng lẽ không khớp, người dùng thấy 403
@@ -119,9 +119,9 @@ public class ConfigurationFailFastTests
             [CoreWebApplicationFactory.AllowedOriginsKey + ":0"] = origin,
         });
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        var exception = factory.ShouldFailToStart();
 
-        CollectMessages(exception).ShouldContain(m => m.Contains("Core:Auth:AllowedOrigins", StringComparison.Ordinal));
+        AssertMessagesContain(exception, "Core:Auth:AllowedOrigins");
     }
 
     // Đối chứng: origin đúng dạng (có cổng khác mặc định, có nhiều phần tử) khởi động bình thường.
@@ -169,7 +169,7 @@ public class ConfigurationFailFastTests
             ["Core:Auth:AntiforgeryCookieName"] = antiforgeryName,
         });
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        var exception = factory.ShouldFailToStart();
 
         var messages = CollectMessages(exception).ToList();
         messages.ShouldContain(m => m.Contains("Core:Auth:CookieName", StringComparison.Ordinal)
@@ -199,9 +199,9 @@ public class ConfigurationFailFastTests
             ["Core:File:RootPath"] = AppContext.BaseDirectory,
         });
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        var exception = factory.ShouldFailToStart();
 
-        CollectMessages(exception).ShouldContain(m => m.Contains("Core:File:RootPath", StringComparison.Ordinal));
+        AssertMessagesContain(exception, "Core:File:RootPath");
     }
 
     // ADR-0050 (docs/adr/0050-v1-chua-quet-ma-doc-siet-zip-va-duoi-tai-xuong.md): một module khai purpose nhận
@@ -213,15 +213,30 @@ public class ConfigurationFailFastTests
             new Dictionary<string, string?> { ["ConnectionStrings:Core"] = CoreWebApplicationFactory.UnreachableConnectionString },
             services => services.AddSingleton<IFilePurposeSource>(new ZipPurpose()));
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        var exception = factory.ShouldFailToStart();
 
-        CollectMessages(exception).ShouldContain(m => m.Contains("nen-tai-lieu", StringComparison.Ordinal));
+        AssertMessagesContain(exception, "nen-tai-lieu");
     }
 
     private sealed class ZipPurpose : IFilePurposeSource
     {
         public IReadOnlyCollection<FilePurposeDefinition> GetPurposes()
             => [new("nen-tai-lieu", [FileContentDetector.Pdf, FileContentDetector.Zip])];
+    }
+
+    // Khi đỏ, in ra TOÀN BỘ chuỗi ngoại lệ thật sự bị ném — không chỉ "không có phần tử nào khớp". Phân biệt được "ném đúng
+    // ngoại lệ nhưng thiếu tên khoá" với "ném một ngoại lệ KHÁC" mà không phải chạy lại.
+    private static void AssertMessagesContain(Exception exception, string fragment)
+    {
+        // ToString() của ngoại lệ ngoài cùng đã gồm kiểu, thông điệp, ngăn xếp và mọi InnerException.
+        Chain(exception).Select(e => e.Message)
+            .ShouldContain(m => m.Contains(fragment, StringComparison.Ordinal), $"Ngoại lệ thật được ném: {exception}");
+    }
+
+    private static IEnumerable<Exception> Chain(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+            yield return current;
     }
 
     private static IEnumerable<string> CollectMessages(Exception exception)

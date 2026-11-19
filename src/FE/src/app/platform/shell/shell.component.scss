@@ -1,60 +1,43 @@
-@use 'spacing' as s;
+// Design/Screens/00-khung-ung-dung.md — khung cao ĐÚNG 100dvh, trang không cuộn ở mức body. Khung, dải điều hướng
+// và thanh đầu tự mang style (shared/components/app-shell/); ở đây chỉ phần của tầng smart: chiều cao và thương hiệu.
 
-// Design/Screens/00-khung-ung-dung.md — khung cao ĐÚNG 100dvh, trang không cuộn ở mức body.
-:host {
-  display: grid;
-  grid-template-columns: var(--layout-sidebar-w) minmax(0, 1fr);
-  grid-template-rows: var(--layout-topbar-h) minmax(0, 1fr);
-  grid-template-areas:
-    'sidebar topbar'
-    'sidebar noi-dung';
-  height: 100dvh;
-  overflow: hidden;
-}
+@layer core.components {
+  :host {
+    display: block;
+    block-size: 100dvh;
+  }
 
-.bo-qua {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: var(--z-toast);
-  padding: var(--sp-4);
-  background: var(--color-surface);
-  color: var(--color-text);
+  // Dải làm việc trong đơn vị (khe `[coreShellBanner]` của khung): `Alert` nằm trong hàng riêng, đệm theo khe của khung.
+  .dai-lam-viec {
+    padding: var(--core-space-inset-sm) var(--core-space-inset-md);
+  }
 
-  &:focus {
-    left: var(--sp-4);
-    top: var(--sp-4);
+  // Thương hiệu ở đầu thanh đầu (AppShell.md hành vi 13, mục *Thương hiệu*): liên kết về trang đầu bọc `core-brand`
+  // (ô logo + tên + dòng phụ, style ở `shared/components/app-shell/`). Ở đây chỉ phần của liên kết: vòng focus, không
+  // gạch chân.
+  .thuong-hieu {
+    display: flex;
+    min-inline-size: 0;
+    padding-inline: var(--core-space-inset-xs);
+    border-radius: var(--core-radius-control);
+    text-decoration: none;
+  }
+
+  .thuong-hieu:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
   }
 }
 
-app-sidebar {
-  grid-area: sidebar;
-  min-height: 0;
-}
-
-app-topbar {
-  grid-area: topbar;
-}
-
-// `main` là vùng cuộn dọc của khung, KHÔNG trần bề rộng (DESIGN.md §6.1).
-// Hợp đồng chiều cao cho màn con (ListScreen.md §4): `main` là cột flex nên màn con là phần tử flex.
-// - Màn thường: giữ mặc định — cao theo nội dung; dài hơn thì `main` cuộn.
-// - Màn danh sách / ma trận: component trang gọi mixin `man-danh-sach` (styles/_spacing.scss) trên
-//   `:host` của nó — cột flex dọc với `flex: 1 1 0px` → lấp đúng phần còn lại của `main` (đã trừ
-//   đệm), `main` không còn gì để cuộn. Cơ sở là `0px` (không `auto` kèm `min-height: 0`, không `0%`):
-//   tách cỡ màn khỏi chiều cao nội dung của bảng, cỡ tối thiểu chỉ còn là sàn vùng cuộn của bảng
-//   (ListScreen.md §4). Không gọi mixin = màn thường, không lấp chiều cao.
-.noi-dung {
-  grid-area: noi-dung;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  padding: var(--layout-page-pad);
-}
-
-@include s.duoi-man-hinh(s.$bp-md) {
-  .noi-dung {
-    padding: var(--layout-page-pad-sm);
+// Trạng thái tải menu ở khe đầu dải (tải, lỗi, rỗng): chữ phụ, các dòng giữ chỗ xếp dọc.
+@layer core.components {
+  .trang-thai-menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-md);
+    padding: var(--core-space-inset-md);
+    color: var(--core-color-text-subtle);
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
   }
 }

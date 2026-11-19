@@ -1,0 +1,93 @@
+/* Filter — nút lọc và bảng điều kiện lọc (Design/Components/Filter.md). Chỉ đọc `--core-filter-*` của chính nó cùng
+   token ngữ nghĩa (ADR-0133). Bảng là popover nổi: bo `--core-radius-overlay`, một bóng `--core-elevation-pop`, không
+   viền, không lớp nền; bung và thu tức thì (DESIGN.md §7). */
+@layer core.components {
+  .core-filter {
+    display: inline-flex;
+    flex: none;
+  }
+
+  /* Nút lọc không đổi màu khi đang lọc: chỉ số điều kiện nổi ở góc. */
+  .core-filter__trigger {
+    position: relative;
+  }
+
+  .core-filter__count {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--core-space-gap-md));
+    inset-inline-end: calc(-1 * var(--core-space-gap-md));
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: var(--core-size-icon-md);
+    block-size: var(--core-size-icon-md);
+    padding-inline: var(--core-space-inset-xs);
+    border-radius: var(--core-radius-pill);
+    background: var(--core-filter-count-bg, var(--core-color-bg-primary));
+    color: var(--core-filter-count-text, var(--core-color-text-on-primary));
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-label-xs-size);
+    font-weight: var(--core-typography-label-xs-weight);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hộp của bảng: không vòng focus (nhận focus bằng mã khi không có trường nào), co theo khung nhìn. */
+  .core-filter__surface {
+    display: flex;
+    margin-block: var(--core-space-gap-xs);
+    max-inline-size: calc(100vw - 2 * var(--core-space-inset-lg));
+    border-radius: var(--core-filter-panel-radius, var(--core-radius-overlay));
+    background: var(--core-filter-panel-bg, var(--core-color-bg-surface-raised));
+    box-shadow: var(--core-elevation-pop);
+  }
+
+  .core-filter__surface:focus {
+    outline: none;
+  }
+
+  .core-filter__panel {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(
+      var(--core-filter-panel-width, var(--core-size-popover-sm)),
+      calc(100vw - 2 * var(--core-space-inset-lg))
+    );
+    max-block-size: min(70dvh, calc(100dvh - 2 * var(--core-space-inset-lg)));
+    border-radius: inherit;
+  }
+
+  .core-filter__title {
+    margin: 0;
+    padding: var(--core-space-inset-md) var(--core-space-inset-lg);
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-heading-xs-size);
+    font-weight: var(--core-typography-heading-xs-weight);
+    line-height: var(--core-typography-leading);
+  }
+
+  .core-filter__body {
+    display: grid;
+    gap: var(--core-space-gap-lg);
+    min-block-size: 0;
+    overflow-y: auto;
+    padding: var(--core-space-inset-lg);
+  }
+
+  .core-filter__footer {
+    display: flex;
+    gap: var(--core-space-gap-sm);
+    padding: var(--core-space-inset-sm) var(--core-space-inset-lg);
+    border-block-start: var(--core-border-width-default) solid var(--core-color-border-default);
+  }
+
+  .core-filter__spacer {
+    flex: 1;
+  }
+
+  @media (forced-colors: active) {
+    .core-filter__surface {
+      outline: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

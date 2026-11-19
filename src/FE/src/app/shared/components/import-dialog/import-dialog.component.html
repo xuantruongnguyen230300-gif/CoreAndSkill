@@ -1,0 +1,104 @@
+<core-dialog-layout [title]="du.titleKey ?? K.tieuDe | translate" [closable]="false">
+  <form class="hop-nhap" [id]="idForm" novalidate (submit)="nhap($event)">
+    <!-- Ô Tệp (ImportDialog.md mục *Biến thể*): hướng dẫn nói đuôi, giới hạn TRƯỚC khi chọn; lỗi cả tệp hiện ngay dưới ô,
+         dòng lỗi giữ chỗ một dòng của FormField — hiện hay mất không dời gì. -->
+    <core-form-field
+      #truong
+      [label]="K.nhanTep | translate"
+      [hint]="huongDan()"
+      [error]="loi()"
+      required
+    >
+      <div
+        class="vung-tha"
+        [attr.data-keo]="keoVao() || null"
+        (dragover)="khiKeo($event, true)"
+        (dragleave)="khiKeo($event, false)"
+        (drop)="khiTha($event)"
+      >
+        <!-- Ô thật của trình duyệt: ẩn về hình, KHÔNG display:none, ngoài thứ tự Tab. Điểm dừng là nút bên dưới. -->
+        <input
+          #oTep
+          class="o-tep core-visually-hidden"
+          type="file"
+          tabindex="-1"
+          [accept]="accept"
+          [disabled]="dangNhap()"
+          (change)="khiChon($event)"
+        />
+        @if (tep(); as t) {
+          <core-icon class="icon" name="document" />
+          <span class="ten-tep">{{ t.name }}</span>
+          <span class="co-tep">{{ coTep() }}</span>
+          <button
+            coreIconButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            data-role="remove-file"
+            [disabled]="dangNhap()"
+            [attr.aria-label]="K.boTep | translate: { ten: t.name }"
+            [coreTooltip]="K.boTep | translate: { ten: t.name }"
+            (click)="boTep()"
+          >
+            <core-icon name="decline" />
+          </button>
+        } @else {
+          <core-icon class="icon goi-keo" name="upload" />
+          <span class="keo-tha goi-keo">{{ K.keoTha | translate }}</span>
+          <button
+            coreButton
+            type="button"
+            data-role="choose-file"
+            [id]="truong.controlId()"
+            [disabled]="dangNhap()"
+            [attr.aria-describedby]="truong.describedIds().join(' ') || null"
+            (click)="chonTep()"
+          >
+            {{ K.chonTep | translate }}
+          </button>
+        }
+        <span class="core-visually-hidden" aria-live="polite">{{ daChon() }}</span>
+      </div>
+    </core-form-field>
+  </form>
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button
+      coreButton
+      coreDialogStart
+      variant="ghost"
+      type="button"
+      data-role="template"
+      [loading]="dangTaiMau()"
+      [disabled]="dangNhap()"
+      (click)="taiMau()"
+    >
+      <core-icon name="download" />
+      {{ K.taiMau | translate }}
+    </button>
+    <button coreButton type="button" data-role="cancel" [disabled]="dangNhap()" (click)="huyForm()">
+      {{ 'chung.huy' | translate }}
+    </button>
+    <button
+      coreButton
+      class="nut-nhap"
+      variant="primary"
+      type="submit"
+      data-role="import"
+      [attr.form]="idForm"
+      [loading]="dangNhap()"
+      [disabled]="!coTheNhap()"
+      [coreTooltip]="lyDoVoHieu()"
+    >
+      <!-- Hai nhãn xếp chồng một ô: nút giữ bề rộng nhãn dài hơn, đổi chữ không đẩy Huỷ (ImportDialog.md). -->
+      <span class="nhan-nhap">
+        <span class="nhan" [attr.aria-hidden]="dangNhap() || null" [class.an]="dangNhap()">{{
+          K.nhap | translate
+        }}</span>
+        <span class="nhan" [attr.aria-hidden]="!dangNhap() || null" [class.an]="!dangNhap()">{{
+          K.dangXuLy | translate
+        }}</span>
+      </span>
+    </button>
+  </ng-container>
+</core-dialog-layout>

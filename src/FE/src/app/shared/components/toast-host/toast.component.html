@@ -1,0 +1,34 @@
+@for (item of items(); track item.id) {
+  <!-- Một toast: icon tone · chữ (phần tử mang role — `status` hay `alert` theo tone) · nút hành động tuỳ chọn là <button>
+       thật nằm NGOÀI phần tử mang role để câu đọc lên không lẫn tên nút. Không nút ×: toast tự tắt (Toast.md). -->
+  <div
+    class="toast"
+    [class.toast--dong]="dangMo().has(item.id)"
+    [attr.data-toast-id]="item.id"
+    [attr.data-tone]="item.tone"
+  >
+    <core-icon class="toast__icon" [name]="icon[item.tone]" />
+    <div class="toast__noi-dung">
+      <div class="toast__chu" [attr.role]="vai(item.tone)">
+        <span class="toast__tom-tat">{{ item.summary }}</span>
+        @if (item.details) {
+          <span class="toast__chi-tiet">{{ item.details }}</span>
+        }
+      </div>
+      @if (item.action; as hd) {
+        <div class="toast__hanh-dong">
+          <button
+            type="button"
+            coreButton
+            size="sm"
+            data-role="action"
+            [attr.data-action-id]="hd.id"
+            (click)="bamHanhDong(item.id, hd.id)"
+          >
+            {{ hd.label }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

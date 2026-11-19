@@ -6,16 +6,19 @@ verified: chua-doi-chieu
 
 # Kiến trúc Frontend — bốn tầng và hàng rào giữ chúng
 
-> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đối chiếu 2026-09-21, **chỉ §2.8 và §3**; 2026-10-06 thêm §2.3 `platform/loi/`; 2026-10-08 thêm dòng `navigation/` của §2.1; 2026-11-04 thêm câu hoãn trường lọc của §2.7; 2026-11-07 dòng provider hoạt ảnh của §2.6; 2026-11-09 thư mục `scripts/` của §1.1; phần còn lại chưa ai đối chiếu):
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đối chiếu 2026-09-21, **chỉ §2.8 và §3**; 2026-10-06 thêm §2.3 `platform/loi/`; 2026-10-08 thêm dòng `navigation/` của §2.1; 2026-11-04 thêm câu hoãn trường lọc của §2.7; 2026-11-07 dòng provider hoạt ảnh của §2.6; 2026-11-09 thư mục `scripts/` của §1.1; 2026-11-10 §2.8 luật 11, 12; 2026-11-11 dòng `platform/trung-bay/` của §2.3; 2026-11-17 đoạn module ví dụ của §2.4, dòng `i18n-sample/` của §1.1; phần còn lại chưa ai đối chiếu):
 >
 > | Có thật hôm nay | Sẽ thành |
 > | --- | --- |
-> | `src/FE/src/app/core/list/list-state.store.ts` — `connect(`, `TEN_DUNG_CHUNG`; luật 9 §2.8 (đối chiếu 2026-09-24): `// Luật 9:`, và `list-state.store.spec.ts` cạnh nó có `describe('luật 9` | — |
+> | `src/FE/src/app/core/list/list-state.store.ts` — `connect(`, `TEN_DUNG_CHUNG` (đối chiếu 2026-09-24). Luật 2, 3, 5, 9 phân trang số của §2.8 — ✅ **CÓ THẬT** (đối chiếu 2026-11-16): chuỗi `setPaging(change: ListPagingChange): void {`, `readonly pageSize = computed<CoTrang>(`, `readonly gridState = computed<ListGridState>(`; `src/FE/src/app/core/list/list-paging.ts`, chuỗi `export const CO_TRANG_CHO_PHEP = [20, 50, 100] as const;`; không còn `loadMore`, `canLoadMore`, `KHOA_PHAN_TRANG_CU`; test `list-state.store.spec.ts` khối `describe('luật 2, 9 — phân trang số: page, pageSize trên URL'` | — |
+> | §2.8 luật 11, 12 — phần của `core/list/` và `shared/` (đối chiếu 2026-11-10): `src/FE/src/app/core/list/list-state.store.ts`, chuỗi `applyQuery(change: ListQueryChange): void {`, `readonly defaultQuery: GridQuery = TRUY_VAN_MAC_DINH;`, `readonly isDefaultQuery = computed(`, `export interface ListConnectOptions {`; `src/FE/src/app/core/list/list-views.service.ts`, chuỗi `export class ListViewsService {`; `src/FE/src/app/shared/components/list-view/filter-state.ts`, chuỗi `readonly source?: () => Partial<T>;`, `readonly commit?: (value: T) => void;`; `src/FE/src/app/shared/components/list-view/list-view-targets.ts`, chuỗi `export function listViewTargets(`; `src/FE/src/app/shared/components/list-view/list-view-store.ts`, chuỗi `export function listViewStore(`; `src/FE/src/app/shared/components/view-manager/view-set.ts`, chuỗi `(this.options.applyDefault ?? this.options.apply)(`. Phần của màn (đối chiếu 2026-11-10): `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.ts`, `src/FE/src/app/platform/quan-tri/vai-tro/pages/danh-sach/danh-sach-vai-tro.page.ts`, `src/FE/src/app/platform/he-thong/don-vi/pages/danh-sach/danh-sach-don-vi.page.ts` — mỗi tệp có chuỗi `listViewTargets(this.store`, `store: listViewStore(inject(ListViewsService), KHOA_DANH_SACH),` và `waitFor: this.xem.ready`; màn người dùng bọc `apply`, `applyDefault` (chuỗi `applyDefault: (s) => this.diemNoiXem.applyDefault?.(`) và dựng `FilterState` ở `src/FE/src/app/platform/quan-tri/nguoi-dung/state/loc-nguoi-dung.store.ts`, chuỗi `readonly bo = new FilterState<LocNguoiDung>(` với `commit` gọi `this.list.setFilters({`; màn vai trò, đơn vị không có panel lọc. Test của màn: `danh-sach-nguoi-dung.noi-trang-thai.spec.ts` cùng thư mục page, khối `describe('chế độ xem đã lưu — mở trang (luật 12, mục Mở trang)'` | — |
 > | `src/FE/src/app/platform/he-thong/don-vi/services/don-vi.mapper.ts` — `mapDonVi` ở `services/`; `state/` có ở ba feature của `platform/`, ví dụ `src/FE/src/app/platform/he-thong/don-vi/state/tao-don-vi.store.ts` — `class TaoDonViStore` ([ADR-0049](../adr/0049-trang-thai-quy-trinh-hop-thoai-o-state-khong-o-services.md)) | — |
 > | §2.6 provider hoạt ảnh (đối chiếu 2026-11-07): tệp `src/FE/src/app/core/theme/core-animations.ts` không còn; `grep -rl -e 'provideCoreAnimations' -e 'provideNoopAnimations' -e 'platform-browser/animations' -e '@angular/animations' src e2e package.json`, chạy trong `src/FE`, không in gì — [ADR-0124](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md) | — |
-> | §1.1, §2.5 giá trị của bản cài (đối chiếu 2026-10-06): `src/FE/src/app/core/config/khai-bao-moi-truong.ts` có `export function khaiBaoMoiTruong<const T extends string>(`; `src/FE/src/app/core/config/tenant-code.ts` có `export const TENANT_CODE = new InjectionToken<string>('TENANT_CODE');`; `src/FE/src/app/app.config.ts` có `{ provide: TENANT_CODE, useValue: environment.tenantCode },` | — |
+> | §1.1, §2.5 giá trị của bản cài (đối chiếu 2026-11-18): `src/FE/src/app/core/config/khai-bao-moi-truong.ts` có `export function khaiBaoMoiTruong(moiTruong: MoiTruong): MoiTruong {`; không còn token `TENANT_CODE` — `grep -rn TENANT_CODE src/FE/src` không in dòng nào | — |
+> | §2.3 `platform/trung-bay/` (đối chiếu 2026-11-11): page `src/FE/src/app/platform/trung-bay/pages/trung-bay/trung-bay.page.ts`, chuỗi `export class TrungBayPage`; model `src/FE/src/app/platform/trung-bay/models/trung-bay.model.ts`, chuỗi `export const NHOM_TRUNG_BAY`; tệp tuyến `src/FE/src/app/trung-bay.routes.ts`, chuỗi `path: 'trung-bay',`, không mang `canActivate`; `src/FE/src/app/app.routes.ts` trải `...TRUNG_BAY_ROUTES,` trước nhánh khung mang `canActivate: [authGuard` — tức ngoài khung, ngoài `authGuard`. Lệnh 2 ở quyết định 15 của [ADR-0131](../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md), chạy trong `src/FE`, in đúng `src/app/trung-bay.routes.ts`. Phần chặn khỏi production: hiện trạng ở luật F68 của [`../RULES-FE.md`](../RULES-FE.md); ca lưới, quét axe của trang: ở luật F56 cùng tệp | — |
+> | §2.4 module ví dụ `sample-catalog`, dòng `i18n-sample/` của §1.1 (đối chiếu 2026-11-17): `src/FE/eslint.boundaries.cjs`, chuỗi `BUSINESS_MODULES: ['sample-catalog']`; `src/FE/angular.json`, chuỗi `"with": "src/app/sample-catalog.assembly.empty.ts"` ở cả cấu hình `production` lẫn `e2e`; `src/FE/src/app/sample-catalog.assembly.ts`, chuỗi `{ provide: MenuService, useClass: SampleCatalogMenuService },` và `['/i18n-sample/']`; `src/FE/src/app/modules/sample-catalog/students/services/students.service.ts`, chuỗi `export class StudentsService {`; thư mục `src/FE/public/i18n-sample/` có `vi.json`. Lệnh 2 ở quyết định 17 của [ADR-0155](../adr/0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md), chạy trong `src/FE`, in đúng `src/app/sample-catalog.assembly.ts` | — |
 > | §2.3 `platform/loi/` (đối chiếu 2026-10-06): hai page nằm ở `src/FE/src/app/platform/loi/pages/khong-co-quyen/khong-co-quyen.page.ts` và `src/FE/src/app/platform/loi/pages/khong-tim-thay/khong-tim-thay.page.ts`; `src/FE/src/app/app.routes.ts` có `import('./platform/loi/pages/khong-co-quyen/khong-co-quyen.page')` | — |
-> | §2.5 khuôn `core-i18n.ts`, phần khuôn ngày giờ — ✅ **CÓ THẬT** (đối chiếu 2026-11-09): mã khớp khuôn §2.5 — `src/FE/src/app/core/config/core-i18n.ts`, chuỗi `{ provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { dateFormat: macDinh.dateTimeFormat } },`; `src/FE/src/app/app.config.ts`, chuỗi `dateTimeFormat: 'HH:mm dd/MM/y',` | — |
+> | §2.5 khuôn `core-i18n.ts`, phần khuôn ngày giờ — ✅ **CÓ THẬT** (đối chiếu 2026-11-09): mã khớp khuôn §2.5 — `src/FE/src/app/core/config/core-i18n.ts`, chuỗi `{ provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { dateFormat: macDinh.dateTimeFormat } },`; `src/FE/src/app/app.config.ts`, chuỗi `dateTimeFormat: 'HH:mm dd/MM/y',`. Phần `injectCoreLocale` — ✅ **CÓ THẬT** (đối chiếu 2026-11-10): `src/FE/src/app/core/config/core-i18n.ts`, chuỗi `return inject(LOCALE_ID);` | — |
 > | §1.1 không có thư mục `scripts/` — khớp đĩa (đối chiếu 2026-11-09): thư mục `src/FE/scripts/` không còn; `src/FE/package.json` có `"start": "ng serve"`, không còn khoá `prestart` — [ADR-0129](../adr/0129-development-nhan-moi-cong-https-localhost-mot-ham-origin-chung-cho-cors-va-lop-1-go-kiem-cong-prestart.md) quyết định 4. Công cụ máy dev đầu tiên của FE về sau: lý do đặt chỗ ở dòng *Sinh từ lỗi thật trên máy dev* ngày 2026-11-09 của [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md), điểm (4) | — |
 > | §2.1 dòng `navigation/` (đối chiếu 2026-10-08): `src/FE/src/app/core/navigation/loi-tai-phan-ma.ts` có `@Injectable({ providedIn: 'root' })` ngay trên `export class LoiTaiPhanMaService {`, không import gì từ `shared/`, `platform/`, `modules/` | — |
 >
@@ -56,6 +59,7 @@ src/FE/
 │   ├── favicon.ico
 │   ├── fonts/              # woff2 tự host — không gọi CDN font lúc chạy
 │   ├── i18n/               # bảng dịch của Core, nạp lúc chạy — v1 chỉ vi.json (wiki-core/fe/08-i18n.md §2.3)
+│   ├── i18n-sample/        # ✅ 2026-11-17 (neo ở bảng đầu tệp) — bảng dịch của module ví dụ sample-catalog — chỉ bản dev, không phải tầng; dự án thật xoá (ADR-0155)
 │   └── i18n-app/           # bảng dịch của dự án, nạp sau và ghi đè được khoá Core — v1 chỉ vi.json.
 │                           #   Dự án hạ nguồn tạo, và thêm '/i18n-app/' vào `sources` của CORE_I18N —
 │                           #   thiếu dòng đó thì thư mục có cũng không được nạp. Repo Core không có (08-i18n.md §2.3)
@@ -84,17 +88,17 @@ Không tạo thư mục mới ở cấp `src/FE/` khi chưa trả lời được
 
 **Không dựng cả hai cơ chế cho cùng một giá trị.**
 
-**Các tệp môi trường** ([ADR-0116](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md) QC4). `tenantCode` là mã đơn vị nghiệp vụ mà trang đăng nhập gửi ở chế độ thường; mã đơn vị hệ thống **không** có mặt ở tệp nào.
+**Các tệp môi trường** ([ADR-0116](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md) QC4). Tệp môi trường **không** mang mã đơn vị nào — màn đăng nhập lấy danh sách đơn vị từ API ([`../contracts/auth.md`](../contracts/auth.md) §12; [ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md) quyết định 4).
 
 | Tệp | Trong git | Được dùng bởi | Giá trị |
 | --- | --- | --- | --- |
 | `environment.ts` | Có | `ng test`, `ng lint`, và là kiểu của `environment` | Placeholder **không rỗng**. **Không bao giờ vào artifact sản xuất** — cấu hình `production` thay nó |
-| `environment.development.ts` | Có | `ng serve`, build `development` | `tenantCode` bằng `Core:Bootstrap:FirstTenantCode` của `appsettings.Development.json` |
-| `environment.ban-cai.ts` — tệp môi trường của bản cài | **Không** — `.gitignore` | Build `production`, qua `fileReplacements` | Người triển khai tạo cho từng bản cài, chép từ mẫu `environment.ban-cai.mau` cùng thư mục. `tenantCode` bằng mã đơn vị nghiệp vụ trong database, tức giá trị `Core:Bootstrap:FirstTenantCode` lúc cài ([`../database/script-runbook.md`](../database/script-runbook.md) §3.3 bước 4) |
+| `environment.development.ts` | Có | `ng serve`, build `development` | `apiBaseUrl` trỏ API máy dev — cặp 1 ở [`chay-may-dev.md`](chay-may-dev.md) §5 |
+| `environment.ban-cai.ts` — tệp môi trường của bản cài | **Không** — `.gitignore` | Build `production`, qua `fileReplacements` | Người triển khai tạo cho từng bản cài, chép từ mẫu `environment.ban-cai.mau` cùng thư mục. Chỉ mang `apiBaseUrl` của bản cài |
 | `environment.e2e.ts` | Có | Build và serve cấu hình `e2e` — lưới giao diện ([ADR-0117](../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md) QC1) | Giá trị giả, khai qua `khaiBaoMoiTruong`: `apiBaseUrl` trên miền `.invalid`, khác nguồn với dev server, bị `page.route` của lưới chặn — chuỗi `api.e2e-gia.invalid`; `tenantCode` giả — chuỗi `E2E-GIA`. **Không** dùng tệp bản cài: kết quả lưới không được phụ thuộc giá trị riêng của một máy |
 
-- **Thiếu tệp bản cài thì build `production` hỏng** — luật F54. Đó là chủ ý: không artifact nào ra được với `apiBaseUrl` placeholder hay thiếu mã đơn vị.
-- **Tệp bản cài khai giá trị qua hàm khai báo `khaiBaoMoiTruong` ở `core/config/`**, hàm đó từ chối `tenantCode` rỗng lúc biên dịch. Viết tay không qua hàm thì mất lớp kiểm này.
+- **Thiếu tệp bản cài thì build `production` hỏng** — luật F54. Đó là chủ ý: không artifact nào ra được với `apiBaseUrl` placeholder.
+- **Tệp bản cài khai giá trị qua hàm khai báo `khaiBaoMoiTruong` ở `core/config/`**, hàm đó ép tệp khớp kiểu `MoiTruong` — thiếu hay thừa khoá là lỗi biên dịch. Viết tay không qua hàm thì mất lớp kiểm này.
 - **Mẫu không mang đuôi `.ts`**: `tsconfig.app.json` biên dịch mọi tệp `.ts` dưới `src/`, nên một mẫu `.ts` để trống làm hỏng mọi build, kể cả CI.
 - **Cấu hình `e2e` trong `src/FE/angular.json`:** build tối ưu như `production` nhưng không `budgets` — bước 4b đã canh ngân sách; `serve` chạy http — chứng chỉ máy dev nằm ngoài git —, cổng cố định (chuỗi `"port": 4300`), tắt nạp lại nóng. `webServer` của `playwright.config.ts` dựng nó; `ng serve` không cấu hình vẫn là `development`, có SSL.
 
@@ -114,11 +118,13 @@ core/
 ├── http/            # envelope model, hàm CRUD dùng chung, unwrap, mapper lỗi, dịch mã lỗi (dich-loi.ts)
 ├── interceptors/    # thứ tự khai ở fe-api-client.md, KHÔNG tuỳ tiện
 ├── i18n/            # cấu hình ngx-translate, loader, service đổi ngôn ngữ
-├── list/            # trạng thái màn danh sách: GridQuery, ListStateStore — §2.8
+├── jobs/            # hỏi việc nền GET /core/jobs/{id} theo chu kỳ — chỗ duy nhất gọi endpoint đó (ADR-0158 quyết định 19)
+├── list/            # trạng thái màn danh sách: GridQuery, ListStateStore; ListViewsService — §2.8
 ├── menu/            # menu động theo quyền
 ├── navigation/      # bắt lần điều hướng hỏng vì không tải được phần mã của tuyến — fe-routing-guard.md §8.1
-├── theme/           # preset PrimeNG, chuyển sáng/tối — cơ chế ở wiki-core/fe/04 §7
-├── toast/           # service giữ hàng đợi toast (component Toast bọc PrimeNG nên nằm ở shared/ui/)
+├── nhap-tep/        # kiểu khuôn nhập, khai báo trường, nguồn nhập HTTP theo card exports.md §2 (ADR-0158); hộp nhập ở shared/components/
+├── theme/           # ThemeService chuyển sáng/tối, hằng điểm ngắt cho TypeScript — cơ chế ở wiki-core/fe/04
+├── toast/           # ToastService giữ danh sách toast đang hiện; component vẽ toast ở shared/components/toast/
 └── unsaved-changes/ # hỏi-và-chặn khi rời màn còn thay đổi chưa lưu (fe-routing-guard.md §4.1); hộp thoại ở platform/shell/
 ```
 
@@ -137,28 +143,26 @@ core/
 
 ```
 shared/
-├── ui/           # BỌC thư viện UI. Mỏng, không biết nghiệp vụ, không biết API.
-├── components/   # dumb UI tái dùng > 1 feature, ghép TỪ shared/ui/
+├── components/   # dumb UI tái dùng > 1 feature, tự dựng trên token CSS ba tầng và Angular CDK. Không biết nghiệp vụ, không biết API.
 ├── forms/        # hạ tầng form dùng chung: gắn fieldErrors vào control, hiển thị lỗi, banner lỗi chung, focus ô sai (chủ: fe-ui-conventions.md §6.2)
-├── directives/   # directive dùng chung: appHasPermission, appAutofocus
+├── directives/   # directive dùng chung: coreHasPermission
 ├── pipes/        # pipe thuần
 ├── models/       # kiểu dùng chung giữa nhiều feature — KHÔNG phải DTO
 └── services/     # service TRẠNG THÁI UI: không gọi HTTP, không giữ phiên
 ```
 
-`ui/` và `components/` là **hai** thư mục: ranh giới và lý do tách ở [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §3.
+`shared/` có **một** tầng component, `components/`: ranh giới, cột "Nền" và chỗ của thư viện chuyên dụng ở [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §2, §3.
 
-**Chiều phụ thuộc bên trong `shared/`: `components/` được import `ui/`; `ui/` KHÔNG import `components/`.** Lớp bọc cần hiện một component tự dựng thì nhận nó qua **slot** là input `TemplateRef`, và màn ghép component đó vào — `DataTable` với `emptyTemplate`, `loadingTemplate`, `errorTemplate` ([`../Design/Components/DataTable.md`](../Design/Components/DataTable.md); phần template ghép ba slot ở [`ly-do/fe-architecture.md`](../wiki-core/fe/ly-do/fe-architecture.md) §2.8). Chiều này có cổng: luật F24, zone ESLint ở §4.6.
+**Component dùng chung được ghép component dùng chung khác; nội dung do màn quyết thì vào qua slot.** Khối rỗng, khối lỗi của bảng là input `TemplateRef` do màn cấp — khuôn slot: [`../Design/Components/Table.md`](../Design/Components/Table.md), mục *Slot nội dung trạng thái*; phần template ghép slot ở [`ly-do/fe-architecture.md`](../wiki-core/fe/ly-do/fe-architecture.md) §2.8.
 
 > ⚠️ **Thư mục vắng mặt trong sơ đồ này là thư mục không cổng nào canh.** Thêm thư mục con vào `shared/` thì thêm dòng ở đây trước.
 
 | Được chứa | **Cấm** chứa |
 | --- | --- |
 | Component chỉ nhận `input()` và phát `output()` | Component tự inject service lấy dữ liệu (luật F11 — token được tha: [`../wiki-core/fe/trien-khai/05-gate.md`](../wiki-core/fe/trien-khai/05-gate.md) §8.8) |
-| Bọc component thư viện UI trong `ui/` — xem [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §2 | Gọi `HttpClient` |
+| Component bọc thư viện chuyên dụng — mỗi ca một ADR, [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §2 | Gọi `HttpClient` |
 | Kiểu dùng chung giữa nhiều feature | DTO — DTO thuộc feature, xem [`fe-api-client.md`](fe-api-client.md) |
 | | Import từ `platform/` hoặc `modules/` — luật F35 (§4.7) |
-| | Import `components/` từ bên trong `ui/` — chiều ngược, đoạn ngay trên; luật F24 (§4.6) |
 
 > `shared/` là một phần của **CoreBase**, đi theo khi mang nền tảng sang dự án khác: nó không được biết tên sản phẩm, bảng màu cụ thể hay route nghiệp vụ nào.
 
@@ -170,19 +174,20 @@ Màn hình có nghĩa với **mọi** sản phẩm dựng trên nền tảng: đ
 
 **Trang chủ** cũng thuộc `platform/`, nhưng Core chỉ cấp **trang chào tối giản** — tên đơn vị, lời chào, lối tắt tới các màn người dùng có quyền; không gọi endpoint riêng, chỉ dùng lại thông tin phiên và menu.
 
-Trang chủ đi qua seam `CORE_HOME` (§2.5): dự án cấp **hàm nạp lười** component của mình, **không** sửa route và không sửa khung shell. Route trang chủ của Core đọc token ngay trong `loadComponent` (khuôn ở §2.5); không khai thì trang chào của Core. Core cấp **component** biểu đồ ([`../Design/Components/Chart.md`](../Design/Components/Chart.md)); riêng **thư viện** biểu đồ thuộc nhóm thêm-khi-cần, nạp theo yêu cầu ([`../wiki-core/fe/01-core-components.md`](../wiki-core/fe/01-core-components.md) §3, [`../adr/0019-ba-component-nang-thuoc-core.md`](../adr/0019-ba-component-nang-thuoc-core.md) ràng buộc 1).
+Trang chủ đi qua seam `CORE_HOME` (§2.5): dự án cấp **hàm nạp lười** component của mình, **không** sửa route và không sửa khung shell. Route trang chủ của Core đọc token ngay trong `loadComponent` (khuôn ở §2.5); không khai thì trang chào của Core. Component biểu đồ thuộc Core ([`../adr/0019-ba-component-nang-thuoc-core.md`](../adr/0019-ba-component-nang-thuoc-core.md)) nhưng hôm nay chưa có spec sống: hình thức do `docs/Design/` quyết khi dựng ([`../Design/COMPONENTS.md`](../Design/COMPONENTS.md)). **Thư viện** biểu đồ thuộc nhóm thêm-khi-cần, nạp theo yêu cầu ([`../wiki-core/fe/01-core-components.md`](../wiki-core/fe/01-core-components.md) §3, ADR-0019 ràng buộc 1).
 
 Mỗi màn ở trên có một card trong [`../contracts/`](../contracts/). **Quản trị menu KHÔNG nằm trong danh sách**: ở v1 menu là dữ liệu seed ([`../contracts/meta-menu.md`](../contracts/meta-menu.md) §2).
 
 Cấu trúc con giống hệt `modules/` (§3); khác biệt duy nhất là **ý nghĩa**.
 
-`platform/` giữ thêm ba thư mục không phải feature:
+`platform/` giữ thêm các thư mục không phải feature:
 
 | Thư mục | Chứa gì |
 | --- | --- |
 | `platform/loi/` | Hai trang lỗi trong khung, `khong-co-quyen` và `khong-tim-thay` — không `*.routes.ts`, không service. Page vẫn nằm ở `loi/pages/<ten-page>/` như §3, để F10 quét tới |
-| `platform/shell/` | **Khung ứng dụng — smart.** Inject phiên và menu, rồi truyền dữ liệu xuống `Sidebar` và `Topbar` qua `input()`. Hai component đó **dumb**, tự dựng ở `shared/components/` — luật F11 áp cho chúng như mọi component khác, không ngoại lệ |
+| `platform/shell/` | **Khung ứng dụng — smart.** Inject phiên và menu, rồi truyền dữ liệu xuống khung `core-app-shell` cùng `core-sidenav`, `core-topbar` của nó qua `input()`. Ba component đó **dumb**, ở `shared/components/app-shell/` — hình thức và hành vi theo [`../Design/Components/AppShell.md`](../Design/Components/AppShell.md) — luật F11 áp cho chúng như mọi component khác, không ngoại lệ; `shell.component.html` không viết tay `<nav>`, `<header>`, `<main>` (luật F27) |
 | `platform/config/` | Seam `CORE_SCREEN_EXT` (§2.7). Đặt ở đây vì kiểu dòng của nó là model của màn `platform/`, mà `core/` không được import `platform/` (luật F1) |
+| `platform/trung-bay/` | ✅ **CÓ THẬT** (đối chiếu 2026-11-11) — vị trí, tuyến, chỗ đứng ngoài khung và ngoài `authGuard`; neo ở bảng đầu tệp, dòng *§2.3 `platform/trung-bay/`*. Chưa đối chiếu: vế *mọi trạng thái spec khai, sáng và tối* — người dùng duyệt ở mốc 1. Ca lưới, quét axe của trang: hiện trạng ở luật F56. **Trang trưng bày, chỉ bản dev**: tuyến `/trung-bay`, ngoài khung ứng dụng và ngoài `authGuard`; hiện mỗi component dùng chung ở mọi trạng thái spec khai, sáng và tối, làm đích quét axe cho component chưa màn nào dùng. Tuyến khai ở một tệp tuyến riêng cạnh `app.routes.ts` — tệp duy nhất trỏ vào thư mục này; cấu hình `production` thay tệp đó bằng mảng rỗng (luật F68; [`../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 15). Không phải màn: không spec màn, không card — ngoại lệ có tên của F56 |
 
 Phân vân `platform/` hay `modules/`, hỏi: *"màn này có ý nghĩa với sản phẩm tiếp theo dựng trên nền tảng này không?"* Có → `platform/`. Không → `modules/`.
 
@@ -200,6 +205,8 @@ Mỗi thư mục con là **một domain nghiệp vụ**, lazy-loaded, tên trùn
 
 Tương ứng phía BE là một `Modules.<X>.*`; ranh giới khi nào tách module mới ở [`../kien-truc-core-module.md`](../kien-truc-core-module.md) §4.3.
 
+**Module ví dụ `sample-catalog`** — ✅ **CÓ THẬT** (đối chiếu 2026-11-17; neo ở bảng đầu tệp, dòng *§2.4 module ví dụ*) ([`../adr/0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md`](../adr/0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md)). Repo Core giữ đúng một module, làm **ví dụ** cách dựng module trên Core; nó thuộc vùng dự án, không phải phần của Core, và dự án thật **xoá** nó theo [`repo-artifact.md`](repo-artifact.md) §15.6, mục *Gỡ module ví dụ*. Chỉ bản dev: tệp lắp ráp `src/FE/src/app/sample-catalog.assembly.ts` là chỗ duy nhất ngoài module trỏ vào nó, `production` và `e2e` thay tệp đó bằng bản rỗng (luật F68). Ba chỗ của nó **không** phải đường của module thật — đừng chép: menu thêm bằng lớp con `MenuService` thay vì seed ở BE, không kiểm quyền, dữ liệu trong bộ nhớ thay vì HTTP. Định danh tiếng Anh là ngoại lệ chỉ của module này ([`fe-routing-guard.md`](fe-routing-guard.md) §1.1).
+
 ### 2.5 Seam — `core/` giữ CƠ CHẾ, app cấp DỮ LIỆU
 
 `core/` và `shared/` mang đi được sang dự án khác, nên **mọi dữ liệu riêng của một dự án** phải đi vào chúng qua seam, không được khai cứng bên trong.
@@ -207,12 +214,11 @@ Tương ứng phía BE là một `Modules.<X>.*`; ranh giới khi nào tách mod
 | Seam | Cấp gì cho `core/` | Chi tiết ở |
 | --- | --- | --- |
 | `CORE_ROUTES` | Đường dẫn mà guard chuyển hướng tới | [`fe-routing-guard.md`](fe-routing-guard.md) |
-| `CORE_BRANDING` | Tên sản phẩm, chữ tắt | mục này |
+| `CORE_BRANDING` | Tên sản phẩm, chữ tắt, ảnh logo tuỳ chọn | mục này |
 | `CORE_HOME` | **Hàm nạp lười** component trang chủ; không khai ⇒ trang chào của Core | §2.3, khuôn ngay dưới |
 | `CORE_I18N` | Danh sách ngôn ngữ, ngôn ngữ mặc định, và các nguồn tệp dịch theo thứ tự nạp | [`../wiki-core/fe/08-i18n.md`](../wiki-core/fe/08-i18n.md) §2.3 |
 | `API_BASE_URL` | Base URL của API, cấp từ `environment.apiBaseUrl` | [`fe-api-client.md`](fe-api-client.md) §2.1 |
-| `TENANT_CODE` | Mã đơn vị nghiệp vụ của bản cài, cấp từ `environment.tenantCode`; trang đăng nhập gửi nó ở chế độ thường. Token nằm ở `core/config/`, cùng loại với `API_BASE_URL`: giá trị của bản cài, kiểu `string`, không kéo model nào của `platform/` — khác `CORE_SCREEN_EXT` | §1.1 · [ADR-0116](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md) |
-| Bảng màu | **Chưa có seam — ngoại lệ ghi tên của bảng này.** Giá trị nằm ở `src/styles/_tokens.scss` theo `Design/`; tệp thuộc khối `core-paths` nên thuộc vùng Core, và dự án hạ nguồn **không** sửa nó. Dự án cần màu riêng thì chờ cơ chế bảng màu dựng ở repo Core, kích hoạt khi dự án đầu tiên cần ([ADR-0125](../adr/0125-ca-thu-muc-styles-fe-vao-core-paths-bang-mau-du-an-cho-co-che-rieng.md) quyết định 3). Preset PrimeNG ở `core/theme/` chỉ đọc `var(--color-*)` | [`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md) §7 |
+| Bảng màu | **Chưa có seam — ngoại lệ ghi tên của bảng này.** Giá trị token ở bảng máy đọc của [`../Design/DESIGN.md`](../Design/DESIGN.md); thư mục `src/FE/src/styles/` thuộc khối `core-paths` nên thuộc vùng Core, và dự án hạ nguồn **không** sửa nó. Dự án cần màu riêng thì dùng một tệp CSS ghi đè đặt ngoài mọi đường dẫn của khối `core-paths`, nạp sau CSS của Core, chỉ gán token công khai ([ADR-0144](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 5); thư mục và cách nạp do `frontend-expert` đặt, kích hoạt khi dự án đầu tiên cần ([ADR-0125](../adr/0125-ca-thu-muc-styles-fe-vao-core-paths-bang-mau-du-an-cho-co-che-rieng.md) quyết định 3). | [`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md) §7 |
 | `CORE_SCREEN_EXT` | **Cột dự án thêm vào màn danh sách Core.** Token nằm ở `platform/config/`, **không** ở `core/` | §2.7 |
 
 Khuôn bắt buộc, không phát minh khuôn thứ hai:
@@ -222,6 +228,7 @@ Khuôn bắt buộc, không phát minh khuôn thứ hai:
 export interface CoreBranding {
   readonly name: string;      // tên đầy đủ: hậu tố <title>, dòng chữ ở sidebar
   readonly shortName: string; // chữ tắt trong ô vuông thương hiệu
+  readonly logoUrl?: string;  // ảnh logo (SVG, PNG) thay ô chữ ở thanh trên; không khai thì ô mang chữ tắt
 }
 
 export const CORE_BRANDING = new InjectionToken<CoreBranding>('CORE_BRANDING');
@@ -231,7 +238,7 @@ export function provideCoreBranding(branding: CoreBranding): EnvironmentProvider
 }
 
 // core/config/core-i18n.ts — cùng khuôn; nguồn tệp dịch theo thứ tự nạp: wiki-core/fe/08-i18n.md §2.3
-/** Khai ở core vì CORE_I18N cấp nó (F1); shared/ui/types re-export cho LanguageSwitcher — fe-ui-conventions.md §9. */
+/** Khai ở core vì CORE_I18N cấp nó (F1) — fe-ui-conventions.md §9. */
 export interface LanguageOption {
   readonly code: string;        // mã BCP 47
   readonly nativeName: string;  // tên viết bằng CHÍNH ngôn ngữ đó
@@ -240,12 +247,17 @@ export interface LanguageOption {
 }
 
 export interface CoreI18n {
-  readonly languages: ReadonlyArray<LanguageOption>; // một mục ⇒ LanguageSwitcher không render
+  readonly languages: ReadonlyArray<LanguageOption>;
   readonly defaultLanguage: string;                  // MÃ — phải là `code` của một mục trong languages
   readonly sources: readonly string[];               // đường dẫn thư mục tệp dịch, tầng sau ghi đè tầng trước
 }
 
 export const CORE_I18N = new InjectionToken<CoreI18n>('CORE_I18N');
+
+/** Đường đọc mã ngôn ngữ cho code ngoài seam — code đó không nêu LOCALE_ID (F36). Gọi trong ngữ cảnh inject. */
+export function injectCoreLocale(): string {
+  return inject(LOCALE_ID);
+}
 
 /** Luật F36: LOCALE_ID, registerLocaleData và DATE_PIPE_DEFAULT_OPTIONS CHỈ ở đây — fe-ui-conventions.md §5.5. */
 export function provideCoreI18n(i18n: CoreI18n): EnvironmentProviders {
@@ -298,7 +310,7 @@ Composition root phía FE (tương ứng "host mỏng" ở `be-architecture.md` 
 
 **Luật:** mỗi bước khởi tạo chạy trước khi app dựng phải khai rõ **nó phụ thuộc bước nào**. Hai bước độc lập chạy song song được.
 
-**Không provider hoạt ảnh nào của Angular.** Composition root không khai provider hoạt ảnh, và `src/FE/package.json` không khai `@angular/animations`: từ PrimeNG 21, không component nào của thư viện chạy bằng bộ chạy đó. Giảm chuyển động của component thư viện không đi qua provider nào — luật F63. Vì sao, và vì sao F39 hết áp dụng: [`../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md`](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md). Không import bộ chạy trở lại — luật F64; máy chặn tới đâu, phần nào còn hở: ô *Ép bằng gì* của F64 ở [`../RULES-FE.md`](../RULES-FE.md). Vì sao gỡ khỏi `package.json` chưa đủ, phải gỡ cả mục của gói trong lock: [`../adr/0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md`](../adr/0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md).
+**Không provider hoạt ảnh nào của Angular.** Composition root không khai provider hoạt ảnh, và `src/FE/package.json` không khai `@angular/animations`: component dùng chung chạy chuyển động bằng CSS đọc token, không bằng bộ chạy đó. Giảm chuyển động không đi qua provider nào — một khối CSS toàn cục, luật F63. Vì sao, và vì sao F39 hết áp dụng: [`../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md`](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md). Không import bộ chạy trở lại — luật F64; máy chặn tới đâu, phần nào còn hở: ô *Ép bằng gì* của F64 ở [`../RULES-FE.md`](../RULES-FE.md). Vì sao gỡ khỏi `package.json` chưa đủ, phải gỡ cả mục của gói trong lock: [`../adr/0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md`](../adr/0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md).
 
 > 📖 Danh sách interceptor và thứ tự: [`fe-api-client.md`](fe-api-client.md) — file này không chép lại.
 
@@ -333,6 +345,7 @@ export interface CoreScreenExtensions {
   readonly users?: ScreenExtension<NguoiDung>;
   readonly roles?: ScreenExtension<VaiTro>;
   readonly tenants?: ScreenExtension<DonVi>;
+  readonly auditLogs?: ScreenExtension<NhatKyHoatDong>;
 }
 
 export const CORE_SCREEN_EXT = new InjectionToken<CoreScreenExtensions>('CORE_SCREEN_EXT');
@@ -343,14 +356,14 @@ export function provideCoreScreenExt(factory: () => CoreScreenExtensions): Envir
 }
 ```
 
-Màn Core đổi mỗi `ScreenExtColumn` thành một `DataColumnDef` có `header` đã dịch và `value` ([`fe-ui-conventions.md`](fe-ui-conventions.md) §9).
+Màn Core đổi mỗi `ScreenExtColumn` thành một `DataGridColumn` (`labelKey` là `headerKey` của cột; ô vẽ bằng một mẫu `coreDataGridCell` đọc `value(row)`) ([`fe-ui-conventions.md`](fe-ui-conventions.md) §9).
 
-Hành động dòng, trường lọc và nút riêng trên `Toolbar` **chưa** có điểm mở rộng: nút và hành động cần một dạng callback chưa ai dùng thật để đối chiếu. Trường lọc không còn chờ `FilterPanel` — ✅ CÓ THẬT (đối chiếu 2026-11-04): `src/FE/src/app/shared/components/filter-panel/filter-panel.component.ts` có `export interface FilterField {` — mà chờ phía BE: truy vấn danh sách của Core nhận một tập tiêu chí đóng (như `src/BE/Core/CoreAndSkill.Core.Application/Users/GetUsersListQuery.cs`, chuỗi `public sealed record GetUsersListQuery(`), nên trường lọc dự án thêm cần cả một điểm mở rộng tiêu chí ở BE. Thêm một loại mở rộng vào `ScreenExtension` là đổi hợp đồng seam — viết ADR mới khi dự án hạ nguồn đầu tiên cần ([`../adr/README.md`](../adr/README.md) §2; hoãn ở [`../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md`](../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md)).
+Hành động dòng, trường lọc và nút riêng trên hàng công cụ **chưa** có điểm mở rộng: nút và hành động cần một dạng callback chưa ai dùng thật để đối chiếu. Trường lọc chờ cả hai phía. Phía FE, `Filter` nhận trường bằng chiếu nội dung, không có mảng cấu hình trường — ✅ CÓ THẬT (đối chiếu 2026-11-10): `src/FE/src/app/shared/components/filter/filter.component.ts`, chuỗi `Không mảng cấu hình trường` — nên seam chưa có dạng nào để đưa một trường dự án vào panel. Phía BE, truy vấn danh sách của Core nhận một tập tiêu chí đóng (như `src/BE/Core/CoreAndSkill.Core.Application/Users/GetUsersListQuery.cs`, chuỗi `public sealed record GetUsersListQuery(`), nên trường lọc dự án thêm cần cả một điểm mở rộng tiêu chí ở BE. Thêm một loại mở rộng vào `ScreenExtension` là đổi hợp đồng seam — viết ADR mới khi dự án hạ nguồn đầu tiên cần ([`../adr/README.md`](../adr/README.md) §2; hoãn ở [`../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md`](../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md)).
 
 Luật của seam này:
 
 1. **Chỉ THÊM, không BỚT.** Không có `hiddenColumns`, không có `removeActions`.
-2. **Cột thêm nối vào SAU cột dữ liệu của Core, không chen giữa.** Ngoại lệ có tên: *cột hành động* vẫn đứng cuối ([`../Design/Components/DataTable.md`](../Design/Components/DataTable.md)), cột dự án ngay trước nó.
+2. **Cột thêm nối vào SAU cột dữ liệu của Core, không chen giữa.** Ngoại lệ có tên: *cột hành động* vẫn đứng cuối ([`../Design/Components/Table.md`](../Design/Components/Table.md), mục *Cột hành động*), cột dự án ngay trước nó.
 3. **Khoá là mã màn, không phải đường dẫn route.**
 4. **Token không có `factory` mặc định** (cùng lý do với `CORE_BRANDING` ở §2.5), nhưng dự án **không** bắt buộc khai seam này. Màn Core đọc bằng `inject(CORE_SCREEN_EXT, { optional: true })?.<mã màn>`, không ép kiểu; kết quả `null` hoặc không có khoá của mình ⇒ chạy đúng bản gốc, không lỗi.
 5. **Mọi màn danh sách Core trong `platform/` tự đọc token và tự nối phần mở rộng** theo mã màn của mình. Phạm vi seam là màn danh sách; màn hồ sơ và các màn form không có khoá. Cổng: F25 ở [`../RULES.md`](../RULES.md) §7.
@@ -362,17 +375,17 @@ Luật của seam này:
 
 [`../wiki-core/fe/11-grid-and-metadata.md`](../wiki-core/fe/11-grid-and-metadata.md) §3–§4 mô tả **cái gì** phải làm; mục này chốt **ai** làm và **làm thế nào**: đúng **một** mẫu, `ListStateStore` ở `core/list/`. Mọi màn danh sách — `platform/` lẫn `modules/` — dùng mẫu này; không màn nào tự viết lại vòng *đọc URL → gọi API → đổi trạng thái*.
 
-Hiện thực nằm ở tệp nguồn, tài liệu không giữ bản sao: `src/FE/src/app/core/list/grid-query.ts` — `export interface GridQuery extends PageQuery` (bộ lọc riêng của endpoint ở `filters`, mỗi khoá một tham số rời); `src/FE/src/app/core/list/list-state.store.ts` — `export class ListStateStore<T>`, hằng số `NGUNG_GO_MS` và `PAGE_SIZE_MAC_DINH` kèm lý do ngay cạnh. Store phát `query` (bản đọc của URL), `state` (`idle` · `loading` · `error` · `empty` · `empty-filtered` — cái cuối khi đang có từ khoá hoặc bộ lọc), `rows`, `totalCount`, `errorCode` (mã lỗi của lần tải cuối — luật 10); màn đổi truy vấn qua `setPage`, `setSort`, `setSearchText`, `setFilters`, `reload`. `connect()` gọi đúng một lần mỗi màn — gọi lại thì ném lỗi. Giá trị mặc định không nằm trên URL. Lỗi tải đổi `state` sang `error` và đặt `errorCode`; câu lỗi là việc của `errorInterceptor`. `rows` rỗng không có nghĩa *không có dữ liệu* — `state` mới mang nghĩa đó.
+Hiện thực nằm ở tệp nguồn, tài liệu không giữ bản sao: `src/FE/src/app/core/list/grid-query.ts` — `export interface GridQuery extends PageQuery` (bộ lọc riêng của endpoint ở `filters`, mỗi khoá một tham số rời); `src/FE/src/app/core/list/list-state.store.ts` — `export class ListStateStore<T>`, hằng số `NGUNG_GO_MS` kèm lý do ngay cạnh; `src/FE/src/app/core/list/list-paging.ts` — `CO_TRANG_CHO_PHEP`, `CO_TRANG_MAC_DINH`, `kepCoTrang`, `gridStateOf`. Store phát `query` (bản đọc của URL), `state` (`idle` · `loading` · `error` · `empty` · `empty-filtered` — cái cuối khi đang có từ khoá hoặc bộ lọc), `rows`, `totalCount`, `errorCode` (mã lỗi của lần tải cuối — luật 10); màn đổi truy vấn qua `setSort`, `setSearchText`, `setFilters`, `applyQuery`, `reload`, và đổi trang qua `setPage`, `setPageSize`, `setPaging` (luật 9); `page`, `pageSize`, `sortBy`, `sortDescending`, `gridState` là bản đọc cho `DataGrid`. `connect()` gọi đúng một lần mỗi màn — gọi lại thì ném lỗi. Giá trị mặc định không nằm trên URL. Lỗi tải đổi `state` sang `error` và đặt `errorCode`; câu lỗi là việc của `errorInterceptor`. `rows` rỗng không có nghĩa *không có dữ liệu* — `state` mới mang nghĩa đó.
 
-Màn danh sách dùng mẫu này — phần `.ts` dưới đây; phần template (bind `Toolbar`, `DataTable` và ba slot) ở [`ly-do/fe-architecture.md`](../wiki-core/fe/ly-do/fe-architecture.md) §2.8:
+Màn danh sách dùng mẫu này — phần `.ts` dưới đây; phần template (bind `DataGrid`, bộ lọc và hai slot trạng thái) ở [`ly-do/fe-architecture.md`](../wiki-core/fe/ly-do/fe-architecture.md) §2.8:
 
 ```typescript
 // platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.ts — trích: tệp thật còn PageHeader,
-// cột, bộ lọc, CORE_SCREEN_EXT và các hộp thoại. Khối import ở ly-do §2.8
+// cột, bộ lọc, chế độ xem, nút xuất, CORE_SCREEN_EXT và các hộp thoại. Khối import ở ly-do §2.8
 @Component({
   selector: 'app-danh-sach-nguoi-dung',
   standalone: true,
-  imports: [TranslatePipe, ToolbarComponent, DataTableComponent, EmptyStateComponent, SkeletonLoaderComponent],
+  imports: [TranslatePipe, CoreDataGrid, CoreDataGridCell, CoreEmptyState],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ListStateStore], // luật 7 — một thực thể cho MỘT màn
   templateUrl: './danh-sach-nguoi-dung.page.html',
@@ -381,28 +394,55 @@ export class DanhSachNguoiDungPage {
   private readonly service = inject(NguoiDungService);
 
   protected readonly list = inject<ListStateStore<NguoiDung>>(ListStateStore)
-    .connect((q) => this.service.danhSach(q));
+    .connect((q) => this.service.danhSach(q)); // rowKey mặc định 'id' — luật 9
 }
 ```
 
 Luồng tải qua `connect()`: page **không** `catchError`, `subscribe`, `try/catch` — [`fe-api-client.md`](fe-api-client.md) §3; tra cứu phụ: §6.1.
 
-**Phân trang bind lên `DataTable`; màn không dựng thêm dải phân trang thứ hai.** Chủ hợp đồng phân trang là `DataTable` ([`../Design/Components/DataTable.md`](../Design/Components/DataTable.md)); [`../Design/Components/Pagination.md`](../Design/Components/Pagination.md) giữ hình thức và accessibility của dải đó.
+**Danh sách phân trang số phía máy chủ.** Lưới hiện thanh phân trang — trước, sau, số trang rút gọn, chọn cỡ trang, dòng *a–b / N*; cỡ trang mặc định `20`, `page` và `pageSize` lên URL, chế độ xem đã lưu mang lại `pageSize` ([ADR-0145](../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md) quyết định 3–5; hợp đồng dây: [`../contracts/README.md`](../contracts/README.md) §8). Hình thức do spec `DataGrid`, `Pagination` ở `docs/Design/` giữ. Luật 2, 3, 5, 9 dưới viết theo phân trang số.
+
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** ([ADR-0145](../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md) quyết định 3–5; [ADR-0152](../adr/0152-mo-luot-chuyen-man-ba-danh-sach-sang-datagrid-phan-trang-so-toolbar-chi-hanh-dong-co-be-go-data-table-roi-table-cuoi-luot.md) quyết định 4):
+>
+> | Có thật hôm nay | Sẽ thành |
+> | --- | --- |
+> | ✅ Store phân trang số (đối chiếu 2026-11-16) — `src/FE/src/app/core/list/list-state.store.ts`, chuỗi `setPaging(change: ListPagingChange): void {`; `loadMore`, `canLoadMore`, `KHOA_PHAN_TRANG_CU` đã rời store; test `list-state.store.spec.ts` khối `describe('luật 2, 9 — phân trang số: page, pageSize trên URL'` | — |
+> | ✅ Ba màn danh sách trên `DataGrid`, nối `page`, `pageSize`, `gridState` của store (đối chiếu 2026-11-16) — `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.html`, chuỗi `<core-data-grid`, chuỗi `[state]="list.gridState()"`, chuỗi `[page]="list.page()"`; cùng ba chuỗi ở `danh-sach-vai-tro.page.html`, `danh-sach-don-vi.page.html` | — |
 
 Luật của tầng này:
 
-1. **Truy vấn sống trên URL, và URL là nguồn sự thật.** Mọi thay đổi đi qua setter rồi lên URL; không set thẳng vào signal, và không ghi lại URL sau khi tải xong (bẫy vòng lặp ở [`../wiki-core/fe/11-grid-and-metadata.md`](../wiki-core/fe/11-grid-and-metadata.md) §3.3) — ngoại lệ duy nhất là luật 9.
-2. **Tên trên URL = tên trên dây = tên trong `GridQuery`.** Query param đọc từ URL được kiểm: sai dạng thì bỏ; đúng dạng mà vượt khoảng của hợp đồng thì BE trả 400 và màn vào `error` — không vá âm thầm ([`../contracts/README.md`](../contracts/README.md) §8).
-3. **Đổi bộ lọc hoặc từ khoá thì `page` về 1.**
-4. **Ba cơ chế chống gọi dồn dập, cả ba ở store.** Chờ ngừng gõ (`setSearchText`), bỏ qua truy vấn trùng, và **huỷ kết quả của request cũ khi request mới đã đi**. `Toolbar` phát `searchChanged` ở mọi lần gõ, không chờ bên trong. **Ngưỡng chờ là hằng số `NGUNG_GO_MS` của store**, lý do ghi ngay cạnh hằng số — không phải input của `Toolbar`, không phải tham số của `connect()`.
-5. **`replaceUrl` cho thay đổi liên tục, không cho thay đổi rời rạc.** Gõ vào ô tìm thay URL tại chỗ; đổi trang, sắp xếp, bộ lọc thì thêm một bước lịch sử.
-6. **`state` là một biến, không phải bốn cờ** (lý do ở `DataTable.md`).
+1. **Truy vấn sống trên URL, và URL là nguồn sự thật.** Mọi thay đổi đi qua setter rồi lên URL; không set thẳng vào signal, và không ghi lại URL sau khi tải xong (bẫy vòng lặp ở [`../wiki-core/fe/11-grid-and-metadata.md`](../wiki-core/fe/11-grid-and-metadata.md) §3.3).
+2. **Tên trên URL = tên trên dây = tên trong `GridQuery`.** Query param đọc từ URL được kiểm: sai dạng thì bỏ; đúng dạng mà vượt khoảng của hợp đồng thì BE trả 400 và màn vào `error` — không vá âm thầm ([`../contracts/README.md`](../contracts/README.md) §8). **URL mang `page`, `pageSize`:** link, Back, tải lại giữ đúng trang đang xem; giá trị mặc định không lên URL ([ADR-0145](../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md) quyết định 4). Trang vượt trang cuối — dữ liệu co lại giữa hai lần xem — thì store tải trang cuối có dữ liệu một lần và ghi URL bằng `replaceUrl`.
+3. **Đổi truy vấn — từ khoá, bộ lọc, sắp xếp, cỡ trang, chế độ xem — hay tạo mới một dòng thì về trang 1. Thao tác ghi trên một dòng đang có và nút Thử lại giữ trang đang xem** (luật 9; người dùng chốt 2026-11-16, dòng *Tải lại sau thao tác ghi* ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)).
+4. **Ba cơ chế chống gọi dồn dập, cả ba ở store.** Chờ ngừng gõ (`setSearchText`), bỏ qua truy vấn trùng, và **huỷ kết quả của request cũ khi request mới đã đi**. Màn nối `valueChange` của `Search` (`app-search`, `shared/components/search/`) thẳng vào `setSearchText` và để input `debounce` của nó ở mặc định `0`: ô tìm phát ở mọi lần gõ, không chờ bên trong, không ghi URL — store chờ ngừng gõ rồi mới ghi ([`../Design/Components/Search.md`](../Design/Components/Search.md), bảng API, dòng `debounce`). **Ngưỡng chờ là hằng số `NGUNG_GO_MS` của store**, lý do ghi ngay cạnh hằng số — không phải input `debounce` của `Search`, không phải tham số của `connect()`.
+5. **`replaceUrl` cho thay đổi liên tục, không cho thay đổi rời rạc.** Gõ vào ô tìm thay URL tại chỗ; sắp xếp, bộ lọc, đổi trang, đổi cỡ trang thì thêm một bước lịch sử.
+6. **`state` là một biến, không phải bốn cờ** (lý do ở [`../Design/Components/Table.md`](../Design/Components/Table.md), mục *API dự kiến*, dòng `state`).
 7. **Một thực thể cho một màn, cấp ở cấp route — trong `providers` của chính page mà route trỏ tới.**
 8. **`tab` là tên dùng chung, không phải bộ lọc.** Store bỏ qua nó (`TEN_DUNG_CHUNG`), không gửi lên API; `queryParamsHandling: 'merge'` giữ nó khi store ghi URL. Trang cha tự ghi và đọc `tab` qua `Router` / `queryParamMap` của route; màn không có store cũng đọc thẳng `queryParamMap` — không cấp `ListStateStore` chỉ để có `tab` ([`../Design/Components/Tabs.md`](../Design/Components/Tabs.md)).
-9. **Trang vượt trang cuối thì về trang cuối.** `items` rỗng, `totalCount > 0`, `page > 1` ⇒ store ghi `page = min(page − 1, ⌈totalCount / pageSize⌉)` bằng `replaceUrl`, không đổi `state` khỏi `loading`, không giữ kết quả rỗng. `page` giảm ngặt nên dừng chắc chắn. Test đơn vị của store khoá ca này. Chốt 2026-09-24.
-10. **`errorCode` là mã lỗi của lần tải cuối — để màn chọn hành động, không để dựng câu.** Kiểu `Signal<BusinessCode | null>`, chỉ đọc. Mỗi lượt tải đặt nó về `null` cùng lúc `state` sang `loading`; lượt hỏng đặt nó bằng `body.error.code` của `ApiFailureError`, và bằng `null` khi lỗi không mang envelope hay không phải `ApiFailureError`. Không lấy `ApiFailureError.message`: với thân không envelope, trường đó mang một mã phía client chứ không phải mã máy chủ trả. `null` chỉ có nghĩa khi đọc cùng `state` — `error` kèm `null` là hỏng mà không có mã. Màn đọc `errorCode` để chọn nút hay hành động của khối lỗi theo spec màn; câu lỗi vẫn chỉ hiện ở toast của `errorInterceptor` — một lỗi, một chỗ hiện câu — nên màn không dịch `errorCode`, và store không giữ câu hay đối tượng lỗi. Test đơn vị của store khoá ca này (`list-state.store.spec.ts` khối `describe('luật 10`); màn danh sách người dùng khoá ca đầu tiên (`danh-sach-nguoi-dung.page.spec.ts` khối `describe('DanhSachNguoiDungPage — khối lỗi tải`). Chốt 2026-09-29, code về 2026-09-30 — mã F44 ở [`../RULES-FE.md`](../RULES-FE.md) §7.
+9. **Phân trang số phía máy chủ.** Trang đầu `page = 1`, cỡ trang mặc định `20` trên dây, chọn trong `20`, `50`, `100` ([ADR-0145](../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md) quyết định 3). `setPage` đổi trang; `setPageSize` đổi cỡ trang và về trang 1. Mỗi lần tải thay trọn `rows` bằng trang nhận được, không nối. `totalCount` lấy theo phản hồi mới nhất; số trang do FE tự tính từ `totalCount` và `pageSize` ([`../wiki-core/fe/11-grid-and-metadata.md`](../wiki-core/fe/11-grid-and-metadata.md) §2.2). Khoá dòng truyền vào store qua `connect(load, { rowKey })`, mặc định `'id'` — dùng cho chọn dòng giữ qua trang (quyết định 7 của ADR-0145). Lượt tải trang hỏng: `state` sang `error`, `errorCode` theo luật 10. `gridState` là `state` đã ánh xạ cho thân lưới: `idle` → `ready`, `loading` khi chưa có dòng → `loading-first`. `reload()` về trang 1 — chỉ sau thao tác tạo mới một dòng (luật 3); `reload({ keepPage: true })` giữ trang đang xem — sau mọi thao tác ghi trên một dòng đang có (sửa, đổi tên, đổi trạng thái, xoá, đặt lại mật khẩu, gán vai trò, tạo việc con cho dòng đó như tạo quản trị cho đơn vị) và sau nút Thử lại. Dòng vừa xoá là dòng cuối của trang cuối thì luật 2 đưa về trang cuối có dữ liệu.
+10. **`errorCode` là mã lỗi của lần tải cuối — để màn chọn hành động, không để dựng câu.** Kiểu `Signal<BusinessCode | null>`, chỉ đọc. Mỗi lượt tải đặt nó về `null` cùng lúc `state` sang `loading`; lượt hỏng đặt nó bằng `body.error.code` của `ApiFailureError`, và bằng `null` khi lỗi không mang envelope hay không phải `ApiFailureError`. Không lấy `ApiFailureError.message`: với thân không envelope, trường đó mang một mã phía client chứ không phải mã máy chủ trả. `null` chỉ có nghĩa khi đọc cùng `state` — `error` kèm `null` là hỏng mà không có mã. Màn đọc `errorCode` để chọn nút hay hành động của khối lỗi theo spec màn; câu lỗi vẫn chỉ hiện ở chỗ hiện của `errorInterceptor` — toast hay hộp, theo *Kênh hiện lỗi* ở [`fe-api-client.md`](fe-api-client.md) §2.2 — một lỗi, một chỗ hiện câu — nên màn không dịch `errorCode`, và store không giữ câu hay đối tượng lỗi. Test đơn vị của store khoá ca này (`list-state.store.spec.ts` khối `describe('luật 10`); màn danh sách người dùng khoá ca đầu tiên (`danh-sach-nguoi-dung.page.spec.ts` khối `describe('DanhSachNguoiDungPage — khối lỗi tải`). Chốt 2026-09-29, code về 2026-09-30 — mã F44 ở [`../RULES-FE.md`](../RULES-FE.md) §7.
 
-🛑 **Tầng này KHÔNG inject `HttpClient` và không biết endpoint.** Màn truyền hàm tải của service mình qua `connect()`; mapper DTO → model vẫn nằm ở service ([`fe-api-client.md`](fe-api-client.md) §4).
+11. **Một lượt đổi nhiều phần của truy vấn là một lần ghi URL và một lần tải.** ✅ **CÓ THẬT** (đối chiếu 2026-11-10): `src/FE/src/app/core/list/list-state.store.ts`, chuỗi `applyQuery(change: ListQueryChange): void {` và `export interface ListConnectOptions {`; test đơn vị của store khoá luật này (`list-state.store.spec.ts` khối `describe('luật 11`). Áp một chế độ xem bằng `setSearchText`, `setFilters`, `setSort` là tới ba lần ghi URL và ba request — vì vậy có `applyQuery`.
+
+    | Thành viên | Chữ ký | Hành vi |
+    | --- | --- | --- |
+    | `applyQuery` | `(change: ListQueryChange) => void` | Một lần `router.navigate`, thêm một bước lịch sử — áp một chế độ xem là thay đổi rời rạc (luật 5); về trang 1 (luật 3); `tab` giữ (luật 8). Huỷ lần ghi từ khoá đang chờ ngừng gõ, để chữ cũ không ghi đè sau `NGUNG_GO_MS` |
+    | `ListQueryChange` | `{ searchText?: string; filters?: Readonly<Record<string, string>>; sort?: { sortBy: string \| null; sortDescending: boolean }; page?: number; pageSize?: number }` | Phần **vắng** giữ như URL đang có. `filters` có mặt thì **thay cả tập**: khoá đang trên URL mà vắng trong `filters` bị gỡ. Khai cạnh `ListStateStore`. `page` vắng — đổi truy vấn về trang 1 (luật 3); `pageSize` có mặt thì kẹp về {20, 50, 100} |
+    | `defaultQuery` | `GridQuery`, chỉ đọc | Truy vấn của URL không mang tham số danh sách nào: trang đầu (`page = 1`, `CO_TRANG_MAC_DINH`), không tìm, không lọc, không sắp xếp |
+    | `isDefaultQuery` | `Signal<boolean>` | `query()` trùng `defaultQuery`. Đọc từ truy vấn đã kiểm (luật 2): tham số sai dạng và `tab` không tính là có truy vấn |
+    | `connect(load, options?)` | `options?: { waitFor?: PromiseLike<unknown>; rowKey?: string }` (`ListConnectOptions`) | Có `waitFor` thì `state` sang `loading` ngay, và lần tải đầu chạy khi `waitFor` đã xong — resolve hay reject đều tính — **và** lần ghi URL gần nhất của chính store đã xong. Không `waitFor` thì tải ngay. `rowKey` là khoá dòng của luật 9, mặc định `'id'` |
+
+    **Các lần ghi trong cùng một lượt đồng bộ gộp thành một `router.navigate`** — lần sau đè khoá của lần trước. DataGrid phát `sortBy` rồi `sortDescending` liền nhau, thanh phân trang phát cỡ trang rồi trang: không gộp thì lần `navigate` thứ hai tính `merge` trên URL cũ và làm mất phần của lần đầu. Test: `list-state.store.spec.ts`, ca *lưới phát sortBy rồi sortDescending liền nhau*.
+
+    **Giá trị rỗng không lên URL** — áp cho `setFilters` lẫn `applyQuery`: bộ lọc mang `''` gỡ khoá như `null`, `searchText` `''` gỡ, `sortDescending: false` không ghi; `page`, `pageSize` ở giá trị mặc định không lên URL (luật 2). Đây là câu *giá trị mặc định không nằm trên URL* ở trên, áp cho bộ lọc: `''` là giá trị "không lọc" của tiêu chí chuỗi ([`../Design/Components/Filter.md`](../Design/Components/Filter.md) mục `FilterState`).
+12. **`Filter` và `ViewManager` nối vào store; không cái nào thành nguồn thứ hai.** ✅ **CÓ THẬT** (đối chiếu 2026-11-10): `FilterState` (option `source`, `commit`), `listViewTargets`, `listViewStore`, `ListViewsService` có thật, và ba màn danh sách dưới `platform/` nối theo luật này — neo ở bảng đầu tệp, dòng *§2.8 luật 11, 12*. Test: `src/FE/src/app/shared/components/list-view/filter-state.spec.ts` khối `describe('option commit`; `src/FE/src/app/shared/components/list-view/list-view-targets.spec.ts` khối `describe('cả chuỗi: ViewSet.ready`.
+    - **Bộ lọc của panel.** Màn dựng `FilterState` với hai option `source`, `commit` ([`../Design/Components/Filter.md`](../Design/Components/Filter.md) mục `FilterState`): `source` đọc `query().filters`, `commit` gọi `setFilters`. "Áp dụng", "Xoá hết", gỡ chip đều đi qua `commit` — mỗi việc một lần ghi URL. Khoá của `FilterState` là tên trên dây (luật 2); bộ lọc trên URL không thuộc panel đứng ngoài `FilterState` và không bị `commit` gỡ.
+    - **Chế độ xem.** Màn dựng `ViewSet` bằng `listViewTargets(store, columns?)` ([`../Design/Components/ViewManager.md`](../Design/Components/ViewManager.md) mục *Nối với `ListStateStore`*), không tự viết `current`, `apply`. Hàm đó nằm ở `shared/components/list-view/`, không ở `core/list/`: nó cần `ViewSet`, `SortState`, `ColumnsState` của `shared/`, mà `core/` không import `shared/` (F1). Nó import `ListStateStore` bằng `import type` và không inject gì (F11). Chế độ xem mang `pageSize` (kẹp về {20, 50, 100}; cỡ lạ về 20, không lỗi), không mang `page`; tham số `columns` là `ListViewColumns` — màn `DataGrid` nối signal `columnLayout` bằng `columnLayoutSource` (`list-view-columns.ts`), bộ chuyển `{ order, hidden }` ↔ `{ key, visible }`.
+    - **Mở trang.** Màn truyền `views.ready` vào `connect(load, { waitFor })`. URL không mang truy vấn (`isDefaultQuery()`): chế độ xem mặc định áp trọn qua `applyQuery`, rồi mới tải — một lần ghi URL, một lần tải. URL mang truy vấn — Back từ chi tiết, liên kết có sẵn điều kiện: URL thắng, chỉ phần `columns` của chế độ xem mặc định áp; không ghi URL, không tải thêm.
+    - **Lọc bớt điều kiện khi áp** — chẳng hạn bỏ một tiêu chí khi thiếu quyền: màn bọc `apply`, `applyDefault` mà `listViewTargets` trả về, không sửa hàm chung.
+    - **Nơi lưu.** `ListViewsService` ở `core/list/` gọi hai endpoint của [`../contracts/list-views.md`](../contracts/list-views.md): `load(listKey): Observable<unknown | null>` trả `document`, `save(listKey, document: unknown): Observable<void>`; cả hai mang `MAN_TU_HIEN_LOI` theo [`fe-api-client.md`](fe-api-client.md) §2.2 — câu lỗi do `ViewManager` báo ở vùng `role="status"`. Nó không biết hình dạng tài liệu. Hàm `listViewStore(api, listKey)` ở `shared/components/list-view/` bọc nó thành `ViewStore` và đọc tài liệu lạ thành rỗng ([ADR-0134](../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md), *Hệ quả tiêu cực*). Màn nhận service bằng `inject()` rồi truyền vào; khoá danh sách đặt ở màn.
+
+🛑 **`ListStateStore` KHÔNG inject `HttpClient` và không biết endpoint của danh sách.** Màn truyền hàm tải của service mình qua `connect()`; mapper DTO → model vẫn nằm ở service ([`fe-api-client.md`](fe-api-client.md) §4). `ListViewsService` cùng thư mục gọi endpoint chế độ xem — endpoint của Core, không của danh sách nào — và không chạm `ListStateStore`.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-architecture.md`](../wiki-core/fe/ly-do/fe-architecture.md) §2.8
 
@@ -590,7 +630,7 @@ Bảng này là **Danh sách rule cấm tắt — định nghĩa gốc**, nguồ
 
 | Rule | Canh luật |
 | --- | --- |
-| `import/no-restricted-paths` | F1, F2, F24, F35 |
+| `import/no-restricted-paths` | F1, F2, F35 |
 | `@angular-eslint/template/prefer-control-flow` | F9 (lớp hai) — bật mức `error` trong khối `files: ['**/*.html']` của `src/FE/eslint.config.js`; bắt cả `<ng-template [ngIf]>` mà mẫu grep của F9 không thấy. Canary `scripts/tests/fe-lint-f9.test.sh`, đối chiếu 2026-09-23 |
 | `@angular-eslint/template/alt-text` | F17 |
 | `@angular-eslint/template/click-events-have-key-events` | F17 |
@@ -658,31 +698,9 @@ Ba điểm phải giữ khi thi công cổng:
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-architecture.md`](../wiki-core/fe/ly-do/fe-architecture.md) §4.5
 
-### 4.6 Zone `sharedUiZones` — `shared/ui/` không import `shared/components/` — luật F24
+### 4.6 Zone `sharedUiZones` — hết áp dụng
 
-Cùng rule, cùng plugin với §4.2:
-
-```typescript
-// eslint.config.js
-// Luật F24 — shared/ui/ là lớp bọc thư viện; nó không import component tự dựng ở shared/components/.
-const sharedUiZones = [
-  {
-    target: './src/app/shared/ui',
-    from: './src/app/shared/components',
-    message:
-      'shared/ui/ không được import shared/components/. Lớp bọc cần hiện một component tự dựng ' +
-      'thì nhận nó qua input TemplateRef, và màn ghép component đó vào.',
-  },
-];
-```
-
-Mảng này nối vào khối `shared/**` của §4.7 cùng `sharedLayerZones`, không đứng khối riêng; khối đầy đủ ở ly-do §4.6.
-
-> ⚠️ **Khối này không được chồng `files` lên khối của F1 hay F2.** Cần canh thêm một chiều cho cây đã có khối thì nối zone vào mảng của khối đó.
-
-**Canary bắt buộc khi thi công**, cùng cách §4.2: tạm import một component từ `shared/components/` vào một file trong `shared/ui/`, thấy lint đỏ đúng thông điệp, rồi hoàn nguyên.
-
-> 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-architecture.md`](../wiki-core/fe/ly-do/fe-architecture.md) §4.6
+Số mục này giữ để số các mục sau không đổi; luật F24 *Hết áp dụng* ở [`../RULES-FE.md`](../RULES-FE.md). Đối chiếu 2026-11-10: mảng `sharedUiZones` còn trong `src/FE/eslint.config.js` tới khi `frontend-expert` gỡ — §4.7.
 
 ### 4.7 Zone `sharedLayerZones` và `platformLayerZones` — hai tầng giữa chỉ nhìn xuống — luật F35
 
@@ -705,7 +723,9 @@ const platformLayerZones = [
 ];
 ```
 
-Hai khối: `files: ['src/app/shared/**/*.ts']` với `zones: [...sharedLayerZones, ...sharedUiZones]` — **thay** khối riêng của `shared/ui/` (cảnh báo §4.6) — và `files: ['src/app/platform/**/*.ts']` với `platformLayerZones`.
+Hai khối: `files: ['src/app/shared/**/*.ts']` với `zones: sharedLayerZones`, và `files: ['src/app/platform/**/*.ts']` với `platformLayerZones`. Đối chiếu 2026-11-10: khối `shared/**` của `src/FE/eslint.config.js` còn nối thêm `sharedUiZones` của F24 đã hết áp dụng — `frontend-expert` gỡ cùng lô.
+
+> ⚠️ **Khối mới không được chồng `files` lên khối của F1, F2 hay F35.** Cần canh thêm một chiều cho cây đã có khối thì nối zone vào mảng của khối đó — bẫy *khối sau thay khối trước* ở ly-do §4.7.
 
 **Canary:** chiều `shared/` bằng `npx eslint --stdin`; chiều `platform/` → `modules/` bằng fixture tạm theo khuôn `scripts/tests/` — ly-do §4.7.
 
@@ -770,7 +790,7 @@ Ba điều ngưỡng này **không** làm:
 - [ ] DTO chỉ nằm trong `models/` và chỉ `services/` import — [`fe-api-client.md`](fe-api-client.md).
 - [ ] Mỗi service có `.spec.ts` cạnh nó (luật F12).
 - [ ] Không chuỗi tiếng Việt nào trong template (luật F8).
-- [ ] Không hex, không `rgb()`/`rgba()` trần trong SCSS (luật F6, F7).
+- [ ] Style chỉ đọc token: không màu literal, không `px` khác `0`, `1` (luật F71).
 - [ ] Chạy cổng FE, xanh mới coi là xong.
 
 ---

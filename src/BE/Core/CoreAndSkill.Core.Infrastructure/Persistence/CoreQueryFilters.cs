@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using CoreAndSkill.Core.Domain.Common;
+using CoreAndSkill.Core.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoreAndSkill.Core.Infrastructure.Persistence;
@@ -33,7 +34,7 @@ public static class CoreQueryFilters
         {
             if (entityType.IsOwned())
                 continue;
-            if (!typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
+            if (!IsSoftDeletable(entityType.ClrType))
                 continue;
 
             var parameter = Expression.Parameter(entityType.ClrType, "e");
@@ -44,6 +45,14 @@ public static class CoreQueryFilters
                 .HasQueryFilter(SoftDeleteKey, Expression.Lambda(body, parameter));
         }
     }
+
+    // Hậu duệ BaseEntity, cộng ĐÚNG MỘT kiểu ngoài cây đó: AppUser — lớp cơ sở bắt buộc là IdentityUser<Guid> nên không kế
+    // thừa được BaseEntity, mà vẫn xoá mềm (ADR-0154 quyết định 2; chọn mở rộng điều kiện thay vì interface đánh dấu —
+    // docs/adr/nhat-ky-quyet-dinh.md 2026-11-17). Cùng khoá SoftDeleteKey, cùng tên property `IsDeleted`, nên bỏ riêng lọc
+    // xoá mềm của tài khoản cũng là IgnoreQueryFilters([SoftDeleteKey]) như mọi entity khác. Luật E3 chỉ dò hậu duệ
+    // BaseEntity — nhánh AppUser canh bằng test (AppUserSoftDeleteFilterTests, nhóm RequiresDocker UserDeleteDatabaseTests).
+    internal static bool IsSoftDeletable(Type clrType)
+        => typeof(BaseEntity).IsAssignableFrom(clrType) || typeof(AppUser).IsAssignableFrom(clrType);
 
     private static void ApplyTenantQueryFilters<TContext>(ModelBuilder modelBuilder, TContext context)
         where TContext : DbContext, ITenantFilteredContext

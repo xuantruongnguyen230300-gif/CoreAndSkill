@@ -1,0 +1,53 @@
+// Design/Components/Progress.md — thanh tiến độ xác định: rãnh `--core-progress-track`, phần đã đạt tô theo `tone`.
+// Đổi giá trị chạy chuyển động `transform` (`scaleX`) của phần đã đạt (không animate `inline-size`); giảm chuyển động thì
+// khối toàn cục đưa thời lượng về gần 0. `value` 0: rãnh đầy đủ, phần đã đạt không vẽ — không ẩn cả thanh.
+@use '../token' as tp;
+
+@layer core.components {
+  .core-progress {
+    --_fill: #{tp.$fill};
+
+    display: block;
+    block-size: tp.$height;
+    overflow: hidden;
+    border-radius: tp.$radius;
+    background: tp.$track;
+  }
+
+  .core-progress[data-tone='success'] {
+    --_fill: #{tp.$fill-success};
+  }
+
+  .core-progress[data-tone='warning'] {
+    --_fill: #{tp.$fill-warning};
+  }
+
+  .core-progress[data-tone='danger'] {
+    --_fill: #{tp.$fill-danger};
+  }
+
+  .core-progress__fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--_fill);
+    transform: scaleX(var(--_ratio, 0));
+    transform-origin: left center;
+    transition: transform var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+  }
+
+  .core-progress:dir(rtl) .core-progress__fill {
+    transform-origin: right center;
+  }
+
+  // Chế độ màu cưỡng bức: rãnh có viền `CanvasText`, phần đã đạt dùng `Highlight`.
+  @media (forced-colors: active) {
+    .core-progress {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+
+    .core-progress__fill {
+      background: Highlight;
+    }
+  }
+}

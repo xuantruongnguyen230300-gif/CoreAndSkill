@@ -34,7 +34,7 @@ internal static class IdentityConcurrency
     //     ConcurrencyFailure, bắt qua DetectConflict.
     // KHÔNG đặt OriginalValue = version thay cho bước 1: UserStore.UpdateAsync gọi Context.Attach(user) trước khi lưu,
     // và Attach đưa bản ghi về Unchanged — OriginalValue bị ghi đè bằng stamp vừa đọc, phép so biến mất
-    // (UserConcurrencyTokenTests chứng minh cả hai nhánh). Cùng khuôn RoleAdminService.RenameAsync.
+    // (UserConcurrencyTokenTests chứng minh cả hai nhánh). Cùng khuôn RoleAdminService.UpdateAsync.
     public static bool VersionMatches(AppUser user, string? version) =>
         version is not null && string.Equals(version, user.ConcurrencyStamp, StringComparison.Ordinal);
 }

@@ -1,12 +1,23 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Chart
 
-📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa có class, chưa có component Angular nào hiện thực hoá spec này.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** NXT Design chưa có entry point nào cho biểu đồ ở mốc của đợt NXT (bản chụp `nxt-2026-11-10`). Component này chờ thiết kế bên NXT trước, rồi mới chép như mọi component khác. Rút vì lịch trình thiết kế, không phải vì spec sai; dựng lại thì bắt đầu từ bản NXT, không từ tệp này. Quyết định: TK-D8 của người dùng, thi hành ở [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 5.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `📐` cấp tệp — component Core chờ dựng | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Nền **bọc PrimeNG**, dạng `line` dùng component biểu đồ của PrimeNG | PrimeNG gỡ trọn trong lô gỡ PrimeNG. Trở lại mà cần thư viện biểu đồ thì đó là ca thư viện chuyên dụng, mỗi ca một ADR — ADR-0131 quyết định 6 |
+> | Bảng màu biểu đồ `--chart-*` ở `DESIGN.md` | Gỡ trong lô gỡ PrimeNG — [ADR-0132](../../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 7 |
+> | Biểu đồ thuộc Core | Vẫn thuộc Core khi trở lại — [ADR-0019](../../adr/0019-ba-component-nang-thuoc-core.md) giữ nguyên |
+>
+> Nguồn sống: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 — bảng đối chiếu entry point NXT ↔ component CoreAndSkill.
 
 **Nền:** **bọc PrimeNG.** Biến thể `line` dùng component biểu đồ của PrimeNG, vì nó cần thang đo, nội suy và lớp tương tác theo con trỏ, đúng nhóm "khó" ở [`../COMPONENTS.md`](../COMPONENTS.md) §4. **Bốn biến thể còn lại vẽ bằng HTML/CSS bên trong cùng lớp bọc**, vì chúng chỉ là những khối có kích thước tính theo phần trăm — lý do ở mục Do / Don't. Vì cả component là một lớp bọc, nó nằm ở tầng bọc theo quy tắc ánh xạ cột "Nền" ở [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md).
 

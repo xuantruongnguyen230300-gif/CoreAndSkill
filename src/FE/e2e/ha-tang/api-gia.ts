@@ -28,7 +28,14 @@ export interface CaGia {
   readonly phuongThuc: PhuongThuc;
   /** Đường dẫn SAU `apiBaseUrl`, bắt đầu bằng `/`, không query — ví dụ `/core/auth/me`. */
   readonly duongDan: string;
+  /** Phản hồi cố định, không đọc query. Khi có `phanHoiTheoQuery` thì đây là phản hồi mặc định để kiểu thoả và `loiCoChuY` kiểm. */
   readonly phanHoi: PhanHoi;
+  /**
+   * Phản hồi tính từ query của CHÍNH request đang được phục vụ (`page`, `pageSize`, `sortBy`… của danh sách phân
+   * trang). Có thì thay `phanHoi` khi phục vụ; hạ tầng vẫn khớp ca theo đường dẫn không query. Chỉ trả phản hồi
+   * thành công — ca lỗi có chủ ý khai bằng `phanHoi` cố định (H1 đọc `loiCoChuY` theo `phanHoi.status`).
+   */
+  readonly phanHoiTheoQuery?: (query: URLSearchParams) => PhanHoi;
   /** Chỉ cho phản hồi >= 400: lỗi này là chủ ý của kịch bản, dòng console của Chromium cho nó được miễn (H1). */
   readonly loiCoChuY?: true;
   /** Giữ phản hồi cho tới khi promise này xong — dựng trạng thái "đang tải" (request treo) mà không ngủ chờ. Spec PHẢI giải phóng trước khi test kết thúc. */
@@ -175,11 +182,14 @@ export class ApiGia {
     if (ca.cho) await ca.cho;
     this.daPhucVu.add(khoa(req.method(), duongDanKhongQuery));
     if (ca.loiCoChuY) this.phucVuLoiChuY.set(url, (this.phucVuLoiChuY.get(url) ?? 0) + 1);
+    const phanHoi = ca.phanHoiTheoQuery
+      ? ca.phanHoiTheoQuery(new URL(url).searchParams)
+      : ca.phanHoi;
     return route.fulfill({
-      status: ca.phanHoi.status,
-      headers: { ...this.cors(), ...ca.phanHoi.headers },
+      status: phanHoi.status,
+      headers: { ...this.cors(), ...phanHoi.headers },
       contentType: 'application/json',
-      body: JSON.stringify(ca.phanHoi.body),
+      body: JSON.stringify(phanHoi.body),
     });
   }
 }

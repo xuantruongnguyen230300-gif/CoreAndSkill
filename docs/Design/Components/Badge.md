@@ -1,18 +1,29 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Badge
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Component `Badge` được thay bởi [`Tag.md`](./Tag.md): nhãn trạng thái và định danh là `core-tag` (đổi `variant` thành `tone`); số đếm là `core-badge` mới của cùng spec đó. Mã cũ của component còn ở `src/FE` tới khi lượt thay hàng `tag` xoá nó; spec thì rút ngay vì bản mới đã viết. Rút vì component được thay, không phải vì spec sai. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp và bảng *Đã có → còn thiếu* của `core-badge` cũ | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Selector `core-badge`; input `variant`, `size`, `shape`, `icon`, `uppercase`, `onSurface2` | `core-tag` nhận `tone`, `size`, `icon`, `dot`, `wrap`; bỏ `shape`, `uppercase`, `onSurface2` — [`Tag.md`](./Tag.md) mục *Danh sách hành vi*, hàng 5–7. Selector `core-badge` về lại với nghĩa **số đếm** |
+> | Họ định danh `neutral` / `outline` | Chỉ còn `neutral`; `outline` bỏ — [`Tag.md`](./Tag.md) hàng 2 |
+> | Không cắt nhãn bằng dấu ba chấm | Cắt "…" kèm lời chú khi thật sự bị cắt; `wrap` cho nơi cần thấy đủ chữ — [`Tag.md`](./Tag.md) hàng 10 |
+>
+> Nguồn sống: [`Tag.md`](./Tag.md) và hàng `tag` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** tự dựng, không bọc PrimeNG. Lý do ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 — nó là một `<span>` có đệm và có màu, không có hành vi nào cả. Đây là component rẻ nhất trong mục lục để tự dựng và đắt nhất để đi bọc, vì phần lớn công việc là đè lại hệ màu mặc định của thư viện.
 
 ## Đã có → còn thiếu
 
-Component: `src/FE/src/app/shared/components/badge/badge.component.ts` — selector `app-badge`, class gốc `.badge`.
+Component: `src/FE/src/app/shared/components/badge/badge.component.ts` — selector `core-badge`, class gốc `.badge`.
 
 | Khoản | Đã có | Còn thiếu |
 | --- | --- | --- |
@@ -30,7 +41,7 @@ Component: `src/FE/src/app/shared/components/badge/badge.component.ts` — selec
 | Sáu trạng thái "không áp dụng" | Đúng — không có `tabindex`, không có xử lý sự kiện, không có quy tắc `:hover`/`:focus`/`:active`/`:disabled` nào trong SCSS | — |
 | Trạng thái `empty` | — | **Chưa có.** Spec đòi nhãn rỗng hoặc `null` thì **không vẽ gì cả**; template luôn vẽ `<span class="badge">` bọc `<ng-content />`, nên một nhãn rỗng vẫn ra một viên trống — đúng thứ spec nói trông như dữ liệu bị mất |
 
-✅ **Quy ước tên icon đã chốt (2026-09-23) và `Badge` đang đúng.** `badge.component.html` § `'pi-' + icon()` ghép tiền tố trong template, tức nơi gọi truyền `check` — đúng chiều "tên trần" ở [`../Icons.md`](../Icons.md) §5. Ghi chú cũ ở đây khai [`Button.md`](./Button.md) đi chiều ngược lại; **đó là mô tả sai**: `button.component.html` § `'pi-' + icon()` ghép y như `Badge`, và `button.component.spec.ts` có ca kiểm khoá chiều đó lại. Hai nơi từng bị ghi lệch là [`Topbar.md`](./Topbar.md) và [`NoticeBanner.md`](./NoticeBanner.md); cả hai đã ghép tiền tố trong template (đối chiếu 2026-10-06: `topbar.component.html` chuỗi `pi pi-{{ muc.icon }}`, `notice-banner.component.html` chuỗi `pi pi-{{ icon() }}`) — **không còn nơi nào lệch** trong ba component này. [`Sidebar.md`](./Sidebar.md) là ngoại lệ còn mở ở [`../Icons.md`](../Icons.md).
+**Quy ước tên icon đã chốt (2026-09-23) và `Badge` đang đúng.** `badge.component.html` § `'pi-' + icon()` ghép tiền tố trong template, tức nơi gọi truyền `check` — đúng chiều "tên trần" ở [`../Icons.md`](../Icons.md) §5. Ghi chú cũ ở đây khai [`Button.md`](./Button.md) đi chiều ngược lại; **đó là mô tả sai**: `button.component.html` § `'pi-' + icon()` ghép y như `Badge`, và `button.component.spec.ts` có ca kiểm khoá chiều đó lại. Hai nơi từng bị ghi lệch là [`Topbar.md`](./Topbar.md) và [`NoticeBanner.md`](./NoticeBanner.md); cả hai đã ghép tiền tố trong template (đối chiếu 2026-10-06: `topbar.component.html` chuỗi `pi pi-{{ muc.icon }}`, `notice-banner.component.html` chuỗi `pi pi-{{ icon() }}`) — **không còn nơi nào lệch** trong ba component này. [`Sidebar.md`](./Sidebar.md) là ngoại lệ còn mở ở [`../Icons.md`](../Icons.md).
 
 Chưa đối chiếu: §Responsive, tương phản màu thật khi `Badge` nằm trên `--color-surface-2` (đo trên app đang chạy), và cách `[class]` của Angular hoà với `class` tĩnh trong template này (cần dựng thật mới biết chuỗi class cuối cùng).
 
@@ -47,7 +58,7 @@ Gắn một nhãn chữ ngắn vào một đối tượng, để nói **trạng 
 | Trạng thái của một bản ghi trong ô bảng: "Hoạt động", "Đã khoá", "Chờ duyệt" | 🛑 Một câu thông báo cho cả trang → [`NoticeBanner.md`](./NoticeBanner.md); `Badge` gắn vào một đối tượng, không nói cho cả màn |
 | Tên vai trò, mã đơn vị, phiên bản — thứ mang **định danh**, không mang màu ngữ nghĩa | 🛑 Bấm vào được để lọc → đó là chip lọc, thuộc [`Toolbar.md`](./Toolbar.md); `Badge` không bao giờ tương tác |
 | Đếm số nhỏ đi kèm một nhãn: "Chờ duyệt 12" | 🛑 Thay cho một cột dữ liệu thật. Bốn `Badge` trong một ô bảng là một danh sách bị nén, không phải một nhãn |
-| Đánh dấu một mục trong danh sách là mới, là nháp | 🛑 Hành động → [`Button.md`](./Button.md) hoặc [`IconButton.md`](./IconButton.md) |
+| Đánh dấu một mục trong danh sách là mới, là nháp | 🛑 Hành động → [`Button.md`](./Button.md) (kể cả dạng chỉ-icon) |
 
 ## Biến thể
 

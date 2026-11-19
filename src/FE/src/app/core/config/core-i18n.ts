@@ -3,6 +3,7 @@ import {
   EnvironmentProviders,
   InjectionToken,
   LOCALE_ID,
+  inject,
   makeEnvironmentProviders,
 } from '@angular/core';
 
@@ -34,6 +35,15 @@ export interface CoreI18n {
 }
 
 export const CORE_I18N = new InjectionToken<CoreI18n>('CORE_I18N');
+
+/**
+ * Mã ngôn ngữ hiện hành của ứng dụng — chính giá trị `provideCoreI18n` cấp. Code ngoài seam cần mã đó (hàm định
+ * dạng ở `shared/pipes/format/`) đọc qua hàm này thay vì nêu token cấp nó: luật F36 giữ hai chuỗi của nó ở MỘT tệp,
+ * nên chỗ thứ hai nói về mã ngôn ngữ chỉ là một lời gọi tới đây. Gọi trong ngữ cảnh inject.
+ */
+export function injectCoreLocale(): string {
+  return inject(LOCALE_ID);
+}
 
 /**
  * Seam ngôn ngữ — luật F36, ADR-0063: `LOCALE_ID` và dữ liệu locale của pipe đến từ ĐÂY, không cấp

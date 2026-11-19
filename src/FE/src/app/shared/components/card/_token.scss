@@ -1,0 +1,29 @@
+// Mặc định của token tầng component `card` (fe-ui-conventions.md §3.7; Design/Components/Card.md mục *Token dùng*):
+// nhóm `--core-card-*` cho `core-card`, `--core-card-stat-*` cho `core-stat`. Chỉ biến Sass, không phát CSS: mỗi token
+// một dòng. Stylesheet trong thư mục này `@use '../token' as tp;`.
+
+$bg: var(--core-card-bg, var(--core-color-bg-surface));
+$bg-hover: var(--core-card-bg-hover, var(--core-color-bg-surface-hover));
+$radius: var(--core-card-radius, var(--core-radius-container));
+$divider: var(--core-card-divider, var(--core-color-border-subtle));
+// Chiều cao tối thiểu của thân (cả khi `state` khác `ready`): thẻ tĩnh không bị ép cao; thẻ tải theo yêu cầu đặt nó
+// bằng một token chiều cao có sẵn, như `--core-layout-scroll-region-min` (Card.md mục *Kích thước*).
+$body-min-height: var(--core-card-body-min-height, 0);
+$title-text: var(--core-card-title-text, var(--core-color-text-strong));
+$subtitle-text: var(--core-card-subtitle-text, var(--core-color-text-subtle));
+$count-text: var(--core-card-count-text, var(--core-color-text-subtle));
+$state-text: var(--core-card-state-text, var(--core-color-text-subtle));
+$link-text: var(--core-card-link-text, var(--core-color-text-link));
+$link-text-hover: var(--core-card-link-text-hover, var(--core-color-text-link-hover));
+$state-icon: var(--core-card-state-icon, var(--core-color-icon-subtle));
+$error-icon: var(--core-card-error-icon, var(--core-color-icon-danger));
+$skeleton-bg: var(--core-card-skeleton-bg, var(--core-color-bg-placeholder));
+
+$stat-label-text: var(--core-card-stat-label-text, var(--core-color-text-subtle));
+$stat-value-text: var(--core-card-stat-value-text, var(--core-color-text-strong));
+$stat-positive-text: var(--core-card-stat-positive-text, var(--core-color-text-success));
+$stat-negative-text: var(--core-card-stat-negative-text, var(--core-color-text-danger));
+$stat-neutral-text: var(--core-card-stat-neutral-text, var(--core-color-text-subtle));
+$stat-icon-bg: var(--core-card-stat-icon-bg, var(--core-color-bg-primary-subtle));
+$stat-icon-color: var(--core-card-stat-icon-color, var(--core-color-icon-primary));
+$stat-icon-radius: var(--core-card-stat-icon-radius, var(--core-radius-container));

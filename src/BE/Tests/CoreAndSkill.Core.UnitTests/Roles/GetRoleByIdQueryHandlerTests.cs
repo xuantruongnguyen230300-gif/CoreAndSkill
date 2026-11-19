@@ -26,7 +26,7 @@ public class GetRoleByIdQueryHandlerTests
     public async Task Handle_Found_ReturnsSuccess()
     {
         var id = Guid.NewGuid();
-        var dto = new RoleSummaryDto(id, "Quản trị", true, 1, null, "stamp");
+        var dto = new RoleSummaryDto(id, "Quản trị", null, true, 1, null, "stamp");
         _roleQuery.FindByIdAsync(id, Arg.Any<CancellationToken>()).Returns(dto);
         var handler = new GetRoleByIdQueryHandler(_roleQuery);
 

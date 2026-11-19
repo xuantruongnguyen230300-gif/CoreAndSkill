@@ -23,6 +23,9 @@ internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(x => x.IsSystemOperator).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.HasPermissionBypass).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.LockedByAdmin).IsRequired().HasDefaultValue(false);
+        // Xoá mềm — ADR-0154 quyết định 2. DEFAULT false như is_deleted của hậu duệ BaseEntity (CoreColumnDefaults); bộ lọc
+        // KHÔNG khai ở đây mà ở vòng lặp CoreQueryFilters (be-entity-domain.md §5.2 ràng buộc 3).
+        builder.Property(x => x.IsDeleted).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.CreatedBy).HasMaxLength(100);
         builder.Property(x => x.UpdatedBy).HasMaxLength(100);
 

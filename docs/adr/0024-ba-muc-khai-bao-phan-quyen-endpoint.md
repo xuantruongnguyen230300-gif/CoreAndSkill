@@ -6,9 +6,11 @@ verified: chua-doi-chieu
 
 # ADR-0024 — Mọi endpoint cần đăng nhập khai đúng một trong ba mức phân quyền: khoá quyền, cờ vận hành, hoặc chỉ cần đăng nhập kèm lý do
 
-> **Trạng thái:** Đã chấp nhận (2026-09-14)
+> **Trạng thái:** Đã chấp nhận (2026-09-14) · Sửa một phần bởi ADR-0159 (2026-11-18)
 >
 > **Đóng câu hỏi mở** ở mục *"Một câu hỏi ADR này KHÔNG trả lời"* của [`0021-hai-co-dac-quyen-la-hai-cot-loai-tru.md`](0021-hai-co-dac-quyen-la-hai-cot-loai-tru.md): chọn lối ra thứ nhất — nhóm endpoint *của bản thân* không đòi khoá quyền — và **không** đổi phạm vi luật M9.
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): `[RequireSystemOperator]` còn đúng cho hai endpoint vào, ra chế độ làm việc trong đơn vị; khu đơn vị gác bằng `[RequirePermission]` với khoá đặc quyền `core.tenant.manage`.
 
 ## Bối cảnh
 

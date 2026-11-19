@@ -1,0 +1,11 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex
+// dọc; host của `core-data-grid` tự ăn phần còn lại và mang sàn chiều cao. Khe giữa PageHeader và khối danh sách do
+// bố cục màn đặt (PageHeader.md *Cần chốt* 1): PageHeader không còn khoảng ngoài.
+:host {
+  gap: var(--core-space-section-sm);
+}
+
+// Liên kết ở ô Thời điểm: màu link của DESIGN.md.
+.danh-sach-nhat-ky__lien-ket {
+  color: var(--core-color-text-link);
+}

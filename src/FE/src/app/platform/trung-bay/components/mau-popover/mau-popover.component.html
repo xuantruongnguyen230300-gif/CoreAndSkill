@@ -1,0 +1,123 @@
+<app-trung-bay-muc
+  ma="popover"
+  tieuDe="Popover"
+  moTa="Panel nổi neo vào một nút, chứa nội dung tuỳ ý: thẻ nhanh, mô tả, một hai trường. Bấm ra ngoài hay Escape là đóng. Mỗi panel mở bằng nút thật."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Phía ưu tiên">
+    @for (h of huong; track h) {
+      <app-trung-bay-mau [nhan]="'corePopoverPosition=' + h">
+        <button
+          coreButton
+          variant="secondary"
+          type="button"
+          [corePopoverTriggerFor]="phia"
+          [corePopoverPosition]="h"
+        >
+          Mở panel
+        </button>
+        <core-popover #phia label="Ghi chú nhanh">
+          <p>Panel chỉ có chữ: chính panel nhận focus và hiện vòng focus.</p>
+        </core-popover>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Nội dung">
+    <app-trung-bay-mau nhan="Có tiêu đề và chân">
+      <button coreButton variant="secondary" type="button" [corePopoverTriggerFor]="bo">
+        Mở panel
+      </button>
+      <core-popover #bo title="Bỏ bản nháp này?">
+        <p>Nội dung đã nhập sẽ mất.</p>
+        <button
+          coreButton
+          corePopoverFooter
+          variant="ghost"
+          size="sm"
+          type="button"
+          (click)="bo.close()"
+        >
+          {{ 'chung.huy' | translate }}
+        </button>
+        <button
+          coreButton
+          corePopoverFooter
+          variant="danger"
+          size="sm"
+          type="button"
+          (click)="bo.close()"
+        >
+          Bỏ bản nháp
+        </button>
+      </core-popover>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Chứa danh sách mô tả">
+      <button coreButton variant="secondary" type="button" [corePopoverTriggerFor]="the">
+        Mở panel
+      </button>
+      <core-popover #the title="Nguyễn Văn An">
+        <dl coreDescriptions [columns]="1">
+          <div coreDescription label="Phòng ban">Kế toán</div>
+          <div coreDescription label="Ngày vào làm">03/01/2019</div>
+        </dl>
+      </core-popover>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Chứa một trường nhập">
+      <button coreButton variant="secondary" type="button" [corePopoverTriggerFor]="truong">
+        Mở panel
+      </button>
+      <core-popover #truong title="Thêm ghi chú">
+        <core-form-field label="Ghi chú">
+          <input coreInput type="text" />
+        </core-form-field>
+        <button
+          coreButton
+          corePopoverFooter
+          variant="primary"
+          size="sm"
+          type="button"
+          (click)="truong.close()"
+        >
+          {{ 'chung.luu' | translate }}
+        </button>
+      </core-popover>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="[(isOpen)]">
+      <core-inline gap="sm">
+        <button
+          coreButton
+          variant="secondary"
+          type="button"
+          [corePopoverTriggerFor]="ngoai"
+        >
+          Mở panel
+        </button>
+        <button coreButton variant="ghost" type="button" (click)="dangMo.set(!dangMo())">
+          Bật/tắt từ ngoài
+        </button>
+      </core-inline>
+      <core-popover #ngoai title="Mở từ ngoài">
+        <p>Giá trị hai chiều của isOpen: nút bên cạnh đặt nó từ ngoài.</p>
+      </core-popover>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="coreButton disabled (aria-disabled)">
+      <button
+        coreButton
+        variant="secondary"
+        type="button"
+        disabled
+        [corePopoverTriggerFor]="khoa"
+        coreTooltip="Bạn không có quyền xem ghi chú này"
+      >
+        Mở panel
+      </button>
+      <core-popover #khoa label="Ghi chú nhanh">
+        <p>Panel chỉ có chữ: chính panel nhận focus và hiện vòng focus.</p>
+      </core-popover>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

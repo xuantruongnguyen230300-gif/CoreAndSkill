@@ -15,6 +15,8 @@ export interface NguoiDung {
   readonly lockoutEnd: Date | null;
   readonly lockedByAdmin: boolean;
   readonly mustChangePassword: boolean;
+  /** Quản trị đơn vị — toàn quyền trong đơn vị: ô vai trò hiện "Toàn quyền", ẩn Khoá, Đặt lại mật khẩu, Xoá, Buộc đăng xuất. */
+  readonly hasPermissionBypass: boolean;
   readonly createdAt: Date | null;
   /** Token đồng thời — gửi lại nguyên chuỗi ở mọi thao tác ghi (wiki-core/be/06-concurrency-control.md §6.3). */
   readonly version: string;

@@ -8,7 +8,7 @@ verified: chua-doi-chieu
 
 📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.**
 
-> Bảng nhật ký kiểm toán đã được đặc tả đầy đủ. **Không endpoint nào đọc nó.** Đó là phát hiện chính của luồng này — xem §6.
+> Bảng nhật ký kiểm toán đã được đặc tả đầy đủ. Đường đọc — màn *Nhật ký hoạt động* — đã chốt ngày 2026-11-18 ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md)) — có mã, **test chưa chạy** (đối chiếu 2026-11-18).
 
 ---
 
@@ -30,7 +30,7 @@ verified: chua-doi-chieu
 | 1 | Handler | Thực hiện thao tác nghiệp vụ | [`../quy-uoc/be-cqrs-handler.md`](../quy-uoc/be-cqrs-handler.md) |
 | 2 | Hệ thống | Ghi một dòng vào bảng nhật ký: thời điểm, người thao tác, mã hành động, đối tượng, giá trị trước và sau, địa chỉ IP, mã lần gọi | [`../database/schema-core.md`](../database/schema-core.md) §9.4 |
 | 3 | Hệ thống | **Không bao giờ** sửa hoặc xoá dòng đã ghi | cùng trên §3 |
-| 4 | Người kiểm toán | Đọc lại nhật ký | 🛑 **chưa có đường** — xem §6 |
+| 4 | Người có `core.audit.read` | Đọc lại nhật ký của đơn vị mình: lọc theo khoảng thời gian bắt buộc, người làm, loại thao tác; mở chi tiết một dòng | [`../contracts/audit-logs.md`](../contracts/audit-logs.md) — có mã, test chưa chạy |
 
 ### Vì sao bảng này chỉ được ghi thêm
 
@@ -61,11 +61,9 @@ Với tạo đơn vị (`V2`), ngưng và bật lại đơn vị (`V3`) và khô
 
 ## 6. Câu chưa trả lời được
 
-> 🛑 **Bảng nhật ký đã đặc tả đủ cột, đủ chỉ mục, đủ ràng buộc — nhưng không endpoint nào đọc nó.**
+Hai câu cũ của luồng này đã có trả lời ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md)):
 
-Quét toàn bộ `contracts/`: không có đường dẫn nào dưới `/audit`. Nghĩa là hôm nay nhật ký kiểm toán là thứ **chỉ ghi vào, không đọc ra** trừ khi có người mở database bằng tay. Với một bảng tồn tại vì lý do tuân thủ, đó là một nửa cơ chế.
+1. **Ai được đọc nhật ký?** Người giữ `core.audit.read`, chỉ nhật ký của đơn vị đang làm việc. Nhật ký của đơn vị hệ thống chưa có đường đọc qua giao diện — người dùng chốt chưa làm.
+2. **Có ghi việc ĐỌC không?** Xuất dữ liệu có ([`../wiki-core/be/10-data-retention.md`](../wiki-core/be/10-data-retention.md) §5.4); đọc nhật ký thì không. Tải tệp (luồng `N2`) vẫn chưa ghi.
 
-Các câu còn lại:
-
-1. **Ai được đọc nhật ký?** Chưa có khoá quyền nào cho việc này trong danh mục ở [`../database/schema-core.md`](../database/schema-core.md) §5.
-2. **Danh sách thao tác phải ghi có gồm việc ĐỌC không?** Hiện nó thiên về thao tác ghi. Nhưng xuất dữ liệu (luồng `N3`) và tải tệp (luồng `N2`) là hai thao tác **đọc** mang dữ liệu ra khỏi hệ — và chúng thường là thứ người điều tra cần nhất.
+Còn mở: chính sách lưu giữ cho bảng này — [`../wiki-core/be/10-data-retention.md`](../wiki-core/be/10-data-retention.md) §8.

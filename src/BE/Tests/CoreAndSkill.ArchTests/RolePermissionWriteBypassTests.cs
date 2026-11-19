@@ -25,14 +25,22 @@ public class RolePermissionWriteBypassTests
         offenders.ShouldBeEmpty();
     }
 
-    // T6 — tầm quét phải chạm tệp thật: tệp ghi ma trận qua ChangeTracker, và một tệp dùng ExecuteUpdateAsync thật (trên
-    // bảng khác) — cổng phải NHÌN thấy đường ghi hàng loạt thì chữ "không bắt" của nó mới có nghĩa.
+    // T6 — tầm quét phải chạm tệp thật: RolePermissionService.cs ghi role_permission qua ChangeTracker VÀ có lời gọi
+    // ExecuteUpdateAsync thật trên db.Roles (bảng khác, so-và-đổi token) — cổng phải NHÌN thấy đường ghi hàng loạt đó mà không
+    // báo nó, thì chữ "không bắt" của cổng mới có nghĩa.
     [Fact]
     public void RolePermission_IsNeverWritten_BypassingChangeTracker_ScansRealWritersAndRealBulkUpdates()
     {
         var files = EnumerateProductSourceFiles();
 
-        files.ShouldContain(f => f.EndsWith("PermissionMatrixService.cs", StringComparison.Ordinal));
+        var writer = files.SingleOrDefault(f => f.EndsWith(Path.DirectorySeparatorChar + "RolePermissionService.cs", StringComparison.Ordinal)); // có dấu phân tách: loại IRolePermissionService.cs
+        writer.ShouldNotBeNull();
+
+        var writerSource = File.ReadAllText(writer);
+        writerSource.ShouldContain("db.Roles", Case.Sensitive);
+        writerSource.ShouldContain(".ExecuteUpdateAsync(", Case.Sensitive);
+        RolePermissionWriteBypassScanner.Scan(writerSource, writer).ShouldBeEmpty();
+
         files.ShouldContain(f => File.ReadAllText(f).Contains(".ExecuteUpdateAsync(", StringComparison.Ordinal));
         files.ShouldContain(f => f.EndsWith("CoreAndSkill.Api" + Path.DirectorySeparatorChar + "Program.cs", StringComparison.Ordinal));
         files.ShouldNotContain(f => f.Contains($"{Path.DirectorySeparatorChar}Migrations{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
@@ -140,7 +148,7 @@ public class RolePermissionWriteBypassTests
         RolePermissionWriteBypassScanner.Scan(source, "fake.cs").ShouldBeEmpty();
     }
 
-    // Đúng hình dạng thật của PermissionMatrixService.cs: ghi qua ChangeTracker — đường S17 đòi.
+    // Đúng hình dạng thật của RolePermissionService.cs: ghi qua ChangeTracker — đường S17 đòi.
     [Fact]
     public void Detector_S17_Ignores_ChangeTrackerWrites()
     {

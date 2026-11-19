@@ -27,18 +27,6 @@ const coreLayerZones = [
   },
 ];
 
-// Luật F24 — shared/ui/ là lớp bọc thư viện; nó không import component tự dựng ở
-// shared/components/ (docs/quy-uoc/fe-architecture.md §4.6).
-const sharedUiZones = [
-  {
-    target: './src/app/shared/ui',
-    from: './src/app/shared/components',
-    message:
-      'shared/ui/ không được import shared/components/. Lớp bọc cần hiện một component tự ' +
-      'dựng thì nhận nó qua input TemplateRef, và màn ghép component đó vào.',
-  },
-];
-
 // Luật F35 — hai tầng giữa chỉ nhìn xuống: shared/ không import platform/ hay modules/; platform/
 // không import modules/ (docs/quy-uoc/fe-architecture.md §4.7).
 const sharedLayerZones = ['platform', 'modules'].map((tang) => ({
@@ -90,13 +78,52 @@ module.exports = tseslint.config(
           style: 'camelCase',
         },
       ],
+      // Hai dạng selector component (fe-ui-conventions.md §1.5; ADR-0131 quyết định 7): phần tử
+      // `app-<ten>`, và thuộc tính trên phần tử native `button[appButton]`.
       '@angular-eslint/component-selector': [
         'error',
+        [
+          {
+            type: 'element',
+            prefix: 'app',
+            style: 'kebab-case',
+          },
+          {
+            type: 'attribute',
+            prefix: 'app',
+            style: 'camelCase',
+          },
+        ],
+      ],
+    },
+  },
+  // Tiền tố selector theo thư mục (fe-ui-conventions.md §1.5, bảng *Tiền tố selector theo thư mục*): mọi component,
+  // directive dưới `shared/` mang `core`. Khối này đứng SAU khối chung nên thay tuỳ chọn `app` của hai rule cho cây `shared/`.
+  {
+    files: ['src/app/shared/**/*.ts'],
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
         {
-          type: 'element',
-          prefix: 'app',
-          style: 'kebab-case',
+          type: 'attribute',
+          prefix: 'core',
+          style: 'camelCase',
         },
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        [
+          {
+            type: 'element',
+            prefix: 'core',
+            style: 'kebab-case',
+          },
+          {
+            type: 'attribute',
+            prefix: 'core',
+            style: 'camelCase',
+          },
+        ],
       ],
     },
   },
@@ -111,9 +138,9 @@ module.exports = tseslint.config(
       'import/no-restricted-paths': ['error', { zones: coreLayerZones }],
     },
   },
-  // Một khối cho cả cây shared/ — gom zone F24 và F35. Trong flat config, hai khối cùng khai
+  // Một khối cho cả cây shared/ — zone F35. Trong flat config, hai khối cùng khai
   // `import/no-restricted-paths` cho một tệp thì khối sau THAY tuỳ chọn của khối trước (zone của
-  // khối trước biến mất mà lint vẫn xanh), nên không tách khối `shared/ui/**` riêng (§4.6, §4.7).
+  // khối trước biến mất mà lint vẫn xanh), nên không tách khối riêng cho một thư mục con (§4.7).
   {
     files: ['src/app/shared/**/*.ts'],
     plugins: { import: importPlugin },
@@ -121,7 +148,7 @@ module.exports = tseslint.config(
       'import/resolver': { node: { extensions: ['.ts', '.js'] } },
     },
     rules: {
-      'import/no-restricted-paths': ['error', { zones: [...sharedLayerZones, ...sharedUiZones] }],
+      'import/no-restricted-paths': ['error', { zones: sharedLayerZones }],
     },
   },
   {

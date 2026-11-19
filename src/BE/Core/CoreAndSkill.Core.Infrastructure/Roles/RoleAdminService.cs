@@ -11,12 +11,12 @@ namespace CoreAndSkill.Core.Infrastructure.Roles;
 // Hiện thực IRoleAdminService — docs/contracts/roles.md §2, §3, §4.
 internal sealed class RoleAdminService(RoleManager<AppRole> roleManager, CoreDbContext db) : IRoleAdminService
 {
-    public async Task<Result<Guid>> CreateAsync(string name, CancellationToken ct)
+    public async Task<Result<Guid>> CreateAsync(string name, string? description, CancellationToken ct)
     {
         if (await roleManager.RoleExistsAsync(name))
             return Result.Failure<Guid>(RoleErrors.NameDuplicate.WithParams(("Name", name)));
 
-        var role = AppRole.NewRole(name);
+        var role = AppRole.NewRole(name, description: description);
         // Lượt tạo cùng tên chạy đồng thời: lượt kia chưa commit nên phép tra trùng ở trên thấy "không trùng", và lệnh INSERT
         // vỡ RoleNameIndex. Chỉ đúng index này thành NAME_DUPLICATE; mọi lỗi lưu khác đi tiếp ra 500.
         IdentityResult identityResult;
@@ -38,18 +38,23 @@ internal sealed class RoleAdminService(RoleManager<AppRole> roleManager, CoreDbC
         return Result.Success(role.Id);
     }
 
-    public async Task<Result> RenameAsync(Guid roleId, string name, string? version, CancellationToken ct)
+    public async Task<Result> UpdateAsync(Guid roleId, string name, string? description, string? version, CancellationToken ct)
     {
         var role = await roleManager.FindByIdAsync(roleId.ToString());
         if (role is null)
             return Result.Failure(RoleErrors.NotFound);
 
-        if (role.IsSystem)
+        // Vai trò hệ thống: tên KHÔNG đổi được, mô tả đổi được (roles.md §3). Gửi lại đúng tên hiện tại là không đổi.
+        var nameChanges = !string.Equals(role.Name, name, StringComparison.Ordinal);
+        if (role.IsSystem && nameChanges)
             return Result.Failure(RoleErrors.SystemImmutable);
 
-        var existing = await roleManager.FindByNameAsync(name);
-        if (existing is not null && existing.Id != roleId)
-            return Result.Failure(RoleErrors.NameDuplicate.WithParams(("Name", name)));
+        if (nameChanges)
+        {
+            var existing = await roleManager.FindByNameAsync(name);
+            if (existing is not null && existing.Id != roleId)
+                return Result.Failure(RoleErrors.NameDuplicate.WithParams(("Name", name)));
+        }
 
         // Token đồng thời — 06-concurrency-control.md §6.3. Hai phép so nối nhau thành "version == stamp trong DB lúc ghi":
         //  1. version client giữ phải bằng stamp vừa đọc trong transaction này (null không bao giờ khớp).
@@ -61,7 +66,10 @@ internal sealed class RoleAdminService(RoleManager<AppRole> roleManager, CoreDbC
         if (version is null || !string.Equals(version, role.ConcurrencyStamp, StringComparison.Ordinal))
             return Result.Failure(CommonErrors.ConcurrencyConflict);
 
-        role.Name = name;
+        if (nameChanges)
+            role.Name = name;
+
+        role.ChangeDescription(description);
         IdentityResult identityResult;
         try
         {
@@ -81,7 +89,7 @@ internal sealed class RoleAdminService(RoleManager<AppRole> roleManager, CoreDbC
                 return Result.Failure(conflict);
 
             throw new InvalidOperationException(
-                "RenameAsync thất bại ngoài dự kiến: " + string.Join(", ", identityResult.Errors.Select(e => e.Code)));
+                "UpdateAsync thất bại ngoài dự kiến: " + string.Join(", ", identityResult.Errors.Select(e => e.Code)));
         }
 
         return Result.Success();

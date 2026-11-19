@@ -1,0 +1,22 @@
+// Design/Components/Menu.md. Phần tử chủ chỉ là điểm nối: hộp menu (`[coreMenu]`) là phần tử bên trong và tự mang
+// style (menu/src/menu.scss), nên chủ không sinh hộp riêng để không chen vào bố cục của lớp nổi.
+@use '../menu/token' as tp;
+
+@layer core.components {
+  :host {
+    display: contents;
+  }
+
+  // Dòng "menu rỗng" (Menu.md, *Trạng thái* `empty`; ngoại lệ `nghiep-vu` hàng 1): là mục `menuitem` khoá để vai `menu`
+  // có mục con, nhưng vẽ như nhãn nhóm — chữ `--core-menu-label-text` không mờ, con trỏ mặc định, KHÔNG đổi nền khi rê
+  // chuột hay focus (vòng focus bàn phím của mục giữ nguyên). Bộ chọn mang lớp của mục để thắng quy tắc mục khoá và mục
+  // rê chuột của menu.
+  .core-menu__item.menu__empty,
+  .core-menu__item.menu__empty:hover,
+  .core-menu__item.menu__empty:focus {
+    background: transparent;
+    color: tp.$label-text;
+    cursor: default;
+    opacity: 1;
+  }
+}

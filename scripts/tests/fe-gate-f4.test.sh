@@ -47,7 +47,7 @@ make_fixture() {
   mkdir -p "$dir/src/app/core"
   mkdir -p "$dir/src/app/platform/shell"
   printf 'export const routes = [];\n' > "$dir/src/app/app.routes.ts"
-  printf '<app-sidebar></app-sidebar><app-topbar></app-topbar>' > "$dir/src/app/platform/shell/shell.component.html"
+  printf '<app-app-shell><app-sidenav></app-sidenav><app-topbar></app-topbar></app-app-shell>' > "$dir/src/app/platform/shell/shell.component.html"
   printf '%s' "$dir"
 }
 

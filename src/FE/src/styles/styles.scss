@@ -1,150 +1,80 @@
 // src/styles/styles.scss — điểm vào của stylesheet toàn cục (fe-ui-conventions.md §4.1).
 // Đăng ký ở angular.json (`architect.build.options.styles`, `architect.test.options.styles`).
 //
-// @use bốn tệp token — thứ tự không quan trọng với custom property, nhưng giữ đúng thứ tự khai
-// ở fe-ui-conventions.md §4.1 để dễ đối chiếu.
-@use 'tokens';
-@use 'typography';
+// THỨ TỰ `@use` có nghĩa:
+//   1. CSS token, không nằm trong `@layer`: nguyên thuỷ, ngữ nghĩa (sáng/tối), giảm chuyển động — ba tệp do
+//      scripts/sinh-token.mjs sinh từ bảng của docs/Design/DESIGN.md §12 (ADR-0144); sửa bảng rồi chạy lại bộ sinh,
+//      không sửa tay.
+//   2. `sinh-lop.css` — câu khai thứ tự lớp, reset, base, tiện ích. Câu khai là CSS `@layer` đầu tiên phát ra.
+//   3. Mã riêng của Core: phông tự phục vụ, tiện ích toàn cục của màn.
+// Tầng component KHÔNG khai ở đây: mặc định của nó nằm ở partial `_token.scss` cạnh component (ADR-0138).
+@use 'sinh-nguyen-thuy';
+@use 'sinh-ngu-nghia';
+@use 'sinh-chuyen-dong';
+@use 'sinh-lop';
+@use 'font';
 @use 'spacing';
-@use 'thu-vien';
 
-// Bộ icon PrimeIcons (Design/Icons.md §1) — nạp ĐÚNG MỘT LẦN ở điểm vào này (ADR-0061 quyết định 3):
-// không ở `styleUrl` của component nào, không ở `_thu-vien.scss` (chỗ đè, không phải chỗ nạp).
-// Phiên bản ghim chính xác ở package.json — nguồn duy nhất, tài liệu không chép số.
-@use 'primeicons/primeicons.css';
-
-// Custom property của _spacing.scss khai ĐÚNG MỘT LẦN ở đây — không ở cấp module (xem mixin).
-@include spacing.khai-bien-toan-cuc;
-
-// ================================================================== Reset tối thiểu
-// Không dựng một hệ reset lớn — chỉ đủ để thang token có nghĩa (box-sizing nhất quán, bỏ margin
-// mặc định của trình duyệt để thang khoảng cách của Design là nguồn duy nhất).
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  height: 100%;
-}
-
-body,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-figure,
-blockquote,
-dl,
-dd {
-  margin: 0;
-}
-
-ul[class],
-ol[class] {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-img,
-picture {
-  max-width: 100%;
-  display: block;
-}
-
-// Điều khiển biểu mẫu mặc định KHÔNG kế thừa họ font — trình duyệt đặt font hệ thống. Ép về token.
-button,
-input,
-select,
-textarea {
-  font-family: var(--font-sans);
-}
-
-body {
-  font-family: var(--font-sans);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-regular);
-  line-height: var(--lh-normal);
-  color: var(--color-text);
-  background: var(--color-bg);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-// ================================================================== Trạng thái focus — luật chung
-// Định nghĩa MỘT LẦN ở đây (docs/wiki-core/fe/15-accessibility.md §3.4);
-// component không tự vẽ lại vòng focus của riêng nó trừ khi hình dạng đặc biệt cần box-shadow
-// (DESIGN.md §2.6). `outline-offset` là phần bắt buộc — thiếu nó vòng focus trên nút primary
-// (nền `--color-brand`) trùng màu `--color-focus` ở theme sáng, tương phản 1:1, coi như vô hình.
-:focus-visible {
-  outline: var(--border-w-strong) solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-// Chuột bấm không hiện vòng — chỉ bàn phím. Trình duyệt không hỗ trợ :focus-visible (hiếm) vẫn
-// còn outline mặc định của chính nó, không bị quy tắc này xoá.
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-// ================================================================== Giảm chuyển động — DESIGN.md §7
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+// ================================================================== Giảm chuyển động — luật F63, DESIGN.md §7
+// Một khối toàn cục trong lớp `core.reset`: `!important` của lớp ĐẦU thắng mọi khai báo thường và `!important` của các
+// lớp sau — nên phủ cả chuyển động của component (hộp thoại, lớp nổi, công tắc, toast) lẫn CSS không lớp của CDK. Về `0.01ms`, không `0s`, để
+// `transitionend`, `animationend` vẫn bắn — mã riêng hoãn gỡ lớp nổi tới hết hoạt ảnh vẫn đóng được ngay. Chỉ báo chờ
+// lặp mang `data-core-loop` ra khỏi khối: chậm lại theo `--core-motion-duration-loop` thay vì đứng yên.
+@layer core.reset {
+  @media (prefers-reduced-motion: reduce) {
+    *:not([data-core-loop], [data-core-loop] *),
+    *:not([data-core-loop], [data-core-loop] *)::before,
+    *:not([data-core-loop], [data-core-loop] *)::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-// ================================================================== Lớp tiện ích toàn cục
-// Tập nhỏ, KHÔNG dựng hệ tiện ích song song với hệ token (fe-ui-conventions.md §4.3).
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-// Lưới của <form> màn và thân Dialog — một lần ở đây (fe-ui-conventions.md §4.3); số cột và khe do
-// Design/Components/FormRow.md §Responsive quyết. Tối đa HAI cột: mỗi cột rộng tối thiểu
-// `max(20rem, nửa bề rộng)` nên đủ chỗ hai cột (Dialog `lg`, form trang rộng) thì hai cột, hẹp hơn
-// (Dialog `md`, màn điện thoại) thì tự về một — theo bề rộng THẬT của vùng chứa, không theo viewport.
-// `min(100%, …)` chống tràn khi vùng chứa hẹp hơn 20rem. `span` của FormRow chiếm cột bằng
-// `grid-column: 1 / -1` của chính nó.
-.form-grid {
-  --form-grid-khe: var(--sp-6);
-
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, max(20rem, calc((100% - var(--form-grid-khe)) / 2))), 1fr)
-  );
-  gap: var(--form-grid-khe);
-  align-items: start;
-
-  @include spacing.duoi-man-hinh(spacing.$bp-xs) {
-    --form-grid-khe: var(--sp-5);
+// ================================================================== core.utilities — tiện ích riêng của Core
+// Tập nhỏ, KHÔNG dựng hệ tiện ích song song với hệ token (fe-ui-conventions.md §4.3). Tiện ích dùng chung
+// (`.core-fill`, `.core-live-region`, `.core-visually-hidden`, `.core-truncate`…) ở `sinh-lop.css`.
+@layer core.utilities {
+  // Lớp chỉ cho trình đọc màn hình của các màn — cùng vai `.core-visually-hidden` của NXT, giữ tên vì màn đang dùng.
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
-}
 
-@media print {
-  // !important: đây là lớp TIỆN ÍCH — việc của nó là thắng bất kỳ display nào component đã đặt.
-  // Không có độ ưu tiên chọn lọc nào thay được vai trò này của một lớp tiện ích ẩn khi in.
-  .u-hide-print {
-    display: none !important;
+  // Lưới của <form> màn và thân Dialog — một lần ở đây (fe-ui-conventions.md §4.3); số cột và khe do
+  // Design/Components/FormField.md §Responsive quyết. Tối đa HAI cột: mỗi cột rộng tối thiểu
+  // `max(20rem, nửa bề rộng)` nên đủ chỗ hai cột thì hai cột, hẹp hơn thì tự về một — theo bề rộng THẬT của vùng
+  // chứa, không theo viewport. `min(100%, …)` chống tràn khi vùng chứa hẹp hơn 20rem.
+  .form-grid {
+    --form-grid-khe: var(--core-space-section-md);
+
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(20rem, calc((100% - var(--form-grid-khe)) / 2))), 1fr)
+    );
+    gap: var(--form-grid-khe);
+    align-items: start;
+
+    @include spacing.duoi-man-hinh(spacing.$bp-xs) {
+      --form-grid-khe: var(--core-space-section-sm);
+    }
+  }
+
+  @media print {
+    // !important: đây là lớp TIỆN ÍCH — việc của nó là thắng bất kỳ display nào component đã đặt.
+    // Không có độ ưu tiên chọn lọc nào thay được vai trò này của một lớp tiện ích ẩn khi in.
+    .u-hide-print {
+      display: none !important;
+    }
   }
 }

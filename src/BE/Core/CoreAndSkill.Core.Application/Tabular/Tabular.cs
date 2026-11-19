@@ -6,6 +6,14 @@ public enum TabularFormat
     Xlsx,
 }
 
+// Định dạng của MỘT cột khi ghi — ADR-0158 quyết định 6. Chỉ bảng tính có khái niệm này; CSV bỏ qua.
+// Text: cột định dạng VĂN BẢN, để mã có số 0 đầu hay số dài không bị phần mềm bảng tính đổi sang số (wiki 15 §2.2).
+public enum TabularColumnFormat
+{
+    General,
+    Text,
+}
+
 // Một dòng dữ liệu đã đọc. Number là SỐ DÒNG TRONG TỆP GỐC như người dùng nhìn thấy, KỂ CẢ dòng tiêu
 // đề (dòng dữ liệu đầu tiên thường là 2) — không phải chỉ số nội bộ. Lệch một dòng do dòng tiêu đề là
 // chi tiết nhỏ nhưng làm hỏng toàn bộ giá trị của báo cáo (docs/wiki-core/be/15-import-export.md §4.3,
@@ -23,6 +31,8 @@ public sealed class TabularFormatException(string message) : Exception(message);
 
 // Nguồn đọc theo dòng — docs/wiki-core/be/15-import-export.md §3.1: KHÔNG nạp cả tệp vào bộ nhớ.
 // Headers có ngay từ khi mở (đọc dòng đầu); Rows đọc lười, mỗi phần tử một dòng.
+// Headers đã cắt khoảng trắng, MỌI cột đều có tên, nhưng có thể chứa tên LẶP (không phân biệt hoa thường) — bộ đọc không
+// coi đó là tệp hỏng; chỗ gọi nhập kiểm và báo CORE.IMPORT.COLUMNS_MISMATCH (ADR-0158 quyết định 8).
 public interface ITabularSource : IAsyncDisposable
 {
     IReadOnlyList<string> Headers { get; }
@@ -53,6 +63,12 @@ public interface ITabularWriter : IAsyncDisposable
 
 public interface ITabularWriterFactory
 {
-    // Ghi dòng tiêu đề ngay khi tạo. Stream do chỗ gọi đóng.
-    Task<ITabularWriter> CreateAsync(TabularFormat format, Stream output, IReadOnlyList<string> headers, CancellationToken ct);
+    // Ghi dòng tiêu đề ngay khi tạo. Stream do chỗ gọi đóng. `columnFormats` (null = mọi cột General) theo thứ tự
+    // `headers`; ngắn hơn `headers` thì các cột còn lại là General.
+    Task<ITabularWriter> CreateAsync(
+        TabularFormat format, Stream output, IReadOnlyList<string> headers,
+        IReadOnlyList<TabularColumnFormat>? columnFormats, CancellationToken ct);
+
+    Task<ITabularWriter> CreateAsync(TabularFormat format, Stream output, IReadOnlyList<string> headers, CancellationToken ct)
+        => CreateAsync(format, output, headers, columnFormats: null, ct);
 }

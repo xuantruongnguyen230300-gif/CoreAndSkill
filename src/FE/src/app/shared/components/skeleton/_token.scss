@@ -1,0 +1,15 @@
+// Mặc định của token tầng component `skeleton` (fe-ui-conventions.md §3.7; Design/Components/Skeleton.md mục *Token
+// dùng*; số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục
+// này `@use '../token' as tp;`. Ba cỡ vòng tròn trùng ba cỡ của `Avatar`.
+
+$bg: var(--core-skeleton-bg, var(--core-color-bg-placeholder));
+// Trong lớp nổi (con của `.cdk-overlay-container`): `bg-placeholder` tối bằng nền lớp nổi nên khối giữ chỗ vô hình.
+$bg-raised: var(--core-skeleton-bg, var(--core-color-bg-placeholder-raised));
+$radius: var(--core-skeleton-radius, 0.3125rem);
+$radius-circle: var(--core-skeleton-radius-circle, var(--core-radius-pill));
+$height: var(--core-skeleton-height, 0.625rem);
+$circle-sm: var(--core-skeleton-circle-sm, var(--core-size-control-sm));
+$circle-md: var(--core-skeleton-circle-md, var(--core-size-44));
+$circle-lg: var(--core-skeleton-circle-lg, var(--core-size-56));
+$control-height: var(--core-skeleton-control-height, var(--core-size-control-md));
+$block-height: var(--core-skeleton-block-height, var(--core-layout-scroll-region-min));

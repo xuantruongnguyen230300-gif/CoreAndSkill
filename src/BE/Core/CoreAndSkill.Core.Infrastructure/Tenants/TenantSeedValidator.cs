@@ -29,19 +29,17 @@ internal static class TenantSeedValidator
     public static void Validate(IEnumerable<ITenantSeedSource> seedSources, IEnumerable<IPermissionCatalogSource> catalogSources)
     {
         var sources = seedSources.ToList();
-        var catalog = catalogSources
+        // code → action: phép kiểm B39 cần action của khoá mà mục menu gắn.
+        var catalogActions = catalogSources
             .SelectMany(source => source.GetPermissions())
-            .Select(permission => permission.Code)
-            .ToHashSet(StringComparer.Ordinal);
+            .GroupBy(permission => permission.Code, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Action, StringComparer.Ordinal);
+        var catalog = catalogActions.Keys.ToHashSet(StringComparer.Ordinal);
 
         var roleNames = ValidateRoles(sources.SelectMany(s => s.GetRoles()));
         ValidateRolePermissions(sources.SelectMany(s => s.GetRolePermissions()), roleNames, catalog);
         var menuItems = sources.SelectMany(s => s.GetMenuItems()).ToList();
-        ValidateMenuItems(menuItems, catalog);
-
-        // ADR-0122 điểm 2: đơn vị hệ thống nhận thêm danh sách riêng của Core. Kiểm đúng tập nó nhận — nguồn thường + danh sách
-        // riêng — để va chạm mã hiện lúc khởi động chứ không thành lỗi ghi giữa lệnh bootstrap.
-        ValidateMenuItems([.. menuItems, .. CoreTenantSeedSource.SystemTenantMenuItems], catalog);
+        ValidateMenuItems(menuItems, catalog, catalogActions);
     }
 
     private static HashSet<string> ValidateRoles(IEnumerable<SeedRole> roles)
@@ -95,7 +93,8 @@ internal static class TenantSeedValidator
     // DbUpdateException thô giữa lượt ghi, không phải một lỗi seed đọc được. Unique đó so mã ĐÃ LƯU, nên phép so trùng và
     // phép tra ParentCode chạy trên MenuItem.NormalizeCode — cùng hàm entity dùng khi lưu, cùng hàm ApplySeedAsync dùng
     // khi nối con vào cha. So trên chuỗi thô thì "bao-cao" và "bao-cao " là hai mã ở đây nhưng là một mã trong database.
-    private static void ValidateMenuItems(IReadOnlyList<SeedMenuItem> menuItems, HashSet<string> catalog)
+    private static void ValidateMenuItems(
+        IReadOnlyList<SeedMenuItem> menuItems, HashSet<string> catalog, IReadOnlyDictionary<string, string> catalogActions)
     {
         var byCode = new Dictionary<string, SeedMenuItem>(StringComparer.Ordinal);
         foreach (var item in menuItems)
@@ -104,8 +103,19 @@ internal static class TenantSeedValidator
             if (!byCode.TryAdd(code, item))
                 throw new TenantSeedException($"Nguồn seed đơn vị không hợp lệ: mã menu '{item.Code}' bị khai trùng với '{byCode[code].Code}' (so theo mã đã chuẩn hoá '{code}').");
 
-            if (item.RequiredPermissionCode is { } permission && !catalog.Contains(permission))
-                throw new TenantSeedException($"Nguồn seed đơn vị không hợp lệ: mục menu '{item.Code}' gắn khoá '{permission}' không có trong danh mục quyền đã gộp.");
+            if (item.RequiredPermissionCode is { } permission)
+            {
+                if (!catalog.Contains(permission))
+                    throw new TenantSeedException($"Nguồn seed đơn vị không hợp lệ: mục menu '{item.Code}' gắn khoá '{permission}' không có trong danh mục quyền đã gộp.");
+
+                // Luật B39 (ADR-0159 quyết định 5): mục có route và có khoá thì khoá là khoá `read` của màn, hoặc khoá đặc quyền (khu
+                // Đơn vị). Mục cha (route rỗng) không bị ràng buộc này.
+                if (item.Route is not null
+                    && !PrivilegedPermissions.IsPrivileged(permission)
+                    && !string.Equals(catalogActions[permission], StandardPermissionActions.Read, StringComparison.Ordinal))
+                    throw new TenantSeedException($"Nguồn seed đơn vị không hợp lệ: mục menu '{item.Code}' có route và gắn khoá '{permission}' mà khoá đó không phải khoá " +
+                                  $"'{StandardPermissionActions.Read}' của màn và cũng không phải khoá đặc quyền (luật B39).");
+            }
         }
 
         foreach (var child in menuItems.Where(m => m.ParentCode is not null))

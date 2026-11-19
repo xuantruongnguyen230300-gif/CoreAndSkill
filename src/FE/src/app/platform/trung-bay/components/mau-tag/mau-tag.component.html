@@ -1,0 +1,63 @@
+<app-trung-bay-muc
+  ma="tag"
+  tieuDe="Tag và Badge"
+  moTa="Tag là nhãn trạng thái năm tông (chữ màu kèm icon); Badge là số đếm."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Năm tông">
+    @for (t of tong; track t.tone) {
+      <app-trung-bay-mau [nhan]="t.tone">
+        <core-tag [tone]="t.tone">{{ t.chu }}</core-tag>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Inverted — dấu trạng thái chính ở đầu trang chi tiết (vẽ như tag thường)">
+    @for (t of tong; track t.tone) {
+      <app-trung-bay-mau [nhan]="'inverted · ' + t.tone">
+        <core-tag [tone]="t.tone" inverted>{{ t.chu }}</core-tag>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Icon">
+    <app-trung-bay-mau nhan="success · icon">
+      <core-tag tone="success">Đã duyệt</core-tag>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="danger · icon">
+      <core-tag tone="danger">Từ chối</core-tag>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="icon riêng">
+      <core-tag tone="info" icon="pending">Đang xét duyệt</core-tag>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="không icon">
+      <core-tag tone="success" [icon]="null">Hoạt động</core-tag>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Nhãn dài">
+    <app-trung-bay-mau nhan="Xuống dòng như chữ thường, không cắt">
+      <div class="hep">
+        <core-tag>Phòng Hành chính Nhân sự khu vực phía Nam</core-tag>
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Badge — số đếm">
+    <app-trung-bay-mau nhan="badge · neutral">
+      <core-badge [value]="5" tone="neutral" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="badge · danger">
+      <core-badge [value]="12" tone="danger" label="Thông báo chưa đọc" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="badge · brand">
+      <core-badge [value]="3" tone="brand" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Vượt max → 99+">
+      <core-badge [value]="120" tone="danger" label="Thông báo chưa đọc" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="badge · dot">
+      <core-badge dot tone="danger" label="Có thông báo mới" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

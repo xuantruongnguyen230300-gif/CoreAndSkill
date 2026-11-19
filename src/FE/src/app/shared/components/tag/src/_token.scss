@@ -1,0 +1,29 @@
+// Mặc định của token tầng component `tag` và `badge` (fe-ui-conventions.md §3.7; Design/Components/Tag.md mục *Token dùng*;
+// số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS.
+
+// Tag — hình
+$tag-height: var(--core-tag-height, 1.25rem);
+$tag-radius: var(--core-tag-radius, var(--core-radius-pill));
+
+// Tag — màu theo tông (tông `none` mặc định)
+$tag-none-bg: var(--core-tag-none-bg, var(--core-color-bg-subtle));
+$tag-none-text: var(--core-tag-none-text, var(--core-color-text-subtle));
+$tag-info-bg: var(--core-tag-info-bg, var(--core-color-bg-info-subtle));
+$tag-info-text: var(--core-tag-info-text, var(--core-color-text-info));
+$tag-success-bg: var(--core-tag-success-bg, var(--core-color-bg-success-subtle));
+$tag-success-text: var(--core-tag-success-text, var(--core-color-text-success));
+$tag-warning-bg: var(--core-tag-warning-bg, var(--core-color-bg-warning-subtle));
+$tag-warning-text: var(--core-tag-warning-text, var(--core-color-text-warning));
+$tag-danger-bg: var(--core-tag-danger-bg, var(--core-color-bg-danger-subtle));
+$tag-danger-text: var(--core-tag-danger-text, var(--core-color-text-danger));
+
+// Badge
+$badge-radius: var(--core-badge-radius, var(--core-radius-pill));
+$badge-height: var(--core-badge-height, var(--core-size-icon-md));
+$badge-dot-size: var(--core-badge-dot-size, var(--core-space-2));
+$badge-bg: var(--core-badge-bg, var(--core-color-bg-danger));
+$badge-text: var(--core-badge-text, var(--core-color-text-on-danger));
+$badge-neutral-bg: var(--core-badge-neutral-bg, var(--core-color-bg-muted));
+$badge-neutral-text: var(--core-badge-neutral-text, var(--core-color-text-default));
+$badge-brand-bg: var(--core-badge-brand-bg, var(--core-color-bg-primary));
+$badge-brand-text: var(--core-badge-brand-text, var(--core-color-text-on-primary));

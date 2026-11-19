@@ -1,16 +1,22 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Cột của khung xác thực — Design/Components/AuthCard.md §Responsive. Một cột cao TỐI THIỂU
- * `100dvh` bọc `main` (trong `AuthCard`) và `Footer`: đủ chỗ thì `Footer` sát đáy khung nhìn,
- * không thanh cuộn; thiếu chỗ thì cột cao theo nội dung và trang cuộn. Dùng chung mọi màn xác thực;
- * không nằm trong `AuthCard` (Footer không lồng vào khung), không `position: fixed`, không `100vh`.
+ * Design/Components/AuthCard.md. Khung của MÀN XÁC THỰC — không thanh điều hướng, không thanh trên. Một cột
+ * nền trung tính: `<main>` căn giữa dọc và ngang tên sản phẩm (khi có `brandName`) cùng khối form
+ * (`core-auth-card`), rồi chân trang chiếu vào `[coreAuthFooter]`, đứng NGOÀI `<main>` để giữ vai `contentinfo`.
+ *
+ * - Cột cao TỐI THIỂU `100dvh`: đủ chỗ thì chân trang sát đáy, thiếu chỗ thì chân trang ngay dưới khối form
+ *   và trang cuộn. Không `position: fixed`, không `100vh`.
+ * - Component dumb: tên sản phẩm do trang đọc từ seam `CORE_BRANDING` rồi truyền xuống (luật F11).
+ *   `brandName = null` thì khối thương hiệu không có trong DOM.
  */
 @Component({
-  selector: 'app-auth-page',
-  standalone: true,
+  selector: 'core-auth-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
+  templateUrl: './auth-page.component.html',
   styleUrl: './auth-page.component.scss',
 })
-export class AuthPageComponent {}
+export class CoreAuthPage {
+  /** Tên sản phẩm dạng chữ, phía trên thẻ. `null` thì không có khối thương hiệu. */
+  readonly brandName = input<string | null>(null);
+}

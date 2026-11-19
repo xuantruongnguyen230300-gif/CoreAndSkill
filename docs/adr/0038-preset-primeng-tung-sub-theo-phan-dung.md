@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0038 — Preset PrimeNG dựng từ sub-preset theo phần dùng, không import object `Aura` gộp
 
-> **Trạng thái:** Đã chấp nhận (2026-09-17) · Sửa một phần bởi [ADR-0039](0039-sua-mot-phan-0038-hai-sub-preset-khong-phai-bon.md) (2026-09-17) · Sửa một phần bởi [ADR-0056](0056-f29-tinh-component-con-duoc-dung-ben-trong.md) (2026-09-22)
+> **Trạng thái:** Đã thay thế bởi [ADR-0131](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) (2026-11-09)
+>
+> Thay thế bởi [`0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md). PrimeNG gỡ trọn trong lô gỡ PrimeNG ngày 2026-11-10 (ADR-0131 quyết định 9), cùng `core/theme/prime-preset.ts` — không còn preset nào để dựng.
 
 ## Bối cảnh
 

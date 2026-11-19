@@ -1,0 +1,37 @@
+@if (chiTiet(); as nk) {
+  <dl coreDescriptions>
+    <div coreDescription [label]="'nhatKy.cot.thoiDiem' | translate">
+      {{ nk.occurredAt | coreDate: { time: true } }}
+    </div>
+    <div coreDescription [label]="'nhatKy.cot.nguoiLam' | translate">
+      {{ nk.actorDisplay }}
+      @if (nk.isCrossTenant) {
+        <core-tag>{{ 'nhatKy.nguoiLam.donViKhac' | translate }}</core-tag>
+      }
+    </div>
+    <div coreDescription [label]="'nhatKy.cot.thaoTac' | translate">
+      {{ nhanThaoTac(nk.actionCode) }}
+    </div>
+    <div coreDescription [label]="'nhatKy.chiTiet.maThaoTac' | translate">{{ nk.actionCode }}</div>
+    <div coreDescription [label]="'nhatKy.chiTiet.loaiDoiTuong' | translate">
+      {{ nhanDoiTuong(nk.targetType) }}
+    </div>
+    <div coreDescription [label]="'nhatKy.cot.doiTuong' | translate">
+      {{ nk.targetDisplay | coreText }}
+    </div>
+    <div coreDescription [label]="'nhatKy.chiTiet.maDoiTuong' | translate">{{ nk.targetId }}</div>
+    <div coreDescription [label]="'nhatKy.chiTiet.diaChiIp' | translate">
+      {{ nk.ipAddress | coreText }}
+    </div>
+    <div coreDescription [label]="'nhatKy.chiTiet.maTruyVet' | translate">
+      {{ nk.traceId | coreText }}
+    </div>
+  </dl>
+} @else {
+  <!-- Đang tải: nhãn thật, giá trị trống dưới lớp phủ bận của trang. -->
+  <dl coreDescriptions>
+    @for (nhan of nhanKhiTai; track nhan) {
+      <div coreDescription [label]="nhan | translate"></div>
+    }
+  </dl>
+}

@@ -1,3 +1,4 @@
+using CoreAndSkill.Core.Application.Audit;
 using CoreAndSkill.Core.Application.Auth;
 using CoreAndSkill.Core.Application.Common.Interfaces;
 using CoreAndSkill.Core.Application.Configuration;
@@ -20,6 +21,7 @@ public class LoginCommandHandlerTests
     private readonly IIdentityService _identityService = Substitute.For<IIdentityService>();
     private readonly IUserLookupService _userLookup = Substitute.For<IUserLookupService>();
     private readonly IPermissionChecker _permissionChecker = Substitute.For<IPermissionChecker>();
+    private readonly IAuditTrail _auditTrail = Substitute.For<IAuditTrail>();
 
     private LoginCommandHandler CreateHandler(int sessionMinutes = 30)
     {
@@ -38,7 +40,7 @@ public class LoginCommandHandlerTests
         // Sàn thời gian (S19) kiểm riêng ở LoginFailureFloorTests bằng đồng hồ lái tay; ở đây đồng hồ thật với sàn 1 ms —
         // đủ nhỏ để không kéo dài test, đủ để nhánh trượt vẫn đi qua đúng đường chờ.
         return new LoginCommandHandler(
-            _loginAttemptLimiter, _tenantLookup, _executionContextScope, _identityService, _userLookup, factory,
+            _loginAttemptLimiter, _tenantLookup, _executionContextScope, _identityService, _userLookup, factory, _auditTrail,
             Options.Create(new CoreIdentityLoginOptions { FailureFloorMs = 1 }), TimeProvider.System);
     }
 
@@ -194,6 +196,73 @@ public class LoginCommandHandlerTests
         result.Value.Session.Roles.ShouldContain("Quản trị");
         result.Value.Session.Permissions.ShouldContain("core.user.read");
         result.Value.Session.MustChangePassword.ShouldBeFalse();
+    }
+
+    // ADR-0161 quyết định 11 — đăng nhập THÀNH CÔNG ghi một dòng core.user.login, người làm là chính tài khoản vừa qua phép kiểm,
+    // trong đơn vị vừa nạp; lệnh INoTransaction nên dòng được LƯU ngay qua RecordAndSaveAsync (không phải Record).
+    [Fact]
+    public async Task Handle_Success_RecordsAndSavesOneLoginRow_UnderTheActorOfTheAccountThatJustPassed()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        _tenantLookup.FindByCodeAsync("SO-GD", Arg.Any<CancellationToken>())
+            .Returns(new TenantSummary(tenantId, "SO-GD", "Sở Giáo dục", true));
+        _identityService.CheckCredentialsAsync("an.nv", "pw", Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new CredentialCheck(userId, "stamp-1", false)));
+        _userLookup.FindByIdAsync(userId, Arg.Any<CancellationToken>())
+            .Returns(new UserSummaryDto(userId, "an.nv", "Nguyễn Văn An", "an@vd.vn", false, false, false, "vi"));
+        _userLookup.GetRoleNamesAsync(userId, Arg.Any<CancellationToken>()).Returns([]);
+        _permissionChecker.GetEffectivePermissionsAsync(userId, Arg.Any<CancellationToken>()).Returns(new HashSet<string>());
+        var handler = CreateHandler();
+
+        var result = await handler.Handle(new LoginCommand("SO-GD", "an.nv", "pw"), CancellationToken.None);
+
+        result.IsSuccess.ShouldBeTrue();
+        _executionContextScope.Received(1).Enter(tenantId, userId, "an.nv");
+        await _auditTrail.Received(1).RecordAndSaveAsync(
+            Arg.Is<AuditEntry>(e => e.ActionCode == AuditActions.UserLogin
+                && e.TargetType == "core.user"
+                && e.TargetId == userId.ToString()
+                && e.TargetDisplay == "Nguyễn Văn An"),
+            Arg.Any<CancellationToken>());
+        _auditTrail.DidNotReceive().Record(Arg.Any<AuditEntry>());
+    }
+
+    // Không ghi đăng nhập trượt (người dùng chốt Q1): đủ bốn nhánh trượt đều không chạm seam ghi.
+    [Fact]
+    public async Task Handle_Failure_WritesNoAuditRow()
+    {
+        _tenantLookup.FindByCodeAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new TenantSummary(Guid.NewGuid(), "SO-GD", "Sở GD", true));
+        _identityService.CheckCredentialsAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<CredentialCheck>(AuthErrors.InvalidCredentials));
+        var handler = CreateHandler();
+
+        (await handler.Handle(new LoginCommand("SO-GD", "an.nv", "pw"), CancellationToken.None)).IsFailure.ShouldBeTrue();
+
+        await _auditTrail.DidNotReceiveWithAnyArgs().RecordAndSaveAsync(default!, default);
+        _auditTrail.DidNotReceiveWithAnyArgs().Record(default!);
+    }
+
+    // Lối hỏng của quyết định 11: ghi dòng đăng nhập hỏng thì đăng nhập hỏng — ngoại lệ đi ra, controller không phát cookie.
+    [Fact]
+    public async Task Handle_AuditSaveFails_TheLoginFails_NoOutcomeIsReturned()
+    {
+        var userId = Guid.NewGuid();
+        _tenantLookup.FindByCodeAsync("SO-GD", Arg.Any<CancellationToken>())
+            .Returns(new TenantSummary(Guid.NewGuid(), "SO-GD", "Sở GD", true));
+        _identityService.CheckCredentialsAsync("an.nv", "pw", Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new CredentialCheck(userId, "stamp-1", false)));
+        _userLookup.FindByIdAsync(userId, Arg.Any<CancellationToken>())
+            .Returns(new UserSummaryDto(userId, "an.nv", "An", "an@vd.vn", false, false, false, "vi"));
+        _userLookup.GetRoleNamesAsync(userId, Arg.Any<CancellationToken>()).Returns([]);
+        _permissionChecker.GetEffectivePermissionsAsync(userId, Arg.Any<CancellationToken>()).Returns(new HashSet<string>());
+        _auditTrail.RecordAndSaveAsync(Arg.Any<AuditEntry>(), Arg.Any<CancellationToken>())
+            .Returns(_ => throw new InvalidOperationException("không ghi được"));
+        var handler = CreateHandler();
+
+        await Should.ThrowAsync<InvalidOperationException>(
+            () => handler.Handle(new LoginCommand("SO-GD", "an.nv", "pw"), CancellationToken.None));
     }
 
     [Fact]

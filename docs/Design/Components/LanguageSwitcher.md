@@ -1,12 +1,21 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # LanguageSwitcher
 
-📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa có class, chưa có component Angular nào hiện thực hoá spec này.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** NXT Design chưa có entry point nào cho đổi ngôn ngữ ở mốc của đợt NXT (bản chụp `nxt-2026-11-10`). Component này chờ thiết kế bên NXT trước, rồi mới chép như mọi component khác. Rút vì lịch trình thiết kế, không phải vì spec sai; dựng lại thì bắt đầu từ bản NXT, không từ tệp này. Quyết định: TK-D8 của người dùng, thi hành ở [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 5.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `📐` cấp tệp — component Core chờ dựng | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Mục "Ngôn ngữ" của `Topbar` và vùng chọn ngôn ngữ của màn đăng nhập dùng component này | Component chưa từng có mã dưới `src/FE`. Khung ứng dụng và màn đăng nhập viết lại ở pha 4 của ADR-0131; chỗ đổi ngôn ngữ quyết lại khi đó, theo bản NXT nếu có |
+>
+> Nguồn sống: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 — bảng đối chiếu entry point NXT ↔ component CoreAndSkill.
 
 **Nền:** tự dựng, không bọc PrimeNG — theo [`../COMPONENTS.md`](../COMPONENTS.md) §4, biến thể `inline` chỉ là một nhóm nút. Hai biến thể `menu` và `anchored` có lớp nổi, tức là chạm vào nhóm "khó"; chúng **dùng lại** lớp nổi của [`Menu.md`](./Menu.md) chứ không tự khai một popover thứ hai.
 

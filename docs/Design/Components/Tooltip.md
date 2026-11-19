@@ -6,49 +6,45 @@ verified: chua-doi-chieu
 
 # Tooltip
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Lớp bọc đã có ở `src/FE` đúng hình dạng **component** mà spec chốt ngày 2026-09-22. Bảng dưới khai những mục đã mở source ra so ngày 2026-09-22 và 2026-09-23, chỉ bằng đọc mã; mục không có tên trong bảng thì chưa ai đối chiếu, nên `verified:` giữ `chua-doi-chieu`. Khoản hở cuối — **cách nối `aria-describedby` khi phần tử neo là một component Core**, chốt ngày 2026-09-23 ở §Accessibility — đã **đóng bằng sửa code** cùng ngày (hàng `aria-describedby`).
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Spec viết đè theo [ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 10, 11. Mã `Tooltip` đã về ngày 2026-11-10 ở `src/FE/src/app/shared/components/tooltip/` — directive `coreTooltip`; nơi dùng đã chuyển, bản cũ đã xoá. **Hình thức trong mã còn kiểu cũ**; hình đích là spec này. Chưa ai mở tệp này ra đối chiếu trọn với mã nên `verified:` giữ `chua-doi-chieu`.
 
-Khoản hở còn lại cho tới hôm qua — **thời lượng chuyển tiếp** — đã đóng ngày 2026-09-23, và đóng bằng cách đổi luật chứ không bằng sửa code: người dùng chốt **nhận thời lượng của thư viện**, spec thôi đòi `--dur-fast`. Luật mới ở §Accessibility, "Thời lượng chuyển tiếp — đã chốt".
+**Hình đích (ADR-0143):** nền đảo `--core-color-bg-inverse`, chữ `--core-color-text-inverse`, bo `--core-radius-tooltip`, không bóng; hiện mờ `opacity`, rê chuột thì chờ `--core-motion-delay-tooltip`; là lớp nổi, không chiếm chỗ. CoreAndSkill **giữ lời chú tự dựng** — hiện khi focus bằng bàn phím, đóng bằng `Esc` — luật web LW2, hàng 43 của bảng dịch ở [`../DESIGN.md`](../DESIGN.md) §1.2.
 
-Lớp bọc hôm nay: `src/FE/src/app/shared/ui/tooltip/tooltip.component.ts` — class `TooltipComponent`, selector `app-tooltip`, kèm `tooltip.component.html`, `tooltip.component.scss` và `tooltip.component.spec.ts` cùng thư mục. Khối override hình thức nằm ở `src/FE/src/styles/_thu-vien.scss` § `.app-tooltip`.
-
-| Mục trong spec | Có thật hôm nay (neo bằng chuỗi trong `src/FE/src`) | Sẽ thành |
+| Mục trong spec | Có thật hôm nay (đọc mã 2026-11-12) | Sẽ thành |
 | --- | --- | --- |
-| §Nền — bọc PrimeNG | `tooltip.component.ts` gắn `Tooltip` của `primeng/tooltip` qua § `hostDirectives: [Tooltip]`; preset đăng ký sub-preset tương ứng (`core/theme/prime-preset.ts` § `tooltip: AuraTooltip`) | Giữ nguyên |
-| Hình dạng lớp bọc | **Khớp.** Component dạng bọc, § `selector: 'app-tooltip'`; phần tử neo vào bằng nội dung chiếu (`tooltip.component.html` § `<ng-content />`). Ràng buộc "đúng MỘT phần tử" được cưỡng chế, không chỉ được viết: § `doNoiDungChieuVao()` đo nội dung sau lần render đầu và hạ cờ § `noiDungHopLe` — sai thì không dựng gì và `console.error` lúc phát triển. Host có hộp riêng — `tooltip.component.scss` § `display: inline-flex`. Ba chỗ gọi trong hai tệp đã đổi theo: `filter-chip.component.html` § `<app-tooltip [text]="lockReason() ?? ''"`, `ma-tran-phan-quyen.page.html` § `<app-tooltip [text]="hang.code">` và § `variant="hint"` | — |
-| §Accessibility — `role="tooltip"` | **Có ở cả hai kênh.** Hộp nổi: thư viện dựng kèm vai trò này (`primeng/tooltip` § `role: 'tooltip'`). Phần tử mô tả: lớp bọc tự vẽ (`tooltip.component.html` § `class="sr-only" role="tooltip"`) | Giữ nguyên |
-| §Accessibility — `aria-describedby` trên phần tử neo | **Khớp, cả bốn khoản của "Phần tử neo là một component Core" (đối chiếu 2026-09-23).** Neo là phần tử thường (`<button>`, `<span>`): lớp bọc vẫn tự đặt và gỡ theo trạng thái (`tooltip.component.ts` § `'aria-describedby', this.idMoTa`). Neo là component tự dựng control bên trong: lớp bọc **thôi** ghi — § `neoLaComponent` nhận ra bằng dấu gạch ngang trong tên thẻ, thứ mà tên thẻ HTML gốc không bao giờ có — và `id` ra ngoài thành bề mặt công khai § `readonly idMoTa =` + § `exportAs: 'appTooltip'`. Nơi gọi nối: `ma-tran-phan-quyen.page.html` § `#tipO="appTooltip"` và § `[describedBy]="tipO.idMoTa"`. 🛑 Chuỗi chỉ tới được `<input>` thật nhờ pass-through của thư viện (`check.component.ts` § `protected readonly ptO = computed(`, `check.component.html` § `[pt]="ptO()"`): PrimeNG chuyển tiếp `aria-labelledby`/`aria-label` xuống `<input>` nhưng **không** chuyển `aria-describedby`, nên đặt bằng `[attr.…]` trên `<p-checkbox>` là đặt lên host. Quên nối thì báo lúc phát triển, không im lặng — § `console.warn` | — |
-| §Trạng thái `focus-visible` — hiện ngay khi neo nhận focus | **Khớp.** `tooltip.component.ts` § `'(focusin)': 'khiNhanFocus()'` gọi thẳng § `this.prime.show()`, không đi qua nhánh có độ trễ; § `khiMatFocus` bỏ qua khi focus còn quanh quẩn bên trong host. `tooltipEvent` không được đặt ở đâu nên giữ mặc định `'hover'`, đúng ràng buộc 1 của §Bàn phím | — |
-| §Accessibility — `Escape` do lớp bọc tự lo | **Khớp.** § `'(keydown.escape)': 'khiEscape()'` chỉ gọi `deactivate()`, không đụng tới focus | — |
-| §API — `text`, `position`, `disabled`, `variant`, `delay` | **Khớp chữ ký.** § `input.required<string>()` cho `text`; `position` và `disabled` đi vào tuỳ chọn thư viện qua § `this.prime.setOption(`; `variant` ra hộp nổi thành một lớp § ``app-tooltip--${this.variant()}``; mặc định của `delay` là hằng số có tên trỏ về spec § `export const TOOLTIP_DELAY_CHUOT_MS`, và nó chỉ vào § `showDelay:` — tức chỉ đường chuột chờ. Không có output | — |
-| §Kích thước, §Trạng thái `default`, §Token dùng — hình thức hộp nổi | **Đã áp, qua biến khai tại chỗ.** `_thu-vien.scss` § `--p-tooltip-background` và các biến `--p-tooltip-*` cùng khối nhận giá trị từ token của [`../DESIGN.md`](../DESIGN.md); cỡ chữ đi riêng vì preset không có token chữ cho tooltip (§ `.p-tooltip-text`). Thang lớp đi qua § `tooltipZIndex: 'var(--z-popover)'`. Mũi nhọn tự theo nền, không phải khai lại: thư viện tô nó bằng chính biến nền (`@primeuix/styles/dist/tooltip` § `border-top-color: dt('tooltip.background')`) | — |
-| §Trạng thái `empty` và §API `disabled` — không dựng gì | **Khớp.** § `tat = computed(` gộp ba điều kiện tắt (nội dung rỗng sau `trim()`, `disabled`, nội dung chiếu vào sai) rồi tắt **cả hai** kênh; template § `@if (moTaHienDuoc())` nên phần tử mô tả cũng không được dựng | — |
-| §Trạng thái `hover` — bọc trong `@media (hover: hover)` | **Đã áp ở dạng đảo, và tách theo nguồn mở hộp.** `_thu-vien.scss` § `@media (hover: none)` chỉ ẩn `.app-tooltip--chuot`; lớp bọc gắn lớp theo nguồn § ``app-tooltip--${nguon}`` với hai giá trị `'chuot'` / `'ban-phim'`. Hệ quả có chủ đích: trên thiết bị không rê được, hộp mở bằng bàn phím **vẫn hiện** — bàn phím rời cắm vào máy bảng | Giữ nguyên — đã ghi thành luật ở §Trạng thái |
-| §Responsive — tắt phần nhìn dưới `$bp-sm` | **Đã áp bằng `visibility`, không bằng `display`.** `_thu-vien.scss` § `@include s.duoi-man-hinh(s.$bp-sm)` đặt `visibility: hidden` (đọc mã 2026-10-08: truy vấn đi qua mixin dùng chung của `src/FE/src/styles/_spacing.scss` § `@mixin duoi-man-hinh`, không tự viết `@media`; cổng F58 của `scripts/fe-gate.sh` OK cùng ngày). Lý do ghi tại chỗ: `show()` của thư viện ghi `style.display` **nội tuyến**, mà một khai báo nội tuyến chỉ đè được bằng `!important`; `visibility` thì đè được bằng độ ưu tiên thường. Phần tử `.sr-only` không nằm trong khối này nên lời chú vẫn tới được trình đọc màn hình — đúng cái §Responsive đòi | Giữ nguyên — đã ghi thành luật ở §Responsive |
-| §Accessibility — chuyển động hiện/ẩn | **Khớp luật mới, sau khi luật đổi ngày 2026-09-23.** Hiện: `primeng/tooltip` § `fadeIn(this.container, 250)` — một vòng `requestAnimationFrame` ghi `opacity` nội tuyến, không đọc CSS; con số nằm trong mã thư viện, không đổi được từ ngoài. Ẩn: § `hide()` gọi thẳng § `this.remove()`, gỡ hộp khỏi DOM ngay — **không có chuyển tiếp nào**. Vế `prefers-reduced-motion` **đạt**: `_thu-vien.scss` § `@media (prefers-reduced-motion: reduce)` đặt `opacity: 1 !important`, đè được vòng `fadeIn` vì nó ghi nội tuyến | Giữ nguyên — §Accessibility nay mô tả đúng hành vi này |
+| Directive và hộp lời chú — tệp sinh | `src/FE/src/app/shared/components/tooltip/src/tooltip.ts`, chuỗi `selector: '[coreTooltip]',`, chuỗi `export class CoreTooltip`, chuỗi `selector: 'core-tooltip-panel',`, chuỗi `role: 'tooltip'` (tệp sinh — không sửa tay); style `src/FE/src/app/shared/components/tooltip/src/tooltip.css`, chuỗi `@layer core.components` | — |
+| Nền | Dựng trên `@angular/cdk/overlay` (`inject(Overlay)`), không thư viện UI | — |
+| Độ trễ khi rê chuột | `tooltip.ts`, chuỗi `readonly coreTooltipDelay = input(300, { transform: numberAttribute });` — mặc định 300 ms ở chính input (đọc mã 2026-11-13) | Mặc định theo `--core-motion-delay-tooltip` — `Cần chốt` #5 |
+| Kênh nghe | Không phần tử mô tả thường trực; panel `role="tooltip"` chỉ có khi hiện: `tooltip.ts`, chuỗi `'(focusin)': 'show($event)',` | — |
+| `aria-describedby` lên phần tử đang giữ focus | **Có, đổi hành vi chung.** `tooltip.ts`, chuỗi `'(focusin)': 'show($event)',` rồi hàm đặt mô tả dùng đích của `focusin` (phần tử đang focus trong vỏ; khi hiện bằng rê chuột thì phần tử đang focus trong vỏ, không có thì chính vỏ), chuỗi `el.setAttribute('aria-describedby', [...ids, this.id].join(' '))` và chuỗi `el.removeAttribute('aria-describedby')` khi gỡ; tên truy cập để so cũng lấy của phần tử đó. Phần tử mang `[coreTooltip]` tự nhận focus (nút, liên kết) không đổi. **Hệ quả:** `describedById` và input `describedBy` của component Core **không còn trong hợp đồng** — mục *Phần tử neo là một component Core* tả hợp đồng cũ | Spec đã chuyển mục đó sang hành vi mới (cập nhật cùng lượt) |
+| Cảnh báo quên nối `describedBy` | **Không còn** — directive tự nối nên không có chỗ "quên"; không chuỗi `canhBaoChuaNoiMoTa` trong mã sinh | — |
+| Harness | **Không còn.** Không tệp `*.harness.ts` dưới `src/FE/src/app/shared/components/tooltip/` (đọc mã 2026-11-12) | Nợ — `test-engineer` quyết cần hay không, `frontend-expert` dựng: mục *Harness* |
+| Ca | `src/FE/src/app/shared/components/tooltip/src/tooltip.spec.ts`, chuỗi `describe('CoreTooltip on a wrapper around the focused control'`, chuỗi `describe('CoreTooltip'` — hai ca của hành vi `aria-describedby` ở khối đầu; ca ở mức nơi dùng ([VT], [MT-TT], [MT-NL]) chưa đối chiếu lại phép đo trong lượt này | — |
+| Hình thức | **Còn kiểu cũ** (đọc mã 2026-11-13): `src/FE/src/app/shared/components/tooltip/src/tooltip.css`, chuỗi `box-shadow: var(--core-elevation-overlay);`, chuỗi `border-radius: var(--core-tooltip-radius, var(--core-radius-control));`, chuỗi `font: var(--core-typography-caption);`, chuỗi `animation: core-tooltip-in var(--core-motion-duration-fast) var(--core-motion-ease-enter);` | Không bóng; bo `--core-radius-tooltip`; chữ `--core-typography-label-xs-size`/`-weight`; đệm, khe theo `--core-tooltip-*`; token `--core-elevation-overlay`, `--core-motion-ease-enter` đã gỡ ở [`../DESIGN.md`](../DESIGN.md) §12.5 — `frontend-expert` |
+| Đóng khi cuộn | **Có** (đọc mã 2026-11-17): `tooltip.ts`, chuỗi `class DongKhiCuon implements ScrollStrategy` — đóng khi một vùng cuộn đã đăng ký cuộn (như `scrollStrategies.close()`), trừ cuộn do chính lần focus vừa mở lời chú gây ra (chuỗi `NHUONG_CUON_MS`: Tab tới phần tử dưới nếp gấp thì lời chú ở lại và định vị lại). Một lời chú một lúc: chuỗi `CoreTooltip.dangHien?.hide();`. Ca ghim: `tooltip.spec.ts`, chuỗi `lời chú vừa mở bằng focus không đóng vì cuộn do chính lần focus` | — |
+| Chế độ ủy quyền | **Chưa có** (đọc mã 2026-11-16): không chuỗi `coreTooltipDelegate` dưới `src/FE/src/app/shared/components/tooltip/` | Thêm input `coreTooltipDelegate` theo mục *API*; cú pháp chờ `Cần chốt` #7 — `frontend-expert` |
 
-**Chưa đối chiếu:** `pointer-events: none` ở §Accessibility — chuỗi đó không có trong `primeng/tooltip`, trong stylesheet tooltip của `@primeuix/styles`, lẫn trong khối override của Core, nên chưa kết luận được hộp nổi có chặn chuột hay không. Cùng với đó là mọi thứ chỉ thấy khi chạy ứng dụng thật: hộp lật hướng khi chạm mép màn hình, độ trễ cảm nhận được, mũi nhọn vẽ ra sao.
+Mục không có tên trong bảng thì chưa ai đối chiếu với mã.
 
-**`Escape`:** thư viện có `hideOnEscape` bật mặc định, nhưng nó chỉ đăng ký lắng nghe bên trong nhánh mở có độ trễ, nên đường bàn phím đã chốt ở §Accessibility **không** đi qua đó. Lớp bọc tự chịu khoản này.
+**Nền:** tự dựng, trên `@angular/cdk/overlay` — `flexibleConnectedTo`, `withPush`, chiến lược cuộn `close`. Định vị một lớp nổi khi trang cuộn hay khi nó chạm mép màn hình là hành vi "khó" của [`../COMPONENTS.md`](../COMPONENTS.md) §4; bản cũ giao việc đó cho PrimeNG, bản mới giao cho CDK — gói đã có sẵn. Cái bị bỏ theo: ba cách đi vòng mà bản cũ phải trả vì nền thư viện (hình dạng bọc thay cho `for`, hai kênh tách nhau, `focusin` thay cho `focus`) — lý do mất cùng nền. Thư mục `src/FE/src/app/shared/components/tooltip/`; tệp chính `tooltip.directive.ts`, lớp `TooltipDirective`, selector `[coreTooltip]` ([`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §1.5; giữ selector thuộc tính theo ADR-0131 quyết định 7).
 
-**Nền:** **bọc PrimeNG**. Cùng lý do với [`Menu.md`](./Menu.md): định vị một lớp nổi khi trang cuộn hoặc khi nó chạm mép màn hình thuộc nhóm "khó" ở [`../COMPONENTS.md`](../COMPONENTS.md) §4. Phần Core tự viết là luật **khi nào được hiện** và **hiện cái gì** — hai thứ thư viện không quyết hộ được.
-
-**Nền đã được xét lại và giữ nguyên — chốt 2026-09-23.** Câu hỏi đưa ra là có nên bỏ thư viện, tự dựng trên lớp overlay của `@angular/cdk` để lấy lại input `for`, `aria-describedby` trỏ thẳng vào hộp thật, quyền đặt thời lượng chuyển tiếp, và bỏ ràng buộc "đúng một phần tử chiếu vào". Người dùng chốt **giữ nền bọc thư viện**. Cái giá bị từ chối là cái giá cấu trúc, không phải cái giá công sức: một tooltip tự dựng làm hệ có **hai nền lớp nổi song song** cạnh [`Menu.md`](./Menu.md), [`Dialog.md`](./Dialog.md) và [`Drawer.md`](./Drawer.md) — hai cơ chế định vị, hai cách xử lý cuộn trang, hai chỗ phải sửa mỗi lần nâng cấp. Ba cách đi vòng đã chốt ở tệp này (hình dạng bọc thay cho `for`, hai kênh tách nhau, `focusin` thay cho `focus`) là cái giá đã trả xong và không phải trả lại; khoản thời lượng thì spec nhường hẳn — xem §Accessibility, "Thời lượng chuyển tiếp".
+**Mốc nguồn:** HIG `offering-help` — macOS; `buttons` — macOS (đọc 2026-11-16); giá trị: bản xem trước đã duyệt 2026-11-13, khối "Tooltip"; token: nhóm `--core-tooltip-*`.
 
 ---
 
 ## Mục đích
 
-Hiện một dòng chú ngắn cho một phần tử, khi và chỉ khi người dùng tỏ ý muốn biết thêm.
+Hiện một dòng chú ngắn cho một phần tử nhận focus được, khi và chỉ khi người dùng tỏ ý muốn biết thêm.
 
 ## Khi nào dùng / khi nào KHÔNG dùng
 
 | Dùng | Không dùng |
 | --- | --- |
-| Hiện nhãn chữ của một mục nav khi [`Sidebar.md`](./Sidebar.md) đang thu gọn còn dải icon | 🛑 **Làm nhãn cho một [`IconButton.md`](./IconButton.md).** Nhãn là việc của `aria-label` — xem ràng buộc cứng dưới đây |
-| Nói vì sao một control đang bị khoá: "Cần quyền duyệt chứng từ" | 🛑 Thông tin người dùng **cần** để hoàn thành việc → dòng gợi ý của [`FormRow.md`](./FormRow.md), luôn nhìn thấy được |
-| Hiện giá trị đầy đủ của một ô bảng đã bị cắt bằng dấu ba chấm — **khai theo cột**, không tự đo mọi ô lúc chạy; cờ trong `DataColumnDef` chốt khi dựng [`DataTable.md`](./DataTable.md) | 🛑 Nội dung dài hơn hai dòng → [`Dialog.md`](./Dialog.md) hoặc một dòng mô tả tại chỗ |
-| Giải thích một icon trạng thái trong ô bảng | 🛑 Bất cứ thứ gì **bấm được** bên trong — xem Do / Don't |
+| Hiện tên đầy đủ của một nút chỉ có icon, hoặc nhãn một mục nav khi thanh điều hướng thu còn dải icon | 🛑 **Làm nhãn duy nhất** cho nút chỉ có icon. Nhãn là việc của `aria-label` — ràng buộc cứng ngay dưới |
+| Nói vì sao một control đang bị khoá: "Chỉ trưởng phòng mới duyệt được đơn này" | 🛑 Thông tin người dùng **cần** để hoàn thành việc (định dạng nhập, quy tắc mật khẩu) → dòng gợi ý của `form-field`, luôn nhìn thấy |
+| Hiện giá trị đầy đủ của ô bảng bị cắt bằng dấu ba chấm — một chỉ thị ở chế độ ủy quyền đặt trên cả thân bảng (`coreTooltipDelegate`), không `coreTooltip` từng ô; chỉ đo ô đang rê chuột hay nhận focus, không đo mọi ô | 🛑 Nội dung có liên kết, nút, hay phải đọc lâu → [`Popover.md`](./Popover.md) |
+| Giải thích một icon trạng thái trong ô bảng | 🛑 Thông báo lỗi → lỗi của `form-field` hoặc [`Alert.md`](./Alert.md) |
+| | 🛑 Phần tử **không nhận focus** (`span`, ô bảng thường): người dùng bàn phím không mở được lời chú — chỉ chấp nhận khi lời chú là phần bổ sung thuần tuý cho chuột, xem hàng 18 bảng hành vi |
 
 ### Ràng buộc cứng — tooltip không bao giờ là nhãn
 
@@ -58,241 +54,231 @@ Hiện một dòng chú ngắn cho một phần tử, khi và chỉ khi người
 2. Nó biến mất ngay khi chạm, nên trên thiết bị cảm ứng nó gần như không tồn tại.
 3. Trình đọc màn hình đọc nhãn, không đọc lớp nổi.
 
-Tooltip là thứ **bổ sung** cho một phần tử đã có nhãn. [`IconButton.md`](./IconButton.md) ghi đúng dòng này trong mục Accessibility của nó, và đây là lời giải thích đầy đủ cho dòng đó.
+Tooltip là thứ **bổ sung** cho một phần tử đã có nhãn. Khi chữ tooltip **bằng** tên truy cập của phần tử (nút icon có `aria-label` cùng chữ) thì directive không nối `aria-describedby`, để trình đọc màn hình không đọc hai lần.
 
 ## Biến thể
 
-| Biến thể | Nội dung | Dùng khi |
+**Một biến thể.** Nền `--core-tooltip-bg`, chữ `--core-tooltip-text`, kiểu chữ `--core-typography-label-xs-size`/`-weight`, bề rộng tối đa `--core-tooltip-max-width`, tự xuống dòng. Nội dung: một câu ngắn, không chấm câu nếu chỉ là cụm từ — "Xuất file Excel", "Sửa hồ sơ".
+
+🛑 **Không có biến thể mang màu trạng thái.** Một tooltip đỏ trông như thông báo lỗi trong khi nó chỉ là lời chú.
+
+Hướng — chỉ là hướng **ưu tiên**; directive tự lật sang phía đối diện khi thiếu chỗ và đẩy vào trong khung nhìn:
+
+| `coreTooltipPosition` | Phía ưu tiên | Lật sang |
 | --- | --- | --- |
-| `label` | Đúng một cụm từ, không dấu chấm câu | **Mặc định.** Nhãn của icon, tên mục nav thu gọn, giá trị ô bị cắt |
-| `hint` | Một câu đầy đủ, tối đa hai dòng | Giải thích vì sao một control bị khoá, hoặc một quy tắc ngắn |
+| `top` | Trên, căn giữa | Dưới |
+| `bottom` | Dưới, căn giữa | Trên |
+| `start` | Đầu dòng (trái ở LTR) | Cuối |
+| `end` | Cuối dòng | Đầu |
 
-Chỉ hai biến thể, và ranh giới giữa chúng là **độ dài**. Tooltip quá hai dòng là dấu hiệu nội dung đó thuộc về trang chứ không thuộc về một lớp nổi biến mất sau một giây.
-
-🛑 **Không có biến thể mang màu trạng thái.** Một tooltip đỏ trông như một thông báo lỗi, trong khi nó chỉ là lời chú. Lỗi thuộc về [`NoticeBanner.md`](./NoticeBanner.md), [`Toast.md`](./Toast.md) và dòng lỗi của `FormRow`.
+`start`/`end` theo toạ độ logic của CDK, đổi theo chiều chữ của trang.
 
 ## Kích thước
 
-`Tooltip` **không** dùng thang `--size-control-*` — nó không phải control, chiều cao sinh ra từ cỡ chữ và đệm.
+`Tooltip` không phải control, không dùng thang `--core-size-control-*` — chiều cao sinh ra từ cỡ chữ và đệm.
 
-| Khoản | Giá trị |
+| Khoản | Token |
 | --- | --- |
-| Cỡ chữ | `--fs-xs` |
-| Cân nặng | `--fw-medium` |
-| Đệm | `--sp-2` dọc / `--sp-4` ngang |
-| Bo góc | `--radius-xs` |
-| Bề rộng tối đa | `--layout-tooltip-w-max` ([`../DESIGN.md`](../DESIGN.md) §6.1) — giá trị riêng, một trần cho mọi điểm ngắt; quá thì xuống dòng |
-| Khe tới phần tử neo | `--sp-3` |
-| Đổ bóng, lớp | `--shadow-2`, `--z-popover` |
+| Chữ | `--core-typography-label-xs-size`/`-weight` — cỡ nhỏ, không nhỏ hơn |
+| Đệm | `--core-tooltip-padding-block` dọc, `--core-tooltip-padding-inline` ngang |
+| Bo góc | `--core-tooltip-radius` |
+| Bề rộng tối đa | `--core-tooltip-max-width`; quá thì xuống dòng |
+| Đổ bóng, viền | Không — nền đảo đã tách khỏi bề mặt |
+| Khoảng cách tới phần tử neo | `--core-tooltip-offset`, cả bốn hướng |
 
-Một cỡ duy nhất, có chủ đích. Tooltip luôn là chữ phụ đứng cạnh thứ khác; cho nó nhiều cỡ là mời người ta dùng nó làm tiêu đề.
-
-Mũi nhọn chỉ về phần tử neo là **bắt buộc**. Không có nó, một tooltip nằm giữa hai nút cạnh nhau không nói được nó đang chú cho nút nào.
+Một cỡ duy nhất, có chủ đích: tooltip luôn là chữ phụ đứng cạnh thứ khác; nhiều cỡ là mời người ta dùng nó làm tiêu đề.
 
 ## Trạng thái
 
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
-| `default` | Nền `--color-inverse-surface`, chữ `--color-inverse-text` ([`../DESIGN.md`](../DESIGN.md) §2.6). Không viền — nền đảo đã tách khỏi bề mặt ở mức 14.68:1 sáng / 14.64:1 tối | Có |
-| `hover` | **Đây chính là cơ chế hiện**, không phải một hình thức riêng. Hiện sau độ trễ `delay` rê chuột; ẩn ngay khi con trỏ rời. Bọc trong `@media (hover: hover)` — 🛑 **chỉ đường chuột**, xem ngay dưới | Có |
-| `focus-visible` | Hiện **ngay lập tức**, không có độ trễ, khi phần tử neo nhận focus bàn phím. Người dùng bàn phím đã chủ động đi tới đó — bắt họ chờ thêm là vô nghĩa. Đường bàn phím đi qua `focusin`/`focusout` trên host, không qua đường `focus` của thư viện (§Accessibility) | Có |
-| `active` | **Không áp dụng.** Tooltip không bấm được; nó không có trạng thái đang-bị-nhấn | — |
-| `disabled` | **Không áp dụng cho chính tooltip.** Nhưng phần tử neo bị khoá thì tooltip **vẫn phải hiện** — đó là ca dùng chính của biến thể `hint`. Một nút khoá dùng `aria-disabled` thay cho `disabled` để vẫn nhận được focus | — |
-| `loading` | **Không áp dụng.** Nội dung tooltip là chữ tĩnh truyền vào lúc dựng. Cần tải mới có nội dung thì đó không phải tooltip mà là một popover, và Core chưa có component đó | — |
-| `error` | **Không áp dụng.** Tooltip không mang lỗi. Xem ghi chú ở mục Biến thể | — |
-| `empty` | Nội dung rỗng thì **không dựng gì cả** — không hiện một hộp rỗng. Đây là hành vi bắt buộc, vì chuỗi i18n thiếu khoá sẽ trả về rỗng và một hộp đen nhỏ nhảy ra giữa màn hình là lỗi rất khó truy | Có |
+| `default` | Ẩn. Hiện: nền `--core-tooltip-bg`, chữ `--core-tooltip-text`; không viền, không bóng. Chế độ màu cưỡng bức: viền hệ thống để panel không biến mất | Có |
+| `hover` | **Đây chính là cơ chế hiện bằng chuột**, không phải hình thức riêng. Hiện sau `coreTooltipDelay` (mặc định theo `--core-motion-delay-tooltip`); rê chuột **vào** panel thì panel giữ mở (WCAG 1.4.13, hoverable); rời chuột khỏi phần tử neo hay khỏi panel thì đóng sau một khoảng ngắn. Chỉ chạy trên thiết bị rê được — bọc trong điều kiện `(hover: hover)`, 🛑 **chỉ đường chuột**: hộp mở bằng bàn phím vẫn hiện trên máy bảng có bàn phím rời | Có |
+| `focus-visible` | Phần tử neo nhận focus (`focusin`) → hiện **ngay**, đồng bộ, không chờ — người dùng bàn phím đã chủ động đi tới đó. Mất focus (`focusout`) → đóng | Có |
+| `active` | Bấm vào phần tử neo thì đóng panel. Tooltip bản thân không bấm được nên không có trạng thái đang-bị-nhấn | Có |
+| `disabled` | `coreTooltipDisabled` tắt tooltip mà không phải gỡ khỏi template. Phần tử neo bị khoá thì tooltip **vẫn phải hiện** — ca dùng chính là giải thích lý do khoá; một nút khoá dùng `aria-disabled` thay cho `disabled` để vẫn nhận focus | Có |
+| `loading` | **Không áp dụng.** Nội dung là chữ tĩnh truyền lúc dựng; cần tải mới có nội dung thì đó là popover | — |
+| `error` | **Không áp dụng.** Tooltip không mang lỗi | — |
+| `empty` | Chữ rỗng (sau `trim`) thì **không dựng gì** — không hiện hộp rỗng, không nối `aria-describedby`. Hành vi bắt buộc: chuỗi dịch thiếu khoá trả về rỗng, và một hộp đen nhỏ nhảy ra giữa màn hình là lỗi rất khó truy | Có |
 
-### `@media (hover: hover)` chỉ tắt đường chuột — đã chốt
-
-🛑 **Hộp mở bằng bàn phím vẫn phải hiện trên thiết bị không rê được.** Điều kiện `@media (hover: hover)` ở dòng `hover` nói về *cơ chế rê chuột*, không phải về *cả component*. Một máy bảng có bàn phím rời là thiết bị không rê được nhưng vẫn `Tab` được; tắt cả hai đường ở đó là lấy mất lời chú của đúng nhóm người dùng đã chủ động đi tìm nó.
-
-Nên hộp nổi phải **mang dấu của nguồn đã mở nó** — chuột hay bàn phím — để khối `@media` phân biệt được hai đường. Đây là ràng buộc của component, không phải của nơi gọi: nơi gọi không biết hộp được mở bằng gì.
-
-Ranh giới với §Responsive, vì hai luật trông giống nhau mà không giống nhau: dưới `$bp-sm` thì **cả hai** đường cùng tắt phần nhìn; `@media (hover: hover)` thì **chỉ** đường chuột tắt. Hai điều kiện độc lập, không cái nào thay cái nào.
+**Chuyển động.** Hiện và ẩn: `opacity` theo `--core-motion-duration-fast`, không trượt, không phóng; hiện bằng chuột thì chờ `--core-motion-delay-tooltip` ([`../DESIGN.md`](../DESIGN.md) §7). Giảm chuyển động: mục *Giảm chuyển động* cùng tệp — thời lượng về 0, không nhánh riêng.
 
 ## Token dùng
 
-| Nhóm | Token |
+Tầng component — [`../DESIGN.md`](../DESIGN.md) §12.4 hàng `tooltip`, không chép giá trị:
+
+| Nhóm | Token (mặc định) |
 | --- | --- |
-| Màu | `--color-inverse-surface`, `--color-inverse-text` |
-| Chữ | `--fs-xs`, `--fw-medium`, `--lh-snug` |
-| Khoảng cách | `--sp-2`, `--sp-3`, `--sp-4` |
-| Hình dạng | `--radius-xs` |
-| Kích thước | `--layout-tooltip-w-max` |
-| Bóng, lớp | `--shadow-2`, `--z-popover` |
+| Màu, hình | `--core-tooltip-bg` → `--core-color-bg-inverse`; `--core-tooltip-text` → `--core-color-text-inverse`; `--core-tooltip-radius` → `--core-radius-tooltip`; `--core-tooltip-max-width` → `--core-layout-item-min-lg` |
+| Đệm, khe | `--core-tooltip-padding-block` · `--core-tooltip-padding-inline` · `--core-tooltip-offset` |
 
-🛑 **Không có nhóm `Chuyển động` — đã chốt 2026-09-23.** `--dur-fast` và `--ease-standard` từng đứng ở đây và đã bị gỡ: trên nền bọc thư viện, **không giá trị nào trong hai cái đó tới được chuyển động của tooltip**. Thư viện tự chạy vòng mờ dần bằng `requestAnimationFrame` ghi `opacity` nội tuyến, nên nó không đọc thời lượng từ CSS và cũng không nhận đường cong nào — vòng đó tăng `opacity` tuyến tính. Giữ hai token trong bảng là khai một thẩm quyền spec không có. Luật thay thế ở §Accessibility, "Thời lượng chuyển tiếp — đã chốt".
+Ngữ nghĩa dùng thẳng: `--core-typography-label-xs-size`, `--core-typography-label-xs-weight`, `--core-typography-leading`, `--core-motion-duration-fast`, `--core-motion-delay-tooltip`.
 
-**`--dur-slow` cũng cố ý KHÔNG có trong bảng này**, nhưng vì một lý do khác hẳn: độ trễ trước khi hiện là tham số hành vi, không phải thời lượng chuyển tiếp — lý do đầy đủ ở §API dự kiến, dòng `delay`. Hai chỗ vắng mặt này đừng đọc lẫn nhau: `--dur-slow` vắng vì **spec không muốn dùng**, `--dur-fast` vắng vì **spec không dùng được**.
+Lớp xếp chồng: lớp nổi đi qua CDK và nằm ở top layer khi trình duyệt hỗ trợ popover; không component nào ghi `z-index` bằng số — [`../DESIGN.md`](../DESIGN.md) §6.4, luật 1 (tooltip mở từ trong `dialog` hiện trên hộp).
 
 ## Responsive
 
-| Ngưỡng | Hành vi |
+Không có ngưỡng `$bp-*` riêng.
+
+| Điều kiện | Hành vi |
 | --- | --- |
-| ≥ `$bp-md` | Hiện bên trên phần tử neo; lật xuống dưới, sang trái hoặc sang phải khi không đủ chỗ |
-| `$bp-sm` … `$bp-md` | Giữ nguyên, cùng trần bề rộng |
-| < `$bp-sm` | 🛑 **Tắt phần nhìn.** Hộp nổi không hiện. Phần tử mô tả ẩn cho trình đọc màn hình (§Accessibility) **vẫn còn**. Xem dưới |
-
-**Vì sao tắt ở màn nhỏ thay vì đổi cách hiện:** không có chuột thì không có "rê chuột", và mọi cách giả lập — chạm giữ, chạm lần một để xem chạm lần hai để bấm — đều tạo ra một nút hành xử khác với mọi nút còn lại. Cái giá phải trả rất cụ thể và phải chấp nhận công khai: **mọi thông tin chỉ có trong tooltip là thông tin người dùng di động không bao giờ thấy.** Đó chính là lý do luật ở mục Biến thể cấm đặt thông tin cần thiết vào đây.
-
-### Tắt ở đâu — đã chốt
-
-🛑 **Ngưỡng này là luật của component, không phải việc của nơi gọi.** Nơi gọi chịu trách nhiệm nghĩa là sẽ có nơi quên, và không có gì báo.
-
-Thư viện không có công tắc theo điểm ngắt, nên tắt bằng **CSS**: lớp bọc gắn một lớp riêng lên hộp nổi qua tuỳ chọn `styleClass` của thư viện, và một khối `@media` trong tệp gom override của thư viện ẩn hộp dưới `$bp-sm`. Đó là tệp duy nhất trong Core có sẵn `$bp-sm` dưới dạng biến SCSS thật, và đã có tiền lệ đúng khuôn này ở [`Dialog.md`](./Dialog.md) §Responsive — khuôn override bắt buộc ghi "vì sao / hỏng khi nào" nằm ở [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §4.4.
-
-Hai lý do chọn đường CSS thay vì cho component tự nghe media query trong TypeScript:
-
-1. **Ngưỡng chỉ khai một chỗ.** Nghe media query trong TypeScript đòi một bản sao của `$bp-sm` bằng số trong mã — đúng thứ [`.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) §5 cấm, và bản sao đó sẽ không được sửa cùng lúc.
-2. **Lời chú không biến mất khỏi trình đọc màn hình.** Tắt trong TypeScript thì không dựng gì cả, kể cả phần tử mô tả ẩn. Tắt bằng CSS thì người dùng trình đọc màn hình trên máy nhỏ vẫn nghe được — một cải thiện thật so với "tắt hẳn".
-
-Cái giá: hộp vẫn được dựng và định vị rồi mới bị ẩn. Lãng phí nhỏ, và nó chỉ xảy ra khi có thiết bị trỏ trên màn nhỏ — `@media (hover: hover)` ở §Trạng thái đã chặn phần lớn ca chạm.
-
-🛑 **Ẩn bằng `visibility`, không bằng `display` — đã chốt.** Lý do là một, và nó thuộc về thư viện chứ không phải sở thích: **thư viện ghi `display` nội tuyến lúc hiện hộp**, mà không độ ưu tiên chọn lọc nào thắng được một khai báo nội tuyến — đè nó cần `!important`. `visibility` thì thư viện không ghi, nên khối `@media` đè được bằng độ ưu tiên thường: một khối sạch, không `!important`, không phụ thuộc thứ tự nạp stylesheet.
-
-⚠️ **Và một lý do KHÔNG được viện tới, vì nó sai:** `visibility: hidden` **không** giữ hộp lại trong cây accessibility — nó gỡ hộp khỏi đó y như `display: none`. Thứ giữ lời chú cho người dùng trình đọc màn hình là **phần tử mô tả riêng** ở §Accessibility, và phần tử đó cố ý nằm **ngoài** khối `@media` này. Ai đọc đoạn trên rồi kết luận "chọn `visibility` để trình đọc màn hình vẫn nghe được" là đã hiểu sai cả hai cơ chế; hai kênh tách nhau chính là thứ làm việc đó, không phải một từ khoá CSS.
-
-Riêng ca `Sidebar` thu gọn thì không bị ảnh hưởng: dưới `$bp-md` sidebar đã chuyển sang dạng drawer và hiện nhãn đầy đủ.
+| Thiếu chỗ ở hướng ưu tiên | Lật sang phía đối diện; `withPush` giữ trong khung nhìn |
+| Thiết bị không rê được (`(hover: none)`) | Đường chuột bị bỏ qua; đường bàn phím vẫn hiện. Không có long-press hay chạm-giữ: mọi cách giả lập tạo ra một nút hành xử khác mọi nút còn lại. Cái giá nói thẳng: **thông tin chỉ có trong tooltip là thông tin người dùng cảm ứng không bao giờ thấy** — lý do luật *không đặt thông tin bắt buộc vào tooltip* |
+| Cuộn trang | Panel **đóng**; xem hàng 17 bảng hành vi |
 
 ## Accessibility
 
 | Khoản | Yêu cầu |
 | --- | --- |
-| Vai trò | `role="tooltip"` trên phần tử mô tả; phần tử neo trỏ tới nó bằng `aria-describedby` — **không** bằng `aria-labelledby`. Phần tử mô tả **không** phải hộp nổi của thư viện — xem "Hai kênh tách nhau" dưới |
-| Quan hệ với nhãn | Tooltip **mô tả thêm**, không thay nhãn. Phần tử neo phải tự có nhãn hợp lệ trước đã |
-| Bàn phím | Hiện khi neo nhận focus, ẩn khi mất focus. `Escape` ẩn tooltip mà **không** làm mất focus khỏi phần tử neo. Cách nối đã chốt ở "Bàn phím" dưới |
-| Nội dung tương tác | 🛑 Không bao giờ. Không liên kết, không nút. Chuột không đi tới đó được mà không rời vùng kích hoạt, nên nội dung bấm được trong tooltip là nội dung không bấm được |
-| Con trỏ chạm qua | Tooltip không chặn sự kiện chuột (`pointer-events: none`), nếu không nó tự che mất chính phần tử vừa mở nó |
-| Chuyển động | Hiện bằng `opacity` mờ dần, **thời lượng do thư viện quyết** — spec không đặt số. Ẩn **không có chuyển tiếp**: hộp biến mất ngay. Khai `prefers-reduced-motion: reduce` thì bỏ hẳn phần mờ dần. Đã chốt — xem "Thời lượng chuyển tiếp" dưới |
-| Chữ | Đi qua tầng i18n — [`../../RULES.md`](../../RULES.md) §7 F8. Chuỗi dịch dài ra ở ngôn ngữ khác vẫn phải vừa hai dòng |
+| Vai trò | Panel mang `role="tooltip"` và `id` duy nhất, chỉ chứa chữ. Phần tử neo trỏ tới nó bằng `aria-describedby` — **không** bằng `aria-labelledby` |
+| Khi nào nối | Chỉ **khi panel đang hiện**, và chỉ khi chữ khác tên truy cập của phần tử neo — tên tính từ `aria-label`, `aria-labelledby`, hoặc nội dung chữ. Panel đóng thì gỡ đúng `id` của mình, giữ nguyên các `id` khác trong `aria-describedby`. Focus hiện panel đồng bộ, nên mô tả đã có mặt khi trình đọc màn hình đọc control |
+| Quan hệ với nhãn | Tooltip mô tả thêm, không thay nhãn — phần tử neo tự có nhãn hợp lệ trước đã |
+| Nội dung tương tác | 🛑 Không bao giờ: không liên kết, không nút |
+| WCAG 1.4.13 | Hoverable (chuột vào được panel), dismissible (`Escape`), persistent (giữ tới khi rời hover và focus) |
+| Chữ | Nơi gọi truyền chuỗi đã qua i18n; chuỗi dài hơn ở ngôn ngữ khác vẫn phải vừa hai dòng |
 
-### Hai kênh tách nhau — đã chốt
+### Phần tử neo là một component Core
 
-🛑 **Hộp nổi là kênh NHÌN; nó không tham gia quan hệ ARIA nào.** Kênh **nghe** là một phần tử mô tả riêng do lớp bọc tự vẽ:
-
-| Phần tử | Ai vẽ | Mang gì |
-| --- | --- | --- |
-| Hộp nổi | Thư viện | Hình thức theo §Kích thước và §Trạng thái. Có sẵn `role="tooltip"`, nhưng không có `id` nên không ai trỏ tới được |
-| Phần tử mô tả | Lớp bọc | Ẩn về mặt thị giác nhưng **còn trong cây accessibility** (lớp tiện ích `.sr-only` đã có ở stylesheet toàn cục). Mang `role="tooltip"`, một `id` tự sinh, và đúng chuỗi `text` |
-| Phần tử neo | Nơi gọi, chiếu vào | Lớp bọc đặt `aria-describedby` trỏ tới `id` ở trên — 🛑 **chỉ khi phần tử chiếu vào chính nó là phần tử nhận focus.** Chiếu vào một component Core tự dựng phần tử nhận focus bên trong thì `describedBy` của component đó ghi, lớp bọc thôi ghi: xem "Phần tử neo là một component Core" ngay dưới |
-
-**Vì sao không trỏ thẳng vào hộp nổi:** nó chỉ được dựng lúc hiện, gắn vào `body`, và không mang `id` — tuỳ chọn `id` có trong bảng mặc định của thư viện nhưng `create()` không truyền nó vào phần tử, nên không có đích ổn định. Chi tiết đã đối chiếu ở bảng đầu tệp.
-
-Tách hai kênh mua thêm hai thứ, và phải nói ra cả cái giá:
-
-- ✅ Lời chú tới được người dùng trình đọc màn hình **kể cả khi hộp nổi chưa bao giờ hiện** — đúng vai "mô tả thêm" của dòng *Quan hệ với nhãn*, và là lý do §Responsive tắt được phần nhìn dưới `$bp-sm` mà không lấy mất thông tin của ai.
-- ✅ Core không phải thò tay vào DOM của thư viện, nên không hỏng ở lần nâng cấp kế tiếp.
-- ⚠️ Cái giá: chuỗi `text` có mặt hai lần trong cây accessibility khi tooltip đang hiện. Hộp nổi không được phần tử nào trỏ tới và không phải vùng `aria-live`, nên trình đọc màn hình không tự đọc nó lên; người dùng duyệt tuần tự qua cuối `body` thì vẫn gặp. Chấp nhận được, và **không** sửa bằng cách đặt `aria-hidden` lên hộp — làm thế là thò tay vào DOM của thư viện, đúng thứ gạch đầu dòng trên vừa tránh.
-
-### Phần tử neo là một component Core — đã chốt
-
-🛑 **`aria-describedby` phải nằm trên phần tử NHẬN FOCUS, không trên phần tử được bọc.** Hai thứ đó là một khi nội dung chiếu vào là `<button>` hay `<span tabindex="0">`. Chúng **không** là một khi nội dung chiếu vào là một component Core tự dựng control bên trong — [`Check.md`](./Check.md), [`Input.md`](./Input.md), [`Autocomplete.md`](./Autocomplete.md): thuộc tính rơi lên host của component, còn focus ở `<input>` bên trong, và trình đọc màn hình không đọc gì cả.
-
-Bốn khoản dưới đây là hợp đồng, người dựng phải khớp cả bốn:
+🛑 **`aria-describedby` phải nằm trên phần tử NHẬN FOCUS, không trên phần tử được gắn directive.** Hai thứ là một khi neo là `<button>` hay `<span tabindex="0">`; chúng không là một khi neo là component Core tự dựng control bên trong — `core-checkbox` ([`Checkbox.md`](./Checkbox.md)), `form-field`, `combobox`: thuộc tính rơi lên host của component, còn focus ở `<input>` bên trong, và trình đọc màn hình không đọc gì cả.
 
 | Khoản | Luật |
 | --- | --- |
-| `id` phần tử mô tả | Là **bề mặt công khai** của `Tooltip` — nơi gọi đọc được nó qua một tham chiếu template |
-| Ai ghi thuộc tính | Component nào tự dựng phần tử nhận focus bên trong thì **chính nó** ghi, qua input `describedBy` của nó. Lớp bọc **thôi** ghi lên host của component đó. 🛑 Hai nơi cùng ghi một thuộc tính là hai nơi sẽ giẫm lên nhau, và bên thua không cố định |
-| Nhiều nguồn mô tả | `describedBy` nhận **danh sách `id` cách nhau bằng dấu cách**. Thứ tự trong `aria-describedby` là thứ tự đọc, nên `id` dòng lỗi và dòng gợi ý của [`FormRow.md`](./FormRow.md) đứng **trước**, `id` lời chú đứng **sau** — thứ đang chặn người dùng đi tiếp phải được đọc trước |
-| Quên nối | Phải **báo lúc phát triển**, không im lặng. Cách dò do người dựng chọn; spec chỉ đòi nó không im — cùng lý do với ràng buộc "đúng MỘT phần tử chiếu vào" ở §API dự kiến |
+| Nhận biết | Phần tử neo có selector dạng component — tên thẻ có dấu gạch ngang |
+| Ai ghi (2026-11-12) | **Directive tự ghi** `aria-describedby` lên phần tử **đang giữ focus** trong vỏ — đích của `focusin`; hiện bằng rê chuột thì phần tử đang focus trong vỏ, không có thì chính vỏ. Đổi phần tử thì gỡ mô tả ở phần tử cũ. Nơi dùng **không** nối `describedBy` hay đọc `describedById` nữa — hai thứ đó không còn trong API. Phần tử mang `[coreTooltip]` tự nhận focus thì không đổi gì |
+| Nhiều nguồn mô tả | Directive **thêm** `id` của mình vào cuối `aria-describedby` đang có (không ghi đè); `id` dòng lỗi và gợi ý do component tự đặt nên đứng **trước**, `id` lời chú **sau** — thứ đang chặn người dùng đi tiếp phải được đọc trước |
+| Quên nối | Không còn chỗ quên: việc nối nằm trong directive. Ca ghim: hai ca của khối `CoreTooltip on a wrapper around the focused control` ở `tooltip/src/tooltip.spec.ts` |
 
-Cái giá, nói thẳng: nơi gọi phải nhớ thêm một bước mỗi lần bọc một component Core. Đó chính là lý do khoản thứ tư không bỏ được — một lời chú rơi khỏi trình đọc màn hình là thứ **không ai nhìn thấy**, kể cả người vừa dựng xong màn và bấm thử.
+Quyết định này **đổi hành vi chung** của tooltip so với hợp đồng 2026-11-10 (`describedBy` do component ghi) — lý do `nghiep-vu`: giữ chức năng đọc lý do khoá của ô khoá ở màn ma trận phân quyền.
 
-### Bàn phím — đã chốt
+### Bản đồ phím
 
-Lớp bọc nghe **`focusin` / `focusout` trên chính host**, không dùng đường `focus` của thư viện. `focusin`/`focusout` nổi bọt nên phần tử neo chiếu vào nhận focus thì lớp bọc biết; `focus`/`blur` thì không, và đó là lý do đường của thư viện không dùng được ở hình dạng bọc (bảng đầu tệp).
+Mẫu WAI-ARIA APG *Tooltip*. Tooltip không phải điểm dừng Tab — phím do phần tử neo nhận.
 
-Hai hệ quả bắt buộc:
+| Phím | Hành vi |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Focus vào phần tử neo → panel hiện ngay; rời focus → đóng |
+| `Escape` | Đóng panel; **focus ở nguyên phần tử neo**. Bắt ở `document` ở pha capture, và chỉ khi panel đang mở: sự kiện bị chặn lan truyền, nên `Escape` **chỉ** đóng tooltip, không đóng thêm `drawer`, `dialog` hay `menu` bao quanh. Bấm `Escape` lần nữa mới đóng chúng |
 
-1. **Giữ `tooltipEvent` của thư viện ở `'hover'`** (đúng mặc định của nó) để thư viện không gắn thêm một cặp `focus`/`blur` lên host — hai đường cùng mở một hộp là hai đường sẽ lệch nhau ở ca biên.
-2. **`Escape` do lớp bọc tự lo.** Thư viện chỉ đăng ký lắng nghe `Escape` bên trong nhánh mở có độ trễ, mà đường bàn phím cố ý không đi qua nhánh đó (§Trạng thái: bàn phím hiện ngay). Lớp bọc đăng ký và gỡ lắng nghe của riêng nó.
+## API
 
-### Thời lượng chuyển tiếp — đã chốt
+Directive `CoreTooltip`, selector `[coreTooltip]`, không `exportAs`. Panel là `CoreTooltipPanel` (`core-tooltip-panel`) nội bộ, xuất ra để overlay dựng.
 
-🛑 **Spec KHÔNG đặt thời lượng hiện/ẩn. Thư viện quyết, Core nhận.** Người dùng chốt ngày 2026-09-23, sau khi đối chiếu mã thư viện đang cài.
+Checklist ở [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §6.1, luật F70 — đúng tám dòng:
 
-Ba khoản của luật này, đọc như một:
+| # | Mục | Có / không áp dụng | Tên input, output, slot, khoá dịch, token hoặc lý do |
+| --- | --- | --- | --- |
+| 1 | Bốn quy ước | Có | `input()` dạng hàm; không `input.required` — rỗng là hợp lệ và tắt tooltip; tên trung tính nghiệp vụ; không `ViewChild` |
+| 2 | Điểm mở rộng bằng content projection | Không áp dụng | nội dung là chuỗi một câu; nội dung giàu thuộc [`Popover.md`](./Popover.md) |
+| 3 | `ControlValueAccessor` | Không áp dụng | không phải control biểu mẫu |
+| 4 | `input()`, `model()`, `output()` | Có | năm `input()`; không `model()` — trạng thái mở không là hợp đồng công khai, đọc bằng `show()`/`hide()`; không `output()` |
+| 5 | Chuỗi ghi đè qua khoá dịch | Không áp dụng | không chuỗi mặc định; chữ do nơi gọi truyền đã dịch |
+| 6 | Token tầng component | Có | nhóm `--core-tooltip-*` ở bảng *Token dùng*, hàng `tooltip` ở [`../DESIGN.md`](../DESIGN.md) §12.4 |
+| 7 | Harness | Chưa có | nợ — mục *Harness* |
+| 8 | API công khai ổn định | Có | Đổi tên hay giá trị mặc định của một input là thay đổi phá vỡ: mục *Dự án phải làm gì* trong `CHANGELOG.md` ([`../../quy-uoc/repo-artifact.md`](../../quy-uoc/repo-artifact.md) §15.2) |
 
-| Chiều | Luật | Vì sao là thế |
-| --- | --- | --- |
-| Hiện | Mờ dần bằng `opacity`, **thời lượng của thư viện** | Vòng mờ dần chạy bằng `requestAnimationFrame` ghi `opacity` **nội tuyến**, không đọc CSS. Con số là đối số truyền thẳng trong mã thư viện, không phải một tuỳ chọn — không input nào, không biến CSS nào với tới |
-| Ẩn | **Không có chuyển tiếp.** Hộp biến mất ngay | Đường ẩn của thư viện gỡ hộp khỏi DOM bằng một lời gọi đồng bộ. Không có gì để làm chậm lại, kể cả bằng CSS: phần tử không còn ở đó nữa |
-| `prefers-reduced-motion: reduce` | **Vẫn bắt buộc bỏ hẳn phần mờ dần** | Khoản duy nhất trong ba khoản mà Core thắng được, và nó **đang đạt**. Đè được vì một khai báo `!important` thắng khai báo nội tuyến mà vòng mờ dần ghi ra — xem bảng đầu tệp. Cơ chế chung (khối giảm chuyển động toàn cục với tới tới đâu) ở [`../DESIGN.md`](../DESIGN.md) §7; đây là ca chứng minh của nó |
-
-**Vì sao không đổi nền để lấy lại quyền đặt thời lượng.** Đổi sang tự dựng thì thời lượng lại là CSS và `--dur-fast` áp được. Cái giá bị từ chối: hệ sẽ có **hai nền lớp nổi song song** — một lớp nổi bọc thư viện cho [`Menu.md`](./Menu.md), [`Dialog.md`](./Dialog.md), [`Drawer.md`](./Drawer.md), và một lớp nổi tự dựng chỉ cho tooltip. Hai cơ chế định vị, hai cách xử lý cuộn trang, hai chỗ hỏng khi nâng cấp. Một chênh lệch thời lượng mà người dùng không đo được bằng mắt không mua nổi cái giá đó.
-
-⚠️ **Đây là ngoại lệ của [`../CLAUDE.md`](../CLAUDE.md) §5, không phải một lần lật chiều cập nhật.** Chiều "`Design/` quyết, code áp" vẫn đứng cho mọi khoản còn lại của tệp này. Riêng khoản thời lượng, spec **nhường quyền** — và nhường một cách công khai, vì cách nói dối rẻ nhất ở chỗ này là giữ nguyên `--dur-fast` trong bảng token rồi để mọi người tưởng nó có hiệu lực.
-
-## API dự kiến
+Chi tiết:
 
 | Tên | Chiều | Kiểu | Mặc định | Ghi chú |
 | --- | --- | --- | --- | --- |
-| `text` | input | `string` | — | **Bắt buộc.** Rỗng thì không dựng gì — xem trạng thái `empty` |
-| `variant` | input | `'label' \| 'hint'` | `'label'` | Mặc định là dạng ngắn nhất, sai theo hướng an toàn |
-| `position` | input | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Chỉ là **hướng ưu tiên**; component tự lật khi không đủ chỗ |
-| `delay` | input | `number` | `320` | Mili-giây, **chỉ áp cho chuột**. Bàn phím luôn hiện ngay, không nhận giá trị này. Vì sao là một con số chứ không phải một token: xem dưới |
-| `disabled` | input | `boolean` | `false` | Tắt tooltip mà không phải gỡ nó khỏi template |
+| `coreTooltip` | `input` | `string` | `''` | Nội dung. Rỗng sau `trim` thì không dựng gì. Đổi khi panel đang hiện thì panel cập nhật theo |
+| `coreTooltipPosition` | `input` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Hướng ưu tiên |
+| `coreTooltipDisabled` | `input` | `boolean` | `false` | Tắt mà không gỡ khỏi template |
+| `coreTooltipDelay` | `input` | `number` | giá trị của `--core-motion-delay-tooltip` | Mili-giây, **chỉ cho chuột**; bàn phím luôn hiện ngay. Tham số hành vi chỉ đi vào TypeScript — cách đọc token: `Cần chốt` #5 |
+| `coreTooltipDelegate` | `input` | `string \| null` | `null` | **Chế độ ủy quyền:** chuỗi là bộ chọn CSS của các phần tử con nhận lời chú; chỉ thị đặt trên một phần tử chứa (thân bảng), nghe `pointerover`, `focusin` ở phần tử chứa và dựng một panel dùng chung cho phần tử khớp. `null` = chế độ thường (lời chú của chính phần tử mang chỉ thị). Dùng cho ô bị cắt của lưới: ô không cần chỉ thị riêng. Chữ là nội dung chữ của ô, đã có sẵn trong DOM nên **không nối `aria-describedby`** (không đọc đôi) — lời chú ở đây là phần bổ sung cho chuột; hướng, độ trễ, `Esc`, đóng khi cuộn theo chế độ thường. Cú pháp chờ `Cần chốt` #7 |
+| `show()` · `hide()` | phương thức | `(event?: Event) => void` · `() => void` | — | Mở, đóng bằng mã; `show` nhận `focusin` đã mở nó để chọn phần tử nhận mô tả |
+| ~~`describedById`~~ | — | — | — | **Bỏ**: directive tự nối mô tả, không còn bề mặt công khai |
+| ~~`TOOLTIP_DEFAULT_OPTIONS`~~ | — | — | — | **Bỏ** — không có trong mã sinh; mặc định độ trễ và hướng nằm ở chính hai input. Dự án đổi nhịp thì truyền `coreTooltipDelay` ở nơi gắn |
 
-Không có output. Tooltip không phát sự kiện nào ra ngoài — nó không phải một điểm tương tác.
+Không có `output()`: tooltip không phát sự kiện, nó không phải điểm tương tác.
 
-🛑 **Không có input `for`.** Phần tử neo đi vào bằng nội dung chiếu, không bằng một tham chiếu template — xem ngay dưới.
+Directive gắn lên chính phần tử neo nên **không thêm hộp** vào bố cục — khác lớp bọc của bản cũ, vốn buộc host `inline-flex` và đúng một phần tử chiếu vào.
 
-`Tooltip` là component **dumb** ([`../COMPONENTS.md`](../COMPONENTS.md) §5).
+Tooltip không nhận nội dung giàu hơn một chuỗi. Nội dung giàu hay bấm được là việc của `popover`, không phải tooltip.
 
-### Hình dạng — bọc, không phải `for`. Đã chốt
+### Khoá i18n
 
-Phần tử neo là **nội dung chiếu vào** lớp bọc:
+Không áp dụng — directive không có chuỗi mặc định. Mọi chữ tooltip do nơi gọi dịch trước khi truyền, và chữ rỗng thì tooltip không dựng gì.
 
-```text
-<app-tooltip [text]="…">
-  <button …>…</button>
-</app-tooltip>
-```
+### Harness
 
-**Vì sao không phải `<app-tooltip [for]="neo">`:** §Nền đã chốt bọc thư viện, và thư viện chỉ vào được bằng cách gắn directive của nó lên **chính host** của lớp bọc. Một input `for` đòi gắn directive lên một phần tử mà lớp bọc không sở hữu — Angular không cho, nên `for` đồng nghĩa với việc bỏ thư viện và tự viết lại phần định vị lớp nổi, đúng nhóm hành vi mà [`../COMPONENTS.md`](../COMPONENTS.md) §4 xếp là "khó" và cố ý đi bọc.
+**Không có harness ở mã** — không tệp `*.harness.ts` dưới `src/FE/src/app/shared/components/tooltip/` (đọc mã 2026-11-12); entry point NXT không mang harness.
 
-Ba ràng buộc đi kèm, cả ba đều là hợp đồng người dựng phải khớp:
+**Nợ — `test-engineer` quyết cần hay không, `frontend-expert` dựng:** `TooltipHarness` (`[coreTooltip]`) khi ca nơi dùng cần — rê chuột, rời chuột, focus, rời focus, `Escape`; đọc trạng thái hiện và chữ của panel. Panel nằm trong vùng chứa overlay ngoài cây của host, nên harness tìm nó bằng `documentRootLocatorFactory()`. Đợi độ trễ chuột thuộc harness (`forceStabilize`), không thuộc nơi dùng; spec đặt `coreTooltipDelay` nhỏ nếu cần, không dùng `fakeAsync` (ADR-0130).
 
-| Ràng buộc | Vì sao |
-| --- | --- |
-| **Đúng MỘT phần tử chiếu vào.** Không phải một text node trần, không phải nhiều phần tử anh em | §Accessibility phải đặt `aria-describedby` lên một phần tử thật và xác định được. Không đúng một phần tử thì lớp bọc **không dựng gì** và báo lỗi lúc phát triển — im lặng bỏ qua là cách một tooltip biến mất mà không ai biết |
-| **Host có hộp riêng, không dùng `display: contents`** | Thư viện căn vị trí bằng hình chữ nhật của chính host. Phần tử `display: contents` không sinh hộp, nên hình chữ nhật đó rỗng và hộp nổi rơi về góc màn hình. Chốt `inline-flex`: ôm sát nội dung, không đổi chiều dòng chữ |
-| **Nơi gọi biết là có một hộp chen vào** | Hệ quả trực tiếp của dòng trên |
+## Ngoại lệ so với nguồn hình thức
 
-Cái giá của ràng buộc thứ ba, nói thẳng: ca "ô bảng đã bị cắt bằng dấu ba chấm" ở §Khi nào dùng không còn bọc được một cách vô tư — `text-overflow: ellipsis` cần chính phần tử mang chữ là phần tử bị cắt, nên phần tử bên trong phải tự đặt `min-width: 0` và `max-width: 100%`. Ba nơi gọi hôm nay (bảng đầu tệp) không dính ca này. Ca đó sẽ dính khi [`DataTable.md`](./DataTable.md) dựng cờ cắt theo cột — câu hỏi #3 ở §Cần chốt, và một phần lý do của câu hỏi #1 ở đó.
+Không có. Chuẩn đo là `offering-help` — macOS đã dịch theo [`../DESIGN.md`](../DESIGN.md) §1.2. Hiện khi focus bằng bàn phím ngay, `Esc` đóng, chuột vào được panel, không tự tắt: luật web LW2 (hàng 43), không lặp ở đây. Panel xuống dòng khi quá `--core-tooltip-max-width`: `offering-help` chỉ đòi lời chú ngắn, không đòi một dòng. Phần tử nhận `aria-describedby` là phần tử đang giữ focus trong vỏ: hàng 74, luật web LW9; ca ma trận phân quyền đọc lý do khoá là hàng 68 (lệnh không làm được kèm lý do).
 
-### `delay` là tham số hành vi, không phải token chuyển động
+## Ổn định bố cục, hiệu năng
 
-**Mặc định là `320` mili-giây, quyết ở chính tệp này; code khai đúng một hằng số có tên và trỏ về đây.** Không token, không `getComputedStyle`.
-
-Ba lý do:
-
-1. **Giá trị này không bao giờ xuất hiện trong CSS.** Nó đi thẳng vào TypeScript. Cho nó một CSS custom property chỉ để TypeScript đọc ngược lại bằng `getComputedStyle` là một vòng tròn không mua được gì, và trong `src/FE` chưa có mã sản phẩm nào đọc token lúc chạy.
-2. **`--dur-slow` đang mang một nghĩa khác.** [`../DESIGN.md`](../DESIGN.md) §7 giao nó cho *thời lượng một chuyển tiếp chậm*; mượn nó làm *độ trễ chờ trước khi hiện* là hai nghĩa trên một giá trị. Ai chỉnh lại nhịp bay vào của [`Toast.md`](./Toast.md) sẽ đổi luôn độ trễ tooltip mà không biết mình vừa đổi.
-3. **Chiều cập nhật không đổi.** [`../CLAUDE.md`](../CLAUDE.md) §5: `Design/` quyết, code áp. Con số quyết ở đây; hằng số trong code chỉ là chỗ áp, đúng như một tên token là chỗ áp.
-
-Thời lượng **chuyển tiếp** hiện/ẩn là một thứ khác hẳn, và nay **không** là token nào cả: thư viện quyết nó, spec không đặt số (§Accessibility, "Thời lượng chuyển tiếp"). Nên `delay` và thời lượng chuyển tiếp không chỉ khác nghĩa — chúng còn khác **chủ**: `delay` do tệp này quyết, thời lượng chuyển tiếp thì không.
+- **Bố cục:** tooltip là lớp nổi neo qua CDK, không chiếm chỗ; hiện, ẩn, lật hướng, đóng khi cuộn đều không đổi kích thước hay vị trí của phần tử neo và phần tử liền kề; directive không thêm hộp vào bố cục.
+- **Hiệu năng:** theo [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): không `backdrop-filter`, không bóng; chuyển động chỉ `opacity`.
 
 ## Do / Don't
 
 - ✅ Coi tooltip là thứ **thêm vào**, không phải thứ mang thông tin duy nhất.
-- ✅ Hiện ngay khi nhận focus bàn phím; chỉ chuột mới phải chờ.
-- ✅ Giữ nội dung trong hai dòng.
-- ✅ Luôn có mũi nhọn chỉ về phần tử neo.
-- ❌ Không dùng tooltip làm nhãn cho `IconButton`.
+- ✅ Gắn lên phần tử nhận focus: nút, liên kết, control.
+- ✅ Giải thích nút bị vô hiệu bằng lý do cụ thể — và dùng `aria-disabled` (không `disabled`) hay `readonly` để phần tử vẫn nhận focus và lý do tới được người dùng bàn phím.
+- ✅ Giữ nội dung trong hai dòng; không lặp lại nhãn đã hiển thị.
+- ✅ Gắn `coreTooltip` lên vỏ hay lên chính control: directive tự nối mô tả vào phần tử đang giữ focus.
+- ❌ Không dùng tooltip làm nhãn cho nút icon: luôn có `aria-label`.
+- ❌ Không gắn tooltip lên nút đã có chữ thấy được — nó chỉ lặp lại tên; nút chỉ icon thì lời chú tả hành động (hàng 43 bảng dịch). Nút chỉ icon thì nơi dùng tự gắn `coreTooltip` — `Button` không tự dựng tooltip; người dùng chốt 2026-11-16, [`Button.md`](./Button.md) *Cần chốt* 7.
 - ❌ Không đặt liên kết, nút, hay bất cứ thứ gì bấm được vào trong.
 - ❌ Không tô màu trạng thái cho tooltip.
-- ❌ Không hiện tooltip cho phần tử mà nhãn của nó đã nói đúng điều đó — trình đọc màn hình sẽ đọc hai lần.
-- ❌ Không đặt thông tin bắt buộc phải biết vào tooltip: người dùng di động sẽ không bao giờ thấy nó.
-- ❌ Không chiếu nhiều phần tử, hay chữ trần, vào `app-tooltip` — §API đòi đúng một phần tử.
+- ❌ Không đặt thông tin bắt buộc phải biết vào tooltip: người dùng cảm ứng không bao giờ thấy nó.
+- ❌ Không tự ghi `aria-describedby` cho lời chú ở nơi dùng — directive đã ghi.
+- ❌ Không ghi `z-index` bằng số cho lớp nổi.
 
 ## Cần chốt
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | `320`ms có đúng là độ trễ tốt không? Ngắn quá thì tooltip nhảy ra khi con trỏ chỉ đi ngang; dài quá thì người dùng bỏ cuộc trước khi nó kịp hiện. Con số hiện tại kế thừa từ `--dur-slow` chứ chưa ai đo trên ứng dụng chạy | Khi có ứng dụng chạy để thử |
-| 2 | Ca "ô bảng cắt ba chấm" ghép vào [`DataTable.md`](./DataTable.md) ra sao khi hộp `inline-flex` của lớp bọc chen vào giữa ô và chữ? Hoặc cột tự đặt `min-width: 0` / `max-width: 100%`, hoặc `DataTable` không đi qua `app-tooltip` cho ca này | Khi dựng cờ cắt theo cột của `DataTable`. Không còn phụ thuộc câu hỏi nền — nền đã chốt giữ nguyên 2026-09-23, nên ràng buộc "host có hộp riêng" là ràng buộc cố định phải thiết kế quanh nó, không phải thứ chờ một quyết định khác gỡ hộ |
-| 3 | Có cần một component `Popover` riêng cho nội dung giàu và bấm được không? Hôm nay chưa có, và mọi nhu cầu kiểu đó đang bị đẩy sang `Dialog` — chấp nhận được nhưng nặng tay với những ca nhỏ | Sau F3 — dự án hạ nguồn đầu tiên có nhu cầu thật |
+| 1 | **Đã chốt 2026-11-13:** khoảng cách panel – phần tử neo là token `--core-tooltip-offset` ở [`../DESIGN.md`](../DESIGN.md) §12.4, áp cả bốn hướng; mã còn 6px và 8px viết cứng trong TypeScript — `frontend-expert` đổi theo token | Đã trả lời |
+| 2 | Các vùng cuộn của khung ứng dụng — `main` và khung bảng — không phải `window`. Chiến lược cuộn `close` của CDK chỉ theo dõi vùng cuộn đã đăng ký `cdkScrollable`; thiếu thì panel **không đóng** và trôi khỏi neo khi cuộn. Việc đăng ký thuộc spec `app-shell` và `Table` | `design-expert`, lượt `app-shell` (pha 4) và `Table`; `frontend-expert` khi dựng |
+| 3 | ~~Ma trận phân quyền gắn tooltip lên một `<span>` không nhận focus để hiện mã quyền~~ — người dùng và trình đọc màn hình chỉ dùng bàn phím không xem được mã quyền (WCAG 2.1.1 và 1.4.13, [`../../wiki-core/fe/15-accessibility.md`](../../wiki-core/fe/15-accessibility.md)) | **Đã đóng 2026-11-11** (phiên chính chốt, `docs/Design/CLAUDE.md` §5 — Design là nguồn): ma trận **hiện `code` thành dòng phụ dưới nhãn và bỏ tooltip** — mã luôn thấy, không cần điểm dừng Tab; thay cho cách "giữ tooltip + `tabindex="0"`" chốt sáng cùng ngày. Đã dựng: `src/FE/src/app/platform/quan-tri/phan-quyen/pages/ma-tran/ma-tran-phan-quyen.page.html`, chuỗi `<span class="ma-tran__ma">{{ hang.code }}</span>` (đọc mã 2026-11-11); màn ma trận đã bỏ 2026-11-18 (ADR-0159), tệp spec của nó là tài liệu lịch sử |
+| 4 | **Đã trả lời 2026-11-16 (người dùng):** hướng mặc định của `coreTooltipPosition` là `top`; CDK tự lật xuống ở thanh trên | Đã trả lời |
+| 5 | `--core-motion-delay-tooltip` là token CSS còn `coreTooltipDelay` đi vào TypeScript: đọc token lúc chạy hay chốt hằng số trùng giá trị token (mã hôm nay 300 ms, token 350 ms) | `frontend-expert`; `architect` nếu chạm ranh giới `core/` ↔ `shared/` |
+| 6 | **Đã trả lời 2026-11-16 (người dùng):** hiện ngay khi focus và xuống dòng khi quá bề rộng tối đa (từng là ngoại lệ #1, #3, `tro-nang`; từ lượt ADR-0153 thuộc LW2, hàng ngoại lệ gỡ) | Đã trả lời |
+| 7 | Cú pháp chế độ ủy quyền `coreTooltipDelegate`: bộ chọn CSS của phần tử con có đủ không, hay cần chỉ rõ nguồn chữ (nội dung chữ hay một thuộc tính `data-*`) và điều kiện hiện (chỉ khi ô bị cắt: `scrollWidth` lớn hơn `clientWidth`)? Đề xuất: bộ chọn CSS, chữ lấy từ nội dung chữ của ô, chỉ hiện khi ô bị cắt | `frontend-expert` cùng spec [`DataGrid.md`](./DataGrid.md) |
 
-**Hai câu hỏi đã đóng ngày 2026-09-23**, ghi lại đây để người đọc sau không mở lại chúng như thể chưa ai xét: **nền bọc thư viện hay tự dựng** (chốt: giữ bọc — lý do ở dòng `Nền` đầu tệp) và **thời lượng hiện/ẩn có theo `--dur-fast` không** (chốt: không, thư viện quyết — luật ở §Accessibility, "Thời lượng chuyển tiếp"). Cả hai đóng bằng quyết định của người dùng, không bằng một thay đổi code.
+## Danh sách hành vi của bản cũ và phân loại
+
+[ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 17, [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §11.2. Nguồn: spec `Tooltip` cũ, unit test của lớp bọc cũ, các spec ghim ở `platform/`, `e2e/giu-hanh-vi/`, khảo sát API 2026-11-09.
+
+Viết tắt tệp ca, đường dẫn tính từ `src/FE/`: **[TC]** = `src/app/shared/ui/tooltip/tooltip.component.spec.ts` — tệp ca của bản cũ, đã xoá cùng bản cũ 2026-11-10; tên ca ở bảng giữ làm nguồn gốc hành vi; **[TN]** = `src/app/shared/ui/tooltip/tooltip-noi-dung.spec.ts` — tệp ca của bản cũ, đã xoá cùng bản cũ 2026-11-10; tên ca ở bảng giữ làm nguồn gốc hành vi; **[VT]** = `src/app/platform/quan-tri/vai-tro/pages/danh-sach/danh-sach-vai-tro.giu-hanh-vi-tooltip.spec.ts`; **[MT-TT]** = `src/app/platform/quan-tri/phan-quyen/pages/ma-tran/ma-tran-phan-quyen.giu-hanh-vi-tooltip.spec.ts`; **[MT-NL]** = `src/app/platform/quan-tri/phan-quyen/pages/ma-tran/ma-tran-phan-quyen.page.giu-hanh-vi-nhap-lieu.spec.ts`; **[E2E]** = `e2e/giu-hanh-vi/lop-noi-menu-tooltip.spec.ts`. Nơi dùng hôm nay: `ma-tran-phan-quyen.page.html` (mã quyền, lý do ô khoá), `filter-chip.component.html` (lý do chip khoá), và mục menu khoá — chủ là [`Menu.md`](./Menu.md).
+
+| # | Hành vi của bản cũ | Phân loại | Ca đang ghim |
+| --- | --- | --- | --- |
+| 1 | Focus bàn phím hiện lời chú **ngay**; rê chuột phải chờ độ trễ; rê qua rồi rời trước hết độ trễ thì không bao giờ hiện | **giữ** | [TC] `nút bên trong nhận focus bàn phím → hộp nổi hiện NGAY (không chờ delay)`; `rê chuột thì PHẢI chờ — cùng một hộp, hai nguồn mở khác nhau`. [VT] `focus bàn phím vào chip → hộp lời chú hiện NGAY (không chờ độ trễ của chuột)`; `rê chuột lên chip → hộp lời chú hiện đúng lý do, KHÔNG hiện ngay mà sau một độ trễ`. [MT-TT] `rê chuột lên ô khoá → hộp lời chú hiện đúng lý do, KHÔNG hiện ngay mà sau một độ trễ`; `rê qua rồi rời trước hết độ trễ → hộp lời chú không bao giờ hiện (con trỏ chỉ đi ngang)` |
+| 2 | Độ trễ chuột `320` ms (hằng `TOOLTIP_DELAY_CHUOT_MS`) — spec cũ ghi con số kế thừa từ `--dur-slow`, chưa ai đo | **bỏ có chủ đích.** theo NXT: `300` ms. Chênh 20 ms, không đo được bằng mắt; bỏ luôn lý do mượn nghĩa của `--dur-slow` | [TC] `mặc định của input delay là hằng số trỏ về spec, không phải một con số rải trong template` — đổi giá trị mong đợi, chỗ trỏ về `TOOLTIP_DEFAULT_OPTIONS` |
+| 3 | `Escape` đóng lời chú mà không lấy mất focus | **giữ.** Thêm theo NXT: `Escape` chỉ đóng tooltip, không đóng `drawer`/`dialog` bao quanh (câu hỏi "tooltip nằm trong `FilterPanel`") | [TC] `Escape đóng hộp nổi mà KHÔNG lấy mất focus khỏi phần tử neo`. [VT] `Escape khi hộp đang hiện → hộp ẩn nhưng focus VẪN ở chip`. Ca *tooltip trong drawer: `Escape` đóng tooltip, drawer ở lại*: *chưa có ca* |
+| 4 | Rời focus khỏi phần tử neo thì đóng | **giữ** | [TC] `rời focus ra ngoài lớp bọc → hộp nổi đóng`. [VT] `rời focus khỏi chip → hộp lời chú ẩn` |
+| 5 | Rời chuột khỏi phần tử neo thì đóng | **giữ.** NXT thêm: chuột vào panel thì panel giữ mở, đóng sau một khoảng ngắn khi rời cả hai | [MT-TT] `rời chuột khỏi ô khoá → hộp lời chú biến mất`; `rời chuột khỏi tên quyền → hộp lời chú biến mất` |
+| 6 | Chữ rỗng thì không dựng gì: không hộp, không mô tả, focus không mở hộp | **giữ** | [TC] `nội dung rỗng → không dựng gì: không phần tử mô tả, focus không mở hộp` — đổi phép đo, hết phần tử mô tả thường trực. [MT-TT] `ô KHÔNG khoá (…): không mô tả nào — chữ rỗng thì không dựng gì`; `rê chuột lên ô KHÔNG khoá → không hộp lời chú nào`; `ô khác của vai trò hệ thống (quyền đọc người dùng) không khoá → không mô tả` |
+| 7 | `disabled` tắt lời chú và bật lại được mà không gỡ khỏi template | **giữ** | [TC] `disabled tắt cả hai kênh, và bật lại được mà không phải gỡ khỏi template` — đổi phép đo, hết "hai kênh" |
+| 8 | **Mô tả thường trực — "kênh nghe".** Phần tử `.sr-only role="tooltip"` luôn có mặt, `aria-describedby` gắn thường trực, nên lời chú tới trình đọc màn hình kể cả khi hộp chưa bao giờ hiện | **bỏ có chủ đích.** theo NXT: panel và `aria-describedby` chỉ có khi tooltip hiện (focus hiện đồng bộ nên mô tả có mặt khi control được đọc). Thua gì: người dùng trình đọc màn hình duyệt bằng con trỏ ảo, không đưa focus vào control, không nghe lời chú. Bù: ô khoá của ma trận chuyển sang `readonly` nhận focus (hàng 5 của [`Checkbox.md`](./Checkbox.md)), chip khoá đã có `tabindex="0"`. Nếu người dùng không duyệt: giữ mô tả thường trực bằng `AriaDescriber` của `@angular/cdk/a11y` qua một input `appTooltipDescription: 'khi-hien' \| 'luon'` — thêm vào bảng API | [TC] `aria-describedby của phần tử neo trỏ đúng phần tử mô tả — không trỏ vào hộp nổi`. [VT] `chip đơn vị: phần tử neo mang mô tả = lý do khoá, có sẵn từ đầu (kênh nghe)`. [MT-TT] `ô khoá (…): <input> thật mang mô tả = lý do khoá, có sẵn từ đầu`. [MT-NL] `lý do khoá được NỐI vào ô qua aria-describedby: mô tả của ô khoá là câu lý do` — bốn ca đổi **thời điểm** đo: sau khi focus, không lúc nghỉ |
+| 9 | Phần tử neo là component Core: `aria-describedby` nằm trên phần tử nhận focus bên trong; lớp bọc thôi ghi lên host; quên nối thì báo lúc phát triển | **giữ ý, đổi cơ chế (2026-11-12).** Directive tự nối vào phần tử đang giữ focus; không còn `describedBy`, `describedById` và cảnh báo "quên nối". Hợp đồng ở mục *Phần tử neo là một component Core* | [TC] `lớp bọc KHÔNG ghi lên host component; id đi tới <input> thật qua describedBy`; `nơi gọi QUÊN nối describedBy → báo lúc phát triển, không im lặng`. [TN] `laComponent — dấu hiệu "neo tự dựng control bên trong"` (hai ca); `daNoiMoTa` (bốn ca); `cảnh báo lúc phát triển — im lặng là cách lời chú biến mất mà không ai biết` (ba ca) |
+| 10 | Lớp bọc đòi **đúng MỘT phần tử chiếu vào**, host có hộp riêng `inline-flex`, và báo lỗi lúc phát triển nếu nội dung chiếu sai | **bỏ có chủ đích.** hết đối tượng — directive gắn lên chính phần tử neo, không còn lớp bọc, không còn nội dung chiếu, không thêm hộp vào bố cục. Lý do tồn tại của ràng buộc (nền thư viện chỉ vào được qua host của lớp bọc) mất cùng nền | [TN] `doNoiDungChieuVao — §Hình dạng, ràng buộc 1` (bảy ca). [TC] `host có hộp riêng (inline-flex) — display: contents làm hình chữ nhật neo rỗng`; `nội dung chiếu vào không đúng một phần tử → không dựng tooltip nào và báo lỗi lúc phát triển` — xoá cùng bản cũ |
+| 11 | `@media (hover: hover)` chỉ tắt đường chuột; hộp mở bằng bàn phím vẫn hiện trên thiết bị không rê được | **giữ** — NXT không nói tới thiết bị không rê được; luật này do CoreAndSkill chốt, đứng nguyên | *chưa có ca* — bản cũ chỉ ghim bằng khối CSS |
+| 12 | Tắt phần nhìn dưới `$bp-sm`, phần mô tả ẩn còn nguyên | **bỏ có chủ đích.** NXT không có. Phần lớn ca màn nhỏ nay do hàng 11 lọc (thiết bị cảm ứng không rê được); phần còn lại — cửa sổ hẹp trên máy có chuột — hiện như bình thường. Hết phần mô tả thường trực nên vế "mô tả ẩn còn nguyên" mất cùng hàng 8 | *chưa có ca* |
+| 13 | Mũi nhọn chỉ về phần tử neo là bắt buộc (spec cũ; PrimeNG vẽ sẵn) | **bỏ có chủ đích.** NXT không có mũi nhọn — panel cách neo một khe cố định và tự lật. Rủi ro đã ghi ở spec cũ: hai nút sát nhau thì không nói được lời chú cho nút nào | [E2E] `rê chuột lên tên quyền: hộp lời chú hiện sát tên quyền` — phép đo khoảng cách tới neo đổi theo khe mới |
+| 14 | Hai biến thể `label`/`hint`, phân theo độ dài; mã cũ cho chúng trông giống hệt | **bỏ có chủ đích.** theo NXT, một biến thể; "một câu ngắn" là hướng dẫn nội dung, không phải input | *chưa có ca* |
+| 15 | Hướng ưu tiên `top`/`bottom`/`left`/`right`, tự lật | **giữ.** Đổi tên hai giá trị `left`/`right` thành `start`/`end` theo toạ độ logic. Nơi dùng gọi hướng `left` (lý do mục menu khoá) đổi theo | *chưa có ca* |
+| 16 | Lời chú mở từ trong `dialog` hiện **trên** hộp; thang lớp quyết thứ tự | **giữ** — CDK, top layer, lớp mở sau nằm trên: [`../DESIGN.md`](../DESIGN.md) §6.4 luật 1 | *chưa có ca* cho tooltip; ca thứ tự lớp ở `src/app/platform/shell/lop-chong.spec.ts` do `Toast` giữ |
+| 17 | Cuộn vùng cuộn khi lời chú đang hiện: ẩn hẳn, hoặc vẫn sát chữ neo (ca chấp nhận cả hai) | **giữ** — theo NXT: **đóng** khi cuộn. Việc vùng cuộn đăng ký `cdkScrollable` thuộc `app-shell`, `Table` — `Cần chốt` #2 | [E2E] `cuộn vùng cuộn gần nhất khi lời chú đang hiện: ẩn hẳn hoặc vẫn sát chữ neo`. **F-04:** ca không khẳng định đã cuộn được — thêm `expect(await cuonCacVungCha(…)).toBeGreaterThan(0)` như ca của menu (việc của `test-engineer`) |
+| 18 | Tooltip trên phần tử **không nhận focus**: mã quyền ở ma trận gắn lên một `<span>`, chỉ dùng được bằng chuột | **Nơi dùng ma trận đã bỏ tooltip** (phiên chính chốt 2026-11-11, `Cần chốt` #3): `code` là dòng phụ dưới nhãn — `ma-tran-phan-quyen.page.html`, chuỗi `<span class="ma-tran__ma">` (đọc mã 2026-11-11). Directive không đổi: nhận focus là việc của nơi dùng | [MT-TT] `mã quyền hiện ngay thành chữ thấy được dưới tên quyền — không đợi rê chuột, không dựng hộp lời chú nào` · lưới `mã quyền hiện thành chữ thấy được dưới tên quyền; Tab không dừng ở tên quyền và không có lời chú` |
+| 19 | Chip lọc khoá nói lý do: `aria-disabled="true"` kèm `tabindex="0"` để vẫn tới được bằng bàn phím | **nơi dùng tự lo:** chip lọc (chủ: spec `filter`, hàng `filter` của [`../COMPONENTS.md`](../COMPONENTS.md) §3.1). Directive không đòi gì thêm | [VT] `chip đơn vị: nhận focus bàn phím (tabindex=0) và báo khoá bằng aria-disabled, không phải disabled`; `chưa tương tác → chưa có hộp lời chú nhìn thấy` |
+| 20 | Lỗi bản cũ: lý do khoá của **mục menu** không hiện lời chú và mục không có `aria-describedby`; phím `↓` nhảy qua mục khoá (ca `it.fails` ở `danh-sach-vai-tro.giu-hanh-vi-menu.spec.ts`) | **giữ** — sửa lỗi cũ: mục menu khoá vẫn nhận focus và hiện lời chú bằng chính directive này. Chủ là [`Menu.md`](./Menu.md); đổi `it.fails` thành `it` khi bản mới làm đúng | hai ca `it.fails` ghi lời chú và `aria-describedby` của mục khoá; một ca `it.fails` ghi vòng `↑`/`↓` — ở `src/app/platform/quan-tri/vai-tro/pages/danh-sach/danh-sach-vai-tro.giu-hanh-vi-menu.spec.ts` |
+| 21 | Hiện bằng mờ dần theo thời lượng **do thư viện quyết** (`250` ms); ẩn không chuyển tiếp; giảm chuyển động bỏ phần mờ dần | **giữ** ý — hiện mờ dần, giảm chuyển động bỏ. Thời lượng nay là token `--core-motion-duration-fast` (spec cũ nhường quyền cho thư viện; lý do mất cùng nền). Ẩn không chuyển tiếp — hàng đã nêu ở mục *Chuyển động* | *chưa có ca* |
+
+## Lịch sử quyết định
+
+| Ngày | Giá trị cũ → giá trị mới | Vì sao |
+| --- | --- | --- |
+| 2026-11-11 | Hình lời chú theo NXT → tham số Horizon; giữ cơ chế tự dựng làm ngoại lệ `tro-nang` | Fiori dùng `title` gốc; người dùng duyệt Q6 (lô 0b) |
+| 2026-11-16 | Ngoại lệ #1, #3 chờ duyệt → đã duyệt; hướng mặc định `top` chốt; thêm chế độ ủy quyền `coreTooltipDelegate` cho thân bảng (cú pháp chờ `Cần chốt` #7) | Người dùng chốt `Cần chốt` #4, #6 và yêu cầu chế độ ủy quyền để ô bị cắt của `DataGrid` không cần chỉ thị từng ô |
+| 2026-11-11 | Bảng *Độ lệch so với NXT* → bảng *Ngoại lệ so với Fiori* | Thứ bậc Fiori → NXT (ADR-0139, ADR-0140) |
+| 2026-11-12 | `aria-describedby` do component Core ghi qua `describedBy` kèm `describedById` và cảnh báo quên nối → **directive tự ghi lên phần tử đang giữ focus**; token `TOOLTIP_DEFAULT_OPTIONS` không còn trong mã sinh (ghi ở bảng đầu tệp); harness không còn | Mã sinh về (lô 1–2) và đợt 1 component — **đổi hành vi chung**, nơi dùng không còn nối tay; phiên chính chốt theo uỷ quyền 2026-11-12 |
+| 2026-11-12 | Mục *API dự kiến* còn tả `TOOLTIP_DEFAULT_OPTIONS`, `exportAs`, tên lớp `TooltipDirective`; mục *Harness* tả `TooltipHarness` như đã có → spec theo mã: mặc định ở chính input, không `exportAs`, lớp `CoreTooltip`; harness ghi là nợ | Mã sinh không mang các thứ đó; phiên chính chốt theo uỷ quyền 2026-11-12 — spec theo mã |
+| 2026-11-13 | Hình lời chú theo tham số Horizon (bóng, bo theo Popover, nền chỉ báo) → hình iOS: nền `--core-color-bg-inverse`, bo `--core-radius-tooltip`, không bóng; hiện và ẩn mờ `--core-motion-duration-fast` sau `--core-motion-delay-tooltip`; khe `--core-tooltip-offset`; hai bảng ngoại lệ → bảng *Ngoại lệ so với nguồn hình thức* | ADR-0143 quyết định 5, 10, 11 |
+| 2026-11-16 | Dòng *Mốc nguồn* theo bản xem trước → trỏ HIG `offering-help`, `buttons`; bốn hàng ngoại lệ gỡ vì đã là LW2, LW9 và hàng 43, 68, 74 của bảng dịch; thêm quy tắc không gắn tooltip lên nút đã có chữ | ADR-0153 quyết định 11, 12 |

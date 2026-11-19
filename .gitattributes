@@ -5,3 +5,9 @@ database/scripts/**/*.sql text eol=crlf
 # index.html của FE: Caddyfile ghim hash SHA-256 của script theme nội tuyến trong CSP; hash tính trên byte LF.
 # Ép LF khi checkout để bản build từ máy Windows (autocrlf) không ra hash khác — docs/wiki-core/fe/14-security.md §4.2.
 src/FE/src/index.html text eol=lf
+
+# Lệnh bash của bản cài database (ADR-0136): bash không đọc được CRLF (`$'\r'` dính vào cuối dòng). Ép LF khi checkout trên Windows.
+database/**/*.sh text eol=lf
+
+# Lệnh bash dựng máy dev (scripts/dev/, ADR-0157): cùng lý do — bash không đọc được CRLF. Ép LF khi checkout trên Windows.
+scripts/dev/*.sh text eol=lf

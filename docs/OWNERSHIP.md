@@ -90,7 +90,8 @@ Gắn mốc mà quên đăng ký → cổng đỏ, kèm `file:dòng`. Đăng ký
 | Kiểu envelope phía FE | `docs/quy-uoc/fe-api-client.md` | `Kiểu envelope phía FE — định nghĩa gốc` |
 | Chuỗi interceptor FE và thứ tự | `docs/quy-uoc/fe-api-client.md` | `Chuỗi interceptor FE — định nghĩa gốc` |
 | Hình dạng phân trang phía FE | `docs/quy-uoc/fe-api-client.md` | `Hình dạng phân trang phía FE — định nghĩa gốc` |
-| Allowlist import thư viện UI (luật F5) | `docs/wiki-core/fe/05-component-library.md` | `Allowlist import thư viện UI — định nghĩa gốc` |
+| Checklist API của component dùng chung (luật F70) | `docs/wiki-core/fe/05-component-library.md` | `Checklist API component — định nghĩa gốc` |
+| Thủ tục ngang chức năng của lượt thay component (luật F67) | `docs/wiki-core/fe/05-component-library.md` | `Lượt thay và ngang chức năng — định nghĩa gốc` |
 | Danh sách rule ESLint cấm tắt (luật F3) | `docs/quy-uoc/fe-architecture.md` | `Danh sách rule cấm tắt — định nghĩa gốc` |
 | Hàm gắn `fieldErrors` vào form | `docs/wiki-core/fe/09-forms-validation.md` | `Hàm gắn fieldErrors vào form — định nghĩa gốc` |
 | Hàm gắn lỗi của phản hồi thất bại vào form và trả câu cho khu lỗi chung (`applyFormFailure`) | `docs/quy-uoc/fe-ui-conventions.md` | `Hàm gắn lỗi của phản hồi thất bại vào form — định nghĩa gốc` |
@@ -98,7 +99,8 @@ Gắn mốc mà quên đăng ký → cổng đỏ, kèm `file:dòng`. Đăng ký
 | Ô tự đặt focus lúc mở — cờ trên phần tử, `datFocusLucMo`, `roiOLaCham` | `docs/quy-uoc/fe-ui-conventions.md` | `Ô tự đặt focus lúc mở — định nghĩa gốc` |
 | Validator "ô nhập lại phải khớp" (`nhapLaiPhaiKhop`) | `docs/quy-uoc/fe-ui-conventions.md` | `Hàm kiểm ô nhập lại phải khớp — định nghĩa gốc` |
 | Phép trừ của truy vấn "dưới điểm ngắt" và tệp phản chiếu điểm ngắt cho TypeScript (`core/theme/diem-ngat.ts`) | `docs/quy-uoc/fe-ui-conventions.md` | `Dưới điểm ngắt, và điểm ngắt trong TypeScript — định nghĩa gốc` |
-| Lớp lỗi luôn toast kèm `traceId`, kể cả khi request tắt toast ([ADR-0094](adr/0094-lop-loi-xuyen-suot-luon-toast-ke-ca-khi-man-tat-toast.md)) | `docs/quy-uoc/fe-api-client.md` | `Lớp lỗi xuyên suốt — định nghĩa gốc` |
+| Lớp lỗi luôn hiện kèm `traceId`, kể cả khi request mang cờ màn tự hiện lỗi ([ADR-0094](adr/0094-lop-loi-xuyen-suot-luon-toast-ke-ca-khi-man-tat-toast.md), kênh hộp theo [ADR-0142](adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md)) | `docs/quy-uoc/fe-api-client.md` | `Lớp lỗi xuyên suốt — định nghĩa gốc` |
+| Kênh hiện lỗi của tầng `core/` FE — lỗi nào vào hộp thông báo, lỗi nào vào toast; cổng, luật gộp hộp ([ADR-0142](adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md), [ADR-0163](adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md)) | `docs/quy-uoc/fe-api-client.md` | `Kênh hiện lỗi — định nghĩa gốc` |
 | Bảng hình dạng SQL thô mà luật M6 phủ | `docs/wiki-core/be/17-multi-tenant.md` | `Bảng hình dạng SQL thô — định nghĩa gốc` |
 | Khuôn mã lỗi và biểu thức kiểm | `docs/quy-uoc/be-cqrs-handler.md` | `Khuôn mã lỗi — định nghĩa gốc` |
 | Ngưỡng cân nhắc thêm thư viện store FE | `docs/wiki-core/fe/03-state-management.md` | `Ba ngưỡng để cân nhắc thêm thư viện store — định nghĩa gốc` |
@@ -109,20 +111,29 @@ Gắn mốc mà quên đăng ký → cổng đỏ, kèm `file:dòng`. Đăng ký
 | Cột của bảng nhật ký kiểm toán | `docs/database/schema-core.md` | `Bảng nhật ký kiểm toán — định nghĩa gốc` |
 | Lỗi mà chiến lược thử lại của Core không thử lại | `docs/quy-uoc/be-performance.md` | `Lỗi KHÔNG được thử lại — định nghĩa gốc` |
 | Hình dạng dòng nhật ký của lần ghi ma trận phân quyền | `docs/contracts/permissions.md` | `Nhật ký kiểm toán của lần ghi ma trận — định nghĩa gốc` |
+| Tập thao tác chuẩn của bảng quyền màn hình × thao tác | `docs/contracts/permissions.md` | `Thao tác chuẩn — định nghĩa gốc` |
+| Khoá đặc quyền — khoá không cấp được qua vai trò | `docs/contracts/permissions.md` | `Khoá đặc quyền — định nghĩa gốc` |
 | Hình dạng dòng nhật ký của lần đổi vai trò người dùng | `docs/contracts/users.md` | `Nhật ký kiểm toán của lần đổi vai trò người dùng — định nghĩa gốc` |
 | Tên đăng nhập dành riêng và phép so của nó | `docs/contracts/users.md` | `Tên dành riêng — định nghĩa gốc` |
+| Khuôn hành động hàng loạt — thân `items`, trần, kết quả từng mục; chủ tạm tới khi tài nguyên thứ hai cần ([ADR-0154](adr/0154-ngung-hoat-dong-la-khoa-do-quan-tri-xoa-nguoi-dung-la-xoa-mem-giu-ten-dang-nhap-mo-hang-loat-man-nguoi-dung.md) quyết định 7) | `docs/contracts/users.md` | `Khuôn hàng loạt — định nghĩa gốc` |
 | Danh tính và đơn vị cho mã chạy ngoài request | `docs/quy-uoc/be-architecture.md` | `Danh tính và đơn vị khi không có request — định nghĩa gốc` |
 | Seam danh mục khoá quyền do module cấp | `docs/quy-uoc/be-architecture.md` | `Danh mục khoá quyền do module cấp — định nghĩa gốc` |
 | Hai tầng tệp dịch Core / dự án | `docs/wiki-core/fe/08-i18n.md` | `Hai tầng tệp dịch — định nghĩa gốc` |
 | Cỡ icon (`--icon-sm` … `--icon-xl`) | `docs/Design/DESIGN.md` | `Cỡ icon — định nghĩa gốc` |
 | Bố cục màn danh sách của Core | `docs/Design/Templates/ListScreen.md` | `Bố cục màn danh sách — định nghĩa gốc` |
 | Kiểu dữ liệu công khai của thư viện UI | `docs/quy-uoc/fe-ui-conventions.md` | `Kiểu dữ liệu công khai của thư viện UI — định nghĩa gốc` |
+| Tiền tố selector component, directive và tên pipe theo thư mục — `core` dưới `shared/`, `app` ở chỗ khác | `docs/quy-uoc/fe-ui-conventions.md` | `Tiền tố selector theo thư mục — định nghĩa gốc` |
+| Tên lớp component mã riêng dưới `shared/components/` — `Core<Tên>` như mã sinh | `docs/quy-uoc/fe-ui-conventions.md` | `Tên lớp component mã riêng dưới `shared/components/` — định nghĩa gốc` |
+| Tên lớp directive mã riêng dưới `shared/` — `Core<Tên>` như mã sinh | `docs/quy-uoc/fe-ui-conventions.md` | `Tên lớp directive mã riêng dưới `shared/` — định nghĩa gốc` |
 | Seam mở rộng cho màn Core | `docs/quy-uoc/fe-architecture.md` | `Seam cho MÀN Core — định nghĩa gốc` |
 | Tầng giữ trạng thái màn danh sách | `docs/quy-uoc/fe-architecture.md` | `Trạng thái màn danh sách — định nghĩa gốc` |
 | Mã hướng khoá `K##` | `docs/wiki-core/README.md` | `Mã hướng khoá `K##` — định nghĩa gốc` |
 | Mã lỗi dùng chung của Core | `docs/contracts/auth.md` | `Mã lỗi dùng chung — định nghĩa gốc` |
 | Quyền của hai tài khoản database | `docs/database/script-runbook.md` | `Quyền của hai tài khoản database — định nghĩa gốc` |
 | Tài khoản được chạy từng loại script schema — có hay không có khối tự chặn | `docs/database/script-runbook.md` | `Tài khoản chạy script — định nghĩa gốc` |
+| Tính chất bắt buộc của tệp bù dữ liệu dưới `database/bu-du-lieu/` | `docs/database/script-runbook.md` | `Tính chất bắt buộc của tệp bù dữ liệu — định nghĩa gốc` |
+| Dự án hạ nguồn thêm database cho module mà không sửa vùng Core — việc làm, chỗ còn hở ([ADR-0157](adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md)) | `docs/database/script-runbook.md` | `Database của module ở dự án hạ nguồn — định nghĩa gốc` |
+| Cách gọi lệnh cài database trống — chế độ, biến môi trường, mã thoát, thế nào là database trống ([ADR-0136](adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)) | `docs/database/script-runbook.md` | `Lệnh cài database trống — định nghĩa gốc` |
 | Tập đường dẫn chạm Core (khối máy đọc) | `docs/kien-truc-core-module.md` | `Đường dẫn chạm Core — định nghĩa gốc` |
 | Khoá phân vùng rate limit đăng nhập | `docs/quy-uoc/be-api-controller.md` | ``LoginPartitionKey` — định nghĩa gốc` |
 | Chữ ký `ICurrentUser` và `ITenantContext` | `docs/quy-uoc/be-architecture.md` | `Danh tính và đơn vị của request — định nghĩa gốc` |
@@ -131,8 +142,6 @@ Gắn mốc mà quên đăng ký → cổng đỏ, kèm `file:dòng`. Đăng ký
 | Tham số danh sách trên dây (phân trang, sắp xếp, lọc) | `docs/contracts/README.md` | `Tham số danh sách dùng chung: phân trang, sắp xếp, lọc — định nghĩa gốc` |
 | Ngoại lệ của luật E6 cho khoá quyền của module | `docs/database/migration-policy.md` | `Ngoại lệ có tên của E6: khoá quyền của module — định nghĩa gốc` |
 | Allowlist token được inject trong component dumb (F11) | `docs/wiki-core/fe/trien-khai/05-gate.md` | `Token được inject trong component dumb — định nghĩa gốc` |
-| Bảng đổi tên module PrimeNG sang tên sub-preset (F29) | `docs/wiki-core/fe/trien-khai/05-gate.md` | `Tên module PrimeNG khác tên sub-preset — định nghĩa gốc` |
-| Bảng module PrimeNG không có sub-preset (F29) | `docs/wiki-core/fe/trien-khai/05-gate.md` | `Module PrimeNG không có sub-preset — định nghĩa gốc` |
 | Quy ước đặt khoá dịch phía FE | `docs/quy-uoc/fe-ui-conventions.md` | `Đặt khoá dịch — định nghĩa gốc` |
 | Interface audit cho kiểu không kế thừa `BaseEntity` | `docs/quy-uoc/be-entity-domain.md` | ``IAuditableEntity` cho kiểu không kế thừa `BaseEntity` — định nghĩa gốc` |
 | Khoá tài khoản: ngưỡng, thời hạn, cách đếm lần sai | `docs/wiki-core/be/02-identity-auth.md` | `Khoá tài khoản — định nghĩa gốc` |
@@ -141,7 +150,7 @@ Gắn mốc mà quên đăng ký → cổng đỏ, kèm `file:dòng`. Đăng ký
 | Danh sách lệnh của runner dòng lệnh Core | `docs/quy-uoc/be-architecture.md` | `Lệnh của runner — định nghĩa gốc` |
 | Bảng việc chạy nền | `docs/database/schema-core.md` | ``core.job` — việc chạy nền — định nghĩa gốc` |
 | Token tầng 3 theo component | `docs/Design/DESIGN.md` | `Token tầng 3 theo component — định nghĩa gốc` |
-| Luật thang lớp chồng (`--z-*`, thứ tự Dialog < ConfirmDialog < lớp nổi < Toast) | `docs/Design/DESIGN.md` | `Luật thang lớp chồng — định nghĩa gốc` |
+| Luật thang lớp chồng — thang token `z-index` và thứ tự chồng giữa hộp thoại, lớp nổi, `Toast` | `docs/Design/DESIGN.md` | `Luật thang lớp chồng — định nghĩa gốc` |
 | Bộ chuyển động của mọi lớp nổi neo (`--dur-base`, `--ease-decelerate` chiều bung, `--ease-accelerate` chiều thu) | `docs/Design/DESIGN.md` | `Lớp nổi neo — định nghĩa gốc` |
 | Tập khoá cấu hình của lệnh bootstrap, tiền tố `Core:Bootstrap:` | `docs/database/script-runbook.md` | `Khoá cấu hình của lệnh bootstrap — định nghĩa gốc` |
 | Tập khoá cấu hình của phép kiểm migration lúc khởi động, tiền tố `Core:SchemaCheck:` | `docs/database/script-runbook.md` | `Khoá cấu hình của phép kiểm khởi động — định nghĩa gốc` |
@@ -159,16 +168,21 @@ Gắn mốc mà quên đăng ký → cổng đỏ, kèm `file:dòng`. Đăng ký
 | Khoá cấu hình ngưỡng rate limit theo IP, tiền tố `Core:RateLimit:` — tên khoá, miền, mặc định ở lớp `CoreRateLimitOptions` | `docs/quy-uoc/be-api-controller.md` | `Khoá cấu hình rate limit — định nghĩa gốc` |
 | Header bảo mật nào do proxy đặt, header nào do middleware Core đặt ([ADR-0120](adr/0120-https-ket-thuc-o-caddy-trong-compose-header-chia-doi-postgres-quan-tri-cum-rieng-quet-bundle-fe-khi-dung-ban-cai.md)) | `docs/wiki-core/be/09-security-beyond-auth.md` | `Chia vai header bảo mật giữa proxy và Core — định nghĩa gốc` |
 | Hai giá trị hợp lệ của cột "Nền" và vai nguồn quyết thư mục component | `docs/Design/COMPONENTS.md` | `Cột Nền — định nghĩa gốc` |
+| Bảng thay thế mã cũ ↔ component mới, cột *thay cho* mà luật F67 đọc ([ADR-0131](adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10, [ADR-0149](adr/0149-dot-nay-chi-component-dung-chung-datagrid-moi-chua-go-table-data-table-be-hang-loat-va-xuat-theo-id-tam-hoan-bo-cuc-prototype-da-duyet.md) quyết định 3) | `docs/Design/COMPONENTS.md` | `Bảng thay thế — định nghĩa gốc` |
+| Khuôn dòng mốc nguồn của spec component — trỏ trang HIG kèm ngày đọc, hai dạng, chỗ đặt ([ADR-0153](adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md) quyết định 11) | `docs/Design/CLAUDE.md` | `Khuôn dòng mốc nguồn — định nghĩa gốc` |
 | Phân loại dòng trống / chú thích / mã cho ngưỡng kích thước tệp FE (luật F22) | `docs/quy-uoc/fe-architecture.md` | `Phân loại một dòng — định nghĩa gốc` |
 | Ba vùng sở hữu tệp — Core, dự án, dùng chung có thủ tục; cách đọc luật 1 của ADR-0016 ([ADR-0100](adr/0100-host-thuoc-vung-du-an-ba-vung-so-huu-tep.md)) | `docs/quy-uoc/repo-artifact.md` | `Vùng sở hữu tệp — định nghĩa gốc` |
 | Ca được bỏ bộ lọc truy vấn — bỏ lọc đơn vị, bỏ riêng lọc xoá mềm (luật M5, B6) | `docs/wiki-core/be/17-multi-tenant.md` | `Ca được bỏ bộ lọc — định nghĩa gốc` |
 | Danh mục mã phía client `CORE.CLIENT.*` | `docs/quy-uoc/be-cqrs-handler.md` | `Mã cho điều kiện phía client — định nghĩa gốc` |
 | Thứ tự bốn interceptor của `DbContext` | `docs/quy-uoc/be-performance.md` | `Thứ tự interceptor — định nghĩa gốc` |
 | Cách Core ghi một ngoại lệ vào log — hàm `FailureText.DescribeWithStack`, ba vế của luật B28 | `docs/wiki-core/be/07-observability.md` | `Ghi một ngoại lệ vào log — định nghĩa gốc` |
-| Khung khối danh sách của `DataTable` — `Toolbar`, bảng, dải phân trang chung một viền; thứ tự dải, vạch ngăn, chỗ cắm đầu khung | `docs/Design/Components/DataTable.md` | `Khung — khối danh sách liền một viền — định nghĩa gốc` |
-| Cột hành động dùng chung của `DataTable` — `rowActionsTemplate`, vị trí, ghim, luật hiện/ẩn | `docs/Design/Components/DataTable.md` | `Cột hành động — hợp đồng dùng chung — định nghĩa gốc` |
-| Vùng báo kết quả của màn danh sách cho trình đọc màn hình — một vùng duy nhất do `DataTable` giữ, kể cả khi không có kết quả | `docs/Design/Components/DataTable.md` | `Vùng báo kết quả — định nghĩa gốc` |
+| Khung khối danh sách của `Table` — dải đầu khung `[tableTop]`, bảng, dải phân trang chung một viền; thứ tự dải, vạch ngăn, chỗ cắm đầu khung | `docs/Design/Components/Table.md` | `Khung — khối danh sách liền một viền — định nghĩa gốc` |
+| Cột hành động dùng chung của `Table` — `rowActionsTemplate`, vị trí, ghim, luật hiện/ẩn | `docs/Design/Components/Table.md` | `Cột hành động — hợp đồng dùng chung — định nghĩa gốc` |
+| Vùng báo kết quả của màn danh sách cho trình đọc màn hình — một vùng duy nhất do `Table` giữ, kể cả khi không có kết quả | `docs/Design/Components/Table.md` | `Vùng báo kết quả — định nghĩa gốc` |
+| Slot nội dung trạng thái của `Table` — khối trống, khối lỗi do màn cấp qua `TemplateRef`; `Table` quyết khi nào hiện | `docs/Design/Components/Table.md` | `Slot nội dung trạng thái — định nghĩa gốc` |
+| Chip chỉ đọc của `Filter` — `FilterChipItem` mang `removable: false` cùng `lockReason` | `docs/Design/Components/Filter.md` | `Chip chỉ đọc của Filter — định nghĩa gốc` |
 | Quy trình đổi lược đồ phá vỡ — các bước mở rộng trước, thu hẹp sau, điều kiện sang bước, câu kiểm backfill | `docs/wiki-core/be/13-core-data-migration.md` | `Quy trình đổi lược đồ phá vỡ — định nghĩa gốc` |
+| Bảng dịch HIG → web — cột, ba giá trị *Loại*, ngày đọc ([ADR-0153](adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md) quyết định 10); nằm ở §1.2 của tệp chủ | `docs/Design/DESIGN.md` | `Bảng dịch HIG → web — định nghĩa gốc` |
 
 > Bảng này **chưa phủ hết** mọi định nghĩa trong repo. Nó phủ những chỗ đã thật sự lệch. Thêm dòng khi phát hiện một định nghĩa bị nhân bản — đó là cách sổ này lớn lên, và mỗi dòng thêm vào là một lớp bảo vệ vĩnh viễn.
 
@@ -186,8 +200,6 @@ Một dòng chỉ được chuyển lên §3 **sau khi** chuỗi định danh đ
 | Chữ ký `ILoginAttemptLimiter` | `docs/quy-uoc/be-api-controller.md` §6.5 | `Chữ ký ILoginAttemptLimiter — định nghĩa gốc` |
 | Luật lỗi hiện lúc nào, câu nào — hàm `fieldErrorText` | `docs/quy-uoc/fe-ui-conventions.md` §6.5 | `Hàm fieldErrorText — định nghĩa gốc` |
 | Biến thể của `EmptyState` | `docs/Design/Components/EmptyState.md` | `Biến thể EmptyState — định nghĩa gốc` |
-| Ba slot nội dung trạng thái của `DataTable` | `docs/Design/Components/DataTable.md` | `Ba slot nội dung trạng thái — định nghĩa gốc` |
-| Chip chỉ đọc của `Toolbar` (`readonlyChips`) | `docs/Design/Components/Toolbar.md` | `Chip chỉ đọc của Toolbar — định nghĩa gốc` |
 
 **Các dòng trên mới chỉ chọn xong chủ.** Mỗi dòng là một định nghĩa mà hôm nay chỉ có **một** nguồn trong `docs/` — nhưng không nguồn nào mang mốc, nên bản sao đầu tiên của chúng sẽ không làm cổng đỏ. Việc còn lại là mở file chủ, gắn mốc `— định nghĩa gốc` vào đúng tiêu đề của phần định nghĩa, rồi chuyển dòng lên §3. Người đặt mốc là người có quyền ghi file chủ: dưới `docs/Design/` là `design-expert`, mọi file chủ khác dưới `docs/` — ở bảng trên là `docs/quy-uoc/` — là `architect`. Bảng ai ghi gì: [`../.claude/README.md`](../.claude/README.md) §2.
 

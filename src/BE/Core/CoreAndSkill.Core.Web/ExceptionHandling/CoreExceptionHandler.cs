@@ -1,3 +1,4 @@
+using System.Text;
 using CoreAndSkill.Core.Application.Common;
 using CoreAndSkill.Core.Application.Common.Logging;
 using CoreAndSkill.Core.Application.Configuration;
@@ -77,6 +78,21 @@ internal sealed class CoreExceptionHandler(ILogger<CoreExceptionHandler> logger)
 
             httpContext.Response.StatusCode = ResultToHttpMapper.ToStatusCode(error.Type);
             await httpContext.Response.WriteAsJsonAsync(Envelope.Failure(error, httpContext.TraceIdentifier), cancellationToken);
+            return true;
+        }
+
+        // Thân JSON khai charset (utf-16) mà byte không giải mã được (surrogate lẻ, số byte lẻ): TranscodingStream của MVC ném
+        // DecoderFallbackException ở bước model binding — SystemTextJsonInputFormatter chỉ bắt JsonException nên nó trượt ra đây.
+        // Đó là lỗi của NGƯỜI GỌI, cùng hình "thân không đọc được" của ModelBindingProblemFactory: 400 CORE.VALIDATION.FAILED,
+        // không fieldErrors, log Debug (không Error). Chỉ tính khi request mang thân JSON — cùng ngoại lệ ở chỗ khác là lỗi thật.
+        if (exception is DecoderFallbackException && httpContext.Request.HasJsonContentType())
+        {
+            logger.LogDebug("Thân request ở {Path} không giải mã được theo charset đã khai — lỗi của người gọi.", httpContext.Request.Path);
+
+            httpContext.Response.StatusCode = ResultToHttpMapper.ToStatusCode(CommonErrors.ValidationFailed.Type);
+            await httpContext.Response.WriteAsJsonAsync(
+                Envelope.Failure(CommonErrors.ValidationFailed, httpContext.TraceIdentifier),
+                cancellationToken);
             return true;
         }
 

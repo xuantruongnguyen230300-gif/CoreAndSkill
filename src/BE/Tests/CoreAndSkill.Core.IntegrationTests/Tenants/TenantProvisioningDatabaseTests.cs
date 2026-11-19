@@ -329,10 +329,8 @@ public sealed class TenantProvisioningDatabaseTests(PostgresFixture db) : IAsync
         (await CountRolesOfAsync(business.TenantId)).ShouldBe(1);
         (await CountRolesOfAsync(system.TenantId)).ShouldBe(1);
 
-        // Menu: hai đơn vị được seed từ CÙNG các nguồn; đơn vị hệ thống — và chỉ nó — nhận thêm danh sách riêng
-        // CoreTenantSeedSource.SystemTenantMenuItems (ADR-0122 điểm 1–2, luật M17). Nên số mục của đơn vị hệ thống đúng
-        // bằng số mục của đơn vị nghiệp vụ cộng độ dài danh sách riêng đó — đơn vị mới không "ăn" mục của đơn vị hệ
-        // thống, không nhận nhầm mục riêng của nó, không mục nào mang TenantId rỗng hay lạ.
+        // Menu: hai đơn vị được seed từ CÙNG các nguồn — danh sách riêng của đơn vị hệ thống đã gỡ (ADR-0159 quyết định 8), mục khu
+        // Đơn vị nằm ở nguồn dùng chung. Nên số mục của hai đơn vị BẰNG nhau — không mục nào mang TenantId rỗng hay lạ.
         var menuByTenant = await db.QueryAsync(
             "SELECT tenant_id, count(*) FROM core.menu_item GROUP BY tenant_id",
             reader => (TenantId: reader.GetGuid(0), Count: reader.GetInt64(1)));
@@ -341,7 +339,7 @@ public sealed class TenantProvisioningDatabaseTests(PostgresFixture db) : IAsync
         menuByTenant.Select(m => m.TenantId).ShouldBe(new[] { system.TenantId, business.TenantId }, ignoreOrder: true);
         var systemMenuCount = menuByTenant.Single(m => m.TenantId == system.TenantId).Count;
         var businessMenuCount = menuByTenant.Single(m => m.TenantId == business.TenantId).Count;
-        systemMenuCount.ShouldBe(businessMenuCount + CoreTenantSeedSource.SystemTenantMenuItems.Count);
+        systemMenuCount.ShouldBe(businessMenuCount);
         menuByTenant.ShouldAllBe(m => m.Count > 1); // Core + nguồn giả
 
         (await db.CountAsync(

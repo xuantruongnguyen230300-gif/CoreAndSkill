@@ -75,10 +75,11 @@ Cấm chép danh sách file vi phạm, số lượng test/gate/thành phần/pro
 
 > 📖 Ngoại lệ — con số là giá trị đã chốt (ngưỡng, giới hạn) kèm nguồn quyết định: hàng D14 ở `docs/RULES-DOCS.md`
 
-## 7. Giao diện người dùng: `docs/Design/` là nguồn DUY NHẤT
+## 7. Giao diện người dùng: `docs/Design/` quyết hình thức
 
-Mọi tham chiếu giao diện lấy từ `docs/Design/`; không prototype HTML song song, không nguồn UI thứ hai. Luật riêng: `docs/Design/CLAUDE.md`.
+Mọi tham chiếu giao diện trong repo đọc từ `docs/Design/`; không prototype HTML song song. Thứ bậc nguồn và luật riêng: `docs/Design/CLAUDE.md`.
 
+> 📖 Nguồn hình thức HIG dịch sang web, thứ bậc nguồn: `docs/adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md`; phần hiện thực còn hiệu lực, hạ cờ sinh: `docs/adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md`; giá trị token, icon, phông: `docs/adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md`
 ## 8. Trước khi coi một việc là xong
 
 - Sửa `.md` ở `docs/`, `.claude/`, `spec/` → `bash .claude/check-docs.sh`; sửa `.claude/hooks/` (không `grep -P`, tự ép locale) hay khối `hooks` → tự chạy `bash .claude/hooks/tests/run-tests.sh`. Chạy cổng qua công cụ Bash; lệnh cổng thiếu trong `allow` thì thêm dạng `Bash(…)`.

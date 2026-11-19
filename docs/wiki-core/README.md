@@ -125,6 +125,7 @@ Danh sách đầy đủ, kèm ngưỡng "khi nào Nhóm B thành cần thiết",
 | [`../quy-uoc/fe-api-client.md`](../quy-uoc/fe-api-client.md) | [`fe/ly-do/fe-api-client.md`](fe/ly-do/fe-api-client.md) |
 | [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) | [`fe/ly-do/fe-ui-conventions.md`](fe/ly-do/fe-ui-conventions.md) |
 | [`../quy-uoc/fe-routing-guard.md`](../quy-uoc/fe-routing-guard.md) | [`fe/ly-do/fe-routing-guard.md`](fe/ly-do/fe-routing-guard.md) |
+| [`../RULES-FE.md`](../RULES-FE.md) | [`fe/ly-do/RULES-FE.md`](fe/ly-do/RULES-FE.md) |
 
 ## 6. Cách dùng theo vai
 

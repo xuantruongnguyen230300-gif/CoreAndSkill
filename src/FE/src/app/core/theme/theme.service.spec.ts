@@ -6,13 +6,13 @@ import { ThemeService } from './theme.service';
 describe('ThemeService', () => {
   beforeEach(() => {
     localStorage.removeItem('theme');
-    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-core-color');
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
   });
 
   afterEach(() => {
     localStorage.removeItem('theme');
-    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-core-color');
   });
 
   it('preference() là "light" khi localStorage chưa có gì — DESIGN.md §8: mặc định là sáng', () => {
@@ -38,30 +38,30 @@ describe('ThemeService', () => {
     expect(service.preference()).toBe('system');
   });
 
-  it('setPreference("dark") ghi localStorage, đặt data-theme="dark", và cập nhật signal', () => {
+  it('setPreference("dark") ghi localStorage, đặt data-core-color="dark", và cập nhật signal', () => {
     const service = TestBed.inject(ThemeService);
     service.setPreference('dark');
 
     expect(localStorage.getItem('theme')).toBe('dark');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.getAttribute('data-core-color')).toBe('dark');
     expect(service.preference()).toBe('dark');
   });
 
-  it('setPreference("light") ghi localStorage và đặt data-theme="light"', () => {
+  it('setPreference("light") ghi localStorage và đặt data-core-color="light"', () => {
     const service = TestBed.inject(ThemeService);
     service.setPreference('light');
 
     expect(localStorage.getItem('theme')).toBe('light');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(document.documentElement.getAttribute('data-core-color')).toBe('light');
   });
 
-  it('setPreference("system") ghi localStorage và GỠ thuộc tính data-theme — để theo hệ điều hành', () => {
+  it('setPreference("system") ghi localStorage và đặt data-core-color="auto" — để theo hệ điều hành (ADR-0139 quyết định 11)', () => {
     const service = TestBed.inject(ThemeService);
-    service.setPreference('dark'); // đặt trước để chắc chắn có thuộc tính cần gỡ
+    service.setPreference('dark'); // đặt trước để chắc chắn thuộc tính đổi giá trị
     service.setPreference('system');
 
     expect(localStorage.getItem('theme')).toBe('system');
-    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+    expect(document.documentElement.getAttribute('data-core-color')).toBe('auto');
     expect(service.preference()).toBe('system');
   });
 });

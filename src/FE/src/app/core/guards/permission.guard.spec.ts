@@ -68,15 +68,15 @@ describe('permissionGuard', () => {
   });
 
   it('có đủ mọi quyền yêu cầu → cho qua', () => {
-    dat(auth, ['core.user.read', 'core.user.write']);
-    const guard = permissionGuard('core.user.read', 'core.user.write');
+    dat(auth, ['core.user.read', 'core.user.update']);
+    const guard = permissionGuard('core.user.read', 'core.user.update');
     const kq = TestBed.runInInjectionContext(() => guard({} as never, {} as never));
-    expect(kq).toBeTrue();
+    expect(kq).toBe(true);
   });
 
   it('thiếu MỘT trong nhiều quyền yêu cầu (VÀ, không phải HOẶC) → về /khong-co-quyen', () => {
     dat(auth, ['core.user.read']);
-    const guard = permissionGuard('core.user.read', 'core.user.write');
+    const guard = permissionGuard('core.user.read', 'core.user.update');
     const kq = TestBed.runInInjectionContext(() => guard({} as never, {} as never)) as UrlTree;
     expect(router.serializeUrl(kq)).toBe(
       router.serializeUrl(router.createUrlTree(['/khong-co-quyen'])),
@@ -106,6 +106,7 @@ function dat(auth: AuthService, quyen: readonly string[]): void {
     preferredLanguage: 'vi',
     tenantCode: 'T',
     tenantName: 'T',
+    workingTenant: false,
     quyen,
   };
   (auth as unknown as { _nguoiDung: { set: (v: NguoiDungHienTai) => void } })['_nguoiDung'].set(

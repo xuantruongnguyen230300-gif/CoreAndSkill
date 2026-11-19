@@ -10,7 +10,7 @@ describe('unwrapData', () => {
       traceId: 't-1',
     };
 
-    expect(unwrapData(res)).toEqual({ id: 'abc' });
+    expect(unwrapData(res)).toStrictEqual({ id: 'abc' });
   });
 
   it('ném ApiFailureError mang theo envelope khi envelope thất bại — không trả undefined/mặc định', () => {
@@ -27,10 +27,16 @@ describe('unwrapData', () => {
       traceId: 't-2',
     };
 
-    expect(() => unwrapData(res)).toThrowMatching((err: unknown) => {
-      return (
-        err instanceof ApiFailureError && err.message === 'CORE.USER.NOT_FOUND' && err.body === res
-      );
-    });
+    let loi: unknown;
+    try {
+      unwrapData(res);
+    } catch (e) {
+      loi = e;
+    }
+
+    expect(loi).toBeDefined();
+    expect(loi).toBeInstanceOf(ApiFailureError);
+    expect((loi as ApiFailureError).message).toBe('CORE.USER.NOT_FOUND');
+    expect((loi as ApiFailureError).body).toBe(res);
   });
 });

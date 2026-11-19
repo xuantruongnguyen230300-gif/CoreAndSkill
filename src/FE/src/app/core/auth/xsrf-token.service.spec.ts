@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { ApiFailureError, BO_QUA_TOAST_LOI } from '../http/api-result.model';
+import { ApiFailureError, MAN_TU_HIEN_LOI } from '../http/api-result.model';
 import { XsrfTokenService } from './xsrf-token.service';
 
 describe('XsrfTokenService', () => {
@@ -36,15 +36,15 @@ describe('XsrfTokenService', () => {
   });
 
   // errorInterceptor truyền cờ tắt toast của REQUEST GỐC ở nhánh CSRF (fe-ui-conventions.md §6.2).
-  it('đặt BO_QUA_TOAST_LOI đúng theo tham số', () => {
+  it('đặt MAN_TU_HIEN_LOI đúng theo tham số', () => {
     service.layToken(false).subscribe();
     const macDinh = httpMock.expectOne('/core/antiforgery/token');
-    expect(macDinh.request.context.get(BO_QUA_TOAST_LOI)).toBeFalse();
+    expect(macDinh.request.context.get(MAN_TU_HIEN_LOI)).toBe(false);
     macDinh.flush({ success: true, data: { token: 'a' }, error: null, traceId: 't' });
 
     service.layToken(true).subscribe();
     const coCo = httpMock.expectOne('/core/antiforgery/token');
-    expect(coCo.request.context.get(BO_QUA_TOAST_LOI)).toBeTrue();
+    expect(coCo.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
     coCo.flush({ success: true, data: { token: 'b' }, error: null, traceId: 't' });
   });
 

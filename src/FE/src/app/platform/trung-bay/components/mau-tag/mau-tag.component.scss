@@ -1,0 +1,5 @@
+// Khung hẹp để thấy nhãn dài bị cắt bằng "…" và nhãn `wrap` xuống dòng. Chỉ đọc token ngữ nghĩa (ADR-0133).
+.hep {
+  inline-size: var(--core-layout-item-min-md);
+  max-inline-size: 100%;
+}

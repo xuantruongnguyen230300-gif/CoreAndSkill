@@ -53,11 +53,12 @@ export function docEnvelopeLoi(err: HttpErrorResponse): ApiFailure | null {
 }
 
 /**
- * Cờ tắt toast mặc định cho ĐÚNG một request — không phải cờ toàn cục. KHÔNG tắt được toast của lớp
- * lỗi xuyên suốt (`laLoiXuyenSuot`: 5xx, 403 `CORE.AUTH.*` trừ `PASSWORD_CHANGE_REQUIRED`) — lớp đó
- * luôn toast kèm `traceId` (ADR-0094).
+ * Request mang cờ hứa rằng màn tự hiện lỗi CỦA MÀN, nên interceptor không mở hộp thông báo lỗi cho
+ * ĐÚNG request đó — không phải cờ toàn cục. KHÔNG tắt được hộp của lớp lỗi xuyên suốt
+ * (`laLoiXuyenSuot`: 5xx, 403 `CORE.AUTH.*` trừ `PASSWORD_CHANGE_REQUIRED`) — lớp đó luôn mở hộp kèm
+ * `traceId` (ADR-0094, kênh và tên cờ theo ADR-0142).
  */
-export const BO_QUA_TOAST_LOI = new HttpContextToken<boolean>(() => false);
+export const MAN_TU_HIEN_LOI = new HttpContextToken<boolean>(() => false);
 
 /** Cờ cho request mà 401 là câu trả lời BÌNH THƯỜNG, không phải hết phiên — dùng ở `me` lúc khởi động và `logout`. */
 export const BO_QUA_HET_PHIEN = new HttpContextToken<boolean>(() => false);

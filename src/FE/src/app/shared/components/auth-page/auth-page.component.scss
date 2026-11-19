@@ -1,6 +1,54 @@
-:host {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  background: var(--color-bg);
+// Design/Components/AuthCard.md §Responsive, §Token dùng. Chỉ đọc `--core-auth-page-*` của chính nó cùng token
+// ngữ nghĩa (ADR-0133). Đóng gói mặc định: toàn bộ markup nằm trong template của chính component; khối form và
+// chân trang là nội dung chiếu nhưng khung không đặt style lên chúng.
+//
+// Một cột, nền trung tính; khối thương hiệu (tên sản phẩm) và khối form căn giữa dọc lẫn ngang trong `main`.
+// `100dvh`, không `100vh`: thanh địa chỉ của trình duyệt di động làm `100vh` thừa một đoạn cuộn.
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    display: block;
+    background: tp.$bg;
+  }
+
+  // Cột cao TỐI THIỂU `100dvh` (không cố định): `main` chiếm phần còn lại và luôn cao ít nhất bằng nội dung, nên
+  // căn giữa dọc không bao giờ đẩy đầu khối ra khỏi mép trên; thiếu chỗ thì cột cao theo nội dung và trang cuộn.
+  .auth-page {
+    display: flex;
+    flex-direction: column;
+    gap: tp.$panel-gap;
+    min-block-size: 100dvh;
+    padding-block: tp.$panel-padding-block;
+    padding-inline: tp.$panel-padding-inline;
+  }
+
+  // `main` chiếm phần chiều cao còn lại; chân trang ở đáy. Khu lỗi có chỗ giữ sẵn nên khối form không dịch khi lỗi
+  // hiện, dù căn giữa dọc.
+  .auth-page__main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: tp.$brand-gap;
+    min-inline-size: 0;
+  }
+
+  // Tên sản phẩm phía trên thẻ — `<p>`, không phải heading (`<h1>` là tiêu đề của khối form).
+  .auth-page__thuong-hieu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .auth-page__ten {
+    color: tp.$brand-name-text;
+    font: tp.$brand-name-font;
+  }
+
+  .auth-page__them:empty {
+    display: none;
+  }
 }

@@ -79,14 +79,16 @@ describe('HopTaoDonViComponent — component dumb: chỉ nhận giá trị, ch�
   /** Mô phỏng "bấm gửi khi form sai" đúng như store làm: chạm mọi ô rồi tăng nhịp. */
   async function bamGuiSai(lan: number): Promise<void> {
     form.markAllAsTouched();
-    // Store tính lại câu lỗi mỗi khi form đổi; ở đây đưa vào một giá trị mới như nó sẽ làm.
+    // Store tính lại câu lỗi mỗi khi form đổi — chỉ ô đang sai mới có câu. Field vẽ `aria-invalid` từ
+    // chính câu lỗi nhận vào (FormField.md, mục *Nối lỗi BE*), nên mô phỏng phải đúng như vậy.
+    const loi = (c: { invalid: boolean }): string | null => (c.invalid ? 'Bắt buộc' : null);
     fixture.componentRef.setInput('loiTruong', {
-      code: 'Bắt buộc',
-      name: 'Bắt buộc',
-      adminUserName: 'Bắt buộc',
-      adminEmail: 'Bắt buộc',
-      adminFullName: 'Bắt buộc',
-      adminTempPassword: 'Bắt buộc',
+      code: loi(form.controls.code),
+      name: loi(form.controls.name),
+      adminUserName: loi(form.controls.adminUserName),
+      adminEmail: loi(form.controls.adminEmail),
+      adminFullName: loi(form.controls.adminFullName),
+      adminTempPassword: loi(form.controls.adminTempPassword),
     });
     fixture.componentRef.setInput('lanGuiSai', lan);
     await veLai();
@@ -114,36 +116,34 @@ describe('HopTaoDonViComponent — component dumb: chỉ nhận giá trị, ch�
   });
 
   describe('hiển thị giá trị nhận vào', () => {
-    it('loiChung có câu → NoticeBanner hiện câu đó; null → không có banner', async () => {
-      expect(fixture.nativeElement.querySelector('app-notice-banner')).toBeNull();
+    it('loiChung có câu → core-alert hiện câu đó; null → không có banner', async () => {
+      expect(document.querySelector('core-alert')).toBeNull();
       fixture.componentRef.setInput('loiChung', 'Câu lỗi chung');
       await veLai();
-      expect(fixture.nativeElement.querySelector('app-notice-banner')?.textContent).toContain(
-        'Câu lỗi chung',
-      );
+      expect(document.querySelector('core-alert')?.textContent).toContain('Câu lỗi chung');
     });
 
     it('loiTruong.code có câu → ô Mã đơn vị hiện đúng câu đó', async () => {
       fixture.componentRef.setInput('loiTruong', { ...KHONG_LOI, code: 'Mã bị trùng' });
       await veLai();
-      expect(fixture.nativeElement.textContent).toContain('Mã bị trùng');
+      expect(document.body.textContent).toContain('Mã bị trùng');
     });
   });
 
   describe('output — component không tự làm gì ngoài việc báo', () => {
     it('submit form → phát submitted', () => {
-      const spy = jasmine.createSpy('submitted');
+      const spy = vi.fn();
       fixture.componentInstance.submitted.subscribe(spy);
-      fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+      document.querySelector('form')!.dispatchEvent(new Event('submit'));
       expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('ô mã mất focus → phát maBlurred, và KHÔNG tự đổi giá trị ô (chuẩn hoá là việc của store)', () => {
-      const spy = jasmine.createSpy('maBlurred');
+      const spy = vi.fn();
       fixture.componentInstance.maBlurred.subscribe(spy);
       form.controls.code.setValue('abc');
-      fixture.nativeElement
-        .querySelector('#dv-tao-ma')
+      document
+        .querySelector('#dv-tao-ma')!
         .dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
       expect(spy).toHaveBeenCalledTimes(1);
       expect(form.controls.code.value).toBe('abc');

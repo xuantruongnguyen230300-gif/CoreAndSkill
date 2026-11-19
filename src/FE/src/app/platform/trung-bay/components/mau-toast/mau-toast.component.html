@@ -1,0 +1,32 @@
+<app-trung-bay-muc
+  ma="toast"
+  tieuDe="Toast"
+  moTa="Thông báo ngắn ở góc phải dưới khung nhìn, bốn tone: thành công, thông tin, cảnh báo, lỗi. Thẻ nền nhạt theo tone, viền trái đậm, icon đầu dòng; không nút đóng, mọi toast tự tắt (4 giây thành công và thông tin, 8 giây cảnh báo và lỗi, 10 giây khi có nút). Mỗi nút gọi ToastService thật."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Bốn tone">
+    <app-trung-bay-mau nhan="thanhCong()">
+      <button coreButton variant="secondary" type="button" (click)="thanhCong()">Hiện toast</button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="thongTin()">
+      <button coreButton variant="secondary" type="button" (click)="thongTin()">Hiện toast</button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="canhBao() — kèm nút hành động">
+      <button coreButton variant="secondary" type="button" (click)="canhBao()">Hiện toast</button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="loi()">
+      <button coreButton variant="secondary" type="button" (click)="loi()">Hiện toast</button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Nhiều toast">
+    <app-trung-bay-mau nhan="Bốn toast liền nhau — xếp cột, toast mới ở dưới">
+      <button coreButton variant="secondary" type="button" (click)="bonToast()">
+        Hiện bốn toast
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="clear()">
+      <button coreButton variant="ghost" type="button" (click)="xoaHet()">Ẩn mọi toast</button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

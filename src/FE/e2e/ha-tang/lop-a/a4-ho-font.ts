@@ -3,18 +3,19 @@ import type { Page } from '@playwright/test';
 import { choTrangYen, phepDo } from './chung';
 
 /**
- * A4 — mọi phần tử hiển thị chữ dùng họ ĐẦU của `--font-sans`, kể cả `button`, `input`, `select`, `textarea`
- * (bốn phần tử không kế thừa họ font của trang), và font đó đã nạp. Nhánh `--font-mono` chưa bật: chưa có
- * phần tử nào dùng `var(--font-mono)` để đo (06-testing-strategy.md §6.1).
+ * A4 — mọi phần tử hiển thị chữ dùng họ ĐẦU của `--core-font-family-sans`, kể cả `button`, `input`, `select`,
+ * `textarea` (bốn phần tử không kế thừa họ font của trang), và font đó đã nạp. Họ đầu là `Inter` (DESIGN.md §3, ADR-0144).
+ * Nhánh `--core-font-family-mono` chưa bật: chưa có phần tử
+ * nào dùng `var(--core-font-family-mono)` để đo (06-testing-strategy.md §6.1).
  * "Có chữ" = có nút văn bản riêng không rỗng; `input`/`select`/`textarea` luôn tính (sẽ hiện giá trị người gõ);
  * `button` chỉ tính khi có chữ — nút chỉ có icon không hiển thị chữ nào.
  */
 export const a4HoFont = phepDo(
   {
     ma: 'A4',
-    ten: 'mọi phần tử có chữ dùng họ đầu của --font-sans và font đã nạp',
+    ten: 'mọi phần tử có chữ dùng họ đầu của --core-font-family-sans và font đã nạp',
     nguon: [
-      'docs/Design/DESIGN.md:367 (§3.1 — Phần tử nào dùng họ nào: kể cả button, input, select, textarea)',
+      'docs/Design/DESIGN.md:225 (§3.1 — Phần tử nào dùng họ nào: --core-font-family-sans, kể cả button, input, select, textarea)',
     ],
   },
   async (page: Page) => {
@@ -22,10 +23,10 @@ export const a4HoFont = phepDo(
     const viPham = await page.evaluate(() => {
       const hoDau = (v: string) => (v.split(',')[0] ?? '').trim().replace(/^["']|["']$/g, '');
       const mong = hoDau(
-        getComputedStyle(document.documentElement).getPropertyValue('--font-sans'),
+        getComputedStyle(document.documentElement).getPropertyValue('--core-font-family-sans'),
       );
       const loi: string[] = [];
-      if (!mong) return ['không đọc được --font-sans trên :root — token họ font không tồn tại'];
+      if (!mong) return ['không đọc được --core-font-family-sans trên :root — token họ font không tồn tại'];
       const ten = (e: Element) =>
         `<${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${
           typeof e.className === 'string' && e.className
@@ -47,7 +48,7 @@ export const a4HoFont = phepDo(
         const s = getComputedStyle(e);
         const ho = hoDau(s.fontFamily);
         if (ho !== mong)
-          loi.push(`${ten(e)} dùng họ font "${ho}", spec đòi "${mong}" (--font-sans)`);
+          loi.push(`${ten(e)} dùng họ font "${ho}", spec đòi "${mong}" (--core-font-family-sans)`);
         else dung.set(s.fontWeight, (e.textContent ?? '').trim() || 'a');
       }
       return loi.concat(

@@ -1,0 +1,19 @@
+// Mặc định của token tầng component `auth-card` (DESIGN.md §6.5; spec Design/Components/AuthCard.md mục Token dùng).
+// Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use './token' as tp;`.
+
+$width: var(--core-auth-card-width, var(--core-size-dialog-sm));
+$gap: var(--core-auth-card-gap, var(--core-space-gap-lg));
+$head-gap: var(--core-auth-card-head-gap, var(--core-space-gap-xs));
+$title-font: var(
+  --core-auth-card-title-font,
+  var(--core-typography-heading-lg-weight) var(--core-typography-heading-lg-size) /
+    var(--core-typography-leading) var(--core-font-family-sans)
+);
+$title-text: var(--core-auth-card-title-text, var(--core-color-text-strong));
+$description-font: var(
+  --core-auth-card-description-font,
+  var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans)
+);
+$description-text: var(--core-auth-card-description-text, var(--core-color-text-subtle));
+$form-gap: var(--core-auth-card-form-gap, var(--core-space-gap-md));

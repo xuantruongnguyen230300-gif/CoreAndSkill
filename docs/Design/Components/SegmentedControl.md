@@ -1,12 +1,26 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # SegmentedControl
 
-📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa có class, chưa có component Angular nào hiện thực hoá spec này.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Hàng `segmented` của bảng đối chiếu NXT ([`../COMPONENTS.md`](../COMPONENTS.md) §3.1) có tên khác `SegmentedControl`, nên spec mới [`Segmented.md`](./Segmented.md) được tạo và spec này rút theo [`../COMPONENTS.md`](../COMPONENTS.md) §8. Rút vì thay bằng component dựng theo NXT, không phải vì spec sai; dựng hay sửa thì bắt đầu từ spec mới, không từ tệp này. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10 — thay tại chỗ, spec khác tên thì rút cùng lượt. Bản cũ chỉ là đặc tả, chưa từng có mã; danh sách hành vi của nó đã được phân loại *giữ*, *nơi dùng tự lo*, *bỏ có chủ đích* ở mục cuối của [`Segmented.md`](./Segmented.md).
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `📐` cấp tệp; Nền tự dựng | Đã rút: không nhãn cấp tệp, không dòng ở mục lục. Component mới tự dựng trên các `<input type="radio">` gốc |
+> | Tối đa bốn lựa chọn; hai biến thể `default`, `block`; ba cỡ `sm`/`md`/`lg`; đổi sang ô chọn khi hẹp | [`Segmented.md`](./Segmented.md) — hai đến năm lựa chọn, một hình thức, hai cỡ `sm`/`md`, không tự đổi hình theo bề rộng |
+> | `role="radiogroup"` cộng `role="radio"` trên nút; cấm biến thể chỉ icon | `fieldset` + `legend` + radio gốc; có `iconOnly` — nhãn thành chú thích và tên truy cập |
+> | `value` `string \| number \| null`, `valueChange` không phát khi bấm lại, `loading`, `ariaLabel` | `value` `T extends string`, output `selected` chỉ do người dùng, input `loading`, `label` làm `legend` |
+> | Ranh giới với `Tabs` | [`Tabs.md`](./Tabs.md) — bảng so sánh ở mục *Khi nào dùng* |
+>
+> Nguồn sống: [`Segmented.md`](./Segmented.md); bảng đối chiếu entry point NXT ↔ component: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
+
+Phần dưới là nguyên văn spec lúc rút, **không sửa** — chỉ giữ để người sau thấy hiện trạng và quyết định cũ.
 
 **Nền:** tự dựng, không bọc PrimeNG. Lý do ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 — nó chỉ là một hàng nút cùng một máng nền, không có overlay, không có ảo hoá, không có bẫy focus. Phần khó duy nhất là bàn phím theo chuẩn `radiogroup`, và phần đó ngắn hơn nhiều so với lượng CSS mặc định phải đè nếu đi bọc.
 
@@ -21,9 +35,9 @@ Chuyển giữa vài chế độ xem loại trừ nhau của **cùng một tập
 | Dùng | Không dùng |
 | --- | --- |
 | Lọc nhanh một danh sách theo vài nhóm cố định: "Tất cả / Đang hoạt động / Đã khoá" | 🛑 Chuyển sang một **vùng nội dung khác** (tab panel) → [`Tabs.md`](./Tabs.md). Đó là `tablist`, có ngữ nghĩa panel; cái này thì không |
-| Đổi cách trình bày cùng một dữ liệu: bảng / thẻ, ngày / tuần / tháng | 🛑 Hơn bốn lựa chọn, hoặc nhãn dài → dùng ô chọn theo [`Input.md`](./Input.md). Xem lý do dưới |
-| Chọn một giá trị ngắn, loại trừ, trong `Toolbar` — nơi hiện hết lựa chọn nhanh hơn mở một danh sách | 🛑 Chọn một **giá trị** để gửi lên trong form → [`Check.md`](./Check.md) biến thể `radio` |
-| Bật/tắt hai chế độ có tên rõ ràng, ví dụ "Của tôi / Tất cả" | 🛑 Chọn được nhiều mục cùng lúc → [`Check.md`](./Check.md); một segmented control chọn được nhiều là một hàng nút bật/tắt, không phải component này |
+| Đổi cách trình bày cùng một dữ liệu: bảng / thẻ, ngày / tuần / tháng | 🛑 Hơn bốn lựa chọn, hoặc nhãn dài → dùng ô chọn theo [`FormField.md`](./FormField.md). Xem lý do dưới |
+| Chọn một giá trị ngắn, loại trừ, trong `Toolbar` — nơi hiện hết lựa chọn nhanh hơn mở một danh sách | 🛑 Chọn một **giá trị** để gửi lên trong form → [`RadioGroup.md`](./RadioGroup.md) |
+| Bật/tắt hai chế độ có tên rõ ràng, ví dụ "Của tôi / Tất cả" | 🛑 Chọn được nhiều mục cùng lúc → `core-checkbox-group` ở [`Checkbox.md`](./Checkbox.md); một segmented control chọn được nhiều là một hàng nút bật/tắt, không phải component này |
 
 **Tối đa bốn lựa chọn, và đây là biên cứng chứ không phải khuyến nghị.** Component này đánh đổi bề rộng lấy tốc độ: nó chiếm chỗ của cả bốn nhãn để người dùng khỏi phải mở một danh sách. Từ lựa chọn thứ năm trở đi, đánh đổi đó lật ngược — hàng nút tràn ra khỏi `Toolbar`, phải xuống dòng, và một danh sách thả xuống vừa gọn hơn vừa đọc nhanh hơn.
 

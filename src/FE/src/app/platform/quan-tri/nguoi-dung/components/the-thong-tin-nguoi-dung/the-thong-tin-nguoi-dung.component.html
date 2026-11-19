@@ -1,57 +1,37 @@
-@let nd = nguoiDung();
-<app-card [heading]="'nguoiDung.chiTietTrang.theThongTin' | translate">
-  <app-form-row
-    [label]="'nguoiDung.cot.tenDangNhap' | translate"
-    layout="inline"
-    controlId="ndct-ten"
-    ><app-input id="ndct-ten" type="text" [readonly]="true" [value]="nd.userName"
-  /></app-form-row>
-  <app-form-row [label]="'nguoiDung.cot.email' | translate" layout="inline" controlId="ndct-email"
-    ><app-input id="ndct-email" type="text" [readonly]="true" [value]="nd.email ?? ''"
-  /></app-form-row>
-  <app-form-row [label]="'nguoiDung.cot.hoTen' | translate" layout="inline" controlId="ndct-ho-ten"
-    ><app-input id="ndct-ho-ten" type="text" [readonly]="true" [value]="nd.fullName"
-  /></app-form-row>
-  @if (nd.isLocked) {
-    <app-form-row
-      [label]="'nguoiDung.chiTietTrang.khoa' | translate"
-      layout="inline"
-      controlId="ndct-khoa"
-    >
-      <app-input
-        id="ndct-khoa"
-        type="text"
-        [readonly]="true"
-        [value]="
+@if (nguoiDung(); as nd) {
+  <dl coreDescriptions>
+    <div coreDescription [label]="'nguoiDung.cot.tenDangNhap' | translate">{{ nd.userName }}</div>
+    <div coreDescription [label]="'nguoiDung.cot.email' | translate">{{ nd.email | coreText }}</div>
+    <div coreDescription [label]="'nguoiDung.cot.hoTen' | translate">{{ nd.fullName }}</div>
+    <div coreDescription [label]="'nguoiDung.cot.trangThai' | translate">
+      @if (nd.isLocked) {
+        <core-tag tone="warning">{{ 'nguoiDung.trangThai.daKhoa' | translate }}</core-tag>
+      } @else {
+        <core-tag tone="success">{{ 'nguoiDung.trangThai.hoatDong' | translate }}</core-tag>
+      }
+    </div>
+    @if (nd.isLocked) {
+      <div coreDescription [label]="'nguoiDung.chiTietTrang.khoa' | translate">
+        {{
           nd.lockedByAdmin
             ? ('nguoiDung.khoa.boiQuanTri' | translate)
-            : ('nguoiDung.khoa.tuDong' | translate: { lockoutEnd: (nd.lockoutEnd | date) })
-        "
-      />
-    </app-form-row>
-  }
-  <app-form-row
-    [label]="'nguoiDung.chiTietTrang.buocDoiMatKhau' | translate"
-    layout="inline"
-    controlId="ndct-buoc-doi"
-  >
-    <app-input
-      id="ndct-buoc-doi"
-      type="text"
-      [readonly]="true"
-      [value]="(nd.mustChangePassword ? 'chung.co' : 'chung.khong') | translate"
-    />
-  </app-form-row>
-  <app-form-row
-    [label]="'nguoiDung.cot.ngayTao' | translate"
-    layout="inline"
-    controlId="ndct-ngay-tao"
-  >
-    <app-input
-      id="ndct-ngay-tao"
-      type="text"
-      [readonly]="true"
-      [value]="nd.createdAt ? (nd.createdAt | date) : '—'"
-    />
-  </app-form-row>
-</app-card>
+            : ('nguoiDung.khoa.tuDong'
+              | translate: { lockoutEnd: (nd.lockoutEnd | coreDate: { time: true }) })
+        }}
+      </div>
+    }
+    <div coreDescription [label]="'nguoiDung.chiTietTrang.buocDoiMatKhau' | translate">
+      {{ (nd.mustChangePassword ? 'chung.co' : 'chung.khong') | translate }}
+    </div>
+    <div coreDescription [label]="'nguoiDung.cot.ngayTao' | translate">
+      {{ nd.createdAt | coreDate }}
+    </div>
+  </dl>
+} @else {
+  <!-- Đang tải: nhãn thật, giá trị trống dưới lớp phủ bận của trang; chưa biết isLocked nên chưa có dòng "Khoá". -->
+  <dl coreDescriptions>
+    @for (nhan of nhanKhiTai; track nhan) {
+      <div coreDescription [label]="nhan | translate"></div>
+    }
+  </dl>
+}

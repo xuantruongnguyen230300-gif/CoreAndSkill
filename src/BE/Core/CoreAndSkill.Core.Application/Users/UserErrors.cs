@@ -55,6 +55,16 @@ public static class UserErrors
         "CORE.USER.CANNOT_RESET_OWN_PASSWORD",
         "Dùng chức năng tự đổi mật khẩu thay vì đặt lại cho chính mình.", ErrorType.BusinessRule);
 
+    // Luật 6 §2 — 422, không 403: người gọi CÓ quyền core.user.delete; thao tác nhắm vào chính mình.
+    public static readonly Error CannotDeleteSelf = new(
+        "CORE.USER.CANNOT_DELETE_SELF", "Không tự xoá tài khoản của chính mình.", ErrorType.BusinessRule);
+
+    // Luật 6 §2 — ba vế về đích (cờ bypass, cờ vận hành, tập quyền vượt người gọi) dùng CHUNG một mã, câu không nêu lý do —
+    // cùng khuôn ResetPasswordTargetForbidden.
+    public static readonly Error DeleteTargetForbidden = new(
+        "CORE.USER.DELETE_TARGET_FORBIDDEN",
+        "Không đủ quyền xoá tài khoản này.", ErrorType.Forbidden);
+
     // Identity từ chối (mật khẩu tạm không đạt chính sách…) — lý do ở fieldErrors.
     public static readonly Error CreateFailed = new(
         "CORE.USER.CREATE_FAILED", "Tạo người dùng thất bại.", ErrorType.BusinessRule);
@@ -67,4 +77,8 @@ public static class UserErrors
 
     public static readonly Error ResetPasswordFailed = new(
         "CORE.USER.RESET_PASSWORD_FAILED", "Đặt lại mật khẩu thất bại.", ErrorType.BusinessRule);
+
+    // Identity từ chối thao tác ghi của lệnh xoá — như LockFailed (docs/contracts/users.md §10).
+    public static readonly Error DeleteFailed = new(
+        "CORE.USER.DELETE_FAILED", "Xoá người dùng thất bại.", ErrorType.BusinessRule);
 }

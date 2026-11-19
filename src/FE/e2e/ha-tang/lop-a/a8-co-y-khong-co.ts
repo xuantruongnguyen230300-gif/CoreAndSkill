@@ -10,48 +10,45 @@ export interface PhanTuCoYKhongCo {
   readonly boChon: string;
   /** Dòng spec, dạng `docs/Design/Screens/...:dòng`. */
   readonly nguon: string;
-  /** Số phần tử TỐI ĐA được phép (mặc định 0) — dùng cho "chỉ có đúng liên kết chuyển chế độ". */
+  /** Số phần tử TỐI ĐA được phép (mặc định 0). */
   readonly toiDa?: number;
 }
 
 /**
- * Bảng *Cố ý không có* của `Screens/01-dang-nhap.md` (dòng 122-130) — phần gọi tên được phần tử, cho chế độ
- * THƯỜNG. Bốn dòng không đo: *thiếu mã cấu hình* (trạng thái, không phải phần tử), *tên hoặc logo của đơn vị*
- * (không có phần tử nào gọi tên được trước khi đăng nhập), đúng như quy định của 06-testing-strategy.md §6.1.
+ * Bảng *Cố ý không có* của `Screens/01-dang-nhap.md` (dòng 129-139) — phần gọi tên được phần tử. MỘT form cho mọi tài
+ * khoản (ADR-0162), nên một danh sách cho mọi trạng thái của màn: ô gõ mã đơn vị và liên kết *Quản trị hệ thống* đã gỡ,
+ * ô Đơn vị là `Combobox` (ô gõ `autocomplete="off"`). Các dòng không đo: *giá trị chọn sẵn khác mã đã nhớ*, *mục đơn vị
+ * đã ngưng*, *tên hay logo đơn vị làm thương hiệu*, *SSO* (trạng thái hay dữ liệu, không có phần tử nào gọi tên được
+ * trước khi đăng nhập), đúng như quy định của 06-testing-strategy.md §6.1.
  */
-export const KHONG_CO_DANG_NHAP_THUONG: readonly PhanTuCoYKhongCo[] = [
+export const KHONG_CO_DANG_NHAP: readonly PhanTuCoYKhongCo[] = [
   {
-    ten: 'ô mã đơn vị ở chế độ thường',
+    ten: 'ô gõ mã đơn vị (thay bằng ô chọn Đơn vị)',
     boChon: 'input[autocomplete="organization"]',
-    nguon: 'docs/Design/Screens/01-dang-nhap.md:124',
+    nguon: 'docs/Design/Screens/01-dang-nhap.md:131',
+  },
+  {
+    // Spec: khung không có liên kết nào — liên kết Quản trị hệ thống / chuyển chế độ đã gỡ, liên kết quên mật khẩu bị cấm.
+    ten: 'liên kết trong khung (Quản trị hệ thống đã gỡ; không liên kết quên mật khẩu)',
+    boChon: 'main a',
+    nguon: 'docs/Design/Screens/01-dang-nhap.md:131, 137',
   },
   {
     ten: 'ảnh logo trong khung',
     boChon: 'main img, main [role="img"]',
-    nguon: 'docs/Design/Screens/01-dang-nhap.md:127',
+    nguon: 'docs/Design/Screens/01-dang-nhap.md:135',
   },
   {
     ten: 'ô ghi nhớ đăng nhập',
     boChon: 'main input[type="checkbox"], main [role="checkbox"], main [role="switch"]',
-    nguon: 'docs/Design/Screens/01-dang-nhap.md:128',
-  },
-  {
-    // Spec: chỉ có MỘT liên kết trong khung — liên kết chuyển chế độ; liên kết quên mật khẩu bị cấm.
-    ten: 'liên kết quên mật khẩu (khung chỉ được có đúng liên kết chuyển chế độ)',
-    boChon: 'main a',
-    nguon: 'docs/Design/Screens/01-dang-nhap.md:129',
-    toiDa: 1,
+    nguon: 'docs/Design/Screens/01-dang-nhap.md:136',
   },
   {
     ten: 'LanguageSwitcher khi CORE_I18N.languages chỉ có một mục',
     boChon: 'app-language-switcher',
-    nguon: 'docs/Design/Screens/01-dang-nhap.md:130',
+    nguon: 'docs/Design/Screens/01-dang-nhap.md:139',
   },
 ];
-
-/** Như trên, cho chế độ vận hành: ô mã đơn vị CÓ mặt nên không nằm trong danh sách. */
-export const KHONG_CO_DANG_NHAP_VAN_HANH: readonly PhanTuCoYKhongCo[] =
-  KHONG_CO_DANG_NHAP_THUONG.filter((p) => p.boChon !== 'input[autocomplete="organization"]');
 
 /**
  * A8 — phần tử ghi ở bảng *Cố ý không có* của spec màn thì không có trong DOM, ở mọi trạng thái được kiểm.
@@ -62,7 +59,7 @@ export const a8CoYKhongCo = phepDo(
     ma: 'A8',
     ten: 'phần tử ghi ở bảng "Cố ý không có" không có trong DOM',
     nguon: [
-      'docs/Design/Screens/01-dang-nhap.md:122-130 (bảng Cố ý không có — căn cứ từng dòng ở thông điệp)',
+      'docs/Design/Screens/01-dang-nhap.md:129-139 (bảng Cố ý không có — căn cứ từng dòng ở thông điệp)',
     ],
   },
   async (page: Page, danhSach: readonly PhanTuCoYKhongCo[]) => {

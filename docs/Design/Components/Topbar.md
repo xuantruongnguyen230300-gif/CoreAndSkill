@@ -1,12 +1,24 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Topbar
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Bản tối thiểu đã có ở `src/FE` (F2, ADR-0037) — khu tài khoản đã là một nút mở `Menu` nổi (FE-1, 2026-10-08, hàng "Khu tài khoản"); mục "Ngôn ngữ" và hamburger chưa dựng; bảng "đã có → còn thiếu" ngay dưới đây.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** `Topbar` không còn là một component riêng: NXT Design để thanh trên cùng entry point `packages/ui/app-shell` với dải điều hướng và khung (bản chụp `nxt-2026-11-10`), nên spec của nó gộp vào [`AppShell.md`](./AppShell.md) — hàng `app-shell` của [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 ghi `Sidebar` và `Topbar` ở cột *thay cho* ([ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10 và *Việc thi công*, pha 4). Rút vì gộp, không phải vì spec sai: mọi hành vi người dùng đã chốt — khu tài khoản là một nút, menu theme, đăng xuất không bị chặn, mục "Ngôn ngữ" — có một hàng phân loại ở bảng *Danh sách hành vi của bản cũ và phân loại* của `AppShell.md`.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp; component `Topbar` tự dựng ở `shared/components/topbar/`, selector `core-topbar` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8. Thay bằng `TopbarComponent`, cùng selector `core-topbar`, ở `shared/components/app-shell/` — [`AppShell.md`](./AppShell.md) |
+> | API: `user`, `tenantName`, `menuItems`, `sidebarMode`, `drawerOpen`, `state`, `languages`, `currentLanguage`, `pendingLanguage`, `theme`, `scrolled`; output `menuToggled`, `menuItemSelected`, `languageChangeRequested`, `themeChangeRequested` | `user`, `tenantName`, `accountItems`, `theme`, `languages`, `currentLanguage`, `pendingLanguage`; output `accountItemSelected`, `themeChangeRequested`, `languageChangeRequested`. `sidebarMode`, `drawerOpen`, `menuToggled`, `state`, `scrolled` bỏ — nút ☰ do khung quản qua `ShellState`; `user` không bao giờ `null` trong khung; thanh trên thôi đổ bóng khi cuộn — hàng 17, 31 của bảng hành vi |
+> | "`Topbar` không mang tiêu đề trang" (chốt 2026-10-08) | Giữ làm mặc định — `PageHeader` `placement="content"`; thêm `placement="topbar"` theo NXT, màn nào dùng do spec màn quyết — [`PageHeader.md`](./PageHeader.md) |
+> | Nút theme dồn vào menu tài khoản dưới `$bp-xs` | Bỏ: điểm ngắt `$bp-xs` bỏ, nút theme hiện ở mọi khổ — hàng 25 của bảng hành vi |
+> | Mục "Ngôn ngữ" do `Topbar` tự thêm; lớp nổi chọn ngôn ngữ chờ thiết kế bên NXT | Giữ nguyên hợp đồng, hình dạng lớp nổi vẫn chờ NXT — `AppShell.md` mục *API dự kiến*, `TopbarComponent` |
+>
+> Nguồn sống: [`AppShell.md`](./AppShell.md); bảng đối chiếu [`../COMPONENTS.md`](../COMPONENTS.md) §3.1. Từ ngày 2026-11-11 `AppShell.md` tả khung theo ToolPage của SAP Fiori Horizon 1.154 (thanh đầu phủ toàn bề rộng, một nút ☰, dải phủ dưới 600px); cột *Thực tế hiện nay* ở trên tả mã ngày 2026-11-10, chưa đổi theo đó.
 
 **Nền:** tự dựng. Theo tiêu chí ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 đây là một dải bố cục thuần; hành vi duy nhất đáng kể là menu người dùng, và menu đó là một lớp nổi tách riêng chứ không phải một phần của thanh.
 
@@ -20,7 +32,7 @@ Component: `src/FE/src/app/shared/components/topbar/topbar.component.ts`.
 | Tiêu đề tuyến | **Đã gỡ** (đọc mã 2026-10-08, FE-1): `topbar.component.ts` không còn input `title`; `topbar.component.html` không còn `.topbar__tieu-de`; ca ``không có input `title` — Topbar không mang tiêu đề trang`` (`topbar.component.spec.ts`). `shell.component.html` thôi truyền `[title]` | Giữ nguyên — tiêu đề trang là `<h1>` của `PageHeader` |
 | Bóng khi `main` đã cuộn — input `scrolled` | Có (đọc mã 2026-10-08, FE-1): `topbar.component.ts` chuỗi `readonly scrolled = input(false);`; `topbar.component.html` gắn `[class.topbar--da-cuon]="scrolled()"`; `topbar.component.scss` § `.topbar--da-cuon` khai `box-shadow: var(--shadow-2)`, chuyển tiếp `--dur-fast`/`--ease-standard`. `platform/shell` truyền `[scrolled]="daCuon()"`, `daCuon` đặt từ `(scroll)` của `main` (`shell.component.ts` chuỗi `scrollTop > 0`). Ca `` `scrolled` bật lớp bóng `` (`topbar.component.spec.ts`) và ``truyền `scrolled` cho Topbar theo vùng cuộn thật của main`` (`shell.component.spec.ts`) | Giữ nguyên. Người soạn chưa chạy test; hình thức thật chưa đo |
 | Khu tài khoản | Có (đọc mã 2026-10-08, FE-1): `topbar.component.html` có **một** `<button class="topbar__tai-khoan"` mang `aria-haspopup="menu"`, `[attr.aria-expanded]`, `aria-label` theo khoá `khung.taiKhoan.moMenu` (kèm họ tên + tên đơn vị) và bên trong avatar + tên + tên đơn vị; mở `<app-menu variant="anchored"` với `menuItems`. `platform/shell` truyền hai mục (`shell.component.ts` chuỗi `taiKhoanMenuItems`: `ho-so` rồi `dang-xuat` với `danger: true`) — `Menu` tự chèn vạch ngăn trước nhóm `danger`. Ca `TopbarComponent — khu tài khoản` trong `topbar.component.spec.ts`: `đúng MỘT nút: avatar + tên + tên đơn vị; không còn nút mục inline`, `aria-haspopup="menu", aria-expanded phản ánh menu…`, `Escape đóng menu và trả focus về nút`, `chọn mục → phát menuItemSelected với key của mục` (người soạn chưa chạy test) | Dưới `$bp-xs` mục "Giao diện" vào menu tài khoản (`topbar.component.ts` § `mucTaiKhoanXs`, § `truyVanMedia(TRUY_VAN_DUOI_BP_XS)` — hằng từ `src/FE/src/app/core/theme/diem-ngat.ts`, đọc mã 2026-10-08) — chưa có ca kiểm riêng. Vạch ngăn do `Menu` sinh, chưa có ca ở `Topbar` ép nó. Hình thức thật trên trình duyệt **chưa đo** |
-| Mục "Ngôn ngữ" | — | Chưa dựng — `Topbar` chưa tự thêm mục này; v1 `CORE_I18N.languages` một mục nên chưa có màn nào cần thử |
+| Mục "Ngôn ngữ" | — | Chưa dựng — `Topbar` chưa tự thêm mục này; v1 `CORE_I18N.languages` một mục nên chưa có màn nào cần thử. Lớp nổi chọn ngôn ngữ **chờ thiết kế bên NXT**: spec `LanguageSwitcher` đã rút ([`../COMPONENTS.md`](../COMPONENTS.md) §8 bước 1), nên mục này chưa có đích để mở. Hiện trạng mã: `topbar.component.ts` đã khai input `languages`/`currentLanguage`/`pendingLanguage` và output `languageChangeRequested`, nhưng `shell.component.ts` chưa truyền gì vào |
 | Nút theme + Menu theme | ✅ Có (đã đọc mã, đối chiếu 2026-10-06; lượt FE-C2, Q61): `topbar.component.html` chuỗi `haspopup="menu"` và `[expanded]="menuThemeMo()"` trên `<app-icon-button`, đứng trước `topbar__tai-khoan`; `<app-menu` ba mục `light`/`dark`/`system` icon `sun`/`moon`/`desktop`, `[selectedKey]="theme()"`; nhãn `khung.theme.nhan`. `shell.component.ts` chuỗi `khiDoiTheme` gọi `themeService.setPreference` rồi đẩy câu `khung.theme.daChuyen*` vào `<div class="sr-only" role="status" aria-live="polite">` (`shell.component.html`). Test `topbar.component.spec.ts` (`describe('TopbarComponent — nút theme'`: aria-haspopup/aria-expanded/không aria-pressed, ba mục + selectedKey, phát khi chọn khác, không phát khi chọn lại) chạy xanh 2026-10-06 | **Chưa đo trên trình duyệt thật:** focus trả về nút khi đóng menu bằng `Escape`/chọn mục; nền giữ khi menu đang mở; không nháy trắng khi tải lại. `shell.component.spec.ts` nay có khối `describe('ShellComponent — đổi giao diện (khiDoiTheme)'` ("… → ThemeService.setPreference(…) và vùng status đọc đúng câu"). Vùng `aria-live` hiện chỉ phục vụ theme, sẽ dùng chung với ngôn ngữ khi dựng ngôn ngữ |
 | Hamburger / nút thu-gọn `Sidebar` | — | Chưa render — gắn với `sidebarMode` khác `'expanded'`, cũng hoãn (xem Sidebar.md) |
 | `state: 'error'` ở khu tài khoản | Ẩn tên người dùng/đơn vị, giữ avatar mặc định + `menuItems` (đăng xuất còn bấm được) | — |
@@ -148,8 +160,8 @@ Cái giá: ở màn cuộn dài, người dùng nhìn vào `Topbar` không thấ
 | `drawerOpen` | input | `boolean` | `false` | Để đặt `aria-expanded` |
 | `scrolled` | input | `boolean` | `false` | `main` đã cuộn khỏi đỉnh — bật `--shadow-2` (§Kích thước). `platform/shell` nghe sự kiện cuộn của `main` và truyền xuống; `Topbar` không tự đọc vị trí cuộn của phần tử nào |
 | `state` | input | `'idle' \| 'loading' \| 'error'` | `'idle'` | Chỉ nói về khu tài khoản |
-| `languages` | input | `ReadonlyArray<LanguageOption>` | `[]` | Truyền thẳng xuống [`LanguageSwitcher.md`](./LanguageSwitcher.md). Dưới hai mục thì menu người dùng **không có** mục "Ngôn ngữ" |
-| `currentLanguage` · `pendingLanguage` | input | `string \| null` | `null` | Truyền thẳng xuống `LanguageSwitcher`, cùng nghĩa như ở đó |
+| `languages` | input | `ReadonlyArray<LanguageOption>` | `[]` | Dưới hai mục thì menu người dùng **không có** mục "Ngôn ngữ". Nơi nhận danh sách này (lớp nổi chọn ngôn ngữ) chờ thiết kế bên NXT |
+| `currentLanguage` · `pendingLanguage` | input | `string \| null` | `null` | `currentLanguage` là mã ngôn ngữ đang áp; `pendingLanguage` là mã đang tải gói dịch, `null` khi không tải. Cách lớp nổi chọn ngôn ngữ dùng hai giá trị này chờ thiết kế bên NXT |
 | `theme` | input | `'light' \| 'dark' \| 'system'` | `'light'` | Giá trị đang áp, quyết icon của nút theme và là `selectedKey` của `Menu` theme. `platform/shell` đọc từ lựa chọn đã lưu ([`../DESIGN.md`](../DESIGN.md) §8) |
 | `menuToggled` | output | `void` | — | Bấm hamburger hoặc nút thu/mở |
 | `menuItemSelected` | output | `string` | — | `key` của mục trong menu người dùng. Không phát cho mục "Ngôn ngữ" |
@@ -160,9 +172,9 @@ Cái giá: ở màn cuộn dài, người dùng nhìn vào `Topbar` không thấ
 
 **Menu người dùng nhận danh sách mục qua `input()` chứ không khai cứng bên trong.** Khai cứng nghĩa là `Topbar` phải biết ứng dụng có tính năng đổi mật khẩu hay không — một mẩu nghiệp vụ lọt vào component Core. Nó cũng làm mục menu không thể thay đổi theo quyền.
 
-**Mục "Ngôn ngữ" là ngoại lệ: `Topbar` tự thêm nó**, không nhận qua `menuItems` — cùng cách với mục theme khi nút theme dồn vào menu dưới `$bp-xs`. Đổi ngôn ngữ là thao tác của Core chứ không phải mẩu nghiệp vụ, và chọn mục này không phát `menuItemSelected` mà mở một lớp nổi khác — nên `Topbar` phải biết nó. Mục có mặt khi `languages` có từ hai mục, icon `pi-globe` ([`../Icons.md`](../Icons.md) §5), đứng sau các mục thường và trước các mục `danger`. Chọn mục → menu người dùng đóng, rồi [`LanguageSwitcher.md`](./LanguageSwitcher.md) biến thể `anchored` mở, neo vào **cùng** nút mở menu người dùng. Hai lớp nổi nối tiếp nhau, không lồng nhau ([`../COMPONENTS.md`](../COMPONENTS.md) §2.4). Người dùng chọn một ngôn ngữ → `Topbar` phát `languageChangeRequested`; `platform/shell` tải gói dịch rồi truyền `currentLanguage` mới xuống — vòng đi của [`LanguageSwitcher.md`](./LanguageSwitcher.md) §API.
+**Mục "Ngôn ngữ" là ngoại lệ: `Topbar` tự thêm nó**, không nhận qua `menuItems` — cùng cách với mục theme khi nút theme dồn vào menu dưới `$bp-xs`. Đổi ngôn ngữ là thao tác của Core chứ không phải mẩu nghiệp vụ, và chọn mục này không phát `menuItemSelected` mà mở một lớp nổi khác — nên `Topbar` phải biết nó. Mục có mặt khi `languages` có từ hai mục, icon `world` ([`../Icons.md`](../Icons.md) §5), đứng sau các mục thường và trước các mục `danger`. Chọn mục → menu người dùng đóng, rồi lớp nổi chọn ngôn ngữ mở, neo vào **cùng** nút mở menu người dùng — hình dạng lớp nổi đó chờ thiết kế bên NXT ([`../COMPONENTS.md`](../COMPONENTS.md) §8 bước 1), nên đây là hợp đồng của `Topbar` chứ chưa phải của một component cụ thể. Hai lớp nổi nối tiếp nhau, không lồng nhau ([`../COMPONENTS.md`](../COMPONENTS.md) §2.4). Người dùng chọn một ngôn ngữ → `Topbar` phát `languageChangeRequested`; `platform/shell` tải gói dịch rồi truyền `currentLanguage` mới xuống.
 
-**Nút theme là một [`IconButton.md`](./IconButton.md) `ghost` đặt ngay trên thanh** — [`../DESIGN.md`](../DESIGN.md) §8 đặt nó ở đây, không giấu trong menu (trừ khổ < `$bp-xs`, §Responsive). Icon hiện giá trị đang áp theo `pi-sun` · `pi-moon` · `pi-desktop` ([`../Icons.md`](../Icons.md) §5). Bấm nút mở một [`Menu.md`](./Menu.md) `anchored` ba mục `menuitemradio` sáng · tối · theo hệ điều hành — `Topbar` tự dựng ba mục này như mục "Ngôn ngữ", không nhận qua `menuItems`; `selectedKey` là `theme`. Chọn một mục → menu đóng, `Topbar` phát `themeChangeRequested`; áp và lưu là việc của `platform/shell`.
+**Nút theme là một [`Button.md`](./Button.md) `ghost` đặt ngay trên thanh** — [`../DESIGN.md`](../DESIGN.md) §8 đặt nó ở đây, không giấu trong menu (trừ khổ < `$bp-xs`, §Responsive). Icon hiện giá trị đang áp theo `pi-sun` · `pi-moon` · `pi-desktop` ([`../Icons.md`](../Icons.md) §5). Bấm nút mở một [`Menu.md`](./Menu.md) `anchored` ba mục `menuitemradio` sáng · tối · theo hệ điều hành — `Topbar` tự dựng ba mục này như mục "Ngôn ngữ", không nhận qua `menuItems`; `selectedKey` là `theme`. Chọn một mục → menu đóng, `Topbar` phát `themeChangeRequested`; áp và lưu là việc của `platform/shell`.
 
 ## Nút theme — đặc tả thi công
 
@@ -172,7 +184,7 @@ Quyết định 2026-10-06 (Q61): dựng ngay — **đã dựng** ở lượt FE
 | --- | --- |
 | Phạm vi | Chỉ khung ứng dụng. Khung xác thực **không có** nút — [`../Screens/01-dang-nhap.md`](../Screens/01-dang-nhap.md) |
 | Vị trí | Trong `Topbar`, **bên phải, đứng liền trước khu tài khoản** (thứ tự trái → phải: nút mở điều hướng nếu có · khoảng co giãn · nút theme · khu tài khoản). Khe `--sp-4` |
-| Component | [`IconButton.md`](./IconButton.md) `variant="ghost"`, `size="md"`; `type="button"` |
+| Component | [`Button.md`](./Button.md) `variant="ghost"`, `size="md"`; `type="button"` |
 | Icon | Hiện giá trị **đang áp**: `light` → `pi-sun`, `dark` → `pi-moon`, `system` → `pi-desktop` ([`../Icons.md`](../Icons.md) §5). Truyền **tên trần** `sun` · `moon` · `desktop` cho `icon` của `IconButton`. Ba mục của `Menu` mang cùng ba icon đó |
 | Menu | [`Menu.md`](./Menu.md) `variant="anchored"`, `size="md"`, neo vào nút, `selectedKey` = `theme`. Ba mục theo thứ tự **Sáng · Tối · Theo hệ điều hành**, `key` lần lượt `light` · `dark` · `system`. `ariaLabel` của `Menu` dùng chung khoá với nhãn nút |
 | Nhãn / khoá i18n | Nhãn nút và `ariaLabel` của `Menu`: `khung.theme.nhan` ("Giao diện"). Ba mục: `khung.theme.sang` · `khung.theme.toi` · `khung.theme.theoHeThong`. Câu thông báo: `khung.theme.daChuyenSang` · `khung.theme.daChuyenToi` · `khung.theme.daChuyenTheoHeThong` — bảng đầy đủ ở [`../Screens/00-khung-ung-dung.md`](../Screens/00-khung-ung-dung.md) §Câu chữ |
@@ -187,7 +199,7 @@ Quyết định 2026-10-06 (Q61): dựng ngay — **đã dựng** ở lượt FE
 | Trợ năng | Nút là **nút mở menu**: `aria-haspopup="menu"` + `aria-expanded`, **không** `aria-pressed` (`pressed` của `IconButton` để `null`). Giá trị đang áp được đọc qua mục `aria-checked="true"` trong menu, không qua nhãn nút. Sau khi áp, `platform/shell` đẩy câu thông báo vào **một** vùng `role="status"` / `aria-live="polite"` ẩn thị giác, đặt trong khung; vùng này dùng chung với thông báo đổi ngôn ngữ |
 | Dưới `$bp-xs` | Nút ẩn; menu tài khoản có thêm mục "Giao diện" (`khung.theme.nhan`, icon theo giá trị đang áp) mở `Menu` theme nối tiếp — §Responsive |
 
-**Chỗ spec `IconButton` từng thiếu cho ca này:** hai input `haspopup`/`expanded` đã bổ sung vào [`IconButton.md`](./IconButton.md) §API dự kiến và đã có trong code. Không bọc thêm phần tử ngoài để đặt thuộc tính hộ.
+**Chỗ spec `IconButton` từng thiếu cho ca này:** hai input `haspopup`/`expanded` đã bổ sung vào [`Button.md`](./Button.md) §API dự kiến và đã có trong code. Không bọc thêm phần tử ngoài để đặt thuộc tính hộ.
 
 ## Do / Don't
 

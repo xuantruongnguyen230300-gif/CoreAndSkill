@@ -81,6 +81,8 @@ public class PermissionScriptParityTests
     [Fact]
     public void CoreScripts_MustMatch_MigrationSeed_BothWays()
     {
+        // Hai phía cùng trừ khoá bị bỏ có chủ đích (PermissionRetirementScanner) — bước xoá mềm không phải INSERT nên không có dòng
+        // để so; việc nó đúng danh sách do RetiredKeys_* của PermissionSeedParityTests và ca script ở dưới canh.
         var violations = PermissionSeedScanner.Diff(
             ScriptRows(PermissionTable)
                 .Select(row => $"{PermissionSeedScanner.RequiredValue(row, "code", PermissionTable)}"
@@ -111,6 +113,21 @@ public class PermissionScriptParityTests
             MigrationLabel);
 
         violations.ShouldBeEmpty("Luật B7: tài nguyên quyền trong script phải khớp migration hai chiều.");
+    }
+
+    // Script gỡ khoá/tài nguyên nào thì migration gỡ đúng vậy — nếu không, tập khoá THẬT trong database (script là thứ chạy) lệch khỏi
+    // tập mà mã nguồn tin (ADR-0159 quyết định 3, 9).
+    [Fact]
+    public void CoreScripts_Retirements_MustMatch_MigrationRetirements()
+    {
+        var (scriptCodes, scriptKeys) = RetiredByScripts();
+        var (migrationCodes, migrationKeys) = RetiredByMigrations();
+
+        scriptCodes.Order(StringComparer.Ordinal).ShouldBe(migrationCodes.Order(StringComparer.Ordinal),
+            "Script xoá mềm một tập khoá khác tập mà migration xoá mềm.");
+        scriptKeys.Order(StringComparer.Ordinal).ShouldBe(migrationKeys.Order(StringComparer.Ordinal),
+            "Script xoá mềm một tập tài nguyên khác tập mà migration xoá mềm.");
+        scriptCodes.ShouldNotBeEmpty("Không script nào chứa câu xoá mềm khoá bị bỏ — bộ nhận dạng đã hỏng, hoặc script 0013 mất.");
     }
 
     // ===== T6 — chứng minh cổng không xanh rỗng =====
@@ -661,10 +678,41 @@ public class PermissionScriptParityTests
         => ScriptFiles()
             .SelectMany(file =>
             {
-                var sql = File.ReadAllText(file);
+                var sql = PermissionRetirementScanner.WithoutRetirements(File.ReadAllText(file), [], []);
                 PermissionSeedScanner.AssertNoDataMutation(sql, table, $"Script '{Path.GetFileName(file)}'");
                 return PermissionSeedScanner.ParseInsertRows(sql, table);
             })
+            .ToList();
+
+    // Khoá/tài nguyên mà các script gỡ bằng câu xoá mềm được nhận — phải bằng đúng phía migration.
+    private static (List<string> Codes, List<string> Keys) RetiredByScripts()
+    {
+        var codes = new List<string>();
+        var keys = new List<string>();
+
+        foreach (var file in ScriptFiles())
+            PermissionRetirementScanner.WithoutRetirements(File.ReadAllText(file), codes, keys);
+
+        return (codes, keys);
+    }
+
+    private static (List<string> Codes, List<string> Keys) RetiredByMigrations()
+    {
+        var codes = new List<string>();
+        var keys = new List<string>();
+
+        foreach (var operation in Migrations().SelectMany(migration => migration.UpOperations))
+            PermissionRetirementScanner.WithoutRetirements(operation, codes, keys);
+
+        return (codes, keys);
+    }
+
+    private static IReadOnlyList<Migration> Migrations()
+        => ArchitectureFixture.InfrastructureAssembly.GetTypes()
+            .Where(t => t is { IsAbstract: false, IsGenericTypeDefinition: false }
+                     && typeof(Migration).IsAssignableFrom(t))
+            .OrderBy(t => t.FullName, StringComparer.Ordinal)
+            .Select(t => (Migration)Activator.CreateInstance(t, nonPublic: true)!)
             .ToList();
 
     private static IReadOnlyList<string> ScriptFiles()
@@ -677,12 +725,9 @@ public class PermissionScriptParityTests
     // Phía migration đọc qua ĐÚNG bộ đọc mà PermissionSeedParityTests dùng — nếu tách ra một bộ đọc
     // thứ hai thì hai cổng sẽ lệch nhau và không ai thấy.
     private static IReadOnlyList<IReadOnlyDictionary<string, string?>> MigrationRows(string table)
-        => ArchitectureFixture.InfrastructureAssembly.GetTypes()
-            .Where(t => t is { IsAbstract: false, IsGenericTypeDefinition: false }
-                     && typeof(Migration).IsAssignableFrom(t))
-            .OrderBy(t => t.FullName, StringComparer.Ordinal)
-            .Select(t => (Migration)Activator.CreateInstance(t, nonPublic: true)!)
+        => Migrations()
             .SelectMany(migration => migration.UpOperations)
+            .Select(operation => PermissionRetirementScanner.WithoutRetirements(operation, [], []))
             .SelectMany(operation => PermissionSeedScanner.ReadRows(operation, table))
             .ToList();
 }

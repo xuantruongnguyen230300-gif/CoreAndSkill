@@ -42,7 +42,7 @@ public sealed class UserAdminDuplicateRaceErrorTests
     {
         await using var db = OfflineCoreDbContext.Create(_tenantId);
         var manager = BuildUserManager(db, new RaceUserValidator(identityCode));
-        var service = new UserAdminService(manager, db, TimeProvider.System, Substitute.For<ICurrentUser>());
+        var service = new UserAdminService(manager, db);
 
         var result = await service.CreateAsync(
             new CreateUserInput("binh.tv", "binh@vd.vn", "Trần Văn Bình", StrongPassword), CancellationToken.None);
@@ -77,10 +77,10 @@ public sealed class UserAdminDuplicateRaceErrorTests
         await using var db = OfflineCoreDbContext.Create(_tenantId, [.. new SqlRecorder().Interceptors, new ScriptedReader(notTakenYet)]);
         db.Attach(user);
         var manager = BuildUserManager(db, new RaceUserValidator("DuplicateEmail"), tracked: user);
-        var service = new UserAdminService(manager, db, TimeProvider.System, Substitute.For<ICurrentUser>());
+        var service = new UserAdminService(manager, db);
 
         var result = await service.UpdateAsync(
-            user.Id, new UpdateUserInput("an.moi@vd.vn", "Nguyễn Văn An", user.ConcurrencyStamp), CancellationToken.None);
+            user.Id, new UpdateUserInput("an.moi@vd.vn", "Nguyễn Văn An", user.ConcurrencyStamp, []), CancellationToken.None);
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe(UserErrors.UpdateFailed.Code);

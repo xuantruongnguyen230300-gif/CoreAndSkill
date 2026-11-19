@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
-import { ApiResult, BO_QUA_TOAST_LOI } from '../http/api-result.model';
+import { ApiResult, MAN_TU_HIEN_LOI } from '../http/api-result.model';
 import { unwrapData } from '../http/unwrap';
 import { DoiMatKhauPayload } from './doi-mat-khau.dto';
 
@@ -11,12 +11,12 @@ import { DoiMatKhauPayload } from './doi-mat-khau.dto';
  * (`platform/xac-thuc`) và màn hồ sơ cá nhân (`platform/ho-so`). Đặt ở `core/auth/` vì cả hai
  * đều là mối quan tâm xác thực dùng chung giữa hai feature Core, không thuộc riêng feature nào.
  *
- * Cả hai request đều tắt toast mặc định — trang tự hiện lỗi vào đúng ô hoặc khu lỗi của mình.
+ * Cả hai request đều tắt hộp lỗi mặc định — trang tự hiện lỗi vào đúng ô hoặc khu lỗi của mình.
  */
 @Injectable({ providedIn: 'root' })
 export class DoiMatKhauService {
   private readonly http = inject(HttpClient);
-  private readonly ctx = new HttpContext().set(BO_QUA_TOAST_LOI, true);
+  private readonly ctx = new HttpContext().set(MAN_TU_HIEN_LOI, true);
 
   /** `POST /core/auth/change-password-required` — đường thoát duy nhất khỏi cờ buộc đổi (auth.md §7). */
   doiBatBuoc(payload: DoiMatKhauPayload): Observable<void> {

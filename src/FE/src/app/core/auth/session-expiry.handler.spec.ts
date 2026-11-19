@@ -71,7 +71,7 @@ describe('SessionExpiryHandler', () => {
   });
 
   it('handle() không làm gì khi chưa đăng nhập — chặn 401 đến sau khi phiên đã dọn rồi', () => {
-    const navigateSpy = spyOn(router, 'navigate');
+    const navigateSpy = vi.spyOn(router, 'navigate').mockReturnValue(undefined as never);
     handler.handle();
     expect(navigateSpy).not.toHaveBeenCalled();
   });
@@ -79,19 +79,19 @@ describe('SessionExpiryHandler', () => {
   it('handle() dọn phiên và điều hướng về màn đăng nhập kèm returnUrl khi đang đăng nhập', () => {
     dangNhapGia(auth);
 
-    const navigateSpy = spyOn(router, 'navigate');
+    const navigateSpy = vi.spyOn(router, 'navigate').mockReturnValue(undefined as never);
     handler.handle();
 
-    expect(auth.daDangNhap()).toBeFalse();
+    expect(auth.daDangNhap()).toBe(false);
     expect(navigateSpy).toHaveBeenCalledWith(
       ['/dang-nhap'],
-      jasmine.objectContaining({ queryParams: jasmine.any(Object) }),
+      expect.objectContaining({ queryParams: expect.any(Object) }),
     );
   });
 
   it('gọi handle() hai lần liên tiếp chỉ điều hướng một lần — lần hai bị chặn vì phiên đã dọn', () => {
     dangNhapGia(auth);
-    const navigateSpy = spyOn(router, 'navigate');
+    const navigateSpy = vi.spyOn(router, 'navigate').mockReturnValue(undefined as never);
 
     handler.handle();
     handler.handle();
@@ -101,8 +101,8 @@ describe('SessionExpiryHandler', () => {
 
   it('tab KHÁC ghi khoá bao-tab (đăng xuất chủ động hoặc 401 ở tab đó) → tab này tự dọn, KHÔNG ghi lại (chặn vòng lặp)', () => {
     dangNhapGia(auth);
-    const navigateSpy = spyOn(router, 'navigate');
-    const setItemSpy = spyOn(localStorage, 'setItem').and.callThrough();
+    const navigateSpy = vi.spyOn(router, 'navigate').mockReturnValue(undefined as never);
+    const setItemSpy = vi.spyOn(localStorage, 'setItem');
 
     window.dispatchEvent(
       new StorageEvent('storage', {
@@ -111,7 +111,7 @@ describe('SessionExpiryHandler', () => {
       }),
     );
 
-    expect(auth.daDangNhap()).toBeFalse();
+    expect(auth.daDangNhap()).toBe(false);
     expect(navigateSpy).toHaveBeenCalledTimes(1);
     expect(setItemSpy).not.toHaveBeenCalled();
   });
@@ -129,6 +129,7 @@ const NGUOI_DUNG_GIA: NguoiDungHienTai = {
   preferredLanguage: 'vi',
   tenantCode: 'SO-GD',
   tenantName: 'Sở Giáo dục',
+  workingTenant: false,
   quyen: [],
 };
 

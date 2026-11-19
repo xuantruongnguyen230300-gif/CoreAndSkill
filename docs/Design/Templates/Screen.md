@@ -42,7 +42,7 @@ Một tới ba câu: luồng này làm gì, ai vào được, các màn nối nh
 
 Rồi hai dòng khai bối cảnh:
 
-> **Khung:** khung ứng dụng (`Sidebar` + `Topbar`) — hoặc khung xác thực (`AuthCard`, không sidebar không topbar)
+> **Khung:** khung ứng dụng (`AppShell`: dải điều hướng + thanh trên) — hoặc khung xác thực (`AuthCard`, không sidebar không topbar)
 > **Quyền:** permission cần có để vào được luồng này — màn Module ghi tên hành động ở `spec/<feature>/business-rules.md` §6, không ghi permission
 
 ### `## <Tên màn> (đường dẫn tuyến)`
@@ -76,7 +76,7 @@ Màn Module: câu thông báo luôn có cột **Nguồn**, ghi mã `TB-NN` của
 Màn hình vẽ thế nào ở từng trạng thái. **Năm trạng thái bắt buộc**, cái nào không áp dụng thì ghi lý do:
 
 - **mặc định** — có dữ liệu, không lỗi
-- **đang tải** — lần đầu vào màn. `SkeletonLoader` hay spinner, ở đâu
+- **đang tải** — lần đầu vào màn. `Skeleton` hay spinner, ở đâu
 - **rỗng** — chưa có bản ghi nào **so với** không có kết quả sau khi lọc. **Hai ca này khác nhau** và phải có hai câu chữ khác nhau: một cái mời tạo mới, một cái mời gỡ bộ lọc. Gộp làm một là lỗi hay gặp nhất ở màn danh sách
 - **lỗi** — API hỏng, mất mạng, hết phiên
 - **kiểm tra dữ liệu** — lỗi từng trường hiện ở đâu, tóm tắt lỗi hiện ở đâu
@@ -112,27 +112,31 @@ Chỗ cố ý để ngỏ, kèm câu hỏi cụ thể và ai trả lời đượ
 ## 3. Ví dụ điền — một mục `Sơ đồ bố cục`
 
 ```text
-- Khung ứng dụng — cao đúng 100dvh
-  - Sidebar (rộng --layout-sidebar-w, thu còn --layout-sidebar-w-collapsed dưới $bp-lg); Footer `sidebar` ở đáy dải
-  - Topbar (cao --layout-topbar-h, đứng yên ở đỉnh; không tiêu đề trang)
-  - main (đệm --layout-page-pad; không trần bề rộng; màn danh sách lấp đúng chiều cao nên main không cuộn)
-    - PageHeader — tiêu đề + mô tả, không nút (màn danh sách)
-    - khung DataTable — một viền cho cả khối (ListScreen.md §2)
-      - Toolbar placement="attached" — ô tìm + nút lọc có badge đếm + nút "Thêm người dùng" (Button primary, cuối nhóm)
-      - DataTable — cột: Tên (liên kết sang chi tiết), Email, Vai trò, Trạng thái (Badge trạng thái); cột hành động dùng chung (DataTable.md §"Cột hành động")
-      - dải phân trang — do DataTable vẽ trong khung (ListScreen.md vùng 6), màn không tự đặt Pagination
+- Khung ứng dụng (AppShell) — cao đúng 100dvh
+  - thanh trên (cao --core-layout-header-height, phủ toàn bề rộng, đứng yên ở đỉnh; không tiêu đề trang)
+  - dải điều hướng bên (rộng --core-layout-sidebar-width, tự thu còn --core-layout-sidebar-width-collapsed dưới $bp-nav); Footer `sidebar` ở đáy dải
+  - main — vùng nội dung (đệm ngang --core-layout-page-padding-inline; đệm dọc --core-space-section-md cả trên lẫn dưới,
+          AppShell.md mục Kích thước; không trần bề rộng; màn danh sách lấp đúng chiều cao nên main không cuộn)
+    - trang — [coreFill]; khe giữa các khối --core-space-section-sm
+      - PageHeader — tiêu đề + mô tả, không nút (màn danh sách)
+      - khối danh sách = core-data-grid fill — khung chỉ bóng của DataGrid là bề mặt cả khối (ListScreen.md §2)
+        - Toolbar ở đầu khung (DataGrid ghép, placement attached): ô tìm, nút Bộ lọc có số điều kiện, chip điều kiện
+            — rồi nhóm phải: Cài đặt cột, vạch ngăn, nút "Thêm người dùng…" (Button primary, ngoài cùng)
+        - cột: Tên (liên kết sang chi tiết), Email, Vai trò, Trạng thái (core-tag tone theo trạng thái); cột hành động ghim phải (DataGrid.md)
+        - Pagination ở đáy khung — DataGrid ghép (ListScreen.md vùng 6), màn không tự đặt Pagination
 ```
 
-🛑 **Mọi số đo trong sơ đồ là TÊN TOKEN, không phải con số.** Giá trị của `--layout-*` đọc ở [`../DESIGN.md`](../DESIGN.md) §6.1 — chép con số vào spec màn là tạo bản sao thứ hai của một giá trị đã có chủ, và bản sao đó sẽ không được sửa cùng lúc ([`../../../.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) §5).
+🛑 **Mọi số đo trong sơ đồ là TÊN TOKEN, không phải con số.** Giá trị đọc ở bảng token [`../DESIGN.md`](../DESIGN.md) §12 — token ngữ nghĩa ở §12.3, số đo cục bộ của component ở §12.4 — chép con số vào spec màn là tạo bản sao thứ hai của một giá trị đã có chủ, và bản sao đó sẽ không được sửa cùng lúc ([`../../../.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) §5).
 
 Một mục `Trạng thái` điền đúng:
 
 ```text
-- mặc định: DataTable có dữ liệu, dải phân trang của DataTable hiện "1–20 trên 137"
-- đang tải: SkeletonLoader dạng hàng bảng, đúng số hàng của trang trước; Toolbar vẫn bấm được
-- rỗng (chưa có bản ghi): EmptyState trong thân bảng — icon pi-inbox, câu mời tạo mới, nút primary "Thêm người dùng"
-- rỗng (lọc không ra kết quả): EmptyState — câu khác hẳn, nút secondary "Xoá bộ lọc". KHÔNG mời tạo mới ở đây
-- lỗi: NoticeBanner vai danger phía trên bảng, nút "Thử lại". Bảng giữ dữ liệu cũ nếu có
+- mặc định: DataGrid có dữ liệu, Pagination ở đáy khung hiện "1–20 / 137"
+- đang tải: lần đầu — thân lưới trống cùng chiều cao, hàng giữ chỗ chỉ hiện khi tải quá khoảng trễ của LW14 (Skeleton.md mục Thời gian);
+    các lần sau giữ hàng cũ, làm mờ và khoá thao tác; ô tìm và nút Bộ lọc vẫn dùng được
+- rỗng (chưa có bản ghi): EmptyState first-use trong thân lưới — câu mời tạo mới, nút primary "Thêm người dùng…"
+- rỗng (lọc không ra kết quả): EmptyState no-results — câu khác hẳn, nút secondary "Xoá bộ lọc". KHÔNG mời tạo mới ở đây
+- lỗi: trạng thái lỗi trong thân lưới, tiêu đề cột giữ nguyên, nút "Thử lại" tải lại đúng truy vấn cũ. Lỗi áp cho cả màn (không phải lỗi tải lưới) thì Alert tone danger đứng ngoài khối danh sách, trên nó
 - kiểm tra dữ liệu: không áp dụng — màn này không có form
 ```
 
@@ -149,7 +153,7 @@ Một mục `Trạng thái` điền đúng:
 | Bảng câu chữ có cột khoá i18n | ✅ **Bắt buộc** | |
 | Hai ca `rỗng` tách riêng | ✅ **Bắt buộc** ở màn danh sách | |
 | Số đo lấy từ token | ✅ **Bắt buộc** | Số thô là lỗi |
-| Bảng *Mã lỗi → chỗ hiện* | ✅ **Bắt buộc** khi màn gọi API | Request nào bảng bảo hiện lỗi ở `NoticeBanner` hay ở ô thì đặt cờ `BO_QUA_TOAST_LOI` ([`../../quy-uoc/fe-api-client.md`](../../quy-uoc/fe-api-client.md) §1): màn tự hiện, interceptor không toast chồng; `CORE.AUTH.FORBIDDEN` đi đường chung ([`../../quy-uoc/fe-routing-guard.md`](../../quy-uoc/fe-routing-guard.md) §8) |
+| Bảng *Mã lỗi → chỗ hiện* | ✅ **Bắt buộc** khi màn gọi API | Request nào bảng bảo hiện lỗi ở `Alert` hay ở ô thì đặt cờ `MAN_TU_HIEN_LOI` ([`../../quy-uoc/fe-api-client.md`](../../quy-uoc/fe-api-client.md) §1): màn tự hiện, interceptor không mở hộp lỗi chồng; `CORE.AUTH.FORBIDDEN` đi đường chung ([`../../quy-uoc/fe-routing-guard.md`](../../quy-uoc/fe-routing-guard.md) §8) |
 | Sơ đồ luồng giữa các màn | ⬜ Tuỳ chọn | Nên có khi luồng hơn hai màn |
 | Bảng phân quyền theo từng nút | ⬜ Tuỳ chọn | Cần khi cùng một màn hiện khác nhau theo quyền. Màn Module ghi tên hành động ở `spec/<feature>/business-rules.md` §6, không ghi permission |
 | Ghi chú hiệu năng | ⬜ Tuỳ chọn | Cần khi màn tải danh sách lớn |

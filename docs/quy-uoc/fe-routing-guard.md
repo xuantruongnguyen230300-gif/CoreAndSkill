@@ -42,7 +42,7 @@ verified: chua-doi-chieu
 
 Khu `/he-thong` (quản trị đơn vị của tài khoản vận hành) gác bằng **cờ**, không bằng ma trận quyền — thứ tự guard ở §4, hợp đồng ở [`../contracts/tenants.md`](../contracts/tenants.md).
 
-**Tham số truy vấn của `/dang-nhap`:** `cheDo=van-hanh` bật chế độ vận hành của màn đăng nhập (ADR-0116 QC2); không tham số là chế độ thường. Liên kết chuyển chế độ chỉ đổi tham số này, `returnUrl` giữ nguyên.
+**`/dang-nhap` không có tham số chế độ** — một form cho mọi tài khoản ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)); URL cũ mang `cheDo` thì tham số bị bỏ qua. `returnUrl` giữ nguyên nghĩa.
 
 **Trang 403 và 404 nằm TRONG khung app.** Chưa đăng nhập thì `authGuard` của nhánh khung đưa về màn đăng nhập kèm `returnUrl` — kể cả khi URL gõ sai.
 
@@ -62,6 +62,8 @@ Khu `/he-thong` (quản trị đơn vị của tài khoản vận hành) gác b�
 | Không đưa động từ vào URL, trừ hành động không có tài nguyên tương ứng | `/dang-nhap` được; `/quan-tri/xoa-nguoi-dung` **không** |
 | Không lồng sâu quá ba cấp | `/quan-tri/nguoi-dung/:id` là giới hạn |
 | Đoạn URL là **tiếng Việt không dấu**, khớp ngôn ngữ của miền nghiệp vụ | nhất quán với tên thư mục feature |
+
+**Ngoại lệ có tên:** module ví dụ `sample-catalog` — đoạn URL, thư mục và mọi định danh tiếng Anh, như `/sample-catalog/students` ([ADR-0155](../adr/0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md) quyết định 2). Module thật vẫn theo bảng trên.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-routing-guard.md`](../wiki-core/fe/ly-do/fe-routing-guard.md) §1.1
 
@@ -384,14 +386,14 @@ Không có kênh đẩy: quyền đổi từ phiên khác trong lúc tab đang h
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-routing-guard.md`](../wiki-core/fe/ly-do/fe-routing-guard.md) §3.3
 
-### 3.4 Directive `appHasPermission`
+### 3.4 Directive `coreHasPermission`
 
 Guard bảo vệ **màn hình**; directive ẩn **phần tử**. Cả hai đọc chung một nguồn.
 
-Hiện thực: `src/FE/src/app/shared/directives/has-permission.directive.ts` — `export class HasPermissionDirective`. Input `appHasPermission` nhận một khoá hoặc mảng khoá, và phải có **đủ** mọi khoá; view chỉ dựng hoặc gỡ khi kết luận đổi — dựng lại làm mất focus và trạng thái của phần tử con.
+Hiện thực: `src/FE/src/app/shared/directives/has-permission.directive.ts`, selector `[coreHasPermission]`, lớp `CoreHasPermission` theo [`fe-ui-conventions.md`](fe-ui-conventions.md) §1.5 — ✅ **CÓ THẬT** (đối chiếu 2026-11-12: chuỗi `selector: '[coreHasPermission]',` và `export class CoreHasPermission {` trong tệp đó). Input `coreHasPermission` nhận một khoá hoặc mảng khoá, và phải có **đủ** mọi khoá; view chỉ dựng hoặc gỡ khi kết luận đổi — dựng lại làm mất focus và trạng thái của phần tử con.
 
 ```html
-<app-button *appHasPermission="'core.user.write'" variant="primary" (clicked)="moFormTao()">{{ 'chung.them' | translate }}</app-button>
+<button coreButton *coreHasPermission="'core.user.create'" variant="primary" type="button" (click)="moFormTao()">{{ 'chung.them' | translate }}</button>
 ```
 
 Chuỗi truyền vào phải là khoá **có thật** trong danh mục quyền ([`../database/schema-core.md`](../database/schema-core.md) §5.2).
@@ -484,9 +486,9 @@ Một guard **dùng chung ở Core**; màn chỉ khai *"tôi đang có thay đ�
 
 #### Khoá i18n của hộp hỏi
 
-Ba spec màn trỏ về đây ([`../Design/Screens/00-khung-ung-dung.md`](../Design/Screens/00-khung-ung-dung.md), [`../Design/Screens/03-ho-so-ca-nhan.md`](../Design/Screens/03-ho-so-ca-nhan.md), [`../Design/Screens/12-ma-tran-phan-quyen.md`](../Design/Screens/12-ma-tran-phan-quyen.md)). Khoá theo [`fe-ui-conventions.md`](fe-ui-conventions.md) §5.3, miền `chung.`.
+Ba spec màn trỏ về đây ([`../Design/Screens/00-khung-ung-dung.md`](../Design/Screens/00-khung-ung-dung.md), [`../Design/Screens/03-ho-so-ca-nhan.md`](../Design/Screens/03-ho-so-ca-nhan.md), [`../Design/Screens/11-vai-tro.md`](../Design/Screens/11-vai-tro.md) mục *Chi tiết vai trò*). Khoá theo [`fe-ui-conventions.md`](fe-ui-conventions.md) §5.3, miền `chung.`.
 
-| Chỗ dùng | Input của [`../Design/Components/ConfirmDialog.md`](../Design/Components/ConfirmDialog.md) | Khoá |
+| Chỗ dùng | Input của `app-dialog-confirm` ([`../Design/Components/Dialog.md`](../Design/Components/Dialog.md)) | Khoá |
 | --- | --- | --- |
 | Tiêu đề — "Rời trang?" | `title` | `chung.roiTrang.tieuDe` |
 | Mô tả — nói rõ mất gì | `message` | `chung.roiTrang.moTa` |
@@ -632,13 +634,13 @@ Ranh giới dứt khoát:
 | --- | --- | --- | --- |
 | **401 từ một request API** (phiên hết hạn giữa chừng) | `errorInterceptor` → `SessionExpiryHandler` | Dọn trạng thái người dùng, báo tab khác, điều hướng về màn đăng nhập kèm `returnUrl` — một lần tới lần đăng nhập kế ([`fe-api-client.md`](fe-api-client.md) §2.5). Không toast — điều hướng đã là thông điệp | Guard: nó chỉ chạy lúc chuyển route, không thấy request nào |
 | **Chưa đăng nhập, gõ thẳng URL** | `authGuard` | Trả `UrlTree` về màn đăng nhập kèm `returnUrl` | Interceptor: chưa có request nào phát sinh |
-| **403 `CORE.AUTH.FORBIDDEN` từ một request API** | `errorInterceptor` | Toast "không có quyền" kèm `traceId`, rồi làm mới tập quyền và nạp lại menu qua `AuthService.lamMoiQuyen()` (§3.3, [`fe-api-client.md`](fe-api-client.md) §2.2). **Không** điều hướng | Guard |
+| **403 `CORE.AUTH.FORBIDDEN` từ một request API** | `errorInterceptor` | Hộp thông báo lỗi "không có quyền" kèm `traceId` ([ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md)), rồi làm mới tập quyền và nạp lại menu qua `AuthService.lamMoiQuyen()` (§3.3, [`fe-api-client.md`](fe-api-client.md) §2.2). **Không** điều hướng | Guard |
 | **403 `CORE.AUTH.PASSWORD_CHANGE_REQUIRED` từ một request API** | `errorInterceptor` → `AuthService` → `mustChangePasswordGuard` | Interceptor gọi `lamMoiPhien()`, không toast; `me` về mang cờ thì router chạy lại guard của URL hiện tại và guard trả `UrlTree` sang màn đổi mật khẩu bắt buộc (§5.4) | Màn; interceptor không điều hướng |
-| **403 `CORE.AUTH.ORIGIN_REJECTED` từ một request API** | `errorInterceptor` | Toast chung kèm `traceId`. Không gửi lại, không làm mới quyền ([`fe-api-client.md`](fe-api-client.md) §2.2) | Guard, màn |
-| **403 mang mã nghiệp vụ từ một request API** | Màn gọi endpoint | Hiển thị theo mã khai ở card của endpoint. Interceptor không toast, không làm mới quyền ([`fe-api-client.md`](fe-api-client.md) §2.2) | Interceptor, guard |
+| **403 `CORE.AUTH.ORIGIN_REJECTED` từ một request API** | `errorInterceptor` | Hộp thông báo lỗi chung kèm `traceId`. Không gửi lại, không làm mới quyền ([`fe-api-client.md`](fe-api-client.md) §2.2) | Guard, màn |
+| **403 mang mã nghiệp vụ từ một request API** | Màn gọi endpoint | Hiển thị theo mã khai ở card của endpoint. Interceptor không hiện gì, không làm mới quyền ([`fe-api-client.md`](fe-api-client.md) §2.2) | Interceptor, guard |
 | **Không có permission cho màn hình** | `permissionGuard` | Trả `UrlTree` về màn 403 — trong khung app (§1) | Interceptor |
 
-**Chống toast trùng:** guard không bao giờ bắn toast cho 401; interceptor không điều hướng cho 403. Mỗi ô trong bảng có đúng một chủ.
+**Chống hiện trùng:** guard không bao giờ hiện lỗi cho 401; interceptor không điều hướng cho 403. Mỗi ô trong bảng có đúng một chủ. Hai hàng 403 mở hộp là lớp lỗi xuyên suốt — kênh hộp theo [ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md), giữ ở [ADR-0163](../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md) quyết định 3; neo mã ở [`fe-api-client.md`](fe-api-client.md) §2.2.
 
 **Chốt (2026-09-10): 401 luôn điều hướng về màn đăng nhập, kể cả khi form đang nhập dở** — dữ liệu chưa lưu mất.
 
@@ -654,9 +656,9 @@ Lần điều hướng của Router hỏng vì không tải được phần mã 
 | --- | --- |
 | Một chỗ bắt | Một service của `core/` — `core/navigation/loi-tai-phan-ma.ts` — nghe `Router.events` từ lúc khởi động (`app.config.ts` khởi tạo nó). Nó giữ cả hai việc: ghi nhận `NavigationEnd` đầu tiên, và xử lý `NavigationError`. Không bắt ở `withNavigationErrorHandler`, ở `ErrorHandler` toàn cục, hay bằng `.catch` ở từng `loadComponent` / `loadChildren` |
 | Một hàm nhận dạng | `laLoiTaiPhanMa(loi: unknown): boolean`, hàm thuần cùng tệp, đọc `error` của `NavigationError`; mẫu câu báo lỗi của từng trình duyệt nằm trong hàm, mỗi mẫu một ca kiểm. Trả `false` → không làm gì, Router xử lý như hôm nay — lỗi do guard hay resolver ném không phải ca này |
-| Chọn nhánh theo một câu hỏi | *Lần tải trang này đã có `NavigationEnd` nào chưa?* Chưa → khối toàn trang; có → toast. Không đọc `Router.navigated` |
+| Chọn nhánh theo một câu hỏi | *Lần tải trang này đã có `NavigationEnd` nào chưa?* Chưa → khối toàn trang; có → hộp thông báo lỗi. Không đọc `Router.navigated` |
 | Khối toàn trang | Thành phần gốc — `app.html` — vẽ khối thay cho `<router-outlet />`; không tuyến, không `RedirectCommand`. Khối cùng mọi thứ nó dùng nằm trong phần tải lúc khởi động. Thanh địa chỉ trả về URL của lần điều hướng hỏng (`NavigationError.url`, qua `Location.replaceState`), vì Router đã đặt lại nó về URL trước lần điều hướng — ở lần tải đầu là `/` |
-| Toast | `ToastService`, vai `danger`, `sticky`, nút "Tải lại trang"; màn đang hiện giữ nguyên, thanh địa chỉ để Router đặt lại về URL của màn đó |
+| Hộp thông báo lỗi | Qua cổng hiện lỗi của `core/` ([ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md) quyết định 3), tone `danger`, nút "Tải lại trang"; màn đang hiện giữ nguyên, thanh địa chỉ để Router đặt lại về URL của màn đó. Kênh hộp giữ ở [ADR-0163](../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md) quyết định 3 |
 | Nút "Tải lại trang", cả hai nhánh | `location.reload()` — tải lại toàn trang tại thanh địa chỉ; không điều hướng trong ứng dụng |
 | Không nuốt sự kiện | Service chỉ nghe; `NavigationError` vẫn tới mọi nơi đang nghe — lớp bảo vệ dữ liệu dở (§4.1) vẫn thấy lần điều hướng hỏng |
 
@@ -670,8 +672,8 @@ grep -rn 'import(' src/FE/src/app --include='*.ts' | grep -v -e '\.spec\.ts:' -e
 >
 > - Một chỗ bắt, một hàm nhận dạng: `src/FE/src/app/core/navigation/loi-tai-phan-ma.ts` có `export function laLoiTaiPhanMa(loi: unknown): boolean {` và `export class LoiTaiPhanMaService {`; service chọn nhánh bằng cờ `daCoManHien`, đặt khi gặp `e instanceof NavigationEnd`, và gọi `this.location.replaceState(urlDich);` ở nhánh khối toàn trang. `src/FE/src/app/app.config.ts` khởi tạo nó trong `provideAppInitializer`, chuỗi `inject(LoiTaiPhanMaService);`.
 > - Khối toàn trang: `src/FE/src/app/app.html` có `@if (loiTaiPhanMa.khoiToanTrang()) {` — nhánh `@else` mới là `<router-outlet />`; `src/FE/src/app/app.ts` import tĩnh `EmptyStateComponent`, nên khối nằm trong phần tải lúc khởi động.
-> - Toast: `src/FE/src/app/core/toast/toast.service.ts` có `export interface ToastHanhDong {` và `loi(summary: string, traceId: string | null = null, hanhDong: ToastHanhDong | null = null): void {`; nút của cả hai nhánh gọi `taiLaiTrang()`, chuỗi `this.doc.defaultView?.location.reload();`.
-> - Spec chạy Router thật: `src/FE/src/app/core/navigation/loi-tai-phan-ma.spec.ts` có `describe('LoiTaiPhanMaService — Router thật'`, các ca `phần mã hỏng TRƯỚC NavigationEnd đầu → khối toàn trang, thanh địa chỉ giữ URL đích`, `lỗi KHÁC (guard ném) ở lần điều hướng đầu → không khối, không toast`, `không nuốt sự kiện — NavigationError vẫn tới nơi khác đang nghe`; mỗi mẫu câu trình duyệt một ca trong `describe('laLoiTaiPhanMa — mỗi mẫu câu lỗi của trình duyệt một ca'`.
+> - Hộp (đối chiếu 2026-11-18): `loi-tai-phan-ma.ts` gọi `this.benHienLoi.hien({` với hành động `chay: () => this.taiLaiTrang(),`; nút của cả hai nhánh gọi `taiLaiTrang()`, chuỗi `this.doc.defaultView?.location.reload();`.
+> - Spec chạy Router thật: `src/FE/src/app/core/navigation/loi-tai-phan-ma.spec.ts` có `describe('LoiTaiPhanMaService — Router thật'`, các ca `phần mã hỏng TRƯỚC NavigationEnd đầu → khối toàn trang, thanh địa chỉ giữ URL đích`, `lỗi KHÁC (guard ném) ở lần điều hướng đầu → không khối, không hộp lỗi` (tên ca đối chiếu 2026-11-18), `không nuốt sự kiện — NavigationError vẫn tới nơi khác đang nghe`; mỗi mẫu câu trình duyệt một ca trong `describe('laLoiTaiPhanMa — mỗi mẫu câu lỗi của trình duyệt một ca'`.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-routing-guard.md`](../wiki-core/fe/ly-do/fe-routing-guard.md) §8.1
 
@@ -685,7 +687,7 @@ grep -rn 'import(' src/FE/src/app --include='*.ts' | grep -v -e '\.spec\.ts:' -e
 - [ ] `title` giữ **khoá i18n**, không giữ câu.
 - [ ] Guard đủ và đúng thứ tự (§4): `authGuard` → `mustChangePasswordGuard` → `permissionGuard`.
 - [ ] Permission dùng trong guard đã tồn tại trong danh mục quyền phía BE ([`../contracts/permissions.md`](../contracts/permissions.md)).
-- [ ] Nút/thao tác cần quyền đã bọc directive `appHasPermission`.
+- [ ] Nút/thao tác cần quyền đã bọc directive `coreHasPermission`.
 - [ ] Endpoint mà card khai 403 mang mã nghiệp vụ → màn hiển thị được mã đó; interceptor không toast cho nó (§8).
 - [ ] Nếu là trang danh sách: dùng `ListStateStore` — bộ lọc, phân trang, sắp xếp nằm trên query param mang tên dây (§7).
 - [ ] Có đường ra khi không có dữ liệu và khi tải thất bại — hai trạng thái khác nhau.

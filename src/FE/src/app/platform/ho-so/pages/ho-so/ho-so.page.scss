@@ -1,24 +1,47 @@
+@use 'spacing' as s;
+
+// Khe giữa PageHeader và nội dung do bố cục màn đặt (Design/Components/PageHeader.md *Cần chốt* 1): PageHeader
+// không còn khoảng ngoài, nên cột của màn đặt `gap` bằng `--core-space-section-sm`.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+// Design/Screens/03-ho-so-ca-nhan.md, Sơ đồ bố cục: cột flex, bề rộng tối đa của form trong trang, căn trái —
+// bí danh `--layout-form-w` trỏ bậc `md` của `Dialog` (DESIGN.md §11, hàng *Bề rộng form trong trang*): `--core-size-dialog-md`.
 .cot-noi-dung {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-8);
-  max-width: var(--layout-form-w);
+  gap: var(--core-space-section-md);
+  max-inline-size: var(--core-size-dialog-md);
 }
 
+// Form một cột ở mọi ngưỡng (Screens/03 *Quyết định bố cục*, hàng cuối).
 .form-thong-tin,
 .form-mat-khau {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
+  gap: var(--core-space-gap-md);
 }
 
-// Giữ đúng khe --sp-6 giữa các FormRow thật (form-row.component.scss) và ô nhập cao --size-control-md.
-.hang-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-5);
+// Chữ phụ: gợi ý dưới `Descriptions` và ghi chú "Trường có dấu * là bắt buộc" ở đầu mỗi form.
+.chu-phu {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
 
-  &:not(:last-child) {
-    margin-bottom: var(--sp-6);
+// Nút ở chân cả ba `Card` giãn hết bề rộng dưới `$bp-xs` (Screens/03 §Responsive). Chân thẻ là nội dung chiếu
+// của trang này nên SCSS của trang chạm được `[coreCardFooter]` và nút trong nó.
+@include s.duoi-man-hinh(s.$bp-xs) {
+  [coreCardFooter] {
+    display: flex;
+    flex: 1 1 100%;
+  }
+
+  [coreCardFooter] > button {
+    flex: 1 1 auto;
   }
 }

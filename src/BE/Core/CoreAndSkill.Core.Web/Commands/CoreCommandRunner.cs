@@ -44,6 +44,10 @@ public static class CoreCommandRunner
                 await RunOutboxReplayAsync(services, args[2..]);
                 break;
 
+            case "seed-tenant-defaults":
+                await RunSeedTenantDefaultsAsync(services, args[2..]);
+                break;
+
             default:
                 await Console.Error.WriteLineAsync($"Lệnh không xác định: core {args[1]}.");
                 Environment.ExitCode = 1;
@@ -214,6 +218,93 @@ public static class CoreCommandRunner
         }
 
         Console.WriteLine($"Đã đặt dòng outbox {id} về pending. Bộ phát nhặt ở nhịp quét kế.");
+    }
+
+    // docs/database/script-runbook.md §9, ADR-0157 quyết định 11–16. Ghi phần seed còn thiếu cho MỌI đơn vị — nghiệp vụ, hệ
+    // thống, đang ngưng — qua cùng hàm ghi mà lệnh tạo đơn vị dùng. Tham số duy nhất: `--dry-run`; tham số lạ thì thoát 1, chưa
+    // ghi gì. Kiểm đầu (nguồn seed, khoá quyền có trong core.permission) chạy MỘT lần trước dòng ghi đầu tiên của đơn vị nào.
+    // Mỗi đơn vị một transaction, theo thứ tự mã đơn vị: một đơn vị hỏng thì rollback riêng nó, in lỗi, chạy tiếp đơn vị sau.
+    // `--dry-run` chạy y hệt rồi rollback mọi đơn vị. Mã thoát: 0 mọi đơn vị xong · 1 kiểm đầu hỏng, hoặc ít nhất một đơn vị hỏng.
+    // internal: test gọi thẳng với một IServiceProvider dựng tay — cùng lý do với RunOutboxReplayAsync.
+    internal static async Task RunSeedTenantDefaultsAsync(IServiceProvider services, string[] args)
+    {
+        var unknown = args.Where(a => !string.Equals(a, "--dry-run", StringComparison.Ordinal)).ToList();
+        if (unknown.Count > 0)
+        {
+            await Console.Error.WriteLineAsync(
+                $"Tham số không hợp lệ: {string.Join(' ', unknown)}. Tham số duy nhất của lệnh là --dry-run. Không ghi dòng nào.");
+            Environment.ExitCode = 1;
+            return;
+        }
+
+        var dryRun = args.Length > 0;
+        var provisioning = services.GetRequiredService<ITenantProvisioningService>();
+        var uow = services.GetRequiredService<IUnitOfWork>();
+
+        var prepared = await provisioning.PrepareSeedDefaultsAsync(CancellationToken.None);
+        if (prepared.IsFailure)
+        {
+            await Console.Error.WriteLineAsync(
+                $"Kiểm đầu hỏng — chưa ghi dòng nào: {DescribeError(prepared.Error!)}");
+            foreach (var (name, value) in prepared.Error!.Params)
+                await Console.Error.WriteLineAsync($"  - {name}: {value}");
+            await Console.Error.WriteLineAsync(
+                "Nếu thiếu khoá quyền: áp script của module trước (docs/database/script-runbook.md §3.4), rồi chạy lại.");
+            Environment.ExitCode = 1;
+            return;
+        }
+
+        if (dryRun)
+            Console.WriteLine("--dry-run: chạy y hệt, mỗi đơn vị rollback — không ghi gì.");
+
+        int roles = 0, rolePermissions = 0, menuItems = 0, failed = 0;
+
+        foreach (var target in prepared.Value)
+        {
+            Result<TenantSeedDefaultsResult> result;
+            try
+            {
+                result = await uow.ExecuteInTransactionAsync(async ct =>
+                {
+                    var outcome = await provisioning.SeedMissingDefaultsAsync(target.TenantId, ct);
+                    return new TransactionOutcome<Result<TenantSeedDefaultsResult>>(outcome, outcome.IsSuccess && !dryRun);
+                }, CancellationToken.None);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Lỗi hệ thống giữa đơn vị (kết nối, ràng buộc): transaction đã rollback; đơn vị này hỏng, đơn vị sau chạy tiếp.
+                failed++;
+                await Console.Error.WriteLineAsync(
+                    $"Đơn vị '{target.Code}' hỏng — đã rollback riêng đơn vị này: {ex.GetType().Name} — {ex.Message}");
+                continue;
+            }
+
+            if (result.IsFailure)
+            {
+                failed++;
+                await Console.Error.WriteLineAsync(
+                    $"Đơn vị '{target.Code}' hỏng — đã rollback riêng đơn vị này: {DescribeError(result.Error!)}");
+                continue;
+            }
+
+            foreach (var source in result.Value.Sources)
+                Console.WriteLine(
+                    $"{target.Code} | {source.SourceName}: thêm {source.Roles} vai trò, {source.RolePermissions} ánh xạ quyền, {source.MenuItems} mục menu.");
+
+            roles += result.Value.Roles;
+            rolePermissions += result.Value.RolePermissions;
+            menuItems += result.Value.MenuItems;
+        }
+
+        Console.WriteLine(
+            $"Tổng: thêm {roles} vai trò, {rolePermissions} ánh xạ quyền, {menuItems} mục menu; {failed} đơn vị hỏng.");
+
+        if (failed > 0)
+        {
+            await Console.Error.WriteLineAsync(
+                "Có đơn vị hỏng. Sửa nguyên nhân rồi chạy lại — đơn vị đã xong sẽ báo thêm 0.");
+            Environment.ExitCode = 1;
+        }
     }
 
     // Runner đứng ngoài MediatR nên không có TransactionBehavior — tự bọc, CÙNG điều kiện commit với behavior

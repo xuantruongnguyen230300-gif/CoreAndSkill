@@ -23,25 +23,39 @@ public sealed class RolesController(ISender mediator) : ApiControllerBase
         => HandleResult(await mediator.Send(new GetRoleByIdQuery(id), ct));
 
     [HttpPost]
-    [RequirePermission(CorePermissions.RoleWrite)]
+    [RequirePermission(CorePermissions.RoleCreate)]
     public async Task<IActionResult> Create([FromBody] CreateRoleRequest body, CancellationToken ct)
     {
-        var result = await mediator.Send(new CreateRoleCommand(body.Name), ct);
+        var result = await mediator.Send(new CreateRoleCommand(body.Name, body.Description), ct);
         var location = result.IsSuccess ? $"/{CoreRoutes.Roles}/{result.Value.Id}" : string.Empty;
         return HandleCreated(result, location);
     }
 
     [HttpPut("{id:guid}")]
-    [RequirePermission(CorePermissions.RoleWrite)]
+    [RequirePermission(CorePermissions.RoleUpdate)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateRoleRequest body, CancellationToken ct)
-        => HandleResult(await mediator.Send(new UpdateRoleCommand(id, body.Name, body.Version), ct));
+        => HandleResult(await mediator.Send(new UpdateRoleCommand(id, body.Name, body.Description, body.Version), ct));
 
     [HttpDelete("{id:guid}")]
-    [RequirePermission(CorePermissions.RoleWrite)]
+    [RequirePermission(CorePermissions.RoleDelete)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
         => HandleResult(await mediator.Send(new DeleteRoleCommand(id), ct));
+
+    // docs/contracts/permissions.md §4 — bảng quyền của MỘT vai trò, thay ma trận chung (ADR-0159 quyết định 10).
+    [HttpGet("{id:guid}/permissions")]
+    [RequirePermission(CorePermissions.RoleRead)]
+    public async Task<IActionResult> GetPermissions(Guid id, CancellationToken ct)
+        => HandleResult(await mediator.Send(new GetRolePermissionsQuery(id), ct));
+
+    // docs/contracts/permissions.md §6 — khoá gốc của đơn vị (ADR-0051): không đối chiếu tập quyền của người gọi.
+    [HttpPut("{id:guid}/permissions")]
+    [RequirePermission(CorePermissions.RoleGrant)]
+    public async Task<IActionResult> UpdatePermissions(Guid id, [FromBody] UpdateRolePermissionsRequest body, CancellationToken ct)
+        => HandleResult(await mediator.Send(new UpdateRolePermissionsCommand(id, body.Version, body.Entries), ct));
 }
 
-public sealed record CreateRoleRequest(string Name);
+public sealed record CreateRoleRequest(string Name, string? Description);
 
-public sealed record UpdateRoleRequest(string Name, string? Version);
+public sealed record UpdateRoleRequest(string Name, string? Description, string? Version);
+
+public sealed record UpdateRolePermissionsRequest(string? Version, IReadOnlyList<UpdateRolePermissionsEntry>? Entries);

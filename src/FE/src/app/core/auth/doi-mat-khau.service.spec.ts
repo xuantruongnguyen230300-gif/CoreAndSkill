@@ -29,10 +29,10 @@ describe('DoiMatKhauService', () => {
 
     const req = httpMock.expectOne('/core/auth/change-password-required');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ currentPassword: 'a', newPassword: 'b' });
+    expect(req.request.body).toStrictEqual({ currentPassword: 'a', newPassword: 'b' });
     req.flush({ success: true, data: null, error: null, traceId: 't' });
 
-    expect(xong).toBeTrue();
+    expect(xong).toBe(true);
   });
 
   it('doiTuNguyen() gọi đúng đường dẫn change-password', () => {

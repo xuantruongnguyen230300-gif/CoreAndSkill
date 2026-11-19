@@ -1,0 +1,114 @@
+/* Search — ô tìm (Design/Components/Search.md). Chỉ đọc `--core-search-*` của chính nó cùng token ngữ nghĩa (ADR-0133).
+   Khung nền `--core-search-bg`, viền hairline TRONG SUỐT (giữ chỗ cho viền focus), kính lúp trang trí ở đầu ô, nút xoá
+   chỉ hiện khi có chữ. Không đổi hình khi rê chuột; focus (chuột hay phím) = nền sáng + viền + quầng nhạt mỏng, kích thước không đổi. */
+@layer core.components {
+  .core-search {
+    --_height: var(--core-search-height, var(--core-size-control-md));
+    --core-icon-size: var(--core-size-icon-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+  }
+
+  .core-search[data-size='sm'] {
+    --_height: var(--core-search-height-sm, var(--core-size-control-sm));
+  }
+
+  .core-search__label {
+    color: var(--core-color-text-label);
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-label-xs-size);
+    font-weight: var(--core-typography-label-xs-weight);
+    line-height: var(--core-typography-leading);
+  }
+
+  .core-search__control {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    box-sizing: border-box;
+    min-block-size: var(--_height);
+    padding-inline: var(--core-space-inset-md) var(--core-space-inset-xs);
+    border: var(--core-border-width-default) solid transparent;
+    border-radius: var(--core-search-radius, var(--core-radius-control));
+    background: var(--core-search-bg, var(--core-color-bg-subtle));
+    color: var(--core-search-icon, var(--core-color-text-subtle));
+  }
+
+  /* Trên lớp nổi (hộp thoại, popover, panel — mọi lớp nổi đi qua CDK): nền ô lên bậc `-raised`, theme tối nhìn thấy. */
+  :where(.cdk-overlay-container) .core-search__control {
+    background: var(--core-search-bg, var(--core-color-bg-input-raised));
+  }
+
+  .core-search__control:focus-within {
+    border-color: var(--core-color-border-input-focus);
+    box-shadow: 0 0 0 var(--core-focus-halo-width) var(--core-color-border-input-focus-halo);
+    background: var(--core-color-bg-input-focus);
+  }
+
+  .core-search__icon {
+    flex: none;
+  }
+
+  .core-search__input {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: calc(var(--_height) - 2 * var(--core-border-width-default));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--core-search-text, var(--core-color-text-default));
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-body-md-size);
+    font-weight: var(--core-typography-body-md-weight);
+    line-height: var(--core-typography-leading);
+  }
+
+  .core-search__input::placeholder {
+    color: var(--core-search-placeholder, var(--core-color-text-subtle));
+    opacity: 1;
+  }
+
+  /* Một nút xoá nhất quán thay cho nút của trình duyệt. */
+  .core-search__input::-webkit-search-cancel-button,
+  .core-search__input::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  /* Vùng bấm tối thiểu `--core-size-control-sm` (24px trở lên). */
+  .core-search__clear {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--core-size-control-sm);
+    block-size: var(--core-size-control-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--core-search-radius, var(--core-radius-control));
+    background: transparent;
+    color: var(--core-search-icon, var(--core-color-text-subtle));
+    cursor: pointer;
+  }
+
+  /* Nút xoá là control bấm được: rê thì nền lên một bậc, tức thì (bảng dịch hàng 26). Trên lớp nổi nền ô đã lên bậc
+     `-raised` nên nút rê dùng `-bg-subtle-raised-hover`, nếu không sẽ trùng nền ô ở theme tối. */
+  @media (hover: hover) {
+    .core-search__clear:hover {
+      background: var(--core-color-bg-subtle-hover);
+      color: var(--core-search-text, var(--core-color-text-default));
+    }
+
+    :where(.cdk-overlay-container) .core-search__clear:hover {
+      background: var(--core-color-bg-subtle-raised-hover);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .core-search__control {
+      border-color: CanvasText;
+    }
+  }
+}

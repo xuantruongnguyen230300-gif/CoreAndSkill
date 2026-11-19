@@ -1,17 +1,21 @@
+using CoreAndSkill.Core.Application.Permissions;
 using CoreAndSkill.Core.Application.Tenants;
 using CoreAndSkill.Core.Web.Http;
+using CoreAndSkill.Core.Web.Identity;
 using CoreAndSkill.Core.Web.Permissions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoreAndSkill.Core.Web.Controllers;
 
-// docs/contracts/tenants.md — khu quản trị hệ thống. MỌI endpoint mang [RequireSystemOperator]
-// (luật S11, docs/adr/0024-ba-muc-khai-bao-phan-quyen-endpoint.md) — cờ vận hành hệ thống trên tài
-// khoản, KHÔNG phải một quyền trong ma trận. Không có [RequirePermission] nào ở controller này.
+// docs/contracts/tenants.md — khu Đơn vị. MỌI endpoint mang [RequirePermission(core.tenant.manage)] ở mức lớp (luật S11) — KHOÁ
+// ĐẶC QUYỀN: không cấp được qua vai trò (S33), bộ kiểm quyền bỏ qua nó ở nhánh vai trò và nhánh cờ bypass; chỉ tài khoản vận
+// hành có nó (docs/adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md
+// quyết định 4, 18). [RequireSystemOperator] chỉ còn cho chế độ làm việc trong đơn vị (lô 3).
 [ApiController]
+[HomeTenantOnly]
 [Route(CoreRoutes.SystemTenants)]
-[RequireSystemOperator]
+[RequirePermission(CorePermissions.TenantManage)]
 public sealed class TenantsController(ISender mediator) : ApiControllerBase
 {
     [HttpGet]

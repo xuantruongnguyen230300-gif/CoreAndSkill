@@ -25,8 +25,10 @@ internal sealed class CreateUserCommandValidator : AbstractValidator<CreateUserC
         RuleFor(x => x.TempPassword)
             .NotEmpty().WithErrorCode(CommonErrors.Required.Code);
 
+        // roleIds bắt buộc, một tới 50 phần tử (luật S34, users.md §5): null hay rỗng ⇒ REQUIRED. Tài khoản tạo qua endpoint này
+        // không bao giờ mang cờ (luật M12), nên không có ngoại lệ miễn vai trò như ở lệnh sửa.
         RuleFor(x => x.RoleIds)
-            .NotNull().WithErrorCode(CommonErrors.Required.Code)
+            .NotEmpty().WithErrorCode(CommonErrors.Required.Code)
             .MaximumItems(UserRoleAssignmentRules.MaxRoleIds); // contracts/users.md §5 — CORE.VALIDATION.MAX_ITEMS, tham số MaxItems
     }
 }

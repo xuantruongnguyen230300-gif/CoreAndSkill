@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { DonViService } from './don-vi.service';
 import { DonViDto } from '../models/don-vi.dto';
-import { BO_QUA_TOAST_LOI } from '../../../../core/http/api-result.model';
+import { MAN_TU_HIEN_LOI } from '../../../../core/http/api-result.model';
 
 const DTO: DonViDto = {
   id: 't1',
@@ -38,7 +38,7 @@ describe('DonViService', () => {
     service.danhSach({ page: 1, pageSize: 20 }).subscribe((d) => (ketQua = d));
 
     const req = httpMock.expectOne((r) => r.url === '/core/system/tenants');
-    expect(req.request.context.get(BO_QUA_TOAST_LOI)).toBe(false);
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(false);
     req.flush({
       success: true,
       data: { items: [DTO], page: 1, pageSize: 20, totalCount: 1 },
@@ -46,7 +46,7 @@ describe('DonViService', () => {
       traceId: 't',
     });
 
-    expect(ketQua).toEqual({
+    expect(ketQua).toStrictEqual({
       items: [
         {
           id: 't1',
@@ -75,8 +75,8 @@ describe('DonViService', () => {
       .subscribe();
     const req = httpMock.expectOne('/core/system/tenants');
     expect(req.request.method).toBe('POST');
-    expect(req.request.context.get(BO_QUA_TOAST_LOI)).toBe(true);
-    expect(req.request.body).toEqual({
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
+    expect(req.request.body).toStrictEqual({
       code: 'SYT-HN',
       name: 'Sở Y tế Hà Nội',
       adminUserName: 'quantri.syt-hn',
@@ -91,7 +91,7 @@ describe('DonViService', () => {
     service.datTrangThai('t1', false).subscribe();
     const req = httpMock.expectOne('/core/system/tenants/t1/active');
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ isActive: false });
+    expect(req.request.body).toStrictEqual({ isActive: false });
     req.flush({ success: true, data: null, error: null, traceId: 't' });
   });
 
@@ -101,7 +101,10 @@ describe('DonViService', () => {
       .subscribe();
     const req = httpMock.expectOne('/core/system/tenants/t1/recovery-reset-password');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ userName: 'quantri.syt-hn', tempPassword: 'Matkhau@123' });
+    expect(req.request.body).toStrictEqual({
+      userName: 'quantri.syt-hn',
+      tempPassword: 'Matkhau@123',
+    });
     req.flush({ success: true, data: null, error: null, traceId: 't' });
   });
 
@@ -116,7 +119,7 @@ describe('DonViService', () => {
       .subscribe();
     const req = httpMock.expectOne('/core/system/tenants/t1/admins');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({
+    expect(req.request.body).toStrictEqual({
       userName: 'quantri2.syt-hn',
       email: 'quantri2@syt-hn.gov.vn',
       fullName: 'Trần Thị Bình',

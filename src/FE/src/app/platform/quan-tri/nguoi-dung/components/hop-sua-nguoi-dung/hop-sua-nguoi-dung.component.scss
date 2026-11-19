@@ -1,0 +1,40 @@
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK nên chủ của nó không được chiếm khe của cột flex chứa nó
+// (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}
+
+// Khối lỗi của lần tìm vai trò: câu lỗi và nút "Thử lại" cạnh ô, trong luồng (Combobox.md hàng 16).
+.hop-sua-nguoi-dung__loi-tim {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+  margin-top: var(--core-space-gap-sm);
+  color: var(--core-color-text-danger);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Vai trò hệ thống của chính người đang xem — đứng ngoài ô chọn, chỉ đọc.
+.hop-sua-nguoi-dung__he-thong {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  margin-top: var(--core-space-section-md);
+}
+
+.hop-sua-nguoi-dung__nhan {
+  font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  color: var(--core-color-text-default);
+}
+
+.hop-sua-nguoi-dung__badge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--core-space-gap-md);
+}

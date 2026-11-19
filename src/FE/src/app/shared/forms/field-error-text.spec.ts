@@ -1,14 +1,15 @@
 import { FormControl, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
+import type { Mocked } from 'vitest';
 
 import { fieldErrorText } from './field-error-text';
 
 describe('fieldErrorText()', () => {
-  let translate: jasmine.SpyObj<TranslateService>;
+  let translate: Mocked<TranslateService>;
 
   beforeEach(() => {
-    translate = jasmine.createSpyObj<TranslateService>('TranslateService', ['instant']);
-    translate.instant.and.callFake((k: unknown) => `[${k as string}]`);
+    translate = { instant: vi.fn() } as unknown as Mocked<TranslateService>;
+    translate.instant.mockImplementation((k: unknown) => `[${k as string}]`);
   });
 
   it('control không lỗi → null', () => {

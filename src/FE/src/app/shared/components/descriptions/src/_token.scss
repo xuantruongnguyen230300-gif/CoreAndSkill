@@ -1,0 +1,4 @@
+// Mặc định của token tầng component `descriptions` (fe-ui-conventions.md §3.7; Design/Components/Descriptions.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS.
+$label-text: var(--core-descriptions-label-text, var(--core-color-text-subtle));
+$value-text: var(--core-descriptions-value-text, var(--core-color-text-default));

@@ -1,6 +1,22 @@
-<app-dialog
-  [open]="hienThi()"
+<!-- Hộp thoại md "Thêm người dùng" — Design/Screens/10-nguoi-dung.md, mục *Hộp thoại "Thêm người dùng"* (Q2: thay
+     Drawer). Nút chính ở chân nằm ngoài <form>: gắn bằng thuộc tính `form`, nên Enter trong một ô cũng gửi. -->
+<!-- Hộp hỏi khai TRƯỚC hộp tạo: "Rời khỏi" đóng cả hai trong một lượt — hộp hỏi gỡ trước, trả focus về ô của hộp tạo,
+     rồi hộp tạo gỡ và trả focus về nút đã mở nó (Dialog.md *Accessibility*). -->
+<!-- Hỏi khi bỏ form đã đổi — câu `chung.roiBieuMau.*` giữ nguyên từ bản Drawer (Screens/10, dòng *Đóng khi chưa lưu*). -->
+<core-dialog-confirm
+  [open]="hienThiXacNhanHuy()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discardConfirmed.emit()"
+  (cancelled)="discardCancelled.emit()"
+/>
+
+<core-dialog
   size="md"
+  [open]="hienThi()"
   [title]="'nguoiDung.form.tieuDeTao' | translate"
   [dirty]="form().dirty"
   [loading]="dangLuu()"
@@ -8,106 +24,130 @@
   (closed)="closed.emit()"
   (dismissAttempted)="dismissAttempted.emit()"
 >
-  @if (loiChung()) {
-    <app-notice-banner severity="danger" size="sm">{{ loiChung() }}</app-notice-banner>
-  }
-  <form #formEl [formGroup]="form()" (ngSubmit)="submitted.emit()" class="form-grid">
+  <div class="hop-tao-nguoi-dung__bao-loi" coreLiveRegion="assertive">
+    @if (loiChung()) {
+      <core-alert tone="danger">{{ loiChung() }}</core-alert>
+    }
+  </div>
+  <form
+    #formEl
+    id="hop-tao-nguoi-dung-form"
+    [formGroup]="form()"
+    (ngSubmit)="submitted.emit()"
+    class="form-grid"
+  >
     @let loiTen = loiTruong().userName;
-    <app-form-row
+    <core-form-field
       [label]="'nguoiDung.form.tenDangNhap' | translate"
       [required]="true"
-      controlId="nd-tao-ten"
       [error]="loiTen"
     >
-      <app-input
+      <input
+        coreInput
         id="nd-tao-ten"
         type="text"
         autocomplete="off"
         [formControl]="form().controls.userName"
-        [describedBy]="loiTen !== null ? 'nd-tao-ten-error' : null"
       />
-    </app-form-row>
+    </core-form-field>
 
     @let loiEmail = loiTruong().email;
-    <app-form-row
+    <core-form-field
       [label]="'nguoiDung.form.email' | translate"
       [required]="true"
-      controlId="nd-tao-email"
       [error]="loiEmail"
     >
-      <app-input
+      <input
+        coreInput
         id="nd-tao-email"
         type="text"
         inputmode="email"
         autocomplete="off"
         [formControl]="form().controls.email"
-        [describedBy]="loiEmail !== null ? 'nd-tao-email-error' : null"
       />
-    </app-form-row>
+    </core-form-field>
 
     @let loiHoTen = loiTruong().fullName;
-    <app-form-row
+    <core-form-field
       [label]="'nguoiDung.form.hoTen' | translate"
       [required]="true"
-      controlId="nd-tao-ho-ten"
       [error]="loiHoTen"
     >
-      <app-input
-        id="nd-tao-ho-ten"
-        type="text"
-        [formControl]="form().controls.fullName"
-        [describedBy]="loiHoTen !== null ? 'nd-tao-ho-ten-error' : null"
-      />
-    </app-form-row>
+      <input coreInput id="nd-tao-ho-ten" type="text" [formControl]="form().controls.fullName" />
+    </core-form-field>
 
     @let loiMk = loiTruong().tempPassword;
-    <app-form-row
+    <core-temp-password-field
       [label]="'nguoiDung.form.matKhauTam' | translate"
       [required]="true"
-      [hint]="loiMk === null ? ('xacThuc.matKhauTam.goiY' | translate) : null"
-      controlId="nd-tao-mk"
+      [hint]="'xacThuc.matKhauTam.goiY' | translate"
       [error]="loiMk"
     >
-      <app-input
+      <input
+        coreInput
         id="nd-tao-mk"
         type="password"
         autocomplete="new-password"
         [formControl]="form().controls.tempPassword"
-        [describedBy]="loiMk !== null ? 'nd-tao-mk-error' : 'nd-tao-mk-hint'"
       />
-    </app-form-row>
+    </core-temp-password-field>
 
-    @if (coQuyenGanVaiTro()) {
-      <!-- users.md §5: roleIds quá 50 → fieldErrors["RoleIds"]; 10-nguoi-dung.md: dòng lỗi dưới ô -->
-      <app-form-row
-        [label]="'nguoiDung.form.vaiTro' | translate"
-        controlId="nd-tao-vai-tro"
-        [error]="loiTruong().roleIds"
-      >
-        <app-autocomplete
-          inputId="nd-tao-vai-tro"
-          [options]="vaiTro().options"
-          [value]="vaiTro().selected"
-          variant="multiple"
-          [loading]="vaiTro().loading"
-          [placeholder]="'nguoiDung.vaiTro.goiYTim' | translate"
-          [errorTemplate]="vaiTro().error ? tplLoiTim : null"
-          (search)="timKiem.emit($event)"
-          (valueChange)="chon.emit($event)"
-        />
-      </app-form-row>
+    <!-- Ô "Vai trò" bắt buộc ít nhất một: nút "Thêm mới" chỉ hiện khi có đủ quyền gán và quyền xem vai trò (card §5). -->
+    <core-form-field
+      [label]="'nguoiDung.form.vaiTro' | translate"
+      [required]="true"
+      [error]="loiTruong().roleIds"
+    >
+      <core-combobox
+        multiple
+        searchMode="server"
+        [options]="vaiTro().options"
+        [values]="daChon()"
+        [loading]="vaiTro().loading"
+        [placeholder]="'nguoiDung.vaiTro.goiYTim' | translate"
+        (query)="onTim($event)"
+        (valuesChange)="chon.emit($event)"
+      />
+    </core-form-field>
+    @if (vaiTro().error) {
+      <!-- Combobox.md hàng 16: khối lỗi của lần tìm là của màn, đặt cạnh ô, trong luồng. -->
+      <div class="hop-tao-nguoi-dung__loi-tim">
+        <p role="alert">{{ vaiTro().error }}</p>
+        <button coreButton variant="ghost" size="sm" type="button" (click)="thuLaiTim()">
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </div>
+    }
+    @if (chuaCoVaiTro()) {
+      <!-- Đơn vị chưa có vai trò (Core không seed vai trò — ADR-0159 quyết định 15): thông báo kèm đường tới Thêm vai trò. -->
+      <core-alert tone="info">
+        {{ 'nguoiDung.form.chuaCoVaiTro' | translate }}
+        @if (coQuyenTaoVaiTro()) {
+          <a
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            routerLink="/quan-tri/vai-tro"
+          >
+            {{ 'nguoiDung.form.themVaiTro' | translate }}
+          </a>
+        }
+      </core-alert>
     }
   </form>
-  <div slot="footer">
-    <app-button variant="secondary" (clicked)="closed.emit()">{{
-      'chung.huy' | translate
-    }}</app-button>
-    <app-button variant="primary" [loading]="dangLuu()" (clicked)="submitted.emit()">{{
-      'nguoiDung.form.xacNhanTao' | translate
-    }}</app-button>
-  </div>
-</app-dialog>
-
-<ng-template #tplLoiTim>
-  <p class="hop-tao-nguoi-dung__loi-tim">{{ vaiTro().error }}</p>
-</ng-template>
+  <!-- Chân hộp (Dialog.md *Biến thể*): Huỷ TRƯỚC, nút chính SAU, dồn phải. -->
+  <button coreButton coreDialogFooter (click)="huy()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="hop-tao-nguoi-dung-form"
+    [loading]="dangLuu()"
+  >
+    {{ 'nguoiDung.form.xacNhanTao' | translate }}
+  </button>
+</core-dialog>

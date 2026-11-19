@@ -159,8 +159,9 @@ internal sealed class XlsxTabularSource : ITabularSource
             if (names.Count > MaxColumns)
                 throw new TabularFormatException("Tệp có quá nhiều cột.");
 
-            if (names.Distinct(StringComparer.OrdinalIgnoreCase).Count() != names.Count)
-                throw new TabularFormatException("Dòng tiêu đề có tên cột trùng nhau.");
+            // Tên cột TRÙNG (không phân biệt hoa thường) KHÔNG phải lỗi của bộ đọc: Headers giữ nguyên các tên lặp để chỗ gọi
+            // nhập báo CORE.IMPORT.COLUMNS_MISMATCH với DuplicateColumns (ADR-0158 quyết định 8). Chỗ gọi phải kiểm TRƯỚC khi đọc dòng
+            // — dòng dữ liệu của tệp có tiêu đề lặp chỉ giữ ô của cột lặp cuối cùng.
 
             Headers = names;
             return;

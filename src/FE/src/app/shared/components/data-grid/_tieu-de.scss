@@ -1,0 +1,92 @@
+// Ô tiêu đề của DataGrid — nút sắp xếp (DataGrid.md *Accessibility*) và tay cầm đổi cỡ cột (mục *Đổi cỡ cột*,
+// ADR-0150 quyết định 2). Partial của `data-grid.tieu-de.scss`, gọi trong khối `core-data-grid` của tệp đó.
+@use './token' as tp;
+
+@mixin tieu-de {
+  // Giới hạn đổi cỡ: ba thuộc tính nội bộ cho directive tay cầm đọc ra px — mã không viết số (ADR-0150).
+  // Gọi bên trong khối `core-data-grid { }`, nên `&` là phần tử chủ.
+  & {
+    --dg-col-min: #{tp.$col-min-width};
+    --dg-col-max: #{tp.$col-max-width};
+    --dg-col-step: #{tp.$col-step};
+  }
+
+  // Chỗ neo của tay cầm. Ô ghim đã là `sticky` (cũng là chỗ neo): `thead th` đặc hiệu hơn `.ghim-*` nên nếu áp cho
+  // cả chúng thì `relative` thắng `sticky` — ô ghim lệch đúng offset của nó và không còn dính.
+  thead th:not(.ghim-dau, .ghim-hai, .ghim-cuoi) {
+    position: relative;
+  }
+
+  .nut-sap-xep {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    max-inline-size: 100%;
+    // Vùng bấm nới bằng chiều cao tối thiểu cỡ control nhỏ (≥ 24px, WCAG 2.5.8) — chữ vẫn căn giữa trong hàng tiêu đề.
+    min-block-size: var(--core-size-control-sm);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    --core-icon-size: var(--core-size-icon-sm);
+  }
+
+  .chu-cot {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nut-sap-xep .mo {
+    opacity: var(--core-opacity-disabled);
+  }
+
+  // Tay cầm: vùng bấm nới bằng `padding` (≥ 24×24px), vạch mảnh ở mép phải ô; không chuyển động bề rộng. Máy có chuột:
+  // vạch chỉ hiện khi rê lên ô tiêu đề, khi tay cầm có focus bàn phím hay đang kéo — vùng bấm và thứ tự Tab không đổi
+  // (nên không dịch bố cục). Máy cảm ứng không rê được: vạch hiện sẵn.
+  .tay-cam {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 0;
+    padding-inline: calc(var(--core-size-control-sm) / 2);
+    cursor: col-resize;
+    touch-action: none;
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
+  }
+
+  .tay-cam::after {
+    content: '';
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-end: 0;
+    inline-size: var(--core-border-width-control);
+    background-color: var(--core-color-border-default);
+  }
+
+  .tay-cam:focus-visible::after,
+  .tay-cam[data-keo]::after {
+    background-color: var(--core-color-border-selected);
+  }
+
+  @media (hover: hover) {
+    .tay-cam::after {
+      opacity: 0;
+    }
+
+    th:hover > .tay-cam::after,
+    .tay-cam:focus-visible::after,
+    .tay-cam[data-keo]::after {
+      opacity: 1;
+    }
+
+    .nut-sap-xep:hover {
+      color: var(--core-color-text-default);
+    }
+
+    .tay-cam:hover::after {
+      background-color: var(--core-color-border-selected);
+    }
+  }
+}

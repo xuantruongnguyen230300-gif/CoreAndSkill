@@ -1,0 +1,14 @@
+@if (shown()) {
+  <div
+    #lopPhu
+    class="core-busy-indicator__panel"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-label]="label() ?? ('chung.dangBan' | translate)"
+    [attr.aria-valuetext]="'chung.vuiLongCho' | translate"
+    [attr.tabindex]="variant() === 'overlay' ? 0 : null"
+  >
+    <span class="core-busy-indicator__spinner" aria-hidden="true" data-core-loop></span>
+  </div>
+}

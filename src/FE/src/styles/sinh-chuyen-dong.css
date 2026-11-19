@@ -1,0 +1,11 @@
+/* TỆP SINH — KHÔNG SỬA TAY · sinh bởi scripts/sinh-token.mjs từ docs/Design/DESIGN.md · sửa bảng §12 rồi chạy lại */
+/* Giảm chuyển động theo hệ điều hành (DESIGN.md §7): bậc thời lượng về 0, riêng bậc có token `-duration-reduced` chậm
+   lại. Khối toàn cục ở styles.scss (chuỗi data-core-loop) đưa chuyển động CSS khác về gần 0. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --core-motion-duration-fast: var(--core-duration-0);
+    --core-motion-duration-normal: var(--core-duration-0);
+    --core-motion-duration-loop: var(--core-duration-1200);
+    --core-motion-duration-pulse: var(--core-duration-0);
+  }
+}

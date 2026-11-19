@@ -1,23 +1,18 @@
-<app-card [heading]="'nguoiDung.chiTietTrang.theVaiTro' | translate">
-  @if (roles().length > 0) {
-    @for (vt of roles(); track vt.id) {
-      <app-badge variant="neutral">{{ vt.name }}</app-badge>
+@let ds = roles();
+@if (ds === null) {
+  <!-- Đang tải lần đầu: thân trống dưới lớp phủ bận của trang. -->
+} @else if (toanQuyen()) {
+  <!-- Tài khoản mang cờ quản trị đơn vị: một dòng chữ thay danh sách (ADR-0159 quyết định 14). -->
+  <p class="the-vai-tro__toan-quyen">{{ 'nguoiDung.vaiTro.toanQuyen' | translate }}</p>
+} @else if (ds.length > 0) {
+  <core-inline>
+    @for (vt of ds; track vt.id) {
+      <core-tag>{{ vt.name }}</core-tag>
       @if (vt.isSystem) {
-        <app-badge variant="outline">{{ 'vaiTro.loai.heThong' | translate }}</app-badge>
+        <core-tag>{{ 'vaiTro.loai.heThong' | translate }}</core-tag>
       }
     }
-  } @else {
-    <app-empty-state
-      variant="not-configured"
-      size="compact"
-      [title]="'nguoiDung.vaiTro.chuaCo' | translate"
-    />
-  }
-  @if (coQuyenGan()) {
-    <div slot="footer">
-      <app-button variant="secondary" (clicked)="gan.emit()">{{
-        'nguoiDung.hanhDong.ganVaiTro' | translate
-      }}</app-button>
-    </div>
-  }
-</app-card>
+  </core-inline>
+} @else {
+  <core-empty-state variant="first-use" [title]="'nguoiDung.vaiTro.chuaCo' | translate" />
+}

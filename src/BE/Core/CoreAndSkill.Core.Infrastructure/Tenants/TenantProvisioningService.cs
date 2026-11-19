@@ -1,3 +1,4 @@
+using System.Text.Json;
 using CoreAndSkill.Core.Application.Common.Interfaces;
 using CoreAndSkill.Core.Application.Common.Logging;
 using CoreAndSkill.Core.Application.Identity;
@@ -43,7 +44,8 @@ internal sealed class TenantProvisioningService(
     IClientAddressAccessor clientAddress,
     TimeProvider timeProvider,
     CrossTenantActorScope crossTenantActor,
-    ILogger<TenantProvisioningService> logger)
+    ILogger<TenantProvisioningService> logger,
+    IOperatorWorkSession? workSession = null)
     : ITenantProvisioningService
 {
     public async Task<Result<TenantProvisioningResult>> CreateTenantAsync(CreateTenantInput input, CancellationToken ct)
@@ -157,12 +159,12 @@ internal sealed class TenantProvisioningService(
             adminWasCreated = true;
         }
 
-        // Seed chỉ chạy khi đơn vị VỪA tạo — đơn vị đã có coi như đã seed từ lần chạy trước.
+        // Seed chỉ chạy khi đơn vị VỪA tạo — đơn vị đã có nhận phần còn thiếu qua SeedMissingDefaultsAsync (`core seed-tenant-defaults`).
         if (tenantWasCreated)
         {
             try
             {
-                await ApplySeedAsync(tenant.IsSystem, ct);
+                await ApplyMissingSeedAsync(ct);
             }
             catch (TenantSeedException ex)
             {
@@ -231,6 +233,46 @@ internal sealed class TenantProvisioningService(
             callerTenantId, tenant.Id,
             isActive ? AuditActionCodes.TenantActivate : AuditActionCodes.TenantDeactivate,
             "core.tenant", tenant.Id.ToString(), tenant.Name, ct);
+
+        return Result.Success();
+    }
+
+    // docs/contracts/tenants.md §7, ADR-0159 quyết định 19. Chỉ kiểm đơn vị và ghi nhật ký — claim "đơn vị đang làm việc" do controller cấp
+    // lại sau khi lệnh thành công. Đơn vị của người gọi là đơn vị GỐC: endpoint gác [HomeTenantOnly] nên ITenantContext trả đơn vị gốc
+    // dù phiên đang ở chế độ làm việc (đổi từ đơn vị này sang đơn vị khác không đi qua đơn vị đang làm việc).
+    public async Task<Result> EnterWorkingTenantAsync(Guid tenantId, CancellationToken ct)
+    {
+        EnsureInsideTransaction();
+
+        var callerTenantId = tenantContext.TenantId;
+
+        // Đơn vị hệ thống KHÔNG phải đích — cùng mã với "không có": không xác nhận một đơn vị hệ thống tồn tại.
+        var tenant = await FindBusinessTenantAsync(tenantId, ct);
+        if (tenant is null)
+            return Result.Failure(TenantProvisioningErrors.NotFound);
+
+        if (!tenant.IsActive)
+            return Result.Failure(TenantProvisioningErrors.Inactive);
+
+        await WriteCrossTenantAuditAsync(
+            callerTenantId, tenant.Id, AuditActionCodes.TenantEnter, "core.tenant", tenant.Id.ToString(), tenant.Name, ct);
+
+        return Result.Success();
+    }
+
+    public async Task<Result> LeaveWorkingTenantAsync(CancellationToken ct)
+    {
+        EnsureInsideTransaction();
+
+        // Không ở chế độ làm việc thì không có gì để rời — idempotent, không nhật ký.
+        if (workSession?.Current is not { } working)
+            return Result.Success();
+
+        var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == working.WorkingTenantId, ct);
+
+        await WriteCrossTenantAuditAsync(
+            working.HomeTenantId, working.WorkingTenantId, AuditActionCodes.TenantLeave, "core.tenant",
+            working.WorkingTenantId.ToString(), tenant?.Name, ct);
 
         return Result.Success();
     }
@@ -421,7 +463,7 @@ internal sealed class TenantProvisioningService(
     // TenantId của mỗi dòng nhận trực tiếp qua tham số — không cần mở phạm vi ngữ cảnh nào.
     private async Task WriteCrossTenantAuditAsync(
         Guid? callerTenantId, Guid targetTenantId, string actionCode, string targetType, string targetId,
-        string? targetDisplay, CancellationToken ct)
+        string? targetDisplay, CancellationToken ct, string? afterValue = null)
     {
         var now = timeProvider.GetUtcNow();
         var actorUserId = currentUser.UserId;
@@ -433,16 +475,16 @@ internal sealed class TenantProvisioningService(
         {
             db.AuditLogs.Add(AuditLog.Record(
                 caller, now, actorUserId, actorDisplay, actionCode, targetType, targetId, targetDisplay,
-                actorTenantId: null, ipAddress: ip, traceId: traceId).Value);
+                actorTenantId: null, afterValue: afterValue, ipAddress: ip, traceId: traceId).Value);
             db.AuditLogs.Add(AuditLog.Record(
                 targetTenantId, now, actorUserId, actorDisplay, actionCode, targetType, targetId, targetDisplay,
-                actorTenantId: caller, ipAddress: ip, traceId: traceId).Value);
+                actorTenantId: caller, afterValue: afterValue, ipAddress: ip, traceId: traceId).Value);
         }
         else
         {
             db.AuditLogs.Add(AuditLog.Record(
                 targetTenantId, now, actorUserId, actorDisplay, actionCode, targetType, targetId, targetDisplay,
-                actorTenantId: null, ipAddress: ip, traceId: traceId).Value);
+                actorTenantId: null, afterValue: afterValue, ipAddress: ip, traceId: traceId).Value);
         }
 
         await db.SaveChangesAsync(ct);
@@ -497,59 +539,185 @@ internal sealed class TenantProvisioningService(
                 _ => null,
             }));
 
-    // docs/wiki-core/be/17-multi-tenant.md §11.4 — bốn mục seed: vai trò, ánh xạ quyền, tài khoản
-    // quản trị, menu (số trong bảng là số mục, không phải thứ tự ghi; chỉ ràng buộc mục 1 trước mục 2;
-    // cả bốn mục chung một transaction — tài khoản đã tạo ở trên). Nhiều nguồn được GỘP — CoreTenantSeedSource của Core cùng nguồn của
-    // từng module; một nguồn không khai vai trò/ánh xạ quyền thì phần đó không sinh dòng nào.
-    private async Task ApplySeedAsync(bool isSystemTenant, CancellationToken ct)
-    {
-        var roles = seedSources.SelectMany(s => s.GetRoles()).ToList();
-        var rolePermissions = seedSources.SelectMany(s => s.GetRolePermissions()).ToList();
-        var menuItems = seedSources.SelectMany(s => s.GetMenuItems()).ToList();
+    // ---- core seed-tenant-defaults — ADR-0157 quyết định 11–16 ----------------------------------------------------------
 
-        // ADR-0122 điểm 2: đơn vị hệ thống, và CHỈ nó, nhận thêm danh sách riêng của Core (mục "Đơn vị" tới /he-thong/don-vi).
-        if (isSystemTenant)
-            menuItems.AddRange(CoreTenantSeedSource.SystemTenantMenuItems);
+    public async Task<Result<IReadOnlyList<TenantSeedTarget>>> PrepareSeedDefaultsAsync(CancellationToken ct)
+    {
+        // Kiểm nguồn seed — không cần database — rồi kiểm mọi khoá quyền mà seed nhắc đã có trong core.permission, MỘT lần,
+        // trước dòng ghi đầu tiên của bất kỳ đơn vị nào (quyết định 14). Khoá thiếu nghĩa là script của module chưa áp
+        // (docs/database/script-runbook.md §3.4).
+        try
+        {
+            TenantSeedValidator.Validate(seedSources, catalogSources);
+        }
+        catch (TenantSeedException ex)
+        {
+            logger.LogError(
+                "Nguồn seed đơn vị không hợp lệ — không ghi dòng nào cho đơn vị nào. {Failure}", FailureText.DescribeWithStack(ex));
+            return Result.Failure<IReadOnlyList<TenantSeedTarget>>(TenantProvisioningErrors.SeedFailed);
+        }
+
+        var referenced = seedSources
+            .SelectMany(s => s.GetRolePermissions().Select(rp => rp.PermissionCode)
+                .Concat(s.GetMenuItems().Where(m => m.RequiredPermissionCode is not null).Select(m => m.RequiredPermissionCode!)))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        var existing = await db.Permissions
+            .Where(p => referenced.Contains(p.Code))
+            .Select(p => p.Code)
+            .ToListAsync(ct);
+
+        var missing = referenced.Except(existing, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        if (missing.Count > 0)
+        {
+            var missingText = string.Join(", ", missing);
+            logger.LogError(
+                "Seed đơn vị nhắc khoá quyền chưa có trong core.permission — áp script của module trước. Khoá thiếu: {MissingPermissionCodes}",
+                missingText);
+            return Result.Failure<IReadOnlyList<TenantSeedTarget>>(
+                TenantProvisioningErrors.SeedFailed.WithParams(("MissingPermissionCodes", missingText)));
+        }
+
+        var tenants = await db.Tenants.Select(t => new TenantSeedTarget(t.Id, t.Code)).ToListAsync(ct);
+
+        // Thứ tự mã theo so sánh ordinal — không phụ thuộc collation của database.
+        IReadOnlyList<TenantSeedTarget> ordered = [.. tenants.OrderBy(t => t.Code, StringComparer.Ordinal)];
+        return Result.Success(ordered);
+    }
+
+    public async Task<Result<TenantSeedDefaultsResult>> SeedMissingDefaultsAsync(Guid tenantId, CancellationToken ct)
+    {
+        EnsureInsideTransaction();
+
+        // Như CreateTenantAsync: đơn vị của người gọi đọc TRƯỚC khi mở phạm vi nào. Lệnh runner không có ai gọi (null) nên
+        // nhật ký là MỘT dòng; gọi từ một đơn vị khác thì ra thêm dòng xuyên đơn vị, đúng ngữ nghĩa chung.
+        var callerTenantId = tenantContext.TenantId;
+
+        var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, ct);
+        if (tenant is null)
+            return Result.Failure<TenantSeedDefaultsResult>(TenantProvisioningErrors.NotFound);
+
+        using var scope = EnterTenantScope(tenant.Id);
+
+        IReadOnlyList<SeedSourceCounts> counts;
+        try
+        {
+            counts = await ApplyMissingSeedAsync(ct);
+        }
+        catch (TenantSeedException ex)
+        {
+            logger.LogError(
+                "Seed lại đơn vị '{TenantCode}' thất bại — rollback riêng đơn vị này. {Failure}",
+                tenant.Code, FailureText.DescribeWithStack(ex));
+            return Result.Failure<TenantSeedDefaultsResult>(TenantProvisioningErrors.SeedFailed);
+        }
+
+        var result = new TenantSeedDefaultsResult(tenant.Id, tenant.Code, counts);
+
+        // Một dòng cho mỗi đơn vị CÓ dòng thêm; không thêm gì thì không ghi (quyết định 16).
+        if (result.Roles + result.RolePermissions + result.MenuItems > 0)
+        {
+            await WriteCrossTenantAuditAsync(
+                callerTenantId, tenant.Id, AuditActionCodes.TenantSeedDefaults, "core.tenant", tenant.Id.ToString(), tenant.Name, ct,
+                afterValue: JsonSerializer.Serialize(
+                    new Dictionary<string, int>
+                    {
+                        ["roles"] = result.Roles,
+                        ["rolePermissions"] = result.RolePermissions,
+                        ["menuItems"] = result.MenuItems,
+                    }));
+        }
+
+        return Result.Success(result);
+    }
+
+    // docs/wiki-core/be/17-multi-tenant.md §11.4 — ba mục seed ghi ở đây: vai trò, ánh xạ quyền, menu (tài khoản quản trị
+    // ghi ở CreateTenantAsync). MỘT hàm ghi, HAI chỗ gọi (ADR-0157 quyết định 14): đơn vị vừa tạo — mọi mục đều thiếu — và
+    // `core seed-tenant-defaults` cho đơn vị đã có. Phạm vi ngữ cảnh của đơn vị đã mở sẵn ở người gọi.
+    // Nhiều nguồn được GỘP — CoreTenantSeedSource của Core cùng nguồn của từng module; một nguồn không khai vai trò/ánh xạ quyền
+    // thì phần đó không sinh dòng nào. Trả số dòng thêm theo từng nguồn; danh sách riêng của đơn vị hệ thống đứng tên riêng.
+    //
+    // "Đã có thì bỏ qua", theo khoá từng loại (ADR-0157 quyết định 13):
+    //   - Vai trò: khoá là tên đã chuẩn hoá (cách Identity chuẩn hoá). Chưa có thì tạo.
+    //   - Ánh xạ quyền: CHỈ cho vai trò chính lần chạy này vừa tạo. Vai trò đã có giữ nguyên ánh xạ — quản trị đơn vị có thể đã
+    //     bỏ bớt quyền; ghi lại là leo thang quyền im lặng.
+    //   - Mục menu: khoá là mã đã chuẩn hoá, TÍNH CẢ dòng đã xoá mềm (bỏ lọc xoá mềm của riêng phép tra này); mục con tìm cha cấp
+    //     một trong cả mục vừa tạo lẫn dòng đang có của đơn vị.
+    private async Task<IReadOnlyList<SeedSourceCounts>> ApplyMissingSeedAsync(CancellationToken ct)
+    {
+        var sources = new List<SeedSourceEntry>();
+        foreach (var source in seedSources)
+            sources.Add(new SeedSourceEntry(
+                source.GetType().Name, source.GetRoles(), source.GetRolePermissions(), source.GetMenuItems()));
+
+        // Tra theo tên vai trò SEED (kiểm dữ liệu mặc định, không phải quyết định phân quyền theo tên vai trò — luật S2); khoá tra
+        // bằng TryGetValue như vòng ghi cũ.
+        var declaredRoles = sources.SelectMany(s => s.Roles).DistinctBy(r => r.Name, StringComparer.Ordinal)
+            .ToDictionary(r => r.Name, r => r.IsSystem, StringComparer.Ordinal);
+
+        // ---- Vai trò: tên đã chuẩn hoá có trong đơn vị thì bỏ qua --------------------------------------------------
+        var existingRoleNames = (await db.Roles.Select(r => r.NormalizedName).ToListAsync(ct))
+            .Where(n => n is not null)
+            .ToHashSet(StringComparer.Ordinal);
 
         var roleIdsByName = new Dictionary<string, Guid>(StringComparer.Ordinal);
 
-        foreach (var seedRole in roles)
+        foreach (var entry in sources)
         {
-            var role = AppRole.NewRole(seedRole.Name, seedRole.IsSystem);
-            var result = await roleManager.CreateAsync(role);
-            if (!result.Succeeded)
-                throw new TenantSeedException(
-                    $"Không tạo được vai trò seed '{seedRole.Name}': {string.Join(", ", result.Errors.Select(e => e.Description))}");
+            foreach (var seedRole in entry.Roles)
+            {
+                if (roleManager.NormalizeKey(seedRole.Name) is { } normalized && existingRoleNames.Contains(normalized))
+                    continue;
 
-            roleIdsByName[seedRole.Name] = role.Id;
+                var role = AppRole.NewRole(seedRole.Name, seedRole.IsSystem);
+                var result = await roleManager.CreateAsync(role);
+                if (!result.Succeeded)
+                    throw new TenantSeedException(
+                        $"Không tạo được vai trò seed '{seedRole.Name}': {string.Join(", ", result.Errors.Select(e => e.Description))}");
+
+                roleIdsByName[seedRole.Name] = role.Id;
+                entry.RolesAdded++;
+            }
         }
 
-        if (rolePermissions.Count > 0)
+        // ---- Ánh xạ quyền: chỉ cho vai trò vừa tạo -----------------------------------------------------------------
+        if (sources.Any(s => s.RolePermissions.Count > 0))
         {
-            var permissionCodes = rolePermissions.Select(rp => rp.PermissionCode).Distinct().ToList();
+            var permissionCodes = sources.SelectMany(s => s.RolePermissions).Select(rp => rp.PermissionCode).Distinct().ToList();
             var permissionIdsByCode = await db.Permissions
                 .Where(p => permissionCodes.Contains(p.Code))
                 .ToDictionaryAsync(p => p.Code, p => p.Id, ct);
 
-            foreach (var seedRolePermission in rolePermissions)
+            foreach (var entry in sources)
             {
-                if (!roleIdsByName.TryGetValue(seedRolePermission.RoleName, out var roleId))
-                    throw new TenantSeedException(
-                        $"Ánh xạ quyền trỏ tới vai trò '{seedRolePermission.RoleName}' không có trong seed roles — nguồn ITenantSeedSource không nhất quán.");
+                foreach (var seedRolePermission in entry.RolePermissions)
+                {
+                    if (!declaredRoles.TryGetValue(seedRolePermission.RoleName, out _))
+                        throw new TenantSeedException(
+                            $"Ánh xạ quyền trỏ tới vai trò '{seedRolePermission.RoleName}' không có trong seed roles — nguồn ITenantSeedSource không nhất quán.");
 
-                if (!permissionIdsByCode.TryGetValue(seedRolePermission.PermissionCode, out var permissionId))
-                    throw new TenantSeedException(
-                        $"Ánh xạ quyền trỏ tới khoá '{seedRolePermission.PermissionCode}' không có trong danh mục core.permission — " +
-                        "kiểm IPermissionCatalogSource đã gộp đủ chưa.");
+                    // Vai trò có sẵn từ trước lần chạy này: giữ nguyên ánh xạ của nó.
+                    if (!roleIdsByName.TryGetValue(seedRolePermission.RoleName, out var roleId))
+                        continue;
 
-                var createResult = RolePermission.Create(roleId, permissionId);
-                db.RolePermissions.Add(createResult.Value);
+                    if (!permissionIdsByCode.TryGetValue(seedRolePermission.PermissionCode, out var permissionId))
+                        throw new TenantSeedException(
+                            $"Ánh xạ quyền trỏ tới khoá '{seedRolePermission.PermissionCode}' không có trong danh mục core.permission — " +
+                            "kiểm IPermissionCatalogSource đã gộp đủ chưa.");
+
+                    var createResult = RolePermission.Create(roleId, permissionId);
+                    db.RolePermissions.Add(createResult.Value);
+                    entry.RolePermissionsAdded++;
+                }
             }
         }
 
-        if (menuItems.Count > 0)
+        // ---- Menu: mã đã chuẩn hoá có trong đơn vị — kể cả đã xoá mềm — thì bỏ qua ---------------------------------
+        if (sources.Any(s => s.MenuItems.Count > 0))
         {
-            var permissionCodes = menuItems
+            var permissionCodes = sources
+                .SelectMany(s => s.MenuItems)
                 .Where(m => m.RequiredPermissionCode is not null)
                 .Select(m => m.RequiredPermissionCode!)
                 .Distinct()
@@ -559,28 +727,74 @@ internal sealed class TenantProvisioningService(
                 ? new Dictionary<string, Guid>(StringComparer.Ordinal)
                 : await db.Permissions.Where(p => permissionCodes.Contains(p.Code)).ToDictionaryAsync(p => p.Code, p => p.Id, ct);
 
+            // Bỏ RIÊNG lọc xoá mềm; lọc đơn vị giữ nguyên — phạm vi đã mở. Dòng đã xoá mềm chỉ vào tập "mã đã có", không làm cha.
+            var existingMenu = await db.MenuItems
+                .IgnoreQueryFilters([CoreQueryFilters.SoftDeleteKey])
+                .Select(m => new ExistingMenuRow(m.Id, m.Code, m.ParentId, m.IsDeleted))
+                .ToListAsync(ct);
+
+            var existingCodes = existingMenu.Select(m => m.Code).ToHashSet(StringComparer.Ordinal);
+
             // Chỉ mục CẤP MỘT vào bảng tra — cây menu đúng MỘT cấp (docs/database/schema-core.md §6.1 luật 1).
             // Ghi cả mục con vào đây thì một mục con trở thành cha hợp lệ cho mục kế tiếp, và seed dựng được cây ba cấp:
             // TenantSeedValidator đã chặn ở đầu CreateTenantAsync, còn dòng này giữ cho chính vòng GHI không dựng nổi
             // hình dạng đó dù phép kiểm kia có bị gỡ. Khoá tra là mã đã chuẩn hoá (MenuItem.NormalizeCode) — cùng khoá
             // TenantSeedValidator tra ParentCode: bộ kiểm nhận một ParentCode mà vòng ghi không nối được thì lỗi seed chỉ
-            // dời từ lúc khởi động sang lần tạo đơn vị đầu tiên.
-            var rootIdsByCode = new Dictionary<string, Guid>(StringComparer.Ordinal);
+            // dời từ lúc khởi động sang lần tạo đơn vị đầu tiên. Gồm cả mục cấp một ĐANG CÓ của đơn vị (chưa xoá mềm).
+            var rootIdsByCode = existingMenu
+                .Where(m => !m.IsDeleted && m.ParentId is null)
+                .ToDictionary(m => m.Code, m => m.Id, StringComparer.Ordinal);
 
             // Cha trước, con sau — MenuItem.ParentId trỏ vào một MenuItem khác đã tồn tại.
-            foreach (var seedMenuItem in menuItems.Where(m => m.ParentCode is null))
-                rootIdsByCode[MenuItem.NormalizeCode(seedMenuItem.Code)] =
-                    CreateAndTrackMenuItem(seedMenuItem, parentId: null, permissionIdsByCode);
-
-            foreach (var seedMenuItem in menuItems.Where(m => m.ParentCode is not null))
+            foreach (var entry in sources)
             {
-                if (!rootIdsByCode.TryGetValue(MenuItem.NormalizeCode(seedMenuItem.ParentCode!), out var parentId))
-                    throw new TenantSeedException(
-                        $"Mục menu '{seedMenuItem.Code}' trỏ ParentCode '{seedMenuItem.ParentCode}' không phải một mục CẤP MỘT trong cùng nguồn seed.");
+                foreach (var seedMenuItem in entry.MenuItems.Where(m => m.ParentCode is null))
+                {
+                    var code = MenuItem.NormalizeCode(seedMenuItem.Code);
+                    if (existingCodes.Contains(code))
+                        continue;
 
-                CreateAndTrackMenuItem(seedMenuItem, parentId, permissionIdsByCode);
+                    rootIdsByCode[code] = CreateAndTrackMenuItem(seedMenuItem, parentId: null, permissionIdsByCode);
+                    entry.MenuItemsAdded++;
+                }
+            }
+
+            foreach (var entry in sources)
+            {
+                foreach (var seedMenuItem in entry.MenuItems.Where(m => m.ParentCode is not null))
+                {
+                    if (existingCodes.Contains(MenuItem.NormalizeCode(seedMenuItem.Code)))
+                        continue;
+
+                    if (!rootIdsByCode.TryGetValue(MenuItem.NormalizeCode(seedMenuItem.ParentCode!), out var parentId))
+                        throw new TenantSeedException(
+                            $"Mục menu '{seedMenuItem.Code}' trỏ ParentCode '{seedMenuItem.ParentCode}' không phải một mục CẤP MỘT trong nguồn seed hay trong các dòng đang có của đơn vị.");
+
+                    CreateAndTrackMenuItem(seedMenuItem, parentId, permissionIdsByCode);
+                    entry.MenuItemsAdded++;
+                }
             }
         }
+
+        return [.. sources.Select(s => new SeedSourceCounts(s.Name, s.RolesAdded, s.RolePermissionsAdded, s.MenuItemsAdded))];
+    }
+
+    private sealed record ExistingMenuRow(Guid Id, string Code, Guid? ParentId, bool IsDeleted);
+
+    // Một nguồn seed đã đọc một lần, cùng số dòng đã thêm theo nguồn đó.
+    private sealed class SeedSourceEntry(
+        string name,
+        IReadOnlyCollection<SeedRole> roles,
+        IReadOnlyCollection<SeedRolePermission> rolePermissions,
+        IReadOnlyCollection<SeedMenuItem> menuItems)
+    {
+        public string Name { get; } = name;
+        public IReadOnlyCollection<SeedRole> Roles { get; } = roles;
+        public IReadOnlyCollection<SeedRolePermission> RolePermissions { get; } = rolePermissions;
+        public IReadOnlyCollection<SeedMenuItem> MenuItems { get; } = menuItems;
+        public int RolesAdded { get; set; }
+        public int RolePermissionsAdded { get; set; }
+        public int MenuItemsAdded { get; set; }
     }
 
     private Guid CreateAndTrackMenuItem(

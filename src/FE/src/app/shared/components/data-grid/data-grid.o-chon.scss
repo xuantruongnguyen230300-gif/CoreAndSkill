@@ -1,0 +1,9 @@
+// Tệp style thứ hai của `core-data-grid` (`styleUrls` ở `data-grid.component.ts`) — cùng đóng gói `None`, mọi selector cấp
+// cao nhất mở đầu bằng `core-data-grid` (F55). Phần nội dung ở `_o-chon.scss`.
+@use './o-chon';
+
+@layer core.components {
+  core-data-grid {
+    @include o-chon.o-chon;
+  }
+}

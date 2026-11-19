@@ -10,7 +10,7 @@ const MA_AUTH_CO_NHANH_RIENG = 'CORE.AUTH.PASSWORD_CHANGE_REQUIRED';
  * - mọi status 5xx, có envelope hay không;
  * - 403 mang mã `CORE.AUTH.*`, trừ `CORE.AUTH.PASSWORD_CHANGE_REQUIRED`.
  *
- * Lớp này luôn được `errorInterceptor` toast kèm `traceId`, kể cả khi request mang `BO_QUA_TOAST_LOI`;
+ * Lớp này luôn được `errorInterceptor` hiện bằng hộp thông báo lỗi kèm `traceId` (ADR-0142), kể cả khi request mang `MAN_TU_HIEN_LOI`;
  * vì thế khu lỗi của màn KHÔNG hiện nó (hàm dựng câu trả `null`) — một lỗi, một chỗ hiện.
  * 403 không có envelope không thuộc lớp này: không có mã để biết đó là `CORE.AUTH.*`.
  */

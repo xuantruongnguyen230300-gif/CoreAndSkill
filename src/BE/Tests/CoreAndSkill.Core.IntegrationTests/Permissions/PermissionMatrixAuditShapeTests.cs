@@ -48,13 +48,13 @@ public sealed class PermissionMatrixAuditShapeTests
         var accountant = TrackedRole(db, "Kế toán");
         var auditor = TrackedRole(db, "Kiểm soát");
         var userRead = TrackedPermission(db, "core.user.read");
-        var userWrite = TrackedPermission(db, "core.user.write");
+        var userCreate = TrackedPermission(db, "core.user.create");
         var userLock = TrackedPermission(db, "core.user.lock");
         var revokedRow = TrackedGrant(db, auditor.Id, userRead.Id);
         TrackedGrant(db, accountant.Id, userRead.Id); // ô không đổi — không được xuất hiện trong danh sách nào
 
         // Cấp theo thứ tự KHÔNG sắp — dòng nhật ký phải tự sắp theo chữ.
-        AddGrant(db, accountant.Id, userWrite.Id);
+        AddGrant(db, accountant.Id, userCreate.Id);
         AddGrant(db, accountant.Id, userLock.Id);
         revokedRow.IsDeleted = true;
 
@@ -69,7 +69,7 @@ public sealed class PermissionMatrixAuditShapeTests
         accountantRow.ActorUserId.ShouldBe(_actorId);
         accountantRow.BeforeValue.ShouldBeNull();
         var (accountantGranted, accountantRevoked) = Lists(accountantRow);
-        accountantGranted.ShouldBe(["core.user.lock", "core.user.write"]);
+        accountantGranted.ShouldBe(["core.user.create", "core.user.lock"]);
         accountantRevoked.ShouldBeEmpty();
 
         var auditorRow = MatrixRows.Single(r => r.TargetId == auditor.Id.ToString());

@@ -15,11 +15,11 @@ export class XsrfTokenStore {
 
   /**
    * Gọi lúc khởi động app, sau đăng nhập, sau đăng xuất — và một lần khi gặp CSRF_REJECTED.
-   * `boQuaToastLoi` chuyền nguyên cho `XsrfTokenService.layToken` (lý do cờ: ở đó).
+   * `manTuHienLoi` chuyền nguyên cho `XsrfTokenService.layToken` (lý do cờ: ở đó).
    */
-  lamMoi(tuyChon: { readonly boQuaToastLoi?: boolean } = {}): Observable<string> {
+  lamMoi(tuyChon: { readonly manTuHienLoi?: boolean } = {}): Observable<string> {
     return this.service
-      .layToken(tuyChon.boQuaToastLoi ?? false)
+      .layToken(tuyChon.manTuHienLoi ?? false)
       .pipe(tap((t) => this._token.set(t)));
   }
 }

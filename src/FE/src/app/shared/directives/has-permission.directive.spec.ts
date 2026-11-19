@@ -13,7 +13,7 @@ import {
 import { Observable, of } from 'rxjs';
 
 import { provideCoreI18n } from '../../core/config/core-i18n';
-import { HasPermissionDirective } from './has-permission.directive';
+import { CoreHasPermission } from './has-permission.directive';
 import { AuthService } from '../../core/auth/auth.service';
 import { NguoiDungHienTai } from '../../core/auth/nguoi-dung-hien-tai.model';
 
@@ -25,21 +25,21 @@ class FakeTranslateLoader extends TranslateLoader {
 
 @Component({
   standalone: true,
-  imports: [HasPermissionDirective],
-  template: `<span *appHasPermission="'core.user.write'">chi-thay-khi-co-quyen</span>`,
+  imports: [CoreHasPermission],
+  template: `<span *coreHasPermission="'core.user.update'">chi-thay-khi-co-quyen</span>`,
 })
 class HostMotQuyenComponent {}
 
 @Component({
   standalone: true,
-  imports: [HasPermissionDirective],
-  template: `<span *appHasPermission="['core.user.read', 'core.user.write']"
+  imports: [CoreHasPermission],
+  template: `<span *coreHasPermission="['core.user.read', 'core.user.update']"
     >chi-thay-khi-co-ca-hai</span
   >`,
 })
 class HostNhieuQuyenComponent {}
 
-describe('HasPermissionDirective', () => {
+describe('CoreHasPermission', () => {
   let auth: AuthService;
 
   function taoProviders() {
@@ -81,6 +81,7 @@ describe('HasPermissionDirective', () => {
       preferredLanguage: 'vi',
       tenantCode: 'SO-GD',
       tenantName: 'SGD',
+      workingTenant: false,
       quyen,
     };
     (auth as unknown as { _nguoiDung: { set: (v: NguoiDungHienTai) => void } })['_nguoiDung'].set(
@@ -101,7 +102,7 @@ describe('HasPermissionDirective', () => {
   it('HIỆN phần tử khi người dùng CÓ đúng quyền', () => {
     TestBed.configureTestingModule({ providers: taoProviders() });
     auth = TestBed.inject(AuthService);
-    datQuyen(['core.user.write']);
+    datQuyen(['core.user.update']);
 
     const fixture: ComponentFixture<HostMotQuyenComponent> =
       TestBed.createComponent(HostMotQuyenComponent);
@@ -113,7 +114,7 @@ describe('HasPermissionDirective', () => {
   it('nhận mảng quyền — phải có ĐỦ mọi quyền (VÀ, không phải HOẶC)', () => {
     TestBed.configureTestingModule({ providers: taoProviders() });
     auth = TestBed.inject(AuthService);
-    datQuyen(['core.user.read']); // thiếu core.user.write
+    datQuyen(['core.user.read']); // thiếu core.user.update
 
     const fixture: ComponentFixture<HostNhieuQuyenComponent> =
       TestBed.createComponent(HostNhieuQuyenComponent);
@@ -125,7 +126,7 @@ describe('HasPermissionDirective', () => {
   it('làm mới phiên với CÙNG quyền → view KHÔNG bị dựng lại (cùng một phần tử DOM)', () => {
     TestBed.configureTestingModule({ providers: taoProviders() });
     auth = TestBed.inject(AuthService);
-    datQuyen(['core.user.write']);
+    datQuyen(['core.user.update']);
 
     const fixture: ComponentFixture<HostMotQuyenComponent> =
       TestBed.createComponent(HostMotQuyenComponent);
@@ -133,7 +134,7 @@ describe('HasPermissionDirective', () => {
     const truoc = (fixture.nativeElement as HTMLElement).querySelector('span');
     expect(truoc).not.toBeNull();
 
-    datQuyen(['core.user.write', 'core.role.read']); // phiên mới, đối tượng mới, cùng kết luận
+    datQuyen(['core.user.update', 'core.role.read']); // phiên mới, đối tượng mới, cùng kết luận
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('span')).toBe(truoc);
@@ -142,7 +143,7 @@ describe('HasPermissionDirective', () => {
   it('thu hồi quyền sau khi đã hiện → phần tử biến mất theo signal, không cần tải lại trang', () => {
     TestBed.configureTestingModule({ providers: taoProviders() });
     auth = TestBed.inject(AuthService);
-    datQuyen(['core.user.write']);
+    datQuyen(['core.user.update']);
 
     const fixture: ComponentFixture<HostMotQuyenComponent> =
       TestBed.createComponent(HostMotQuyenComponent);

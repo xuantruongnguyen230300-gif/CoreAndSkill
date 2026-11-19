@@ -9,5 +9,4 @@ import { khaiBaoMoiTruong } from '../app/core/config/khai-bao-moi-truong';
 export const environment = khaiBaoMoiTruong({
   production: true,
   apiBaseUrl: 'https://api.e2e-gia.invalid/api/v1',
-  tenantCode: 'E2E-GIA',
 });

@@ -52,7 +52,7 @@ mọi truy vấn trong đơn vị hiện hành ([`be-entity-domain.md`](be-entit
 
 - Interface khai ở **Application**, cạnh feature dùng nó
 - **Không** `IRepository<T>` tổng quát
-- Repository **không** tự `SaveChangesAsync`
+- Repository **không** tự `SaveChangesAsync`. **Ngoại lệ có tên duy nhất:** `AddNewAsync` của `EfUserListViewRepository` ghi ngay dòng đầu tiên của một khoá danh sách, để hai lần ghi đầu tiên cùng lúc vỡ chỉ mục duy nhất ngay trong handler và lần thua nhận 409 `CORE.CONCURRENCY.CONFLICT` ([ADR-0134](../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md) quyết định 4), thay vì 500 ở bước commit. Ngoại lệ giữ ba điều kiện: lệnh chạy trong transaction của `TransactionBehavior` — không mang `INoTransaction` —, nên commit hay rollback vẫn do behavior quyết; chỉ bắt vi phạm của **một** chỉ mục nêu tên, lỗi lưu khác đi tiếp ra 500; lượt hỏng gỡ dòng của nó khỏi bộ theo dõi và handler trả `Result` thất bại ngay, không ghi gì sau đó ([`be-cqrs-handler.md`](be-cqrs-handler.md) §4.1). ✅ CÓ THẬT (đối chiếu 2026-11-10): `src/BE/Core/CoreAndSkill.Core.Infrastructure/ListViews/EfUserListViewRepository.cs`, chuỗi `catch (DbUpdateException ex) when (UniqueViolations.IsOn(ex, UniqueViolations.UserListViewKey))`; test trên PostgreSQL thật: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/ListViews/ListViewsEndpointDatabaseTests.cs`, chuỗi `TwoFirstWrites_TheOneThatWaitsGets409_ConcurrencyConflict_AfterTheOtherCommits`. Repository thứ hai cần cùng hình dạng thì qua `architect` thêm tên vào đây, không tự áp
 - Method trả về **entity** hoặc **DTO đã projection**, không trả `IQueryable`
 - `Remove` là `void`
 

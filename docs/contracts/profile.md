@@ -14,6 +14,7 @@ verified: chua-doi-chieu
 > | `src/BE/Core/CoreAndSkill.Core.Web/Controllers/ProfileController.cs` có action `Get`, `Update`, `RenouncePermissionBypass` — khớp route §1–§3 | Gọi thử thật, thay ví dụ bằng response thật, rồi mới lật `Status:` |
 > | Cả ba action mang `AuthenticatedOnly` kèm chuỗi lý do — khớp dòng `Quyền:` của từng card | — |
 > | Thân request/response, bảng lỗi, cơ chế tự bỏ cờ bypass: **chưa ai đối chiếu với handler** | Đối chiếu từng card rồi mới lật `verified:` |
+> | Nhật ký của §2 và §3 — có mã, **test chưa chạy** (đối chiếu 2026-11-18): `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/Interceptors/AuditActionCodes.cs`, chuỗi `UserUpdate = "core.user.update"` và `UserPermissionBypassRenounce = "core.user.permission_bypass_renounce"` ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md) quyết định 12, 13) | Test xanh |
 >
 > Envelope, mã lỗi, bảo mật chung: [`README.md`](README.md). Danh tính và phiên: [`auth.md`](auth.md).
 
@@ -131,6 +132,8 @@ trước lần lưu kế tiếp.
 
 ### Ghi chú
 
+**Nhật ký:** đổi `fullName` hay `phoneNumber` sinh một dòng `core.user.update` mang giá trị trước và sau của đúng các trường đã đổi — cùng mã với quản trị sửa ở [`users.md`](users.md) §6. Đổi riêng `preferredLanguage` không sinh dòng: đó là sở thích hiển thị ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md) quyết định 12).
+
 **Không có endpoint đổi email hay tên đăng nhập ở đây** — cố ý. Cả hai là định danh; đổi chúng đi qua màn quản trị người dùng ([`users.md`](users.md)), nơi có vết kiểm toán và có người thứ hai nhìn vào.
 
 **Đổi mật khẩu không nằm ở file này** — [`auth.md`](auth.md) §6, vì nó cần mật khẩu hiện tại và có luật riêng.
@@ -167,7 +170,7 @@ Từ lúc này tài khoản chỉ còn quyền đến từ vai trò của nó. F
 | `code` | `type` | HTTP | Khi nào |
 | --- | --- | ---: | --- |
 | `CORE.PROFILE.PERMISSION_BYPASS_NOT_HELD` | `BusinessRule` | 422 | Tài khoản gọi **không** mang `has_permission_bypass` |
-| `CORE.PROFILE.NO_OTHER_PERMISSION_ADMIN` | `BusinessRule` | 422 | Đơn vị **không có tài khoản nào khác, đang không bị khoá,** giữ `core.permission.write` qua vai trò — bỏ cờ lúc này là tự khoá đơn vị ra khỏi màn phân quyền |
+| `CORE.PROFILE.NO_OTHER_PERMISSION_ADMIN` | `BusinessRule` | 422 | Đơn vị **không có tài khoản nào khác, đang không bị khoá,** giữ `core.role.grant` qua vai trò — bỏ cờ lúc này là tự khoá đơn vị ra khỏi màn phân quyền |
 
 **Mã dùng chung** — `type` và HTTP tra ở [`auth.md`](auth.md) §11:
 
@@ -183,7 +186,7 @@ Từ lúc này tài khoản chỉ còn quyền đến từ vai trò của nó. F
 
 **Điều kiện chống tự khoá đếm tài khoản KHÁC, KHÔNG bị khoá, và chỉ tính quyền đến từ VAI TRÒ.** Chính người gọi không tính; một tài khoản khác cũng mang cờ `has_permission_bypass` không tính; tài khoản đang bị khoá không tính — khoá là cách vô hiệu hoá tài khoản ([`users.md`](users.md) §8, §10), và người không đăng nhập được thì không mở được màn phân quyền.
 
-**Sau khi thành công:** `SecurityStamp` **không** đổi, **không** cấp lại cookie, không phiên nào bị chấm dứt. Permission không nằm trong cookie ([`../adr/0033-luong-dang-nhap-outcome-va-claim.md`](../adr/0033-luong-dang-nhap-outcome-va-claim.md)) mà kiểm mỗi request qua `IPermissionChecker` ([`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §4.3), nên tập quyền có hiệu lực ở **request kế tiếp của mọi phiên** của tài khoản — kể cả phiên đang gọi. Thao tác ghi nhật ký kiểm toán.
+**Sau khi thành công:** `SecurityStamp` **không** đổi, **không** cấp lại cookie, không phiên nào bị chấm dứt. Permission không nằm trong cookie ([`../adr/0033-luong-dang-nhap-outcome-va-claim.md`](../adr/0033-luong-dang-nhap-outcome-va-claim.md)) mà kiểm mỗi request qua `IPermissionChecker` ([`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §4.3), nên tập quyền có hiệu lực ở **request kế tiếp của mọi phiên** của tài khoản — kể cả phiên đang gọi. Thao tác ghi một dòng nhật ký kiểm toán mã `core.user.permission_bypass_renounce` ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md) quyết định 13).
 
 **Endpoint nằm ở hồ sơ, không ở [`users.md`](users.md)**, vì chỉ chính chủ tài khoản gọi được — không ai bỏ cờ hộ người khác.
 

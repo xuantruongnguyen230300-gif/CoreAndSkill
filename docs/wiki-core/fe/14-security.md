@@ -104,14 +104,14 @@ CSP là lớp phòng thủ **thứ hai**: khi có một lỗ XSS, CSP hạn ch�
 | **Bật ở chế độ chỉ báo cáo trước** | Bật thẳng chế độ chặn trên môi trường thật là cách làm trắng ứng dụng cho toàn bộ người dùng cùng lúc |
 | **Chính sách phải kiểm được** | Một chính sách cho phép mọi nguồn là một chính sách không bảo vệ gì; nó chỉ tạo cảm giác an toàn |
 | **Phải khai origin của API** | FE và API ở **hai origin khác nhau** ([`../../adr/0015-fe-va-api-khac-nguon.md`](../../adr/0015-fe-va-api-khac-nguon.md)), nên chỉ thị điều khiển đích kết nối phải liệt kê origin của API. Quên nó thì **mọi lời gọi API bị trình duyệt chặn** ngay khi CSP chuyển sang chế độ chặn — và triệu chứng là app trắng, không phải một lỗi mạng dễ đọc |
-| **Script nội tuyến duy nhất được phép là script theme** | `index.html` có đúng một script nội tuyến — đặt `data-theme` trước paint; `script-src` cho phép nó qua **hash** `'sha256-…'`, **không** `'unsafe-inline'`. Nội dung script và luật đi kèm: [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.5 |
+| **Script nội tuyến duy nhất được phép là script theme** | `index.html` có đúng một script nội tuyến — đặt `data-core-color` trước paint; `script-src` cho phép nó qua **hash** `'sha256-…'`, **không** `'unsafe-inline'`. Nội dung script và luật đi kèm: [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.5 |
 
 > 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** — CSP của bản cài Compose. Đối chiếu lại 2026-11-05, chỉ bằng đọc tệp: cú pháp `Caddyfile` chưa ai kiểm, chưa ai chạy `docker compose up`, chưa ai dựng bản build production để xem báo cáo thật.
 >
 > | Có thật hôm nay (neo bằng chuỗi) | Sẽ thành |
 > | --- | --- |
 > | CSP ở chế độ **chỉ báo cáo** — chưa chặn gì: `Caddyfile` gốc repo, khối `{$FE_DOMAIN}`, chuỗi `Content-Security-Policy-Report-Only`. Origin API có trong đích kết nối — chuỗi `connect-src 'self' https://{$API_DOMAIN}` | Chế độ chặn — header `Content-Security-Policy` — sau khi chạy chỉ báo cáo trên môi trường thật và xử hết hai chỗ dưới (§9) |
-> | Script theme qua hash — chuỗi `'sha256-PGsMMZ3YEJKrUJodh0N2JT66JKMsRAiQF2sgvtmprFI='`; khớp script nội tuyến trong `src/FE/src/index.html` (tính lại 2026-11-05 bằng script trên byte của tệp: khớp; tệp xuống dòng LF) | Script đổi thì tính lại hash — luật ở [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.5. Hash tính trên byte: cùng script mà xuống dòng CRLF cho hash khác, và `.gitattributes` không ghim xuống dòng cho `.html` |
+> | Script theme qua hash — chuỗi `'sha256-2OXsrKyFYY3svsk+v0//ujLxyIAbp4U5M96HBRnR9Sg='`; khớp script nội tuyến trong `src/FE/src/index.html` (tính lại 2026-11-11 bằng script trên byte của tệp, sau khi script đặt `data-core-color` thay `data-theme` theo ADR-0139 quyết định 11: khớp; tệp xuống dòng LF) | Script đổi thì tính lại hash — luật ở [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.5. Hash tính trên byte: cùng script mà xuống dòng CRLF cho hash khác, và `.gitattributes` không ghim xuống dòng cho `.html` |
 > | Style nội tuyến được phép — chuỗi `style-src 'self' 'unsafe-inline'`: đang nới đúng chỗ dòng đầu bảng trên cảnh báo | Chỗ phải quyết trước khi chặn thật — giữ nới hay xử: thẻ `<style>` nội tuyến — Angular chèn style của component lúc chạy, và chèn CSS quan trọng khi build tối ưu. Chưa chốt |
 > | Build tối ưu — cấu hình `production` của `src/FE/angular.json` không tắt `optimization` — theo mặc định của Angular đổi thẻ `<link>` của bundle style thành `media="print"` kèm thuộc tính `onload="this.media='all'"` | Chỗ phải xử trước khi chặn thật: thuộc tính sự kiện là script nội tuyến, hash của script theme không phủ nó — chặn thật thì bundle style không bao giờ áp. Chưa thấy tận mắt vì chưa ai build production. Cách xử: chưa chốt |
 
@@ -159,11 +159,11 @@ Luật S6 ở [`../../RULES-BE.md`](../../RULES-BE.md) §6 phủ cả mã nguồ
 | --- | --- | --- |
 | Chế độ sáng/tối | Token, khoá phiên | Một lỗ XSS đọc được hết. Đây là lý do chọn cookie `HttpOnly` ở [`07-auth-identity.md`](07-auth-identity.md) §1 |
 | Ngôn ngữ đã chọn | Dữ liệu cá nhân, hồ sơ người dùng | Máy dùng chung: người sau đọc được dữ liệu người trước |
-| Cột đang ẩn, độ rộng cột | Nội dung nghiệp vụ tải về | Bản sao dữ liệu nằm ngoài mọi kiểm soát truy cập |
+| | Nội dung nghiệp vụ tải về | Bản sao dữ liệu nằm ngoài mọi kiểm soát truy cập |
 | Trạng thái thu gọn của sidebar | Bất cứ thứ gì cần hết hạn | Không có cơ chế hết hạn |
 | Cờ đồng bộ đăng xuất giữa các tab | | Đây là ngoại lệ có lý do — [`07-auth-identity.md`](07-auth-identity.md) §7.3 |
 
-**Quy tắc rút gọn:** lưu **tuỳ chọn hiển thị của một máy**, không lưu **dữ liệu của một người**.
+**Quy tắc rút gọn:** lưu **tuỳ chọn hiển thị của một máy**, không lưu **dữ liệu của một người**. Cột đang ẩn và thứ tự cột không ở đây: chúng đi trong chế độ xem đã lưu ở máy chủ theo tài khoản ([ADR-0134](../../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md)).
 
 ### 6.3 Ba luật kỹ thuật
 

@@ -1,0 +1,119 @@
+// PageHeader — hàng tiêu đề trang (Design/Components/PageHeader.md, ADR-0143, DESIGN.md §9.1). Không nền, viền, bóng
+// hay đệm riêng: đệm ngang là của vùng nội dung (`--core-layout-page-padding-inline`). Hàng chính căn theo đường cơ sở
+// chữ: nút quay lại, tiêu đề, meta, mô tả (co giãn), hành động bên phải. Không chuyển động.
+// Đệm trang theo PageHeader ở cuối tệp này.
+@use './token' as tp;
+@use 'spacing' as s;
+
+@layer core.components {
+  // Phần tử chủ không vẽ gì (`display: contents`). Mọi thứ nằm trong `__body`.
+  .core-page-header {
+    display: contents;
+  }
+
+  .core-page-header__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-sm);
+    min-inline-size: 0;
+  }
+
+  // Hàng chính cao tối thiểu một control: `loading` (vùng tiêu đề trống giữ một dòng) và tiêu đề đã về cùng chiều cao.
+  .core-page-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--core-space-gap-xl);
+    row-gap: var(--core-space-gap-xs);
+    min-block-size: var(--core-size-control-md);
+  }
+
+  // [nút quay lại] [tiêu đề] [meta]; nhãn dài của tiêu đề xuống dòng, không cắt.
+  .core-page-header__titles {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--core-space-gap-sm);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .core-page-header__title {
+    min-inline-size: 0;
+    margin: 0;
+    color: tp.$title-text;
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-heading-lg-size);
+    font-weight: var(--core-typography-heading-lg-weight);
+    letter-spacing: var(--core-typography-tracking-title);
+    line-height: var(--core-typography-leading);
+    // Mọi vị trí được, kể cả giữa một từ dài như địa chỉ email: `<h1>` không bị cắt bằng "…" (ngoại lệ #3).
+    overflow-wrap: anywhere;
+  }
+
+  // loading: vùng tiêu đề giữ đúng chiều cao một dòng tiêu đề và để trống.
+  .core-page-header__title[data-loading] {
+    display: block;
+    align-self: flex-start;
+    min-block-size: 1lh;
+  }
+
+  // Đích focus bằng mã (focusTitle): vòng ôm sát chữ, chỉ hiện khi focus đến từ bàn phím.
+  .core-page-header__title:focus-visible {
+    border-radius: var(--core-radius-control);
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  // Mô tả chiếm phần còn lại của hàng: một dòng, cắt "…"; hết chỗ cho cả một mục tối thiểu thì xuống hàng riêng.
+  .core-page-header__description {
+    flex: 1 1 var(--core-layout-item-min-sm);
+    min-inline-size: 0;
+    margin: 0;
+    overflow: hidden;
+    color: tp.$description-text;
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-body-md-size);
+    font-weight: var(--core-typography-body-md-weight);
+    line-height: var(--core-typography-leading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    margin-inline-start: auto;
+  }
+
+  .core-page-header__actions:empty {
+    display: none;
+  }
+
+  // Vùng nội dung hẹp (dưới `$bp-md`, đo theo vùng chứa `core-trang` của khung): mô tả xuống dòng, không cắt — người
+  // dùng bàn phím và cảm ứng không rê chuột được để xem phần bị cắt (ngoại lệ #4, WCAG 1.4.10).
+  @container core-trang (max-width: #{s.$bp-md - 0.02px}) {
+    .core-page-header__description {
+      flex-basis: 100%;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // Trang có PageHeader ở đầu giữ đệm ngang của vùng nội dung. Không còn
+  // dải nền tràn mép nên không cần lề âm và đệm riêng của header, và không có các bậc đệm theo khổ: đệm là
+  // --core-layout-page-padding-inline của DESIGN.md §12.3. Lề trên (tiêu đề không dính thanh trên) là token tầng
+  // component, mặc định là đệm dọc của vùng nội dung (`--core-space-section-md`, AppShell.md). Lề dưới của cùng phần tử gốc
+  // là `--core-space-section-md` dùng thẳng — đệm dọc ở CẢ HAI đầu: khối cuối của trang (khung lưới lấp chiều cao) không
+  // chạm đáy khung nhìn, bo góc dưới không bị cắt (PageHeader.md mục *Kích thước*, AppShell.md mục *Kích thước*).
+  main > :has(> .core-page-header) {
+    padding-block-start: tp.$page-padding-block-start;
+    padding-block-end: var(--core-space-section-md);
+    padding-inline: var(--core-layout-page-padding-inline);
+  }
+}

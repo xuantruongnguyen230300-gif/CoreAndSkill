@@ -1,0 +1,71 @@
+<app-trung-bay-muc
+  ma="timeline"
+  tieuDe="Timeline"
+  moTa="Dòng thời gian chỉ đọc: nhật ký thay đổi và luồng duyệt dùng chung một khung, khác nhau ở tone từng mục. Mục bị bỏ qua đổi viền, icon và thêm chữ, không chỉ đổi màu."
+>
+  <app-trung-bay-hang tieuDe="Nhật ký thay đổi">
+    <app-trung-bay-mau nhan="Mới nhất ở trên, tone neutral, icon là loại sự việc" rong>
+      <core-timeline>
+        <core-timeline-item
+          icon="edit"
+          title="Cập nhật hồ sơ"
+          time="10/11/2026 09:30 · Trần Thị Bình"
+          dateTime="2026-11-10T09:30"
+        >
+          Đổi phòng ban từ Kế toán sang Nhân sự.
+        </core-timeline-item>
+        <core-timeline-item
+          icon="locked"
+          title="Khoá tài khoản"
+          time="08/11/2026 16:05 · Quản trị viên"
+          dateTime="2026-11-08T16:05"
+        />
+        <core-timeline-item
+          icon="add"
+          title="Tạo hồ sơ"
+          time="01/11/2026 08:00 · Quản trị viên"
+          dateTime="2026-11-01T08:00"
+        />
+      </core-timeline>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Luồng duyệt">
+    <app-trung-bay-mau nhan="Đã duyệt, trả lại, đang chờ, chưa tới lượt" rong>
+      <core-timeline>
+        <core-timeline-item
+          tone="success"
+          icon="accept"
+          title="Trưởng phòng đã duyệt"
+          time="09/11/2026"
+        />
+        <core-timeline-item
+          tone="danger"
+          icon="error"
+          title="Kế toán trưởng trả lại"
+          time="10/11/2026"
+        >
+          Thiếu chứng từ đính kèm. Bổ sung rồi gửi lại.
+        </core-timeline-item>
+        <core-timeline-item
+          tone="brand"
+          icon="pending"
+          title="Đang chờ Giám đốc duyệt"
+          time="Đã chờ 1 ngày"
+        />
+        <core-timeline-item tone="neutral" icon="circle-task" title="Chưa tới lượt Tổng giám đốc" />
+      </core-timeline>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Bước bị bỏ qua (skipped)" rong>
+      <core-timeline>
+        <core-timeline-item tone="success" icon="accept" title="Trưởng phòng đã duyệt" />
+        <core-timeline-item
+          skipped
+          title="Phòng pháp chế duyệt"
+          time="Không áp dụng cho hợp đồng dưới 50 triệu"
+        />
+        <core-timeline-item tone="neutral" icon="circle-task" title="Chưa tới lượt Tổng giám đốc" />
+      </core-timeline>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

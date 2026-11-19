@@ -4,7 +4,7 @@ import { Observable, Subject, catchError, map, of, switchMap } from 'rxjs';
 
 import { ApiFailureError } from '../../../../core/http/api-result.model';
 import { cauLoiKhongPhaiApi, dichLoiChoMan } from '../../../../core/http/dich-loi';
-import { Option } from '../../../../shared/ui/autocomplete/autocomplete.component';
+import type { CoreComboboxOption } from '../../../../shared/components/combobox/public-api';
 import { VaiTroService } from '../services/vai-tro.service';
 import { VaiTro } from '../models/vai-tro.model';
 
@@ -41,7 +41,7 @@ type YeuCau = { readonly q: string; readonly boLoc?: (vt: VaiTro) => boolean } |
  * component (Router, service toàn cục) mà quên `takeUntilDestroyed` mới thực sự rò rỉ.
  */
 export class TraCuuVaiTroStore {
-  private readonly _options = signal<readonly Option[]>([]);
+  private readonly _options = signal<readonly CoreComboboxOption[]>([]);
   readonly options = this._options.asReadonly();
   private readonly _loading = signal(false);
   readonly loading = this._loading.asReadonly();
@@ -111,7 +111,8 @@ export class TraCuuVaiTroStore {
 
   /**
    * Lỗi thường: câu `dichLoiChoMan` (theo mã; không phản hồi → câu mất kết nối). Lớp lỗi xuyên suốt
-   * (5xx, 403 `CORE.AUTH.*`) đã được interceptor toast kèm traceId dù request tắt toast — lớp nổi chỉ
+   * (5xx, 403 `CORE.AUTH.*`) đã được interceptor hiện bằng hộp thông báo lỗi kèm traceId dù request mang
+   * `MAN_TU_HIEN_LOI` (F41) — lớp nổi chỉ
    * nói ngắn `vaiTro.tim.loi`, không lặp chi tiết.
    */
   private cauLoi(err: unknown): string {
@@ -121,11 +122,11 @@ export class TraCuuVaiTroStore {
     return dichLoiChoMan(this.translate, err) ?? this.translate.instant('vaiTro.tim.loi');
   }
 
-  private sangOption(vt: VaiTroTraCuu): Option {
+  private sangOption(vt: VaiTroTraCuu): CoreComboboxOption {
     return {
       key: vt.id,
       label: vt.name,
-      hint: vt.isSystem ? this.translate.instant('vaiTro.loai.heThong') : undefined,
+      description: vt.isSystem ? this.translate.instant('vaiTro.loai.heThong') : undefined,
     };
   }
 }

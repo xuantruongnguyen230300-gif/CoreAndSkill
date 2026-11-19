@@ -1,78 +1,252 @@
-<div
-  class="toolbar"
-  [class.toolbar--sm]="size() === 'sm'"
-  [class.toolbar--attached]="placement() === 'attached'"
->
-  <div class="toolbar__tim" role="search">
-    <label class="sr-only" [attr.for]="idOTim">{{ searchLabel() }}</label>
-    <i class="pi pi-search toolbar__tim-icon" aria-hidden="true"></i>
-    <input
-      [id]="idOTim"
-      type="text"
-      class="toolbar__tim-input"
-      [value]="searchValue()"
-      [disabled]="disabled()"
-      [placeholder]="searchLabel()"
-      (input)="onSearchInput($any($event.target).value)"
-    />
-    @if (loading()) {
-      <i class="pi pi-spinner pi-spin toolbar__tim-loading" aria-hidden="true"></i>
-    }
-  </div>
-
-  @if (variant() === 'full') {
-    <app-button
-      class="toolbar__nut-loc"
-      variant="secondary"
-      icon="filter"
-      [size]="size()"
-      [disabled]="disabled()"
-      haspopup="dialog"
-      [expanded]="filterPanelOpen()"
-      [controls]="filterPanelId()"
-      [ariaLabel]="activeFilterCount() > 0 ? filterAriaLabel() : null"
-      (clicked)="filterPanelToggled.emit(!filterPanelOpen())"
-      >{{ filterLabel() }}
-      @if (activeFilterCount() > 0) {
-        <app-badge variant="neutral" size="sm" aria-hidden="true">{{
-          activeFilterCount()
-        }}</app-badge>
+<!-- Toolbar.md: một khung cao cố định, hai chế độ chỉ đổi nội dung bên trong. Không role="toolbar", không aria-live. -->
+<div class="khung">
+  @if (cheDoChon()) {
+    <div class="trai trai--chon">
+      <button
+        coreButton
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="co-icon"
+        data-role="clear-selection"
+        [disabled]="disabled()"
+        (click)="boChon()"
+      >
+        <core-icon name="decline" />
+        <span class="chu">{{ 'chung.thanhCongCu.boChon' | translate }}</span>
+      </button>
+      <span class="dem">{{ demChon().key | translate: { n: demChon().n } }}</span>
+      @if (selection().otherPagesCount > 0 && !selection().allResults) {
+        <span class="chip-thong-tin">{{
+          'chung.thanhCongCu.trangKhac' | translate: { n: so(selection().otherPagesCount) }
+        }}</span>
       }
-    </app-button>
-  }
-
-  @if (readonlyChips().length > 0 || chips().length > 0) {
-    <div class="toolbar__chips">
-      @for (chip of readonlyChips(); track chip.key) {
-        <app-filter-chip
-          [key]="chip.key"
-          [label]="chip.label"
-          [value]="chip.value"
-          variant="readonly"
-          [lockReason]="chip.lockReason ?? null"
-        />
-      }
-      @for (chip of chips(); track chip.key) {
-        <app-filter-chip
-          [key]="chip.key"
-          [label]="chip.label"
-          [value]="chip.value"
-          (removed)="chipRemoved.emit($event)"
-        />
-      }
-      @if (chips().length > 1) {
-        <app-button
-          variant="ghost"
-          size="sm"
-          icon="filter-slash"
-          (clicked)="filtersCleared.emit()"
-          >{{ clearAllLabel() }}</app-button
+      <!-- Mỗi nhánh một ghi chú riêng: đổi nhánh là thay phần tử, không đẩy phần tử cũ sang chỗ khác. -->
+      @if (selection().allResults) {
+        <button
+          type="button"
+          class="lien-ket"
+          data-role="all-results-off"
+          (click)="chonTatCa(false)"
         >
+          {{ 'chung.thanhCongCu.boChonTatCaKetQua' | translate }}
+        </button>
+        <span class="ghi-chu">{{ 'chung.thanhCongCu.ghiChuTatCa' | translate }}</span>
+      } @else if (selection().offerAllResults) {
+        <button type="button" class="lien-ket" data-role="all-results-on" (click)="chonTatCa(true)">
+          {{ 'chung.thanhCongCu.chonTatCaKetQua' | translate: { n: so(totalCount()) } }}
+        </button>
+        <span class="ghi-chu">{{ 'chung.thanhCongCu.ghiChuTatCa' | translate }}</span>
+      }
+    </div>
+    <div class="phai phai--chon">
+      @for (a of khiChon(); track a.id) {
+        <ng-container [ngTemplateOutlet]="nut" [ngTemplateOutletContext]="{ $implicit: a }" />
+      }
+    </div>
+  } @else {
+    <div class="trai">
+      @if (config().search; as tim) {
+        <div class="vung-tim" role="search">
+          <core-search
+            [label]="tim.labelKey ?? tim.placeholderKey | translate"
+            [placeholder]="tim.placeholderKey | translate"
+            [(value)]="searchText"
+          />
+        </div>
+      }
+      @if (config().filter && filterTemplate(); as t) {
+        <div class="vung-loc"><ng-container [ngTemplateOutlet]="t" /></div>
+      }
+      @if (config().views && viewsTemplate(); as t) {
+        <div class="vung-xem"><ng-container [ngTemplateOutlet]="t" /></div>
+      }
+      <!-- Chip điều kiện và chip `+n` khi tràn do `Filter` vẽ và làm chủ (Toolbar.md Cần chốt 2, chốt 2026-11-16);
+           Toolbar chỉ giữ chỗ cao cố định, không xuống hàng. -->
+      @if (chipsTemplate(); as t) {
+        <div class="vung-chip"><ng-container [ngTemplateOutlet]="t" /></div>
+      }
+    </div>
+    <div class="phai">
+      @if (phu().length) {
+        <div class="nhom-phu">
+          @for (a of phu(); track a.id) {
+            <ng-container [ngTemplateOutlet]="nut" [ngTemplateOutletContext]="{ $implicit: a }" />
+          }
+        </div>
+      }
+      @if (coCot()) {
+        <core-toolbar-columns
+          [columns]="columns()"
+          [(layout)]="columnLayout"
+          [disabled]="disabled()"
+        />
+      }
+      <!-- Menu `…` (Toolbar.md *Menu `…` và liên kết phụ*): đứng sau Cài đặt cột, ngay trước vạch ngăn dẫn tới nút chính.
+           > 980px chỉ có liên kết phụ; ≤ 980px mục gộp trước, liên kết sau. Không còn mục thì không vẽ nút, không giữ khe. -->
+      @if (coNutTran()) {
+        <button
+          coreIconButton
+          variant="ghost"
+          type="button"
+          class="nut-tran"
+          [class.nut-tran--gop]="!lienKet().length"
+          data-role="overflow"
+          [disabled]="disabled()"
+          [attr.aria-label]="'chung.thanhCongCu.menu' | translate"
+          [coreTooltip]="'chung.thanhCongCu.menu' | translate"
+          [coreMenuTriggerFor]="menuTran"
+          (click)="doRong()"
+          (keydown)="doRong()"
+        >
+          <core-icon name="overflow" />
+        </button>
+        <ng-template #menuTran>
+          <div coreMenu [attr.aria-label]="'chung.thanhCongCu.menu' | translate">
+            @if (hep()) {
+              <!-- Xuất từ hai định dạng: MỖI định dạng một mục (m.m), không menu con — Menu.md cấm nhiều cấp. -->
+              <!-- Mục có nhãn thấy được: chỉ LÝ DO vô hiệu mới có chú giải; gợi ý (Xuất theo bộ lọc…) nổi lên đè nút chính. -->
+              @for (m of mucGop(); track m.a.id + ':' + (m.m?.id ?? '')) {
+                @let a = m.a;
+                <button
+                  coreMenuItem
+                  type="button"
+                  [attr.data-action]="a.id"
+                  [attr.data-format]="m.m?.id ?? null"
+                  [attr.data-reason]="a.reason ? (a.reason.key | translate: a.reason.params) : null"
+                  [disabled]="a.disabled || a.busy"
+                  [coreTooltip]="a.reason ? (a.reason.key | translate: a.reason.params) : ''"
+                  (triggered)="run(a, m.m ?? undefined)"
+                >
+                  @if (a.icon && !m.m) {
+                    <core-icon [name]="a.icon" />
+                  }
+                  @if (m.m; as muc) {
+                    {{
+                      muc.gopKey
+                        ? (muc.gopKey | translate: { dinhDang: muc.labelKey | translate })
+                        : (muc.labelKey | translate)
+                    }}
+                  } @else {
+                    {{ a.labelGop.key | translate: a.labelGop.params }}
+                  }
+                </button>
+              }
+              @if (phu().length && lienKet().length) {
+                <div coreMenuSeparator></div>
+              }
+            }
+            @for (l of lienKet(); track l.id) {
+              <a coreMenuItem [routerLink]="l.route" [attr.data-link]="l.id">{{
+                l.labelKey | translate
+              }}</a>
+            }
+          </div>
+        </ng-template>
+      }
+      @if (chinh(); as c) {
+        @if (phu().length || coCot() || lienKet().length) {
+          <span class="vach" aria-hidden="true"></span>
+        }
+        <ng-container [ngTemplateOutlet]="nut" [ngTemplateOutletContext]="{ $implicit: c }" />
       }
     </div>
   }
-
-  <div class="toolbar__hanh-dong">
-    <ng-content select="[toolbarActions]" />
-  </div>
 </div>
+
+<ng-template #nut let-a>
+  @let g = chuGiai(a);
+  @if (a.menu.length) {
+    <!-- Pull-down (HIG pull-down-buttons): nút mở menu định dạng, có mũi tên ▾ bên phải. Vô hiệu hay đang chạy thì
+         không gắn mẫu menu — nút không mở gì, lý do ở tooltip như nút Xuất một định dạng. Chọn một mục mới phát. -->
+    <button
+      coreButton
+      type="button"
+      class="nut-keo-xuong"
+      data-menu="format"
+      [class.co-icon]="!!a.icon"
+      [attr.data-display]="a.iconOnly ? 'icon' : null"
+      [variant]="a.iconOnly ? 'ghost' : a.variant"
+      [disabled]="a.disabled"
+      [loading]="a.busy"
+      [attr.data-action]="a.id"
+      [attr.data-role]="a.role"
+      [attr.data-reason]="a.reason ? (a.reason.key | translate: a.reason.params) : null"
+      [attr.aria-label]="a.iconOnly ? (a.label.key | translate: a.label.params) : null"
+      [coreTooltip]="
+        a.iconOnly
+          ? a.reason
+            ? (a.label.key | translate: a.label.params) +
+              ' — ' +
+              (a.reason.key | translate: a.reason.params)
+            : (a.label.key | translate: a.label.params)
+          : g
+            ? (g.key | translate: g.params)
+            : ''
+      "
+      [coreMenuTriggerFor]="a.disabled || a.busy ? null : menuDinhDang"
+    >
+      @if (a.icon) {
+        <core-icon [name]="a.icon" />
+      }
+      @if (!a.iconOnly) {
+        <span class="chu">{{ a.label.key | translate: a.label.params }}</span>
+      }
+      <core-icon name="slim-arrow-down" size="sm" class="mui-ten" />
+    </button>
+    <ng-template #menuDinhDang>
+      <div coreMenu [attr.aria-label]="a.label.key | translate: a.label.params">
+        @for (muc of a.menu; track muc.id) {
+          <button coreMenuItem type="button" [attr.data-format]="muc.id" (triggered)="run(a, muc)">
+            {{ muc.labelKey | translate }}
+          </button>
+        }
+      </div>
+    </ng-template>
+  } @else if (a.iconOnly) {
+    <!-- Nút chỉ icon (display: 'icon'): aria-label và tooltip cùng chữ nhãn (Button.md); vô hiệu thì tooltip nối thêm lý do,
+         aria-disabled giữ focus để lý do tới được. -->
+    <button
+      coreIconButton
+      variant="ghost"
+      type="button"
+      data-display="icon"
+      [disabled]="a.disabled"
+      [loading]="a.busy"
+      [attr.data-action]="a.id"
+      [attr.data-role]="a.role"
+      [attr.data-reason]="a.reason ? (a.reason.key | translate: a.reason.params) : null"
+      [attr.aria-label]="a.label.key | translate: a.label.params"
+      [coreTooltip]="
+        a.reason
+          ? (a.label.key | translate: a.label.params) +
+            ' — ' +
+            (a.reason.key | translate: a.reason.params)
+          : (a.label.key | translate: a.label.params)
+      "
+      (click)="run(a)"
+    >
+      <core-icon [name]="a.icon" />
+    </button>
+  } @else {
+    <button
+      coreButton
+      type="button"
+      [class.co-icon]="!!a.icon"
+      [class.nut-chinh]="a.role === 'primary'"
+      [variant]="a.variant"
+      [disabled]="a.disabled"
+      [loading]="a.busy"
+      [attr.data-action]="a.id"
+      [attr.data-role]="a.role"
+      [attr.data-reason]="a.reason ? (a.reason.key | translate: a.reason.params) : null"
+      [coreTooltip]="g ? (g.key | translate: g.params) : ''"
+      (click)="run(a)"
+    >
+      @if (a.icon) {
+        <core-icon [name]="a.icon" />
+      }
+      <span class="chu">{{ a.label.key | translate: a.label.params }}</span>
+    </button>
+  }
+</ng-template>

@@ -1,0 +1,13 @@
+// Nội dung tự đệm khi `padding="none"`; chân thẻ đã có vạch và đệm của khe `[coreCardFooter]`. Chỉ đọc token ngữ nghĩa (ADR-0133).
+.chan {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.o-dem {
+  margin: 0;
+  padding: var(--core-space-inset-sm);
+  background: var(--core-color-bg-subtle);
+}

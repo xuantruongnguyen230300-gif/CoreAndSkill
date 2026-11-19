@@ -34,17 +34,19 @@ public sealed class ExportUsersDatabaseTests(PostgresFixture db) : IAsyncLifetim
         _host = new B4DockerHost(db.ConnectionString);
         _tenant = await _host.CreateTenantAsync("DV-EXPORT");
         _other = await _host.CreateTenantAsync("DV-EXPORT-2");
+        var seedRole = await _host.SeedRoleIdAsync(_tenant);
+        var otherSeedRole = await _host.SeedRoleIdAsync(_other);
 
         foreach (var (userName, fullName) in new[] { ("an.nv", "Nguyễn An"), ("binh.tt", "Trần Bình"), ("chi.lm", "Lê Chi"), ("dung.nv", "Nguyễn Dũng"), ("em.pt", "Phạm Em") })
         {
             var created = await _host.AsAsync(_tenant, sp => sp.GetRequiredService<ISender>().Send(
-                new CreateUserCommand(userName, $"{userName}@vd.vn", fullName, B4DockerHost.Password, [])));
+                new CreateUserCommand(userName, $"{userName}@vd.vn", fullName, B4DockerHost.Password, [seedRole])));
             created.IsSuccess.ShouldBeTrue($"{userName}: {created.Error?.Code}");
         }
 
         // Một người dùng ở đơn vị khác — không bao giờ được lọt vào tệp xuất của đơn vị này.
         (await _host.AsAsync(_other, sp => sp.GetRequiredService<ISender>().Send(
-            new CreateUserCommand("nguoi.don.vi.khac", "khac@vd.vn", "Người đơn vị khác", B4DockerHost.Password, [])))).IsSuccess.ShouldBeTrue();
+            new CreateUserCommand("nguoi.don.vi.khac", "khac@vd.vn", "Người đơn vị khác", B4DockerHost.Password, [otherSeedRole])))).IsSuccess.ShouldBeTrue();
     }
 
     public async Task DisposeAsync() => await _host.DisposeAsync();
@@ -168,13 +170,40 @@ public sealed class ExportUsersDatabaseTests(PostgresFixture db) : IAsyncLifetim
     }
 
     [Fact]
+    public async Task TheCsvFile_WithColumns_HasOnlyThoseColumns_InTheOrderSent_AndTheSameRowsAsTheList()
+    {
+        var listed = (await InScopeAsync(q => q.SearchAsync(Criteria(), CancellationToken.None))).Items.Select(u => u.Email).ToList();
+
+        var text = await ExportAsync(new ExportUsersCommand(ExportFormats.Csv, Columns: ["email", "userName"]));
+
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).ToList();
+        lines[0].TrimStart('﻿').ShouldBe("Email,UserName"); // CSV mở đầu bằng BOM UTF-8 để Excel nhận đúng bảng mã
+        lines.Skip(1).Select(l => l.Split(',')[0]).ShouldBe(listed);
+    }
+
+    [Fact]
+    public async Task TheAuditRow_OfAnExportWithColumns_ListsThemInOrder()
+    {
+        await ExportAsync(new ExportUsersCommand(ExportFormats.Csv, Columns: ["status", "userName"]));
+
+        var rows = await db.QueryAsync(
+            "SELECT after_value::text FROM core.audit_log WHERE action_code = @a",
+            r => r.GetString(0),
+            new NpgsqlParameter("a", AuditActions.UserExport));
+
+        using var after = JsonDocument.Parse(rows.ShouldHaveSingleItem());
+        after.RootElement.GetProperty("columns").EnumerateArray().Select(e => e.GetString()).ShouldBe(["status", "userName"]);
+    }
+
+    [Fact]
     public async Task ARefusedExport_LeavesNoAuditRow()
     {
         await using var capped = new B4DockerHost(db.ConnectionString, new Dictionary<string, string?> { ["Core:Export:MaxRows"] = "2" });
         var tenant = await capped.CreateTenantAsync("DV-EXPORT-CAP");
+        var seedRole = await capped.SeedRoleIdAsync(tenant);
         foreach (var name in new[] { "u1", "u2" })
             (await capped.AsAsync(tenant, sp => sp.GetRequiredService<ISender>().Send(
-                new CreateUserCommand(name, $"{name}@vd.vn", name, B4DockerHost.Password, [])))).IsSuccess.ShouldBeTrue();
+                new CreateUserCommand(name, $"{name}@vd.vn", name, B4DockerHost.Password, [seedRole])))).IsSuccess.ShouldBeTrue();
 
         var result = await capped.AsAsync(tenant, sp => sp.GetRequiredService<ISender>().Send(new ExportUsersCommand(ExportFormats.Csv)));
 
@@ -195,5 +224,64 @@ public sealed class ExportUsersDatabaseTests(PostgresFixture db) : IAsyncLifetim
 
         var listed = (await InScopeAsync(q => q.SearchAsync(Criteria(), CancellationToken.None))).Items.Select(u => u.UserName).ToList();
         names.ShouldBe(listed.Cast<string?>().ToList());
+    }
+
+    // ---- Xuất theo dòng đã chọn — `ids` (ADR-0154 quyết định 10) ----------------------------------------
+
+    private async Task<Dictionary<string, Guid>> IdsByUserNameAsync()
+        => (await InScopeAsync(q => q.SearchAsync(Criteria(), CancellationToken.None))).Items.ToDictionary(u => u.UserName, u => u.Id);
+
+    private async Task<Guid> OtherTenantsUserIdAsync()
+        => (await _host.AsAsync(_other, sp => sp.GetRequiredService<IUserQueryService>().SearchAsync(Criteria(), CancellationToken.None)))
+            .Items.Single(u => u.UserName == "nguoi.don.vi.khac").Id;
+
+    private Task DeleteAsync(Guid userId)
+        => _host.AsAsync(_tenant, async sp => (await sp.GetRequiredService<ISender>().Send(new DeleteUserCommand(userId))).IsSuccess.ShouldBeTrue());
+
+    // Id đã xoá, id của đơn vị khác và id không có: cùng một cách xử lý — bỏ qua. Tệp theo sortBy, không theo thứ tự ids gửi.
+    [Fact]
+    public async Task ExportByIds_SkipsDeletedForeignAndUnknownIds_AndWritesTheRestInTheSortOrder()
+    {
+        var ids = await IdsByUserNameAsync();
+        await DeleteAsync(ids["binh.tt"]);
+        var foreign = await OtherTenantsUserIdAsync();
+
+        var text = await ExportAsync(new ExportUsersCommand(ExportFormats.Csv, "userName", SortDescending: true, Columns: ["userName"],
+            Ids: [ids["an.nv"], ids["binh.tt"], foreign, Guid.NewGuid(), ids["em.pt"]]));
+
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.TrimEnd('\r')).ToList();
+        lines.ShouldBe(["em.pt", "an.nv"]);
+    }
+
+    [Fact]
+    public async Task ExportByIds_TheAuditRow_ListsTheIdsSent_AndTheCountFound()
+    {
+        var ids = await IdsByUserNameAsync();
+        await DeleteAsync(ids["binh.tt"]);
+        Guid[] sent = [ids["an.nv"], ids["binh.tt"], ids["chi.lm"]];
+
+        await ExportAsync(new ExportUsersCommand(ExportFormats.Csv, Ids: sent));
+
+        var rows = await db.QueryAsync(
+            "SELECT after_value::text FROM core.audit_log WHERE action_code = @a",
+            r => r.GetString(0),
+            new NpgsqlParameter("a", AuditActions.UserExport));
+        using var after = JsonDocument.Parse(rows.ShouldHaveSingleItem());
+        after.RootElement.GetProperty("ids").EnumerateArray().Select(e => e.GetGuid()).ShouldBe(sent);
+        after.RootElement.GetProperty("rowCount").GetInt32().ShouldBe(2, "rowCount là số tài khoản tìm thấy");
+    }
+
+    [Fact]
+    public async Task ExportByIds_WhenNoIdMatches_Is422NoSelectedRows_AndLeavesNoAuditRow()
+    {
+        var ids = await IdsByUserNameAsync();
+        await DeleteAsync(ids["an.nv"]);
+        var foreign = await OtherTenantsUserIdAsync();
+
+        var result = await _host.AsAsync(_tenant, sp => sp.GetRequiredService<ISender>().Send(
+            new ExportUsersCommand(ExportFormats.Csv, Ids: [ids["an.nv"], foreign, Guid.NewGuid()])));
+
+        result.Error!.Code.ShouldBe("CORE.EXPORT.NO_SELECTED_ROWS");
+        (await db.CountAsync("SELECT count(*) FROM core.audit_log WHERE action_code = @a", new NpgsqlParameter("a", AuditActions.UserExport))).ShouldBe(0);
     }
 }

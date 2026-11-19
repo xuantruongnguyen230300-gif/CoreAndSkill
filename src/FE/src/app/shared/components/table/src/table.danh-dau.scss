@@ -1,0 +1,12 @@
+// Tệp style thứ hai của `table[coreTable]` và `core-table-scroll` (`styleUrls` ở `table.ts`), phần tiếp của `table.scss`:
+// dải tô sáng, hàng đang mở, vạch cột ghim (`_danh-dau.scss`), tải, giữ chỗ (`_tai.scss`), cột thao tác, tiêu đề sắp xếp
+// (`_thao-tac.scss`). Đứng sau `table.scss` trong `styleUrls` nên giữ đúng thứ tự thác của trước khi tách.
+@use './danh-dau';
+@use './tai';
+@use './thao-tac';
+
+@layer core.components {
+  @include danh-dau.danh-dau;
+  @include tai.tai;
+  @include thao-tac.thao-tac;
+}

@@ -40,125 +40,47 @@ Cổng này quét **văn bản**, nên nó cũng bắt cả chú thích nhắc t
 
 —
 
-## 2. Bọc PrimeNG — luật có cổng, không phải lời khuyên
+## 2. Thư viện chuyên dụng — chỉ vào qua component của Core
 
 —
 
-### 2.1 Luật F5
+### 2.1 Luật
 
-```typescript
-// shared/ui/data-table/data-table.component.ts — bọc, không phải bản sao. Trích, đối chiếu 2026-10-06:
-// giữ phần sắp xếp và phần chọn slot trạng thái; cột, thân bảng, phân trang, tên truy cập, track dòng lược bỏ.
-import { TableModule } from 'primeng/table';
+- **Vì sao mỗi thư viện một ADR** — Thư viện UI quyết nhịp nâng cấp của cả FE, và mỗi lỗi riêng của nó thành một luật phải canh. PrimeNG là ca đã trả giá: lần nâng lên bản 21 sinh một loạt lỗi riêng của thư viện, chặn chúng tốn bốn luật và bốn ADR, rồi cả thư viện gỡ ngày 2026-11-10 ([ADR-0131](../../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md), mục *Vì sao rời PrimeNG*). Một ADR cho mỗi thư viện buộc câu hỏi *ai bảo trì, rút lui thế nào* được trả lời trước khi gói vào `package.json`.
 
-@Component({
-  selector: 'app-data-table',
-  standalone: true,
-  imports: [NgTemplateOutlet, TableModule, PaginationComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './data-table.component.html',
-  styleUrl: './data-table.component.scss',
-})
-export class DataTableComponent<T> {
-  readonly rows = input<readonly T[]>([]);
-  readonly state = input<DataTableViewState>('idle');
-  readonly sortBy = input<string | null>(null);
-  readonly sortDescending = input(false);
+- **Vì sao màn chỉ thấy API của Core** — Kiểu, sự kiện, tên slot của thư viện lọt ra màn thì đổi thư viện phải sửa mọi màn, và lớp bọc chỉ còn là một tầng gián tiếp.
 
-  readonly emptyTemplate = input<TemplateRef<{ $implicit: 'empty' | 'empty-filtered' }> | null>(
-    null,
-  );
-  readonly loadingTemplate = input<TemplateRef<unknown> | null>(null);
-  readonly errorTemplate = input<TemplateRef<unknown> | null>(null);
+### 2.2 Chỗ được import thư viện — theo ADR của từng ca
 
-  readonly sortChange = output<{ sortBy: string; sortDescending: boolean }>();
-
-  protected readonly dangTai = computed(
-    () => this.state() === 'loading' && this.rows().length === 0,
-  );
-  protected readonly rong = computed(
-    () => this.state() === 'empty' || this.state() === 'empty-filtered',
-  );
-
-  /** `error` thì thân bảng là slot lỗi BẤT KỂ `rows`: PrimeNG chỉ vẽ `#emptymessage` khi `value` rỗng. */
-  protected readonly dsHangMutable = computed(() =>
-    this.state() === 'error' ? [] : [...this.rows()],
-  );
-
-  protected sapXep(cot: DataColumnDef<T>): void {
-    if (!cot.sortable) return;
-    const dangCungCot = this.sortBy() === cot.key;
-    const desc = dangCungCot ? !this.sortDescending() : false;
-    this.sortChange.emit({ sortBy: cot.key, sortDescending: desc });
-  }
-}
-```
-
-```html
-<!-- shared/ui/data-table/data-table.component.html — trích: chỉ nút sắp xếp và khe chọn slot -->
-<p-table [value]="dsHangMutable()" [dataKey]="rowKey()" [rowTrackBy]="khoaHang">
-  <ng-template #header>
-    <!-- cột sortable: <th scope="col" [attr.aria-sort]="ariaSort(cot)"> bọc một nút tự vẽ -->
-    <button type="button" class="data-table__nut-sap-xep" (click)="sapXep(cot)">…</button>
-  </ng-template>
-  <ng-template #emptymessage>
-    <tr>
-      <td [attr.colspan]="cotHopLe().length">
-        @if (dangTai()) {
-          <ng-container [ngTemplateOutlet]="loadingTemplate()" />
-        } @else if (state() === 'error') {
-          <ng-container [ngTemplateOutlet]="errorTemplate()" />
-        } @else if (rong()) {
-          <ng-container
-            [ngTemplateOutlet]="emptyTemplate()"
-            [ngTemplateOutletContext]="{ $implicit: state() }"
-          />
-        }
-      </td>
-    </tr>
-  </ng-template>
-</p-table>
-```
-
-- **Vì sao `DataTable` nhận khối trạng thái qua `TemplateRef`** — Lớp bọc ở `shared/ui/` không import component tự dựng, nên khối trống, khung đang tải và khối lỗi vào `DataTable` qua ba input `TemplateRef`; màn ghép chúng vào ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.8).
-
-- **Về mẫu `DataTableComponent`** — Mẫu giữ phần **sắp xếp** và phần **chọn slot**, vì đó là hai việc lớp bọc tồn tại để làm. Sắp xếp đi qua nút tiêu đề tự vẽ, phát thẳng tên trên dây (`sortBy`, `sortDescending`); lớp bọc không dùng cơ chế sắp xếp của `p-table`, nên không có dạng `1 | -1` nào của thư viện phải quy đổi. Chọn slot nằm trong khe `#emptymessage`, mà PrimeNG chỉ vẽ khe đó khi `value` rỗng — vì vậy nhánh `error` đưa mảng rỗng vào `p-table` qua `dsHangMutable`, để dòng của trang trước không che slot lỗi. `DataTable` quyết **khi nào** hiện slot nào, màn quyết **hiện gì**. API công khai đầy đủ ở [`../Design/Components/DataTable.md`](../../../Design/Components/DataTable.md).
-
-### 2.2 Allowlist — đường dẫn duy nhất được import `primeng/`
-
-Một allowlist viết ở hai chỗ là một allowlist sẽ lệch; chỗ lệch nằm ở cổng, và cổng lệch thì hoặc chặn nhầm, hoặc không chặn gì.
-
-> Ở dự án tiền nhiệm, số chỗ import trực tiếp thư viện UI trong toàn bộ FE đếm được trên đầu ngón tay, và tất cả đều nằm đúng các nhóm đường dẫn có trong allowlist — cấu hình i18n, cấu hình app, và một component bọc bảng dữ liệu. Đó là **hình mẫu đúng**, và nó chứng minh luật này thi công được chứ không phải lý tưởng trên giấy.
+- **Vì sao không giữ một allowlist chung** — Allowlist chung chỉ có nghĩa khi có một thư viện đi qua nhiều chỗ. Thư viện chuyên dụng phục vụ một component, nên chỗ được import nó là thư mục của component đó, và ADR của ca đó đã phải quyết thư mục. Một bảng chung sống trước ca đầu tiên là một cổng khoá đường dẫn không tồn tại — luôn xanh vì không gì rơi vào vùng nó canh.
 
 ### 2.3 Vì sao bọc — và cái giá của việc bọc
 
-**Vì sao:** breaking change giữa các major của PrimeNG khá nặng, đặc biệt ở phần theming — cơ chế đổi giao diện đã thay hẳn ít nhất một lần trong lịch sử thư viện, kéo theo tên thuộc tính và cách khai màu. Khi đó, một app có mọi component nghiệp vụ import thẳng `primeng/*` phải sửa hàng trăm chỗ; một app đã bọc thì sửa đúng tầng `shared/ui/`.
-
-Cùng lý do đó áp cho cả việc **đổi hẳn thư viện UI**. Không ai lên kế hoạch đổi, nhưng cái giá của việc không thể đổi là thứ chỉ nhận ra khi đã quá muộn.
+**Vì sao:** thư viện ngoài đổi API giữa các major, nhất là phần theming — tên thuộc tính và cách khai màu đổi theo. Khi đó, một app có mọi màn import thẳng thư viện phải sửa hàng trăm chỗ; một app đã bọc thì sửa đúng component bọc nó.
 
 **Cái giá phải trả, nói thẳng:**
 
 | Chi phí | Mức độ |
 | --- | --- |
-| Mỗi component thư viện cần một file bọc | Thật, nhưng một lần |
+| Mỗi component thư viện cần một component bọc | Thật, nhưng một lần |
 | Bọc dễ trở thành "phơi lại toàn bộ API của thư viện" | Đây là rủi ro chính — xem dưới |
 | Một tính năng ít dùng của thư viện có thể chưa được phơi ra | Thêm khi cần, không phơi trước |
 
 - **Bọc chuyển tiếp mọi thuộc tính thì sao** — Một bọc phơi lại đủ mọi `input` của component gốc thì không cách ly được gì: đổi thư viện vẫn phải sửa mọi nơi gọi, vì tên và ngữ nghĩa thuộc tính đến từ thư viện cũ.
 
-- **Phép thử nhanh để biết một bọc có hẹp đúng cách** — đổi thư viện bên dưới, có sửa được chỉ trong file bọc này không? Không thì đó chỉ là một lớp gián tiếp, không phải một lớp bọc.
+- **Phép thử nhanh để biết một bọc có hẹp đúng cách** — đổi thư viện bên dưới, có sửa được chỉ trong component bọc này không? Không thì đó chỉ là một lớp gián tiếp, không phải một lớp bọc.
 
-### 2.4 Khi thư viện thiếu thứ cần
+### 2.4 Khi chưa có component cần
 
-- **Vì sao bước 4 phải cân nhắc kỹ** — Override CSS neo vào tên lớp CSS nội bộ của thư viện, tức neo vào thứ thư viện có quyền đổi trong bản vá nhỏ.
+- **Vì sao thiết kế ở `docs/Design/` trước** — Spec ở `docs/Design/` giữ một nguồn hình thức cho mọi dự án dùng bộ khung; component tự nghĩ ở mã là nguồn thứ hai, lệch dần với spec ([ADR-0143](../../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 2).
 
-- **Bước 3 và `shared/ui/`** — Component tự viết không phụ thuộc thư viện thì không thuộc `shared/ui/` nữa; nó ở `shared/components/`.
+- **Vì sao thư viện chuyên dụng đứng cuối** — Nó là phụ thuộc ngoài phải vận hành mãi (§2.1). Chỉ đáng khi hành vi đủ khó để tự dựng là hàng nghìn dòng và nhiều lần sai.
 
 ## 3. Design token — màu khai một chỗ
 
 —
 
-### 3.1 Hai luật
+### 3.1 Luật F71
 
 Dạng pha alpha được phép, và ba dòng sai điển hình:
 
@@ -168,11 +90,11 @@ Dạng pha alpha được phép, và ba dòng sai điển hình:
   background: rgb(var(--color-overlay-rgb) / 0.08);
 }
 
-// ✘ sai — cả ba dòng
+// ✘ sai — cả ba dòng (F71)
 .the-sai {
-  background: #ffffff;                    // F6
-  border: 1px solid rgba(15, 91, 215, .2); // F7
-  color: rgb(31, 41, 55);                  // F7
+  background: #ffffff;                    // hex
+  border: 1px solid rgba(15, 91, 215, .2); // hàm màu literal
+  color: rgb(31, 41, 55);                  // hàm màu literal
 }
 ```
 
@@ -188,7 +110,7 @@ Làm hai bước như vậy để một dòng vừa có dạng hợp lệ vừa 
 
 - **Vì sao khối token mẫu cố ý rỗng** — Một khối minh hoạ có tên token thật là cách hệ token thứ hai ra đời: người đọc file quy ước FE lấy luôn tên trong ví dụ đi dùng, và không bao giờ mở [`../Design/DESIGN.md`](../../../Design/DESIGN.md) ra xem tên thật là gì.
 
-- **Vì sao chỉ một file được giữ literal** — literal ở `_tokens.scss` là định nghĩa, không phải bản sao; loại trừ cả thư mục là mở cửa cho bản sao thứ hai.
+- **Vì sao chỉ một file được giữ literal** — literal ở `_nguyen-thuy.scss` là định nghĩa, không phải bản sao; loại trừ cả thư mục là mở cửa cho bản sao thứ hai.
 
 ### 3.4 Chiều cập nhật — `Design/` là nguồn, code đuổi theo
 
@@ -232,7 +154,13 @@ Bỏ bước 1 nghĩa là bảng màu thật nằm trong code còn tài liệu t
 
 ### 4.4 Override thư viện
 
-Không có hai câu đó, người nâng cấp thư viện sau này không có cách nào biết dòng nào xoá được.
+—
+
+### 4.5 Dấu chỉ báo chờ lặp
+
+- **Vì sao chỉ báo chờ thoát khỏi khối giảm chuyển động** — Ép về `0.01ms` với một lần lặp thì icon quay đứng yên: người dùng bật giảm chuyển động nhìn một nút đang tải mà không biết nó còn đang chạy. Lặp chậm vẫn báo được *đang chờ* mà không gây chóng mặt — cách của NXT.
+- **Vì sao thuộc tính, không phải class** — Dấu không mang style nào; nó chỉ là chỗ bám của bộ chọn loại trừ. Một class trông như lớp tiện ích, và sớm muộn sẽ có người gắn style lên nó.
+- **Vì sao tiền tố `core`** — Bộ chọn loại trừ sống ở phạm vi toàn cục. Một thuộc tính trần như `data-loop` của dự án hạ nguồn hay của thư viện ngoài sẽ lặng lẽ đưa phần tử của nó ra khỏi khối giảm chuyển động — cùng lý do lớp tiện ích toàn cục mang tiền tố (§4.3 của file luật).
 
 ## 5. i18n — template không chứa chữ tiếng Việt
 
@@ -316,9 +244,9 @@ Khuôn số nhiều — hai khoá con và chọn ở template:
 
 - **Vì sao control tự dựng phải cài `ControlValueAccessor`** — `[formControl]` chỉ gắn được vào phần tử có một value accessor; không có thì Angular ném `NG01203` ngay lúc render. Cách né bằng cách đặt `[formControl]` lên `<input>` bên trong và truyền control vào qua input là để lộ ruột của component ra template màn, và mọi màn phải lặp lại cùng dây nối. Với CVA, màn viết `app-input` như một `<input>` thường.
 
-- **Vì sao đăng ký CVA bằng `ngControl.valueAccessor = this`, không qua `providers` với `NG_VALUE_ACCESSOR`** — Spec của các control tự dựng suy trạng thái `error` từ `invalid && touched` của control chủ, tức component phải inject `NgControl`. `NgControl` trên cùng phần tử lại tìm accessor qua `NG_VALUE_ACCESSOR`; provide token đó ở chính component là hai bên chờ nhau — Angular ném `NG0200` lúc dựng. Gán accessor trong constructor cắt vòng đó. `{ self: true }` vì thiếu nó `inject` với lên `NgControl` của form cha và control con nhận nhầm chủ; `{ optional: true }` vì `Input` và `Check` còn ca không gắn control ([`../../../Design/Components/Input.md`](../../../Design/Components/Input.md) mục *API dự kiến*). Token này không lấy dữ liệu nên F11 tha ([`../trien-khai/05-gate.md`](../trien-khai/05-gate.md) §8.8).
+- **Vì sao đăng ký CVA bằng `ngControl.valueAccessor = this`, không qua `providers` với `NG_VALUE_ACCESSOR`** — Spec của các control tự dựng suy trạng thái `error` từ `invalid && touched` của control chủ, tức component phải inject `NgControl`. `NgControl` trên cùng phần tử lại tìm accessor qua `NG_VALUE_ACCESSOR`; provide token đó ở chính component là hai bên chờ nhau — Angular ném `NG0200` lúc dựng. Gán accessor trong constructor cắt vòng đó. `{ self: true }` vì thiếu nó `inject` với lên `NgControl` của form cha và control con nhận nhầm chủ; `{ optional: true }` vì `Input` và `Check` còn ca không gắn control (mục *API dự kiến* của spec cũ `Input`, đã rút). Token này không lấy dữ liệu nên F11 tha ([`../trien-khai/05-gate.md`](../trien-khai/05-gate.md) §8.8).
 
-Khuôn ví dụ đầy đủ nhắc tới ở [`fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §6.1 — **ví dụ minh hoạ**, chưa khớp tên file hay tên class thật nào trong `src/FE` hôm nay (đối chiếu 2026-09-27: không có `form-nguoi-dung.page.ts`, không có class `FormNguoiDungPage`; thực tế màn tạo người dùng dùng khuôn "hộp thoại" — `hop-tao-nguoi-dung.component.ts`, cùng tín hiệu `loiChung`/`lanGuiSai`; form và lời gọi `tao` nằm ở `tao-nguoi-dung.store.ts`, khuôn thật nên đọc). Service, phương thức và tên control của mẫu khớp code thật, đối chiếu 2026-10-06:
+Khuôn ví dụ đầy đủ nhắc tới ở [`fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §6.1 — **ví dụ minh hoạ**, chưa khớp tên file hay tên class thật nào trong `src/FE` hôm nay (đối chiếu 2026-09-27: không có `form-nguoi-dung.page.ts`, không có class `FormNguoiDungPage`; thực tế form tạo người dùng nằm trong ngăn kéo `app-drawer` — `hop-tao-nguoi-dung.component.ts`, tên tệp còn giữ tiền tố `hop-` (đối chiếu 2026-11-11: `hop-tao-nguoi-dung.component.html` mở bằng `<app-drawer`), cùng tín hiệu `loiChung`/`lanGuiSai`; form và lời gọi `tao` nằm ở `tao-nguoi-dung.store.ts`, khuôn thật nên đọc). Service, phương thức và tên control của mẫu khớp code thật, đối chiếu 2026-10-06:
 
 ```typescript
 // platform/quan-tri/nguoi-dung/pages/form/form-nguoi-dung.page.ts
@@ -426,7 +354,6 @@ export class FormNguoiDungPage {
 - **Vì sao `\n` chứ không mảng** — Giữ chữ ký `string | null` cho mọi nơi gọi; ngắt dòng là việc của chỗ hiện (`NoticeBanner`, khu lỗi `AuthCard`), một khai báo style ở component thay vì một vòng `@for` ở từng page.
 - **Vì sao screen spec không khai câu** — Hai nơi cùng quyết câu thì lệch, và code đi theo nơi người thi công mở ra trước. Luật chọn câu là một, cho mọi form; màn chỉ khác nhau ở chỗ đặt banner.
 - **Vì sao `CORE.VALIDATION.FAILED` là ca đắt nhất của luật *mã gốc không nói thay mã con*** — Câu của nó (*"kiểm tra lại các trường được đánh dấu"*) sai khi không ô nào được đánh dấu: người dùng đi tìm một dấu không có trên màn.
-- **Vì sao màn đăng nhập tự chọn câu ở hai ca** — `CORE.AUTH.INVALID_CREDENTIALS` ở chế độ vận hành: câu của mã chỉ nói tới hai ô của chế độ thường; câu riêng đổi theo chế độ người dùng chọn, không theo nguyên nhân trượt, nên không mở đường dò. `CORE.VALIDATION.FAILED` mang khoá `TenantCode` ở chế độ thường: chế độ này không có ô mã đơn vị, nên câu của mã con nói về một ô không có trên màn; nguyên nhân là cấu hình bản cài, người dùng không sửa được.
 - **Vì sao focus đặt sau lần render kế tiếp** — `aria-invalid="true"` chỉ có trên DOM sau khi lỗi được vẽ; tìm ô sai ngay trong nhánh xử lý bấm gửi thì không thấy ô nào.
 - **Vì sao mã con chưa có khoá ra câu dự phòng chung** — Mã gốc thiếu khoá còn lùi được về câu BE gửi kèm; mã con chỉ mang `code` và `messageParams`, không câu nào để lùi. Không chặn thì ngx-translate trả lại nguyên khoá và người dùng đọc `loi.CORE.AUTH.PASSWORD_REQUIRES_LOWER` dưới ô. Thêm khoá thiếu chỉ chữa mã đã biết; mã BE thêm sau vẫn lộ ra tới khi có cổng F16, mà cổng chỉ dựng khi vi phạm lặp lại ([ADR-0114](../../../adr/0114-bo-so-no-luat-ve-rules-viec-ton-sang-issues-review-khong-sinh-viec-stop-chan-review-mot-lan-go-nhanh-chua-co-src.md)). Cái giá: câu dự phòng không nói lý do — người dùng biết ô sai nhưng không biết sai thế nào. Vì vậy câu dự phòng không thay việc thêm khoá.
 
@@ -444,7 +371,7 @@ export class FormNguoiDungPage {
 
 - **Vì sao `describedBy` vẫn do trang truyền** — nó nối ô với dòng lỗi qua `aria-describedby`, và `aria-describedby` nhận danh sách id nên ô có cả gợi ý lẫn lỗi truyền hai id. Component không tự suy được: nó không biết `FormRow` có dòng gợi ý hay không. `app-input` không tự vẽ nhãn — nhãn là việc của `app-form-row`.
 
-- **Vì sao `error` là `null` cho tới khi chạm ô hoặc đã gửi** — Luật hiển thị ở mục Trạng thái của [`../Design/Components/FormRow.md`](../../../Design/Components/FormRow.md); thi công ở `fieldErrorText`.
+- **Vì sao `error` là `null` cho tới khi chạm ô hoặc đã gửi** — Luật hiển thị ở §6.5 của file luật, thi công ở `fieldErrorText`; spec [`FormField.md`](../../../Design/Components/FormField.md) chỉ vẽ chuỗi nhận được.
 
 - **Vì sao nút gửi dùng `type="submit"` và `loading`** — Form tự phát `ngSubmit`, còn `loading` khoá nút trong lúc gửi nên bấm đúp không tạo hai bản ghi.
 
@@ -456,20 +383,20 @@ Lý do của bảy dòng luật, theo số dòng ở file luật:
 
 1. `FormRow` coi `null` là không lỗi.
 2. Người dùng đang gõ lần đầu, chưa rời ô.
-3. Người dùng không chọn vào ô đó — màn đặt họ vào đó. Rời đi khi chưa gõ là chưa bắt đầu điền; chuyển cửa sổ cũng làm ô mất focus nên hai ca không tách được ([`../../../Design/Components/FormRow.md`](../../../Design/Components/FormRow.md), dòng *ô màn tự đặt focus*).
+3. Người dùng không chọn vào ô đó — màn đặt họ vào đó. Rời đi khi chưa gõ là chưa bắt đầu điền; chuyển cửa sổ cũng làm ô mất focus nên hai ca không tách được ([`FormField.md`](../../../Design/Components/FormField.md) mục *Danh sách hành vi của bản cũ*, hàng 2).
 4. Ba nhánh còn lại của bảng *Lỗi hiện khi nào*: rời ô, bấm gửi, đang sửa một ô đã báo lỗi.
 5. `error` của `FormRow` là một chuỗi.
 6. Hiện hết mọi lỗi làm form nhảy. Lỗi client tính lại theo giá trị, nên sửa xong lỗi đầu là lỗi kế hiện ngay; lỗi server bị gỡ cả nhóm khi giá trị đổi ([`../09-forms-validation.md`](../09-forms-validation.md) §4.2), nên mã server kế hiện ra ở lần gửi lại nếu giá trị mới vẫn vi phạm nó.
 7. Lỗi server là câu trả lời về **chính giá trị đang nằm trong ô**. Giá trị đổi thì khoá `server` bị gỡ (cùng §4.2) và lỗi client, nếu còn, hiện ra.
 
-**Ô tự đặt focus lúc mở — vì sao chặn ở `touched`, không ở `fieldErrorText`.** Ba thứ cùng đọc `touched` của control: câu lỗi (`fieldErrorText`), viền lỗi cùng `aria-invalid` của `app-input` và `app-check` (`invalid && touched` — `input.component.ts`, `check.component.ts`, chuỗi `this.ngControl.touched === true`), và `focusOSaiDauTien`, vốn tìm ô sai qua `aria-invalid="true"`. Chỉ cho `fieldErrorText` trả `null` *kể cả khi đã `touched`* thì ô viền đỏ, trình đọc màn hình đọc "không hợp lệ", mà không có dòng lỗi nào — ba kênh báo lỗi lệch nhau. Giữ control chưa `touched` thì cả ba cùng im, cùng bật, không chỗ nào phải biết luật này.
+**Ô tự đặt focus lúc mở — vì sao chặn ở `touched`, không ở `fieldErrorText`.** Ba thứ cùng đọc `touched` của control: câu lỗi (`fieldErrorText`), viền lỗi cùng `aria-invalid` của control (`invalid && touched` — ví dụ `src/FE/src/app/shared/components/checkbox/checkbox.component.ts`, chuỗi `this.ngControl.touched === true`, đối chiếu 2026-11-10), và `focusOSaiDauTien`, vốn tìm ô sai qua `aria-invalid="true"`. Chỉ cho `fieldErrorText` trả `null` *kể cả khi đã `touched`* thì ô viền đỏ, trình đọc màn hình đọc "không hợp lệ", mà không có dòng lỗi nào — ba kênh báo lỗi lệch nhau. Giữ control chưa `touched` thì cả ba cùng im, cùng bật, không chỗ nào phải biết luật này.
 
 **Vì sao cờ trên phần tử, không tham số hay chỉ thị.** Ô nào nhận focus lúc mở được quyết **lúc chạy**: `Drawer` chọn ô nhập đầu trong DOM, `Dialog` cũng vậy, màn đăng nhập chọn ô trống đầu tiên theo chế độ. Một tham số của `fieldErrorText` hay một chỉ thị gắn trên ô trong template là câu trả lời thứ hai, khai tĩnh — đổi thứ tự ô, hay ô đầu đã có giá trị, là hai câu lệch nhau; quên khai thì im lặng về hành vi cũ. Cờ do chính lời đặt focus gắn thì không lệch được với chỗ focus thật. Thuộc tính trên phần tử, không một tập `WeakSet` trong module: lưới giao diện đọc được, và nó mất cùng phần tử chứ không sống qua các ca kiểm.
 
 **Bẫy:**
 
 - Gọi thẳng `focus()` lúc mở — ô không mang cờ, rời đi là báo "bắt buộc" như cũ. Không cổng nào bắt; review canh, và ca kiểm của chỗ đặt focus khẳng định cờ có mặt.
-- Để `focusOnShow` của PrimeNG đặt focus rồi gắn cờ sau: thư viện tự chọn phần tử và đặt focus trong một lần hẹn giờ riêng, dài bằng thời lượng chuyển động — đọc `primeng-dialog.mjs` của gói `primeng` bản ghim ở `src/FE/package.json` (đọc lại 2026-11-06), chuỗi `setTimeout(() => _focusableElements[0].focus()`; tệp không nằm trong git. Lớp bọc không biết lúc nào phần tử nhận focus, và phần tử thư viện chọn là câu trả lời thứ hai cho câu "ô nào".
+- Để một thư viện tự đặt focus lúc mở rồi gắn cờ sau: thư viện tự chọn phần tử và đặt focus trong một lần hẹn giờ riêng, nên component bọc không biết lúc nào phần tử nhận focus, và phần tử thư viện chọn là câu trả lời thứ hai cho câu "ô nào". Hộp thoại của PrimeNG làm đúng như vậy — hẹn giờ dài bằng thời lượng chuyển động, đọc gói ngày 2026-11-06, trước khi thư viện gỡ ngày 2026-11-10.
 
 - **Khoá và tham số dịch của lỗi validator client** — Khoá lỗi `required` của Angular thành `loi.CORE.CLIENT.VALIDATION_REQUIRED`; tham số dịch là object lỗi mà validator gắn vào control — `maxlength` mang `requiredLength`. Thứ tự mảng lỗi server giữ đúng thứ tự BE trả ([`../wiki-core/fe/09-forms-validation.md`](../../../wiki-core/fe/09-forms-validation.md) §4.1).
 
@@ -512,31 +439,29 @@ Component Core nhận cấu hình qua những **kiểu có tên**, và cho tới
 
 ### Họ kiểu CỘT — mỗi component bảng tự khai kiểu cột
 
-- **Vì sao không có kiểu gốc chung** — `Table` và `DataTable` khác nhau đúng ở trường quan trọng nhất là ô. Cột `Table` bắt buộc `cell`, và context của ô mang cả cột. Cột `DataTable` có đúng một trong `cell` hoặc `value`, vì cột thêm qua seam `CORE_SCREEN_EXT` không dựng được `TemplateRef` ([`../../../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md`](../../../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md)). Một gốc chung chỉ chung được bốn trường `key`, `header`, `width`, `align`, và mỗi bên phải đè lại `cell` theo một cách khác nhau. Hai component lại nằm ở hai thư mục: `Table` tự dựng ở `shared/components/`, `DataTable` bọc PrimeNG ở `shared/ui/`. Gốc chung không được nằm ở `shared/components/`, vì luật F24 cấm `shared/ui/` import tầng đó. `Table` vì thế phải phụ thuộc một tệp ngoài tầng của nó chỉ để lấy bốn trường. Đổi API của `Table` cho khớp một gốc còn chạm cả ma trận phân quyền, nơi đang dùng `Table`.
+- **Vì sao không có kiểu gốc chung** — Hai component hiện dữ liệu dạng cột khác nhau đúng ở trường quan trọng nhất là ô: lưới đọc nhận ô qua mẫu `coreDataGridCell`, lưới sửa tại chỗ cần thêm cách nhập và kiểm từng ô. Một gốc chung chỉ chung được vài trường `key`, nhãn, `width`, `align`, và mỗi bên phải đè lại phần ô theo một cách khác nhau. Hôm nay chỉ `DataGrid` có kiểu cột — `DataGridColumn`. Ô không đi theo kiểu cột vì cột thêm qua seam `CORE_SCREEN_EXT` không dựng được `TemplateRef`: seam mang `value(row)`, màn vẽ nó bằng một mẫu lặp ([`../../../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md`](../../../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md)).
 
-- **Cái giá** — Rủi ro cũ vẫn còn đó: trường cùng nghĩa có thể trôi khác tên giữa hai kiểu, và bản vá Core khi ấy không hợp nhất được. Hôm nay chỉ một câu luật ở §9 canh nó (*trường cùng nghĩa mang cùng tên và cùng kiểu*), và người review kiểm câu đó. Dấu hiệu nên dựng lại một gốc chung: kiểu cột thứ ba ra đời, chẳng hạn của `EditableGrid`, hoặc hai kiểu cột bắt đầu có trường cùng nghĩa mà khác tên.
+- **Cái giá** — Khi kiểu cột thứ hai ra đời, trường cùng nghĩa có thể trôi khác tên giữa hai kiểu, và bản vá Core khi ấy không hợp nhất được. Chỉ một câu luật ở §9 canh nó (*trường cùng nghĩa mang cùng tên và cùng kiểu*), và người review kiểm câu đó. Dấu hiệu nên dựng một gốc chung: kiểu cột thứ hai và thứ ba ra đời, chẳng hạn của `EditableGrid`, hoặc hai kiểu cột bắt đầu có trường cùng nghĩa mà khác tên.
 
-- **`values` của `SummaryRow` nhận số thì sao** — Nhận số rồi tự định dạng là đường ngắn nhất để một bảng hiện `2,152` ở chỗ lẽ ra phải là `2.152`. Định dạng tiền tệ, phân cách nghìn và số chữ số thập phân là quyết định của nghiệp vụ.
+- **Vì sao `value` trả chuỗi, không trả số** — Nhận số rồi tự định dạng là đường ngắn nhất để một bảng hiện `2,152` ở chỗ lẽ ra phải là `2.152`. Định dạng tiền tệ, phân cách nghìn và số chữ số thập phân là quyết định của nghiệp vụ, nên nơi khai cột định dạng trước khi trả.
 
-- **Vì sao `DataTableSwitches` là một object, không phải sáu input rời** — Sáu cờ rời cho phép biểu diễn tổ hợp vô nghĩa, và mỗi nơi gọi lại xử lý tổ hợp đó một kiểu.
-
-### Bảy kiểu danh sách lựa chọn
+### Kiểu danh sách lựa chọn
 
 - **Vì sao không gộp thành một kiểu chung** — Mỗi cái mang một trường riêng mà các cái khác không có nghĩa để dùng.
 
-- **`DateRangePreset`** — Lối tắt mang nghĩa nghiệp vụ — "kỳ đang mở", "kỳ lương" — do trang truyền vào; `from`/`to` là ngày đã tính sẵn vì tính kỳ là việc của nghiệp vụ, không phải của component.
+- **`DateRangePreset`** — Lối tắt mang nghĩa nghiệp vụ — "kỳ đang mở", "kỳ lương" — do trang truyền vào; `start`/`end` là ngày đã tính sẵn vì tính kỳ là việc của nghiệp vụ, không phải của component.
 
-### Ba kiểu của khung ứng dụng
+### Kiểu của khung ứng dụng
 
 - **Vì sao `StepItem`** — `Step` quá chung và sẽ trùng với từ vựng của nghiệp vụ đầu tiên có quy trình nhiều bước.
 
-- **Vì sao `points` cho phép `null`** — Trộn hai thứ làm đường biểu đồ tụt xuống đáy ở những tháng chưa phát sinh — một cú sụt không có thật, đúng thứ [`../Design/Components/Chart.md`](../../../Design/Components/Chart.md) cấm ở Do / Don't.
+- **Vì sao `points` cho phép `null`** — Trộn hai thứ làm đường biểu đồ tụt xuống đáy ở những tháng chưa phát sinh — một cú sụt không có thật, đúng thứ [`../12-charting.md`](../12-charting.md) §7 gọi là báo cáo sai.
 
 - **Vì sao tiền tố `Ui`** — Trùng tên với một thứ khác nghĩa là mỗi lần import phải đọc kỹ dòng `import` mới biết đang nói về cái gì — và có lúc sẽ đọc nhầm.
 
 - **Vì sao `UploadItem.progress` nhận `null`** — Tải lên qua một proxy không trả về tiến độ là chuyện thật; lúc đó `ProgressBar` phải chuyển sang `indeterminate` chứ không được bịa một con số.
 
-- **Vì sao không lọt kiểu PrimeNG** — Lọt ra là mất luôn cái lợi duy nhất của việc bọc: bọc nghĩa là giấu hẳn.
+- **Vì sao không lọt kiểu thư viện** — Lọt ra là mất luôn cái lợi duy nhất của việc bọc: bọc nghĩa là giấu hẳn.
 
    Đây là luật quyết định `Sidebar`, `Menu`, `Tabs` và mọi component nhận danh sách còn **dumb** hay không. Nhận khoá dịch nghĩa là component phải inject một service dịch để hiển thị được — và lúc đó nó vi phạm [`../Design/COMPONENTS.md`](../../../Design/COMPONENTS.md) §5 cùng luật F11. Trang cha phân giải khoá rồi truyền chuỗi xuống; đó là việc của tầng smart.
 

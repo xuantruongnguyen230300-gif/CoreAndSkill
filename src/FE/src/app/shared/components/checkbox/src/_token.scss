@@ -1,0 +1,16 @@
+// Mặc định của token tầng component `checkbox` (fe-ui-conventions.md §3.7; Design/Components/Checkbox.md mục *Token dùng*;
+// số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS.
+
+$size: var(--core-checkbox-size, 1.125rem);
+$accent: var(--core-checkbox-accent, var(--core-color-bg-primary));
+$accent-readonly: var(--core-checkbox-accent-readonly, var(--core-color-icon-subtle));
+$border: var(--core-checkbox-border, var(--core-color-border-strong));
+$border-readonly: var(--core-color-border-input-readonly);
+$border-invalid: var(--core-checkbox-border-invalid, var(--core-color-border-danger));
+
+$label-text: var(--core-checkbox-label-text, var(--core-color-text-default));
+// Legend của nhóm là nhãn trường: một màu `text-label` cho mọi nhãn trường (DESIGN.md §2).
+$group-label-text: var(--core-checkbox-group-label-text, var(--core-color-text-label));
+$hint-text: var(--core-checkbox-hint-text, var(--core-color-text-subtle));
+$error-text: var(--core-checkbox-error-text, var(--core-color-text-danger));
+$required-text: var(--core-checkbox-required-text, var(--core-color-text-danger));

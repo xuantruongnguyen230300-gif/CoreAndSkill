@@ -15,7 +15,7 @@ namespace CoreAndSkill.Core.Infrastructure.Persistence.Interceptors;
 // dữ liệu, không phụ thuộc handler tự nhớ gọi (docs/wiki-core/be/trien-khai/04-b3-van-hanh.md §3).
 // Phủ hai nhóm đầu của docs/wiki-core/be/10-data-retention.md §5.4: "thay đổi phân quyền và vai
 // trò" (kể cả gán / gỡ vai trò của người dùng — luật S21), "tạo, khoá, mở khoá tài khoản; đổi mật
-// khẩu". Các thao tác XUYÊN ĐƠN VỊ của khu quản trị hệ
+// khẩu", và xoá mềm tài khoản (ADR-0154). Các thao tác XUYÊN ĐƠN VỊ của khu quản trị hệ
 // thống (tạo đơn vị, ngưng/bật lại, khôi phục quản trị — docs/contracts/tenants.md §5) ghi audit
 // TƯỜNG MINH trong TenantProvisioningService — hai dòng khác tenant không suy được từ một lượt
 // ChangeTracker duy nhất (xem comment trong AuditLog.cs).
@@ -92,6 +92,39 @@ public sealed class AuditLogInterceptor(
 
             if (entry.State != EntityState.Modified)
                 continue;
+
+            // Xoá mềm — ADR-0154 quyết định 2: đúng một dòng core.user.delete, sinh từ chính thay đổi cột như khoá, mở khoá.
+            // Chỉ chiều false → true: không đường nào của ứng dụng khôi phục (tệp bù dữ liệu chạy tay thì không qua đây).
+            if (ValueChanged(entry, nameof(AppUser.IsDeleted)) && user.IsDeleted)
+            {
+                Add(context, user.TenantId, AuditActionCodes.UserDelete, "core.user", user.Id.ToString(), user.FullName,
+                    now, actorUserId, actorTenantId, actorDisplay, traceId, ip);
+            }
+
+            // Sửa hồ sơ — docs/adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md
+            // quyết định 12: email, họ tên hoặc điện thoại ĐỔI GIÁ TRỊ (không phải cờ IsModified — Identity bật cờ cho mọi cột) sinh
+            // MỘT dòng core.user.update, before_value và after_value mang đúng các cột đã đổi. Áp cho cả quản trị sửa lẫn tự sửa hồ sơ —
+            // actor_display cho biết ai. Ngôn ngữ ưa thích không ghi (sở thích hiển thị). Khoá, đặt lại mật khẩu, xoay security stamp
+            // không đổi ba cột này nên không sinh dòng này.
+            //
+            // BỎ QUA tài khoản đã xoá mềm — xét theo giá trị HIỆN TẠI của cờ, không theo chuyển trạng thái của lượt lưu này: xoá đặt
+            // email về null ở một lượt lưu SAU (UserAdminService.DeleteAsync, chuỗi `user.NormalizedEmail = null;`), lượt mà is_deleted đã
+            // là true từ trước. Xét theo chuyển trạng thái thì lượt đó sinh thêm một dòng *sửa* sau dòng *xoá* (ADR-0154 quyết định 3:
+            // giải phóng email là một phần của dòng xoá).
+            if (!user.IsDeleted && ProfileChange(entry) is { } profileChange)
+            {
+                Add(context, user.TenantId, AuditActionCodes.UserUpdate, "core.user", user.Id.ToString(), user.FullName,
+                    now, actorUserId, actorTenantId, actorDisplay, traceId, ip,
+                    afterValue: profileChange.After, beforeValue: profileChange.Before);
+            }
+
+            // Tự bỏ cờ đặc quyền — ADR-0161 quyết định 13: đúng chiều true → false (không đường nào bật lại — luật M12). Sửa chỗ mã
+            // lệch hợp đồng đã chốt, docs/contracts/profile.md §3.
+            if (ValueChanged(entry, nameof(AppUser.HasPermissionBypass)) && !user.HasPermissionBypass)
+            {
+                Add(context, user.TenantId, AuditActionCodes.UserPermissionBypassRenounce, "core.user", user.Id.ToString(), user.FullName,
+                    now, actorUserId, actorTenantId, actorDisplay, traceId, ip);
+            }
 
             if (ValueChanged(entry, nameof(AppUser.LockedByAdmin)))
             {
@@ -398,6 +431,37 @@ public sealed class AuditLogInterceptor(
 
     private static readonly JsonSerializerOptions MatrixDiffJson = new(JsonSerializerDefaults.Web);
 
+    // Ba cột hồ sơ của core.user.update (ADR-0161 quyết định 12) và khoá của chúng trong before_value / after_value — camelCase như
+    // mọi payload JSON khác của nhật ký. KHÔNG preferred_language: sở thích hiển thị, không phải dữ liệu định danh.
+    private static readonly (string Property, string Key)[] ProfileColumns =
+    [
+        (nameof(AppUser.Email), "email"),
+        (nameof(AppUser.FullName), "fullName"),
+        (nameof(AppUser.PhoneNumber), "phoneNumber"),
+    ];
+
+    // Null khi không cột nào trong ProfileColumns đổi giá trị. Còn lại: hai chuỗi JSON cùng tập khoá — chỉ các cột ĐÃ ĐỔI, giá trị
+    // trước ở before, giá trị sau ở after (null là giá trị hợp lệ: chưa đặt).
+    private static (string Before, string After)? ProfileChange(EntityEntry entry)
+    {
+        Dictionary<string, string?>? before = null;
+        Dictionary<string, string?>? after = null;
+
+        foreach (var (propertyName, key) in ProfileColumns)
+        {
+            if (!ValueChanged(entry, propertyName))
+                continue;
+
+            var property = entry.Property(propertyName);
+            (before ??= new(StringComparer.Ordinal))[key] = property.OriginalValue as string;
+            (after ??= new(StringComparer.Ordinal))[key] = property.CurrentValue as string;
+        }
+
+        return before is null || after is null
+            ? null
+            : (JsonSerializer.Serialize(before, MatrixDiffJson), JsonSerializer.Serialize(after, MatrixDiffJson));
+    }
+
     // "Đã sửa" theo GIÁ TRỊ, không theo cờ: UserStore/RoleStore.UpdateAsync của Identity gọi DbContext.Update(entity),
     // đánh dấu MỌI cột là đã sửa — kể cả cột không đổi. Đọc cờ IsModified thì mỗi lần Identity lưu một tài khoản (đăng
     // nhập sai, đổi stamp…) đều sinh dòng "mở khoá" và "đổi mật khẩu" giả.
@@ -420,7 +484,8 @@ public sealed class AuditLogInterceptor(
         string actorDisplay,
         string? traceId,
         System.Net.IPAddress? ip,
-        string? afterValue = null)
+        string? afterValue = null,
+        string? beforeValue = null)
     {
         // Chưa có đơn vị hợp lệ (Guid.Empty) — không ghi. Cùng nguyên tắc M8: không tự bịa tenant.
         if (tenantId == Guid.Empty)
@@ -430,7 +495,7 @@ public sealed class AuditLogInterceptor(
         var record = AuditLog.Record(
             tenantId, occurredAt, actorUserId, actorDisplay, actionCode, targetType, targetId, targetDisplay,
             actorTenantId: actorTenantId is { } actor && actor != tenantId ? actor : null,
-            afterValue: afterValue, ipAddress: ip, traceId: traceId);
+            beforeValue: beforeValue, afterValue: afterValue, ipAddress: ip, traceId: traceId);
 
         context.Set<AuditLog>().Add(record.Value);
     }

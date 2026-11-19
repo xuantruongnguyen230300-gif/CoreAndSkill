@@ -1,0 +1,95 @@
+// Design/Components/Popover.md — panel nổi neo vào nút mở: không viền, không đường kẻ giữa đầu, thân, chân; bung và
+// thu TỨC THÌ (DESIGN.md §7 *Lớp nổi neo*); không `backdrop-filter`; một bóng `--core-elevation-pop`.
+@use '../token' as tp;
+
+@layer core.components {
+  // Phần tử chủ chỉ khai nội dung; panel dựng ở lớp nổi CDK.
+  .core-popover-host {
+    display: none;
+  }
+
+  .core-popover {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-section-sm);
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(tp.$width, calc(100vw - 2 * var(--core-layout-gutter-md)));
+    max-block-size: min(70vh, calc(100vh - 2 * var(--core-space-inset-lg)));
+    padding: var(--core-space-inset-lg);
+    border-radius: tp.$radius;
+    background: tp.$bg;
+    color: tp.$text;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    box-shadow: var(--core-elevation-pop);
+  }
+
+  // Không có phần tử focus được: chính panel nhận focus và hiện vòng. Vòng vẽ bằng `outline`, không cộng vào
+  // `box-shadow`: bóng của panel đã hai lớp, mà một phần tử tối đa hai lớp bóng (DESIGN.md luật web LW11).
+  .core-popover:focus {
+    outline: none;
+  }
+
+  .core-popover:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+  }
+
+  // Khe với nút neo, ở phía CDK đặt panel (lật phía khi thiếu chỗ).
+  .core-popover-pane--below .core-popover {
+    margin-block-start: var(--core-space-gap-md);
+  }
+
+  .core-popover-pane--above .core-popover {
+    margin-block-end: var(--core-space-gap-md);
+  }
+
+  .core-popover-pane--end .core-popover {
+    margin-inline-start: var(--core-space-gap-md);
+  }
+
+  .core-popover-pane--start .core-popover {
+    margin-inline-end: var(--core-space-gap-md);
+  }
+
+  .core-popover__header {
+    flex: none;
+  }
+
+  .core-popover__title {
+    color: tp.$title;
+    font: var(--core-typography-heading-xs-weight) var(--core-typography-heading-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    overflow-wrap: anywhere;
+  }
+
+  // Chỉ thân cuộn; tiêu đề và chân đứng yên.
+  .core-popover__body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  .core-popover__body:empty {
+    display: none;
+  }
+
+  .core-popover__footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--core-space-gap-md);
+  }
+
+  .core-popover__footer:empty {
+    display: none;
+  }
+
+  // Chế độ màu cưỡng bức: không bóng thì viền bằng màu hệ thống để thấy khung (Popover.md mục *Accessibility*).
+  @media (forced-colors: active) {
+    .core-popover {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

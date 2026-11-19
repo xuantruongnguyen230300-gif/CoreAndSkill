@@ -1,0 +1,7 @@
+// Mặc định của token tầng component `busy-indicator` (fe-ui-conventions.md §3.7; Design/Components/BusyIndicator.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use './token' as tp;`.
+// Vòng quay lấy màu chữ của nơi đặt (`currentColor`), như vòng trong nút của bản xem trước.
+
+$color: var(--core-busy-indicator-color, currentcolor);
+$size-md: var(--core-busy-indicator-size-md, var(--core-size-icon-md));
+$size-lg: var(--core-busy-indicator-size-lg, var(--core-size-icon-lg));

@@ -2,7 +2,6 @@ import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { inject, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import {
   TranslateLoader,
@@ -12,11 +11,11 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
+import type { Mocked } from 'vitest';
 
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ApiFailure, ApiFailureError } from '../../../../../core/http/api-result.model';
 import { PagedList } from '../../../../../core/http/paged.model';
-import { AutocompleteComponent } from '../../../../../shared/ui/autocomplete/autocomplete.component';
 import {
   CoreScreenExtensions,
   ScreenExtColumn,
@@ -27,6 +26,7 @@ import { VaiTroService } from '../../../vai-tro/services/vai-tro.service';
 import { NguoiDung } from '../../models/nguoi-dung.model';
 import { NguoiDungService } from '../../services/nguoi-dung.service';
 import { DanhSachNguoiDungPage } from './danh-sach-nguoi-dung.page';
+import { LIST_VIEWS_GIA } from './danh-sach-nguoi-dung.testing';
 
 class FakeTranslateLoader extends TranslateLoader {
   getTranslation(): Observable<TranslationObject> {
@@ -44,6 +44,7 @@ const NGUOI_DUNG: NguoiDung = {
   lockoutEnd: null,
   lockedByAdmin: false,
   mustChangePassword: false,
+  hasPermissionBypass: false,
   createdAt: null,
   version: 'v-7',
 };
@@ -89,12 +90,15 @@ interface PageTest {
  */
 describe('DanhSachNguoiDungPage — hộp "Thêm người dùng" nối store với component dumb', () => {
   let fixture: ComponentFixture<DanhSachNguoiDungPage>;
-  let service: jasmine.SpyObj<NguoiDungService>;
+  let service: Mocked<Pick<NguoiDungService, 'danhSach' | 'tao'>>;
   let page: PageTest;
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', ['danhSach', 'tao']);
-    service.danhSach.and.returnValue(of(TRANG));
+    service = {
+      danhSach: vi.fn<NguoiDungService['danhSach']>(),
+      tao: vi.fn<NguoiDungService['tao']>(),
+    };
+    service.danhSach.mockReturnValue(of(TRANG));
     const auth = {
       nguoiDung: signal({ id: 'nguoi-khac', tenantName: 'Cty A' }),
       coQuyen: () => true,
@@ -105,11 +109,16 @@ describe('DanhSachNguoiDungPage — hộp "Thêm người dùng" nối store v�
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        LIST_VIEWS_GIA,
         { provide: NguoiDungService, useValue: service },
         { provide: AuthService, useValue: auth },
         {
           provide: VaiTroService,
-          useValue: jasmine.createSpyObj<VaiTroService>('VaiTroService', ['timKiem', 'chiTiet']),
+          useValue: {
+            timKiem: vi.fn<VaiTroService['timKiem']>(),
+            demVaiTro: vi.fn<VaiTroService['demVaiTro']>().mockReturnValue(of(1)),
+            chiTiet: vi.fn<VaiTroService['chiTiet']>(),
+          },
         },
         provideTranslateService({
           lang: 'vi',
@@ -139,7 +148,8 @@ describe('DanhSachNguoiDungPage — hộp "Thêm người dùng" nối store v�
       email: 'an@b.vn',
       fullName: 'Nguyễn An',
       tempPassword: 'Tam-Pass-1',
-      roleIds: [],
+      // Ô "Vai trò" bắt buộc ít nhất một (luật S34): rỗng thì form không hợp lệ, `gui` không gọi service.
+      roleIds: ['r1'],
     });
   }
 
@@ -149,7 +159,7 @@ describe('DanhSachNguoiDungPage — hộp "Thêm người dùng" nối store v�
   });
 
   it('mở hộp → component hiện form; USERNAME_DUPLICATED → câu lỗi hiện ở ô tên đăng nhập', async () => {
-    service.tao.and.returnValue(throwError(() => loiApi('CORE.USER.USERNAME_DUPLICATED')));
+    service.tao.mockReturnValue(throwError(() => loiApi('CORE.USER.USERNAME_DUPLICATED')));
     page.tao.moHop();
     await veLai();
     expect(document.getElementById('nd-tao-ten')).not.toBeNull();
@@ -175,7 +185,7 @@ describe('DanhSachNguoiDungPage — hộp "Thêm người dùng" nối store v�
   });
 
   it('tạo thành công → hộp đóng và danh sách được tải lại', async () => {
-    service.tao.and.returnValue(of({ id: 'u2' }));
+    service.tao.mockReturnValue(of({ id: 'u2' }));
     page.tao.moHop();
     await veLai();
     dienFormHopLe();
@@ -202,13 +212,14 @@ describe('DanhSachNguoiDungPage — seam CORE_SCREEN_EXT khoá "users"', () => {
   }
 
   async function dung(khai: (() => CoreScreenExtensions) | null): Promise<HTMLElement> {
-    const service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', ['danhSach']);
-    service.danhSach.and.returnValue(of(TRANG));
+    const service = { danhSach: vi.fn<NguoiDungService['danhSach']>() };
+    service.danhSach.mockReturnValue(of(TRANG));
     await TestBed.configureTestingModule({
       imports: [DanhSachNguoiDungPage],
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        LIST_VIEWS_GIA,
         { provide: NguoiDungService, useValue: service },
         {
           provide: AuthService,
@@ -216,7 +227,11 @@ describe('DanhSachNguoiDungPage — seam CORE_SCREEN_EXT khoá "users"', () => {
         },
         {
           provide: VaiTroService,
-          useValue: jasmine.createSpyObj<VaiTroService>('VaiTroService', ['timKiem', 'chiTiet']),
+          useValue: {
+            timKiem: vi.fn<VaiTroService['timKiem']>(),
+            demVaiTro: vi.fn<VaiTroService['demVaiTro']>().mockReturnValue(of(1)),
+            chiTiet: vi.fn<VaiTroService['chiTiet']>(),
+          },
         },
         provideTranslateService({
           lang: 'vi',
@@ -228,15 +243,20 @@ describe('DanhSachNguoiDungPage — seam CORE_SCREEN_EXT khoá "users"', () => {
     }).compileComponents();
 
     const fixture = TestBed.createComponent(DanhSachNguoiDungPage);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    TestBed.tick();
-    fixture.detectChanges();
+    // Lần tải đầu chờ chế độ xem mặc định áp xong (luật 12) nên cần thêm một nhịp so với trước.
+    for (let i = 0; i < 2; i++) {
+      await new Promise((xong) => setTimeout(xong));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      TestBed.tick();
+      fixture.detectChanges();
+    }
     return fixture.nativeElement as HTMLElement;
   }
 
+  /** Tiêu đề các cột dữ liệu theo thứ tự đang vẽ — không tính cột hành động (không mang `data-col`). */
   function tieuDeCot(el: HTMLElement): string[] {
-    return Array.from(el.querySelectorAll('thead th:not(.data-table__o-hanh-dong)')).map(
+    return Array.from(el.querySelectorAll('thead th[data-col]')).map(
       (th) => th.textContent?.trim() ?? '',
     );
   }
@@ -257,10 +277,24 @@ describe('DanhSachNguoiDungPage — seam CORE_SCREEN_EXT khoá "users"', () => {
     expect(el.querySelector('tbody')?.textContent).toContain('MNV-an.nguyen');
   });
 
+  // Screens/10 §Responsive: tổng bề rộng cột vượt khung thì lưới cuộn ngang trong vùng của nó — không cột nào ẩn, không
+  // dòng con. Khung nhìn của unit test (749px) hẹp hơn tổng bề rộng sáu cột cộng cột dự án.
+  it('khung hẹp (749px): đủ bảy tiêu đề, không dòng con; vùng cuộn của lưới cuộn ngang thay vì dồn cột', async () => {
+    const el = await dung(() => ({ users: { columns: [cotMaNv] } }));
+
+    expect(tieuDeCot(el)).toHaveLength(7);
+    expect(el.querySelector('tbody tr[data-popin]')).toBeNull();
+    const vung = el.querySelector<HTMLElement>('core-data-grid [role="region"]')!;
+    expect(vung.scrollWidth).toBeGreaterThan(vung.clientWidth);
+    expect(el.querySelector('tbody tr[data-row] [data-col="maNhanVien"]')?.textContent).toContain(
+      'MNV-an.nguyen',
+    );
+  });
+
   it('cột của dự án không sắp xếp được — <th> của nó không có nút sắp xếp', async () => {
     const el = await dung(() => ({ users: { columns: [cotMaNv] } }));
 
-    const th = el.querySelectorAll('thead th')[6];
+    const th = el.querySelector('thead th[data-col="maNhanVien"]')!;
     expect(th.querySelector('button')).toBeNull();
     expect(th.getAttribute('aria-sort')).toBeNull();
   });
@@ -292,35 +326,36 @@ describe('DanhSachNguoiDungPage — seam CORE_SCREEN_EXT khoá "users"', () => {
 
   /**
    * V-03 — fe-architecture.md §2.7 luật 6 (ADR-0084): khoá cột trùng là lỗi cấu hình, màn ném `Error`
-   * lúc DỰNG, ở dev lẫn production — không bỏ qua cột, không đè cột Core, không để tới DataTable.
+   * lúc DỰNG, ở dev lẫn production — không bỏ qua cột, không đè cột Core, không để tới DataGrid.
    */
   it('V-03: cột dự án trùng khoá cột Core ("email") → dựng màn ném Error nêu mã màn và khoá', async () => {
-    await expectAsync(
-      dung(() => ({ users: { columns: [{ ...cotMaNv, key: 'email' }] } })),
-    ).toBeRejectedWithError(Error, /"users"[\s\S]*"email"/);
+    const loi = dung(() => ({ users: { columns: [{ ...cotMaNv, key: 'email' }] } }));
+    await expect(loi).rejects.toBeInstanceOf(Error);
+    await expect(loi).rejects.toThrow(/"users"[\s\S]*"email"/);
   });
 
   it('V-03: hai cột dự án trùng khoá nhau → dựng màn ném Error nêu mã màn và khoá', async () => {
-    await expectAsync(
-      dung(() => ({ users: { columns: [cotMaNv, { ...cotMaNv, headerKey: 'duAn.cot.khac' }] } })),
-    ).toBeRejectedWithError(Error, /"users"[\s\S]*"maNhanVien"/);
+    const loi = dung(() => ({
+      users: { columns: [cotMaNv, { ...cotMaNv, headerKey: 'duAn.cot.khac' }] },
+    }));
+    await expect(loi).rejects.toBeInstanceOf(Error);
+    await expect(loi).rejects.toThrow(/"users"[\s\S]*"maNhanVien"/);
   });
 
   it('V-03: mọi khoá cột Core ĐANG VẼ đều nằm trong phép kiểm — trùng khoá nào cũng ném', async () => {
     // Tập khoá lấy từ chính bảng đã dựng, không chép tay: Core thêm cột mà quên đưa vào phép kiểm
     // thì ca này đỏ (đường "Core nâng cấp thêm cột" của ADR-0084).
-    await dung(null);
-    const fixture = TestBed.createComponent(DanhSachNguoiDungPage);
-    fixture.detectChanges();
-    const trang = fixture.componentInstance as unknown as { columns(): readonly { key: string }[] };
-    const cacKhoa = trang.columns().map((c) => c.key);
-    expect(cacKhoa.length).withContext('sáu cột gốc — không khai seam').toBe(6);
+    const el = await dung(null);
+    const cacKhoa = Array.from(el.querySelectorAll('thead th[data-col]')).map((th) =>
+      th.getAttribute('data-col')!,
+    );
+    expect(cacKhoa.length, 'sáu cột gốc — không khai seam').toBe(6);
 
     for (const khoa of cacKhoa) {
       TestBed.resetTestingModule();
-      await expectAsync(dung(() => ({ users: { columns: [{ ...cotMaNv, key: khoa }] } })))
-        .withContext(khoa)
-        .toBeRejectedWithError(Error, new RegExp(`"${khoa}"`));
+      const loi = dung(() => ({ users: { columns: [{ ...cotMaNv, key: khoa }] } }));
+      await expect(loi, khoa).rejects.toBeInstanceOf(Error);
+      await expect(loi, khoa).rejects.toThrow(new RegExp(`"${khoa}"`));
     }
   });
 });
@@ -336,6 +371,7 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
   const KE_TOAN: VaiTro = {
     id: 'r-ke-toan',
     name: 'Kế toán',
+    description: null,
     isSystem: false,
     userCount: 1,
     createdAt: null,
@@ -345,17 +381,21 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
 
   let fixture: ComponentFixture<DanhSachNguoiDungPage>;
   let location: Location;
-  let service: jasmine.SpyObj<NguoiDungService>;
-  let vaiTroService: jasmine.SpyObj<VaiTroService>;
+  let service: Mocked<Pick<NguoiDungService, 'danhSach'>>;
+  let vaiTroService: Mocked<Pick<VaiTroService, 'timKiem' | 'chiTiet' | 'demVaiTro'>>;
 
   async function dung(
     urlDau: string,
     coQuyen: (ma: string) => boolean = () => true,
   ): Promise<void> {
-    service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', ['danhSach']);
-    service.danhSach.and.returnValue(of(TRANG));
-    vaiTroService = jasmine.createSpyObj<VaiTroService>('VaiTroService', ['timKiem', 'chiTiet']);
-    vaiTroService.chiTiet.and.callFake((id: string) => {
+    service = { danhSach: vi.fn<NguoiDungService['danhSach']>() };
+    service.danhSach.mockReturnValue(of(TRANG));
+    vaiTroService = {
+      timKiem: vi.fn<VaiTroService['timKiem']>(),
+      demVaiTro: vi.fn<VaiTroService['demVaiTro']>().mockReturnValue(of(1)),
+      chiTiet: vi.fn<VaiTroService['chiTiet']>(),
+    };
+    vaiTroService.chiTiet.mockImplementation((id: string) => {
       const vt = [KE_TOAN, THU_KHO].find((v) => v.id === id);
       return vt ? of(vt) : throwError(() => loiApi('CORE.ROLE.NOT_FOUND'));
     });
@@ -365,6 +405,7 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        LIST_VIEWS_GIA,
         provideLocationMocks(),
         { provide: NguoiDungService, useValue: service },
         {
@@ -384,6 +425,7 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
     // Ngoài TestBed, bootstrap của app gắn listener này; thiếu nó thì popstate không tới Router.
     router.setUpLocationChangeListener();
     await router.navigateByUrl(urlDau);
+
     fixture = TestBed.createComponent(DanhSachNguoiDungPage);
     await onDinh();
   }
@@ -409,36 +451,36 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
     await onDinh();
   }
 
-  // Panel lọc là Drawer gắn vào <body>: mặt nạ chỉ gỡ khi hoạt ảnh rời kết thúc, nên fixture bị huỷ
-  // lúc panel còn mở/đang đóng sẽ để mặt nạ rò sang spec sau (chặn `elementFromPoint` của chúng).
+  // Panel lọc là lớp nổi CDK (`core-filter`), gắn vào <body>: huỷ fixture lúc panel còn mở thì `core-filter` gỡ nó
+  // ngay (chủ bị huỷ), không để lớp phủ rò sang spec sau.
   afterEach(() => {
     fixture?.destroy();
-    document.querySelectorAll('.p-drawer-mask').forEach((m) => m.remove());
   });
 
-  const ID_PANEL = 'nguoi-dung-bang-loc';
-
-  /** Panel lọc nằm trong Drawer gắn vào <body>, không nằm dưới `fixture.nativeElement`. */
+  /** Panel lọc nằm trong lớp nổi gắn vào <body>, không nằm dưới `fixture.nativeElement`. */
   function trongPanel<T extends HTMLElement>(chon: string): T | null {
-    return document.body.querySelector<T>(`#${ID_PANEL} ${chon}`);
+    return document.body.querySelector<T>(`.core-filter__panel ${chon}`);
   }
 
   async function moPanel(): Promise<void> {
-    if (document.getElementById(ID_PANEL)) return;
+    if (document.querySelector<HTMLElement>('.core-filter__panel')) return;
     (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLButtonElement>('.toolbar__nut-loc button')!
+      .querySelector<HTMLButtonElement>('core-filter .core-filter__trigger')!
       .click();
     await onDinh();
   }
 
+  /** "Huỷ" — một trong ba đường đóng không áp của panel (Filter.md); panel không còn nút đóng `×`. */
   async function dongPanel(): Promise<void> {
-    document.body.querySelector<HTMLButtonElement>('.p-drawer-close-button button')?.click();
+    Array.from(document.body.querySelectorAll<HTMLButtonElement>(`.core-filter__panel button`))
+      .find((b) => b.textContent?.trim() === 'chung.huy')
+      ?.click();
     await onDinh();
   }
 
   async function apDungPanel(): Promise<void> {
     document.body
-      .querySelector<HTMLButtonElement>(`button[type=submit][form="${ID_PANEL}-form"]`)!
+      .querySelector<HTMLButtonElement>(`.core-filter__panel button[type=submit]`)!
       .click();
     await onDinh();
   }
@@ -461,25 +503,34 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
     await apDungPanel();
   }
 
-  /** Gõ tìm rồi chọn một mục trong panel — hai output của Autocomplete, rồi bấm Áp dụng. */
+  /**
+   * Gõ tên vào ô Combobox của panel rồi bấm đúng gợi ý — đường người dùng đi thật: chờ ngừng gõ
+   * (250 ms), gợi ý do `VaiTroService` trả — rồi bấm Áp dụng.
+   */
   async function chonVaiTro(vt: VaiTro): Promise<void> {
     await moPanel();
-    vaiTroService.timKiem.and.returnValue(
+    vaiTroService.timKiem.mockReturnValue(
       of({ items: [vt], page: 1, pageSize: 20, totalCount: 1 }),
     );
-    const o = fixture.debugElement.query(By.directive(AutocompleteComponent))
-      .componentInstance as AutocompleteComponent;
-    o.search.emit(vt.name);
+    const o = trongPanel<HTMLInputElement>('core-combobox input')!;
+    o.focus();
+    o.value = vt.name;
+    o.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 400));
     await onDinh();
-    o.valueChange.emit(vt.id);
+    const luaChon = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+      (e) => e.querySelector('.core-combobox__option-label')?.textContent?.trim() === vt.name,
+    );
+    if (!luaChon) throw new Error(`không thấy gợi ý "${vt.name}" trong danh sách`);
+    luaChon.click();
     await onDinh();
     await apDungPanel();
   }
 
-  /** Ô nhập mà PrimeNG vẽ trong Autocomplete — nơi người dùng đọc nhãn của vai trò đang lọc. */
+  /** Ô nhập của Combobox — nơi người dùng đọc nhãn của vai trò đang lọc. */
   async function docLocVaiTro(): Promise<string> {
     await moPanel();
-    const o = trongPanel<HTMLInputElement>('app-autocomplete input');
+    const o = trongPanel<HTMLInputElement>('core-combobox input');
     if (!o) throw new Error('không thấy ô lọc vai trò');
     const gt = o.value;
     await dongPanel();
@@ -488,12 +539,12 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
 
   function chuChip(): string {
     return (
-      (fixture.nativeElement as HTMLElement).querySelector('.toolbar__chips')?.textContent ?? ''
+      (fixture.nativeElement as HTMLElement).querySelector('core-filter-chips')?.textContent ?? ''
     );
   }
 
   function locLanTaiCuoi(): Readonly<Record<string, string>> {
-    return service.danhSach.calls.mostRecent().args[0].filters ?? {};
+    return service.danhSach.mock.lastCall![0].filters ?? {};
   }
 
   it('vai trò: lọc "Kế toán" rồi "Thủ kho", Back → lưới VÀ chip cùng là Kế toán; Forward → Thủ kho', async () => {
@@ -504,9 +555,7 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
     expect(chuChip()).toContain('Thủ kho');
 
     await quayLai();
-    expect(location.path())
-      .withContext('luật 5 — đổi lọc là một bước lịch sử')
-      .toBe('/?roleId=r-ke-toan');
+    expect(location.path(), 'luật 5 — đổi lọc là một bước lịch sử').toBe('/?roleId=r-ke-toan');
     expect(locLanTaiCuoi()['roleId']).toBe('r-ke-toan');
     expect(chuChip()).toContain('Kế toán');
     expect(chuChip()).not.toContain('Thủ kho');
@@ -546,7 +595,7 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
     await dung('/');
     await chonVaiTro(KE_TOAN);
     await chonVaiTro(THU_KHO);
-    vaiTroService.chiTiet.and.returnValue(throwError(() => loiApi('CORE.ROLE.NOT_FOUND')));
+    vaiTroService.chiTiet.mockReturnValue(throwError(() => loiApi('CORE.ROLE.NOT_FOUND')));
 
     await quayLai();
     expect(location.path()).toBe('/?roleId=r-ke-toan');
@@ -561,9 +610,7 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
     expect(location.path()).toBe('/?status=locked');
 
     await quayLai();
-    expect(location.path())
-      .withContext('luật 5 — đổi lọc là một bước lịch sử')
-      .toBe('/?status=active');
+    expect(location.path(), 'luật 5 — đổi lọc là một bước lịch sử').toBe('/?status=active');
     expect(locLanTaiCuoi()['status']).toBe('active');
     expect(await docTrangThai()).toBe('active');
 
@@ -596,13 +643,29 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
 
     await quayLai();
     expect(location.path()).toBe('/?roleId=r-ke-toan');
-    const coGuiRoleId = service.danhSach.calls
-      .allArgs()
-      .some(([q]) => q.filters?.['roleId'] !== undefined);
-    expect(coGuiRoleId)
-      .withContext('Design/Screens/10-nguoi-dung.md — thiếu quyền thì "không gửi lên"')
-      .toBeFalse();
+    const coGuiRoleId = service.danhSach.mock.calls.some(
+      ([q]) => q.filters?.['roleId'] !== undefined,
+    );
+    expect(coGuiRoleId, 'Design/Screens/10-nguoi-dung.md — thiếu quyền thì "không gửi lên"').toBe(
+      false,
+    );
     expect(vaiTroService.chiTiet).not.toHaveBeenCalled();
+  });
+
+  it('status lạ trên URL: gỡ khỏi URL, không chip, lần tải đầu KHÔNG mang status và chỉ một request', async () => {
+    await dung('/?status=la');
+    expect(location.path()).toBe('/');
+    expect(service.danhSach).toHaveBeenCalledTimes(1);
+    expect(locLanTaiCuoi()['status']).toBeUndefined();
+    expect(chuChip()).not.toContain('nguoiDung.trangThai.daKhoa');
+    expect(chuChip()).not.toContain('Đã khoá');
+  });
+
+  it('status lạ: Back về URL mang nó → status vẫn KHÔNG gửi lên', async () => {
+    await dung('/?status=la');
+    await quayLai();
+    expect(location.path()).toBe('/?status=la');
+    expect(service.danhSach.mock.calls.every(([q]) => q.filters?.['status'] !== 'la')).toBe(true);
   });
 });
 
@@ -613,22 +676,24 @@ describe('DanhSachNguoiDungPage — Back/Forward giữa hai giá trị lọc', (
  */
 describe('DanhSachNguoiDungPage — khối lỗi tải: nút theo errorCode (luật 10)', () => {
   let fixture: ComponentFixture<DanhSachNguoiDungPage>;
-  let service: jasmine.SpyObj<NguoiDungService>;
+  let service: Mocked<Pick<NguoiDungService, 'danhSach'>>;
 
   async function dung(urlDau: string, loi: ApiFailureError): Promise<void> {
-    service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', ['danhSach']);
-    service.danhSach.and.returnValue(throwError(() => loi));
-    const vaiTroService = jasmine.createSpyObj<VaiTroService>('VaiTroService', [
-      'timKiem',
-      'chiTiet',
-    ]);
-    vaiTroService.chiTiet.and.returnValue(throwError(() => loiApi('CORE.ROLE.NOT_FOUND')));
+    service = { danhSach: vi.fn<NguoiDungService['danhSach']>() };
+    service.danhSach.mockReturnValue(throwError(() => loi));
+    const vaiTroService = {
+      timKiem: vi.fn<VaiTroService['timKiem']>(),
+      demVaiTro: vi.fn<VaiTroService['demVaiTro']>().mockReturnValue(of(1)),
+      chiTiet: vi.fn<VaiTroService['chiTiet']>(),
+    };
+    vaiTroService.chiTiet.mockReturnValue(throwError(() => loiApi('CORE.ROLE.NOT_FOUND')));
 
     await TestBed.configureTestingModule({
       imports: [DanhSachNguoiDungPage],
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        LIST_VIEWS_GIA,
         { provide: NguoiDungService, useValue: service },
         {
           provide: AuthService,
@@ -645,6 +710,7 @@ describe('DanhSachNguoiDungPage — khối lỗi tải: nút theo errorCode (lu�
 
     const router = TestBed.inject(Router);
     await router.navigateByUrl(urlDau);
+
     fixture = TestBed.createComponent(DanhSachNguoiDungPage);
     await onDinh();
   }
@@ -660,7 +726,7 @@ describe('DanhSachNguoiDungPage — khối lỗi tải: nút theo errorCode (lu�
 
   function nutHanhDong(): HTMLButtonElement {
     const b = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      '.empty-state button.nut',
+      'core-empty-state button[coreButton]',
     );
     if (!b) throw new Error('không thấy nút hành động của khối lỗi');
     return b;
@@ -675,7 +741,7 @@ describe('DanhSachNguoiDungPage — khối lỗi tải: nút theo errorCode (lu�
     nutHanhDong().click();
     await onDinh();
 
-    const goiCuoi = service.danhSach.calls.mostRecent().args[0];
+    const goiCuoi = service.danhSach.mock.lastCall![0];
     expect(goiCuoi.filters?.['roleId']).toBeUndefined();
   });
 

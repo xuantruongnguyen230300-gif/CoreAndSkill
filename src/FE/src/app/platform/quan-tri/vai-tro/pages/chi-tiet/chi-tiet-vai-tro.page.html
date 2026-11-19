@@ -1,0 +1,245 @@
+@let vt = ct.vaiTro();
+@let thayThan = ct.khongTimThay();
+<core-page-header
+  [title]="!thayThan && vt ? vt.name : ('vaiTro.chiTiet.tieuDeTab' | translate)"
+  [breadcrumb]="thayThan ? [] : duongDan()"
+  [loading]="quaNguongTai()"
+>
+  <a
+    coreIconButton
+    corePageBack
+    routerLink=".."
+    queryParamsHandling="preserve"
+    variant="ghost"
+    size="sm"
+    [attr.aria-label]="'vaiTro.chiTiet.quayLai' | translate"
+    [coreTooltip]="'vaiTro.chiTiet.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+  @if (vt && !thayThan && vt.isSystem) {
+    <span corePageMeta
+      ><core-tag tone="none">{{ 'vaiTro.loai.heThong' | translate }}</core-tag></span
+    >
+  }
+  <!-- Không nút primary ở đầu trang: hành động kết thúc của trang là "Lưu quyền" ở thanh chân. -->
+  <div corePageActions>
+    @if (vt && !thayThan && coSua()) {
+      <button coreButton variant="secondary" type="button" (click)="moHopSua()">
+        <core-icon name="edit" />{{ 'vaiTro.hanhDong.sua' | translate }}
+      </button>
+    }
+  </div>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'vaiTro.chiTiet.khongTimThay' | translate"
+    [description]="'vaiTro.chiTiet.khongTimThayMoTa' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      routerLink=".."
+      queryParamsHandling="preserve"
+    >
+      {{ 'vaiTro.chiTiet.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  @if (vt && !coGrant() && !ct.loiTai()) {
+    <core-alert tone="info">{{ 'vaiTro.quyen.chiXem' | translate }}</core-alert>
+  }
+
+  <!-- Vùng luôn có mặt: Alert lỗi lưu quyền và Alert xung đột (409) khi có. -->
+  <div coreLiveRegion="assertive">
+    @if (ct.xungDot()) {
+      <core-alert tone="danger" [title]="'vaiTro.quyen.xungDot.tieuDe' | translate"
+        >{{ 'vaiTro.quyen.xungDot.noiDung' | translate }}
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="ct.taiLaiSauXungDot()"
+        >
+          {{ 'vaiTro.hanhDong.taiLai' | translate }}
+        </button></core-alert
+      >
+    } @else if (ct.loiLuu()) {
+      <core-alert tone="danger">{{ ct.loiLuu() }}</core-alert>
+    }
+  </div>
+
+  <!-- Khối lỗi tải: dựng một lần, đặt vào phần Thông tin và phần Quyền. -->
+  <ng-template #khoiLoiTai let-loi>
+    <core-alert tone="danger" [title]="'vaiTro.chiTiet.loiTai' | translate">
+      @if (loi.than) {
+        {{ loi.than }}
+      }
+      <button
+        coreAlertActions
+        coreButton
+        variant="secondary"
+        size="sm"
+        type="button"
+        (click)="ct.thuLaiTai()"
+      >
+        <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+      </button>
+    </core-alert>
+  </ng-template>
+
+  <ng-template #bangQuyenRong>
+    <core-empty-state variant="not-configured" [title]="'vaiTro.quyen.trong' | translate" />
+  </ng-template>
+
+  <!-- Thân trang: lớp phủ bận ba chấm khi lần tải đầu quá 1000 ms. -->
+  <div class="chi-tiet-vai-tro__than">
+    <core-object-page navigation="anchors">
+      <core-object-page-section
+        id="thong-tin"
+        [title]="'vaiTro.chiTiet.phanThongTin' | translate"
+        [busy]="dangTaiLanDau()"
+      >
+        @if (ct.loiTai(); as loi) {
+          <ng-container
+            [ngTemplateOutlet]="khoiLoiTai"
+            [ngTemplateOutletContext]="{ $implicit: loi }"
+          />
+        } @else {
+          <app-the-thong-tin-vai-tro [vaiTro]="vt" />
+        }
+      </core-object-page-section>
+
+      <core-object-page-section
+        id="quyen"
+        [title]="'vaiTro.chiTiet.phanQuyen' | translate"
+        [busy]="dangTaiLanDau()"
+      >
+        @if (ct.loiTai(); as loi) {
+          <ng-container
+            [ngTemplateOutlet]="khoiLoiTai"
+            [ngTemplateOutletContext]="{ $implicit: loi }"
+          />
+        } @else {
+          <core-check-matrix
+            [label]="ct.nhanBang()"
+            [rowHeaderLabel]="'vaiTro.quyen.cotManHinh' | translate"
+            [extraColumnLabel]="'vaiTro.quyen.cotKhac' | translate"
+            [columns]="ct.cot()"
+            [groups]="ct.nhom()"
+            [(value)]="ct.value"
+            [requiredColumn]="cotXem"
+            [readonly]="!coGrant()"
+            [readonlyReason]="'vaiTro.quyen.lyDoChiXem' | translate"
+            [loading]="ct.dangTai() || ct.dangTaiLai()"
+            [invalid]="ct.oLoi()"
+            [emptyTemplate]="bangQuyenRong"
+          />
+        }
+      </core-object-page-section>
+
+      <core-object-page-section
+        id="nguoi-dung"
+        [title]="'vaiTro.chiTiet.phanNguoiDung' | translate"
+      >
+        <div coreSectionActions>
+          @if (coXemNguoiDung()) {
+            <a
+              coreButton
+              variant="ghost"
+              routerLink="/quan-tri/nguoi-dung"
+              [queryParams]="{ roleId: id }"
+            >
+              {{ 'vaiTro.chiTiet.moManNguoiDung' | translate }}
+            </a>
+          }
+        </div>
+        @if (coXemNguoiDung()) {
+          <app-khu-nguoi-dung-vai-tro
+            [tenVaiTro]="vt?.name ?? ''"
+            [rows]="tv.rows()"
+            [tong]="tv.tong()"
+            [trangThai]="tv.trangThai()"
+            [page]="tv.page()"
+            [pageSize]="tv.pageSize()"
+            (pageStateChange)="tv.doiTrang($event)"
+            (retry)="tv.thuLai()"
+          />
+        } @else {
+          <p class="chi-tiet-vai-tro__khong-quyen">
+            {{ 'vaiTro.chiTiet.nguoiDungKhongQuyen' | translate: { soNguoi: vt?.userCount ?? 0 } }}
+          </p>
+        }
+      </core-object-page-section>
+
+      <!-- Thanh chân dính đáy: chỉ khi có quyền ghi; người chỉ xem không có hành động kết thúc nào. -->
+      @if (coGrant()) {
+        <core-action-bar coreObjectPageFooter>
+          @if (ct.coDoi()) {
+            <span coreActionBarStatus>{{ 'vaiTro.quyen.coThayDoi' | translate }}</span>
+          }
+          <button
+            coreButton
+            variant="secondary"
+            type="button"
+            [disabled]="!ct.coDoi() || ct.dangTaiLai()"
+            [coreTooltip]="ct.coDoi() ? '' : ('vaiTro.quyen.chuaDoi' | translate)"
+            (click)="ct.huyThayDoi()"
+          >
+            {{ 'vaiTro.quyen.huyThayDoi' | translate }}
+          </button>
+          <button
+            coreButton
+            variant="primary"
+            type="button"
+            [disabled]="!ct.coDoi() || ct.dangTaiLai()"
+            [loading]="ct.dangLuu()"
+            [coreTooltip]="ct.coDoi() ? '' : ('vaiTro.quyen.chuaDoi' | translate)"
+            (click)="ct.yeuCauLuu()"
+          >
+            {{ 'vaiTro.quyen.luu' | translate }}
+          </button>
+        </core-action-bar>
+      }
+    </core-object-page>
+    <core-busy-indicator [busy]="dangTaiLanDau()" />
+  </div>
+}
+
+<app-hop-vai-tro
+  [hienThi]="hop.hienThi()"
+  [tieuDe]="hop.tieuDe()"
+  [form]="hop.form"
+  [loiTen]="hop.loiTen()"
+  [loiMoTa]="hop.loiMoTa()"
+  [loiChung]="hop.loi()"
+  [xungDot]="hop.xungDot()"
+  [dangLuu]="hop.dangLuu()"
+  [tenChiDoc]="hop.tenChiDoc()"
+  [lanNapLai]="hop.lanNapLai()"
+  [hienThiXacNhanHuy]="hop.hienThiXacNhanHuy()"
+  (submitted)="hop.gui(ketThucHop)"
+  (huy)="hop.huy()"
+  (closed)="hop.dong()"
+  (dismissAttempted)="hop.onDismissAttempted()"
+  (taiLai)="taiLaiHopSua()"
+  (discardConfirmed)="hop.xacNhanHuy()"
+  (discardCancelled)="hop.huyXacNhanHuy()"
+/>
+
+<core-dialog-confirm
+  [open]="ct.choXacNhanGo() !== null"
+  severity="warning"
+  [title]="'vaiTro.quyen.xacNhanGo.tieuDe' | translate: { soLuong: ct.choXacNhanGo() }"
+  [message]="'vaiTro.quyen.xacNhanGo.moTa' | translate"
+  [confirmLabel]="'vaiTro.quyen.xacNhanGo.xacNhan' | translate"
+  (confirmed)="ct.xacNhanGo()"
+  (cancelled)="ct.huyXacNhanGo()"
+/>

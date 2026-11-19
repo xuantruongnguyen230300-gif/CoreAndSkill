@@ -1,0 +1,10 @@
+<core-dialog-confirm
+  [open]="request() !== null"
+  severity="danger"
+  [title]="'sampleCatalog.students.delete.confirmOne' | translate: params()"
+  message=""
+  [confirmLabel]="'sampleCatalog.students.action.delete' | translate"
+  [loading]="loading()"
+  (confirmed)="confirmed.emit()"
+  (cancelled)="cancelled.emit()"
+/>

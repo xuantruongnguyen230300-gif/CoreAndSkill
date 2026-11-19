@@ -18,19 +18,19 @@ import { AuthService } from '../../core/auth/auth.service';
  * 🛑 Chỉ là trải nghiệm, KHÔNG phải bảo mật — BE tự kiểm quyền độc lập ở mọi endpoint (RULES.md S2).
  */
 @Directive({
-  selector: '[appHasPermission]',
+  selector: '[coreHasPermission]',
   standalone: true,
 })
-export class HasPermissionDirective {
+export class CoreHasPermission {
   private readonly auth = inject(AuthService);
   private readonly tpl = inject(TemplateRef<unknown>);
   private readonly vcr = inject(ViewContainerRef);
 
-  readonly appHasPermission = input.required<string | string[]>();
+  readonly coreHasPermission = input.required<string | string[]>();
 
   /** `computed` so bằng `===`: làm mới phiên với cùng kết luận không đánh thức effect bên dưới. */
   private readonly duocPhep = computed(() => {
-    const canCo = this.appHasPermission();
+    const canCo = this.coreHasPermission();
     const ds = Array.isArray(canCo) ? canCo : [canCo];
     return ds.every((q) => this.auth.coQuyen(q));
   });

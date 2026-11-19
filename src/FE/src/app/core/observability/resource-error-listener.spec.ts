@@ -1,5 +1,6 @@
 import { provideEnvironmentInitializer } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { Mock } from 'vitest';
 
 import { ClientErrorReporter } from './client-error-reporter';
 import { dungBaoCao } from './client-error-report';
@@ -19,7 +20,7 @@ function phanTuTrongTaiLieu(
 }
 
 describe('nghePhanTuTaiHong — nguồn lỗi thứ ba của 10-observability.md §3', () => {
-  let capture: jasmine.Spy;
+  let capture: Mock;
   const phanTuTamThoi: Element[] = [];
 
   function dungPhanTu(tag: 'img' | 'script' | 'link', thuocTinh: Record<string, string>): Element {
@@ -33,7 +34,7 @@ describe('nghePhanTuTaiHong — nguồn lỗi thứ ba của 10-observability.md
   }
 
   beforeEach(() => {
-    capture = jasmine.createSpy('capture');
+    capture = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         { provide: ClientErrorReporter, useValue: { capture } },
@@ -55,7 +56,7 @@ describe('nghePhanTuTaiHong — nguồn lỗi thứ ba của 10-observability.md
     lamHongTaiNguyen(anh);
 
     expect(capture).toHaveBeenCalledTimes(1);
-    const loi = capture.calls.mostRecent().args[0] as ResourceLoadError;
+    const loi = capture.mock.calls[capture.mock.calls.length - 1][0] as ResourceLoadError;
     expect(loi).toBeInstanceOf(ResourceLoadError);
     expect(loi.message).toBe('Không tải được tài nguyên <img> https://cdn.test/anh/a.png');
     expect(loi.message).not.toContain('bimat');
@@ -66,7 +67,7 @@ describe('nghePhanTuTaiHong — nguồn lỗi thứ ba của 10-observability.md
 
     lamHongTaiNguyen(script);
 
-    const loi = capture.calls.mostRecent().args[0] as ResourceLoadError;
+    const loi = capture.mock.calls[capture.mock.calls.length - 1][0] as ResourceLoadError;
     expect(loi.message).toBe(
       `Không tải được tài nguyên <script> ${location.origin}/assets/phu-tro.js`,
     );
@@ -85,7 +86,7 @@ describe('nghePhanTuTaiHong — nguồn lỗi thứ ba của 10-observability.md
 
     lamHongTaiNguyen(anh);
 
-    const loi = capture.calls.mostRecent().args[0] as ResourceLoadError;
+    const loi = capture.mock.calls[capture.mock.calls.length - 1][0] as ResourceLoadError;
     expect(loi.message).toBe('Không tải được tài nguyên <img> data:');
     expect(loi.message).not.toContain('QUJD');
   });
@@ -98,7 +99,7 @@ describe('nghePhanTuTaiHong — nguồn lỗi thứ ba của 10-observability.md
     });
 
     expect(baoCao.kind).toBe('ResourceLoadError');
-    expect('stack' in baoCao).toBeFalse();
+    expect('stack' in baoCao).toBe(false);
   });
 
   it('sự kiện error có đích KHÔNG phải phần tử (đã đến ErrorHandler bằng đường khác) → bỏ qua, không báo hai lần', () => {
@@ -108,11 +109,13 @@ describe('nghePhanTuTaiHong — nguồn lỗi thứ ba của 10-observability.md
   });
 
   it('bộ thu lỗi ném → bộ nghe nuốt, không thành lỗi window (vòng lặp)', () => {
-    capture.and.throwError('bộ thu lỗi hỏng');
+    capture.mockImplementation(() => {
+      throw new Error('bộ thu lỗi hỏng');
+    });
     const anh = dungPhanTu('img', { src: 'https://cdn.test/b.png' });
 
     expect(() => lamHongTaiNguyen(anh)).not.toThrow();
-    // Một lỗi bộ nghe ném sẽ bị Jasmine bắt ở window.onerror và làm hỏng spec này.
+    // Một lỗi bộ nghe ném sẽ bị bộ chạy test bắt ở window.onerror và làm hỏng spec này.
   });
 
   it('gỡ bộ nghe khi injector bị huỷ', () => {

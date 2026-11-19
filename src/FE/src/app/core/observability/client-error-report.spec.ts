@@ -24,7 +24,7 @@ describe('dungBaoCao — hình dạng khớp hợp đồng client-errors.md §1'
     expect(baoCao.duongDan).toBe('/phieu/danh-sach');
     expect(baoCao.traceId).toBe('c1807b11710f43c1964ec2988f532e56');
     expect(baoCao.phienBanApp).toBe('a1b2c3d');
-    expect(Object.keys(baoCao).sort()).toEqual(
+    expect(Object.keys(baoCao).sort()).toStrictEqual(
       ['duongDan', 'kind', 'message', 'phienBanApp', 'stack', 'traceId'].sort(),
     );
   });
@@ -35,8 +35,8 @@ describe('dungBaoCao — hình dạng khớp hợp đồng client-errors.md §1'
 
     const baoCao = dungBaoCao(loi, { ...NGU_CANH, traceId: null });
 
-    expect('stack' in baoCao).toBeFalse();
-    expect('traceId' in baoCao).toBeFalse();
+    expect('stack' in baoCao).toBe(false);
+    expect('traceId' in baoCao).toBe(false);
   });
 });
 
@@ -72,7 +72,7 @@ describe('dungBaoCao — mọi field trong giới hạn BE (BE TỪ CHỐI khi v
     expect(baoCao.message.trim()).not.toBe('');
     expect(baoCao.duongDan).toBe('/');
     expect(baoCao.phienBanApp).not.toBe('');
-    expect('traceId' in baoCao).toBeFalse();
+    expect('traceId' in baoCao).toBe(false);
   });
 });
 
@@ -82,7 +82,7 @@ describe('dungBaoCao — giá trị lỗi không phải Error', () => {
 
     expect(baoCao.kind).toBe('NonError');
     expect(baoCao.message).toBe('Promise bị từ chối bằng chuỗi');
-    expect('stack' in baoCao).toBeFalse();
+    expect('stack' in baoCao).toBe(false);
   });
 
   it('object trần có trường message kiểu chuỗi → lấy đúng trường đó', () => {

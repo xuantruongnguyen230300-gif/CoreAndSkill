@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0056 — Tập sub-preset PrimeNG bắt buộc gồm cả component con mà component được import thật sự dựng bên trong, không chỉ component import trực tiếp
 
-> **Trạng thái:** Đã chấp nhận (2026-09-22)
+> **Trạng thái:** Đã thay thế bởi [ADR-0131](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) (2026-11-09)
+>
+> Thay thế bởi [`0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md). PrimeNG gỡ trọn trong lô gỡ PrimeNG ngày 2026-11-10; luật F29 hết áp dụng (ADR-0131 quyết định 14).
 
 ## Bối cảnh
 

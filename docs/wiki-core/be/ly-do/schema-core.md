@@ -32,7 +32,7 @@ tra ngược được. Id mồ côi trên thực tế chỉ xuất hiện khi c�
 
 ### 1.3 Ranh giới tenant — `core.tenant` và danh sách miễn trừ
 
-**Vì sao `Tenant` không kế thừa `BaseEntity`** — cùng khuôn với `AppUser` (§4.1): `BaseEntity` mang theo `is_deleted`, mà **tenant không bao giờ được xoá**
+**Vì sao `Tenant` không kế thừa `BaseEntity`**: `BaseEntity` mang theo `is_deleted`, mà **tenant không bao giờ được xoá**
 ([`17-multi-tenant.md`](../17-multi-tenant.md) §10). Cho nó một
 cờ xoá mềm là mở đúng cánh cửa vừa đóng: một dòng `is_deleted = true` làm cả đơn vị biến mất
 khỏi mọi màn hình trong khi dữ liệu của họ vẫn nằm nguyên trong mọi bảng — và hai cơ chế vô
@@ -215,10 +215,19 @@ Chi tiết luồng đăng nhập và phương án đã loại:
 [`17-multi-tenant.md`](../17-multi-tenant.md) §11 ·
 [`02-identity-auth.md`](../02-identity-auth.md) §6.2.
 
-**Vì sao `AppUser` không kế thừa `BaseEntity`.** Identity quản vòng đời bằng field
-riêng. Ép nó kế thừa `BaseEntity` để "cho đồng bộ" tạo ra hai cơ chế vô hiệu hoá song song
-(`is_deleted` và `lockout_end`), và ngày chúng bất đồng thì không cơ chế nào sai rõ ràng để mà
-sửa: một user `is_deleted = true` nhưng `lockout_end IS NULL` đăng nhập được hay không?
+**Vì sao `AppUser` không kế thừa `BaseEntity`.** Lớp cơ sở của nó buộc phải là
+`IdentityUser<Guid>`, mà một lớp C# chỉ có một lớp cơ sở. Phần cần của `BaseEntity` thì `AppUser`
+khai thẳng: interface audit cho bốn cột audit, và từ
+[ADR-0154](../../../adr/0154-ngung-hoat-dong-la-khoa-do-quan-tri-xoa-nguoi-dung-la-xoa-mem-giu-ten-dang-nhap-mo-hang-loat-man-nguoi-dung.md)
+quyết định 2 cờ `is_deleted` chịu cùng bộ lọc xoá mềm với hậu duệ `BaseEntity`.
+✅ **CÓ THẬT** (đối chiếu 2026-11-17): `src/BE/Core/CoreAndSkill.Core.Infrastructure/Identity/AppUser.cs`, chuỗi
+`public bool IsDeleted { get; private set; }`.
+
+Hai cơ chế vô hiệu hoá, `is_deleted` và `lockout_end`, vì thế cùng tồn tại — nhưng không ngang
+hàng nên không bất đồng được: bộ lọc gạt tài khoản đã xoá khỏi mọi truy vấn qua `UserManager`, kể
+cả đăng nhập, nên `lockout_end` của nó không còn ai đọc. Một user `is_deleted = true` mà
+`lockout_end IS NULL` không đăng nhập được. *Khoá* đảo được và còn hiện trên màn quản trị; *Xoá*
+không có đường đảo trong ứng dụng.
 
 Vì sao không ghi `lockout_end` bằng SQL tay: thao tác khoá còn phải đổi `security_stamp` tường minh trong cùng thao tác — bỏ qua bước đó nghĩa
 là phiên đang chạy của người vừa bị khoá vẫn sống bình thường.
@@ -471,19 +480,19 @@ cách ly nào mà chỉ thêm N thứ phải xoay vòng.
 
 ## 11. Kiểm sau khi áp schema
 
-Câu (3) là câu quan trọng nhất: nó bắt đúng cái bẫy §3.3, và bắt được cả khi lỗi do một script
+Phép (3) là phép quan trọng nhất: nó bắt đúng cái bẫy §3.3, và bắt được cả khi lỗi do một script
 SQL viết tay chứ không do EF sinh — tức đúng loại lỗi mà `dotnet test` không bao giờ thấy.
 
-Vì sao câu (3) và (6) có nhánh chốt tập đầu vào: cả hai lọc theo thuộc tính, nên tập đầu vào của chúng có thể rỗng — một script
-tạo bảng mà quên cột `is_deleted` hoặc `tenant_id` làm bộ lọc khớp 0 dòng, và cả hai câu trả về
-**rỗng**, trông y hệt "mọi dòng đều đạt". Cùng khuôn phần (c) ở
+Vì sao phép (3) và (6) có nhánh chốt tập đầu vào: cả hai lọc theo thuộc tính, nên tập đầu vào của chúng có thể rỗng — một script
+tạo bảng mà quên cột `is_deleted` hoặc `tenant_id` làm bộ lọc khớp 0 dòng, và cả hai phép không thấy gì để chê,
+trông y hệt "mọi dòng đều đạt". Cùng khuôn phép `[M13-c]` ở
 [`script-runbook.md`](../../../database/script-runbook.md) §3.6, luật T6 ([`RULES.md`](../../../RULES.md) §8).
 
-Câu (4) là bản kiểm chạy trên **database thật**, bổ sung cho ArchTest E5 vốn chỉ đọc model EF.
-Hai lưới này bắt hai lớp lỗi khác nhau: E5 bắt người viết entity, câu (4) bắt người viết SQL tay.
+Phép (4) là bản kiểm chạy trên **database thật**, bổ sung cho ArchTest E5 vốn chỉ đọc model EF.
+Hai lưới này bắt hai lớp lỗi khác nhau: E5 bắt người viết entity, phép (4) bắt người viết SQL tay.
 
-**Câu (5) và (6) canh rủi ro nghiêm trọng nhất của toàn hệ: rò dữ liệu giữa hai đơn vị.** Chúng
-đứng cạnh ArchTest M3 và M4 chứ không thay thế: ArchTest đọc model EF, hai câu này đọc **database
+**Phép (5) và (6) canh rủi ro nghiêm trọng nhất của toàn hệ: rò dữ liệu giữa hai đơn vị.** Chúng
+đứng cạnh ArchTest M3 và M4 chứ không thay thế: ArchTest đọc model EF, hai phép này đọc **database
 đã áp**, nên chúng bắt được cả ca một script SQL viết tay tạo bảng hoặc index mà không ai nhìn.
 
-Vì sao danh sách miễn trừ xuất hiện hai lần (bảng §1.3 và câu (5)): một câu SQL không đọc được bảng markdown.
+Vì sao danh sách miễn trừ xuất hiện hai lần (bảng §1.3 và phép (5) trong `database/van-hanh/nghiem-thu.sql`): một câu SQL không đọc được bảng markdown.

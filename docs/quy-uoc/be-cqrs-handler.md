@@ -32,6 +32,9 @@ public interface ICommand<TResult> : ICommandBase, IRequest<Result<TResult>>;
 
 // Core.Application/Common/Cqrs/IQuery.cs
 public interface IQuery<TResult> : IRequest<Result<TResult>>;
+
+// Core.Application/Common/Cqrs/IBulkCommand.cs — request hàng loạt: CỐ Ý không mang ICommandBase
+public interface IBulkCommand<TResult> : IRequest<Result<TResult>>;
 ```
 
 ```csharp
@@ -62,6 +65,7 @@ public sealed record GetUsersListQuery(
 | Command/Query là **`sealed record`** bất biến | Không ai sửa được request giữa các behavior |
 | Query danh sách: `Get{Entity}sListQuery` | Một khuôn duy nhất để `grep` ra mọi endpoint danh sách |
 | `ICommandBase` là marker **rỗng** | `TransactionBehavior` ràng buộc theo nó — §5 |
+| `IBulkCommand<T>` **không** mang `ICommandBase` | `TransactionBehavior` không bọc cả lô: handler chỉ gửi lệnh đơn lẻ của từng mục qua `ISender`, mỗi mục một transaction. Khuôn: [`../contracts/users.md`](../contracts/users.md) §13; chọn cơ chế: [nhật ký](../adr/nhat-ky-quyet-dinh.md) 2026-11-17 |
 | Một file một kiểu, đặt trong thư mục feature | Vertical slice — [`be-architecture.md`](be-architecture.md) §6 |
 
 ---
@@ -422,7 +426,7 @@ internal sealed class TransactionBehavior<TRequest, TResponse>(IUnitOfWork uow)
 }
 ```
 
-**Query không đi qua behavior này** — loại trừ bằng **ràng buộc generic** `where TRequest : ICommandBase`,
+**Query và request hàng loạt (`IBulkCommand<T>`, §1) không đi qua behavior này** — loại trừ bằng **ràng buộc generic** `where TRequest : ICommandBase`,
 không phải `if`. Commit **chỉ khi `response.IsSuccess`** — vì thế handler **không được** tự gọi
 `SaveChangesAsync`.
 
@@ -533,8 +537,8 @@ duy nhất nó được phép nằm.
 
 Khuôn: mỗi tài nguyên một lớp `static` tên `<TàiNguyên>Errors`, mỗi mã một trường `public static readonly Error` dựng bằng `new(code, messageTemplate, ErrorType)`. Mẫu `UserErrors`: ly-do §7.1.
 
-✅ CÓ THẬT (đối chiếu 2026-09-27): `src/BE/Core/CoreAndSkill.Core.Application/Common/CommonErrors.cs`
-mang đúng chín trường dưới đây, gồm `Forbidden` (chuỗi `"CORE.AUTH.FORBIDDEN"`) — dùng khi **handler**
+✅ CÓ THẬT (đối chiếu 2026-11-17): `src/BE/Core/CoreAndSkill.Core.Application/Common/CommonErrors.cs`
+mang đúng các trường của khối dưới, gồm `Forbidden` (chuỗi `"CORE.AUTH.FORBIDDEN"`) — dùng khi **handler**
 (không phải `RequirePermissionAttribute`) phải tự trả 403 vì điều kiện phụ thuộc dữ liệu payload.
 
 **Mã validation dùng chung — khai MỘT lần ở catalog Core, module không khai lại:**
@@ -547,7 +551,7 @@ public static class CommonErrors
     public static readonly Error ValidationFailed = new(
         "CORE.VALIDATION.FAILED", "Dữ liệu gửi lên không hợp lệ.", ErrorType.Validation);
 
-    // Mã REQUIRED, MAX_LENGTH, MIN_LENGTH, FORMAT, MAX_ITEMS CHỈ xuất hiện ở fieldErrors[<Field>][].code — validator của Core và mọi module dùng lại qua WithErrorCode
+    // Mã REQUIRED, MAX_LENGTH, MIN_LENGTH, FORMAT, MAX_ITEMS, DUPLICATE_ITEMS, DATE_RANGE_INVALID, DATE_RANGE_TOO_LONG CHỈ xuất hiện ở fieldErrors[<Field>][].code — validator của Core và mọi module dùng lại qua WithErrorCode
     public static readonly Error Required = new(
         "CORE.VALIDATION.REQUIRED", "Trường này bắt buộc.", ErrorType.Validation);
 
@@ -572,6 +576,9 @@ public static class CommonErrors
     public static readonly Error MaxItems = new(
         "CORE.VALIDATION.MAX_ITEMS", "Tối đa {MaxItems} phần tử.", ErrorType.Validation);
 
+    public static readonly Error DuplicateItems = new(
+        "CORE.VALIDATION.DUPLICATE_ITEMS", "Danh sách có mục trùng lặp.", ErrorType.Validation);
+
     // Dùng khi HANDLER (không phải RequirePermissionAttribute) cần trả 403 do một điều kiện phụ
     // thuộc dữ liệu mà mức khai báo tĩnh của S11 không biểu diễn được.
     public static readonly Error Forbidden = new(
@@ -586,6 +593,9 @@ public static class CommonErrors
 | `CORE.VALIDATION.MIN_LENGTH` | `MinLength` | `MinimumLength(n)` |
 | `CORE.VALIDATION.FORMAT` | — | `Matches`, `EmailAddress`, và mọi rule kiểm khuôn dạng |
 | `CORE.VALIDATION.MAX_ITEMS` | `MaxItems` | `.MaximumItems(n)` trên danh sách — trần số phần tử; extension dùng chung `ListRuleBuilderExtensions` (`Core.Application/Common/`) tự gắn mã và tham số `MaxItems`. **Không** viết `Must` trần: nó không gắn `MaxItems`, FE nhận câu thiếu số |
+| `CORE.VALIDATION.DUPLICATE_ITEMS` | — | `.DistinctItems(key)` trên danh sách, cùng extension — `key` chọn thứ phải duy nhất, như `id` của mục. Người gọi gửi trùng là lỗi của người gọi: không vá âm thầm bằng `Distinct()` |
+| `CORE.VALIDATION.DATE_RANGE_INVALID` | — | Rule so hai mốc của một khoảng — mốc cuối không sau mốc đầu; gắn ở trường mốc cuối. Người dùng đầu tiên: bộ lọc `from`, `to` của [`../contracts/audit-logs.md`](../contracts/audit-logs.md) §1 ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md)) |
+| `CORE.VALIDATION.DATE_RANGE_TOO_LONG` | `MaxDays` | Rule trần độ dài khoảng — quá `MaxDays` ngày; gắn ở trường mốc cuối. Cùng người dùng đầu tiên |
 
 Mã gốc của envelope **vẫn là `CORE.VALIDATION.FAILED`** — các mã trên không bao giờ đứng ở `error.code`.
 Khoá `messageParams` giữ đúng tên placeholder của FluentValidation (PascalCase — khoá của
@@ -709,6 +719,12 @@ Lỗi **BE không bao giờ phát ra** (mất mạng, tải chunk hỏng, proxy 
 | `CORE.CLIENT.VALIDATION_MAXLENGTH` | Validator phía client: vượt độ dài tối đa |
 | `CORE.CLIENT.VALIDATION_PATTERN` | Validator phía client: không khớp khuôn dạng khai ở ô nhập |
 | `CORE.CLIENT.VALIDATION_MISMATCH` | Validator phía client: ô nhập lại không khớp ô gốc |
+| `CORE.CLIENT.VALIDATION_DATEINVALID` | Validator phía client: chữ gõ vào ô ngày không đọc được thành ngày — lỗi `dateInvalid` của `DatePicker` |
+| `CORE.CLIENT.VALIDATION_DATEMIN` | Validator phía client: ngày — với khoảng, ngày đầu — trước `min` — lỗi `dateMin` của `DatePicker` |
+| `CORE.CLIENT.VALIDATION_DATEMAX` | Validator phía client: ngày — với khoảng, ngày cuối — sau `max` — lỗi `dateMax` của `DatePicker` |
+| `CORE.CLIENT.VALIDATION_DATEFILTER` | Validator phía client: ngày bị `dateFilter` của `DatePicker` khoá — lỗi `dateFilter` |
+
+Bốn mã `VALIDATION_DATE*` thêm 2026-11-10 theo [`../Design/Components/DatePicker.md`](../Design/Components/DatePicker.md), bảng *Lỗi của validator*: FE dùng nội bộ, như mọi mã `CLIENT` — BE không phát, không mang hằng số; khoá dịch `loi.CORE.CLIENT.VALIDATION_DATE*` thêm cùng lượt dựng `DatePicker`.
 
 Ba mã cho lỗi HTTP không mang envelope — `NO_CONNECTION`, `SERVER_UNAVAILABLE`, `INVALID_RESPONSE` — FE chọn theo status ở đúng một hàm: [`fe-api-client.md`](fe-api-client.md) §2.2 (luật F45).
 

@@ -1,10 +1,10 @@
-@if (copyright() || version() || links().length > 0) {
+@if (coNoiDung()) {
   <footer
     class="footer"
     [class.footer--auth]="variant() === 'auth'"
     [class.footer--sidebar]="variant() === 'sidebar'"
     [class.footer--sm]="size() === 'sm'"
-    [class.footer--khong-vach]="!showDivider()"
+    [class.footer--co-vach]="coVach()"
   >
     <div class="footer__trai">
       @if (copyright()) {
@@ -12,23 +12,23 @@
       }
       @if (version()) {
         @if (copyright() && variant() !== 'sidebar') {
-          <span aria-hidden="true">·</span>
+          <span class="footer__ngan" aria-hidden="true">·</span>
         }
         <span>{{ version() }}</span>
       }
     </div>
 
-    @if (variant() === 'full' && links().length > 0) {
+    @if (coLienKet()) {
       <nav class="footer__lien-ket">
         @for (l of links(); track l.href) {
           <a
             [href]="l.href"
-            [target]="l.external ? '_blank' : null"
-            [rel]="l.external ? 'noopener' : null"
+            [attr.target]="l.external ? '_blank' : null"
+            [attr.rel]="l.external ? 'noopener' : null"
           >
             {{ l.label }}
             @if (l.external) {
-              <i class="pi pi-external-link" aria-hidden="true"></i>
+              <core-icon name="popup-window" />
             }
           </a>
         }

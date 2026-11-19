@@ -1,0 +1,146 @@
+@let dangTaiLai = 'chung.bangDanhDau.dangTaiLai' | translate;
+<div class="core-check-matrix__frame">
+  <div class="core-check-matrix__scroll" role="region" tabindex="0" [attr.aria-label]="label()">
+    <table class="core-check-matrix__table" [attr.aria-busy]="loading() || null">
+      <caption class="core-visually-hidden">
+        {{
+          label()
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" class="core-check-matrix__corner">{{ rowHeaderLabel() }}</th>
+          @for (col of columns(); track col.key) {
+            <th scope="col" class="core-check-matrix__col">{{ col.label }}</th>
+          }
+          @if (hasExtras()) {
+            <th scope="col" class="core-check-matrix__col core-check-matrix__col--extra">
+              {{ extraColumnLabel() }}
+            </th>
+          }
+        </tr>
+      </thead>
+      @if (errorTemplate(); as tplLoi) {
+        <tbody>
+          <tr>
+            <td [attr.colspan]="colCount()">
+              <ng-container [ngTemplateOutlet]="tplLoi" />
+            </td>
+          </tr>
+        </tbody>
+      } @else if (firstLoad()) {
+        <tbody>
+          <tr>
+            <td [attr.colspan]="colCount()" class="core-check-matrix__busy"></td>
+          </tr>
+        </tbody>
+      } @else if (groups().length === 0) {
+        @if (emptyTemplate(); as tplRong) {
+          <tbody>
+            <tr>
+              <td [attr.colspan]="colCount()">
+                <ng-container [ngTemplateOutlet]="tplRong" />
+              </td>
+            </tr>
+          </tbody>
+        }
+      } @else {
+        @for (nhom of groups(); track nhom.key) {
+          <tbody [attr.data-group-key]="nhom.key">
+            <tr class="core-check-matrix__group-row">
+              <th scope="rowgroup" [attr.colspan]="colCount()">
+                <span class="core-check-matrix__group">{{ nhom.label }}</span>
+              </th>
+            </tr>
+            @for (hang of nhom.rows; track hang.key) {
+              <tr [attr.data-row-key]="hang.key">
+                <th scope="row" class="core-check-matrix__row-head">
+                  <span class="core-check-matrix__row-label">{{ hang.label }}</span>
+                  @if (hang.hint) {
+                    <span class="core-check-matrix__hint">{{ hang.hint }}</span>
+                  }
+                </th>
+                @for (col of columns(); track col.key) {
+                  <td class="core-check-matrix__cell">
+                    @let o = hang.cells[col.key];
+                    @if (o) {
+                      <span
+                        class="core-check-matrix__box"
+                        [attr.data-cell-key]="o.key"
+                        [attr.data-changed]="changed(o) || null"
+                      >
+                        @let khoa = lock(hang, o, dangTaiLai);
+                        <core-checkbox
+                          hideLabel
+                          [coreTooltip]="khoa ?? ''"
+                          [checked]="isOn(o)"
+                          [readonly]="khoa !== null"
+                          [invalid]="isInvalid(o)"
+                          [label]="
+                            'chung.bangDanhDau.nhanO'
+                              | translate: { cot: col.label, hang: hang.label }
+                          "
+                          (toggled)="onToggle(hang, o, dangTaiLai)"
+                        />
+                        @if (changed(o)) {
+                          <span class="core-visually-hidden">{{
+                            'chung.bangDanhDau.daDoi' | translate
+                          }}</span>
+                        }
+                      </span>
+                    } @else {
+                      <span class="core-check-matrix__na" aria-hidden="true">—</span>
+                      <span class="core-visually-hidden">{{
+                        'chung.bangDanhDau.khongApDung' | translate
+                      }}</span>
+                    }
+                  </td>
+                }
+                @if (hasExtras()) {
+                  <td class="core-check-matrix__cell core-check-matrix__cell--extra">
+                    <span class="core-check-matrix__extras">
+                      @for (o of hang.extras; track o.key) {
+                        <span
+                          class="core-check-matrix__box"
+                          [attr.data-cell-key]="o.key"
+                          [attr.data-changed]="changed(o) || null"
+                        >
+                          @let khoa = lock(hang, o, dangTaiLai);
+                          <core-checkbox
+                            [coreTooltip]="khoa ?? ''"
+                            [label]="o.label"
+                            [checked]="isOn(o)"
+                            [readonly]="khoa !== null"
+                            [invalid]="isInvalid(o)"
+                            (toggled)="onToggle(hang, o, dangTaiLai)"
+                          />
+                          @if (changed(o)) {
+                            <span class="core-visually-hidden">{{
+                              'chung.bangDanhDau.daDoi' | translate
+                            }}</span>
+                          }
+                        </span>
+                      }
+                    </span>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        }
+      }
+    </table>
+  </div>
+  <core-busy-indicator [busy]="firstLoad()" />
+</div>
+<!-- Vùng đọc riêng của component: tự bật, tự bỏ theo cột bắt buộc. Focus ở yên ô người dùng vừa bấm. -->
+<span class="core-visually-hidden" role="status" aria-live="polite">
+  @switch (announcement()?.kind) {
+    @case ('tuBat') {
+      {{ 'chung.bangDanhDau.tuBat' | translate: announcement() }}
+    }
+    @case ('tuBoHang') {
+      {{ 'chung.bangDanhDau.tuBoHang' | translate: announcement() }}
+    }
+  }
+</span>

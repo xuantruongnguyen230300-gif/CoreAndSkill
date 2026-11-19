@@ -1,0 +1,13 @@
+// Mặc định của token tầng component `menu` (fe-ui-conventions.md §3.7; Design/Components/Menu.md mục *Token dùng*; số
+// đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này
+// `@use '../token' as tp;`; `menu-list` dùng cùng bộ qua `@use '../menu/token'`.
+
+$bg: var(--core-menu-bg, var(--core-color-bg-surface-raised));
+$radius: var(--core-menu-radius, var(--core-radius-overlay));
+$min-width: var(--core-menu-min-width, var(--core-size-menu-md));
+$item-text: var(--core-menu-item-text, var(--core-color-text-default));
+$item-danger-text: var(--core-menu-item-danger-text, var(--core-color-text-danger));
+// Menu luôn là lớp nổi: nền rê đọc bậc `-raised` (theme tối sáng hơn nền menu; `bg-surface-hover` tối thì TỐI hơn nó).
+$item-bg-hover: var(--core-menu-item-bg-hover, var(--core-color-bg-surface-raised-hover));
+$item-height: var(--core-menu-item-height, 1.875rem);
+$label-text: var(--core-menu-label-text, var(--core-color-text-subtle));

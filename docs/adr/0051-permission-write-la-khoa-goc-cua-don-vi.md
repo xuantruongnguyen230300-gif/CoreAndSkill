@@ -6,9 +6,11 @@ verified: chua-doi-chieu
 
 # ADR-0051 — `core.permission.write` là khoá gốc của một đơn vị: ghi ma trận không đối chiếu tập quyền của người gọi
 
-> **Trạng thái:** Đã chấp nhận (2026-09-22) · Bổ sung bởi ADR-0052 (2026-09-22)
+> **Trạng thái:** Đã chấp nhận (2026-09-22) · Bổ sung bởi ADR-0052 (2026-09-22) · Sửa một phần bởi ADR-0159 (2026-11-18)
 >
 > Câu còn mở về truy vết việc tự gắn khoá đã có lời đáp: [`0052-ghi-ma-tran-phan-quyen-luon-vao-nhat-ky-kiem-toan.md`](0052-ghi-ma-tran-phan-quyen-luon-vao-nhat-ky-kiem-toan.md).
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): khoá gốc đổi tên thành `core.role.grant`, ghi qua `PUT /roles/{id}/permissions`; nội dung quyết định giữ nguyên.
 
 ## Bối cảnh
 

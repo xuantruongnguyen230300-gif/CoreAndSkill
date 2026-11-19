@@ -1,0 +1,34 @@
+// Mặc định của token tầng component `combobox` (fe-ui-conventions.md §3.7; Design/Components/Combobox.md mục *Token
+// dùng*). Chỉ biến Sass, không phát CSS. Khung ô khi đứng trong `core-form-field` là của field.
+
+$height: var(--core-combobox-height, var(--core-size-control-md));
+$height-sm: var(--core-combobox-height-sm, var(--core-size-control-sm));
+$radius: var(--core-combobox-radius, var(--core-radius-control));
+$bg: var(--core-combobox-bg, var(--core-color-bg-input));
+// Ô đứng một mình trên lớp nổi (hộp thoại, popover, panel): nền nghỉ và rê lên bậc `-raised` (DESIGN.md §2).
+$bg-raised: var(--core-combobox-bg, var(--core-color-bg-input-raised));
+$bg-disabled: var(--core-combobox-bg-disabled, var(--core-color-bg-input));
+$text: var(--core-combobox-text, var(--core-color-text-default));
+$placeholder: var(--core-combobox-placeholder, var(--core-color-text-subtle));
+$icon: var(--core-combobox-icon, var(--core-color-icon-subtle));
+
+$popup-bg: var(--core-combobox-popup-bg, var(--core-color-bg-surface-raised));
+$popup-radius: var(--core-combobox-popup-radius, var(--core-radius-overlay));
+
+$option-height: var(--core-combobox-option-height, var(--core-size-control-sm));
+$option-text: var(--core-combobox-option-text, var(--core-color-text-default));
+$option-description: var(--core-combobox-option-description, var(--core-color-text-subtle));
+$group-text: var(--core-combobox-group-text, var(--core-color-text-subtle));
+$message-text: var(--core-combobox-message-text, var(--core-color-text-subtle));
+// Danh sách mở luôn là lớp nổi nên mục rê đọc thẳng bậc `-raised`; nút cuối của ô giữ nền rê của bề mặt thường.
+$option-bg-hover: var(--core-combobox-option-bg-hover, var(--core-color-bg-surface-raised-hover));
+$button-bg-hover: var(--core-combobox-option-bg-hover, var(--core-color-bg-surface-hover));
+$option-check: var(--core-combobox-option-check, var(--core-color-icon-primary));
+$check-border: var(--core-combobox-check-border, var(--core-color-border-strong));
+$check-bg: var(--core-combobox-check-bg, var(--core-color-bg-primary));
+$check-mark: var(--core-combobox-check-mark, var(--core-color-text-on-primary));
+$match-text: var(--core-combobox-match-text, var(--core-color-text-strong));
+
+$token-bg: var(--core-combobox-token-bg, var(--core-color-bg-primary-subtle));
+$token-text: var(--core-combobox-token-text, var(--core-color-text-on-primary-subtle));
+$token-radius: var(--core-combobox-token-radius, var(--core-radius-pill));

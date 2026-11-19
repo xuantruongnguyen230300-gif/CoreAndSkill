@@ -48,7 +48,7 @@ File này mô tả **quy trình**. Giá trị token, tên class, danh sách comp
 | --- | --- |
 | Token màu, typography, spacing, chế độ sáng-tối | `docs/Design/DESIGN.md` |
 | Bộ icon, quy ước đặt tên icon | `docs/Design/Icons.md` |
-| Bọc thư viện UI, style theo token, cấm hardcode giá trị, đặt khoá dịch | `docs/quy-uoc/fe-ui-conventions.md` |
+| Thư viện chuyên dụng, style theo token, cấm hardcode giá trị, đặt khoá dịch | `docs/quy-uoc/fe-ui-conventions.md` |
 
 ## Tra cứu — mở đúng MỘT file khi chủ đề chạm tới
 

@@ -29,7 +29,7 @@ public sealed class RoleNameUniqueViolationTests
         var (service, db, violation) = Build("INSERT INTO core.app_role ", PostgresErrorCodes.UniqueViolation, UniqueViolations.NormalizedNameIndex);
         await using var _ = db;
 
-        var result = await service.CreateAsync(Name, CancellationToken.None);
+        var result = await service.CreateAsync(Name, null, CancellationToken.None);
 
         violation.Thrown.ShouldBe(1, "chống test rỗng: lệnh ghi phải thật sự tới chỗ vỡ index");
         result.IsFailure.ShouldBeTrue();
@@ -46,7 +46,7 @@ public sealed class RoleNameUniqueViolationTests
         await using var _ = db;
         var role = Tracked(db);
 
-        var result = await service.RenameAsync(role.Id, "Kế toán trưởng", role.ConcurrencyStamp, CancellationToken.None);
+        var result = await service.UpdateAsync(role.Id, "Kế toán trưởng", null, role.ConcurrencyStamp, CancellationToken.None);
 
         violation.Thrown.ShouldBe(1, "chống test rỗng: lệnh ghi phải thật sự tới chỗ vỡ index");
         result.IsFailure.ShouldBeTrue();
@@ -66,7 +66,7 @@ public sealed class RoleNameUniqueViolationTests
         var (service, db, violation) = Build("INSERT INTO core.app_role ", sqlState, constraint);
         await using var _ = db;
 
-        var thrown = await Should.ThrowAsync<DbUpdateException>(() => service.CreateAsync(Name, CancellationToken.None));
+        var thrown = await Should.ThrowAsync<DbUpdateException>(() => service.CreateAsync(Name, null, CancellationToken.None));
 
         violation.Thrown.ShouldBe(1);
         thrown.InnerException.ShouldBeOfType<PostgresException>().ConstraintName.ShouldBe(constraint);
@@ -80,7 +80,7 @@ public sealed class RoleNameUniqueViolationTests
         var role = Tracked(db);
 
         var thrown = await Should.ThrowAsync<DbUpdateException>(
-            () => service.RenameAsync(role.Id, "Kế toán trưởng", role.ConcurrencyStamp, CancellationToken.None));
+            () => service.UpdateAsync(role.Id, "Kế toán trưởng", null, role.ConcurrencyStamp, CancellationToken.None));
 
         thrown.InnerException.ShouldBeOfType<InvalidOperationException>();
     }

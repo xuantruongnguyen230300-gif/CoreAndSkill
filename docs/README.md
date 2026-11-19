@@ -22,7 +22,7 @@ tám điều kiện và lật nhãn này ngày 2026-09-16.
 | Có thật hôm nay | Sẽ thành |
 | --- | --- |
 | **`src/BE` đã có trên đĩa** — project Core, host `CoreAndSkill.Api` và các project Tests khai ở `src/BE/CoreAndSkill.slnx` (danh sách gốc: [`kien-truc-core-module.md`](kien-truc-core-module.md) §2); `dotnet test` trên `src/BE/Tests/CoreAndSkill.ArchTests` xanh (đối chiếu 2026-09-19) | — |
-| **`src/FE` đã có trên đĩa** các tầng `core/`, `platform/`, `shared/` — **chưa có `modules/`** | Đủ bốn tầng theo [`quy-uoc/fe-architecture.md`](quy-uoc/fe-architecture.md) §1 khi module đầu tiên về |
+| **`src/FE` đã có trên đĩa** các tầng `core/`, `platform/`, `shared/` — **chưa có `modules/`** | Đủ bốn tầng theo [`quy-uoc/fe-architecture.md`](quy-uoc/fe-architecture.md) §1 khi module ví dụ `sample-catalog` về (ADR-0155) |
 | **`src/`, `scripts/`, `database/` đã vào git** từ commit `d8efddc`. Job `backend-gate` và `frontend-gate` trong [`../.github/workflows/docs-gate.yml`](../.github/workflows/docs-gate.yml) đã chạy; lần chạy mới nhất là run `36326562510` trên commit `ac807bd`, 2026-09-27 (đối chiếu qua API công khai của GitHub 2026-10-06): `frontend-gate` xanh; `backend-gate` đỏ ở **cả hai** bước test — bước không Docker và bước *Test DB* của nhóm `RequiresDocker` (bước test chia hai từ commit này: [`adr/nhat-ky-quyet-dinh.md`](adr/nhat-ky-quyet-dinh.md), 2026-09-27) — và đỏ ở bước E10, bước này đã chạy chứ không bị bỏ qua; log chưa đọc được vì cần đăng nhập GitHub, nên chưa biết nguyên nhân | `backend-gate` xanh |
 | Mọi mô tả kiến trúc trong `docs/` chưa đối chiếu với code thật | Từng file lật sang nhãn đã đối chiếu — mức cao nhất ở [`.claude/CLAUDE.md`](../.claude/CLAUDE.md) §4 — **riêng lẻ**, khi có người mở source ra so; không lật hàng loạt theo dòng này |
 | Lớp 3 chặn Core (hook `Stop`) chưa thử bằng payload thật | Chứng minh sống ở PR đầu tiên chạm Core — xem ADR-0035 |
@@ -45,7 +45,7 @@ Xem [`.claude/CLAUDE.md`](../.claude/CLAUDE.md) §4 và §9 cho khuôn nhãn.
 | **Repository, query, index, N+1, cache** | [`quy-uoc/be-performance.md`](quy-uoc/be-performance.md) |
 | **Tầng `core`/`shared`/`platform`/`modules`, cấu trúc một feature FE** | [`quy-uoc/fe-architecture.md`](quy-uoc/fe-architecture.md) |
 | **Gọi API, ranh giới DTO/model, mapper** | [`quy-uoc/fe-api-client.md`](quy-uoc/fe-api-client.md) |
-| **Control flow Angular, form, responsive, style theo token, bọc PrimeNG** | [`quy-uoc/fe-ui-conventions.md`](quy-uoc/fe-ui-conventions.md) |
+| **Control flow Angular, form, responsive, style theo token, thư viện chuyên dụng** | [`quy-uoc/fe-ui-conventions.md`](quy-uoc/fe-ui-conventions.md) |
 | **Route, lazy-load, guard, state trên URL** | [`quy-uoc/fe-routing-guard.md`](quy-uoc/fe-routing-guard.md) |
 | **Cái gì được commit: artifact build, secret, file sinh tự động** | [`quy-uoc/repo-artifact.md`](quy-uoc/repo-artifact.md) |
 | **Chấm review: cái gì là finding, cái gì không** | [`quy-uoc/tieu-chi-review.md`](quy-uoc/tieu-chi-review.md) |

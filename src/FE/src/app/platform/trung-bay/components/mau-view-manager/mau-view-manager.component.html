@@ -1,0 +1,18 @@
+<app-trung-bay-muc
+  ma="view-manager"
+  tieuDe="View manager"
+  moTa='Một nút duy nhất mở menu chế độ xem: chọn, lưu, lưu thành mới, quản lý. Mỗi mẫu là một trang danh sách thu nhỏ trên nơi lưu trong bộ nhớ; không gọi API. Mở menu bằng nút thật để thấy "Lưu" khoá kèm lý do.'
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Trạng thái của nút">
+    <app-trung-bay-mau nhan="Đang khớp chế độ xem chuẩn">
+      <core-view-manager [views]="khop.views" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan='Đã sửa so với bản lưu: hiện chữ "Đã sửa"'>
+      <core-view-manager [views]="daSua.views" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Có chế độ xem lưu sẵn (một cái mặc định)">
+      <core-view-manager [views]="daLuu.views" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

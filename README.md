@@ -26,7 +26,7 @@ Nhãn giai đoạn của repo, cái gì có trên đĩa, cái gì trong git, job
 | Backend | .NET 10 · ASP.NET Core · MediatR · FluentValidation |
 | Dữ liệu | EF Core · PostgreSQL |
 | Danh tính | ASP.NET Core Identity · phiên bằng cookie · antiforgery hai lớp |
-| Frontend | Angular standalone + signals · PrimeNG · ngx-translate — phiên bản và kế hoạch nâng cấp: [`docs/adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](docs/adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) |
+| Frontend | Angular standalone + signals · component tự dựng trên Angular CDK · ngx-translate — phiên bản và kế hoạch nâng cấp: [`docs/adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](docs/adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md); nguồn hình thức giao diện: [`docs/adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md`](docs/adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md) |
 | Kiến trúc | Modular Monolith — Core tách project theo tầng + N module, mỗi module một schema riêng. Danh sách project: [`docs/kien-truc-core-module.md`](docs/kien-truc-core-module.md) §2 |
 
 Lý do của từng lựa chọn, kèm phương án đã loại và cái giá phải trả: [`docs/adr/`](docs/adr/).
@@ -38,12 +38,28 @@ Lý do của từng lựa chọn, kèm phương án đã loại và cái giá ph
 | Bạn là | Đọc theo thứ tự |
 | --- | --- |
 | Người mới vào dự án | [`docs/README.md`](docs/README.md) → [`docs/kien-truc-core-module.md`](docs/kien-truc-core-module.md) → khu `quy-uoc/` của phần bạn làm |
-| Người muốn chạy DB, BE, FE trên máy mình | [`docs/quy-uoc/chay-may-dev.md`](docs/quy-uoc/chay-may-dev.md) |
+| Người muốn chạy DB, BE, FE trên máy mình | Mục *Chạy trên máy mới* dưới; làm tay từng bước: [`docs/quy-uoc/chay-may-dev.md`](docs/quy-uoc/chay-may-dev.md) §2 |
 | Người sắp viết code BE | [`docs/quy-uoc/be-architecture.md`](docs/quy-uoc/be-architecture.md) → [`be-cqrs-handler.md`](docs/quy-uoc/be-cqrs-handler.md) → [`be-api-controller.md`](docs/quy-uoc/be-api-controller.md) |
 | Người sắp viết code FE | [`docs/quy-uoc/fe-architecture.md`](docs/quy-uoc/fe-architecture.md) → [`fe-ui-conventions.md`](docs/quy-uoc/fe-ui-conventions.md) → [`docs/Design/DESIGN.md`](docs/Design/DESIGN.md) |
 | Người muốn biết luật nào bị ép bằng gì | [`docs/RULES.md`](docs/RULES.md) |
 | Người muốn hiểu vì sao quyết định thế này | [`docs/adr/README.md`](docs/adr/README.md) |
 | Người vừa gặp sự cố | [`docs/audit/README.md`](docs/audit/README.md) |
+
+---
+
+## Chạy trên máy mới
+
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Chưa ai chạy trọn lệnh dưới trên một máy sạch: `scripts/dev/dung-may-dev.sh` mới qua `bash -n` và `--kiem-tra`. Trạng thái từng phần ở đầu [`docs/quy-uoc/chay-may-dev.md`](docs/quy-uoc/chay-may-dev.md); gặp lỗi thì đọc §4 *Triệu chứng → nguyên nhân* của tệp đó.
+
+**Cần cài trước:** .NET SDK, Node và npm, PostgreSQL hay Docker, Git Bash trên Windows — phiên bản và lệnh kiểm: [`docs/quy-uoc/chay-may-dev.md`](docs/quy-uoc/chay-may-dev.md) §1.
+
+**Một lệnh** — từ gốc repo, trong Git Bash (Windows) hay bash (Linux, macOS):
+
+```bash
+bash scripts/dev/dung-may-dev.sh
+```
+
+Lệnh làm gì, `--kiem-tra`, máy đã có database dev cũ, mã thoát: [`docs/quy-uoc/chay-may-dev.md`](docs/quy-uoc/chay-may-dev.md) đoạn *Lệnh vào*. Không dùng script, hay dùng DBeaver: bảng bước tay ở §2 của tệp đó. Cài bản thật bằng Docker Compose: [`docs/database/script-runbook.md`](docs/database/script-runbook.md) §3.3.
 
 ---
 

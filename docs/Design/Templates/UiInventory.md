@@ -75,7 +75,7 @@ Chỗ code lệch spec. Theo [`../CLAUDE.md`](../CLAUDE.md) §5 thì **sửa cod
 
 | Tuyến | Khung | Component ghép | Nguồn câu chữ | Ảnh | Spec |
 | --- | --- | --- | --- | --- | --- |
-| `/quan-tri/nguoi-dung` | ứng dụng | PageHeader · Card · Toolbar · DataTable · Pagination | khoá i18n `nguoiDung.*` | chưa chụp | chưa có |
+| `/quan-tri/nguoi-dung` | ứng dụng | PageHeader · Card · Search · Filter · Table · Pagination | khoá i18n `nguoiDung.*` | chưa chụp | chưa có |
 
 Bốn luật:
 

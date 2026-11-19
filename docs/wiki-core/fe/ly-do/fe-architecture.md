@@ -32,11 +32,9 @@ Service quản lý phiên đăng nhập vẫn có nghĩa khi chưa vẽ màn hì
 
 ### 2.2 `shared/` — dùng chung nhưng không phải hạ tầng
 
-- **Vì sao `ui/` và `components/` là hai thư mục** — Trộn chúng lại thì lớp bọc dần mang logic và mất đúng tính chất khiến nó tồn tại.
+- **Vì sao một tầng component** — Hai tầng `ui/` và `components/` tồn tại để cách ly một thư viện UI dùng khắp nơi. Thư viện đó gỡ ngày 2026-11-10; component dùng chung nay tự dựng trên Angular CDK, nên tầng bọc thứ hai không còn gì để cách ly, và chiều import giữa hai tầng không còn gì để canh. Thư viện chuyên dụng về sau đi qua đúng component bọc nó, không qua một tầng chung ([`../05-component-library.md`](../05-component-library.md) §2).
 
-- **Vì sao `ui/` không import `components/`** — Đi ngược chiều thì lớp bọc kéo theo component tự dựng, hai thư mục dính thành một khối, và việc tách chúng mất nghĩa.
-
-> **Thư mục vắng mặt trong sơ đồ** — Hai thư mục `ui/` và `forms/` từng bị thiếu ở đây trong khi tài liệu khác yêu cầu chúng — mà cổng F5 khoá theo đường dẫn `shared/ui/**`: một cổng canh một đường dẫn không có trong sơ đồ là cổng **luôn xanh vì không gì rơi vào vùng nó canh**.
+> **Thư mục vắng mặt trong sơ đồ** — Thư mục `forms/` từng bị thiếu ở sơ đồ trong khi tài liệu khác yêu cầu nó. Một cổng canh một đường dẫn không có trong sơ đồ là cổng **luôn xanh vì không gì rơi vào vùng nó canh**.
 
 ### 2.3 `platform/` — Màn hình Core
 
@@ -52,7 +50,7 @@ Service quản lý phiên đăng nhập vẫn có nghĩa khi chưa vẽ màn hì
 
 - **Vì sao token không có `factory` mặc định** — Một giá trị mặc định biến "app quên khai" thành một giao diện mang tên sản phẩm **khác** — sai ở chỗ dễ thấy nhất mà không lỗi nào, không test nào bắt. Thiếu provider thì Angular ném `NG0201` ngay lần dựng đầu, tức lỗi nổ đúng lúc và đúng chỗ.
 
-**Bảng màu không phải seam trong TypeScript.** Preset ở `core/theme/` đọc `var(--color-*)`, nên màu của dự án đi vào qua file token toàn cục — không qua tham số hàm, không qua token DI nào. Cơ chế: [`../wiki-core/fe/04-design-token-system.md`](../../../wiki-core/fe/04-design-token-system.md) §7.
+**Bảng màu không phải seam trong TypeScript.** Component đọc token thẳng trong CSS, không qua preset nào, nên màu của dự án đi vào qua file token toàn cục — không qua tham số hàm, không qua token DI nào. Cơ chế: [`../wiki-core/fe/04-design-token-system.md`](../../../wiki-core/fe/04-design-token-system.md) §7.
 
 Khối import của `core/config/core-branding.ts` ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.5):
 
@@ -70,7 +68,6 @@ import { CORE_HOME, CoreHomeLoader } from '../../core/config/core-home';
 
 - **Vì sao `CORE_HOME` đọc bằng `{ optional: true }` dù token không có mặc định** — Luật "không mặc định" chặn một giao diện mang tên sản phẩm **khác**. Trang chào của Core không mang tên nào: nó đọc `CORE_BRANDING` và phiên. Quên khai vì vậy ra một trang đúng nhưng nghèo, không ra một trang sai — cái giá ở [`../../../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md`](../../../adr/0057-seam-fe-chi-mang-gia-tri-dung-duoc-o-composition-root.md).
 
-- **Vì sao `TENANT_CODE` ở `core/config/` dù người đọc duy nhất ở `platform/`** — `CORE_SCREEN_EXT` nằm ở `platform/config/` trước hết vì kiểu của nó mang model của `platform/` (§2.7); `TENANT_CODE` là một `string`, không kéo theo kiểu nào. Giá trị của nó đi cùng đường với `API_BASE_URL`: khai trong tệp môi trường của bản cài, qua hàm khai báo ở `core/config/khai-bao-moi-truong.ts`, cấp ở composition root. Chuyển token sang `platform/` thì một giá trị của bản cài bị tách làm hai tầng — hàm khai báo ở `core/`, token ở `platform/` — mà không gỡ được phụ thuộc nào. Chốt 2026-10-06 ([`../../../adr/nhat-ky-quyet-dinh.md`](../../../adr/nhat-ky-quyet-dinh.md)). Dấu hiệu nên xét lại: token bắt đầu mang một kiểu của `platform/`.
 
 ### 2.6 Composition root — nơi mọi seam được nối lại
 
@@ -122,126 +119,124 @@ import type { DonVi } from '../he-thong/don-vi/models/don-vi.model';
 
 - **Vì sao tầng này không nằm trong [`../Design/COMPONENTS.md`](../../../Design/COMPONENTS.md) §3** — Tầng này là smart (biết route); mọi component ở đó dumb, chỉ phát sự kiện; store nhận sự kiện và ghi lên URL.
 
-- **Luật 9 — vì sao về trang cuối, không hiện một trạng thái riêng** — Ca thường gặp nhất không phải URL cũ mà là **xoá dòng cuối của trang cuối**: tải lại cho `items` rỗng, `totalCount` còn dương. Không xử lý thì bảng trắng ở trạng thái `idle`, dải phân trang ghi *"81–30 trên tổng 30"*, và `p-paginator` bỏ qua lệnh đổi trang vì trang hiện hành đã nằm ngoài khoảng — người dùng kẹt. Một trạng thái riêng kèm nút "về trang cuối" bắt người dùng bấm thêm một lần sau **mỗi** lần xoá như vậy mà không cho họ thông tin gì mới.
-- **Vì sao `replaceUrl`** — Người dùng không điều hướng; thêm bước lịch sử thì nút Quay lại đưa họ về đúng trang vượt, store lại đẩy sang trang cuối, và nút Quay lại coi như hỏng.
-- **Vì sao `min(page − 1, …)` chứ không chỉ `⌈totalCount / pageSize⌉`** — Đếm và lấy dòng là hai câu truy vấn; ghi đồng thời giữa hai câu có thể cho `totalCount` đủ lớn để trang hiện hành *trông như* hợp lệ. Chỉ dùng phép chia thì store ghi lại chính `page` cũ — URL không đổi, không lượt tải nào chạy, màn kẹt ở `loading`. Lấy `min` với `page − 1` bảo đảm mỗi lần ghi `page` giảm ngặt, nên chuỗi dừng muộn nhất ở trang 1 — đây là lý do ngoại lệ này không rơi vào bẫy vòng lặp của luật 1.
+- **Luật 2 — vì sao số dòng đã tải không lên URL** — Số lô là trạng thái của lần xem, không phải của câu hỏi người dùng đặt ra. Đưa nó lên URL thì Back từ chi tiết phải tải lại đủ ngần ấy lô trước khi hiện, và một liên kết chép cho người khác mang theo chỗ cuộn của người gửi. List Report của Fiori cũng về lô đầu.
+- **Luật 9 — vì sao `page` tính theo số lô, không theo số dòng sau khử trùng** — Hợp đồng dây là `page`, `pageSize` ([`../../../contracts/README.md`](../../../contracts/README.md) §8), không có `skip` tự do. Số dòng sau khử trùng có thể không chia hết cho `pageSize`; tính `page` từ nó thì lô sau trượt và bỏ sót dòng.
+- **Luật 9 — vì sao khử trùng theo khoá dòng** — Mỗi lô là một câu truy vấn riêng. Một dòng chèn vào trước vị trí đã tải giữa hai lần bấm đẩy mọi dòng lùi một bậc, nên dòng cuối của lô trước về lại ở đầu lô sau. Không khử trùng thì bảng hiện hai dòng cùng khoá, và thao tác trên một dòng chạm cả hai. Ca ngược — dòng bị xoá — đẩy offset tiến và một dòng không về; khoá dòng không thấy được thứ không về, nên luật nhận cái giá đó thay vì tải lại hết mỗi lần.
+- **Luật 9 — vì sao lô hỏng không đưa màn vào `error`** — `error` thay bảng bằng khối lỗi; người dùng mất các dòng đang xem chỉ vì lô kế hỏng. Giữ dòng và để nút thử lại cho họ đúng thứ họ cần: thử lại lô đó.
 
-Khối import của `DanhSachNguoiDungPage` ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.8) — **trích**: chỉ các import mà mẫu `.ts` ở §2.8 dùng. Tệp thật import thêm nhiều thứ, trong đó có `CORE_SCREEN_EXT`, `TraCuuVaiTroStore`, `AuthService`, `PageHeaderComponent`:
+Khối import của `DanhSachNguoiDungPage` ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.8) — **trích**: chỉ các import mà mẫu `.ts` ở §2.8 dùng. Tệp thật import thêm nhiều thứ, trong đó có `CORE_SCREEN_EXT`, `LocNguoiDungStore`, `FilterComponent`, `AuthService`, `PageHeaderComponent`:
 
 ```typescript
 // platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.ts — phần import, trích
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ListStateStore } from '../../../../../core/list/list-state.store';
-import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
-import { SkeletonLoaderComponent } from '../../../../../shared/components/skeleton-loader/skeleton-loader.component';
-import { ToolbarComponent } from '../../../../../shared/components/toolbar/toolbar.component';
-import { DataTableComponent } from '../../../../../shared/ui/data-table/data-table.component';
-import type { NguoiDung } from '../../models/nguoi-dung.model';
+import { CoreEmptyState } from '../../../../../shared/components/empty-state/public-api';
+import { CoreDataGrid, CoreDataGridCell } from '../../../../../shared/components/data-grid/public-api';
+import { NguoiDung } from '../../models/nguoi-dung.model';
 import { NguoiDungService } from '../../services/nguoi-dung.service';
 ```
 
 Template của màn:
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Mẫu theo bố cục chốt 2026-10-08. Màn thật chưa chuyển, và chỗ cắm `[dataTableTop]`, `placement`, nút lọc của `Toolbar`, `FilterPanel` chưa dựng — bảng *có thật hôm nay → sẽ thành* ở [`10-nguoi-dung.md`](../../../Design/Screens/10-nguoi-dung.md) mục *Có thật hôm nay → sẽ thành*, dòng "Bố cục màn danh sách theo quyết định 2026-10-08".
+✅ **CÓ THẬT** (đối chiếu 2026-11-16) — mẫu là bản **trích** của màn thật, chỉ bỏ bớt input, ô và khối, không thêm thứ tệp thật không có: `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.html`, chuỗi `<core-data-grid`, chuỗi `(pageStateChange)="list.setPaging($event)"` và chuỗi `<core-filter`.
 
 ```html
-<!-- Khối danh sách liền một viền (../Design/Templates/ListScreen.md §2): Toolbar vào chỗ cắm đầu
-     khung [dataTableTop] của DataTable với placement="attached". Phân trang vào ra qua API của
-     DataTable: ở biến thể `paged`, lớp bọc vẽ dải phân trang ở đáy, BÊN TRONG khung, và màn
-     KHÔNG đặt thêm một Pagination nào — DataTable.md, đoạn mở đầu. -->
-<app-data-table
-  rowKey="id"
+<!-- Khối danh sách liền một viền (../Design/Templates/ListScreen.md): một khung lưới, Toolbar ở đầu,
+     Pagination ở đáy — do DataGrid vẽ, màn không tự đặt hai thứ đó. Không cột chọn vì toolbarConfig
+     không khai `bulk`. Đổi trang, đổi cỡ trang vào ra qua `pageStateChange`; lớp phủ và trạng thái
+     của thân lưới do `state` quyết. -->
+<core-data-grid
+  [label]="'nguoiDung.bang.caption' | translate"
+  [rowKey]="khoaDong"
+  [columns]="cot"
   [rows]="list.rows()"
-  [columns]="columns()"
-  [caption]="'nguoiDung.bang.caption' | translate"
-  [state]="list.state()"
-  [totalRecords]="list.totalCount()"
-  [page]="list.query().page"
-  [pageSize]="list.query().pageSize"
-  [paginationAriaLabel]="'nguoiDung.bang.caption' | translate"
-  [sortBy]="list.query().sortBy ?? null"
-  [sortDescending]="list.query().sortDescending ?? false"
-  (pageChange)="list.setPage($event.page, $event.pageSize)"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy()"
+  [sortDescending]="list.sortDescending()"
   (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
-  [emptyTemplate]="trong"
-  [loadingTemplate]="dangTai"
-  [errorTemplate]="loi"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="cauHinhToolbar()"
+  [filterTemplate]="tplLoc"
+  [emptyTemplate]="tplRong"
+  [errorTemplate]="tplLoi"
+  (retry)="list.reload({ keepPage: true })"
 >
-  <!-- Biến thể Toolbar chọn theo việc danh sách CÓ trường lọc hay không, không theo số trường
-       (ListScreen.md §3): màn này có trường lọc nên là `full` — mọi trường nằm trong FilterPanel,
-       mở bằng nút lọc; không ô lọc nào nằm thẳng trong dải. -->
-  <app-toolbar
-    dataTableTop
-    variant="full"
-    placement="attached"
-    [searchValue]="list.query().searchText ?? ''"
-    [searchLabel]="'nguoiDung.timKiem.nhan' | translate"
-    [filterLabel]="'chung.loc.nutLoc' | translate"
-    [filterAriaLabel]="nhanNutLoc()"
-    [activeFilterCount]="soDieuKienLoc()"
-    [filterPanelOpen]="panelLocMo()"
-    filterPanelId="loc-nguoi-dung"
-    (searchChanged)="list.setSearchText($event)"
-    (filterPanelToggled)="panelLocMo.set($event)"
-  />
-</app-data-table>
+  <!-- Ô của một cột: một mẫu theo khoá cột. -->
+  <ng-template coreDataGridCell="userName" [coreDataGridCellOf]="list.rows()" let-nd>{{
+    nd.userName
+  }}</ng-template>
+</core-data-grid>
 
-<!-- FilterPanel tự đặt Drawer quanh form (FilterPanel.md §"Trong Drawer"). Điều kiện đang áp đọc
-     từ URL qua store (luật 1); Áp dụng ghi lại bằng setFilters, store đưa trang về 1 (luật 3).
-     Trường "Vai trò" là kind 'autocomplete': page giữ việc gọi API, panel chỉ nhận kết quả. -->
-<app-filter-panel
-  panelId="loc-nguoi-dung"
-  [title]="'nguoiDung.loc.tieuDe' | translate"
-  [open]="panelLocMo()"
-  [fields]="truongLoc()"
-  [value]="list.query().filters"
-  [searchStates]="trangThaiTimLoc()"
-  [selectedLabels]="nhanLocDaChon()"
-  (applied)="apDungLoc($event)"
-  (cleared)="xoaDieuKienPanel()"
-  (closed)="panelLocMo.set(false)"
-  (fieldSearch)="timVaiTroLoc.timKiem($event.text)"
-/>
+<!-- Điều kiện đang áp đọc từ URL qua FilterState của `loc` (luật 1, luật 12); Áp dụng ghi lại bằng
+     setFilters qua `commit`, store về trang 1 (luật 3). Trường lọc chiếu vào. -->
+<ng-template #tplLoc>
+  <core-filter
+    [panelId]="idPanelLoc"
+    [title]="'nguoiDung.loc.tieuDe' | translate"
+    [activeCount]="loc.soDieuKien()"
+    (opened)="loc.moPanel()"
+    (applied)="loc.bo.apply()"
+    (reset)="loc.xoaHet()"
+  >
+    <core-form-field [label]="'nguoiDung.loc.trangThai' | translate">
+      <select
+        coreInput
+        [id]="idPanelLoc + '-truong-status'"
+        (change)="loc.bo.set('status', $any($event.target).value)"
+      >
+        @for (o of tuyChonTrangThai; track o.value) {
+          <option [value]="o.value" [selected]="o.value === loc.bo.draft().status">
+            {{ o.nhan | translate }}
+          </option>
+        }
+      </select>
+    </core-form-field>
+  </core-filter>
+</ng-template>
 
 <!-- Context của emptyTemplate mang ca rỗng; màn KHÔNG đọc lại `state` để suy ra ca đó. -->
-<ng-template #trong let-ca>
-  @if (ca === 'empty-filtered') {
-    <app-empty-state
-      variant="no-results"
-      size="compact"
-      [title]="'nguoiDung.khongKetQua.tieuDe' | translate"
-      [description]="'nguoiDung.khongKetQua.moTa' | translate"
-    />
-  } @else {
-    <app-empty-state
+<ng-template #tplRong let-ca="state">
+  @if (ca === 'empty') {
+    <core-empty-state
       variant="first-use"
-      size="compact"
       [title]="'nguoiDung.trong.tieuDe' | translate"
       [description]="'nguoiDung.trong.moTa' | translate"
     />
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nguoiDung.khongKetQua.tieuDe' | translate"
+      [description]="'nguoiDung.khongKetQua.moTa' | translate"
+    >
+      <button coreEmptyActions coreButton variant="secondary" type="button" (click)="loc.xoaTatCa()">
+        {{ 'chung.xoaBoLoc' | translate }}
+      </button>
+    </core-empty-state>
   }
 </ng-template>
 
-<ng-template #dangTai>
-  <!-- Khuôn dạng hàng: tên preset theo SkeletonLoader.md -->
-  <app-skeleton-loader variant="group" />
-</ng-template>
-
-<ng-template #loi>
-  <app-empty-state
-    variant="error"
-    size="compact"
-    [title]="'nguoiDung.loi.taiThatBai' | translate"
-    [actionLabel]="'chung.thuLai' | translate"
-    (actionClicked)="list.reload()"
-  />
+<ng-template #tplLoi>
+  <core-empty-state variant="error" [title]="'nguoiDung.loi.taiThatBai' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      {{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
 </ng-template>
 ```
 
-- **Giải thích template của màn mẫu** — Mẫu giữ đủ input bắt buộc của `Toolbar` và `DataTable`; `columns()` là tín hiệu dựng mảng `DataColumnDef` ở `.ts` thật, mẫu `.ts` ở §2.8 không chép nó — cùng cách với các tín hiệu và hàm của bộ lọc (`panelLocMo`, `truongLoc()`, `trangThaiTimLoc()`, `nhanLocDaChon()`, `apDungLoc`, …) và `FilterPanelComponent` trong `imports`. Mẫu lược bỏ `PageHeader`, nút chính trong slot `[toolbarActions]`, khai báo cột, chip, cột hành động (`rowActionsTemplate`), nút xoá lọc của khối không khớp, và nhánh chọn nút của khối lỗi theo `list.errorCode()` ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.8 luật 10). Hợp đồng của trường `autocomplete` — `searchStates`, `selectedLabels`, `fieldSearch` — ở [`../Design/Components/FilterPanel.md`](../../../Design/Components/FilterPanel.md) §API. Ba slot trạng thái là input `TemplateRef` của `DataTable`: `DataTable` quyết **khi nào** hiện slot nào, màn quyết **hiện gì** — `EmptyState`, `SkeletonLoader` là component tự dựng mà lớp bọc không được import ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.2). Nút "Thử lại" nằm trong `errorTemplate` và gọi thẳng `list.reload()`. **Khoá i18n trong mẫu là khoá thật của màn**, lấy từ bảng Câu chữ ở [`../Design/Screens/10-nguoi-dung.md`](../../../Design/Screens/10-nguoi-dung.md) — spec màn là nguồn của câu chữ và của khoá, mục này không đặt khoá riêng. API đầy đủ của từng component ở [`../Design/Components/Toolbar.md`](../../../Design/Components/Toolbar.md) và [`../Design/Components/DataTable.md`](../../../Design/Components/DataTable.md).
-
-- **Vì sao không dựng dải phân trang thứ hai** — Đặt thêm một `app-pagination` ở màn là hai đường cùng phát một sự kiện đổi trang, và `setPage` bị gọi hai lần cho một cú bấm.
+- **Giải thích template của màn mẫu** — Mẫu giữ các input chính của `DataGrid` và `Filter`; `cot` và `cauHinhToolbar()` dựng ở `.ts` thật, mẫu `.ts` ở §2.8 không chép chúng — cùng cách với `loc` (`LocNguoiDungStore`, cấp ở `providers` của page, giữ `FilterState` và chip), `idPanelLoc`, `tuyChonTrangThai`, và các component lọc, nút trong `imports`. Mẫu lược bỏ `PageHeader`, chế độ xem (`viewsTemplate`), hàng chip (`chipsTemplate`), cột hành động (`rowActionsTemplate`), cột của seam `CORE_SCREEN_EXT`, ô vai trò tìm theo máy chủ trong panel, nút thêm của khối rỗng, và nhánh chọn nút của khối lỗi theo `list.errorCode()` ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.8 luật 10). Hai slot trạng thái là input `TemplateRef` của `DataGrid`: lưới quyết **khi nào** hiện slot nào, màn quyết **hiện gì**; nút của khối trạng thái chiếu vào bằng thuộc tính `coreEmptyActions`. Nút "Thử lại" đi qua `(retry)` hoặc nằm trong `errorTemplate`, gọi `list.reload({ keepPage: true })`. Phân trang là của `DataGrid` và `Pagination`: màn chỉ nối `[page]`, `[pageSize]`, `(pageStateChange)` vào `list.setPaging` (luật 9). **Khoá i18n trong mẫu là khoá thật của màn**, lấy từ bảng Câu chữ ở [`../Design/Screens/10-nguoi-dung.md`](../../../Design/Screens/10-nguoi-dung.md) — spec màn là nguồn của câu chữ và của khoá, mục này không đặt khoá riêng. API đầy đủ của từng component ở [`../Design/Components/DataGrid.md`](../../../Design/Components/DataGrid.md) và [`../Design/Components/Filter.md`](../../../Design/Components/Filter.md).
 
 - **Luật 1 — URL là nguồn sự thật** — Mở lại một link phải ra đúng danh sách đó — kèm trang, sắp xếp, từ khoá và bộ lọc — vì người dùng bấm Quay lại sau khi xem một bản ghi và mong về đúng chỗ cũ.
 
@@ -251,15 +246,15 @@ Template của màn:
 
 - **Luật 4 — vì sao cần huỷ request cũ** — Thiếu cơ chế thứ ba thì gõ nhanh sẽ thấy danh sách nhảy về kết quả của chuỗi đã gõ xong từ lâu — lỗi chỉ hiện khi mạng chậm. Kết quả về muộn không được ghi đè kết quả mới.
 
-- **Luật 4 — vì sao `Toolbar` không chờ bên trong, và ngưỡng chờ là hằng số của store** — Thêm một lớp chờ bên trong `Toolbar` là cộng dồn hai độ trễ. Ngưỡng nằm ở store chứ không phải input của `Toolbar` hay tham số của `connect()` để mọi màn danh sách chờ cùng một khoảng — người dùng không phải học lại nhịp gõ ở mỗi màn.
+- **Luật 4 — vì sao ô tìm không chờ bên trong, và ngưỡng chờ là hằng số của store** — Đặt `debounce` của `Search` ở màn danh sách là cộng dồn hai độ trễ: ô chờ xong mới phát, store lại chờ thêm `NGUNG_GO_MS`. Ngưỡng nằm ở store chứ không phải input `debounce` của `Search` hay tham số của `connect()` để mọi màn danh sách chờ cùng một khoảng — người dùng không phải học lại nhịp gõ ở mỗi màn. `debounce` của `Search` dành cho nơi không có store chờ thay ([`../../../Design/Components/Search.md`](../../../Design/Components/Search.md), bảng API, dòng `debounce`).
 
 - **Luật 5 — `replaceUrl`** — Sai chiều nào cũng khó chịu: một bên là bấm Quay lại mười lần mới thoát ô tìm, bên kia là mất khả năng quay lại trang trước.
 
-- **Luật 6 — `state` là một biến** — Bốn cờ cho phép biểu diễn tổ hợp vô nghĩa; cùng lý do đã ghi ở [`../Design/Components/DataTable.md`](../../../Design/Components/DataTable.md).
+- **Luật 6 — `state` là một biến** — Bốn cờ cho phép biểu diễn tổ hợp vô nghĩa; cùng lý do đã ghi ở [`../Design/Components/Table.md`](../../../Design/Components/Table.md), mục *API dự kiến*, dòng `state`.
 
 - **Luật 7 — một thực thể cho một màn** — Cấp ở gốc app thì hai màn danh sách mở song song ghi đè truy vấn của nhau, và quay lại màn cũ thấy trạng thái của lần trước. Khai trên page thì store chết cùng màn.
 
-- **Luật 10 — vì sao store giữ mã, không đoán theo bộ lọc, không giữ câu** — Có màn mà hành động đúng sau khi tải hỏng tuỳ nguyên nhân. Màn người dùng lọc theo một vai trò vừa bị xoá: "Thử lại" gửi lại đúng truy vấn đó và hỏng y hệt, chỉ "Xoá bộ lọc" gỡ được. Mất mạng hay 5xx thì ngược lại: "Xoá bộ lọc" vứt bộ lọc người dùng vừa chọn để chữa một sự cố thoáng qua. Suy nguyên nhân từ tham số đã gửi không tách được hai ca đó — chỉ mã tách được. Store giữ **mã** chứ không giữ câu: câu đã hiện ở toast kèm `traceId`, khu lỗi hiện thêm là hai chỗ cho một lỗi ([`fe-api-client.md`](../../../quy-uoc/fe-api-client.md) §2.2). Không phát nguyên `ApiFailureError` cũng vì thế — có `body` trong tay thì dựng câu chỉ tốn một dòng. Lỗi không envelope cho `null` chứ không cho mã phía client suy từ status: mã đó là mã của **câu**, chọn ở `dichLoi`; store tự suy thêm là bản thứ hai của cùng nhánh. Mã đi bằng signal riêng chứ không thêm giá trị vào `state`: `state` là trạng thái vẽ mà `DataTable` hiểu, thêm một giá trị cho mỗi mã thì `DataTable` phải biết mã nghiệp vụ.
+- **Luật 10 — vì sao store giữ mã, không đoán theo bộ lọc, không giữ câu** — Có màn mà hành động đúng sau khi tải hỏng tuỳ nguyên nhân. Màn người dùng lọc theo một vai trò vừa bị xoá: "Thử lại" gửi lại đúng truy vấn đó và hỏng y hệt, chỉ "Xoá bộ lọc" gỡ được. Mất mạng hay 5xx thì ngược lại: "Xoá bộ lọc" vứt bộ lọc người dùng vừa chọn để chữa một sự cố thoáng qua. Suy nguyên nhân từ tham số đã gửi không tách được hai ca đó — chỉ mã tách được. Store giữ **mã** chứ không giữ câu: câu đã hiện ở toast kèm `traceId`, khu lỗi hiện thêm là hai chỗ cho một lỗi ([`fe-api-client.md`](../../../quy-uoc/fe-api-client.md) §2.2). Không phát nguyên `ApiFailureError` cũng vì thế — có `body` trong tay thì dựng câu chỉ tốn một dòng. Lỗi không envelope cho `null` chứ không cho mã phía client suy từ status: mã đó là mã của **câu**, chọn ở `dichLoi`; store tự suy thêm là bản thứ hai của cùng nhánh. Mã đi bằng signal riêng chứ không thêm giá trị vào `state`: `state` là trạng thái vẽ mà `Table` hiểu, thêm một giá trị cho mỗi mã thì `Table` phải biết mã nghiệp vụ.
 
 - **Vì sao store không biết endpoint** — Biết endpoint thì store không dùng lại được cho màn thứ hai. Query param là dữ liệu người dùng gõ được — `?page=-5` sẽ tới — nên `soNguyenDuong` bỏ giá trị sai dạng.
 
@@ -338,37 +333,19 @@ Không có luật này thì F1 và F2 chỉ là gợi ý: bất kỳ ai gặp li
 
 - **Vì sao không dùng `linterOptions.noInlineConfig`** Tuỳ chọn đó bịt cả hai dạng ngay trong ESLint, nhưng nó tắt luôn **mọi** comment `eslint-disable`, kể cả dạng tắt một rule ngoài danh sách trên — thứ luật này cố ý cho phép ([`05-gate.md`](../trien-khai/05-gate.md) §8.1). Bật nó là đổi luật F3 từ "cấm tắt rule ranh giới" thành "cấm tắt mọi rule"; quyết định đó không thuộc về việc vá cổng.
 
-
 Đánh đổi của F3 nói thẳng: nó **sẽ** gây khó chịu đúng vào lúc người ta đang vội. Đó là chủ đích. Một hàng rào chỉ có tác dụng khi việc vượt qua nó đắt hơn việc đi vòng.
 
-### 4.6 Zone `sharedUiZones` — `shared/ui/` không import `shared/components/` — luật F24
+### 4.6 Zone `sharedUiZones` — hết áp dụng
 
-- **Vì sao cần zone riêng** — F1 chỉ canh `core/`, nên một import từ `shared/ui/` sang `shared/components/` không chạm zone nào của F1 hay F2.
-
-> **Bẫy flat config — khối sau thay khối trước** — Trong flat config, hai khối cùng khai `import/no-restricted-paths` cho một file thì tuỳ chọn của khối sau **thay** tuỳ chọn của khối trước, không cộng dồn: zone của khối trước biến mất và lint vẫn xanh. Các khối canh những cây rời nhau — `core/`, `shared/`, `platform/`, `modules/` — nên không chồng lên nhau; vì thế `sharedUiZones` nối vào khối `shared/**` của F35 thay vì đứng khối `shared/ui/**` riêng.
-
-Canary theo bẫy resolver ở [`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4.2: tạm import một component từ `shared/components/` vào một file trong `shared/ui/`, thấy lint đỏ đúng thông điệp, rồi hoàn nguyên. Tắt rule này bằng comment bị F3 chặn — cùng tên rule với F1 và F2 ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4.5).
-
-Khối config của cây `shared/`, gom zone của F24 và F35 ([`fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4.6, §4.7). Khối `platform/**` cùng khuôn, `zones: platformLayerZones`:
-
-```typescript
-{
-  files: ['src/app/shared/**/*.ts'],
-  plugins: { import: importPlugin },
-  settings: {
-    'import/resolver': { node: { extensions: ['.ts', '.js'] } },
-  },
-  rules: {
-    'import/no-restricted-paths': ['error', { zones: [...sharedLayerZones, ...sharedUiZones] }],
-  },
-}
-```
+—
 
 ### 4.7 Zone `sharedLayerZones` và `platformLayerZones` — luật F35
 
-- **Vì sao cần** — F1 chỉ canh `core/`, F2 chỉ canh `modules/`, F24 chỉ canh `shared/ui/`. Chiều đi xuống của `shared/` và `platform/` ở §1 không zone nào canh. Thử bằng `npx eslint --stdin` ngày 2026-09-22: một import `platform/` đặt vào `shared/components/` đi qua lint xanh.
-- **Vì sao canary bằng `--stdin`** — `--stdin-filename` cho ESLint tin rằng đoạn mã nằm ở đường dẫn đó, nên resolver phân giải import như với một tệp thật. Canary chạy trên cây thật mà không để lại tệp nào phải hoàn nguyên. F1 và F24 đã thử theo cách này, cùng ngày.
+- **Vì sao cần** — F1 chỉ canh `core/`, F2 chỉ canh `modules/`. Chiều đi xuống của `shared/` và `platform/` ở §1 không zone nào canh. Thử bằng `npx eslint --stdin` ngày 2026-09-22: một import `platform/` đặt vào `shared/components/` đi qua lint xanh.
+- **Vì sao canary bằng `--stdin`** — `--stdin-filename` cho ESLint tin rằng đoạn mã nằm ở đường dẫn đó, nên resolver phân giải import như với một tệp thật. Canary chạy trên cây thật mà không để lại tệp nào phải hoàn nguyên. F1 đã thử theo cách này, cùng ngày.
 - **Vì sao chiều `platform/` → `modules/` cần fixture** — Resolver chỉ phân giải import tới một tệp có thật, và repo Core không bao giờ có `modules/` ([`../../../adr/0032-module-mau-o-du-an-ha-nguon.md`](../../../adr/0032-module-mau-o-du-an-ha-nguon.md)). Thử trên cây thật thì import không phân giải được và zone không bắn — xanh vì mù.
+
+> **Bẫy flat config — khối sau thay khối trước** — Trong flat config, hai khối cùng khai `import/no-restricted-paths` cho một file thì tuỳ chọn của khối sau **thay** tuỳ chọn của khối trước, không cộng dồn: zone của khối trước biến mất và lint vẫn xanh. Các khối canh những cây rời nhau — `core/`, `shared/`, `platform/`, `modules/` — nên không chồng lên nhau.
 
 ## 5. Ngưỡng kích thước file
 

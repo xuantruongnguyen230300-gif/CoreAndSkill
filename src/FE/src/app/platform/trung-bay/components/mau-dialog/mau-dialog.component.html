@@ -1,0 +1,179 @@
+<app-trung-bay-muc
+  ma="dialog"
+  tieuDe="Dialog"
+  moTa="Hộp thoại khai báo, hộp xác nhận và hộp thông báo mở bằng mã. Mỗi hộp mở bằng nút thật; hai mẫu đang xử lý tự đóng sau vài giây vì chúng chặn Escape và nút Huỷ (bấm nền không bao giờ đóng hộp)."
+>
+  <app-trung-bay-hang tieuDe="Kích thước hộp thoại">
+    @for (c of kichCo; track c) {
+      <app-trung-bay-mau [nhan]="'core-dialog · size=' + c">
+        <button coreButton variant="secondary" type="button" (click)="mo(c)">Mở hộp</button>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái của hộp thoại">
+    <app-trung-bay-mau nhan="dirty · dismissAttempted">
+      <button coreButton variant="secondary" type="button" (click)="mo('dirty')">Mở hộp</button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="loading · loadingBlocksClose">
+      <button coreButton variant="secondary" type="button" (click)="mo('loading')">Mở hộp</button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="closable=false">
+      <button coreButton variant="secondary" type="button" (click)="mo('khongDong')">Mở hộp</button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Hộp xác nhận (ba mức, đang xử lý, lỗi)">
+    @for (x of xacNhan; track x.muc) {
+      <app-trung-bay-mau [nhan]="'core-dialog-confirm · severity=' + x.muc">
+        <button coreButton variant="secondary" type="button" (click)="mo('xacNhan-' + x.muc)">
+          Mở hộp
+        </button>
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="requireAcknowledge">
+      <button coreButton variant="secondary" type="button" (click)="mo('xacNhan-ghiNhan')">
+        Mở hộp
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="loading">
+      <button coreButton variant="secondary" type="button" (click)="mo('xacNhan-loading')">
+        Mở hộp
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="error">
+      <button coreButton variant="secondary" type="button" (click)="mo('xacNhan-loi')">
+        Mở hộp
+      </button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Mở bằng mã (DialogService)">
+    @for (t of tone; track t) {
+      <app-trung-bay-mau [nhan]="'DialogService.notify · tone=' + t">
+        <button coreButton variant="secondary" type="button" (click)="thongBao(t)">Mở hộp</button>
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="DialogService.notify · details">
+      <button coreButton variant="secondary" type="button" (click)="thongBao('danger', true)">
+        Mở hộp
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="DialogService.confirm · alternateLabel">
+      <button coreButton variant="secondary" type="button" (click)="hoiBaCach()">Mở hộp</button>
+      @if (ketQua(); as kq) {
+        <p role="status">Kết quả: {{ kq }}</p>
+      }
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  @for (c of kichCo; track c) {
+    <core-dialog [size]="c" [open]="dang() === c" title="Cập nhật thông tin" (closed)="dong()">
+      <p>Các trường có dấu * là bắt buộc.</p>
+      <p>Nội dung của hộp nằm ở đây; chỉ phần thân cuộn, đầu và chân đứng yên.</p>
+      <button coreButton coreDialogFooter type="button" (click)="dong()">
+        {{ 'chung.huy' | translate }}
+      </button>
+      <button coreButton coreDialogFooter variant="primary" type="button" (click)="dong()">
+        {{ 'chung.luu' | translate }}
+      </button>
+    </core-dialog>
+  }
+
+  <core-dialog
+    [open]="dang() === 'dirty'"
+    size="sm"
+    title="Sửa họ và tên"
+    dirty
+    (closed)="dong()"
+    (dismissAttempted)="hoiRoi.set(true)"
+  >
+    <core-form-field label="Họ và tên">
+      <input coreInput type="text" />
+    </core-form-field>
+    <button coreButton coreDialogFooter type="button" (click)="hoiRoi.set(true)">
+      {{ 'chung.huy' | translate }}
+    </button>
+    <button coreButton coreDialogFooter variant="primary" type="button" (click)="dong()">
+      {{ 'chung.luu' | translate }}
+    </button>
+  </core-dialog>
+  <core-dialog-confirm
+    [open]="hoiRoi()"
+    severity="ask"
+    title="Rời khỏi biểu mẫu khi chưa lưu?"
+    message="Thay đổi của bạn sẽ mất nếu rời đi."
+    confirmLabel="Rời khỏi"
+    cancelLabel="Ở lại"
+    (confirmed)="dong()"
+    (cancelled)="hoiRoi.set(false)"
+  />
+
+  <core-dialog
+    [open]="dang() === 'loading'"
+    size="sm"
+    title="Đang lưu thay đổi"
+    description="Hộp tự đóng sau vài giây."
+    loading
+    loadingBlocksClose
+    (closed)="dong()"
+  >
+    <p>Escape và nút Huỷ bị chặn trong lúc đang ghi; bấm nền không đóng hộp ở bất kỳ lúc nào.</p>
+    <button coreButton coreDialogFooter variant="primary" type="button" loading>
+      {{ 'chung.luu' | translate }}
+    </button>
+  </core-dialog>
+
+  <core-dialog
+    [open]="dang() === 'khongDong'"
+    size="sm"
+    title="Hộp không có nút Đóng ở đầu"
+    [closable]="false"
+    (closed)="dong()"
+  >
+    <p>Bấm nền không đóng hộp; Escape và nút ở chân là đường ra rõ ràng.</p>
+    <button coreButton coreDialogFooter variant="primary" type="button" (click)="dong()">
+      {{ 'chung.dong' | translate }}
+    </button>
+  </core-dialog>
+
+  @for (x of xacNhan; track x.muc) {
+    <core-dialog-confirm
+      [open]="dang() === 'xacNhan-' + x.muc"
+      [severity]="x.muc"
+      [title]="x.tieuDe"
+      [message]="x.moTa"
+      [confirmLabel]="x.nut"
+      (confirmed)="dong()"
+      (cancelled)="dong()"
+    />
+  }
+  <core-dialog-confirm
+    [open]="dang() === 'xacNhan-ghiNhan'"
+    severity="danger"
+    title="Xoá vai trò Kế toán?"
+    message="Vai trò bị xoá vĩnh viễn và không lấy lại được."
+    confirmLabel="Xoá vai trò"
+    requireAcknowledge="Tôi hiểu thao tác này không hoàn tác được"
+    (confirmed)="dong()"
+    (cancelled)="dong()"
+  />
+  <core-dialog-confirm
+    [open]="dang() === 'xacNhan-loading'"
+    severity="warning"
+    title="Khoá tài khoản Nguyễn Văn An?"
+    message="Đang xử lý; hộp tự đóng sau vài giây. Nút huỷ bị khoá trong lúc này."
+    confirmLabel="Khoá tài khoản"
+    loading
+    (cancelled)="dong()"
+  />
+  <core-dialog-confirm
+    [open]="dang() === 'xacNhan-loi'"
+    severity="danger"
+    title="Xoá vai trò Kế toán?"
+    message="Vai trò bị xoá vĩnh viễn và không lấy lại được."
+    confirmLabel="Xoá vai trò"
+    error="Không xoá được vai trò. Hãy thử lại."
+    (cancelled)="dong()"
+  />
+</app-trung-bay-muc>

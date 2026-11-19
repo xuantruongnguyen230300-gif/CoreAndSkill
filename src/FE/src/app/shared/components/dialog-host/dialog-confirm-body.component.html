@@ -1,0 +1,49 @@
+<core-dialog-layout [title]="title()" [description]="message()" [tone]="tone()" [closable]="false">
+  @if (requireAcknowledge(); as nhan) {
+    <core-checkbox
+      [label]="nhan"
+      [checked]="daDanhDau()"
+      (toggled)="daDanhDau.set($event.checked)"
+    />
+  }
+  <!-- Dòng lỗi: MỘT dòng chữ kèm icon, giữ chỗ cố định một dòng chữ — hiện lỗi không làm hộp đổi chiều cao
+       (Dialog.md bảng *Dòng lỗi của hộp xác nhận*, mục *Trạng thái*). -->
+  <div class="core-dialog__error">
+    <div coreLiveRegion="assertive">
+      @if (error(); as loi) {
+        <p class="core-dialog__error-text">
+          <core-icon class="core-dialog__error-icon" name="error" />{{ loi }}
+        </p>
+      }
+    </div>
+  </div>
+  <!-- Chân dồn phải: Huỷ trước, lựa chọn thứ ba giữa, nút chính ngoài cùng phải (ADR-0143 quyết định 7). Mức `danger`
+       dùng nút `danger`, nền đỏ đặc trong chân hộp (dialog.scss). Focus lúc mở vào Huỷ (data-autofocus) — Enter theo
+       phản xạ vô hại. -->
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button
+      coreButton
+      type="button"
+      data-autofocus
+      [disabled]="loading()"
+      (click)="cancelled.emit()"
+    >
+      {{ cancelLabel() ?? ('chung.huy' | translate) }}
+    </button>
+    @if (alternateLabel(); as nhan) {
+      <button coreButton type="button" (click)="alternated.emit()">
+        {{ nhan }}
+      </button>
+    }
+    <button
+      coreButton
+      type="button"
+      [variant]="severity() === 'danger' ? 'danger' : 'primary'"
+      [loading]="loading()"
+      [disabled]="khoaXacNhan()"
+      (click)="xacNhan()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </ng-container>
+</core-dialog-layout>

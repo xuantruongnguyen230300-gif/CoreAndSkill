@@ -1,0 +1,27 @@
+// Mặc định của token tầng component `data-grid` (fe-ui-conventions.md §3.7; Design/Components/DataGrid.md mục *Token
+// dùng* và *Kích thước*; số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS.
+@use '../toolbar/token' as tb;
+@use '../pagination/token' as pg;
+
+$bg: var(--core-data-grid-bg, var(--core-color-bg-surface));
+$row-height: var(--core-data-grid-row-height, var(--core-size-row-md));
+$header-height: var(--core-data-grid-header-height, var(--core-size-row-header));
+$scroll-min-height: var(--core-data-grid-scroll-min-height, var(--core-layout-scroll-region-min));
+$row-border: var(--core-data-grid-row-border, var(--core-color-border-subtle));
+$row-hover-bg: var(--core-data-grid-row-hover-bg, var(--core-color-bg-surface-hover));
+$row-selected-bg: var(--core-data-grid-row-selected-bg, var(--core-color-bg-selected));
+$pin-offset: var(--core-data-grid-pin-offset, 2.5rem);
+$actions-width: var(--core-data-grid-actions-width, 4.75rem);
+// Đổi cỡ cột (DataGrid.md *Kích thước*; ADR-0150 quyết định 2): bí danh ngữ nghĩa `--core-layout-column-*` (DESIGN.md §12.3).
+$col-min-width: var(--core-data-grid-col-min-width, var(--core-layout-column-min));
+$col-max-width: var(--core-data-grid-col-max-width, var(--core-layout-column-max));
+$col-step: var(--core-data-grid-col-step, var(--core-layout-column-step));
+// Liên kết trong ô (DataGrid.md *Trạng thái*): trỏ token ngữ nghĩa `text-link`; hover trùng `text-link` (DESIGN.md §12.3).
+$link-text: var(--core-data-grid-link-text, var(--core-color-text-link));
+$link-text-hover: var(--core-data-grid-link-text-hover, var(--core-color-text-link-hover));
+// Sàn chiều cao của khung (ListScreen.md §4 đường lui, DataGrid.md *Kích thước*): thanh công cụ + sàn vùng cuộn + thanh
+// phân trang + vạch trên của thanh phân trang. Khung không viền nên không cộng viền ngoài. Hai dải đọc token của chính
+// chúng — không chép số.
+$min-height: calc(
+  #{tb.$height} + #{$scroll-min-height} + #{pg.$height} + var(--core-border-width-default)
+);

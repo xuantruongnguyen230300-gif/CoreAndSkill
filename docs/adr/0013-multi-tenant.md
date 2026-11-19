@@ -6,9 +6,11 @@ verified: chua-doi-chieu
 
 # ADR-0013 — Multi-tenant bằng cột phân biệt, cách ly tuyệt đối, một tài khoản một tenant
 
-> **Trạng thái:** Đã chấp nhận (2026-09-08)
+> **Trạng thái:** Đã chấp nhận (2026-09-08) · Sửa một phần bởi ADR-0159 (2026-11-18)
 >
 > Thay thế mục "chưa làm multi-tenant ở v1" ở [`0001-modular-monolith.md`](0001-modular-monolith.md) và [`../wiki-core/be/01-core-components.md`](../wiki-core/be/01-core-components.md) §Áp dụng. Multi-tenant nay **nằm trong phạm vi v1**.
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): tài khoản vận hành đổi đơn vị làm việc giữa phiên và đọc, ghi dữ liệu nghiệp vụ của đơn vị đó; mô hình cột `TenantId` cộng bộ lọc giữ nguyên.
 
 ## Bối cảnh
 

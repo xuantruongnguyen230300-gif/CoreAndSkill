@@ -1,0 +1,11 @@
+// Mặc định của token tầng component `progress` (fe-ui-conventions.md §3.7; Design/Components/Progress.md mục *Token
+// dùng*). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use '../token' as tp;`.
+// Tương phản phần đã đạt với rãnh: DESIGN.md §12.6 (ngưỡng 3:1, WCAG 1.4.11).
+
+$track: var(--core-progress-track, var(--core-color-bg-muted));
+$fill: var(--core-progress-fill, var(--core-color-icon-primary));
+$fill-success: var(--core-progress-fill-success, var(--core-color-icon-success));
+$fill-warning: var(--core-progress-fill-warning, var(--core-color-icon-warning));
+$fill-danger: var(--core-progress-fill-danger, var(--core-color-icon-danger));
+$radius: var(--core-progress-radius, var(--core-radius-pill));
+$height: var(--core-progress-height, var(--core-space-2));

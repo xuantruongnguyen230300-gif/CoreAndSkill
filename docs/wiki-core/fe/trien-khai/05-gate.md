@@ -54,15 +54,13 @@ Thứ tự chạy đúng — **script → lint → test → build → lưới gi
 
 ### 3.1 Cổng chạy bằng script
 
-Mỗi section của `scripts/fe-gate.sh` có đúng một dòng ở đây; dòng không có section là luật đã khai mà chưa gì ép (§7).
+Mỗi section của `scripts/fe-gate.sh` có đúng một dòng ở đây; dòng không có section là luật đã khai mà chưa gì ép (§7), hoặc là cổng chạy ở chỗ khác mà cột *Lệnh ở* nói rõ (F80, F81, F82).
 
 | Mã | Lệnh ở | Bật ở pha |
 | --- | --- | --- |
 | **F3** | §8.1 | F0 |
 | **F4** | [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4.4; bẫy §8.2 | F0 |
-| **F5** | §8.3 | F1 |
-| **F6** | §8.4 | F1 |
-| **F7** | [`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §3.2; bẫy §8.5 | F1 |
+| **F71** | §8.4 (bảng miễn trừ theo tệp); bẫy §8.5 | Lô gỡ PrimeNG — thay F6, F7 |
 | **F8** | Vế 1: [`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §5.2, bẫy §8.6; vế 2: §8.6 | F2 |
 | **F9** | [`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §1.4 | F0 |
 | **F10** | [`../../../quy-uoc/fe-api-client.md`](../../../quy-uoc/fe-api-client.md) §4.3; bẫy §8.7 | F0 |
@@ -76,14 +74,18 @@ Mỗi section của `scripts/fe-gate.sh` có đúng một dòng ở đây; dòng
 | **F23** | **Chưa có section.** Lệnh dự kiến §8.15; hành vi khi thư mục vắng: [`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §5.3 | F2 — cùng lúc với F8 |
 | **F25** | — | Không theo pha |
 | **F27** | — | Không theo pha |
-| **F29** | §8.12 | Không theo pha |
 | **F36** | — | Đóng cùng lượt thi công [ADR-0063](../../../adr/0063-locale-id-den-tu-seam-core-i18n.md), không theo pha |
 | **F38** | — | Không theo pha |
 | **F45** | — | Không theo pha |
 | **F42** | **Chưa có section.** Phép dò dự kiến: ô *Ép bằng gì* của dòng F42 ở [`../../../RULES-FE.md`](../../../RULES-FE.md) | Không theo pha — dựng cùng lượt sửa code cho khớp F42; code hôm nay lệch, nên dựng trước bản sửa thì đỏ ngay |
 | **F52** | **Chưa có section.** Phép dò dự kiến: ô *Ép bằng gì* của dòng F52 | Không theo pha — dựng cùng lượt dựng `core/http/retry.ts`, khi service đầu tiên cần retry ([`../../../quy-uoc/fe-api-client.md`](../../../quy-uoc/fe-api-client.md), bảng đầu tệp) |
-| **F53** | **Chưa có section.** Phép dò dự kiến: ô *Ép bằng gì* của dòng F53 | Không theo pha — dựng sau section F42: chốt chống xanh rỗng của F53 đòi đọc được `TIMEOUT_XUAT_FILE` |
+| **F53** | **Chưa có section.** Phép dò dự kiến: ô *Ép bằng gì* của dòng F53 | Không theo pha — chốt chống xanh rỗng của F53 đòi đọc được `TIMEOUT_XUAT_FILE`, hằng đã có ở `src/FE/src/app/core/http/timeout.ts` (đối chiếu 2026-11-10); dựng khi vi phạm thật lặp lại ([ADR-0114](../../../adr/0114-bo-so-no-luat-ve-rules-viec-ton-sang-issues-review-khong-sinh-viec-stop-chan-review-mot-lan-go-nhanh-chua-co-src.md) quyết định 3) |
 | **F58** | — (đặc tả §8.16) | Không theo pha — dựng 2026-10-08, cùng lượt gom hằng điểm ngắt về `core/theme/diem-ngat.ts` và đổi `@media` độ rộng sang mixin |
+| **F78** | — (section nhỏ gọi hai bộ sinh ở chế độ `--kiem`: `scripts/sinh-token.mjs`, `scripts/sinh-icon.mjs`; icon chỉ so tên) | Không theo pha — dựng 2026-11-16, thay chỗ chặn sửa tay mà `--kiem` của công cụ chép từng giữ |
+| **F79** | — (khuôn F71: bộ dò `scripts/fe-do-gia-tri-viet-cung.mjs --chi backdrop-filter`, không bảng miễn trừ) | Không theo pha — dựng 2026-11-16, ADR-0146 quyết định 7 |
+| **F80** | **Không phải section của `fe-gate.sh`:** mục `§28` của `.claude/check-docs.sh` (thư mục `shared/components/` ↔ spec sống ↔ hàng §3.2) | Không theo pha — dựng 2026-11-16 |
+| **F81** | **Không phải section của `fe-gate.sh`:** mục `§29` của `.claude/check-docs.sh` (dòng *Mốc nguồn* của spec sống) | Không theo pha — dựng 2026-11-16 |
+| **F82** | **Không phải section của `fe-gate.sh`, không chạy ở CI:** `npm run e2e:hieu-nang`, ngưỡng và cách chạy ở ô *Ép bằng gì* của dòng F82 ở [`../../../RULES-FE.md`](../../../RULES-FE.md) | Chỉ máy dev — lên CI khi có mười lượt đo nền trên runner (ADR-0146 quyết định 11, bài học §6.5) |
 
 **Canary có tệp giữ lại** — `scripts/tests/fe-gate-f<mã>.test.sh`, mã nào có thì đếm bằng `ls scripts/tests/`, đừng chép
 danh sách. Mỗi tệp chép `src/FE/src` ra ngoài cây (`_fixture-that.sh`) hoặc dựng fixture tối giản, cắm đúng một vi phạm
@@ -97,7 +99,6 @@ quy: một mẫu dò bị nới sau đó vẫn qua được PR.
 | --- | --- | --- |
 | **F1** | §5 bước 2; vùng cấu hình: [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4.2 | F0 |
 | **F2** | §5 bước 2; vùng cấu hình: [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4.3 | Cấu hình từ F0; **ép thật** khi có module nghiệp vụ đầu tiên — sau F3, ở dự án hạ nguồn ([`00-lo-trinh-tong-the.md`](00-lo-trinh-tong-the.md) §4.1) |
-| **F24** | §5 bước 2; vùng cấu hình: [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4.6 | F0 |
 | **F13** | §5 bước 4b; bẫy §8.10 | F0 |
 | **F14** | §5 bước 4b; bẫy §8.11 | F3 |
 | **F54** | §5 bước 4a | Chốt và thi công 2026-10-06 — việc F3 của [ADR-0116](../../../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md). CI đã chạy bước này chưa: cột trạng thái hàng F54 ở [`../../../RULES-FE.md`](../../../RULES-FE.md) |
@@ -191,14 +192,20 @@ bash scripts/fe-gate.sh
 ls scripts/tests/*.test.sh
 bash scripts/tests/fe-gate-f3.test.sh    # và từng tệp còn lại trong danh sách ở dòng trên
 
-# 2. Cổng lint (F1, F2, F24, F35; F17 một phần — §3.3)
+# 2. Cổng lint (F1, F2, F35; F17 một phần — §3.3)
 cd src/FE && npx ng lint
 
-# 3. Bộ test — Karma + Jasmine trên ChromeHeadless
-npx ng test --watch=false --browsers=ChromeHeadless
+# 2b. Chromium do Playwright cài, đúng bản ghim trong package.json — unit test (bước 3, 3b) và lưới
+#     giao diện (bước 5c) dùng chung. Máy CI Linux thêm --with-deps. Máy dev đã cài thì bỏ qua được.
+npx playwright install chromium
 
-# 3b. Sàn coverage nhánh theo tầng (F15) — sàn chỉ khai ở src/FE/karma.conf.js, hằng SAN_NHANH
-npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+# 3. Bộ test — Vitest qua builder @angular/build:unit-test, mọi spec trong Chromium headless của
+#    Playwright. Biến CHROME_BIN có giá trị thì builder khởi chạy tệp đó thay Chromium của Playwright;
+#    CI đặt rỗng ở bước 3 và 3b
+npx ng test --watch=false
+
+# 3b. Sàn coverage nhánh theo tầng (F15) — sàn chỉ khai ở src/FE/vitest.config.ts, hằng SAN_NHANH
+npx ng test --watch=false --coverage
 
 # 4a. Canary F54 — chưa có tệp bản cài thì build production phải HỎNG, và đầu ra phải nêu tên
 #     tệp đó. Build XANH ở bước này là cổng ĐỎ: cơ chế F54 đã bị gỡ khỏi angular.json.
@@ -215,8 +222,7 @@ rm src/environments/environment.ban-cai.ts
 # 5a. Kiểu của lưới giao diện (F56) — Playwright không kiểm kiểu: dữ liệu giả lệch DTO chỉ đỏ ở đây
 npm run e2e:kieu
 
-# 5b. Chromium do Playwright cài, đúng bản ghim trong package.json — máy CI Linux thêm --with-deps
-npx playwright install chromium
+# 5b. Chromium của Playwright — đã cài ở bước 2b, không chạy lại
 
 # 5c. Lưới giao diện (F56, F57; F17 phần axe) — webServer của playwright.config.ts tự dựng
 #     ng serve --configuration e2e. Bốn project khung nhìn × theme: rong-sang chạy mọi spec, kể cả
@@ -235,9 +241,9 @@ Bước 4a viết bằng `if`, không bằng `!` đứng trước lệnh: bash b
 
 **Đọc từng kết quả.** Các lệnh trên cố ý viết thành từng dòng riêng chứ không nối bằng dấu chấm phẩy — nối như vậy là tái tạo đúng chế độ hỏng ở §4.1.
 
-Nếu môi trường chưa trỏ được tới trình duyệt, bước 3 hỏng với thông báo không tìm thấy trình duyệt. Đó là **lỗi môi trường**, không phải cổng đỏ — nhưng cũng **không** phải cổng xanh.
+Nếu Chromium của Playwright chưa cài — bỏ bước 2b — bước 3 hỏng với thông báo không tìm thấy trình duyệt. Đó là **lỗi môi trường**, không phải cổng đỏ — nhưng cũng **không** phải cổng xanh.
 
-> 📖 Bộ chạy test và toolchain đã chốt: [`../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md). File này không chép số phiên bản.
+> 📖 Bộ chạy test và toolchain đã chốt: [`../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md); cấu hình bộ chạy, bước 2b, 3, 3b: [`../../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md`](../../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md). File này không chép số phiên bản.
 
 ---
 
@@ -331,7 +337,7 @@ Mảng tên module khai ở `src/FE/eslint.boundaries.cjs`; `eslint.config.js` `
 > Repo Core không bao giờ có `modules/` ([ADR-0032](../../../adr/0032-module-mau-o-du-an-ha-nguon.md)), nên với
 > chính repo Core, F4 **PASS vĩnh viễn theo thiết kế** — không phải vì cổng mù. Một dự án hạ nguồn
 > ở trạng thái trước module đầu tiên cũng PASS vì cùng lý do, tạm thời. Đây là **ngoại lệ có tên
-> của riêng F4**: các allowlist đọc từ bảng chủ ở F3/F5/F11 vẫn phải đỏ khi đọc ra 0 phần tử — với
+> của riêng F4**: các allowlist đọc từ bảng chủ ở F3/F11 vẫn phải đỏ khi đọc ra 0 phần tử — với
 > chúng, rỗng luôn là dấu hiệu nguồn đọc hỏng, không phải trạng thái nghiệp vụ hợp lệ. Đừng suy
 > rộng ngoại lệ này sang cổng khác.
 >
@@ -342,46 +348,49 @@ Mảng tên module khai ở `src/FE/eslint.boundaries.cjs`; `eslint.config.js` `
 
 Cả hai đều là "cổng xanh vì không kiểm gì cả" — dạng hỏng mà toàn bộ file này tồn tại để chống.
 
-### 8.3 F5 — allowlist theo đường dẫn
+### 8.3 F5 — hết áp dụng
 
-Đường dẫn được phép chạm thư viện UI khai ở **đúng một chỗ**: bảng ở [`../05-component-library.md`](../05-component-library.md) §2.4, dưới tiêu đề mở đầu bằng `Allowlist import thư viện UI`. Script đọc các dòng ✔ của bảng đó lúc chạy:
+Luật F5 hết áp dụng ngày 2026-11-10, cùng lô gỡ PrimeNG ([ADR-0131](../../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 14): không còn thư viện UI nào để bọc. Lệnh và bảng allowlist của mục này đã gỡ. Số mục giữ để số các mục sau không đổi.
+
+### 8.4 F71 — giá trị viết cứng: bảng miễn trừ theo tệp, và cách dò
+
+Luật F71 thay F6, F7 ([ADR-0132](../../../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 8). Section `F71` của `scripts/fe-gate.sh` đọc bảng dưới đây lúc chạy, rồi gọi bộ dò `scripts/fe-do-gia-tri-viet-cung.mjs` với từng dòng bảng làm một tham số miễn trừ. Phạm vi và điều bị cấm ở dòng F71 của [`../../../RULES-FE.md`](../../../RULES-FE.md) §7; ở đây chỉ giữ bảng và cách dò.
+
+Miễn trừ **chỉ theo tệp nêu tên ở bảng này** — không có lối miễn từng dòng, không có chú thích miễn. Tệp khác cần một literal thì đó là câu hỏi cho `docs/Design/DESIGN.md` (một token mới), không phải một dòng mới ở bảng.
+
+#### Miễn trừ F71 theo tệp
+
+Cột đầu: **một** đường dẫn trong dấu backtick, tính từ `src/FE/`; dấu `*` khớp trong một tên tệp, không vượt qua `/`. Hai cột sau: `✔` là tệp được miễn loại đó. Dòng không có `✔` nào là đỏ — một dòng miễn không miễn gì là dòng viết sai. Đường dẫn chưa có tệp thật không làm cổng đỏ: bảng nêu tên trước khi tệp được dựng.
+
+| Tệp | Miễn màu | Miễn `px` |
+| --- | --- | --- |
+| `src/styles/_font.scss` | | ✔ |
+| `src/styles/_spacing.scss` | | ✔ |
+| `src/styles/sinh-nguyen-thuy.css` | ✔ | ✔ |
+
+`sinh-nguyen-thuy.css` là tầng nguyên thuỷ do bộ sinh token phát từ bảng máy đọc của `DESIGN.md`: tệp duy nhất trong `src/` được mang literal giá trị token ([ADR-0144](../../../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 1, 2), nên đứng ở bảng này vĩnh viễn như miễn trừ có tên; cổng *CSS sinh khớp bảng token* canh nội dung của nó.
+
+Hai dòng đầu là mã riêng còn giữ literal hình học: `_spacing.scss` khai thang điểm ngắt bằng `px` ([`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §7); `_font.scss` khai `@font-face`. Dòng của tệp nào gỡ cùng lượt tệp đó bị xoá.
+
+Token tầng component không có dòng miễn: partial `_token.scss` cạnh component chỉ mang bí danh `var()` ([ADR-0138](../../../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md)). Bộ dò không có tham số miễn cho tệp tầng component nào.
+
+Bảng đọc ra 0 dòng là **đỏ**, không phải "không miễn gì" ([RULES-CHUNG.md](../../../RULES-CHUNG.md) luật T6): tiêu đề đổi chữ hay bảng bị dời thì phép đọc trả rỗng, và một cổng coi rỗng là sạch thì mù.
+
+Cách dò, lệnh chạy tay chạy được ngay từ gốc repo (chỉ liệt kê, không sửa gì):
 
 ```bash
-# Luật F5 — PASS khi lệnh cuối không in dòng nào.
-BANG=docs/wiki-core/fe/05-component-library.md
-MAU=$(awk '/Allowlist import thư viện UI/ { f = 1; next }
-           /^#/ { f = 0 }
-           f && /^\| `/ && /✔/' "$BANG" \
-      | cut -d'`' -f2 | sed -e 's#/\*\*$#/#' -e 's#^#^src/FE/#' | paste -sd'|' -)
-[ -n "$MAU" ] || { echo "F5: không đọc được allowlist từ $BANG"; exit 1; }
-[ -d src/FE/src/app ] || { echo "F5: không có src/FE/src/app để quét"; exit 1; }
-grep -rn "from 'primeng/" src/FE/src/app --include='*.ts' | grep -v '\.spec\.ts:' | grep -vE "$MAU"
+node scripts/fe-do-gia-tri-viet-cung.mjs --goc src/FE --mien-px src/styles/_spacing.scss --mien-px src/styles/_font.scss
 ```
 
-Quy ước của bảng chủ mà lệnh dựa vào: cột đầu là **một** đường dẫn trong dấu backtick, tính từ `src/FE/`; thư mục kết thúc bằng `/**`, tệp ghi đúng tên. Đổi quy ước đó là sửa lệnh cùng lượt.
+Dòng cuối của output ghi số tệp đã quét và số vi phạm theo từng loại; số tệp bằng 0 là mã thoát 2, không phải xanh.
 
-Allowlist theo **đường dẫn cụ thể**, không theo mẫu tên file — một allowlist dạng "mọi file có `ui` trong tên" tha nhầm bất cứ file nào ai đó đặt tên khéo.
+### 8.5 F71 — miễn trừ theo CÚ PHÁP, không theo giá trị
 
-Trước khi tin mục này: mỗi đường dẫn trong allowlist phải có mặt trong sơ đồ thư mục ở [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2. Cổng khoá một đường dẫn không tồn tại là cổng luôn xanh vì không có gì rơi vào vùng nó canh.
+Chỉ tha đúng một dạng: đọc token ra rồi pha alpha — `rgb(var(--x) / a)`. **Không** tha theo giá trị, kể cả những giá trị trông vô hại — lý do đầy đủ ở [`../04-design-token-system.md`](../04-design-token-system.md) §6.2.
 
-### 8.4 F6 — hex literal trong SCSS
+**Bẫy khi hiện thực:** phải **gỡ dạng được phép ra khỏi dòng trước, rồi mới hỏi lại phần còn lại**. Nếu chỉ loại bỏ những dòng *có chứa* dạng hợp lệ, một dòng vừa có dạng hợp lệ vừa có một literal trần sẽ được tha nhầm nguyên dòng. Bản của bộ dò gỡ dạng ấy khỏi dòng **trước mọi phép hỏi** — màu và `px` — chứ không chỉ trước phép hỏi màu.
 
-Nơi duy nhất được giữ literal màu là tệp khai token ([`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §3.3). Cổng loại trừ **đúng tệp đó**, không loại trừ cả thư mục, và quét cả style toàn cục chứ không chỉ `src/app`.
-
-```bash
-# Luật F6 — PASS khi không in ra dòng nào.
-[ -d src/FE/src ] || { echo "F6: không có src/FE/src để quét"; exit 1; }
-grep -rnE '#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b' src/FE/src --include='*.scss' \
-  | grep -v '^src/FE/src/styles/_tokens\.scss:'
-```
-
-Mẫu khớp bốn độ dài mã hex hợp lệ và không khớp nội suy SCSS dạng `#{…}`. Nó **có** khớp một bộ chọn id trông giống mã hex; gặp ca đó thì xử lý theo §9 — loại trừ một đường dẫn cụ thể kèm lý do, không nới mẫu.
-
-### 8.5 F7 — miễn trừ theo CÚ PHÁP, không theo giá trị
-
-Chỉ tha đúng một dạng: đọc token ra rồi pha alpha. **Không** tha theo giá trị, kể cả những giá trị trông vô hại — lý do đầy đủ ở [`../04-design-token-system.md`](../04-design-token-system.md) §6.2.
-
-**Bẫy khi hiện thực:** phải **gỡ dạng được phép ra khỏi dòng trước, rồi mới hỏi lại phần còn lại**. Nếu chỉ loại bỏ những dòng *có chứa* dạng hợp lệ, một dòng vừa có dạng hợp lệ vừa có một literal trần sẽ được tha nhầm nguyên dòng.
+Bộ dò chỉ gỡ khi tên token đứng ngay trong `var(--…)` và có dấu `/` trước phần alpha; `rgb(var(--x))` không có alpha vẫn bị tính là hàm màu literal.
 
 ### 8.6 F8 — dò dấu thanh, và bẫy số dòng
 
@@ -390,6 +399,15 @@ Cách dò và ba giới hạn: [`../08-i18n.md`](../08-i18n.md) §10.
 Bẫy phải tránh: khi xoá chú thích HTML trước lúc dò, **phải thay chúng bằng đúng số ký tự xuống dòng mà chúng chiếm**. Xoá trắng làm luồng ngắn lại và số dòng báo ra lệch so với file thật — người sửa mở nhầm chỗ, không thấy gì, rồi kết luận cổng báo bậy và bỏ qua nó.
 
 Một cổng chỉ sai số dòng thôi cũng đủ để mất hết uy tín.
+
+**Miễn trừ có tên của vế 1 — thư mục trang trưng bày.** Phạm vi và điều kiện: hàng F8 ở [`../../../RULES-FE.md`](../../../RULES-FE.md). Section hiện thực đúng một nghĩa:
+
+- Tập tệp vế 1 quét là mọi `*.html` dưới `$FE/src/app`, **trừ** tệp có đường dẫn — đúng chuỗi `find "$FE/src/app"` in ra — bắt đầu bằng `$FE/src/app/platform/trung-bay/`, kể cả dấu `/` cuối. Dạng `find`: `-not -path "$FE/src/app/platform/trung-bay/*"` — `*` của `-path` khớp cả `/`, nên mọi độ sâu được miễn. Không so tên thư mục: `platform/trung-bay-khac/`, `shared/components/trung-bay/` vẫn bị quét.
+- Đường dẫn miễn khai **một** biến trong section, chú thích trỏ về hàng F8; không đọc từ bảng, vì danh sách chỉ có một mục.
+- Chốt chống xanh rỗng đếm **sau** khi trừ: không còn tệp nào để quét là đỏ. Dòng `OK` in thêm số tệp được miễn, để người đọc log thấy miễn trừ đang phủ bao nhiêu tệp.
+- Vế 2 không đổi: lệnh trích khoá vẫn đọc mọi `*.ts`, `*.html` dưới `src/app`, kể cả thư mục được miễn.
+
+Ca canary thêm vào `scripts/tests/fe-gate-f8.test.sh`, theo T12: (1) `.html` mang chữ tiếng Việt dưới `platform/trung-bay/`, một tệp ngay dưới thư mục và một tệp ở thư mục con sâu hai tầng → vế 1 xanh; (2) cùng tệp dưới `platform/trung-bay-khac/` → đỏ, nêu đúng tệp và dòng; (3) cùng tệp dưới `shared/components/trung-bay/` → đỏ; (4) `.html` dưới `platform/trung-bay/` dùng một khoá literal không có trong `vi.json` qua `| translate` → đỏ ở vế 2; (5) cây chỉ có `.html` dưới `platform/trung-bay/` → đỏ ở chốt chống xanh rỗng.
 
 **Vế thứ hai của F8 — khoá dịch literal phải có trong tệp dịch.** Câu luật F8 là "mọi câu đến từ i18n". Một khoá không có trong `vi.json` thì hiện ra thành chính chuỗi khoá, nghĩa là câu đó không đến từ i18n, dù template sạch dấu thanh. Đây là phép kiểm hàng đầu ở [`../08-i18n.md`](../08-i18n.md) §9. Section F8 của script chạy thêm lệnh này:
 
@@ -414,7 +432,7 @@ KHOA_DUNG=$(find src/FE/src/app \( -name '*.ts' -o -name '*.html' \) -not -name 
 comm -23 <(printf '%s\n' "$KHOA_DUNG") <(printf '%s\n' "$KHOA_CO")
 ```
 
-Hai chốt chống xanh rỗng: tệp dịch hỏng cú pháp là **đỏ**, không phải tập khoá rỗng; không trích được khoá nào là **đỏ**, vì code FE luôn có khoá literal. Giới hạn: khoá dựng từ biến hay từ chuỗi mẫu thì lệnh không thấy — đúng cái giá ghi ở [`../08-i18n.md`](../08-i18n.md) §9. Canary: `scripts/tests/fe-gate-f8.test.sh`.
+Hai chốt chống xanh rỗng: tệp dịch hỏng cú pháp là **đỏ**, không phải tập khoá rỗng; không trích được khoá nào là **đỏ**, vì code FE luôn có khoá literal. Giới hạn: khoá dựng từ biến hay từ chuỗi mẫu thì lệnh không thấy — đúng cái giá ghi ở [`../08-i18n.md`](../08-i18n.md) §9; khoá viết literal làm giá trị của một map rồi dịch qua biến (khuôn `*-texts.ts` của component dưới `shared/`) lệnh cũng không thấy, vì không trích giá trị của map — khoá thiếu ở đó chỉ lộ khi màn hiện chuỗi khoá thô. Canary: `scripts/tests/fe-gate-f8.test.sh`.
 
 Vế này là **vế thứ hai của F8**, không có mã riêng — chốt 2026-09-22 ở [`../../../RULES.md`](../../../RULES.md) §7: cùng một câu luật *mọi câu đến từ i18n*, cùng một section, cùng một canary. Tách mã chỉ thêm một hàng sổ mà không thêm cổng nào.
 
@@ -424,20 +442,46 @@ Xem §4.3. Và **loại trừ `*.spec.ts`** — đây là **phạm vi đúng** c
 
 ### 8.8 F11 — component dumb: không tha đường dẫn, chỉ tha token
 
-Layout shell không phải ngoại lệ: phần smart ở `platform/shell`, còn `Sidebar` và `Topbar` là component dumb nhận dữ liệu qua `input()` ([`../05-component-library.md`](../05-component-library.md) §5.2). Cổng này **không tha đường dẫn nào**.
+Layout shell không phải ngoại lệ: phần smart ở `platform/shell`, còn `core-app-shell`, `core-sidenav`, `core-topbar` là component dumb nhận dữ liệu qua `input()` ([`../05-component-library.md`](../05-component-library.md) §5.2). Cổng này **không tha đường dẫn nào**.
 
-Thứ được tha là **token**: component dumb vẫn phải chạm DOM và vòng đời của chính nó, và các token dưới đây không lấy dữ liệu. Cổng đọc bảng này lúc chạy; thêm một token là thêm một dòng kèm lý do, không sửa lệnh.
+Thứ được tha là **token**: component dumb vẫn phải chạm DOM, vòng đời, lớp nổi và component cha của chính nó, và các token dưới đây không lấy dữ liệu. Cổng đọc bảng này lúc chạy; thêm một token là thêm một dòng kèm nhóm và lý do, không sửa lệnh. Token không vào được nhóm nào thì không phải token của component dumb — dừng lại hỏi `architect`.
 
 #### Token được inject trong component dumb — định nghĩa gốc
 
-| Token | Vì sao không lấy dữ liệu |
-| --- | --- |
-| `ElementRef` | Phần tử gốc của chính component — đo kích thước, đặt focus |
-| `DestroyRef` | Dọn đăng ký khi component huỷ |
-| `ChangeDetectorRef` | Báo vòng phát hiện thay đổi của chính component |
-| `Renderer2` | Thao tác DOM qua lớp trừu tượng của Angular |
-| `DOCUMENT` | Tài liệu gốc — gắn và gỡ bộ nghe sự kiện nằm ngoài phần tử gốc |
-| `NgControl` | Control cài `ControlValueAccessor` đọc `invalid && touched` của control chủ trên chính phần tử: `inject(NgControl, { self: true, optional: true })` — `self` để không với lên control của form cha, `optional` cho ca không gắn control. Cách đăng ký CVA đi cùng: [`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §6.1 |
+| Token | Nhóm | Vì sao không lấy dữ liệu |
+| --- | --- | --- |
+| `ElementRef` | DOM, vòng đời | Phần tử gốc của chính component — đo kích thước, đặt focus |
+| `DestroyRef` | DOM, vòng đời | Dọn đăng ký khi component huỷ |
+| `ChangeDetectorRef` | DOM, vòng đời | Báo vòng phát hiện thay đổi của chính component |
+| `Renderer2` | DOM, vòng đời | Thao tác DOM qua lớp trừu tượng của Angular |
+| `DOCUMENT` | DOM, vòng đời | Tài liệu gốc — gắn và gỡ bộ nghe sự kiện nằm ngoài phần tử gốc |
+| `ViewContainerRef` | DOM, vòng đời | Chỗ gắn portal của lớp nổi vào cây view của chính component |
+| `HostAttributeToken` | DOM, vòng đời | Thuộc tính tĩnh của phần tử chủ, đọc một lần lúc dựng — `inject(new HostAttributeToken('id'), { optional: true })`; dạng `new … ('<tên>')` được tha theo lệnh dưới |
+| `PendingTasks` | DOM, vòng đời | Báo Angular một việc chờ của chính component — bộ hẹn giờ hiện, ẩn — để test và SSR chờ nó xong |
+| `NgControl` | Control và cha | Control cài `ControlValueAccessor` đọc `invalid && touched` của control chủ trên chính phần tử: `inject(NgControl, { self: true, optional: true })` — `self` để không với lên control của form cha, `optional` cho ca không gắn control. Cách đăng ký CVA đi cùng: [`../../../quy-uoc/fe-ui-conventions.md`](../../../quy-uoc/fe-ui-conventions.md) §6.1 |
+| `CoreFormField` | Control và cha | Control ghép — ô chọn, chọn ngày — và ô nhập trong khung đọc id, mô tả, trạng thái lỗi của khung trường bao nó; `optional` cho ca đứng ngoài khung |
+| `CoreCheckboxGroup` | Control và cha | Ô đánh dấu đọc tên và giá trị nhóm của nhóm bao nó; `optional` cho ô đứng riêng |
+| `CoreRadioGroup` | Control và cha | Nút chọn một đọc giá trị đang chọn của nhóm bao nó — nút không có nhóm là lỗi lập trình nên không `optional` |
+| `CoreSort` | Control và cha | Ô tiêu đề cột đọc trạng thái sắp xếp của directive `[coreSort]` trên bảng bao nó |
+| `CoreShellState` | Control và cha | Thanh trên, dải điều hướng đọc trạng thái của khung ứng dụng bao chúng — màn hẹp, drawer đang mở, phần đầu trang; `optional` cho thanh, dải đứng ngoài khung ([`../../../Design/Components/AppShell.md`](../../../Design/Components/AppShell.md)) |
+| `CdkMenuTrigger` | Lớp nổi | Directive CDK gắn qua `hostDirectives` trên cùng phần tử, `inject(CdkMenuTrigger, { self: true })` — nút mở menu điều khiển lớp nổi của nó |
+| `Overlay` | Lớp nổi | Dựng lớp nổi của CDK — vị trí, chiến lược cuộn |
+| `Dialog` | Lớp nổi | Dịch vụ hộp thoại của `@angular/cdk/dialog` — mở, đóng lớp nổi |
+| `CoreDialog` | Lớp nổi | Service mở hộp thoại của `shared/components/dialog/`; bảng, trình quản lý chế độ xem mở hộp chọn cột qua nó. Không gọi HTTP, không giữ phiên |
+| `CoreToast` | Lớp nổi | Hàng đợi thông báo của `shared/components/toast/`; chủ thông báo đọc hàng đợi, nơi gọi đẩy chuỗi đã có. Không gọi HTTP |
+| `FocusTrapFactory` | Lớp nổi | Bẫy focus của `@angular/cdk/a11y` — giữ focus trong popover đang mở |
+| `DialogRef` | Lớp nổi | Tay cầm của chính lớp nổi đang chứa component — đóng, trả kết quả |
+| `DIALOG_DATA` | Lớp nổi | Giá trị nơi mở truyền vào lớp nổi lúc mở — đã có sẵn, không tải gì |
+| `DialogService` | Lớp nổi | Service mở hộp thoại của `shared/components/dialog-host/` — mã riêng; không gọi HTTP, không giữ phiên |
+| `OverlayStackService` | Lớp nổi | Chồng lớp nổi dùng chung của hộp thoại (`shared/components/dialog-host/`) — lớp nào trên cùng, `inert`, trả focus |
+| `Injector` | Lớp nổi | Chuyển ngữ cảnh DI cho portal, `afterNextRender`, bộ điều khiển phím của CDK. Lỗ: `injector.get(X)` lấy được mọi token và cổng không thấy — review canh |
+| `Router` | Lớp nổi | Chỉ để **nghe** sự kiện điều hướng: chồng lớp nổi gỡ lớp đã mở trước lượt điều hướng. Điều hướng là việc của tầng smart ([`../05-component-library.md`](../05-component-library.md) §5) — `navigate`, `navigateByUrl` trong `shared/components/` cổng không bắt, review canh |
+| `BreakpointObserver` | Môi trường | Nghe độ rộng khung nhìn qua `@angular/cdk/layout` — khung ứng dụng đổi dải điều hướng thành ngăn kéo dưới điểm ngắt |
+| `CORE_CALENDAR_LABELS` | Môi trường | Nhãn của lịch do nơi ghép cấp — hằng chuỗi, mặc định rỗng; không tải gì |
+| `FORMAT_DEFAULTS` | Môi trường | Mặc định của pipe định dạng — ngôn ngữ, chữ khi rỗng, múi giờ — do nơi ghép cấp; hằng, không tải gì |
+| `LiveAnnouncer` | Môi trường | Đọc thông báo cho trình đọc màn hình — số kết quả, mục đã thêm, bỏ |
+| `LOCALE_ID` | Môi trường | Mã ngôn ngữ do seam `CORE_I18N` cấp (luật F36) — định dạng số theo ngôn ngữ |
+| `TranslateService` | Môi trường | Chuỗi dịch, không dữ liệu nghiệp vụ — cùng nguồn `TranslatePipe` trong template đã đọc; dùng khi chuỗi phải tính trong TypeScript, như câu cho `LiveAnnouncer` |
 
 ```bash
 # Luật F11 — PASS khi lệnh cuối không in dòng nào.
@@ -449,12 +493,15 @@ TOKEN=$(awk '/Token được inject trong component dumb/ { f = 1; next }
 [ -d src/FE/src/app ] || { echo "F11: không có src/FE/src/app để quét"; exit 1; }
 grep -rnE 'inject(<[^()]*>)?\(' src/FE/src/app --include='*.ts' | grep '/shared/components/' | grep -v '\.spec\.ts:' \
   | sed -E "s/inject(<[^()]*>)?\( *($TOKEN)(<[^()]*>)?( *, *\{[^()]*\})? *\)//g" \
+  | sed -E "s/inject\( *new +($TOKEN)\('[^']*'\)( *, *\{[^()]*\})? *\)//g" \
   | grep -E 'inject(<[^()]*>)?\('
 ```
 
-Lệnh **gỡ dạng được tha ra khỏi dòng trước, rồi mới hỏi phần còn lại** — cùng bẫy ở §8.5: loại cả dòng có chứa một token được tha thì một dòng vừa `inject(DestroyRef)` vừa inject một service dữ liệu sẽ được tha nhầm nguyên dòng. Dạng được tha: `inject(Token)`, `inject(Token<…>)`, `inject<…>(Token)`, và mỗi dạng kèm object tuỳ chọn `inject(Token, { … })` — tuỳ chọn không đổi token nào được lấy.
+Lệnh **gỡ dạng được tha ra khỏi dòng trước, rồi mới hỏi phần còn lại** — cùng bẫy ở §8.5: loại cả dòng có chứa một token được tha thì một dòng vừa `inject(DestroyRef)` vừa inject một service dữ liệu sẽ được tha nhầm nguyên dòng. Dạng được tha: `inject(Token)`, `inject(Token<…>)`, `inject<…>(Token)`, `inject(new Token('<chuỗi>'))` — dạng của `HostAttributeToken` —, và mỗi dạng kèm object tuỳ chọn `inject(Token, { … })` — tuỳ chọn không đổi token nào được lấy.
 
-Quét đúng `shared/components/` — **phạm vi câu luật F11 ở [`../../../RULES.md`](../../../RULES.md) §7**, không rộng hơn. Thư mục `shared/ui/` không nằm trong phạm vi: lớp bọc thư viện không phải component dumb theo nghĩa của F11.
+> ✅ CÓ THẬT (đối chiếu 2026-11-10): section `F11` của `scripts/fe-gate.sh` có cả hai dòng `sed` của lệnh trên — chuỗi `s/inject(<[^()]*>)?\( *($TOKEN)` và chuỗi `s/inject\( *new +($TOKEN)`; canary `scripts/tests/fe-gate-f11.test.sh` có ca cho dạng `new <Token>('…')`, cả xanh lẫn đỏ; mọi ca xanh 2026-11-12.
+
+Quét đúng `shared/components/` — **phạm vi câu luật F11 ở [`../../../RULES.md`](../../../RULES.md) §7**, không rộng hơn. Thư mục anh em dưới `shared/` — `directives/`, `forms/` — không nằm trong phạm vi: directive theo quyền inject `AuthService` là đúng vai của nó. Ca canary chứng minh phạm vi đặt vi phạm vào một thư mục anh em có thật như thế, không vào thư mục đã gỡ.
 
 🛑 **Lỗ mù đã biết, ghi ra để không ai tưởng F11 phủ hết.** [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §3.1 áp cùng cấm đoán cho `components/` của **từng feature** (`platform/<feature>/components/`, `modules/<feature>/components/`), nhưng câu luật F11 chỉ nói `shared/components/` nên cổng không quét chúng. Một cổng quét rộng hơn câu luật là cổng chặn thứ không luật nào cấm — [`../../../RULES.md`](../../../RULES.md) §7 phải nới câu luật trước, rồi lệnh trên nới theo cùng lượt. Cho tới lúc đó, component dumb của feature do review người canh.
 
@@ -491,7 +538,7 @@ Ngân sách thường chỉ khai cho phần khởi động; **lazy chunk không 
 
 F3 là lazy chunk đầu tiên của repo (ba màn `platform/quan-tri/`), nên đây là lúc bật ngân sách theo đúng lộ trình. `angular.json` không cho phép chú thích hay trường tuỳ ý trong khối `budgets` (schema kiểm nghiêm ngặt) — số đo và lý do vì vậy ghi **ở đây**, cạnh đúng cổng F14, thay vì trong chính tệp cấu hình.
 
-**Đo lại ngân sách thì đo bằng đúng bước 4b ở §5** — build `production` cần tệp bản cài (luật F54); không có tệp thì lệnh đo hỏng trước khi in kích thước. Hai bảng dưới là số đo có ngày, giữ nguyên.
+**Đo lại ngân sách thì đo bằng đúng bước 4b ở §5** — build `production` cần tệp bản cài (luật F54); không có tệp thì lệnh đo hỏng trước khi in kích thước. Hai bảng dưới là số đo có ngày, giữ nguyên — cả hai đo khi PrimeNG còn cài, trước lô gỡ ngày 2026-11-10; chưa đo lại sau lô.
 
 Đo bằng `npx ng build --configuration production` ngay sau khi F3 xong (2026-09-18):
 
@@ -512,94 +559,28 @@ F3 là lazy chunk đầu tiên của repo (ba màn `platform/quan-tri/`), nên �
 
 **Lỗ mù còn lại, cố ý chưa đóng:** `type: "any"` áp cho **từng tệp kết xuất riêng lẻ** (bundle chunk, và về lý thuyết cả ảnh/css nếu build sinh ra dạng đó) — nó **không** cộng dồn nhiều lazy chunk của cùng một route lại để so với một trần theo-route. Một route tương lai bị chẻ thành nhiều chunk nhỏ, mỗi chunk dưới 450 kB nhưng cộng lại vượt xa, vẫn lọt qua cổng này. Angular CLI không có loại ngân sách "theo route" hay "theo lazy chunk nói riêng" ở bản đang dùng — đây là giới hạn của chính công cụ, không phải thiếu sót khi cấu hình. Ghi ra để không ai tưởng F14 đã phủ hết mọi hình dạng phình to.
 
-### 8.12 F29 — tập sub-preset PrimeNG: sàn là thứ import trực tiếp, trần là bao đóng của gói
+**Ngưỡng theo [ADR-0138](../../../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md) quyết định 8** — người dùng chốt 2026-11-11 siết ngân sách cùng lượt đưa token tầng component ra khỏi CSS toàn cục. Quyết định đó để người dùng chọn *tách stylesheet hay nâng trần* khi một stylesheet component vượt 8 kB; nhánh *nâng trần lỗi lên 10 kB* do phiên chính chốt theo uỷ quyền 2026-11-12 — dòng *Trần lỗi `anyComponentStyle`* ở [`../../../adr/nhat-ky-quyet-dinh.md`](../../../adr/nhat-ky-quyet-dinh.md). ✅ **CÓ THẬT** (đối chiếu 2026-11-12), khối `budgets` của cấu hình `production` trong `src/FE/angular.json`:
 
-Quyết định và cái giá: [`../../../adr/0056-f29-tinh-component-con-duoc-dung-ben-trong.md`](../../../adr/0056-f29-tinh-component-con-duoc-dung-ben-trong.md). Section F29 của script so **ba tập**:
-
-| Tập | Dựng từ | Đỏ khi |
+| Khoản | Ngưỡng | Neo |
 | --- | --- | --- |
-| **Có** | `import … from '@primeuix/themes/aura/<y>'` trong `src/FE/src/app/core/theme/prime-preset.ts` | Rỗng |
-| **Bắt buộc** | `base` cộng sub-preset của mọi `primeng/<x>` import trực tiếp trong `src/FE/src` (không tính `*.spec.ts`) | Một phần tử không có trong tập *có* |
-| **Trần** | `base` cộng sub-preset của mọi module trong bao đóng: bắt đầu từ các module trực tiếp, đọc lệnh `from 'primeng/<y>'` trong `node_modules/primeng/fesm2022/primeng-<x>.mjs`, lặp tới khi không thêm được gì | Một phần tử của tập *có* nằm ngoài trần |
+| `initial` | Cảnh báo 600 kB · lỗi 700 kB | Chuỗi `"maximumWarning": "600kB"`, dòng lỗi ngay dưới |
+| `anyComponentStyle` | Cảnh báo 4 kB · lỗi 8 kB | Chuỗi `"maximumError": "8kB"` |
+| `any` | Cảnh báo 450 kB · lỗi 700 kB | Chuỗi `"maximumWarning": "450kB"`, dòng lỗi ngay dưới |
 
-Đỏ thêm khi: có import `@primeuix/themes/<preset>` gộp (không có đoạn `/<y>` sau tên preset); không đọc được thư mục gói `primeng` hay tệp `primeng-<x>.mjs` của một module trực tiếp; một module trực tiếp không có sub-preset cùng tên (sau khi đổi tên theo bảng dưới) mà cũng không nằm trong bảng thứ hai.
+Số đo đã có của lô 1 đợt Fiori, do `frontend-expert` báo ngày 2026-11-12, kiến trúc sư **chưa đo lại** — lượt ghi không chạy bước 4b vì bước đó chép tệp vào `src/`:
 
-Vế *"component con thật sự dựng ra"* (nút đóng của `Dialog`, ô số dòng của `Paginator`…) **không** có trong tập bắt buộc của script: nó nằm giữa sàn và trần, và chỉ test canh — `src/FE/src/app/core/theme/prime-preset.spec.ts`, chuỗi `sinh biến của`.
-
-Tên module đổi sang tên sub-preset qua bảng thứ nhất; module nằm ở bảng thứ hai thì không mang sub-preset nào. Căn cứ của mọi dòng là gói đã cài: lớp style của từng component PrimeNG khai `name = '<tên theme>'`, và sub-preset tồn tại khi có thư mục `node_modules/@primeuix/themes/dist/aura/<tên>/`.
-
-#### Tên module PrimeNG khác tên sub-preset — định nghĩa gốc
-
-| Module `primeng/…` | Sub-preset `@primeuix/themes/aura/…` | Căn cứ |
+| Stylesheet component — tệp sinh | Kích thước build | Kích thước nguồn (`wc -c`, 2026-11-12) |
 | --- | --- | --- |
-| `table` | `datatable` | `primeng-table.mjs` khai `name = 'datatable'` |
-| `scroller` | `virtualscroller` | `primeng-scroller.mjs` khai `name = 'virtualscroller'` |
+| `src/FE/src/app/shared/components/table/src/table.css` | 8.29 kB — vượt trần cũ 8 kB | 12 895 byte |
+| `src/FE/src/app/shared/components/combobox/src/combobox.css` | 8.14 kB — vượt trần cũ 8 kB | 10 395 byte |
 
-#### Module PrimeNG không có sub-preset — định nghĩa gốc
+Nhánh nâng trần dựa trên việc stylesheet sinh không tách được ([ADR-0139](../../../adr/0139-fiori-1-154-tren-nxt-chep-nguyen-ma-nxt-bang-cong-cu-tat-dinh-tep-sinh-cam-sua-tay-bo-do-hai-tang-so-nxt-va-fiori.md) quyết định 6, 8); lý do đó hết cùng công cụ chép ([ADR-0143](../../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 8). Sau khi gỡ công cụ chép, stylesheet component lớn nhất đo được ở build production nhỏ hơn 8 kB nên trần lỗi đã hạ về 8 kB (đối chiếu 2026-11-16).
 
-| Module `primeng/…` | Vì sao không có sub-preset |
-| --- | --- |
-| `api` | Kiểu và service dùng chung (`MessageService`, `MenuItem`), không phải component |
-| `config` | `providePrimeNG`, `PrimeNG` — cấu hình, không phải component |
-| `base` | Lớp nền của style; sub-preset `base` là token gốc, luôn nằm trong tập bắt buộc bất kể module này |
-| `basecomponent` | Lớp cha của mọi component |
-| `baseeditableholder` | Lớp cha của control nhập liệu |
-| `baseinput` | Lớp cha của ô nhập |
-| `basemodelholder` | Lớp cha giữ giá trị model |
-| `bind` | Directive gắn thuộc tính `pBind` |
-| `dom` | Hàm tiện ích DOM |
-| `utils` | Hàm tiện ích |
-| `usestyle` | Nạp style vào trang |
-| `icons` | Icon SVG dựng sẵn |
-| `autofocus` | Directive đặt focus |
-| `focustrap` | Directive giữ focus |
-| `overlay` | Component lớp nổi nội bộ; `name = 'overlay'` nhưng không có thư mục sub-preset |
-| `fluid` | Component bọc bề rộng; `name = 'fluid'` nhưng không có thư mục sub-preset |
-| `inputicon` | Icon trong ô nhập; `name = 'inputicon'` nhưng không có thư mục sub-preset |
+Số đo trước và sau lượt chuyển của ADR-0138 — `initial` thô và truyền, `styles.css`, mọi stylesheet component vượt cảnh báo — ghi vào đây thành bảng có ngày khi lượt đo cuối chạy bước 4b.
 
-Thêm một dòng vào một trong hai bảng là thêm kèm căn cứ đọc được trong gói. Hai bảng chỉ cần đủ cho **module trực tiếp**: module lạ nằm sâu trong bao đóng chỉ làm trần nhỏ đi, tức cổng đỏ nhầm theo chiều an toàn, không bao giờ xanh nhầm.
+### 8.12 F29 — hết áp dụng
 
-```bash
-# Luật F29 — PASS khi không in dòng nào. Chạy từ gốc repo; cần src/FE/node_modules đã cài.
-BANG=docs/wiki-core/fe/trien-khai/05-gate.md
-PKG=src/FE/node_modules/primeng/fesm2022
-AURA=src/FE/node_modules/@primeuix/themes/dist/aura
-PRESET=src/FE/src/app/core/theme/prime-preset.ts
-DOI_TEN=$(awk '/Tên module PrimeNG khác tên sub-preset/ { f = 1; next } /^#/ { f = 0 }
-               f && /^\| `/' "$BANG" | awk -F'`' '{ print $2 "=" $4 }')
-KHONG_PRESET=$(awk '/Module PrimeNG không có sub-preset/ { f = 1; next } /^#/ { f = 0 }
-                    f && /^\| `/' "$BANG" | cut -d'`' -f2)
-[ -n "$DOI_TEN" ] && [ -n "$KHONG_PRESET" ] || { echo "F29: không đọc được hai bảng từ $BANG"; exit 1; }
-[ -d "$PKG" ] && [ -d "$AURA" ] || { echo "F29: chưa cài primeng / @primeuix/themes"; exit 1; }
-ten_preset() { printf '%s\n' "$DOI_TEN" | awk -F= -v m="$1" '$1 == m { print $2; d = 1 } END { if (!d) print m }'; }
-khong_preset() { printf '%s\n' "$KHONG_PRESET" | grep -qx "$1"; }
-TRUC_TIEP=$(grep -rhoE "from '(primeng/[a-z0-9-]+)'" src/FE/src --include='*.ts' --exclude='*.spec.ts' \
-  | sed -E "s#from 'primeng/(.*)'#\1#" | sort -u)
-[ -n "$TRUC_TIEP" ] || { echo "F29: không có import primeng/ trực tiếp nào"; exit 1; }
-CO=$(grep -oE "from '@primeuix/themes/aura/[a-z0-9-]+'" "$PRESET" | sed -E "s#.*/aura/(.*)'#\1#" | sort -u)
-[ -n "$CO" ] || { echo "F29: $PRESET không import sub-preset nào"; exit 1; }
-grep -rnE "['\"]@primeuix/themes/[a-z0-9-]+['\"]" src/FE/src --include='*.ts'   # preset gộp
-BAT_BUOC=base; TRAN=base; DA=""; HANG="$TRUC_TIEP"
-for m in $TRUC_TIEP; do                       # sàn: module trực tiếp mang sub-preset
-  khong_preset "$m" && continue
-  p=$(ten_preset "$m")
-  [ -d "$AURA/$p" ] || { echo "F29: module lạ primeng/$m — thêm một dòng kèm căn cứ vào một trong hai bảng"; continue; }
-  [ -f "$PKG/primeng-$m.mjs" ] || echo "F29: không đọc được $PKG/primeng-$m.mjs"
-  BAT_BUOC="$BAT_BUOC $p"
-done
-while :; do                                   # trần: đi qua MỌI module có .mjs, kể cả module nền
-  set -- $HANG; [ "$#" -eq 0 ] && break       # hàng đợi chỉ còn khoảng trắng: module lá
-  m=$1; shift; HANG="$*"
-  case " $DA " in *" $m "*) continue ;; esac; DA="$DA $m"
-  if ! khong_preset "$m"; then p=$(ten_preset "$m"); [ -d "$AURA/$p" ] && TRAN="$TRAN $p"; fi
-  [ -f "$PKG/primeng-$m.mjs" ] || continue
-  HANG="$HANG $(grep -ohE "from 'primeng/[a-z0-9-]+'" "$PKG/primeng-$m.mjs" | sed -E "s#from 'primeng/(.*)'#\1#" | sort -u | tr '\n' ' ')"
-done
-comm -23 <(printf '%s\n' $BAT_BUOC | sort -u) <(printf '%s\n' $CO) | sed 's/^/F29: thiếu sub-preset /'
-comm -13 <(printf '%s\n' $TRAN | sort -u) <(printf '%s\n' $CO) | sed 's/^/F29: sub-preset ngoài trần /'
-```
-
-Canary: `scripts/tests/fe-gate-f29.test.sh` — dựng gói `primeng` và `@primeuix/themes` giả để kiểm từng nhánh, và chạy trên bản sao `src/FE/src` thật với gói thật để kiểm ca gỡ một sub-preset bắt buộc và ca thêm một sub-preset ngoài trần.
+Luật F29 hết áp dụng ngày 2026-11-10, cùng lô gỡ PrimeNG ([ADR-0131](../../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 14): gói `primeng`, `@primeuix/themes` và preset đã gỡ. Lệnh và hai bảng tên module của mục này đã gỡ. Số mục giữ để số các mục sau không đổi.
 
 ### 8.13 F19 — so trên nội dung cả tệp, hai mẫu
 
@@ -751,7 +732,7 @@ Ba loại đầu thuộc về mục *Kiểm chứng* của từng tệp `fe/*.md
 | Sự cố cổng không tồn tại | [`../../../audit/2026-08-23-cong-khong-ton-tai.md`](../../../audit/2026-08-23-cong-khong-ton-tai.md) |
 | Vì sao cổng bật ở từng pha | [`00-lo-trinh-tong-the.md`](00-lo-trinh-tong-the.md) §3.3 |
 | Cấu hình ESLint ranh giới | [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §4 |
-| Bộ chạy test và toolchain | [`../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) |
+| Bộ chạy test và toolchain | [`../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md); cấu hình Vitest, bước 2b, 3, 3b: [`../../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md`](../../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md) |
 | Ngưỡng coverage | [`../06-testing-strategy.md`](../06-testing-strategy.md) §4 |
 | Lưới giao diện — đo gì, có thật tới đâu | [`../06-testing-strategy.md`](../06-testing-strategy.md) §6.1 |
 | Ngân sách bundle | [`../13-performance.md`](../13-performance.md) §4 |

@@ -7,7 +7,7 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 const KHOA_LUU_THEME = 'theme';
 
 /**
- * Đọc/ghi CÙNG khoá `localStorage` và CÙNG thuộc tính `data-theme` mà script nội tuyến trong
+ * Đọc/ghi CÙNG khoá `localStorage` và CÙNG thuộc tính `data-core-color` mà script nội tuyến trong
  * `index.html` đã áp trước khung hình đầu tiên. KHÔNG áp lại thuộc tính lúc khởi tạo — script đã
  * áp; áp lại ở đây là dùng một cơ chế phản ứng chậm hơn (đợi Angular khởi động xong), gây đúng
  * cái nháy trắng mà script kia sinh ra để tránh (fe-ui-conventions.md §3.5, DESIGN.md §8).
@@ -47,12 +47,15 @@ export class ThemeService {
     }
   }
 
-  /** `system` gỡ thuộc tính — để `:root:not([data-theme='light'])` của _tokens.scss quyết theo hệ điều hành. */
+  /**
+   * Hợp đồng theme của token sinh (ADR-0139 quyết định 11): `data-core-color` nhận `light`, `dark`, `auto`;
+   * lựa chọn `system` đặt `auto` — khối `[data-core-color="auto"]` trong `@media (prefers-color-scheme: dark)` của
+   * `sinh-ngu-nghia.css` quyết theo hệ điều hành.
+   */
   private apDungThuocTinh(preference: ThemePreference): void {
-    if (preference === 'system') {
-      document.documentElement.removeAttribute('data-theme');
-      return;
-    }
-    document.documentElement.setAttribute('data-theme', preference);
+    document.documentElement.setAttribute(
+      'data-core-color',
+      preference === 'system' ? 'auto' : preference,
+    );
   }
 }

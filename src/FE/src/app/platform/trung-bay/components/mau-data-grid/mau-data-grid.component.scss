@@ -1,0 +1,17 @@
+// Khung cao cố định để thấy vùng cuộn dọc nằm trong thẻ lưới (DESIGN.md §6.1). Chỉ đọc token ngữ nghĩa (ADR-0133).
+.khung-luoi {
+  display: flex;
+  flex-direction: column;
+  block-size: calc(var(--core-layout-scroll-region-min) * 2.5);
+}
+
+.nut-trang-thai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--core-space-gap-md);
+}
+
+.ghi-chu {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}

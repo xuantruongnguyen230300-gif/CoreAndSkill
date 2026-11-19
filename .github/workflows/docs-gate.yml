@@ -312,12 +312,21 @@ jobs:
       - name: 2. ng lint
         run: npx ng lint
 
-      - name: 3. ng test
-        run: npx ng test --watch=false --browsers=ChromeHeadless
+      # Unit test chạy trong Chromium do Playwright cài (ADR-0130 quyết định 2, 4).
+      - name: 2b. Chromium của Playwright cho ng test
+        run: npx playwright install --with-deps chromium
 
-      # Sàn coverage nhánh theo tầng (F15): giá trị sàn khai ở đúng một chỗ — src/FE/karma.conf.js.
-      - name: 3b. ng test --code-coverage — sàn coverage nhánh theo tầng
-        run: npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+      # CHROME_BIN rỗng: ảnh máy chạy có thể khai biến này, mà builder sẽ khởi chạy tệp đó thay Chromium của Playwright.
+      - name: 3. ng test
+        env:
+          CHROME_BIN: ''
+        run: npx ng test --watch=false
+
+      # Sàn coverage nhánh theo tầng (F15): giá trị sàn khai ở đúng một chỗ — src/FE/vitest.config.ts, hằng SAN_NHANH.
+      - name: 3b. ng test --coverage — sàn coverage nhánh theo tầng
+        env:
+          CHROME_BIN: ''
+        run: npx ng test --watch=false --coverage
 
       # 4a chạy TRƯỚC 4b, trên cây chưa có tệp bản cài (05-gate.md §6 điều 4). Viết bằng `if`, không
       # bằng `!`: bash bỏ qua chế độ dừng-khi-lỗi với lệnh bị đảo mã thoát (05-gate.md §5).

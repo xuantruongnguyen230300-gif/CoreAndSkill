@@ -15,5 +15,10 @@ internal sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserC
         RuleFor(x => x.FullName)
             .NotEmpty().WithErrorCode(CommonErrors.Required.Code)
             .MaximumLength(200).WithErrorCode(CommonErrors.MaxLength.Code);
+
+        // roleIds null ⇒ REQUIRED. Rỗng là hợp lệ về hình dạng: chỉ đích mang cờ được không vai trò — handler kiểm (users.md §6, §7).
+        RuleFor(x => x.RoleIds)
+            .NotNull().WithErrorCode(CommonErrors.Required.Code)
+            .MaximumItems(UserRoleAssignmentRules.MaxRoleIds); // CORE.VALIDATION.MAX_ITEMS, tham số MaxItems
     }
 }

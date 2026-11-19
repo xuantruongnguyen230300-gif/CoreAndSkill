@@ -9,13 +9,13 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { FormRowComponent } from '../../../../../shared/components/form-row/form-row.component';
 import { focusOSaiKhiGuiSai } from '../../../../../shared/forms/focus-o-sai-dau-tien';
-import { NoticeBannerComponent } from '../../../../../shared/components/notice-banner/notice-banner.component';
-import { ButtonComponent } from '../../../../../shared/components/button/button.component';
-import { DialogComponent } from '../../../../../shared/ui/dialog/dialog.component';
-import { InputComponent } from '../../../../../shared/components/input/input.component';
+import { CoreAlert } from '../../../../../shared/components/alert/public-api';
+import { CoreButton } from '../../../../../shared/components/button/public-api';
+import { CoreDialogHost } from '../../../../../shared/components/dialog-host/dialog.component';
+import { CoreInput } from '../../../../../shared/components/form-field/public-api';
 import { DatLaiMatKhauForm } from '../../models/nguoi-dung-hop.model';
+import { CoreTempPasswordField } from '../../../../../shared/components/temp-password-field/temp-password-field.component';
 import { BannerLoiHopComponent } from '../banner-loi-hop/banner-loi-hop.component';
 
 /**
@@ -26,17 +26,18 @@ import { BannerLoiHopComponent } from '../banner-loi-hop/banner-loi-hop.componen
   selector: 'app-hop-dat-lai-mat-khau',
   standalone: true,
   imports: [
+    CoreTempPasswordField,
     ReactiveFormsModule,
     TranslatePipe,
-    FormRowComponent,
-    NoticeBannerComponent,
-    ButtonComponent,
-    DialogComponent,
-    InputComponent,
+    CoreAlert,
+    CoreButton,
+    CoreDialogHost,
+    CoreInput,
     BannerLoiHopComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hop-dat-lai-mat-khau.component.html',
+  styleUrl: './hop-dat-lai-mat-khau.component.scss',
 })
 export class HopDatLaiMatKhauComponent {
   readonly hienThi = input.required<boolean>();

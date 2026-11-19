@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0094 — Lỗi 5xx và 403 `CORE.AUTH.*` luôn toast kèm `traceId`, kể cả khi request tắt toast; cờ tắt toast chỉ áp cho lỗi của màn
 
-> **Trạng thái:** Đã chấp nhận (2026-09-25)
+> **Trạng thái:** Đã chấp nhận (2026-09-25) · Sửa một phần bởi ADR-0142 (2026-11-11)
+>
+> Sửa một phần: [ADR-0142](0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md)
 
 ## Bối cảnh
 

@@ -1,0 +1,43 @@
+// Ô mẫu để thấy khe, trục và số cột của thành phần bố cục. Chỉ đọc token ngữ nghĩa (ADR-0133).
+.o {
+  padding: var(--core-space-inset-sm);
+  border-radius: var(--core-radius-control);
+  background: var(--core-color-bg-primary-subtle);
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  text-align: center;
+}
+
+.o--rong {
+  padding-inline: var(--core-space-section-sm);
+}
+
+.o--cao {
+  padding-block: var(--core-space-section-sm);
+}
+
+.khung {
+  inline-size: var(--core-layout-item-min-lg);
+  max-inline-size: 100%;
+  padding: var(--core-space-inset-sm);
+  border: var(--core-border-width-default) dashed var(--core-color-border-default);
+  border-radius: var(--core-radius-control);
+}
+
+.khung--hep {
+  inline-size: var(--core-layout-item-min-md);
+}
+
+// Cha dạng cột có chiều cao cố định: `[coreFill]` chiếm phần còn lại.
+.khung--cao {
+  display: flex;
+  flex-direction: column;
+  block-size: var(--core-layout-scroll-region-min);
+}
+
+.o--lap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

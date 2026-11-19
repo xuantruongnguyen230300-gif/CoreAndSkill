@@ -6,7 +6,7 @@ verified: 2026-11-07
 
 # 03. Quản lý state — signal store viết tay, chưa dùng NgRx
 
-> ✅ **CÓ THẬT** (đối chiếu cả tệp 2026-11-07, chỉ bằng đọc mã). Hạng mục có thật và hạng mục chưa: bảng ở §10. Khối mã ở §4 trích từ tệp thật, khối ở §5.1 là bản rút gọn — nhãn ngay tại mục. Quy tắc cuối ở §6 (`K15`) khớp code, kể cả ngoại lệ có tên của nó. Rà bằng `grep -rln 'effect(' src/FE/src/app --include='*.ts' --exclude='*.spec.ts'`, rồi đọc từng thân `effect()`. PASS khi chỉ thân ở `src/FE/src/app/shared/ui/toast/toast.component.ts` gọi tới một hàm ghi signal.
+> ✅ **CÓ THẬT** (đối chiếu cả tệp 2026-11-07, chỉ bằng đọc mã). Hạng mục có thật và hạng mục chưa: bảng ở §10. Khối mã ở §4 trích từ tệp thật, khối ở §5.1 là bản rút gọn — nhãn ngay tại mục. Quy tắc cuối ở §6 (`K15`) khớp code tới 2026-11-07; đối chiếu lại riêng toast 2026-11-10 thấy một chỗ lệch: `src/FE/src/app/shared/components/toast/toast.component.ts`, chuỗi `effect(() => this.dongBo(this.items()));` — thân `dongBo` ghi signal `moi`. Rà bằng `grep -rln 'effect(' src/FE/src/app --include='*.ts' --exclude='*.spec.ts'`, rồi đọc từng thân `effect()`. PASS khi không thân nào gọi tới một hàm ghi signal. Tệp cũ dưới `shared/ui/toast/` đã gỡ cùng thư mục `shared/ui/` ngày 2026-11-10.
 >
 > Thi công cụ thể (đặt file ở đâu, đặt tên thế nào): [`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md).
 
@@ -212,7 +212,7 @@ Lý do: TTL biến "dữ liệu cũ" thành một thứ **phụ thuộc thời g
 
 **Và một quy tắc bao trùm cả hai:** `effect()` không phải nơi để cập nhật state. Cập nhật state từ trong effect tạo ra vòng phụ thuộc khó lần, và Angular không chặn: từ bản 19, ghi signal trong `effect()` được phép mặc định (`allowSignalWrites` thành tuỳ chọn bỏ) — chỉ review canh luật này. Giá trị phái sinh dùng `computed()`; phái sinh mà vẫn phải ghi được — tự về giá trị đầu khi một nguồn đổi — dùng `linkedSignal()`; ghi vào `FormControl` theo một input hay tham số route thì đi qua `ngOnChanges` hoặc subscription có `takeUntilDestroyed`. Để `effect()` cho tác dụng phụ thật sự ra ngoài (ghi `localStorage`, đặt thuộc tính trên `document`, gọi API bên thứ ba).
 
-**Một ngoại lệ có tên** (người dùng chốt 2026-11-07): `ToastComponent` rút hàng đợi của `ToastService` ngay trong `effect()` — `src/FE/src/app/shared/ui/toast/toast.component.ts`, chuỗi `untracked(() => this.toast.layHet())`. `layHet()` trả hàng đợi về rồi ghi `_hangDoi.set([])` — `src/FE/src/app/core/toast/toast.service.ts`, chuỗi `this._hangDoi.set([]);`. Đây là giao thức hộp thư *nhận một lần* giữa `core/` và lớp bọc thư viện, không phải state phái sinh. Thứ được ghi là việc *đã lấy*, không phải một giá trị tính từ nguồn, nên `computed()` hay `linkedSignal()` không diễn đạt được. Biên hẹp: ngoại lệ chỉ phủ đúng lời gọi đó. Mọi `effect()` khác ghi signal đều nằm ngoài ngoại lệ, kể cả một hàng đợi khác rút theo cùng khuôn. Ngoại lệ mới nào cũng ghi vào đây. Các phương án đã loại: dòng 2026-11-07 ở [`../../adr/nhat-ky-quyet-dinh.md`](../../adr/nhat-ky-quyet-dinh.md).
+**Ngoại lệ có tên: không có.** Ngoại lệ *rút hàng đợi `Toast` trong `effect()`* (người dùng chốt 2026-11-07) **hết áp dụng (2026-11-10)**: `ToastService` giữ `danhSach` là trạng thái — toast nằm trong đó tới khi ẩn — nên không còn hộp thư nhận một lần nào phải rút; `src/FE/src/app/core/toast/toast.service.ts`, chuỗi `readonly danhSach = this._danhSach.asReadonly();`. Mọi `effect()` ghi signal đều phạm `K15`. Ngoại lệ mới nào cũng ghi vào đây, kèm người chốt và biên của nó. Dòng 2026-11-07 và 2026-11-10 ở [`../../adr/nhat-ky-quyet-dinh.md`](../../adr/nhat-ky-quyet-dinh.md).
 
 ---
 
@@ -266,7 +266,7 @@ Không test `computed()` tầm thường (chỉ ánh xạ lại một field) —
 | Đồng bộ dữ liệu giữa nhiều tab | ❌ chưa | Điều kiện: có luồng thật mở hai tab song song (§7). Riêng đăng xuất thì làm ngay — [`07-auth-identity.md`](07-auth-identity.md) §7.3; có thật: `src/FE/src/app/core/auth/tab-session-broadcast.service.ts` (chuỗi `export const KHOA_BAO_TAB_PHIEN_KET_THUC`) |
 | Optimistic update | ❌ chưa | Điều kiện: có thao tác một trường, dễ đảo ngược và cảm nhận được độ trễ (§8) |
 | Một thực thể store dùng chung giữa các feature | ❌ loại, không hoãn `K14` | §4.1 quy tắc 4 — đây là "god component" ở dạng state |
-| Cập nhật state bên trong `effect()` | ❌ loại, không hoãn `K15` | §6 — `computed()`, `linkedSignal()` cho giá trị phái sinh; một ngoại lệ có tên, rút hàng đợi `Toast`, cũng ở §6. Ba chỗ từng lệch nay dùng `linkedSignal`: `src/FE/src/app/shared/ui/dialog/dialog.component.ts` và `src/FE/src/app/shared/ui/drawer/drawer.component.ts`, chuỗi `protected readonly hienThi = linkedSignal(() => this.open());`; `src/FE/src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`, chuỗi `protected readonly daDanhDau = linkedSignal<boolean, boolean>({` |
+| Cập nhật state bên trong `effect()` | ❌ loại, không hoãn `K15` | §6 — `computed()`, `linkedSignal()` cho giá trị phái sinh; không ngoại lệ nào — ngoại lệ rút hàng đợi `Toast` hết áp dụng 2026-11-10, §6. Ba chỗ từng lệch — `Dialog`, `Drawer` bọc PrimeNG và `ConfirmDialog` cũ — đã chuyển sang `linkedSignal` rồi gỡ hẳn trong lô gỡ PrimeNG ngày 2026-11-10; bản thay chúng dưới `shared/components/dialog/`, `shared/components/drawer/` chưa đối chiếu với luật này |
 
 > Cách đọc ba ký hiệu của bảng trên — và khi nào *"FE thiếu X"* là finding: [`../README.md`](../README.md) §9.
 

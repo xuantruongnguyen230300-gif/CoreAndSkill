@@ -6,8 +6,8 @@ namespace CoreAndSkill.Core.Infrastructure.Roles;
 // Khoá dòng core.app_role cho các đường tranh chấp với lệnh xoá vai trò — nợ E17 ở docs/DEBT.md; công cụ và ba quy tắc khoá
 // ở docs/wiki-core/be/06-concurrency-control.md §7.
 //   • Xoá vai trò: RoleAdminService.DeleteAsync.
-//   • Gán vai trò cho người dùng: UserAdminService.AssignRolesAsync, GrantInitialRolesAsync.
-//   • Ghi ma trận quyền: PermissionMatrixService.ReplaceMatrixAsync.
+//   • Gán vai trò cho người dùng: UserAdminService.UpdateAsync (đổi tập vai trò), GrantInitialRolesAsync.
+//   • Ghi quyền của một vai trò: RolePermissionService.ReplaceAsync.
 //
 // Vì sao phải khoá: app_user_role.role_id và role_permission.role_id đều là ON DELETE CASCADE. Không khoá thì:
 //   1. xoá commit giữa lần kiểm "vai trò tồn tại" và câu INSERT của lượt gán / lượt ghi ma trận ⇒ khoá ngoại ném 23503 ⇒ 500
@@ -77,31 +77,6 @@ internal static class RoleRowLocks
                 $"""
                 SELECT id AS "Value" FROM core.app_role
                 WHERE tenant_id = {tenantId} AND id = ANY({wanted})
-                ORDER BY id
-                FOR KEY SHARE
-                """)
-            .ToListAsync(ct);
-
-        return locked.ToHashSet();
-    }
-
-    // Khoá MỌI dòng vai trò của đơn vị hiện hành cho một lượt ghi ma trận quyền, theo thứ tự id. Trả tập id đang tồn tại.
-    //
-    // Mọi vai trò, không chỉ vai trò được cấp thêm: PUT ma trận là THAY THẾ TOÀN BỘ (docs/contracts/permissions.md §6), nên
-    // lượt đó quyết tập quyền của mọi vai trò trong đơn vị — vai trò vắng mặt trong payload mất hết quyền. Khoá chỉ vai trò
-    // được cấp thêm thì còn hở chiều 3 ở đầu file: vai trò chỉ bị THU HỒI bị xoá chen giữa lần đọc ma trận và câu UPDATE.
-    // Khoá một lần trước mọi câu đọc thì cả tập vai trò đứng yên suốt lượt ghi: không phải đoán trước vai trò nào sẽ đổi.
-    public static async Task<IReadOnlySet<Guid>> LockAllForMatrixWriteAsync(CoreDbContext db, CancellationToken ct)
-    {
-        var tenantId = RequireTransactionAndTenant(db);
-
-        await LockTimeout.SetForCurrentTransactionAsync(db, ct);
-
-        var locked = await db.Database
-            .SqlQuery<Guid>(
-                $"""
-                SELECT id AS "Value" FROM core.app_role
-                WHERE tenant_id = {tenantId}
                 ORDER BY id
                 FOR KEY SHARE
                 """)

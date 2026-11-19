@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 /**
  * fe-routing-guard.md §2.2. Guard riêng của từng màn khai trong `<feature>.routes.ts` của chính
- * nó, không rải ở đây — file này chỉ ghép ba nhánh lazy.
+ * nó, không rải ở đây — file này chỉ ghép các nhánh lazy.
  */
 export const QUAN_TRI_ROUTES: Routes = [
   {
@@ -14,7 +14,10 @@ export const QUAN_TRI_ROUTES: Routes = [
     loadChildren: () => import('./vai-tro/vai-tro.routes').then((m) => m.VAI_TRO_ROUTES),
   },
   {
-    path: 'phan-quyen',
-    loadChildren: () => import('./phan-quyen/phan-quyen.routes').then((m) => m.PHAN_QUYEN_ROUTES),
+    path: 'nhat-ky-hoat-dong',
+    loadChildren: () =>
+      import('./nhat-ky-hoat-dong/nhat-ky-hoat-dong.routes').then(
+        (m) => m.NHAT_KY_HOAT_DONG_ROUTES,
+      ),
   },
 ];

@@ -1,0 +1,29 @@
+@let s = student();
+<dl coreDescriptions>
+  <div coreDescription [label]="label.code | translate">{{ s.code }}</div>
+  <div coreDescription [label]="label.name | translate">{{ s.name }}</div>
+  <div coreDescription [label]="label.birthDate | translate">{{ s.birthDate | coreDate }}</div>
+  <div coreDescription [label]="label.gender | translate">
+    {{ genderLabel[s.gender] | translate }}
+  </div>
+  <div coreDescription [label]="label.className | translate">{{ s.className }}</div>
+  <div coreDescription [label]="label.grade | translate">{{ s.grade }}</div>
+  <div coreDescription [label]="label.status | translate">
+    <app-student-status-tag [status]="s.status" />
+  </div>
+  <div coreDescription [label]="label.phone | translate">{{ s.phone }}</div>
+  <div coreDescription [label]="label.email | translate">{{ s.email | coreText }}</div>
+  <div coreDescription [label]="label.address | translate">{{ s.address | coreText }}</div>
+  <div coreDescription [label]="label.enrollmentDate | translate">
+    {{ s.enrollmentDate | coreDate }}
+  </div>
+  <div coreDescription [label]="label.consent | translate">
+    {{
+      (s.consent
+        ? 'sampleCatalog.students.detail.consentYes'
+        : 'sampleCatalog.students.detail.consentNo'
+      ) | translate
+    }}
+  </div>
+  <div coreDescription [label]="label.note | translate" full multiline>{{ s.note | coreText }}</div>
+</dl>

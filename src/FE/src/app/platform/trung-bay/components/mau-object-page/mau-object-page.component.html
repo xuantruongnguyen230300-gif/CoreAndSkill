@@ -1,0 +1,75 @@
+<app-trung-bay-muc
+  ma="object-page"
+  tieuDe="Object page"
+  moTa="Khuôn trang chi tiết nhiều phần: thanh dính có neo hoặc tab, header thu gọn và ghim được, dòng tóm tắt, thanh chân. Mỗi mẫu nằm trong khung cuộn riêng vì khuôn đo vùng cuộn cha: cuộn trong khung để thấy thanh dính, neo hiện tại và header co lại."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Thanh neo (cuộn liền)">
+    <app-trung-bay-mau nhan="Header, tóm tắt, ghim, thu gọn, thanh chân" rong>
+      <div class="cuon">
+        <!-- Ghim được theo mặc định (Fiori headerContentPinnable, ngoại lệ mã NL-112) — không khai pinnable. -->
+        <core-object-page [(expanded)]="moRong" [(pinned)]="ghim">
+          <div coreObjectPageHeader>
+            <dl coreDescriptions [columns]="3">
+              <div coreDescription label="Mã nhân viên">NV001</div>
+              <div coreDescription label="Phòng ban">Kế toán</div>
+              <div coreDescription label="Trạng thái">
+                <core-tag tone="success">Hoạt động</core-tag>
+              </div>
+            </dl>
+          </div>
+          <span coreObjectPageSummary>Nguyễn Văn An · NV001 · Kế toán</span>
+          <core-object-page-section [id]="'tb-op-neo-chung'" title="Thông tin chung">
+            <button coreSectionActions coreButton variant="secondary" size="sm" type="button">
+              Sửa
+            </button>
+            <core-object-page-subsection title="Cá nhân">
+              <p>Nội dung của phần nằm ở đây; cuộn khung này để thanh neo đổi phần hiện tại.</p>
+            </core-object-page-subsection>
+            <core-object-page-subsection title="Liên hệ">
+              <p>Nội dung của phần nằm ở đây; cuộn khung này để thanh neo đổi phần hiện tại.</p>
+            </core-object-page-subsection>
+          </core-object-page-section>
+          <core-object-page-section [id]="'tb-op-neo-hop-dong'" title="Hợp đồng">
+            @for (i of cacDong; track i) {
+              <p>Nội dung của phần nằm ở đây; cuộn khung này để thanh neo đổi phần hiện tại.</p>
+            }
+          </core-object-page-section>
+          <core-object-page-section [id]="'tb-op-neo-luong'" title="Lương và phụ cấp">
+            @for (i of cacDong; track i) {
+              <p>Nội dung của phần nằm ở đây; cuộn khung này để thanh neo đổi phần hiện tại.</p>
+            }
+          </core-object-page-section>
+          <div coreObjectPageFooter class="chan">
+            <button coreButton variant="ghost" type="button">{{ 'chung.huy' | translate }}</button>
+            <button coreButton variant="primary" type="button">{{ 'chung.luu' | translate }}</button>
+          </div>
+        </core-object-page>
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Tab và một phần">
+    <app-trung-bay-mau nhan="navigation=tabs · busy" rong>
+      <div class="cuon">
+        <core-object-page navigation="tabs" [(section)]="tab">
+          <core-object-page-section [id]="'tb-op-tab-chung'" title="Thông tin chung">
+            <p>Nội dung của phần nằm ở đây; cuộn khung này để thanh neo đổi phần hiện tại.</p>
+          </core-object-page-section>
+          <core-object-page-section [id]="'tb-op-tab-hop-dong'" title="Hợp đồng" [count]="3" busy>
+            <core-skeleton variant="text" [lines]="3" />
+          </core-object-page-section>
+        </core-object-page>
+      </div>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Một phần duy nhất: thanh neo ẩn" rong>
+      <div class="cuon">
+        <core-object-page>
+          <core-object-page-section [id]="'tb-op-mot-chung'" title="Thông tin chung">
+            <p>Nội dung của phần nằm ở đây; cuộn khung này để thanh neo đổi phần hiện tại.</p>
+          </core-object-page-section>
+        </core-object-page>
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

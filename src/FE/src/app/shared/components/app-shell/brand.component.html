@@ -1,0 +1,13 @@
+<span class="core-brand__mark" aria-hidden="true">
+  @if (logoUrl(); as nguon) {
+    <img class="core-brand__logo" [src]="nguon" alt="" />
+  } @else {
+    <span class="core-brand__initials">{{ shortName() }}</span>
+  }
+</span>
+<span class="core-brand__text">
+  <strong class="core-brand__name">{{ name() }}</strong>
+  @if (subtitle(); as donVi) {
+    <span class="core-brand__subtitle">{{ donVi }}</span>
+  }
+</span>

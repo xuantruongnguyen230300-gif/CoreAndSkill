@@ -4,7 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CoreAndSkill.Core.Infrastructure.Identity;
 
-// Hiện thực IUserLookupService — chỉ đọc, chiếu thẳng vào DTO (docs/quy-uoc/be-cqrs-handler.md §11.2).
+// Hiện thực IUserLookupService — chỉ đọc, chiếu thẳng vào DTO (docs/quy-uoc/be-cqrs-handler.md §11.2). Mọi phương thức trừ
+// UserNameExistsAsync theo bộ lọc mặc định — không thấy tài khoản đã xoá (ADR-0154 quyết định 3).
 internal sealed class UserLookupService(CoreDbContext db) : IUserLookupService
 {
     public Task<UserSummaryDto?> FindByIdAsync(Guid userId, CancellationToken ct)
@@ -25,10 +26,15 @@ internal sealed class UserLookupService(CoreDbContext db) : IUserLookupService
         return db.Users.AnyAsync(u => u.NormalizedEmail == normalized, ct);
     }
 
+    // Phương thức DUY NHẤT của seam này thấy tài khoản đã xoá: tên đăng nhập của tài khoản đã xoá không dùng lại được
+    // (ADR-0154 quyết định 3 — created_by giữ tên đăng nhập, và ngoại lệ 2 của luật S10 dùng nó để quyết ai đọc tệp). Bỏ RIÊNG
+    // lọc xoá mềm, GIỮ lọc đơn vị: tên trùng ở đơn vị khác không phải trùng (UserNameIndex gồm tenant_id).
     public Task<bool> UserNameExistsAsync(string userName, CancellationToken ct)
     {
         var normalized = userName.Trim().ToUpperInvariant();
-        return db.Users.AnyAsync(u => u.NormalizedUserName == normalized, ct);
+        return db.Users
+            .IgnoreQueryFilters([CoreQueryFilters.SoftDeleteKey])
+            .AnyAsync(u => u.NormalizedUserName == normalized, ct);
     }
 
     public Task<bool> HasPermissionBypassAsync(Guid userId, CancellationToken ct)

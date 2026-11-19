@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -31,8 +31,8 @@ const MA_GOC_VAO_O: BangMaGocVaoO<TaoNguoiDungForm> = {
  * Trạng thái + quy trình hộp "Thêm người dùng" (danh-sach-nguoi-dung.page) — tách khỏi page để giữ
  * *.page.ts dưới ngưỡng dòng (fe-architecture.md §5, luật F22). Store cấp ở `providers` của page
  * (ADR-0049) nên chết cùng màn; `moHop()` reset lại trạng thái mỗi lần mở. `HopTaoNguoiDungComponent`
- * KHÔNG biết store này: page đọc nó rồi truyền GIÁ TRỊ xuống bằng `input()` và nghe `output()` để
- * gọi hàm ở đây.
+ * KHÔNG biết store này: page đọc nó rồi truyền GIÁ TRỊ xuống bằng `input()` (kể cả cờ hộp hỏi rời) và nghe
+ * `output()` để gọi hàm ở đây.
  */
 @Injectable()
 export class TaoNguoiDungStore {
@@ -40,13 +40,15 @@ export class TaoNguoiDungStore {
   private readonly vaiTroService = inject(VaiTroService);
   private readonly translate = inject(TranslateService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly form: TaoNguoiDungForm = this.fb.group({
     userName: this.fb.control('', [Validators.required]),
     email: this.fb.control('', [Validators.required, Validators.email]),
     fullName: this.fb.control('', [Validators.required, Validators.maxLength(200)]),
     tempPassword: this.fb.control('', [Validators.required]),
-    roleIds: this.fb.control<readonly string[]>([]),
+    // Ô "Vai trò" bắt buộc ít nhất một (luật S34, users.md §5, §7): mảng rỗng là lỗi `required`.
+    roleIds: this.fb.control<readonly string[]>([], [Validators.required]),
   });
   /** Một thể hiện riêng của hộp này — `TraCuuVaiTroStore` không cấp bằng DI (lý do ở đầu tệp đó). */
   readonly timVaiTro = new TraCuuVaiTroStore(this.vaiTroService, this.translate);
@@ -59,11 +61,21 @@ export class TaoNguoiDungStore {
   readonly daGui = this._daGui.asReadonly();
   private readonly _loiChung = signal<string | null>(null);
   readonly loiChung = this._loiChung.asReadonly();
-  private readonly _hienThiXacNhanHuy = signal(false);
-  readonly hienThiXacNhanHuy = this._hienThiXacNhanHuy.asReadonly();
   private readonly _lanGuiSai = signal(0);
   /** Tăng mỗi lần bấm gửi mà form không hợp lệ — hộp lắng nghe để đưa focus về ô sai đầu tiên. */
   readonly lanGuiSai = this._lanGuiSai.asReadonly();
+  private readonly _chuaCoVaiTro = signal(false);
+  /**
+   * Đơn vị chưa có vai trò nào (ADR-0159 quyết định 15): hộp mở thì hỏi `GET /roles` một dòng, `totalCount` 0 → thông báo
+   * kèm đường tới *Thêm vai trò*. Nút "Tạo người dùng" vẫn bấm được — gửi thì lỗi "bắt buộc" dưới ô Vai trò.
+   */
+  readonly chuaCoVaiTro = this._chuaCoVaiTro.asReadonly();
+  private readonly _hienThiXacNhanHuy = signal(false);
+  /**
+   * Hộp hỏi "Rời khỏi biểu mẫu khi chưa lưu?" (`chung.roiBieuMau.*`). Hộp thoại chỉ phát `dismissAttempted` khi
+   * form đã đổi và KHÔNG tự đóng — tự đóng là mất dữ liệu vừa gõ (Dialog.md *Hành vi khi người dùng đóng*).
+   */
+  readonly hienThiXacNhanHuy = this._hienThiXacNhanHuy.asReadonly();
 
   /** Nhịp đổi trạng thái của form (giá trị, chạm, lỗi): control không phải signal, cần nó để `computed` tính lại. */
   private readonly nhipForm = signal(0);
@@ -80,7 +92,7 @@ export class TaoNguoiDungStore {
       email: loi('email'),
       fullName: loi('fullName'),
       tempPassword: loi('tempPassword'),
-      // Ô "Vai trò" chỉ nhận lỗi từ server (fieldErrors["RoleIds"], trần 50 — users.md §5).
+      // Ô "Vai trò": lỗi "bắt buộc" phía máy khách, cộng fieldErrors["RoleIds"] của máy chủ (rỗng, trần 50 — users.md §5).
       roleIds: fieldErrorText(c.roleIds, daGui, this.translate),
     };
   });
@@ -105,7 +117,21 @@ export class TaoNguoiDungStore {
     this.timVaiTro.reset();
     this._daGui.set(false);
     this._loiChung.set(null);
+    this._hienThiXacNhanHuy.set(false);
+    this._chuaCoVaiTro.set(false);
     this._hienThi.set(true);
+    this.kiemTraCoVaiTro();
+  }
+
+  /** Lời đọc tắt toast (`MAN_TU_HIEN_LOI`): lỗi thì coi như "có vai trò" — không có gì để báo, ô tìm tự hiện lỗi của nó. */
+  private kiemTraCoVaiTro(): void {
+    this.vaiTroService
+      .demVaiTro()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (tong) => this._chuaCoVaiTro.set(tong === 0),
+        error: () => undefined,
+      });
   }
 
   dongHop(): void {
@@ -117,16 +143,17 @@ export class TaoNguoiDungStore {
     this.form.controls.roleIds.setValue(Array.isArray(gt) ? gt : []);
   }
 
-  // Dialog chỉ phát `dismissAttempted` khi `dirty` đang bật — nó KHÔNG tự đóng. Nối thẳng `dongHop()`
-  // vào đó xoá dữ liệu người dùng vừa nhập mà không hỏi gì cả (Dialog.md §API).
+  /** Hộp thoại báo người dùng cố đóng (Escape, "Huỷ") khi form đã đổi: hỏi trước. */
   onDismissAttempted(): void {
     this._hienThiXacNhanHuy.set(true);
   }
 
+  /** "Ở lại": hộp tạo và dữ liệu đã gõ giữ nguyên. */
   huyXacNhanHuy(): void {
     this._hienThiXacNhanHuy.set(false);
   }
 
+  /** "Rời khỏi": bỏ dữ liệu đã gõ, đóng hộp tạo. */
   xacNhanHuy(): void {
     this._hienThiXacNhanHuy.set(false);
     this.dongHop();

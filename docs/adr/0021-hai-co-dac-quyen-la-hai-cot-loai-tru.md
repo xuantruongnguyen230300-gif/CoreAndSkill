@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0021 — Hai đặc quyền trên tài khoản là hai cột boolean loại trừ nhau; đơn vị hệ thống nhận ra bằng cột, không bằng định danh cố định
 
-> **Trạng thái:** Đã chấp nhận (2026-09-12)
+> **Trạng thái:** Đã chấp nhận (2026-09-12) · Sửa một phần bởi ADR-0159 (2026-11-18)
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): tài khoản vận hành thấy dữ liệu nghiệp vụ khi đang làm việc trong đơn vị; bypass có toàn danh mục trừ khoá đặc quyền, và không còn là nhánh duy nhất bỏ qua ma trận. Hai cột vẫn loại trừ nhau; bypass vẫn không thấy danh sách đơn vị.
 
 ## Bối cảnh
 

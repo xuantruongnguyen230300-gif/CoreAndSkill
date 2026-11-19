@@ -34,4 +34,17 @@ internal sealed class SessionPrincipalFactory : ISessionPrincipalFactory
         var identity = new ClaimsIdentity(claims, AuthenticationType);
         return new ClaimsPrincipal(identity);
     }
+
+    // Cấp lại principal với claim "đơn vị đang làm việc" đổi hoặc gỡ — ADR-0159 quyết định 19. Chép MỌI claim khác nguyên văn, kể cả
+    // IssuedAt (trần tuyệt đối của phiên áp nguyên) và đơn vị gốc.
+    public ClaimsPrincipal WithWorkingTenant(ClaimsPrincipal current, Guid? workingTenantId)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+
+        var claims = current.Claims.Where(c => c.Type != CoreClaimTypes.WorkingTenantId).ToList();
+        if (workingTenantId is { } id)
+            claims.Add(new Claim(CoreClaimTypes.WorkingTenantId, id.ToString()));
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, AuthenticationType));
+    }
 }

@@ -6,9 +6,11 @@ verified: chua-doi-chieu
 
 # ADR-0122 — Đơn vị hệ thống, và chỉ nó, được seed đúng một mục menu tới `/he-thong/don-vi`; mọi tài khoản của đơn vị hệ thống mang cờ vận hành
 
-> **Trạng thái:** Đã chấp nhận (2026-10-08)
+> **Trạng thái:** Đã chấp nhận (2026-10-08) · Sửa một phần bởi [ADR-0156](0156-repo-core-chi-giu-script-dung-database-core-go-tep-bu-du-lieu-database-tu-seed-cu-dung-lai.md) (2026-11-17) · Sửa một phần bởi ADR-0159 (2026-11-18)
 >
 > **Sửa một phần [`0079-khu-he-thong-khong-nhan-duong-vao-nhin-thay-duoc-o-v1.md`](0079-khu-he-thong-khong-nhan-duong-vao-nhin-thay-duoc-o-v1.md)** và **bổ sung [`0088-seed-don-vi-he-thong-hoan-co-dieu-kien.md`](0088-seed-don-vi-he-thong-hoan-co-dieu-kien.md)**. Phần nào của hai ADR đó còn hiệu lực: mục *Quan hệ với các ADR trước* ở cuối.
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): mục `he-thong-don-vi` dời vào danh sách menu chung của Core, gác bằng khoá đặc quyền `core.tenant.manage`; danh sách riêng của đơn vị hệ thống gỡ; luật M17 đổi theo. Luật M16 giữ.
 
 ## Bối cảnh
 

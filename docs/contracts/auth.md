@@ -16,7 +16,9 @@ verified: chua-doi-chieu
 > | `src/BE/Core/CoreAndSkill.Core.Web/Controllers/AntiforgeryController.cs` có action `GetToken` — khớp route §2 | Như trên |
 > | §8 và §9 **không** có action nào dưới `src/BE` — đúng chủ đích; nhãn `📐` tại chỗ vẫn đúng | Chỉ dựng nếu quyết định ở ADR-0029 bị lật |
 > | Thân request, thân response, bảng lỗi của từng card: **chưa ai đối chiếu với handler** | Đối chiếu từng card rồi mới lật `verified:` |
-> | §3 nguồn của `tenantCode` phía FE (đối chiếu 2026-10-06): chế độ thường gửi mã của bản cài — token `TENANT_CODE` ở `src/FE/src/app/core/config/tenant-code.ts` — và ô mã đơn vị bị vô hiệu; chế độ vận hành (`?cheDo=van-hanh`) gửi mã gõ tay — `src/FE/src/app/platform/xac-thuc/pages/dang-nhap/dang-nhap.page.ts` có `tenantCode: this.cheDoVanHanh() ? tenantCode : this.maCauHinh,` | — |
+> | §3 nguồn của `tenantCode` phía FE — có mã, **test chưa chạy** (đối chiếu 2026-11-18): ô chọn dựng từ §12 — `src/FE/src/app/platform/xac-thuc/services/don-vi-dang-nhap.service.ts`; mã nhớ trong `localStorage` — `src/FE/src/app/platform/xac-thuc/state/don-vi-da-nho.ts`; không còn token `TENANT_CODE`, tham số `cheDo` ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)) | Spec FE xanh; gọi thử thật |
+> | §4 — có mã, **test chưa chạy** (đối chiếu 2026-11-18): `src/BE/Core/CoreAndSkill.Core.Web/Controllers/AuthController.cs`, chuỗi `new LogoutCommand()`; phép xoay ở `src/BE/Core/CoreAndSkill.Core.Infrastructure/Identity/IdentityService.cs`, hàm `RevokeSessionsAsync(` ([ADR-0160](../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md)). Test: `SessionRevocationDatabaseTests`, `LogoutCommandHandlerTests`, `IdentityServiceRevokeSessionsTests` | Test xanh; gọi thử thật |
+> | §12 — có mã, **test chưa chạy** (đối chiếu 2026-11-18): `src/BE/Core/CoreAndSkill.Core.Web/Controllers/AuthController.cs`, chuỗi `[HttpGet("tenants")]`; truy vấn ở `src/BE/Core/CoreAndSkill.Core.Infrastructure/Tenants/LoginTenantQueryService.cs`. Test: `LoginTenantListDatabaseTests` (nhóm `RequiresDocker`) | Test xanh; gọi thử thật |
 > | §10 Response 429, header và `messageParams.RetryAfterSeconds` cùng số (đối chiếu 2026-09-26): cả `src/BE/Core/CoreAndSkill.Core.Web/DependencyInjection/CoreWebServiceCollectionExtensions.cs` lẫn `src/BE/Core/CoreAndSkill.Core.Web/ExceptionHandling/CoreExceptionHandler.cs` có `SecurityErrors.RateLimitExceeded.WithParams(("RetryAfterSeconds", retryAfterSeconds))`; test `LoginPartitionLimitExceeded_Returns429_WithRetryAfterSecondsEqualToTheHeader` | — |
 > | §10 tầng toàn cục đếm cả request bị 401/403 (đối chiếu 2026-09-30): `app.UseRateLimiter();` đứng ngay sau `UseCors`, trước `UseAuthentication` ở `src/BE/Core/CoreAndSkill.Core.Web/DependencyInjection/CoreApplicationBuilderExtensions.cs`; canh bằng luật B26 ở [`../RULES-BE.md`](../RULES-BE.md) | — |
 >
@@ -152,7 +154,7 @@ Không có nhánh lỗi nghiệp vụ.
 
 | Field | Kiểu | Bắt buộc | Ghi chú |
 | --- | --- | --- | --- |
-| `tenantCode` | string | ✔ | **Mã đơn vị**, gửi **trước** khi xác thực. FE lấy giá trị từ cấu hình của bản cài — khoá nhúng lúc build, bằng mã đơn vị nghiệp vụ đặt lúc cài; ở chế độ vận hành của trang đăng nhập thì lấy từ ô mã đơn vị người vận hành gõ tay ([`../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md`](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md)). BE không phân biệt hai nguồn. Khuôn và cách chuẩn hoá: [`tenants.md`](tenants.md) §2 — BE chuẩn hoá về chữ HOA trước khi tra, nên mã gõ thường vẫn khớp |
+| `tenantCode` | string | ✔ | **Mã đơn vị**, gửi **trước** khi xác thực. FE gửi mã của mục người dùng chọn trong danh sách §12, kể cả đơn vị hệ thống ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)). BE không biết FE lấy mã từ đâu. Khuôn và cách chuẩn hoá: [`tenants.md`](tenants.md) §2 — BE chuẩn hoá về chữ HOA trước khi tra, nên mã gõ thường vẫn khớp |
 | `userName` | string | ✔ | Tên đăng nhập, **không** phải email |
 | `password` | string | ✔ | |
 
@@ -171,13 +173,11 @@ Request **không** có tuỳ chọn duy trì phiên: mọi phiên hết hạn sa
 > Sau khi đăng nhập, đơn vị đến từ claim trong phiếu, và **không** endpoint nào khác nhận
 > `tenantId`/`tenantCode` từ request (luật M2).
 
-**Tài khoản vận hành hệ thống gửi mã của đơn vị hệ thống, qua cùng endpoint.** Trên trang đăng
-nhập, liên kết *Quản trị hệ thống* chuyển sang chế độ vận hành — hiện ô mã đơn vị, người vận hành
-gõ tay. Mã của đơn vị hệ thống do người vận hành đặt qua cấu hình lúc cài đặt
+**Tài khoản vận hành hệ thống gửi mã của đơn vị hệ thống, qua cùng endpoint và cùng form** — nó
+chọn mục đơn vị hệ thống trong danh sách §12. Mã của đơn vị hệ thống do người vận hành đặt qua cấu
+hình lúc cài đặt
 ([`../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../adr/0023-dich-vu-tao-don-vi-dung-chung.md))
-và **không** nằm trong cấu hình FE
-([`../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md`](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md)).
-Mã chỉ là điều kiện tra cứu: hệ thống nhận ra đơn vị hệ thống bằng cột `is_system`
+và công khai qua §12. Mã chỉ là điều kiện tra cứu: hệ thống nhận ra đơn vị hệ thống bằng cột `is_system`
 ([`../database/schema-core.md`](../database/schema-core.md) §1.3), không bằng mã.
 
 ### Response 200
@@ -191,7 +191,7 @@ Mã chỉ là điều kiện tra cứu: hệ thống nhận ra đơn vị hệ t
     "email": "an.nv@vd.vn",
     "fullName": "Nguyễn Văn An",
     "roles": ["Quản trị hệ thống"],
-    "permissions": ["core.user.read", "core.user.write", "core.menu.read"],
+    "permissions": ["core.user.read", "core.user.update", "core.role.read"],
     "mustChangePassword": false,
     "isSystemOperator": false,
     "sessionMinutes": 30,
@@ -213,10 +213,11 @@ Mã chỉ là điều kiện tra cứu: hệ thống nhận ra đơn vị hệ t
 | `preferredLanguage` | string \| null | Cột `preferred_language` của `core.app_user` ([`../database/schema-core.md`](../database/schema-core.md) §4.1). `null` ⇒ dùng ngôn ngữ mặc định của hệ thống. FE áp ngôn ngữ sau đăng nhập từ field này — [`../wiki-core/fe/08-i18n.md`](../wiki-core/fe/08-i18n.md) §7. Sửa qua [`profile.md`](profile.md) §2 |
 | `tenantCode` | string | Cột `code` của `core.tenant` ([`../database/schema-core.md`](../database/schema-core.md) §1.3) — đơn vị của phiên. Chỉ để **hiển thị**: không endpoint nào nhận lại nó (luật M2) |
 | `tenantName` | string | Cột `name` của `core.tenant` ([`../database/schema-core.md`](../database/schema-core.md) §1.3). Chỉ để **hiển thị** |
+| `workingTenant` | bool | 🚧 [ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) — có mã, **test chưa chạy**: `src/BE/Core/CoreAndSkill.Core.Application/Auth/GetCurrentSessionQueryHandler.cs`, chuỗi `session with { WorkingTenant = true }`. `true` ⇒ tài khoản vận hành đang **làm việc trong một đơn vị nghiệp vụ** ([`tenants.md`](tenants.md) §7); khi đó `tenantCode`, `tenantName` là của đơn vị đang làm việc, `permissions` là toàn danh mục. FE hiện dải *Đang làm việc trong đơn vị … — Thoát*. `false` với mọi phiên khác |
 | `roles` | string[] | **Tên vai trò từ database.** Dùng để **hiển thị**, không bao giờ để phân nhánh quyền (luật S2) |
 | `permissions` | string[] | **Tập quyền hiệu lực** của tài khoản, lấy từ đúng bộ kiểm quyền mà endpoint dùng để chặn — định nghĩa, gồm cả ca tài khoản mang `has_permission_bypass`: [`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §4.3. **Đây là thứ FE dùng để ẩn/hiện chức năng.** Response không mang cờ bypass, và FE không có nhánh riêng cho nó |
 | `mustChangePassword` | bool | `true` ⇒ FE điều hướng thẳng sang màn đổi mật khẩu bắt buộc |
-| `isSystemOperator` | bool | `true` ⇒ tài khoản vận hành hệ thống ([`../adr/0017-khu-quan-tri-he-thong.md`](../adr/0017-khu-quan-tri-he-thong.md)). FE hiện khu quản trị đơn vị và **ẩn** mọi màn nghiệp vụ. Cờ này **không** nằm trong `permissions` — nó là đường phân quyền riêng, đúng như thiết kế |
+| `isSystemOperator` | bool | `true` ⇒ tài khoản vận hành hệ thống ([`../adr/0017-khu-quan-tri-he-thong.md`](../adr/0017-khu-quan-tri-he-thong.md)). Cờ này **không** nằm trong `permissions` — nó là đường phân quyền riêng. FE dùng nó cho đúng một việc: hiện hành động *Làm việc trong đơn vị này* ở khu Đơn vị ([`tenants.md`](tenants.md) §7). Khu Đơn vị và mọi màn khác FE ẩn hiện theo `permissions` |
 | `sessionMinutes` | int | Phiên sống bao lâu tính từ **request gần nhất mang phiên hợp lệ** — kể cả request mà handler trả lỗi nghiệp vụ. Chốt v1: **30**. FE v1 **không** hẹn giờ cảnh báo theo trường này ([`../wiki-core/fe/07-auth-identity.md`](../wiki-core/fe/07-auth-identity.md) §10, hàng *Đếm ngược hết phiên*); trường vẫn nằm trong DTO để FE dùng khi hàng đó lật. Giá trị, cách cookie gia hạn ở mọi request mang phiên hợp lệ, và cái giá của nó: [`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §7.4. Phiên còn một **trần tuyệt đối** tính từ lúc đăng nhập — hết trần thì 401 dù đang thao tác; giá trị và khoá cấu hình ở cùng mục đó, response không mang |
 
 > **Vì sao trả `permissions` chứ không để FE tự suy từ `roles`.** Suy từ `roles` đòi FE mang một
@@ -294,11 +295,13 @@ con số.
 > **Bốn ca gộp vào `CORE.AUTH.INVALID_CREDENTIALS` là cố ý.** Mã đơn vị không tồn tại, đơn vị đã
 > ngưng hoạt động, sai tên đăng nhập, sai mật khẩu — cùng một mã, cùng một câu. Tách chúng ra là
 > mở đường dò: một người ngoài thử lần lượt các mã đơn vị và biết được **cơ quan nào đang dùng hệ
-> thống**, mà đó là thông tin họ không có quyền biết. Cùng họ với chống dò tài khoản ở
+> thống**. Từ khi §12 công khai mọi đơn vị đang hoạt động, phần đó chỉ còn che **đơn vị đã ngưng**;
+> phần chính của luật — không phân biệt sai tên với sai mật khẩu — giữ nguyên giá trị
+> ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md) quyết định 8). Cùng họ với chống dò tài khoản ở
 > [`../wiki-core/be/09-security-beyond-auth.md`](../wiki-core/be/09-security-beyond-auth.md);
 > luật gốc ở [`../wiki-core/be/02-identity-auth.md`](../wiki-core/be/02-identity-auth.md) §6.3.
 >
-> Hệ quả cho FE: **không** tô đỏ riêng ô mã đơn vị khi nhận mã này. Tô riêng một ô là làm lộ
+> Hệ quả cho FE: **không** tô đỏ riêng ô đơn vị khi nhận mã này. Tô riêng một ô là làm lộ
 > đúng thứ việc gộp mã đang che.
 
 > **Đừng nhầm 429 với `CORE.AUTH.LOCKED_OUT` (422).** 422 là **tài khoản** bị khoá — hết khi quản
@@ -308,7 +311,7 @@ con số.
 Bổ sung mã `fieldErrors` 2026-09-16 — không đổi hình dạng request/response, `Status` giữ nguyên.
 Bổ sung sàn thời gian cho phản hồi trượt 2026-09-22 — không đổi hình dạng, `Status` giữ nguyên.
 Ghi nguồn của `tenantCode` phía FE 2026-10-06 — không đổi hình dạng request/response, `Status` giữ
-nguyên.
+nguyên. Đổi nguồn sang danh sách §12 2026-11-18 — không đổi hình dạng, `Status` giữ nguyên.
 
 ---
 
@@ -317,7 +320,7 @@ nguyên.
 **Status:** AGREED — BE và FE cùng soát 2026-09-15
 **Quyền:** `[AuthenticatedOnly("Đăng xuất — ai đã đăng nhập cũng phải thoát được")]`
 
-Không có body. Xoá cookie phiên phía server — **chỉ phiên đang gọi**; phiên khác của cùng tài khoản trên máy khác giữ nguyên. Muốn chấm dứt mọi phiên: tự đổi mật khẩu (§6).
+Không có body. **Mọi phiên của tài khoản gọi hết hiệu lực** — trên mọi máy, kể cả bản sao của cookie: BE xoay security stamp của tài khoản, mọi request mang stamp cũ trả 401 ở lần kế tiếp; rồi xoá cookie của trình duyệt đang gọi ([ADR-0160](../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md) — người dùng chốt *đăng xuất mọi máy*). Ghi một dòng nhật ký `core.user.logout` ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md) quyết định 11).
 
 ### Response 200
 
@@ -334,6 +337,7 @@ Không có body. Xoá cookie phiên phía server — **chỉ phiên đang gọi*
 | `CORE.AUTH.NOT_AUTHENTICATED` | Chưa đăng nhập, hoặc phiên đã hết hạn |
 | `CORE.AUTH.CSRF_REJECTED` | Phiên còn hiệu lực, thiếu hoặc sai `X-XSRF-TOKEN` |
 | `CORE.AUTH.ORIGIN_REJECTED` | Phiên còn hiệu lực, header `Origin` ngoài allowlist |
+| `CORE.CONCURRENCY.CONFLICT` | Bản ghi tài khoản bị một thao tác khác ghi đúng lúc xoay stamp, và lần thử lại duy nhất cũng trượt. Cookie của trình duyệt đang gọi **vẫn** bị xoá |
 
 ### Ghi chú
 
@@ -341,7 +345,13 @@ Gọi khi đã hết phiên vẫn trả 401 chứ không 200 — kể cả khi t
 thực chạy trước antiforgery (§1). FE nên coi cả hai là "đã đăng xuất" và dọn trạng thái cục bộ như
 nhau.
 
-**Giới hạn:** chưa có kho phiếu phía server ([`../wiki-core/be/02-identity-auth.md`](../wiki-core/be/02-identity-auth.md) §7), nên đăng xuất chỉ làm trình duyệt đang gọi bỏ cookie — một bản sao của cookie đó vẫn sống tới trần phiên tuyệt đối ([`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §7.4). Nghi cookie bị sao chép thì đổi mật khẩu (§6) để đổi security stamp.
+**Cookie luôn bị xoá, kể cả khi lệnh xoay stamp hỏng** — người dùng không bao giờ bị kẹt trong một phiên họ muốn rời. Lệnh hỏng thì bản sao cookie ở máy khác còn sống; FE dọn trạng thái như mọi ca.
+
+**Phép xoay đổi cả `concurrency_stamp` của tài khoản.** Một form sửa đúng người đó đang mở ở máy khác nhận `CORE.CONCURRENCY.CONFLICT` ở lần Lưu kế tiếp. Lý do không đổi riêng stamp: [ADR-0160](../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md) quyết định 1.
+
+**Không có đăng xuất một máy** — không kho phiếu phía server ([`../wiki-core/be/02-identity-auth.md`](../wiki-core/be/02-identity-auth.md) §7). Quản trị buộc một người đăng xuất: [`users.md`](users.md) §14.
+
+Tài khoản vận hành đang làm việc trong một đơn vị xoay stamp ở **đơn vị gốc** của nó.
 
 ---
 
@@ -350,7 +360,7 @@ nhau.
 **Status:** AGREED — BE và FE cùng soát 2026-09-15
 **Quyền:** `[AuthenticatedOnly("Danh tính của chính phiên đang gọi")]`
 
-Thông tin người dùng của phiên hiện tại. FE gọi lúc khởi động để biết đã đăng nhập chưa.
+Thông tin người dùng của phiên hiện tại. FE gọi lúc khởi động để biết đã đăng nhập chưa, và gọi lại sau khi tài khoản vận hành vào hay ra chế độ làm việc trong đơn vị ([`tenants.md`](tenants.md) §7).
 
 ### Response 200
 
@@ -365,7 +375,7 @@ Thông tin người dùng của phiên hiện tại. FE gọi lúc khởi độn
     "email": "an.nv@vd.vn",
     "fullName": "Nguyễn Văn An",
     "roles": ["Quản trị hệ thống"],
-    "permissions": ["core.user.read", "core.user.write", "core.menu.read"],
+    "permissions": ["core.user.read", "core.user.update", "core.role.read"],
     "mustChangePassword": false,
     "isSystemOperator": false,
     "sessionMinutes": 30,
@@ -731,10 +741,10 @@ Retry-After: 47
   của `UseRateLimiter`, không cho biết số đó, nên trả **nguyên độ dài cửa sổ**: chờ đủ chừng đó thì
   lần thử lại chắc chắn qua được tầng này (người dùng chốt 2026-09-26). FE dùng chính con số nhận
   được cho câu báo số giây chờ, đừng giả định 60.
-- **`messageParams.RetryAfterSeconds` mang cùng số giây với header.** Màn tắt toast (đăng nhập)
+- **`messageParams.RetryAfterSeconds` mang cùng số giây với header.** Màn tự hiện lỗi (đăng nhập)
   tự hiện 429 ở khu lỗi của nó mà chỉ có envelope trong tay, không có header.
 - **429 không còn là chuyện riêng của màn đăng nhập.** Bất kỳ màn nào cũng gặp được: interceptor
-  chung toast mặc định, màn tắt toast tự hiện — cách thi công ở
+  chung hiện toast cảnh báo mặc định, màn mang cờ tự hiện lỗi thì tự hiện — cách thi công ở
   [`../quy-uoc/fe-api-client.md`](../quy-uoc/fe-api-client.md) §2.2.
 
 ---
@@ -752,11 +762,11 @@ Mã mà **mọi** card đều có thể trả. Card của từng endpoint nhắc
 | `CORE.AUTH.CSRF_REJECTED` | `Forbidden` | 403 | Thiếu/sai `X-XSRF-TOKEN` | Gọi lại `GET /api/v1/core/antiforgery/token` rồi thử lại **một** lần |
 | `CORE.AUTH.ORIGIN_REJECTED` | `Forbidden` | 403 | Request ghi mang header `Origin` ngoài allowlist — chặn ở lớp antiforgery, kể cả khi token hợp lệ ([`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §7.2) | Thông báo chung như nhóm `CORE.AUTH.*`; **không** gửi lại, **không** lấy lại token — `Origin` do trình duyệt gắn nên gửi lại vẫn bị chặn |
 | `CORE.AUTH.PASSWORD_CHANGE_REQUIRED` | `Forbidden` | 403 | Đang ở trạng thái §1.2 | Interceptor làm mới phiên, guard điều hướng sang màn đổi mật khẩu bắt buộc — [`../quy-uoc/fe-routing-guard.md`](../quy-uoc/fe-routing-guard.md) §5.4 |
-| `CORE.RATE_LIMIT.EXCEEDED` | `BusinessRule` | 429 | Chạm hạn mức ở bất kỳ tầng nào của §10. Kèm header `Retry-After` (giây) | Báo số giây chờ: interceptor chung toast, màn tắt toast hiện ở khu lỗi của nó — §10 |
+| `CORE.RATE_LIMIT.EXCEEDED` | `BusinessRule` | 429 | Chạm hạn mức ở bất kỳ tầng nào của §10. Kèm header `Retry-After` (giây) | Báo số giây chờ: interceptor chung hiện toast cảnh báo, màn tự hiện lỗi thì hiện ở khu lỗi của nó — §10 |
 | `CORE.CONCURRENCY.CONFLICT` | `Conflict` | 409 | Request ghi trượt phép kiểm đồng thời: bản ghi đích đã bị một thao tác khác ghi xong giữa lúc handler đọc và lúc ghi. Token là `concurrency_stamp` của Identity với tài khoản ([`../database/schema-core.md`](../database/schema-core.md) §3.6), `xmin` với entity khác ([`../quy-uoc/be-entity-domain.md`](../quy-uoc/be-entity-domain.md) §6). Mô hình và cách bắt ở một chỗ: [`../wiki-core/be/06-concurrency-control.md`](../wiki-core/be/06-concurrency-control.md) §6.1; token đi trên dây thế nào (field `version`): §6.3 cùng file. Card của từng endpoint ghi nhắc mã này; endpoint thay cả một tập có mã riêng ([`permissions.md`](permissions.md) §6) | **Không** tự gửi lại. Giữ nguyên dữ liệu người dùng đang nhập, nói rõ người khác vừa đổi bản ghi, cho tải lại rồi nhập lại — ba câu bắt buộc ở [`../wiki-core/be/06-concurrency-control.md`](../wiki-core/be/06-concurrency-control.md) §6.2 |
 | `CORE.ROUTE.NOT_FOUND` | `NotFound` | 404 | Không route nào khớp | Bug của FE — **không** hiển thị như "bản ghi không tồn tại" |
 | `CORE.ROUTE.METHOD_NOT_ALLOWED` | `NotFound` | 405 | Sai verb. Kèm header `Allow` | Bug của FE |
-| `CORE.SYSTEM.UNEXPECTED` | `Unexpected` | 500 | Exception ngoài dự kiến — chỉ `IExceptionHandler` phát, không lộ chi tiết ([`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §2.4) | Toast lỗi hệ thống kèm `traceId`; không thử lại tự động |
+| `CORE.SYSTEM.UNEXPECTED` | `Unexpected` | 500 | Exception ngoài dự kiến — chỉ `IExceptionHandler` phát, không lộ chi tiết ([`../quy-uoc/be-api-controller.md`](../quy-uoc/be-api-controller.md) §2.4) | Hộp thông báo lỗi hệ thống kèm `traceId` ([ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md)); không thử lại tự động |
 
 > **`CORE.ROUTE.NOT_FOUND` ≠ `CORE.USER.NOT_FOUND`.** Cùng HTTP 404, cùng `type: "NotFound"`.
 > `code` là thứ **duy nhất** phân biệt "FE gọi sai URL" (bug của FE) với "bản ghi không tồn tại"
@@ -771,3 +781,53 @@ Mã mà **mọi** card đều có thể trả. Card của từng endpoint nhắc
 `type: "Forbidden"`, nhưng đường xử lý khác hẳn nhau: có mã thử lại được, có mã phải điều hướng, có
 mã phải làm mới tập quyền, có mã không gửi lại được. Ở dự án tiền nhiệm, tài liệu từng viết rằng
 *"message khác biệt là điểm phân biệt duy nhất"* — câu đó đã phải lật ngược.
+
+---
+
+## 12. `GET /api/v1/core/auth/tenants`
+
+**Status:** DRAFT — [ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md) 2026-11-18
+**Quyền:** không cần đăng nhập — một mục trong allowlist `[AllowAnonymous]` (luật S4)
+
+Danh sách đơn vị mà màn đăng nhập cho chọn. Không tham số.
+
+### Response 200
+
+```json
+{
+  "success": true,
+  "data": [
+    { "code": "SO-GD", "name": "Sở Giáo dục và Đào tạo", "isSystem": false },
+    { "code": "HE-THONG", "name": "Quản trị hệ thống", "isSystem": true }
+  ],
+  "error": null,
+  "traceId": "3c1f0d8e5a7b4c2e9d6f1a0b8c7e5d4f"
+}
+```
+
+| Field | Ghi chú |
+| --- | --- |
+| `code` | Mã gửi làm `tenantCode` ở §3 |
+| `name` | Tên hiển thị |
+| `isSystem` | `true` ở đúng một mục — đơn vị hệ thống. Chỉ để FE đặt mục đó tách riêng, nhãn riêng; không mang quyền gì |
+
+- **Gồm:** mọi đơn vị đang hoạt động, kể cả đơn vị hệ thống — người dùng chốt. **Không gồm:** đơn vị đã ngưng.
+- **Thứ tự:** đơn vị nghiệp vụ theo `name` rồi `code`; đơn vị hệ thống cuối.
+- **Không** phân trang, **không** `id` (luật M2), không trường nào khác.
+- Phản hồi mang `Cache-Control: no-store` — đơn vị vừa ngưng biến mất ở lần mở trang kế. Không cache phía máy chủ.
+- Giới hạn tần suất: chỉ tầng toàn cục theo IP (§10).
+
+### Lỗi
+
+Chỉ mã dùng chung — `CORE.RATE_LIMIT.EXCEEDED`, `CORE.SYSTEM.UNEXPECTED` (§11).
+
+### Ghi chú
+
+**Danh sách công khai là chủ đích.** Ai mở trang đăng nhập cũng thấy tên và mã mọi đơn vị đang
+hoạt động, kể cả đơn vị của tài khoản vận hành. An toàn của tài khoản dựa vào mật khẩu, khoá tự
+động ([`../wiki-core/be/02-identity-auth.md`](../wiki-core/be/02-identity-auth.md) §4.2), sàn thời
+gian (§3) và §10 — không dựa vào việc kẻ dò phải đoán mã đơn vị. Cái giá, kể cả đòn khoá ngoài tài
+khoản vận hành: [ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md) mục *Hệ quả*.
+
+**FE:** danh sách đúng một mục thì ẩn ô và tự dùng mục đó; từ hai mục trở lên thì hiện ô. Mã đã
+chọn được nhớ trong trình duyệt sau lần đăng nhập thành công — [`../luong/D1-dang-nhap.md`](../luong/D1-dang-nhap.md) §1.

@@ -165,8 +165,11 @@ Không phải mọi thứ. Ghi hết thì bảng phình và không ai đọc n�
 
 - Thay đổi phân quyền và vai trò. Với ma trận phân quyền, mỗi vai trò có ô đổi một dòng, kèm các khoá được cấp và bị thu. Hình dạng dòng: [`../../contracts/permissions.md`](../../contracts/permissions.md) §6 mục *Nhật ký kiểm toán*. Với vai trò của một người dùng, mỗi người dùng bị chạm một dòng: [`../../contracts/users.md`](../../contracts/users.md) §7 mục *Nhật ký kiểm toán*.
 - Tạo, khoá, mở khoá tài khoản; đổi mật khẩu.
+- Sửa email, họ tên, điện thoại của tài khoản — quản trị sửa hay tự sửa hồ sơ —, mã `core.user.update`, giá trị trước và sau của đúng các trường đã đổi; đổi ngôn ngữ ưa thích không ghi. Tự bỏ cờ đặc quyền, mã `core.user.permission_bypass_renounce` ([ADR-0161](../../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md) quyết định 12, 13).
+- Đăng nhập **thành công** (`core.user.login`) và tự đăng xuất (`core.user.logout`); **không** ghi đăng nhập trượt — log vận hành đã giữ, ghi vào bảng này cho kẻ dò một cách nhân lệnh ghi. Quản trị buộc một người đăng xuất (`core.user.session_revoke`, [ADR-0160](../../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md)). Đăng nhập sẽ là nhóm dòng nhiều nhất bảng ([ADR-0161](../../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md) quyết định 11).
 - Xuất dữ liệu: ai xuất, bộ lọc nào, bao nhiêu dòng ([`15-import-export.md`](15-import-export.md) §5.5).
 - Phát lại bản ghi outbox chết bằng lệnh `core outbox-replay` — mỗi dòng phát lại một dòng nhật ký ([`../../database/script-runbook.md`](../../database/script-runbook.md) §10).
+- Ghi phần seed còn thiếu bằng lệnh `core seed-tenant-defaults` — mỗi đơn vị có dòng thêm một dòng nhật ký, mã `core.tenant.seed_defaults`, giá trị sau mang ba số `roles`, `rolePermissions`, `menuItems`; đơn vị không thêm gì và lần `--dry-run` không ghi ([`../../database/script-runbook.md`](../../database/script-runbook.md) §9).
 - Xoá bản ghi nghiệp vụ (mềm hoặc cứng).
 - Thay đổi cấu hình hệ thống.
 - Truy cập dữ liệu nhạy cảm, nếu có yêu cầu tuân thủ.
@@ -230,6 +233,7 @@ Khoá ký phiếu xác thực và token antiforgery nằm **trong DB** ([`../../
 | Chỉ mục duy nhất một phần khi bảng có xoá mềm | ✅ sẽ có | Quyết định tường minh cho từng ràng buộc |
 | Xoá mềm là quyết định theo từng bảng | ✅ sẽ có | Không bật mặc định cho bảng nối |
 | Nhật ký kiểm toán trong schema `core` | ✅ sẽ có | Chỉ ghi thêm; lưu cả nhãn hiển thị tại thời điểm ghi — bảng ở [`../../database/schema-core.md`](../../database/schema-core.md) §9.4 |
+| Màn đọc nhật ký của đơn vị | ✅ sẽ có | [`../../contracts/audit-logs.md`](../../contracts/audit-logs.md) — người dùng chọn 2026-11-18 |
 | Dọn bản ghi outbox đã phát | ✅ sẽ có | |
 | **Job xoá cứng theo chính sách lưu giữ** | ❌ chưa | Cần chính sách nghiệp vụ trước. Khi làm: chạy theo lô, có chế độ thử. **Cơ chế** job thì tách khỏi chính sách và được nghiệm thu riêng bằng một bộ dọn **giả** — [`trien-khai/04-b3-van-hanh.md`](trien-khai/04-b3-van-hanh.md) §5 |
 | **Ẩn danh hoá theo yêu cầu** | ❌ chưa | Thiết kế sẵn chỗ (nhật ký kiểm toán tự chứa nhãn) để sau này làm được mà không phải sửa lược đồ |

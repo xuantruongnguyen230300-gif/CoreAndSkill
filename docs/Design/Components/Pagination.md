@@ -6,164 +6,198 @@ verified: chua-doi-chieu
 
 # Pagination
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có thật ở `src/FE/src/app/shared/ui/pagination/` — selector `app-pagination`, class `PaginationComponent`. Bảng dưới khai **đúng những mục đã mở ba tệp `.ts` / `.html` / `.scss` ra so, ngày 2026-09-20**; mục không có tên trong bảng thì chưa ai đối chiếu. Bản đang chạy tự khai là **F3 tối giản** trong chính chú thích đầu `pagination.component.ts`.
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Mã đã về (đọc 2026-11-16, lô lưới của đợt đổi giao diện). Spec viết đè ngày 2026-11-13 theo [ADR-0145](../../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md) quyết định 3, 4, 15 và [ADR-0149](../../adr/0149-dot-nay-chi-component-dung-chung-datagrid-moi-chua-go-table-data-table-be-hang-loat-va-xuat-theo-id-tam-hoan-bo-cuc-prototype-da-duyet.md) quyết định 2, 6. Nhãn giữ `🚧` vì chưa ai mở tệp này ra đối chiếu trọn từng mục với mã; bảng dưới khai phần đã neo. Spec cũ cùng tên đã rút ngày 2026-11-12 khi màn Core chuyển sang *tải thêm*; ADR-0145 trả lại phân trang số nên spec sống lại, viết theo khuôn mới — không kế thừa hình dạng cũ. URL mang `page`, `pageSize` do lượt chuyển màn viết mã ([ADR-0152](../../adr/0152-mo-luot-chuyen-man-ba-danh-sach-sang-datagrid-phan-trang-so-toolbar-chi-hanh-dong-co-be-go-data-table-roi-table-cuoi-luot.md) quyết định 4); store đã có chuỗi `setPage` — bảng dưới.
 
-| Mục trong spec | Có thật hôm nay (neo bằng chuỗi trong `src/FE`) | Sẽ thành |
+| Mục trong spec | Có thật hôm nay (đường dẫn dưới `src/FE/src/app/shared/components/pagination/`) | Còn nợ |
 | --- | --- | --- |
-| §Nền — bọc PrimeNG | `pagination.component.ts` import `PaginatorModule` từ `primeng/paginator`; template đặt `<p-paginator>` | Giữ nguyên |
-| Luật bọc: không lọt kiểu PrimeNG ra API | `PaginatorState` chỉ xuất hiện ở tham số của `onPageChange`, là `protected`; mọi `input`/`output` công khai đều là kiểu thường | Giữ nguyên |
-| Quy đổi đếm-từ-0 ở một chỗ | `first` là `computed` trong `.ts`, tính `(this.page() - 1) * this.pageSize()` | Giữ nguyên |
-| Không dùng `::ng-deep` | `pagination.component.scss` không chứa chuỗi `::ng-deep` | Giữ nguyên |
-| 🛑 Bẫy đổi số dòng phải về trang 1 | `onPageChange` phát `this.pageSizeChanged.emit({ pageSize: rows, page: 1 })` rồi `return` ngay | Giữ nguyên |
-| Không phát khi bấm lại trang đang đứng | `onPageChange` bọc lần phát trong `if (trangMoi !== this.page())` | Giữ nguyên |
-| Component không tự gọi API | `.ts` không inject service nào, chỉ có `input`/`output`/`computed` | Giữ nguyên |
-| Thẻ `<nav>` + `aria-label` | `pagination.component.html` mở bằng `<nav class="pagination" [attr.aria-label]="ariaLabel()">` | Giữ nguyên — nhưng §API dự kiến **chưa khai** input `ariaLabel`, spec thiếu chứ không phải code thừa |
-| "x–y trên tổng z" chỉ hiển thị, **không** mang `aria-live` (chốt 2026-10-08) | **Khớp** (đọc mã 2026-10-08): `pagination.component.html` chuỗi `<span class="pagination__khoang">` — không còn `aria-live`, cả tệp không có chuỗi `aria-live` hay `role="status"`. Gỡ cùng lượt dựng vùng báo kết quả của `DataTable` ([`DataTable.md`](./DataTable.md) bảng "Đã có → còn thiếu", dòng "Vùng báo kết quả"); ca `dải Pagination bên trong không còn aria-live` trong `data-table.component.spec.ts` (người soạn chưa chạy test) | Giữ nguyên |
-| Chuỗi có tham số, không nối chuỗi | Có (đối chiếu 2026-09-22): template gọi `'chung.phanTrang.khoang' \| translate: thamSoKhoang()`; `thamSoKhoang` là `computed` trả `{ tu, den, tong }`; `src/FE/public/i18n/vi.json` có khoá `chung` › `phanTrang` › `khoang` = "{{tu}}–{{den}} trên tổng {{tong}}" — đúng ba tham số template truyền, đúng câu "x–y trên tổng z" của spec, dấu gạch giữa hai số là gạch ngang ngắn | — (đủ) |
-| Câu cho nhãn ARIA từng nút và ô chọn số dòng (§Accessibility) | Có trong tệp dịch (đối chiếu 2026-09-22): nhánh `thuVienUi` › `aria` của `vi.json` mang các khoá `firstPageLabel`, `prevPageLabel`, `nextPageLabel`, `lastPageLabel`, `pageLabel`, `rowsPerPageLabel` với câu của §Accessibility; bảng câu và cơ chế nạp ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 6. Thư viện có gắn chúng lên đúng nút hay không: chưa mở DOM chạy thật ra xem — vẫn thuộc khối 📐 ngay dưới | — |
-| `empty` khi tổng bằng 0 | Template bọc toàn bộ trong `@if (totalRecords() > 0)` | Giữ nguyên. Nhánh "tổng vừa đủ một trang" do PrimeNG quyết, **chưa so** |
-| Biến thể `full` / `compact` / `simple` | **Chỉ có `full`.** `.ts` không khai input `variant`; chú thích đầu tệp nói thẳng `compact`/`simple` chưa dựng | Dựng khi có màn cần, theo bảng §Biến thể |
-| Cỡ `sm` / `md` | **Chưa có.** `.ts` không khai input `size`; `.scss` không dùng `--size-control-sm` hay `--size-control-md` | Dựng theo bảng §Kích thước |
-| `showPageSize` | **Chưa có** trong `.ts` | Dựng theo §API dự kiến |
-| `loading` → `aria-busy="true"` và `disabled` thật | **Chưa có.** `disabled()`/`loading()` chỉ gắn class `pagination__paginator--disabled`, và class đó khoá bằng `pointer-events: none` — chuột bị chặn, bàn phím thì không, và không có `aria-busy` ở đâu | Khoá thật bằng `disabled` của từng nút, thêm `aria-busy` theo §Trạng thái |
-| Tạo hình nút theo token: `default`, `hover`, `focus-visible`, `active`, `disabled` | **Chưa có.** `.scss` chỉ tạo hình khung ngoài (`.pagination`, `.pagination__khoang`); không token nào trong nhóm `--color-brand-subtle`, `--color-surface-2`, `--color-focus`, `--radius-sm` xuất hiện | Tạo hình theo §Trạng thái bằng cơ chế theme của thư viện |
-| §Responsive | **Chưa có.** `.scss` không chứa `@media`; chỉ có `flex-wrap: wrap` trên `.pagination` | Dựng cả ba ngưỡng |
-| §Token dùng — `--dur-fast` | Có (đối chiếu 2026-10-06, chỉ đọc mã) — chuyển tiếp màu đi qua **một** khoá semantic: `src/FE/src/app/core/theme/prime-preset.ts` chuỗi `transitionDuration: 'var(--dur-fast)',` (ADR-0073, [`../../adr/0073-token-thoi-luong-noi-o-mot-khoa-semantic-nhom-b-di-bang-hang-so-co-ten.md`](../../adr/0073-token-thoi-luong-noi-o-mot-khoa-semantic-nhom-b-di-bang-hang-so-co-ten.md)). Sub-preset của component trỏ về `{transition.duration}` hoặc `{form.field.transition.duration}`, nhánh sau cũng đổ về khoá này. Không khai biến riêng từng component — phương án đó đã bị ADR-0073 loại | Giá trị thật `120ms` trên trình duyệt **chưa đo**; mới đối chiếu mã |
-| §Trạng thái, "Lớp nổi của ô chọn số dòng" — nơi gắn lớp nổi (đọc mã và ca kiểm, 2026-11-07, PrimeNG 21.1.10) | **Có trong mã.** `pagination.component.html` đặt `<p-paginator` mang `appendTo="body"`; `primeng-paginator.mjs` chuyển giá trị đó xuống ô chọn số dòng (chuỗi `[appendTo]="dropdownAppendTo \|\| $appendTo()"`). Vì sao cần: mặc định của thư viện là `'self'` (tệp `primeng-config.mjs`, chuỗi `overlayAppendTo = signal('self'`; app không đặt `overlayAppendTo` ở đâu), nên lớp nổi nằm trong vùng cuộn của `main` và đóng ngay khi khung nhìn thấp — theo chú thích ngay trên vòng ca ở `10-nguoi-dung.spec.ts`: ở chiều cao 600 lớp nổi để tại chỗ làm `main` cuộn rồi tự đóng. **Không có ca Karma** cho dòng này (`pagination.component.spec.ts` không chứa chuỗi `appendTo`). Ca e2e dưới cờ giảm chuyển động (`playwright.config.ts`, chuỗi `reducedMotion: 'reduce'` ở khối `use`): `src/FE/e2e/man/10-nguoi-dung.spec.ts` `describe('người dùng — danh sách — lớp nổi neo khi giảm chuyển động'`, vòng ca `ô số dòng của Paginator: khung nhìn cao ${cao}px, mở xong còn mở, chọn được mục` với `cao` bằng 420, 600, 700, 800 — mở ô `.p-select`, lớp nổi `.p-select-overlay` còn hiện sau khi đứng yên (`choLopNoiDungYen`), chọn được một lựa chọn rồi lớp nổi đóng. Phiên chính báo xanh 2026-11-07: Karma 1310 ca (ba lần chạy), e2e bốn màn 287/287; kết quả không lưu trong repo, người soạn chưa chạy lại | **Chưa đo:** chỉ canh bằng e2e ở màn `10-nguoi-dung`, chỉ dưới cờ giảm chuyển động bật; nhánh có hoạt ảnh và màn danh sách khác chưa có ca. Dòng này không nói gì về hình thức nhịp bung/thu — đó là bộ chung ở [`../DESIGN.md`](../DESIGN.md) §7 *Lớp nổi neo*, chưa đo trên trình duyệt |
+| Selector, model, output | `pagination.component.ts`, chuỗi `selector: 'core-pagination'`, chuỗi `readonly pageStateChange = output<CorePageState>();` | — |
+| Hàm thuần, cỡ trang | `page-items.ts`, chuỗi `export function pageItems(`, chuỗi `export const CORE_PAGE_SIZES = [20, 50, 100] as const;` | — |
+| `<nav>`, trang hiện hành, nút biên, ô *Tới trang* | `pagination.component.html`, chuỗi `[attr.aria-current]="o.page === current() ? 'page' : null"`, chuỗi `[attr.aria-disabled]="atStart() \|\| null"`, chuỗi `data-key="jump"` | — |
+| Gộp theo vùng chứa | `pagination.component.scss`, chuỗi `@container (max-width: 820px)`, chuỗi `@container (max-width: 520px)` | — |
+| Token tầng component | `_token.scss`, chuỗi `--core-pagination-item-width`; ô *Tới trang* có bề rộng riêng: chuỗi `$jump-width: var(--core-pagination-jump-width, 2.75rem);` và `pagination.component.scss`, chuỗi `inline-size: tp.$jump-width;` (đọc mã 2026-11-17); hàng `pagination-jump-width` ở `../DESIGN.md` §12.4 | `Cần chốt` 1: xem bằng mắt với số trang nhiều chữ số |
+| Nút số trang vuông theo cỡ control (người dùng chốt 2026-11-17, `Cần chốt` 4) | `--core-pagination-item-width` mang giá trị riêng ở [`../DESIGN.md`](../DESIGN.md) §12.4 — nút số đo được rộng hơn cỡ control (đo 2026-11-16) | Hàng §12.4 thành bí danh của `--core-size-control-md` (việc của bảng token); mã đọc token, không số riêng — `frontend-expert` |
+| Harness | `pagination.harness.ts`, chuỗi `export class PaginationHarness` | — |
+| Khoá dịch | `src/FE/public/i18n/vi.json`, chuỗi `"khoangTrong"` | Câu chưa ai duyệt riêng — `Cần chốt` 3 |
+| Ca kiểm | `pagination.component.spec.ts`, chuỗi `'từ tám trang: đúng bảy ô, trang hiện hành aria-current="page"'` | — |
+| URL mang `page`, `pageSize` (ADR-0152 quyết định 4) | `src/FE/src/app/core/list/list-state.store.ts`, chuỗi `setPage(page: number): void {`, chuỗi `pageSize: CO_TRANG_MAC_DINH,` — `ListStateStore` giữ trang và cỡ trang (đọc mã 2026-11-16, chưa đối chiếu hành vi) | Đối chiếu với màn 10, 11, 20 — `test-engineer` |
+| Mũi tên ô chọn cỡ trang (bảng dịch hàng 72) | `pagination.component.scss`, chuỗi `appearance: none;` ở khối `.chon {`, chuỗi `.chon-mui {`; `pagination.component.html`, chuỗi `<core-icon class="chon-mui" name="slim-arrow-down" />` — icon của Core cỡ `--core-size-icon-sm` cách mép phải `--core-space-inset-md`, `pointer-events: none`, đệm phải của ô chừa chỗ cho icon; ca `pagination.component.spec.ts`, chuỗi `ô chọn cỡ trang: không mũi tên gốc` | — |
 
-📐 **Những mục dưới đây CHƯA đối chiếu, và vẫn là đích đến:** `aria-current="page"` và `aria-label` từng nút (PrimeNG vẽ, chưa mở DOM chạy thật ra xem), thứ tự Tab, hành vi focus sau khi đổi trang, vùng bấm ≥ 28×28px, §Khi nào dùng / khi nào KHÔNG dùng và §Do / Don't.
+**Nền:** tự dựng, HTML thuần — `<nav>`, `<button>`, `<select>` gốc; không CDK, vì không hành vi khó nào. Dãy số trang là một **hàm thuần** `pageItems(page, count)` đứng cạnh component, kiểm bằng unit test.
 
-**Vị trí dải trong khung bảng (chốt 2026-10-08) — đã xong ở `DataTable`** (đọc mã 2026-10-08): `<app-pagination>` nay nằm trong `.data-table__phan-trang` bên **trong** viền `.data-table`, dưới vùng cuộn, vạch trên `--color-border-subtle`. `pagination.component.scss` § `.pagination` chỉ giữ đệm (`--sp-3` / `--sp-5`), không tự vẽ viền ngoài. Chi tiết và ca kiểm: `DataTable.md` bảng "Đã có → còn thiếu", dòng "Ghép `Pagination` bên trong ở chân khung". Chuỗi "x–y trên tổng z" biến mất khi `totalRecords` bằng 0 (`pagination.component.html`, `@if (totalRecords() > 0)`) — đúng §Trạng thái `empty`; việc đọc to kết quả, kể cả khi bằng 0, thuộc `DataTable` ([`DataTable.md`](./DataTable.md) §Accessibility, "Vùng báo kết quả").
-
-**Nền:** bọc PrimeNG — theo [`../COMPONENTS.md`](../COMPONENTS.md) §4, phân trang thuộc nhóm hành vi khó: tính dãy số trang có dấu lược, đồng bộ với phân trang phía máy chủ, giữ đúng chỉ số khi tổng số bản ghi đổi giữa hai lần tải. Đây cũng là component đi cặp với [`DataTable.md`](./DataTable.md), vốn đã bọc cùng thư viện — dùng hai nguồn khác nhau cho hai nửa của một cơ chế là cách chúng lệch nhau.
-
-🛑 **Ở màn danh sách, `Pagination` là component `DataTable` dùng BÊN TRONG — màn không tự đặt nó.** [`DataTable.md`](./DataTable.md) là chủ hợp đồng phân trang của màn: `page`, `pageSize`, `totalRecords` và sự kiện đổi trang vào ra qua API của nó, và nó vẽ dải này ở **dải đáy, bên trong khung bảng** ở biến thể `paged` ([`DataTable.md`](./DataTable.md) §"Khung"). File bạn đang đọc khai **hình thức, trạng thái và accessibility của chính dải** — không khai lại hợp đồng của màn. Màn tự đặt `Pagination` chỉ ở danh sách **không** phải `DataTable`: danh sách thẻ, danh sách bản ghi vẽ tay có phân trang phía máy chủ.
+**Mốc nguồn:** HIG không có trang tương ứng — suy diễn từ `page-controls` (không hỗ trợ macOS, nên chỉ để tham khảo), `pop-up-buttons` cho ô chọn cỡ trang, `layout` (đọc 2026-11-16); giá trị: bản xem trước đã duyệt 2026-11-13, khối "Pagination core-pagination"; token: `--core-pagination-*`.
 
 ---
 
 ## Mục đích
 
-Cho người dùng đi giữa các trang của một danh sách và chọn số dòng hiển thị mỗi trang.
+Cho người dùng đi giữa các trang số của một danh sách phía máy chủ, biết đang xem bản ghi nào trên tổng số và chọn cỡ trang.
 
 ## Khi nào dùng / khi nào KHÔNG dùng
 
 | Dùng | Không dùng |
 | --- | --- |
-| Bên trong [`DataTable.md`](./DataTable.md) biến thể `paged` — lớp bọc vẽ, màn không đặt | 🛑 Danh sách ngắn, vừa hết một trang → không render gì; thêm phân trang vào một danh sách năm dòng là thêm nhiễu |
-| Danh sách thẻ, danh sách bản ghi phân trang phía máy chủ mà màn tự vẽ | 🛑 Màn có `DataTable` → **không** đặt thêm một dải thứ hai; hợp đồng ở [`DataTable.md`](./DataTable.md) §API. 🛑 Dưới một [`Table.md`](./Table.md) → `Table` không phân trang, cần phân trang là cần `DataTable` |
-| Chỗ người dùng cần biết mình đang ở đâu trong tổng thể | 🛑 Chuyển giữa các phần nội dung khác nhau → [`Tabs.md`](./Tabs.md) |
-| | 🛑 Tìm, lọc, hành động của danh sách → [`Toolbar.md`](./Toolbar.md); 🛑 cuộn vô hạn — một cơ chế khác, và nó không cùng tồn tại với phân trang trên một danh sách |
+| Đáy khung [`DataGrid.md`](./DataGrid.md) — `DataGrid` ghép nó | 🛑 Luồng liên tục, nhật ký → không có tải thêm hay cuộn vô hạn ở Core |
+| Danh sách khác phân trang phía máy chủ, có `totalCount` biết trước | 🛑 Không biết tổng số bản ghi → component cần `totalCount`; dùng cặp nút trang trước/sau riêng |
+| | 🛑 Chuyển giữa các phần nội dung → [`Tabs.md`](./Tabs.md) |
+| | 🛑 Bảng đã có `DataGrid` → không đặt thêm một dải thứ hai: hai nguồn cho một chỉ số trang |
 
 ## Biến thể
 
-| Biến thể | Chứa gì | Dùng khi |
-| --- | --- | --- |
-| `full` | Trang đầu/cuối + trước/sau + dãy số trang + ô chọn số dòng + chỉ báo "x–y trên tổng z" | **Mặc định.** Bảng dữ liệu toàn trang |
-| `compact` | Trước/sau + chỉ báo "x–y trên tổng z" | Danh sách trong `Card` hẹp, trong `Dialog` |
-| `simple` | Chỉ trước/sau | Danh sách phụ, nơi tổng số không quan trọng với người dùng |
+Một biến thể.
 
 ## Kích thước
 
-| Cỡ | Chiều cao nút | Khe giữa nút | Cỡ chữ | Icon | Dùng khi |
-| --- | --- | --- | --- | --- | --- |
-| `sm` | `--size-control-sm` (28px) | `--sp-2` | `--fs-xs` | `--icon-sm` | Trong `Dialog`, trong `Card` hẹp |
-| `md` | `--size-control-md` (34px) | `--sp-3` | `--fs-sm` | `--icon-md` | **Mặc định.** Dưới bảng toàn trang |
+Một cỡ. Thanh cao tối thiểu `--core-pagination-height` (§12.4); nút cao `--core-pagination-item-size` ← `--core-size-control-sm`; nút số trang **bề rộng cố định** `--core-pagination-item-width` ← `--core-size-control-md` — người dùng chốt 2026-11-17: nút số trang rộng bằng cỡ control mặc định. Ô *Tới trang* rộng cố định `--core-pagination-jump-width` (§12.4), riêng, không theo `--core-pagination-item-width`; `Cần chốt` 1. Số dùng chữ số đều bề rộng (`tabular-nums`).
 
-**Vị trí: đúng một dải, ở đáy, BÊN TRONG khung bảng** — dưới vùng cuộn (và dưới dải tổng nếu có), ngăn bằng vạch `--color-border-subtle`; khung và vạch do [`DataTable.md`](./DataTable.md) §"Khung" vẽ, dải này không vẽ viền nào của riêng nó. Không có dải thứ hai ở trên. Bố cục màn ở [`../Templates/ListScreen.md`](../Templates/ListScreen.md) §2. Chốt 2026-10-08 (người dùng): `Toolbar`, bảng và dải phân trang là **một khối** chung một viền, để mắt đọc cả ba là cùng một danh sách. Lý do chỉ có một dải: hai dải là hai landmark điều hướng phải đồng bộ, và ở màn danh sách thì thân bảng là vùng cuộn duy nhất nên dải đáy không bao giờ trôi khỏi màn.
+Cỡ trang chọn trong `20`, `50`, `100`; mặc định `20`; tối đa `100` — trần đo ở ADR-0146 (ADR-0145 quyết định 3). Hằng của component, không phải input.
 
-Nền dải là `--color-surface` của khung — trong suốt so với khung, không đặt nền riêng.
-
-Nút số trang là hình vuông với bề rộng tối thiểu bằng chiều cao — số trang lên ba chữ số vẫn không được làm nút phình ngang và đẩy các nút bên cạnh nhảy chỗ.
+**Ô chọn cỡ trang** (hàng 72 của bảng dịch; `pop-up-buttons`): vẫn là `<select>` gốc, nhưng không dùng mũi tên của trình duyệt (`appearance: none`). Ô hiện giá trị đang chọn — cỡ trang hiện hành, mặc định `20` — và một mũi tên `slim-arrow-down` (Lucide `chevron-down`) cỡ `--core-size-icon-sm` ở cuối ô, `pointer-events: none`, đệm cuối đủ rộng để chữ không đè lên mũi tên. Đó là **hình mũi tên chung** của mọi ô chọn — `FormField`, `Combobox`, `DatePicker` ([`FormField.md`](./FormField.md) mục *Biến thể*, hàng *Chọn từ danh sách*) — nên một màn không có hai kiểu mũi tên. Ô giữ nhãn thật "Số dòng mỗi trang" (mục *Accessibility*) — hàng 72 đòi ô chọn có nhãn.
 
 ## Trạng thái
 
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
-| `default` | Nút trang thường: nền trong suốt, chữ `--color-text-muted`, `--radius-sm`. Trang hiện hành: nền `--color-brand-subtle`, chữ `--color-brand-on-subtle`, `--fw-semibold` | Có |
-| `hover` | Nút chưa chọn: nền `--color-surface-2`, chữ `--color-text`. Bọc trong `@media (hover: hover)` | Có |
-| `focus-visible` | `outline` `--border-w-strong` màu `--color-focus`, `outline-offset` theo [`../DESIGN.md`](../DESIGN.md) §2.6 | Có |
-| `active` | Nền đậm thêm một bậc theo cùng thang; không dịch chuyển vị trí | Có |
-| `disabled` | Ở trang đầu thì nút "trang đầu" và "trang trước" nhận `disabled` thật; ở trang cuối thì hai nút kia. Chữ `--color-text-disabled`, con trỏ `not-allowed`. 🛑 Không **ẩn** nút — dải sẽ đổi bề rộng và các nút còn lại trượt sang chỗ khác | Có |
-| `loading` | Cả dải nhận `disabled`, `aria-busy="true"`; **chỉ số trang giữ nguyên trang cũ** cho tới khi dữ liệu mới về. Nhảy chỉ số trước rồi request hỏng là hiển thị một trang không tồn tại | Có |
-| `error` | **Không áp dụng cho chính dải.** Tải trang hỏng thì lỗi hiện ở vùng bảng qua [`NoticeBanner.md`](./NoticeBanner.md); `Pagination` chỉ quay về trạng thái nghỉ ở trang cũ | — |
-| `empty` | Tổng số bản ghi bằng `0` → **không render phần tử nào**; chỗ đó thuộc về [`EmptyState.md`](./EmptyState.md). Tổng vừa đủ một trang → ẩn dãy số nhưng **vẫn giữ** chỉ báo "x–y trên tổng z" nếu biến thể có nó | Có |
+| `default` | Dòng *a–b / N* chữ `--core-color-text-default`, kiểu `--core-typography-body-sm-*`; nút nền `--core-color-bg-subtle`, chữ `--core-color-text-default`, kiểu `--core-typography-label-sm-*`, bo `--core-radius-control`. Trang hiện hành: nền `--core-color-bg-primary`, chữ `--core-color-text-on-primary`, đậm, `aria-current="page"` | Có |
+| `hover` | Trong `@media (hover: hover)`: nền `--core-color-bg-subtle-hover`, **tức thì** | Có |
+| `focus-visible` | Nút và `<select>`: vòng `--core-focus-ring-width` màu `--core-focus-ring-color` chỉ khi bàn phím; ô *Tới trang*: viền focus và quầng `--core-focus-halo-width` như ô nhập ([`FormField.md`](./FormField.md)) | Có |
+| `active` | `scale` `--core-motion-scale-pressed` và `opacity` `--core-opacity-pressed` trong `--core-motion-duration-fast` | Có |
+| `disabled` | Ở trang đầu thì *Trang đầu* và *Trước*, ở trang cuối thì *Sau* và *Trang cuối* mang `aria-disabled="true"`, **không** `disabled` gốc — nút đang giữ focus mà bị `disabled` thì focus rơi về `<body>`. Cú bấm bị bỏ qua; mờ `--core-opacity-disabled`. Không **ẩn** nút — thanh sẽ đổi bề rộng. Input `disabled`: như `busy` nhưng không `aria-busy` | Có |
+| `loading` | Input `busy`: mọi nút `aria-disabled="true"`, `<select>` bỏ qua thay đổi và trả về `pageSize`, `<nav>` mang `aria-busy="true"`. **Chỉ số trang giữ nguyên trang cũ** tới khi dữ liệu mới về. Khoá không làm focus rơi | Có |
+| `error` | Không áp dụng. Tải trang hỏng thì lỗi hiện ở thân lưới; thanh quay về trạng thái nghỉ ở trang cũ | — |
+| `empty` | `totalCount = 0`: thanh **giữ khung** và chiều cao, mọi nút `aria-disabled`, dòng `chung.phanTrang.khoangTrong` — không ẩn thanh, để lưới không dời | Có |
 
-**Lớp nổi của ô chọn số dòng:** bung và thu theo bộ chung của mọi lớp nổi neo — [`../DESIGN.md`](../DESIGN.md) §7 *Lớp nổi neo*; spec này không đặt số riêng.
+Dãy số: danh sách ≤ 7 trang hiện đủ; từ 8 trang trở lên luôn **đúng bảy ô** (trang đầu, trang cuối, trang hiện hành cùng hai trang kề, khoảng lược `…`), nên cụm không đổi bề rộng khi lật trang; khoảng lược không bao giờ che đúng một trang. `…` là chữ trang trí, `aria-hidden="true"`.
 
 ## Token dùng
 
 | Nhóm | Token |
 | --- | --- |
-| Màu | `--color-surface`, `--color-surface-2`, `--color-text`, `--color-text-muted`, `--color-text-disabled`, `--color-brand-subtle`, `--color-brand-on-subtle`, `--color-border`, `--color-border-strong`, `--color-focus` |
-| Chữ, khoảng cách | `--fs-xs`, `--fs-sm`, `--fw-medium`, `--fw-semibold`, `--lh-snug`, `--sp-2`, `--sp-3`, `--sp-4`, `--sp-5` |
-| Hình dạng, chuyển động | `--radius-sm`, `--border-w`, `--border-w-strong`, `--dur-fast`, `--ease-standard` |
-| Kích thước | `--size-control-sm`, `--size-control-md`, `--icon-sm`, `--icon-md`. Icon theo [`../Icons.md`](../Icons.md) §5: `pi-angle-left` · `pi-angle-right` cho trang trước/sau, `pi-angle-double-left` · `pi-angle-double-right` cho trang đầu/cuối |
+| Tầng component | `--core-pagination-height` (§12.4), `-item-size` ← `--core-size-control-sm`, `-item-width` ← `--core-size-control-md`, `-gap` ← `--core-space-gap-sm`, `-current-bg` ← `--core-color-bg-primary`, `-current-text` ← `--core-color-text-on-primary` |
+| Màu | `--core-color-bg-subtle`, `--core-color-bg-subtle-hover`, `--core-color-text-default`, `--core-color-border-default` |
+| Chữ | `--core-typography-body-sm-*`, `--core-typography-label-sm-*` |
+| Hình khối, icon | `--core-radius-control`, `--core-border-width-default`, `--core-size-icon-sm` |
+| Chuyển động, focus | `--core-motion-scale-pressed`, `--core-opacity-pressed`, `--core-opacity-disabled`, `--core-motion-duration-fast`, `--core-focus-ring-width`, `--core-focus-ring-color` |
 
-⚠️ Trang hiện hành dùng `--color-brand-subtle`, chỉ chênh 1.25:1 với bề mặt ([`../DESIGN.md`](../DESIGN.md) §2.4) — nên nó **không được là dấu hiệu duy nhất**. Kênh thứ hai: chữ đổi sang `--color-brand-on-subtle` và nét chữ đổi sang `--fw-semibold`; kênh thứ ba là `aria-current="page"` cho trình đọc màn hình.
+Icon ([`../Icons.md`](../Icons.md) §5.1): `close-command-field`, `open-command-field` (Trang đầu, Trang cuối), `slim-arrow-left`, `slim-arrow-right`, `slim-arrow-down` (mũi tên ô chọn cỡ trang).
 
 ## Responsive
 
-| Ngưỡng | Hành vi |
+Theo **truy vấn vùng chứa** — hằng của component ([`../DESIGN.md`](../DESIGN.md) §6.3), không phải token.
+
+| Bề rộng vùng chứa | Hành vi |
 | --- | --- |
-| ≥ `$bp-lg` | Một hàng: chỉ báo "x–y trên tổng z" bên trái, dãy nút giữa, ô chọn số dòng bên phải |
-| `$bp-md` … `$bp-lg` | Dãy số trang rút bớt: giữ trang đầu, trang cuối, trang hiện hành và một trang liền kề mỗi bên; phần bị lược thay bằng dấu lược |
-| < `$bp-md` | Chuyển sang biến thể `compact`: chỉ trước/sau kèm chỉ báo; ô chọn số dòng xuống hàng dưới. Dưới `$bp-xs` chỉ báo rút gọn còn "trang m / n" và hai nút giãn ra để đạt vùng chạm thoải mái |
+| > 820px | Một hàng: dòng *a–b / N* bên trái; cụm bên phải — cỡ trang, *Trang đầu*, *Trước*, dãy số, *Sau*, *Trang cuối*, ô *Tới trang* |
+| ≤ 820px | *Trang đầu*, *Trang cuối*, dãy số, ô *Tới trang* ẩn; còn *Trước*, *Sau* và chữ "Trang X" (`chung.phanTrang.trangSo`) |
+| ≤ 520px | Ô chọn cỡ trang ẩn; nhãn chữ của *Trước*, *Sau* ẩn thị giác, còn trong cây accessibility |
 
 ## Accessibility
 
 | Khoản | Yêu cầu |
 | --- | --- |
-| Thẻ | `<nav>` bọc ngoài với `aria-label` nói rõ nó phân trang cái gì: "Phân trang danh sách người dùng". Từng nút là `<button>` thật |
-| Vai trò ARIA | Trang hiện hành mang `aria-current="page"`. Không dùng `aria-selected` — đó là ngữ nghĩa của tab, không phải của trang |
-| Nhãn từng nút | Mỗi nút có `aria-label` riêng: "Trang đầu", "Trang trước", "Trang 3", "Trang sau", "Trang cuối". 🛑 Một nút chỉ có icon mà không có nhãn thì trình đọc màn hình đọc lên một chuỗi rác — [`../Icons.md`](../Icons.md) §7 |
-| Nhãn khác | "x–y trên tổng z" hiển thị bằng chữ và **không** mang `aria-live` — vùng đọc to kết quả của danh sách là của `DataTable` ([`DataTable.md`](./DataTable.md) §Accessibility, "Vùng báo kết quả"); dải này báo thêm thì trình đọc màn hình đọc hai lần. Ô chọn số dòng có `<label>` thật ("Số dòng mỗi trang"), không chỉ một con số trần đứng cạnh ô |
-| Bàn phím | Tab đi qua từng nút theo thứ tự hiển thị. Không bắt phím mũi tên — người dùng đang ở trong một bảng và mũi tên thuộc về bảng |
-| Focus | Sau khi đổi trang, focus **ở lại nút vừa bấm**. Nếu nút đó vừa thành `disabled` (bấm "trang trước" tới trang đầu) thì chuyển focus sang nút liền kề còn dùng được — nếu không, focus rơi về `<body>` và người dùng bàn phím mất hết vị trí |
-| Vùng bấm | ≥ 28×28px kể cả cỡ `sm`, nới bằng `padding` |
-| Chữ | Đi qua tầng i18n — [`../../RULES.md`](../../RULES.md) §7 F8. Chuỗi "x–y trên tổng z" là chuỗi có tham số, không ghép bằng nối chuỗi |
+| Thẻ | `<nav>` với `aria-label` — `label` hoặc `chung.phanTrang.nhan`; từng nút là `<button type="button">` |
+| Trang hiện hành | `aria-current="page"`; không dùng `aria-selected` |
+| Nhãn nút | *Trang đầu*, *Trang cuối* chỉ có icon: `aria-label` `chung.phanTrang.trangDau`, `.trangCuoi`. *Trước*, *Sau*: chữ nhìn thấy cũng là tên đọc lên (SC 2.5.3), không `aria-label` khác chữ. Nút số: `aria-label` "Trang {{trang}}". Icon trong nút là trang trí |
+| Ô chọn cỡ trang | `<select>` có `<label>` thật "Số dòng mỗi trang"; nhìn thấy khi đủ chỗ |
+| Ô *Tới trang* | `<input type="number">` có `<label>` thật "Tới trang"; `Enter` đi tới trang đó, kẹp trong 1…số trang; mất focus thì xoá chữ, gợi ý là trang hiện hành |
+| Dòng *a–b / N* | Chữ, **không** `aria-live`: vùng đọc to kết quả là của `DataGrid` ([`DataGrid.md`](./DataGrid.md) mục *Accessibility*) |
+| Focus | Sau khi đổi trang focus **ở lại nút vừa bấm** — nút số trang theo dõi theo **số trang**, nên đúng nút dù dãy dịch chỗ. Nút vừa thành `aria-disabled` vẫn giữ focus |
+| Bàn phím | `Tab` đi: cỡ trang → *Trang đầu* → *Trước* → nút số → *Sau* → *Trang cuối* → *Tới trang*; nút `aria-disabled` vẫn nhận focus; `Enter`, `Space` kích hoạt; không bắt phím mũi tên — thuộc về bảng |
+| Vùng bấm | ≥ 24×24px (WCAG 2.2 SC 2.5.8) |
+| Chữ | Mọi chuỗi qua i18n — bảng khoá dưới; chuỗi có tham số không ghép bằng nối chuỗi |
 
-**Vì sao "x–y trên tổng z" là bắt buộc ở biến thể `full`:** một dãy số trang trần chỉ nói người dùng đang ở trang mấy, không nói danh sách có bao nhiêu bản ghi. Với một người vừa lọc xong, con số tổng chính là câu trả lời họ đang tìm — và nó tiết kiệm cho họ một lần đếm tay hoặc một lần đi tới trang cuối.
+## API
 
-## API dự kiến
+| # | Mục | Có / không áp dụng | Tên input, output, slot, khoá dịch, token hoặc lý do |
+| --- | --- | --- | --- |
+| 1 | Bốn quy ước | Có | `input()` dạng hàm; `input.required` cho `totalCount`; tên trung tính nghiệp vụ; không `ViewChild` |
+| 2 | Điểm mở rộng | Không áp dụng | Thanh có cấu trúc cố định, không phần nào do nơi dùng quyết |
+| 3 | `ControlValueAccessor` | Không áp dụng | Không phải control biểu mẫu; trạng thái đi `model()` |
+| 4 | `input()`, `model()`, `output()` | Có | `model`: `page`, `pageSize`; `output`: `pageStateChange`; còn lại `input()` |
+| 5 | Chuỗi ghi đè qua khoá dịch | Có | Nhóm `chung.phanTrang.*` — bảng dưới |
+| 6 | Token tầng component | Có | `--core-pagination-*` |
+| 7 | Harness | Có | `PaginationHarness` — dưới |
+| 8 | API công khai ổn định | Có | Đổi tên input, output, khoá dịch, chữ ký `pageItems` là thay đổi phá vỡ: mục *Dự án phải làm gì* ở `CHANGELOG.md` |
 
 | Tên | Chiều | Kiểu | Mặc định | Ghi chú |
 | --- | --- | --- | --- | --- |
-| `variant` | input | `'full' \| 'compact' \| 'simple'` | `'full'` | |
-| `size` | input | `'sm' \| 'md'` | `'md'` | |
-| `page` | input | `number` | `1` | Trang hiện hành, đếm từ 1. Trang cha giữ nguồn sự thật |
-| `pageSize` | input | `number` | — | Bắt buộc. Phải là một giá trị có trong `pageSizeOptions` |
-| `pageSizeOptions` | input | `number[]` | — | Bắt buộc. Danh sách lựa chọn số dòng mỗi trang — **giá trị khai một chỗ** trong bảng tham số danh sách dùng chung ở [`../../contracts/README.md`](../../contracts/README.md) §8; `Pagination` không giữ mặc định riêng, nơi gọi truyền từ nguồn đó |
-| `totalRecords` | input | `number` | `0` | Tổng số bản ghi **sau khi đã lọc**, không phải tổng của cả bảng |
-| `disabled` · `loading` | input | `boolean` | `false` | `loading` khoá cả dải và giữ nguyên chỉ số trang |
-| `showPageSize` | input | `boolean` | `true` | Chỉ có nghĩa với `variant = 'full'` |
-| `pageChanged` | output | `number` | — | Số trang người dùng **yêu cầu**. Không phát khi bấm lại trang đang đứng |
-| `pageSizeChanged` | output | `{ pageSize: number; page: number }` | — | Phát kèm `page` đã đưa về `1` — xem dưới |
+| `totalCount` | `input.required` | `number` | — | Tổng bản ghi **sau lọc**. Số trang FE tự tính, không có `totalPages` |
+| `page` | `model` | `number` | `1` | Đếm từ 1 |
+| `pageSize` | `model` | `20 \| 50 \| 100` | `20` | Giá trị ngoài ba cỡ: nơi giữ nguồn (URL, chế độ xem) đưa về `20` trước — ADR-0145 quyết định 5 |
+| `label` | `input` | `string \| null` | `null` | Tên vùng `nav`; `null` thì khoá `chung.phanTrang.nhan` |
+| `busy` | `input` | `boolean` | `false` | Khoá cả thanh, `aria-busy`, giữ chỉ số trang |
+| `disabled` | `input` | `boolean` | `false` | Như `busy`, không `aria-busy` |
+| `pageStateChange` | `output` | `{ page: number; pageSize: number }` | — | **Một** sự kiện gộp mỗi thao tác. Đổi cỡ trang phát cùng `page = 1`. Không phát khi bấm lại trang đang đứng, hay khi `busy`, `disabled` |
 
-**`Pagination` chỉ phát sự kiện, không tự gọi API.** Đây là component **dumb** ([`../COMPONENTS.md`](../COMPONENTS.md) §5, ca thứ ba trong bảng "dễ nhầm"): trang cha nghe sự kiện, gọi API, rồi truyền `page` và `totalRecords` mới xuống. Cái giá là một vòng đi vòng lại và một khoảng thời gian ngắn mà chỉ số trang hiển thị chưa khớp ý định người dùng — chính là lý do dòng `loading` ở trên bắt giữ nguyên trang cũ. Cái mua được: cùng một `Pagination` chạy với dữ liệu từ máy chủ, từ bộ nhớ tạm, hay từ một mảng dựng sẵn trong test, mà không sửa một dòng nào.
+`page` và `pageSize` là `model()` nên Angular sinh thêm `pageChange` và `pageSizeChange`; đổi cỡ trang làm cả hai đổi, nghe cả hai sẽ gọi máy chủ hai lần. 🛑 **Chủ danh sách nghe `pageStateChange`.** Đổi cỡ trang về trang 1 để không rơi vào trang vượt tổng (ADR-0145 quyết định 4). Component **dumb**: không gọi API, không đọc hay ghi URL, không tự lùi trang khi `totalCount` giảm — việc đó thuộc `ListStateStore` (ADR-0145 quyết định 4).
 
-**`Pagination` không đọc và không ghi URL.** Số trang sống trên URL cùng sắp xếp, từ khoá và bộ lọc; ở màn danh sách, chủ hợp đồng đó là [`DataTable.md`](./DataTable.md) §API — file này không khai lại.
+Hàm thuần `pageItems(page, count)` trả mảng `number | '…'`; số trong dòng *a–b / N* định dạng theo locale của ứng dụng.
 
-🛑 **Bẫy: đổi số dòng mỗi trang phải đưa về trang 1.** Người dùng đang ở trang 8 với 10 dòng mỗi trang, đổi sang 100 dòng mỗi trang — trang 8 của khổ mới cần tới 800 bản ghi, và danh sách chỉ có 90. Kết quả là một trang trống, không có thông báo lỗi nào, và người dùng tưởng dữ liệu vừa biến mất. Vì vậy `pageSizeChanged` phát **cả hai** giá trị cùng lúc, với `page` đã đưa về `1`; nơi gọi không phải nhớ luật này, và không nơi gọi nào quên được nó.
+### Khoá i18n
 
-**Luật bọc phải giữ** ([`../COMPONENTS.md`](../COMPONENTS.md) §4): API trên đây **không để lọt** kiểu dữ liệu hay tên sự kiện nào của PrimeNG — không có chỉ số dòng bắt đầu đếm từ 0, không có đối tượng sự kiện của thư viện. Tạo hình bằng token và bằng cơ chế theme của thư viện, 🛑 không dùng `::ng-deep`.
+| Khoá | Câu | Dùng ở |
+| --- | --- | --- |
+| `chung.phanTrang.khoang` | {{tu}}–{{den}} / {{tong}} | Dòng *a–b / N* — khoá đã có, **câu đổi** theo ADR-0145 quyết định 3 |
+| `chung.phanTrang.khoangTrong` | 0 / 0 | Khi `totalCount = 0` |
+| `chung.phanTrang.nhan` | Phân trang | Tên mặc định của `nav` |
+| `chung.phanTrang.truoc` · `.sau` | Trước · Sau | Chữ nút, đồng thời tên đọc lên |
+| `chung.phanTrang.trangSo` | Trang {{trang}} | `aria-label` nút số; chữ "Trang X" ở vùng chứa hẹp |
+| `chung.phanTrang.soDongMoiTrang` | Số dòng mỗi trang | Nhãn của `<select>` |
+| `chung.phanTrang.trangDau` · `.trangCuoi` | Trang đầu · Trang cuối | `aria-label` hai nút đầu, cuối |
+| `chung.phanTrang.toiTrang` | Tới trang | Nhãn ô *Tới trang* |
+
+### Harness
+
+| Lớp | `hostSelector` | Thành viên |
+| --- | --- | --- |
+| `PaginationHarness` | `core-pagination` | `getLabel()`, `getSummary()`, `getCurrentPage()`, `getPageSize()`, `getPageItems()` (kể cả `…`), `isPreviousDisabled()`, `isNextDisabled()`, `isBusy()`, `goToPage(n)`, `first()`, `last()`, `previous()`, `next()`, `jumpTo(n)`, `setPageSize(n)`, `isFocused()` |
+
+`goToPage`, `first`, `last`, `previous`, `next`, `jumpTo`, `setPageSize` không làm gì khi `busy` hay `disabled` — đúng như người dùng; `isPreviousDisabled()` đọc `aria-disabled`.
+
+## Ngoại lệ so với nguồn hình thức
+
+Không có hàng đã chốt. Chuẩn đo là bảng dịch ([`../DESIGN.md`](../DESIGN.md) §1.2) cho `pop-up-buttons` và `layout`; `page-controls` là dải chấm cho danh sách trang tuần tự, **không hỗ trợ macOS**, nên không là chuẩn (ADR-0153 quyết định 3) — thanh số trang là suy diễn của CoreAndSkill.
+
+- **Theo bảng dịch, không lặp ở đây:** ô chọn cỡ trang hiện giá trị đang chọn cùng mũi tên chung, có mặc định, có nhãn (hàng 72); bố cục gộp theo truy vấn vùng chứa (hàng 17, LW6).
+- **Đã có hàng `luật web`, không lặp:** thanh phân trang ở đáy khung lưới, trong khi `layout` — macOS khuyên tránh control ở đáy cửa sổ (hàng 21, LW13; người dùng giữ 2026-11-16).
+- **Điểm va chưa chốt, chờ người dùng:** ở bề rộng hẹp nhất thanh bỏ ô chọn cỡ trang, trong khi `layout` khuyên giữ chức năng khi khung đổi cỡ ([`../DESIGN.md`](../DESIGN.md) §10 câu 7) — `Cần chốt` 5.
+- **Bốn hàng cũ đã gỡ** vì chúng đo khác bản xem trước, không đo khác HIG, và HIG không nói gì về chúng: cỡ trang `20`, `50`, `100` (`hieu-nang`), nút biên dùng `aria-disabled` (`tro-nang`), dòng *a–b / N* không `aria-live` (`tro-nang`), đổi cỡ trang về trang 1 (`nghiep-vu`). Nội dung giữ nguyên ở mục *Kích thước*, *Trạng thái* dòng `disabled`, *Accessibility* dòng *Dòng a–b / N*, và *API* dòng `pageStateChange`.
+
+## Ổn định bố cục, hiệu năng
+
+| Trạng thái | Dời bố cục? | Vì sao |
+| --- | --- | --- |
+| Đổi trang, số nút trang đổi | Không | Thanh cao cố định; nút số bề rộng cố định; dãy luôn đúng bảy ô từ tám trang |
+| `busy`, `disabled`, nút biên | Không | Nút giữ chỗ, chỉ mờ; không ẩn |
+| `totalCount = 0` | Không | Thanh giữ khung |
+| Hẹp vùng chứa | Chiều cao không đổi | Ẩn nút theo truy vấn vùng chứa, không xuống hàng |
+
+Hiệu năng: tối đa 100 dòng mỗi trang nên thanh chỉ thêm vài chục phần tử DOM vào ngân sách của `DataGrid`. Luật CSS ADR-0146: không `backdrop-filter`; chuyển động chỉ `transform`, `opacity`; hover đổi nền tức thì.
 
 ## Do / Don't
 
-- ✅ Phát `pageSizeChanged` kèm `page` đã về `1`.
-- ✅ `aria-label` riêng cho từng nút, `aria-current="page"` cho trang hiện hành.
-- ✅ Hiện "x–y trên tổng z" ở biến thể `full`.
-- ✅ Giữ nguyên chỉ số trang trong lúc `loading`.
-- ✅ Chuyển focus sang nút liền kề khi nút vừa bấm trở thành `disabled`.
-- ❌ Không tự gọi API trong component.
-- ❌ Không ẩn nút điều hướng ở trang đầu/cuối — cho chúng `disabled`.
-- ❌ Không để lọt kiểu dữ liệu PrimeNG ra API, và không tạo hình bằng `::ng-deep`.
-- ❌ Không đặt `Pagination` vào trong [`Toolbar.md`](./Toolbar.md).
-- ❌ Không đặt thêm một `Pagination` cạnh một [`DataTable.md`](./DataTable.md) — lớp bọc đã vẽ dải đó, và hai dải là hai nguồn cho cùng một chỉ số trang.
+- ✅ Phát `pageStateChange` kèm `page = 1` khi đổi cỡ trang.
+- ✅ `aria-current="page"` cho trang hiện hành; `aria-disabled` cho nút biên.
+- ✅ Giữ nguyên chỉ số trang trong lúc `busy`.
+- ❌ Không gọi API, không đọc hay ghi URL trong component.
+- ❌ Không ẩn nút điều hướng ở trang đầu, cuối; không ẩn thanh khi `totalCount = 0`.
+- ❌ Không tự lùi trang khi `totalCount` giảm.
+- ❌ Không `aria-live` trên dòng *a–b / N*.
+- ❌ Không nghe cả `pageChange` lẫn `pageSizeChange` để gọi máy chủ; không cỡ trang trên 100.
 
 ## Cần chốt
 
-Giá trị của `pageSizeOptions` thuộc [`../../contracts/README.md`](../../contracts/README.md) §8 — hỏi ở đó, không ở đây.
-
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | `Pagination` đứng riêng — ngoài `DataTable`, ở danh sách thẻ hay danh sách vẽ tay (§Khi nào dùng) — thì kết quả được đọc to ở đâu? Dải này không còn mang `aria-live`, và hôm nay chưa màn nào dùng `Pagination` ngoài `DataTable` | Người dùng — khi có màn đầu tiên dùng `Pagination` đứng riêng |
+| 1 | Ô *Tới trang*: bản xem trước rộng cố định, chưa có token bề rộng; khuyến nghị cũ dùng chung `--core-pagination-item-width`; từ 2026-11-17 token đó hẹp lại bằng `--core-size-control-md` (`Cần chốt` 4) nên mã đã tách `--core-pagination-jump-width` (§12.4). Cần xem bằng mắt với số trang ba, bốn chữ số | Người dùng |
+| 2 | `Pagination` đứng riêng ngoài `DataGrid`: kết quả đọc to ở đâu, khi dải không mang `aria-live`? Chưa màn nào dùng đứng riêng | Người dùng, khi có màn đầu tiên |
+| 3 | Câu chữ ở bảng khoá lấy từ bản xem trước đã duyệt; chưa ai duyệt riêng từng câu | Người dùng |
+| 4 | **Đã chốt (người dùng 2026-11-17):** nút số trang rộng bằng `--core-size-control-md` — `--core-pagination-item-width` thành bí danh của nó ở bảng token, mã theo (bảng đầu tệp) | Đã trả lời |
+| 5 | Ở bề rộng hẹp nhất thanh bỏ ô chọn cỡ trang (mục *Responsive*); `layout` khuyên giữ chức năng khi khung đổi cỡ. Đề xuất ở [`../DESIGN.md`](../DESIGN.md) §10 câu 7: giữ — ô chọn hiện lại khi khung rộng ra; giữ thì thành một hàng `luật web` ở bảng dịch | Người dùng |
+| 6 | Lần tải đầu (chưa biết `totalCount`) dòng *a–b / N* hiện "0 / 0" — giống hệt ca rỗng thật. Đề xuất: lần tải đầu giữ chỗ dòng đó trống cùng chiều cao, chỉ hiện "0 / 0" khi máy chủ trả rỗng | Người dùng |
+
+## Lịch sử quyết định
+
+| Ngày | Giá trị cũ → giá trị mới | Vì sao |
+| --- | --- | --- |
+| 2026-11-17 | `--core-pagination-item-width` mang giá trị riêng ở §12.4 → bí danh `--core-size-control-md` | Người dùng chốt `Cần chốt` 4 sau lượt kiểm HIG-web 2026-11-16: bản xem trước vẽ nút hẹp hơn token, nay một cỡ theo control |
+| 2026-11-17 | Focus ô *Tới trang*: viền cộng vòng đặc → viền cộng quầng nhạt mỏng như ô nhập; vòng nút, select 3px → 2px, chỉ khi bàn phím | Người dùng chốt 2026-11-17 (`DESIGN.md` §11) |

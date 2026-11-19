@@ -129,4 +129,40 @@ public sealed class UserAuditOnIdentityUpdateTests
 
         ActionCodes.ShouldBe([AuditActionCodes.UserLock]);
     }
+
+    // Xoá mềm — ADR-0154 quyết định 2: đúng MỘT dòng core.user.delete, qua đúng lệnh ghi Identity mà UserAdminService.DeleteAsync dùng
+    // (đổi security stamp). Đổi stamp đi kèm không sinh dòng khoá, mở khoá hay đổi mật khẩu giả. Mã viết bằng chuỗi của hợp đồng.
+    [Fact]
+    public async Task SoftDelete_IsAuditedOnceAsDelete_AndNothingElse()
+    {
+        var (db, users) = Build();
+        await using var _ = db;
+        var user = TrackedUser(db, new PasswordHasher<AppUser>().HashPassword(new AppUser(), Password));
+
+        user.MarkDeleted();
+        (await users.UpdateSecurityStampAsync(user)).Succeeded.ShouldBeTrue();
+
+        ActionCodes.ShouldBe(["core.user.delete"]);
+        var row = _capture.AuditRows.Single();
+        row.TargetType.ShouldBe("core.user");
+        row.TargetId.ShouldBe(user.Id.ToString());
+        row.TargetDisplay.ShouldBe("Quản trị", "họ tên tại thời điểm ghi, như mọi dòng core.user.*");
+    }
+
+    // Lượt lưu SAU khi tài khoản đã xoá (đặt email về null ở cuối lệnh xoá) không sinh dòng xoá thứ hai: chiều false → true đã ghi.
+    [Fact]
+    public async Task SavingAnAlreadyDeletedAccountAgain_DoesNotAuditASecondDelete()
+    {
+        var (db, users) = Build();
+        await using var _ = db;
+        var user = TrackedUser(db, new PasswordHasher<AppUser>().HashPassword(new AppUser(), Password));
+        user.MarkDeleted();
+        (await users.UpdateSecurityStampAsync(user)).Succeeded.ShouldBeTrue();
+
+        user.Email = null;
+        user.NormalizedEmail = null;
+        await db.SaveChangesAsync();
+
+        ActionCodes.Count(c => c == "core.user.delete").ShouldBe(1);
+    }
 }

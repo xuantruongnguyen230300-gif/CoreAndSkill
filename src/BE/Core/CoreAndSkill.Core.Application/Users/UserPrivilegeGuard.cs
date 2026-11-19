@@ -1,3 +1,4 @@
+using CoreAndSkill.Core.Application.Common.Interfaces;
 using CoreAndSkill.Core.Application.Identity;
 using CoreAndSkill.Core.Application.Permissions;
 using CoreAndSkill.Core.Application.Roles;
@@ -5,15 +6,21 @@ using CoreAndSkill.Core.Domain.Common;
 
 namespace CoreAndSkill.Core.Application.Users;
 
-// Năm luật bảo vệ tài khoản quản trị — docs/contracts/users.md §2. Ở ĐÚNG MỘT CHỖ trong
+// Sáu luật bảo vệ tài khoản quản trị — docs/contracts/users.md §2. Ở ĐÚNG MỘT CHỖ trong
 // Core.Application, trước khi chạm tầng ghi — rải ra từng handler là cách chắc chắn để một handler
 // mới quên một luật. Composition nội bộ (như SessionDtoFactory), không phải seam: đăng ký Scoped,
 // không interface, không hiện thực ở tầng khác.
 internal sealed class UserPrivilegeGuard(
     IPermissionChecker permissionChecker,
     IRoleQueryService roleQueryService,
-    IUserLookupService userLookup)
+    IUserLookupService userLookup,
+    IOperatorWorkSession? workSession = null)
 {
+    // Tài khoản vận hành đang làm việc trong đơn vị của đích (ADR-0159 quyết định 19; tenants.md §7): mọi lookup đích của handler đã
+    // lọc theo đơn vị đang làm việc, nên "đích" luôn là tài khoản của đơn vị đó. *Vị trí mạnh nhất* — các vế "đích mang cờ bypass"
+    // của luật 4, 5, 6 không chặn nó. Vế "đích là tài khoản vận hành" giữ nguyên (không đơn vị nghiệp vụ nào có tài khoản như vậy).
+    private bool CallerIsWorkingOperator => workSession?.Current is not null;
+
     // Luật 1 — người gọi chỉ được gán/gỡ một vai trò R nếu có ĐỦ mọi quyền mà R cấp. Áp cho MỌI roleId bị chạm (cả thêm
     // và gỡ). Tập quyền của người gọi tính MỘT lần, tập quyền của mọi vai trò tra bằng MỘT câu theo tập; phép so từng vai
     // trò chạy trên bộ nhớ (RoleEscalationCheck.Check) — số truy vấn không tăng theo số vai trò trong payload.
@@ -51,7 +58,8 @@ internal sealed class UserPrivilegeGuard(
         // Đích mang cờ bypass HOẶC là tài khoản vận hành hệ thống: luôn chặn, bất kể người gọi — kể cả người gọi cũng mang
         // cờ. Cả hai loại tài khoản không giữ vai trò is_system nào (quản trị đơn vị mặc định chỉ mang cờ), nên thiếu vế này
         // thì vế vai trò bên dưới cho qua mọi người có core.user.lock.
-        if (await userLookup.HasPermissionBypassAsync(targetUserId, ct) || await IsSystemOperatorAsync(targetUserId, ct))
+        if ((!CallerIsWorkingOperator && await userLookup.HasPermissionBypassAsync(targetUserId, ct))
+            || await IsSystemOperatorAsync(targetUserId, ct))
             return Result.Failure(UserErrors.SystemRoleLockForbidden);
 
         var targetHoldsSystemRole = await roleQueryService.UserHoldsAnySystemRoleAsync(targetUserId, ct);
@@ -60,7 +68,8 @@ internal sealed class UserPrivilegeGuard(
 
         // Người gọi mang cờ bypass được tính như mang vai trò hệ thống — không có vế này, quản trị đơn vị (không giữ vai trò
         // nào) không khoá được tài khoản giữ vai trò is_system.
-        var callerCountsAsSystemRoleHolder = await roleQueryService.UserHoldsAnySystemRoleAsync(callerId, ct)
+        var callerCountsAsSystemRoleHolder = CallerIsWorkingOperator
+            || await roleQueryService.UserHoldsAnySystemRoleAsync(callerId, ct)
             || await userLookup.HasPermissionBypassAsync(callerId, ct);
         return callerCountsAsSystemRoleHolder
             ? Result.Success()
@@ -77,7 +86,8 @@ internal sealed class UserPrivilegeGuard(
         // Đích mang cờ bypass HOẶC là tài khoản vận hành hệ thống: chung một mã với vế tập quyền. Tập quyền của
         // tài khoản vận hành RỖNG nên vế tập quyền luôn cho qua; khôi phục nó chỉ đi đường lệnh chạy tay
         // (docs/contracts/tenants.md §4 "Ghi chú").
-        if (await userLookup.HasPermissionBypassAsync(targetUserId, ct) || await IsSystemOperatorAsync(targetUserId, ct))
+        if ((!CallerIsWorkingOperator && await userLookup.HasPermissionBypassAsync(targetUserId, ct))
+            || await IsSystemOperatorAsync(targetUserId, ct))
             return Result.Failure(UserErrors.ResetPasswordTargetForbidden);
 
         var callerPermissions = await permissionChecker.GetEffectivePermissionsAsync(callerId, ct);
@@ -86,6 +96,29 @@ internal sealed class UserPrivilegeGuard(
         return targetPermissions.All(callerPermissions.Contains)
             ? Result.Success()
             : Result.Failure(UserErrors.ResetPasswordTargetForbidden);
+    }
+
+    // Luật 6 — xoá tài khoản: không xoá chính mình; không xoá đích mang cờ hay đích có tập quyền vượt người gọi. Xét TRƯỚC
+    // phép tra đích, trên trạng thái HIỆN TẠI của đích (DELETE không mang version — §10). Vế tập quyền chính là luật 1 chiều
+    // gỡ, gom cho cả tập vai trò đích đang mang: xoá gỡ hết chúng. Ba vế về đích dùng CHUNG một mã, như luật 5.
+    public async Task<Result> EnsureCanDeleteAsync(Guid callerId, Guid targetUserId, CancellationToken ct)
+    {
+        // Vế chính mình xét trước, kể cả khi người gọi mang cờ — id là chính mình thì chắc chắn tồn tại.
+        if (targetUserId == callerId)
+            return Result.Failure(UserErrors.CannotDeleteSelf);
+
+        // Hai cờ: tài khoản mang cờ chỉ quản lý được từ khu hệ thống (cùng lý do luật 4, 5). Tập quyền của tài khoản vận hành
+        // RỖNG nên vế tập quyền bên dưới luôn cho qua — thiếu vế cờ vận hành thì ai có core.user.delete cũng xoá được nó.
+        if ((!CallerIsWorkingOperator && await userLookup.HasPermissionBypassAsync(targetUserId, ct))
+            || await IsSystemOperatorAsync(targetUserId, ct))
+            return Result.Failure(UserErrors.DeleteTargetForbidden);
+
+        var callerPermissions = await permissionChecker.GetEffectivePermissionsAsync(callerId, ct);
+        var targetPermissions = await permissionChecker.GetEffectivePermissionsAsync(targetUserId, ct);
+
+        return targetPermissions.All(callerPermissions.Contains)
+            ? Result.Success()
+            : Result.Failure(UserErrors.DeleteTargetForbidden);
     }
 
     private async Task<bool> IsSystemOperatorAsync(Guid userId, CancellationToken ct)

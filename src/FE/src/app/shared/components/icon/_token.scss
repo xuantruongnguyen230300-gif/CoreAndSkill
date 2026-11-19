@@ -1,0 +1,5 @@
+// Mặc định của token tầng component `icon` (fe-ui-conventions.md §3.7; DESIGN.md §12.5 — không có hàng, nên bí danh
+// là bí danh của NXT `--nxt-icon-size: var(--nxt-size-icon-md)` sau phép đổi tiền tố). Chỉ biến Sass, không phát CSS.
+// Độ dày nét không phải token tầng component: icon đọc thẳng token ngữ nghĩa `--core-size-icon-stroke` (Icons.md §1).
+
+$size: var(--core-icon-size, var(--core-size-icon-md));

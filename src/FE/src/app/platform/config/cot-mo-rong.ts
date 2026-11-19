@@ -1,12 +1,13 @@
-import type { DataColumnDef } from '../../shared/ui/data-table/data-table.component';
+import type { DataGridColumn } from '../../shared/components/data-grid/public-api';
 import type { CoreScreenExtensions, ScreenExtColumn } from './core-screen-ext';
 
 /**
  * Cột Core của một màn danh sách, `key` thuộc tập khoá màn đó đưa vào `kiemCotMoRong`. Màn khai cột
  * Core qua kiểu này nên thêm một cột Core mà quên đưa khoá vào tập kiểm là lỗi biên dịch — đường
- * "Core nâng cấp thêm một cột" của ADR-0084 không lọt qua phép kiểm.
+ * "Core nâng cấp thêm một cột" của ADR-0084 không lọt qua phép kiểm. Kiểu cột là `DataGridColumn`
+ * (ADR-0152 quyết định 5).
  */
-export type CotCore<T, K extends string> = DataColumnDef<T> & { readonly key: K };
+export type CotCore<K extends string> = DataGridColumn & { readonly key: K };
 
 /**
  * Định nghĩa gốc của phép kiểm: fe-architecture.md §2.7 luật 6 (ADR-0084). MỘT chỗ cho mọi màn danh
@@ -14,9 +15,10 @@ export type CotCore<T, K extends string> = DataColumnDef<T> & { readonly key: K 
  * màn và MỌI khoá trùng — ở dev lẫn production: không có nhánh `isDevMode()`, không bỏ qua cột,
  * không đè cột Core.
  *
- * Màn gọi lúc DỰNG (khởi tạo trường), không trong `computed` cột: `computed` tính lại mỗi lần bảng
- * dịch về, và lỗi ném trong đó chỉ nổ khi có thứ đọc bảng. Trả lại chính danh sách cột (rỗng khi
- * không khai) để màn giữ và nối qua `sangCotDataTable`.
+ * Màn gọi lúc DỰNG (khởi tạo trường), không trong `computed` cột: `computed` tính lại mỗi lần cột
+ * đổi, và lỗi ném trong đó chỉ nổ khi có thứ đọc cột. Trả lại chính danh sách cột (rỗng khi không
+ * khai) để màn giữ, nối qua `sangCotDataGrid` và vẽ ô bằng MỘT mẫu `coreDataGridCell` lặp theo danh
+ * sách đó (`value(row)` của từng cột).
  */
 export function kiemCotMoRong<T>(
   maMan: keyof CoreScreenExtensions,
@@ -49,24 +51,21 @@ export function kiemCotMoRong<T>(
 }
 
 /**
- * Màn Core đổi mỗi `ScreenExtColumn` thành một `DataColumnDef` có `header` ĐÃ DỊCH và `value`
- * (fe-architecture.md §2.7; `ColumnDef.value` ở fe-ui-conventions.md §9). Hàm thuần, một chỗ cho
- * ba màn danh sách — `dich` là `translate.instant` của màn gọi, để cột tính lại khi bảng dịch về.
- * Cột của seam KHÔNG có `sortable`: `sortBy` chỉ nhận allowlist của endpoint Core. Khoá đã qua
+ * Màn Core đổi mỗi `ScreenExtColumn` thành một `DataGridColumn` (fe-architecture.md §2.7; ADR-0152 quyết định 5).
+ * Hàm thuần, một chỗ cho ba màn danh sách. `labelKey` là CHÍNH `headerKey` — lưới tự dịch tiêu đề. Ô KHÔNG đi theo cột: dòng không có trường cùng khoá, màn khai một mẫu
+ * `coreDataGridCell` lặp theo danh sách `ScreenExtColumn` gốc, ghim khoá mẫu vào `key` và in `value(row)`.
+ * Cột của seam KHÔNG có `sortable`: `sortBy` chỉ nhận allowlist của endpoint Core. `hideBelow`, `priority` còn
+ * nhận ở hợp đồng nhưng lưới không ẩn cột (DataGrid.md mục *Responsive*) nên không đi tiếp. Khoá đã qua
  * `kiemCotMoRong` lúc dựng màn — hàm này không kiểm lại.
  */
-export function sangCotDataTable<T>(
+export function sangCotDataGrid<T>(
   cot: readonly ScreenExtColumn<T>[] | undefined,
-  dich: (khoa: string) => string,
-): DataColumnDef<T>[] {
+): DataGridColumn[] {
   return (cot ?? []).map((c) => ({
     key: c.key,
-    header: dich(c.headerKey),
-    value: c.value,
+    labelKey: c.headerKey,
     width: c.width,
     align: c.align,
-    hideBelow: c.hideBelow,
-    priority: c.priority,
   }));
 }
 

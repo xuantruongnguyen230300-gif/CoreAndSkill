@@ -1,0 +1,23 @@
+// Hàng mẫu: tiêu đề cộng lưới co giãn của các `app-trung-bay-mau`. Chỉ đọc token ngữ nghĩa (ADR-0133).
+:host {
+  display: block;
+}
+
+.hang {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+}
+
+.hang__tieu-de {
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.hang__luoi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--core-space-gap-md);
+}

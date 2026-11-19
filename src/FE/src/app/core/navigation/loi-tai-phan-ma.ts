@@ -3,7 +3,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { NavigationEnd, NavigationError, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 
-import { ToastService } from '../toast/toast.service';
+import { BEN_HIEN_LOI } from '../hien-loi/ben-hien-loi';
 
 /**
  * Mẫu câu báo lỗi khi `import()` động không tải được phần mã — MỖI TRÌNH DUYỆT MỘT CÂU, không chuẩn
@@ -38,13 +38,14 @@ export function laLoiTaiPhanMa(loi: unknown): boolean {
  * mọi nơi đang nghe (lớp bảo vệ dữ liệu dở vẫn thấy lần điều hướng hỏng).
  *
  * Chọn nhánh bằng một câu hỏi: lần tải trang này đã có `NavigationEnd` nào chưa? Chưa → khối toàn
- * trang (`khoiToanTrang`, `app.html` vẽ); có → toast. Không đọc `Router.navigated`.
+ * trang (`khoiToanTrang`, `app.html` vẽ); có → hộp thông báo lỗi qua cổng `BEN_HIEN_LOI` (ADR-0142), nút
+ * *Tải lại trang* là hành động của hộp. Không đọc `Router.navigated`.
  */
 @Injectable({ providedIn: 'root' })
 export class LoiTaiPhanMaService {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
-  private readonly toast = inject(ToastService);
+  private readonly benHienLoi = inject(BEN_HIEN_LOI);
   private readonly translate = inject(TranslateService);
   private readonly doc = inject(DOCUMENT);
 
@@ -78,9 +79,14 @@ export class LoiTaiPhanMaService {
       this._khoiToanTrang.set(true);
       return;
     }
-    this.toast.loi(this.translate.instant('loi.CORE.CLIENT.RESOURCE_LOAD_FAILED'), null, {
-      nhan: this.translate.instant('trangLoi.khongTaiDuoc.taiLai'),
-      chay: () => this.taiLaiTrang(),
+    this.benHienLoi.hien({
+      cau: this.translate.instant('loi.CORE.CLIENT.RESOURCE_LOAD_FAILED'),
+      ma: 'CORE.CLIENT.RESOURCE_LOAD_FAILED',
+      traceId: null,
+      hanhDong: {
+        nhan: this.translate.instant('trangLoi.khongTaiDuoc.taiLai'),
+        chay: () => this.taiLaiTrang(),
+      },
     });
   }
 }

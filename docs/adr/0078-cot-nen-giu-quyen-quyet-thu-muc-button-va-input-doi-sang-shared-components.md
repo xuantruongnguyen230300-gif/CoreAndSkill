@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0078 — Cột "Nền" giữ nguyên quyền quyết thư mục; `Button` và `Input` dời sang `shared/components/`, `shared/ui/` không được định nghĩa lại
 
-> **Trạng thái:** Đã chấp nhận (2026-09-23)
+> **Trạng thái:** Đã chấp nhận (2026-09-23) · Sửa một phần bởi [ADR-0131](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) (2026-11-09)
+>
+> ADR-0131: cột *Nền* vẫn quyết thư mục — component mới là `tự dựng`, nằm ở `shared/components/`. Định nghĩa `shared/ui/` hết hiệu lực: thư mục đó xoá cùng lô gỡ PrimeNG ngày 2026-11-10.
 
 ## Bối cảnh
 

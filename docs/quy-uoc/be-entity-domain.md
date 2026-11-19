@@ -95,7 +95,7 @@ Các kiểu dưới đây mang bốn cột vết nhưng **không** kế thừa `
 | --- | --- | --- |
 | `Tenant` | `core.tenant` | Không có `is_deleted`: đơn vị không bao giờ bị xoá — [`../database/schema-core.md`](../database/schema-core.md) §1.3 |
 | 📐 Kiểu ánh xạ bộ đếm sinh mã, khi thành phần đó được bật | `core.code_sequence` | Không có `is_deleted`: bộ đếm không xoá mềm — [`../database/schema-core.md`](../database/schema-core.md) §9.6 |
-| `AppUser` | `core.app_user` | Lớp cơ sở bắt buộc là `IdentityUser<Guid>`, và C# không cho hai lớp cơ sở. Không có `is_deleted`: vô hiệu hoá tài khoản đi qua `lockout_end` — [`../database/schema-core.md`](../database/schema-core.md) §4.1 |
+| `AppUser` | `core.app_user` | Lớp cơ sở bắt buộc là `IdentityUser<Guid>`, và C# không cho hai lớp cơ sở. **Vẫn xoá mềm:** tự khai `IsDeleted` (setter riêng), đặt qua `MarkDeleted()`, chịu cùng bộ lọc `SoftDeleteKey` — vòng lặp §5.1 nhận nó qua `IsSoftDeletable`; E3 chỉ dò hậu duệ `BaseEntity`, nhánh này test canh ([ADR-0154](../adr/0154-ngung-hoat-dong-la-khoa-do-quan-tri-xoa-nguoi-dung-la-xoa-mem-giu-ten-dang-nhap-mo-hang-loat-man-nguoi-dung.md) quyết định 2). Khoá tài khoản đi qua `lockout_end` — [`../database/schema-core.md`](../database/schema-core.md) §4.1 |
 | `AppRole` | `core.app_role` | Như `AppUser`, với `IdentityRole<Guid>`. Không có `is_deleted`: xoá vai trò là xoá cứng — schema-core §4.2 |
 
 > 📐 **Hàng "Kiểu ánh xạ bộ đếm sinh mã" là đích đến — chưa có trong `src/BE`.** Ba hàng còn lại của bảng
@@ -319,7 +319,7 @@ public static class CoreQueryFilters
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             if (entityType.IsOwned()) continue;
-            if (!typeof(BaseEntity).IsAssignableFrom(entityType.ClrType)) continue;
+            if (!IsSoftDeletable(entityType.ClrType)) continue;
 
             var parameter = Expression.Parameter(entityType.ClrType, "e");
             var body = Expression.Not(
@@ -329,6 +329,10 @@ public static class CoreQueryFilters
                 .HasQueryFilter(SoftDeleteKey, Expression.Lambda(body, parameter));
         }
     }
+
+    // Hậu duệ BaseEntity, cộng ĐÚNG MỘT kiểu ngoài cây đó: AppUser (§1.4). Kiểu thứ hai cần xoá mềm ⇒ sửa điều kiện này.
+    internal static bool IsSoftDeletable(Type clrType)
+        => typeof(BaseEntity).IsAssignableFrom(clrType) || typeof(AppUser).IsAssignableFrom(clrType);
 
     private static void ApplyTenantQueryFilters<TContext>(ModelBuilder modelBuilder, TContext context)
         where TContext : DbContext, ITenantFilteredContext

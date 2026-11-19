@@ -48,7 +48,7 @@ public sealed class AppUserUniqueViolationTests
     {
         var violation = new UniqueViolationOnWrite("INSERT INTO core.app_user ", PostgresErrorCodes.UniqueViolation, constraint);
         await using var db = OfflineCoreDbContext.Create(_tenantId, [.. new SqlRecorder(emptyReaders: true).Interceptors, violation]);
-        var service = new UserAdminService(Manager(db), db, TimeProvider.System, Substitute.For<ICurrentUser>());
+        var service = new UserAdminService(Manager(db), db);
 
         var result = await service.CreateAsync(
             new CreateUserInput("binh.tv", "binh@vd.vn", "Trần Văn Bình", StrongPassword), CancellationToken.None);
@@ -79,10 +79,10 @@ public sealed class AppUserUniqueViolationTests
         await using var db = OfflineCoreDbContext.Create(
             _tenantId, [.. new SqlRecorder(emptyReaders: true, readers: [notTakenYet]).Interceptors, violation]);
         db.Attach(user);
-        var service = new UserAdminService(Manager(db, tracked: user), db, TimeProvider.System, Substitute.For<ICurrentUser>());
+        var service = new UserAdminService(Manager(db, tracked: user), db);
 
         var result = await service.UpdateAsync(
-            user.Id, new UpdateUserInput("an.moi@vd.vn", "Nguyễn Văn An", user.ConcurrencyStamp), CancellationToken.None);
+            user.Id, new UpdateUserInput("an.moi@vd.vn", "Nguyễn Văn An", user.ConcurrencyStamp, []), CancellationToken.None);
 
         violation.Thrown.ShouldBe(1, "chống test rỗng: lệnh ghi phải thật sự tới chỗ vỡ index");
         result.IsFailure.ShouldBeTrue();

@@ -1,0 +1,112 @@
+// Khung ô nhập dùng chung — MỘT định nghĩa (Design/Components/FormField.md, đoạn *Khung ô dùng chung*;
+// DatePicker.md, Cần chốt 1). FormField và DatePicker đứng riêng cùng `@include` hai mixin này; picker không viết
+// token khung nào. `@use` chéo thư mục chỉ ở chỗ này (fe-ui-conventions.md §3.7, hàng *Đọc ngoài thư mục chủ*).
+// Chỉ mixin, không phát CSS. Đặt trong `@layer core.components` ở nơi gọi.
+@use './token' as tp;
+
+// Khung: nền xám nhạt, viền trong suốt (luôn có chỗ nên đổi trạng thái không đổi cỡ), hover tức thì, focus (chuột hay phím)
+// nền trắng + viền chủ đạo 1px + quầng nhạt mỏng kiểu macOS (không vòng đặc), chỉ đọc nền riêng. Cao và đệm ngang lấy từ `--_height`, `--_pad` của field nếu có.
+@mixin o-khung {
+  --_border: transparent;
+
+  box-sizing: border-box;
+  min-block-size: var(--_height, #{tp.$control-height});
+  padding-inline: var(--_pad, var(--core-space-inset-lg));
+  border: var(--core-border-width-default) solid var(--_border);
+  border-radius: tp.$control-radius;
+  background-color: tp.$control-bg;
+  color: tp.$affix-color;
+
+  @media (hover: hover) {
+    &:hover:not(
+        :focus-within,
+        [data-readonly],
+        :has(.core-input[readonly], .core-input:disabled, .core-combobox[data-disabled])
+      ) {
+      background-color: tp.$control-bg-hover;
+    }
+  }
+
+  // Trên lớp nổi (mọi lớp nổi đi qua CDK — DESIGN.md §2): nền nghỉ và rê lên bậc `-raised`; đặt SAU hai luật nền ở trên để
+  // thắng ở cùng độ đặc hiệu, còn focus, chỉ đọc có độ đặc hiệu cao hơn nên giữ nguyên.
+  :where(.cdk-overlay-container) & {
+    background-color: tp.$control-bg-raised;
+  }
+
+  @media (hover: hover) {
+    :where(.cdk-overlay-container)
+      &:hover:not(
+        :focus-within,
+        [data-readonly],
+        :has(.core-input[readonly], .core-input:disabled, .core-combobox[data-disabled])
+      ) {
+      background-color: tp.$control-bg-raised;
+    }
+  }
+
+  // Một chỉ báo focus một lúc (bảng dịch hàng 28): focus ở nút lịch của picker thì chỉ nút vẽ vòng của nó, khung giữ hình
+  // nghỉ. `:where()` giữ độ đặc hiệu như `:focus-within` trần — trạng thái giá trị vẫn thắng focus.
+  &:focus-within:where(:not(:has(.core-date-picker__trigger:focus))) {
+    --_border: #{tp.$border-focus};
+
+    background-color: tp.$control-bg-focus;
+    box-shadow: 0 0 0 var(--core-focus-halo-width) var(--core-color-border-input-focus-halo);
+  }
+
+  &:is([data-readonly], :has(.core-input[readonly])) {
+    background-color: tp.$control-bg-readonly;
+  }
+
+  // Ô chỉ đọc: viền nét đứt thay nền xám (cùng `--core-border-width-default` nên cỡ khung không đổi). `dashed` là từ khoá
+  // CSS ở component như `solid` — bảng token không có nhóm kiểu viền. Có focus hay trạng thái thì viền theo trạng thái.
+  &:is([data-readonly], :has(.core-input[readonly])):not(:focus-within, [data-status]) {
+    --_border: #{tp.$border-readonly};
+
+    border-style: dashed;
+  }
+
+  &:is([data-readonly], :has(.core-input[readonly])) .core-input {
+    cursor: text;
+  }
+}
+
+// Ô gõ bên trong khung (`.core-input`): trong suốt, lấp đầy khung, chữ thân.
+@mixin o-nhap {
+  flex: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: calc(var(--_height, #{tp.$control-height}) - 2 * var(--core-border-width-default));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: tp.$control-text;
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+
+  &::placeholder {
+    color: tp.$control-placeholder;
+    opacity: 1;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:is(:autofill, :-webkit-autofill) {
+    background-clip: text;
+    caret-color: tp.$control-text;
+    -webkit-text-fill-color: #{tp.$control-text};
+  }
+}
+
+@mixin o-khung-forced-colors {
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+
+    &:is([data-readonly], :has(.core-input[readonly])) {
+      border-style: dashed;
+    }
+  }
+}

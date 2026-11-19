@@ -1,0 +1,30 @@
+// Mặc định của token tầng component `switch` (fe-ui-conventions.md §3.7; Design/Components/Switch.md mục *Token dùng*;
+// số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS.
+
+$width: var(--core-switch-width, 2.125rem);
+$height: var(--core-switch-height, 1.25rem);
+$knob-size: var(--core-switch-knob-size, 1rem);
+$knob-offset: var(--core-switch-knob-offset, 0.125rem);
+$knob-travel: var(--core-switch-knob-travel, 0.875rem);
+$radius: var(--core-switch-radius, var(--core-radius-pill));
+
+$track-bg: var(--core-switch-track-bg, var(--core-color-bg-switch-off));
+$track-bg-checked: var(--core-switch-track-bg-checked, var(--core-color-bg-primary));
+$track-bg-checked-hover: var(
+  --core-switch-track-bg-checked-hover,
+  var(--core-color-bg-primary-hover)
+);
+$track-bg-readonly: var(--core-switch-track-bg-readonly, var(--core-color-bg-input-readonly));
+$track-border-readonly: var(
+  --core-switch-track-border-readonly,
+  var(--core-color-border-input-readonly)
+);
+$thumb-bg: var(--core-switch-thumb-bg, var(--core-color-bg-switch-thumb));
+// Núm chỉ đọc: màu thấy được trên rãnh trong suốt (như dấu tick của ô tick chỉ đọc) — núm trắng sẽ vô hình ở theme sáng.
+$thumb-bg-readonly: var(--core-switch-thumb-bg-readonly, var(--core-color-icon-subtle));
+
+$label-text: var(--core-switch-label-text, var(--core-color-text-default));
+// Nhãn đặt trên công tắc là nhãn trường như nhãn của FormField: cùng một màu `text-label` (DESIGN.md §2).
+$label-text-top: var(--core-switch-label-text, var(--core-color-text-label));
+$hint-text: var(--core-switch-hint-text, var(--core-color-text-subtle));
+$state-text: var(--core-switch-state-text, var(--core-color-text-subtle));

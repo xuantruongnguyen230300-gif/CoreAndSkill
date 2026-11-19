@@ -75,6 +75,21 @@ internal sealed partial class PermissionCatalogValidationHostedService(IEnumerab
                     $"Action (mong đợi '{expectedCode}').");
         }
 
+        // Luật B38 (ADR-0159 quyết định 2): mỗi tài nguyên CẤP ĐƯỢC qua vai trò — có ít nhất một khoá không đặc quyền — có
+        // đúng MỘT khoá `read`: nó là khoá nối menu, tuyến FE và endpoint đọc của màn. Tài nguyên chỉ mang khoá đặc quyền
+        // (core.tenant) không có hàng trong bảng quyền của vai trò nên không phải kiểm.
+        foreach (var group in permissions.GroupBy(p => p.ResourceKey, StringComparer.Ordinal))
+        {
+            if (group.All(p => PrivilegedPermissions.IsPrivileged(p.Code)))
+                continue;
+
+            var readCount = group.Count(p => string.Equals(p.Action, StandardPermissionActions.Read, StringComparison.Ordinal));
+            if (readCount != 1)
+                throw new InvalidOperationException(
+                    $"Danh mục quyền không hợp lệ: tài nguyên '{group.Key}' cấp được qua vai trò phải có đúng MỘT khoá " +
+                    $"'{StandardPermissionActions.Read}' (luật B38), hiện có {readCount}.");
+        }
+
         return Task.CompletedTask;
     }
 

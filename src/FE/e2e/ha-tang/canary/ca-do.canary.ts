@@ -49,12 +49,16 @@ test('DO console.error của trang dù đã có ca lỗi chủ ý', async ({ pag
 
 test('DO ngoại lệ trang', async ({ page }) => {
   await moTrangCanary(page);
-  await page.evaluate(() => {
-    setTimeout(() => {
-      throw new Error('ngoai-le-co-chu-y-cua-canary');
-    }, 0);
-  });
-  await page.waitForTimeout(100);
+  // Chờ ĐÚNG sự kiện `pageerror` (listener của fixture nhận nó trước khi test kết thúc) thay vì một khoảng ngủ cố định:
+  // ca phải ĐỎ lại chạy xanh một lần trong lượt chạy đủ 2026-11-19, xanh khi chạy riêng — nghi ngoại lệ tới muộn hơn 100 ms lúc máy bận.
+  await Promise.all([
+    page.waitForEvent('pageerror'),
+    page.evaluate(() => {
+      setTimeout(() => {
+        throw new Error('ngoai-le-co-chu-y-cua-canary');
+      }, 0);
+    }),
+  ]);
 });
 
 test('XANH lỗi có chủ ý đã khai + POST JSON khác nguồn kèm XSRF nhận dữ liệu giả', async ({

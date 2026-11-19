@@ -1,0 +1,14 @@
+// Mặc định của token tầng component `toolbar` (fe-ui-conventions.md §3.7; Design/Components/Toolbar.md mục *Token
+// dùng*; số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS.
+
+$height: var(--core-toolbar-height, var(--core-layout-toolbar-height));
+$bg: var(--core-toolbar-bg, var(--core-color-bg-surface));
+$selected-bg: var(--core-toolbar-selected-bg, var(--core-color-bg-selected));
+$gap: var(--core-toolbar-gap, var(--core-space-gap-md));
+$padding-inline: var(--core-toolbar-padding-inline, 0.625rem);
+$chip-height: var(--core-toolbar-chip-height, 1.5rem);
+// Trần bề rộng vùng chế độ xem: tên dài cắt `…` ở trần này (ViewManager.md, Toolbar.md); cùng bậc với ô tìm.
+$view-max-width: var(--core-toolbar-view-max-width, var(--core-layout-toolbar-search-width));
+// Sàn bề rộng ô tìm khi thanh hẹp (Toolbar.md *Kích thước*, *Responsive*): ô tìm co tới sàn này, không dưới. Tên token chờ bảng
+// §12.4 của DESIGN.md (design-expert) — hôm nay mặc định là số đo cục bộ của mã cũ.
+$search-min-width: var(--core-toolbar-search-min-width, 6.25rem);

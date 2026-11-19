@@ -1,6 +1,7 @@
 import localeVi from '@angular/common/locales/vi';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -21,11 +22,18 @@ import { ApiFailureError } from '../../core/http/api-result.model';
 import { errorInterceptor } from '../../core/interceptors/error.interceptor';
 import { MenuStore } from '../../core/menu/menu.store';
 import { ThemeService } from '../../core/theme/theme.service';
-import { ToastService } from '../../core/toast/toast.service';
+import {
+  BenHienLoiGhiLai,
+  provideBenHienLoiGhiLai,
+} from '../../core/hien-loi/ben-hien-loi.testing';
 import { UnsavedChangesService } from '../../core/unsaved-changes/unsaved-changes.service';
-import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
-import { TopbarComponent } from '../../shared/components/topbar/topbar.component';
-import { ShellComponent, tenIconTran } from './shell.component';
+import { CoreSidenav } from '../../shared/components/app-shell/public-api';
+import { ThanhTaiKhoanComponent } from './thanh-tai-khoan/thanh-tai-khoan.component';
+import { toIconName } from '../../shared/components/icon/public-api';
+import { ShellComponent } from './shell.component';
+import { datKhungRong } from './khung-rong.testing';
+
+datKhungRong();
 
 class FakeTranslateLoader extends TranslateLoader {
   getTranslation(): Observable<TranslationObject> {
@@ -142,21 +150,21 @@ describe('ShellComponent — bảng dịch về muộn (V-01)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const topbar = fixture.debugElement.query(By.directive(TopbarComponent))
-      .componentInstance as TopbarComponent;
-    const sidebar = fixture.debugElement.query(By.directive(SidebarComponent))
-      .componentInstance as SidebarComponent;
-    expect(topbar.menuItems().map((m) => m.label)).toEqual(['Hồ sơ', 'Đăng xuất']);
-    // Design/Icons.md §5: input `icon` nhận TÊN TRẦN — shell là vế "nơi gọi" của luật đó, còn
-    // topbar là vế ghép tiền tố. Truyền `pi-user` ở đây thì DOM ra `pi pi-pi-user`, không vẽ gì.
-    expect(topbar.menuItems().map((m) => m.icon)).toEqual(['user', 'sign-out']);
-    // Topbar không mang tiêu đề trang (Topbar.md §Accessibility, chốt 2026-10-08).
-    expect('title' in topbar).toBeFalse();
+    // Menu tài khoản nay ở vùng cuối thanh đầu của khung sản phẩm (core-topbar sinh từ NXT chỉ có khe).
+    const topbar = fixture.debugElement.query(By.directive(ThanhTaiKhoanComponent))
+      .componentInstance as ThanhTaiKhoanComponent;
+    const sidenav = fixture.debugElement.query(By.directive(CoreSidenav))
+      .componentInstance as CoreSidenav;
+    expect(topbar.accountItems().map((m) => m.label)).toStrictEqual(['Hồ sơ', 'Đăng xuất']);
+    // Design/Icons.md §5.5: input `icon` nhận TÊN TRẦN trong bộ SAP-icons của Core — Hồ sơ `account`, Đăng xuất `log`.
+    expect(topbar.accountItems().map((m) => m.icon)).toStrictEqual(['account', 'log']);
+    // Thanh trên không mang tiêu đề trang (AppShell.md hành vi 16, chốt 2026-10-08).
+    expect('title' in topbar).toBe(false);
     expect((fixture.nativeElement as HTMLElement).querySelector('.topbar__tieu-de')).toBeNull();
-    expect(sidebar.items().map((m) => m.label)).toEqual(['Trang chủ']);
+    expect(sidenav.items().map((m) => m.label)).toStrictEqual(['Trang chủ']);
   });
 
-  it('icon menu từ máy chủ có hay không có tiền tố `pi-` đều ra đúng một lớp icon ở Sidebar', async () => {
+  it('icon menu từ máy chủ: tên trần trong bộ icon ra đúng một icon ở dải; tiền tố `pi-` thì không icon', async () => {
     await TestBed.inject(Router).navigateByUrl('/a');
     const fixture = TestBed.createComponent(ShellComponent);
     const muc = (id: string, icon: string): unknown => ({
@@ -170,7 +178,7 @@ describe('ShellComponent — bảng dịch về muộn (V-01)', () => {
     });
     httpMock.expectOne('/core/meta/menu').flush({
       success: true,
-      data: [muc('a1', 'pi-users'), muc('a2', 'users')],
+      data: [muc('a1', 'group'), muc('a2', 'home'), muc('a3', 'pi-group')],
       error: null,
       traceId: 't-icon',
     });
@@ -179,20 +187,23 @@ describe('ShellComponent — bảng dịch về muộn (V-01)', () => {
     fixture.detectChanges();
 
     const icons = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('app-sidebar i.pi'),
+      (fixture.nativeElement as HTMLElement).querySelectorAll('core-sidenav a .core-sidenav__icon'),
     );
     expect(icons.length).toBe(2);
+    expect(icons.map((i) => i.getAttribute('data-icon'))).toStrictEqual(['group', 'home']);
     for (const i of icons) {
-      expect(i.className).toBe('pi pi-users');
+      expect(i.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     }
   });
 
-  it('tenIconTran: cắt tiền tố, giữ tên trần, bỏ rỗng', () => {
-    expect(tenIconTran('pi-users')).toBe('users');
-    expect(tenIconTran('users')).toBe('users');
-    expect(tenIconTran('pi pi-users')).toBe('users');
-    expect(tenIconTran('')).toBeUndefined();
-    expect(tenIconTran(null)).toBeUndefined();
+  it('toIconName (shell gọi cho icon của máy chủ): giữ tên trần có trong bộ, bỏ tên lạ và rỗng', () => {
+    // Hợp đồng meta-menu.md §1.3: tên SAP-icons vẽ thẳng; tên Tabler cũ (`users`) là tên lạ — không ánh xạ.
+    expect(toIconName('group')).toBe('group');
+    expect(toIconName('users')).toBeNull();
+    expect(toIconName('pi-group')).toBeNull();
+    expect(toIconName('icon icon-group')).toBeNull();
+    expect(toIconName('')).toBeNull();
+    expect(toIconName(null)).toBeNull();
   });
 });
 
@@ -253,36 +264,47 @@ describe('ShellComponent — khung', () => {
     return fixture;
   }
 
-  it('Footer ở đáy Sidebar (biến thể sidebar, ngoài <nav>); không còn Footer sau main', async () => {
+  it('Footer ở đáy dải điều hướng (biến thể sidebar, ngoài <nav>); không còn Footer sau main', async () => {
     const fixture = await dung();
 
     const goc = fixture.nativeElement as HTMLElement;
-    const footer = goc.querySelector('app-sidebar app-footer footer');
+    const footer = goc.querySelector('core-sidenav core-footer footer');
     expect(footer).not.toBeNull();
-    expect(footer?.classList.contains('footer--sidebar')).toBeTrue();
+    expect(footer?.classList.contains('footer--sidebar')).toBe(true);
     expect(footer?.closest('nav')).toBeNull();
     expect(goc.querySelectorAll('footer').length).toBe(1);
-    expect(goc.querySelector('main ~ app-footer')).toBeNull();
+    expect(goc.querySelector('main ~ core-footer')).toBeNull();
   });
 
-  it('truyền `scrolled` cho Topbar theo vùng cuộn thật của main', async () => {
+  it('thu gọn dải được ghi nhớ theo máy: đọc lúc dựng khung, ghi khi người dùng đổi', async () => {
+    localStorage.setItem('sidenav.collapsed', 'true');
+    try {
+      const fixture = await dung();
+      const dai = fixture.debugElement.query(By.directive(CoreSidenav))
+        .componentInstance as CoreSidenav;
+      expect(dai.collapsed()).toBe(true);
+
+      fixture.debugElement
+        .query(By.directive(CoreSidenav))
+        .triggerEventHandler('collapsedChange', false);
+
+      expect(localStorage.getItem('sidenav.collapsed')).toBe('false');
+    } finally {
+      localStorage.removeItem('sidenav.collapsed');
+    }
+  });
+
+  // Thay ca `scrolled` của bản cũ (AppShell.md hành vi 17: thanh trên thôi có bóng, vùng cuộn thôi phát cuộn cho
+  // khung) bằng ca của hành vi 15: `main` là vùng cuộn dọc duy nhất của khung và đăng ký `cdkScrollable`.
+  it('main là vùng cuộn dọc của khung và đăng ký cdkScrollable để lớp nổi đóng khi cuộn', async () => {
     const fixture = await dung();
 
     const goc = fixture.nativeElement as HTMLElement;
-    const topbar = fixture.debugElement.query(By.directive(TopbarComponent))
-      .componentInstance as TopbarComponent;
     const main = goc.querySelector<HTMLElement>('main')!;
-    expect(topbar.scrolled()).toBeFalse();
-
-    Object.defineProperty(main, 'scrollTop', { value: 40, configurable: true });
-    main.dispatchEvent(new Event('scroll'));
-    fixture.detectChanges();
-    expect(topbar.scrolled()).toBeTrue();
-
-    Object.defineProperty(main, 'scrollTop', { value: 0, configurable: true });
-    main.dispatchEvent(new Event('scroll'));
-    fixture.detectChanges();
-    expect(topbar.scrolled()).toBeFalse();
+    const cuon = fixture.debugElement.query(By.directive(CdkScrollable));
+    expect(cuon?.nativeElement).toBe(main);
+    expect(getComputedStyle(main).overflowY).toBe('auto');
+    expect(goc.querySelectorAll('main').length).toBe(1);
   });
 });
 
@@ -295,6 +317,8 @@ describe('ShellComponent — menu', () => {
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(withInterceptors([errorInterceptor])),
+        // Lỗi tầng core/ đi cổng BEN_HIEN_LOI (ADR-0142) — spec ghi lại, không mở hộp.
+        provideBenHienLoiGhiLai(),
         provideHttpClientTesting(),
         provideRouter([]),
         provideCoreI18n({
@@ -332,12 +356,12 @@ describe('ShellComponent — menu', () => {
 
   afterEach(() => httpMock.verify());
 
-  // 500 thuộc lớp lỗi xuyên suốt: toast kèm traceId dù request menu mang BO_QUA_TOAST_LOI;
-  // `Sidebar` vẫn tự hiện trạng thái `error` + Thử lại.
-  it('menu lỗi 500 → Sidebar ở trạng thái error, bấm Thử lại thì tải lại menu; toast kèm traceId', async () => {
+  // 500 thuộc lớp lỗi xuyên suốt: hộp lỗi kèm traceId dù request menu mang MAN_TU_HIEN_LOI;
+  // `core-sidenav` vẫn tự hiện trạng thái `error` + Thử lại.
+  it('menu lỗi 500 → dải điều hướng ở trạng thái error, bấm Thử lại thì tải lại menu; hộp lỗi kèm traceId', async () => {
     const fixture = TestBed.createComponent(ShellComponent);
     const menu = TestBed.inject(MenuStore);
-    const toast = TestBed.inject(ToastService);
+    const hopLoi = TestBed.inject(BenHienLoiGhiLai);
 
     httpMock
       .expectOne('/core/meta/menu')
@@ -346,14 +370,12 @@ describe('ShellComponent — menu', () => {
     await fixture.whenStable();
 
     expect(menu.state()).toBe('error');
-    expect(toast.latest()?.traceId).toBe('t-loi');
+    expect(hopLoi.daHien.at(-1)?.traceId).toBe('t-loi');
 
     const nutThuLai = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      'app-sidebar button',
+      'core-sidenav .trang-thai-menu button',
     );
-    expect(nutThuLai)
-      .withContext('Sidebar phải hiện nút Thử lại ở trạng thái error')
-      .not.toBeNull();
+    expect(nutThuLai, 'Dải điều hướng phải hiện nút Thử lại ở trạng thái error').not.toBeNull();
     nutThuLai?.click();
 
     const req = httpMock.expectOne('/core/meta/menu');
@@ -386,11 +408,11 @@ describe('ShellComponent — menu', () => {
  */
 describe('ShellComponent — đăng xuất hỏng sau khi đã chọn "Rời đi"', () => {
   let httpMock: HttpTestingController;
-  const dangXuat = jasmine.createSpy('dangXuat');
+  const dangXuat = vi.fn();
 
   beforeEach(() => {
-    dangXuat.calls.reset();
-    dangXuat.and.returnValue(throwError(() => new ApiFailureError(null, 0)));
+    dangXuat.mockClear();
+    dangXuat.mockReturnValue(throwError(() => new ApiFailureError(null, 0)));
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
@@ -438,20 +460,22 @@ describe('ShellComponent — đăng xuất hỏng sau khi đã chọn "Rời đi
     httpMock
       .expectOne('/core/meta/menu')
       .flush({ success: true, data: [], error: null, traceId: 't' });
-    const navigateSpy = spyOn(TestBed.inject(Router), 'navigate');
+    const navigateSpy = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockReturnValue(undefined as never);
     const shell = fixture.componentInstance as unknown as { khiChonMucTaiKhoan(k: string): void };
 
     shell.khiChonMucTaiKhoan('dang-xuat');
-    expect(thayDoi.dangHoi()).toBeTrue();
+    expect(thayDoi.dangHoi()).toBe(true);
     thayDoi.xacNhanRoiDi();
     await fixture.whenStable();
 
     expect(dangXuat).toHaveBeenCalledTimes(1);
     expect(navigateSpy).not.toHaveBeenCalled();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
 
     shell.khiChonMucTaiKhoan('dang-xuat');
-    expect(thayDoi.dangHoi()).withContext('lần thử lại vẫn phải hỏi').toBeTrue();
+    expect(thayDoi.dangHoi(), 'lần thử lại vẫn phải hỏi').toBe(true);
     thayDoi.huy();
   });
 });
@@ -471,7 +495,7 @@ class LoaderTheme extends TranslateLoader {
   }
 }
 
-/** Topbar.md §Nút theme, Trợ năng: đổi theme → gọi `ThemeService` đúng giá trị + đọc câu qua `aria-live`. */
+/** AppShell.md §Accessibility, menu theme: đổi theme → gọi `ThemeService` đúng giá trị + đọc câu qua `aria-live`. */
 describe('ShellComponent — đổi giao diện (khiDoiTheme)', () => {
   const cacCa = [
     ['light', 'Đã chuyển sang giao diện sáng'],
@@ -521,7 +545,9 @@ describe('ShellComponent — đổi giao diện (khiDoiTheme)', () => {
 
   for (const [theme, cau] of cacCa) {
     it(`"${theme}" → ThemeService.setPreference("${theme}") và vùng status đọc đúng câu`, async () => {
-      const setPreference = spyOn(TestBed.inject(ThemeService), 'setPreference');
+      const setPreference = vi
+        .spyOn(TestBed.inject(ThemeService), 'setPreference')
+        .mockReturnValue(undefined as never);
       const fixture = TestBed.createComponent(ShellComponent);
       TestBed.inject(HttpTestingController)
         .expectOne('/core/meta/menu')
@@ -536,11 +562,11 @@ describe('ShellComponent — đổi giao diện (khiDoiTheme)', () => {
       expect(vung.textContent?.trim()).toBe('');
 
       fixture.debugElement
-        .query(By.directive(TopbarComponent))
+        .query(By.directive(ThanhTaiKhoanComponent))
         .triggerEventHandler('themeChangeRequested', theme);
       fixture.detectChanges();
 
-      expect(setPreference).toHaveBeenCalledOnceWith(theme);
+      expect(setPreference).toHaveBeenCalledExactlyOnceWith(theme);
       expect(vung.textContent?.trim()).toBe(cau);
     });
   }

@@ -20,6 +20,7 @@
 # scripts/tests/fe-gate-f25.test.sh.
 #
 # F27: luật ở docs/RULES-FE.md hàng F27; quyết định remediation ở adr/0037-f2-dung-du-component-core-khong-hoan-ngam.md.
+# Tên ba thẻ khung theo tiền tố selector của shared/ (docs/quy-uoc/fe-ui-conventions.md §1.5): core-app-shell, core-sidenav, core-topbar.
 #
 # F4 so hai TẬP tên (BUSINESS_MODULES với thư mục src/app/modules/ thật) — tập RỖNG khớp tập
 # RỖNG là PASS, không phải lỗi: đó là trạng thái đúng vĩnh viễn của chính repo Core (không bao giờ
@@ -27,8 +28,8 @@
 # Đây là ngoại lệ có tên riêng của F4 — KHÔNG suy rộng sang cổng khác. Lý do đầy đủ và nghĩa vụ
 # canary khi dự án hạ nguồn thêm module đầu tiên: adr/0036-f4-rong-khop-rong-la-hop-le.md.
 #
-# F3, F5, F8, F11, F22, F29 đọc danh sách/allowlist/ngưỡng/lệnh từ bảng chủ lúc chạy (05-gate.md §8.1,
-# §8.3, §8.6, §8.8, §8.12; fe-ui-conventions.md §5.2; quy-uoc/fe-architecture.md §4.5, §5). Mỗi section
+# F3, F8, F11, F22, F71 đọc danh sách/allowlist/ngưỡng/lệnh từ bảng chủ lúc chạy (05-gate.md §8.1,
+# §8.6, §8.8; fe-ui-conventions.md §5.2; quy-uoc/fe-architecture.md §4.5, §5). Mỗi section
 # đỏ khi đọc ra 0 phần tử hoặc 0 tệp đầu vào — chốt chống "xanh rỗng" (05-gate.md §8.2: ngoại lệ tập
 # rỗng là của riêng F4). Các section còn lại không đọc bảng chủ nào nhưng cũng đếm tập đầu vào mình sẽ
 # hỏi và đỏ khi bằng 0 (05-gate.md §8, nguyên tắc 2; RULES.md §8 luật T6) — "OK" chỉ in kèm số tệp đã quét.
@@ -149,81 +150,47 @@ else
   fi
 fi
 
-# ================================================================ F5
-section "F5 - chỉ đường dẫn trong allowlist được import primeng/ (allowlist đọc từ bảng chủ)"
-BANG=docs/wiki-core/fe/05-component-library.md
+# ================================================================ F71
+section "F71 - style không mang màu literal hay px khác 0/1 (miễn trừ theo tệp đọc từ bảng chủ; thay F6, F7)"
+BANG=docs/wiki-core/fe/trien-khai/05-gate.md
+BO_DO=scripts/fe-do-gia-tri-viet-cung.mjs
 if [ ! -f "$BANG" ]; then
   bad "không thấy $BANG"
-elif [ ! -d "$FE/src/app" ]; then
-  bad "không có $FE/src/app để quét"
-else
-  # Lệnh gốc: docs/wiki-core/fe/trien-khai/05-gate.md §8.3. Cột đầu của bảng tính từ src/FE/.
-  DUONG_DAN=$(awk '/Allowlist import thư viện UI/ { f = 1; next }
-                   /^#/ { f = 0 }
-                   f && /^\| `/ && /✔/' "$BANG" | cut -d'`' -f2)
-  MAU=$(printf '%s\n' "$DUONG_DAN" | sed -e 's#/\*\*$#/#' -e "s#^#^$FE/#" | paste -sd'|' -)
-  SO_TEP=$(find "$FE/src/app" -name '*.ts' -not -name '*.spec.ts' | wc -l)
-  if [ -z "$DUONG_DAN" ]; then
-    # Rỗng ở đây là nguồn đọc hỏng, không phải trạng thái hợp lệ (05-gate.md §8.2, ngoại lệ chỉ của F4).
-    bad "không đọc được allowlist từ $BANG"
-  elif [ "$SO_TEP" -eq 0 ]; then
-    bad "không có tệp *.ts nào trong $FE/src/app để quét — cổng sẽ xanh rỗng"
-  else
-    # Allowlist khoá đường dẫn không tồn tại là cổng luôn xanh (05-gate.md §8.3).
-    THIEU=""
-    while IFS= read -r p; do
-      [ -e "$FE/${p%/\*\*}" ] || THIEU="$THIEU  $p"$'\n'
-    done <<< "$DUONG_DAN"
-    HITS=$(grep -rn "from 'primeng/" "$FE/src/app" --include='*.ts' | grep -v '\.spec\.ts:' | grep -vE "$MAU")
-    if [ -n "$THIEU" ]; then
-      bad "allowlist F5 trỏ tới đường dẫn không tồn tại:"; printf '%s' "$THIEU"
-    fi
-    if [ -n "$HITS" ]; then
-      bad "import primeng/ ngoài allowlist:"; printf '%s\n' "$HITS"
-    fi
-    [ -z "$THIEU" ] && [ -z "$HITS" ] && ok "mọi import primeng/ nằm trong allowlist ($SO_TEP tệp đã quét)"
-  fi
-fi
-
-# ================================================================ F6
-section "F6 - không hex color literal trong SCSS (trừ tệp khai token)"
-if [ ! -d "$FE/src" ]; then
+elif [ ! -f "$BO_DO" ]; then
+  bad "không thấy bộ dò $BO_DO"
+elif ! command -v node >/dev/null 2>&1; then
+  bad "không có node để chạy $BO_DO"
+elif [ ! -d "$FE/src" ]; then
   bad "không có $FE/src để quét"
 else
-  # Đầu vào là tập *.scss SẼ bị hỏi — tệp khai token được loại trừ nên không tính: còn mỗi nó thì cổng không hỏi gì.
-  SO_TEP=$(find "$FE/src" -name '*.scss' -not -path "$FE/src/styles/_tokens.scss" | wc -l)
-  if [ "$SO_TEP" -eq 0 ]; then
-    bad "không có tệp *.scss nào ngoài tệp khai token trong $FE/src để quét — cổng sẽ xanh rỗng"
+  # Bảng chủ: 05-gate.md §8.4, dưới tiêu đề mở đầu bằng `Miễn trừ F71 theo tệp`. Cột 1 là đường dẫn trong backtick
+  # (tính từ src/FE/), cột 2 là ✔ miễn màu, cột 3 là ✔ miễn px. In mỗi dòng: <màu 0|1><px 0|1><TAB><đường dẫn>.
+  F71_BANG=$(awk -F'|' '/Miễn trừ F71 theo tệp/ { f = 1; next }
+                        /^#/ { f = 0 }
+                        f && /^\| `/ {
+                          p = $2; gsub(/^ *`|` *$/, "", p)
+                          m = ($3 ~ /✔/) ? 1 : 0; x = ($4 ~ /✔/) ? 1 : 0
+                          print m x "\t" p
+                        }' "$BANG")
+  if [ -z "$F71_BANG" ]; then
+    # Rỗng ở đây là nguồn đọc hỏng, không phải "không miễn gì" (05-gate.md §8.2).
+    bad "không đọc được dòng nào của bảng miễn trừ F71 từ $BANG §8.4 — nguồn đọc hỏng, không phải trạng thái hợp lệ"
+  elif printf '%s\n' "$F71_BANG" | grep -q '^00'; then
+    bad "bảng miễn trừ F71 có dòng không miễn gì (không ✔ nào):"; printf '%s\n' "$F71_BANG" | grep '^00' | cut -f2
   else
-    HITS=$(grep -rnE '#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b' "$FE/src" --include='*.scss' \
-      | grep -v "^$FE/src/styles/_tokens\.scss:")
-    if [ -n "$HITS" ]; then
-      bad "hex literal ngoài tệp khai token:"; printf '%s\n' "$HITS"
+    F71_ARGS=()
+    while IFS=$'\t' read -r loai p; do
+      [ "${loai:0:1}" = 1 ] && F71_ARGS+=(--mien-mau "$p")
+      [ "${loai:1:1}" = 1 ] && F71_ARGS+=(--mien-px "$p")
+    done <<< "$F71_BANG"
+    F71_OUT=$(node "$BO_DO" --goc "$FE" "${F71_ARGS[@]}" 2>&1); F71_RC=$?
+    F71_TOM=$(printf '%s\n' "$F71_OUT" | tail -1)
+    if [ "$F71_RC" -eq 0 ]; then
+      ok "không màu literal, không px khác 0/1 ngoài bảng miễn trừ ($F71_TOM)"
+    elif [ "$F71_RC" -eq 1 ]; then
+      bad "màu literal hoặc px khác 0/1 ngoài tệp được miễn ở bảng $BANG §8.4:"; printf '%s\n' "$F71_OUT"
     else
-      ok "không có hex literal nào ngoài $FE/src/styles/_tokens.scss ($SO_TEP tệp đã quét)"
-    fi
-  fi
-fi
-
-# ================================================================ F7
-section "F7 - không rgb()/rgba() literal trong SCSS (trừ dạng đọc token pha alpha)"
-if [ ! -d "$FE/src/app" ]; then
-  bad "không có $FE/src/app để quét"
-else
-  # Bẫy 04-design-token-system.md §6.3: GỠ dạng được phép ra khỏi dòng TRƯỚC, rồi mới hỏi lại
-  # phần còn lại — nếu chỉ loại cả dòng có chứa dạng hợp lệ, một dòng vừa có rgb(var(--x)/a) hợp
-  # lệ vừa có một literal trần sẽ được tha nhầm nguyên dòng.
-  SO_TEP=$(find "$FE/src/app" -name '*.scss' | wc -l)
-  if [ "$SO_TEP" -eq 0 ]; then
-    bad "không có tệp *.scss nào trong $FE/src/app để quét — cổng sẽ xanh rỗng"
-  else
-    HITS=$(grep -rnE 'rgba?\(' "$FE/src/app" --include='*.scss' \
-      | sed -E 's/rgba?\( *var\(--[A-Za-z0-9_-]+\) *\/[^)]*\)//g' \
-      | grep -E 'rgba?\(')
-    if [ -n "$HITS" ]; then
-      bad "rgb()/rgba() literal (không phải dạng đọc token pha alpha):"; printf '%s\n' "$HITS"
-    else
-      ok "mọi rgb()/rgba() trong $FE/src/app đều ở dạng đọc token pha alpha ($SO_TEP tệp đã quét)"
+      bad "bộ dò $BO_DO không chạy được (mã thoát $F71_RC):"; printf '%s\n' "$F71_OUT"
     fi
   fi
 fi
@@ -236,11 +203,18 @@ else
   # Lệnh gốc: docs/quy-uoc/fe-ui-conventions.md §5.2. Chú thích HTML thay bằng ĐÚNG số dòng nó
   # chiếm để số dòng báo ra khớp tệp thật (05-gate.md §8.6). Ép LC_ALL=C.UTF-8: ở locale C, grep so
   # lớp ký tự theo BYTE và bắt nhầm ký tự UTF-8 khác có chung byte.
-  SO_TEP=$(find "$FE/src/app" -name '*.html' | wc -l)
+  # Miễn trừ có tên của vế 1 — đúng MỘT thư mục, so ĐƯỜNG DẪN ĐẦY ĐỦ (đúng chuỗi `find` in ra), không so
+  # tên thư mục: hàng F8 ở docs/RULES-FE.md; phép so và canary ở 05-gate.md §8.6. `*` của `-path` khớp cả
+  # `/` nên mọi độ sâu được miễn; dấu `/` cuối giữ `platform/trung-bay-khac/` ở lại trong tập quét.
+  # Chỉ vế 1 và chỉ `.html`: vế 2 bên dưới vẫn đọc mọi *.ts, *.html dưới $FE/src/app.
+  F8_MIEN="$FE/src/app/platform/trung-bay/"
+  # Chốt chống xanh rỗng đếm SAU khi trừ; số tệp được miễn đếm riêng để dòng OK nói ra miễn trừ phủ bao nhiêu.
+  SO_TEP=$(find "$FE/src/app" -name '*.html' -not -path "$F8_MIEN*" | wc -l)
+  SO_MIEN=$(find "$FE/src/app" -name '*.html' -path "$F8_MIEN*" | wc -l)
   if [ "$SO_TEP" -eq 0 ]; then
-    bad "không có tệp *.html nào trong $FE/src/app để quét — cổng sẽ xanh rỗng"
+    bad "không có tệp *.html nào trong $FE/src/app để quét (ngoài $SO_MIEN tệp được miễn dưới $F8_MIEN) — cổng sẽ xanh rỗng"
   else
-    HITS=$(find "$FE/src/app" -name '*.html' | while IFS= read -r f; do
+    HITS=$(find "$FE/src/app" -name '*.html' -not -path "$F8_MIEN*" | while IFS= read -r f; do
       perl -0777 -pe 's{<!--.*?-->}{ "\n" x (() = ($& =~ /\n/g)) }gse' "$f" \
         | LC_ALL=C.UTF-8 grep -nE '[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]' \
         | sed "s|^|$f:|"
@@ -248,7 +222,7 @@ else
     if [ -n "$HITS" ]; then
       bad "template chứa chữ tiếng Việt — đưa vào tệp dịch:"; printf '%s\n' "$HITS"
     else
-      ok "không template nào chứa chữ tiếng Việt ($SO_TEP tệp đã quét)"
+      ok "không template nào chứa chữ tiếng Việt ($SO_TEP tệp đã quét; $SO_MIEN tệp được miễn dưới ${F8_MIEN#"$FE"/})"
     fi
   fi
 
@@ -371,6 +345,7 @@ else
     HITS=$(grep -rnE 'inject(<[^()]*>)?\(' "$FE/src/app" --include='*.ts' | grep '/shared/components/' \
       | grep -v '\.spec\.ts:' \
       | sed -E "s/inject(<[^()]*>)?\( *($TOKEN)(<[^()]*>)?( *, *\{[^()]*\})? *\)//g" \
+      | sed -E "s/inject\( *new +($TOKEN)\('[^']*'\)( *, *\{[^()]*\})? *\)//g" \
       | grep -E 'inject(<[^()]*>)?\(')
     if [ -n "$HITS" ]; then
       bad "component dumb inject thứ ngoài allowlist token:"; printf '%s\n' "$HITS"
@@ -714,104 +689,28 @@ else
 fi
 
 # ================================================================ F27
-section "F27 - platform/shell dựng Sidebar/Topbar qua component dumb, không viết tay <nav>/<header>"
+section "F27 - platform/shell dựng khung bằng core-app-shell/core-sidenav/core-topbar, không viết tay <nav>/<header>/<main>"
 SHELL_HTML="$FE/src/app/platform/shell/shell.component.html"
 if [ ! -f "$SHELL_HTML" ]; then
   bad "không có $SHELL_HTML để quét"
 else
-  # [^>]* cho phép attribute khác đứng trước class (vd [attr.aria-label]) — vẫn cùng ý nghĩa với
-  # câu chữ ở docs/RULES-FE.md F27: <nav class="sidebar"> / <header class="topbar"> dựng tay.
-  HITS=$(grep -nE '<nav[^>]*class="sidebar"|<header[^>]*class="topbar"' "$SHELL_HTML")
+  # Gỡ chú thích HTML TRƯỚC khi dò (thay bằng đúng số dòng trống để giữ số dòng): tệp có thể nhắc
+  # <nav> trong chú thích, và thẻ nằm trong chú thích cũng không tính là đã gọi component.
+  # Ranh giới sau tên thẻ: khoảng trắng, '>' , '/' hoặc hết dòng — để <core-sidenav-x> không tính là
+  # <core-sidenav>, <header-x> không bị coi là <header>.
+  F27_SRC=$(perl -0777 -pe 's{<!--.*?-->}{ "\n" x (() = ($& =~ /\n/g)) }gse' "$SHELL_HTML")
+  F27_MISSING=""
+  for tag in core-app-shell core-sidenav core-topbar; do
+    printf '%s\n' "$F27_SRC" | grep -qE "<$tag([[:space:]>/]|$)" || F27_MISSING="$F27_MISSING <$tag>"
+  done
+  HITS=$(printf '%s\n' "$F27_SRC" | grep -niE '<(nav|header|main)([[:space:]>/]|$)')
   if [ -n "$HITS" ]; then
-    bad "shell.component.html còn dựng tay Sidebar/Topbar bằng <nav>/<header> (docs/RULES-FE.md F27, adr/0037):"
+    bad "shell.component.html còn viết tay <nav>/<header>/<main> (docs/RULES-FE.md F27, adr/0037):"
     printf '%s\n' "$HITS"
-  elif ! grep -q '<app-sidebar' "$SHELL_HTML" || ! grep -q '<app-topbar' "$SHELL_HTML"; then
-    bad "shell.component.html không gọi đủ <app-sidebar>/<app-topbar> — component dumb chưa được dùng"
+  elif [ -n "$F27_MISSING" ]; then
+    bad "shell.component.html không gọi đủ ba thẻ khung, còn thiếu:$F27_MISSING"
   else
-    ok "shell.component.html dùng <app-sidebar>/<app-topbar>, không còn markup tay"
-  fi
-fi
-
-# ================================================================ F29
-section "F29 - prime-preset.ts ghép đủ sub-preset của component PrimeNG trực tiếp, không vượt bao đóng của gói, không Aura gộp"
-# ADR-0056. Lệnh gốc và hai bảng: 05-gate.md §8.12. Ba tập:
-#   có        = sub-preset mà prime-preset.ts import;
-#   bắt buộc  = base + sub-preset của mọi primeng/<x> import trực tiếp trong src/ (trừ *.spec.ts);
-#   trần      = base + sub-preset của mọi module trong bao đóng đọc từ primeng-<x>.mjs của gói đã cài.
-# Vế "component con thật sự dựng ra" nằm giữa sàn và trần, chỉ prime-preset.spec.ts canh.
-# Biến F29_NODE_MODULES cho canary trỏ vào gói giả hoặc gói thật (mặc định $FE/node_modules).
-# Canary: scripts/tests/fe-gate-f29.test.sh.
-BANG=docs/wiki-core/fe/trien-khai/05-gate.md
-NM="${F29_NODE_MODULES:-$FE/node_modules}"
-PKG="$NM/primeng/fesm2022"
-AURA="$NM/@primeuix/themes/dist/aura"
-PRESET="$FE/src/app/core/theme/prime-preset.ts"
-DOI_TEN=$(awk '/Tên module PrimeNG khác tên sub-preset/ { f = 1; next } /^#/ { f = 0 }
-               f && /^\| `/' "$BANG" 2>/dev/null | awk -F'`' '{ print $2 "=" $4 }')
-KHONG_PRESET=$(awk '/Module PrimeNG không có sub-preset/ { f = 1; next } /^#/ { f = 0 }
-                    f && /^\| `/' "$BANG" 2>/dev/null | cut -d'`' -f2)
-ten_preset() { printf '%s\n' "$DOI_TEN" | awk -F= -v m="$1" '$1 == m { print $2; d = 1 } END { if (!d) print m }'; }
-khong_preset() { printf '%s\n' "$KHONG_PRESET" | grep -qx "$1"; }
-if [ -z "$DOI_TEN" ] || [ -z "$KHONG_PRESET" ]; then
-  bad "không đọc được hai bảng F29 từ $BANG — tên module khác tên sub-preset / module không có sub-preset"
-elif [ ! -d "$PKG" ] || [ ! -d "$AURA" ]; then
-  bad "không đọc được gói đã cài ($PKG, $AURA) — chạy npm ci trong $FE; cổng không xanh khi không có gì để đọc"
-elif [ ! -f "$PRESET" ]; then
-  bad "không có $PRESET"
-else
-  TRUC_TIEP=$(grep -rhoE "from '(primeng/[a-z0-9-]+)'" "$FE/src" --include='*.ts' --exclude='*.spec.ts' \
-    | sed -E "s#from 'primeng/(.*)'#\1#" | sort -u)
-  CO=$(grep -oE "from '@primeuix/themes/aura/[a-z0-9-]+'" "$PRESET" | sed -E "s#.*/aura/(.*)'#\1#" | sort -u)
-  GOP=$(grep -rnE "['\"]@primeuix/themes/[a-z0-9-]+['\"]" "$FE/src" --include='*.ts')
-  LOI=""
-  if [ -z "$TRUC_TIEP" ]; then
-    LOI="${LOI}không có import primeng/ trực tiếp nào trong $FE/src — tập bắt buộc rỗng"$'\n'
-  fi
-  if [ -z "$CO" ]; then
-    LOI="${LOI}$PRESET không import sub-preset @primeuix/themes/aura/<x> nào — tập có rỗng"$'\n'
-  fi
-  if [ -n "$GOP" ]; then
-    LOI="${LOI}import preset gộp (ADR-0038, ADR-0056 quyết định 3):"$'\n'"$GOP"$'\n'
-  fi
-  BAT_BUOC=base
-  for m in $TRUC_TIEP; do
-    khong_preset "$m" && continue
-    p=$(ten_preset "$m")
-    if [ ! -d "$AURA/$p" ]; then
-      LOI="${LOI}module lạ primeng/$m: không có sub-preset '$p' và không nằm trong bảng không-có-sub-preset — thêm một dòng kèm căn cứ vào 05-gate.md §8.12"$'\n'
-      continue
-    fi
-    [ -f "$PKG/primeng-$m.mjs" ] \
-      || LOI="${LOI}không đọc được $PKG/primeng-$m.mjs — cấu trúc gói đổi? (ADR-0056, cái giá thứ hai)"$'\n'
-    BAT_BUOC="$BAT_BUOC $p"
-  done
-  TRAN=base; DA=""; HANG="$TRUC_TIEP"
-  while :; do
-    # Hàng đợi có thể chỉ còn khoảng trắng (module lá không import primeng/ nào) — `set -u` làm
-    # `$1` chết nếu không kiểm số đối số trước.
-    set -- $HANG
-    [ "$#" -eq 0 ] && break
-    m=$1; shift; HANG="$*"
-    case " $DA " in *" $m "*) continue ;; esac
-    DA="$DA $m"
-    if ! khong_preset "$m"; then
-      p=$(ten_preset "$m")
-      [ -d "$AURA/$p" ] && TRAN="$TRAN $p"
-    fi
-    [ -f "$PKG/primeng-$m.mjs" ] || continue
-    HANG="$HANG $(grep -ohE "from 'primeng/[a-z0-9-]+'" "$PKG/primeng-$m.mjs" \
-      | sed -E "s#from 'primeng/(.*)'#\1#" | sort -u | tr '\n' ' ')"
-  done
-  if [ -n "$CO" ]; then
-    THIEU=$(comm -23 <(printf '%s\n' $BAT_BUOC | sort -u) <(printf '%s\n' "$CO"))
-    DU=$(comm -13 <(printf '%s\n' $TRAN | sort -u) <(printf '%s\n' "$CO"))
-    [ -n "$THIEU" ] && LOI="${LOI}thiếu sub-preset của component import trực tiếp: $(printf '%s' "$THIEU" | tr '\n' ' ')"$'\n'
-    [ -n "$DU" ] && LOI="${LOI}sub-preset nằm ngoài bao đóng phụ thuộc của gói (rác): $(printf '%s' "$DU" | tr '\n' ' ')"$'\n'
-  fi
-  if [ -n "$LOI" ]; then
-    bad "prime-preset.ts lệch luật F29:"; printf '%s' "$LOI"
-  else
-    ok "prime-preset.ts đủ sàn, không vượt trần ($(printf '%s\n' "$CO" | wc -l | tr -d ' ') sub-preset; bắt buộc: $(printf '%s\n' $BAT_BUOC | sort -u | wc -l | tr -d ' '), trần: $(printf '%s\n' $TRAN | sort -u | wc -l | tr -d ' '))"
+    ok "shell.component.html dựng bằng <core-app-shell>/<core-sidenav>/<core-topbar>, không còn <nav>/<header>/<main> tay"
   fi
 fi
 
@@ -1133,15 +1032,19 @@ else
           || F58_LOI="${F58_LOI}(3) $F58_VT: mang $F58_VAL, \$bp-$F58_XL = ${F58_N}px đòi $F58_DUNG — sửa hằng ở tệp phản chiếu, đừng sửa _spacing.scss cho khớp"$'\n'
       done <<< "$F58_HANG"
     fi
-    # ---- (4)(5) TypeScript ngoài tệp phản chiếu
-    F58_SO_TS=$(find "$FE/src/app" -type f -name '*.ts' -not -name '*.spec.ts' -not -path "$F58_GUONG" | grep -c .)
-    F58_SO_SCSS=$(find "$FE/src" -type f -name '*.scss' -not -name '_spacing.scss' | grep -c .)
+    # ---- (4)(5) TypeScript ngoài tệp phản chiếu; (6) SCSS ngoài _spacing.scss.
+    # f58_tep <find…> — in danh sách tệp, mỗi dòng một tệp, trừ tệp phản chiếu
+    f58_tep() { find "$@" | LC_ALL=C grep -vxF -e "$F58_GUONG"; }
+    F58_DS_TS=$(f58_tep "$FE/src/app" -type f -name '*.ts' -not -name '*.spec.ts')
+    F58_DS_SCSS=$(f58_tep "$FE/src" -type f -name '*.scss' -not -name '_spacing.scss')
+    F58_SO_TS=$(printf '%s' "$F58_DS_TS" | grep -c .)
+    F58_SO_SCSS=$(printf '%s' "$F58_DS_SCSS" | grep -c .)
     if ! cu_phap ts; then
       F58_LOI="${F58_LOI}docs/quy-uoc/fe-architecture.md §5 không khai cú pháp chú thích cho '.ts' — F58 không đoán"$'\n'
     elif [ "$F58_SO_TS" -eq 0 ]; then
       F58_LOI="${F58_LOI}không có tệp *.ts nào dưới $FE/src/app để quét (vế 4, 5) — cổng sẽ xanh rỗng"$'\n'
     else
-      F58_TS_MA=$(find "$FE/src/app" -type f -name '*.ts' -not -name '*.spec.ts' -not -path "$F58_GUONG" -print0 \
+      F58_TS_MA=$(printf '%s\n' "$F58_DS_TS" | LC_ALL=C tr '\n' '\0' \
         | LC_ALL=C xargs -0 -r awk -v in_ma=1 -v BINMODE=3 -v cm="$CM_DONG" -v mo="$CM_MO" -v dg="$CM_DG" "$F22_DEM")
       F58_H4=$(printf '%s\n' "$F58_TS_MA" | f58_v4)
       [ -n "$F58_H4" ] && F58_LOI="${F58_LOI}(4) TypeScript viết truy vấn độ rộng — import hằng từ core/theme/diem-ngat.ts, đừng tự viết:"$'\n'"$F58_H4"$'\n'
@@ -1154,7 +1057,7 @@ else
     elif [ "$F58_SO_SCSS" -eq 0 ]; then
       F58_LOI="${F58_LOI}không có tệp *.scss nào dưới $FE/src để quét (vế 6) — cổng sẽ xanh rỗng"$'\n'
     else
-      F58_H6=$(find "$FE/src" -type f -name '*.scss' -not -name '_spacing.scss' -print0 \
+      F58_H6=$(printf '%s\n' "$F58_DS_SCSS" | LC_ALL=C tr '\n' '\0' \
         | LC_ALL=C xargs -0 -r awk -v in_ma=1 -v BINMODE=3 -v cm="$CM_DONG" -v mo="$CM_MO" -v dg="$CM_DG" "$F22_DEM" | f58_v6)
       [ -n "$F58_H6" ] && F58_LOI="${F58_LOI}(6) SCSS viết @media theo độ rộng ngoài _spacing.scss — dùng tu-man-hinh / duoi-man-hinh:"$'\n'"$F58_H6"$'\n'
     fi
@@ -1163,6 +1066,93 @@ else
     else
       ok "điểm ngắt: $F58_SO_HANG hằng của diem-ngat.ts khớp bảng \$bp-* ($F58_SO_BP biến đã đọc); $F58_SO_TS tệp .ts và $F58_SO_SCSS tệp .scss đã quét"
     fi
+  fi
+fi
+
+# ================================================================ F78
+section "F78 - CSS token sinh khớp bảng token ở DESIGN.md (so từng byte); tên icon sinh khớp bảng §5.2 của Icons.md (so tên)"
+# ADR-0144 quyết định 3. Hai vế, một mã. Cả hai đầu vào nằm trong repo nên cổng chạy ở CI.
+#   Vế 1: `scripts/sinh-token.mjs --kiem` sinh vào bộ nhớ từ bảng §12 của DESIGN.md, so từng byte với ba tệp sinh dưới
+#         $FE/src/styles. Bảng 0 hàng, thiếu dấu mốc, tên trùng, bí danh lạ → bộ sinh thoát 2 (dừng, không đoán).
+#   Vế 2: `scripts/sinh-icon.mjs --kiem` KHÔNG kèm --lucide (CI không có gói Lucide): chỉ so TÊN ổn định và tên Lucide
+#         giữa bảng §5.2 và tệp sinh-du-lieu-icon.ts; không so đường vẽ — đường vẽ so bằng `--kiem --lucide <thư mục>` ở máy dev.
+# Chốt T6: mã thoát 0 chưa đủ — dòng OK của bộ sinh phải nêu số tệp, số token, số tên đều > 0.
+# F78_DESIGN, F78_ICONS đổi nguồn bảng — chỉ để canary scripts/tests/fe-gate-f78.test.sh; chạy thường để mặc định.
+F78_DESIGN="${F78_DESIGN:-docs/Design/DESIGN.md}"
+F78_ICONS="${F78_ICONS:-docs/Design/Icons.md}"
+F78_TEP_ICON="$FE/src/app/shared/components/icon/sinh-du-lieu-icon.ts"
+F78_LOI=""
+F78_TOM=""
+if ! command -v node >/dev/null 2>&1; then
+  F78_LOI="không có node để chạy hai bộ sinh"$'\n'
+else
+  # ---- vế 1: CSS token
+  if [ ! -f scripts/sinh-token.mjs ]; then
+    F78_LOI="${F78_LOI}không thấy scripts/sinh-token.mjs"$'\n'
+  elif [ ! -d "$FE/src/styles" ]; then
+    F78_LOI="${F78_LOI}không có $FE/src/styles để so với bảng token"$'\n'
+  else
+    F78_OUT=$(node scripts/sinh-token.mjs --kiem --design "$F78_DESIGN" --ra "$FE/src/styles" 2>&1); F78_RC=$?
+    if [ "$F78_RC" -eq 0 ]; then
+      F78_SO=$(printf '%s\n' "$F78_OUT" | LC_ALL=C sed -nE 's/.*: ([0-9]+) [^ ]+ khớp bảng \(([0-9]+) [^,]*, ([0-9]+) .*/\1 \2 \3/p' | tail -1)
+      read -r F78_TEP F78_NT F78_NN <<< "$F78_SO"
+      if [ "${F78_TEP:-0}" -gt 0 ] && [ "${F78_NT:-0}" -gt 0 ] && [ "${F78_NN:-0}" -gt 0 ]; then
+        F78_TOM="CSS token: $F78_TEP tệp khớp bảng ($F78_NT nguyên thuỷ, $F78_NN ngữ nghĩa)"
+      else
+        F78_LOI="${F78_LOI}vế token: bộ sinh thoát 0 nhưng không nêu số tệp/token > 0 — đọc ra rỗng, cổng sẽ xanh rỗng: $F78_OUT"$'\n'
+      fi
+    elif [ "$F78_RC" -eq 1 ]; then
+      F78_LOI="${F78_LOI}vế token: CSS sinh LỆCH bảng token ở $F78_DESIGN — sửa bảng rồi chạy lại 'node scripts/sinh-token.mjs', không sửa tay CSS:"$'\n'"$F78_OUT"$'\n'
+    else
+      F78_LOI="${F78_LOI}vế token: scripts/sinh-token.mjs không chạy được (mã thoát $F78_RC):"$'\n'"$F78_OUT"$'\n'
+    fi
+  fi
+  # ---- vế 2: tên icon
+  if [ ! -f scripts/sinh-icon.mjs ]; then
+    F78_LOI="${F78_LOI}không thấy scripts/sinh-icon.mjs"$'\n'
+  else
+    F78_OUT=$(node scripts/sinh-icon.mjs --kiem --icons-md "$F78_ICONS" --ra "$F78_TEP_ICON" 2>&1); F78_RC=$?
+    if [ "$F78_RC" -eq 0 ]; then
+      F78_SO=$(printf '%s\n' "$F78_OUT" | LC_ALL=C sed -nE 's/.*khớp ([0-9]+) tên.*/\1/p' | tail -1)
+      if [ "${F78_SO:-0}" -gt 0 ]; then
+        F78_TOM="${F78_TOM:+$F78_TOM; }tên icon: $F78_SO tên khớp bảng §5.2 (chỉ so tên, chưa so đường vẽ)"
+      else
+        F78_LOI="${F78_LOI}vế icon: bộ sinh thoát 0 nhưng không nêu số tên > 0 — đọc ra rỗng, cổng sẽ xanh rỗng: $F78_OUT"$'\n'
+      fi
+    elif [ "$F78_RC" -eq 1 ]; then
+      F78_LOI="${F78_LOI}vế icon: tên icon sinh LỆCH bảng §5.2 ở $F78_ICONS — sửa bảng rồi chạy lại bộ sinh:"$'\n'"$F78_OUT"$'\n'
+    else
+      F78_LOI="${F78_LOI}vế icon: scripts/sinh-icon.mjs không chạy được (mã thoát $F78_RC):"$'\n'"$F78_OUT"$'\n'
+    fi
+  fi
+fi
+if [ -n "$F78_LOI" ]; then
+  bad "đầu ra sinh không khớp bảng máy đọc (ADR-0144 quyết định 3):"; printf '%s' "$F78_LOI"
+else
+  ok "$F78_TOM"
+fi
+
+# ================================================================ F79
+section "F79 - Core FE không dùng backdrop-filter ở bất kỳ đâu (.css, .scss, chuỗi style trong .ts, .html; trừ *.spec.ts)"
+# ADR-0146 quyết định 7, người dùng chốt cấm toàn bộ FE. Khuôn F71: một section nhỏ gọi bộ dò tĩnh chung
+# scripts/fe-do-gia-tri-viet-cung.mjs, chế độ `--chi backdrop-filter` — cùng phạm vi tệp, cùng phép bỏ chú thích; không
+# có bảng miễn trừ. Mọi khai báo đều tính, kể cả `backdrop-filter: none`. Bộ dò thoát 2 khi không tệp nào để quét (T6).
+F79_BO_DO=scripts/fe-do-gia-tri-viet-cung.mjs
+if [ ! -f "$F79_BO_DO" ]; then
+  bad "không thấy bộ dò $F79_BO_DO"
+elif ! command -v node >/dev/null 2>&1; then
+  bad "không có node để chạy $F79_BO_DO"
+elif [ ! -d "$FE/src" ]; then
+  bad "không có $FE/src để quét"
+else
+  F79_OUT=$(node "$F79_BO_DO" --goc "$FE" --chi backdrop-filter 2>&1); F79_RC=$?
+  F79_TOM=$(printf '%s\n' "$F79_OUT" | tail -1)
+  if [ "$F79_RC" -eq 0 ]; then
+    ok "không khai báo backdrop-filter nào ($F79_TOM)"
+  elif [ "$F79_RC" -eq 1 ]; then
+    bad "backdrop-filter bị cấm ở Core FE (ADR-0146 quyết định 7) — bỏ khai báo, không có miễn trừ:"; printf '%s\n' "$F79_OUT"
+  else
+    bad "bộ dò $F79_BO_DO không chạy được (mã thoát $F79_RC):"; printf '%s\n' "$F79_OUT"
   fi
 fi
 

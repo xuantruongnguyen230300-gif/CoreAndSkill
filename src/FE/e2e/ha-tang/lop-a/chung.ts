@@ -48,27 +48,51 @@ export function dinhDangViPham(t: ThongTinPhepDo, viPham: readonly string[]): st
 export const DUNG_SAI_PX = 0.5;
 
 /**
- * Đổi một biểu thức CSS dùng token (`var(--sp-6)`) thành giá trị đã resolve trên TRANG ĐANG CHẠY — theme nào
- * đang áp thì token theo theme đó. `chieu`: `width` cho độ dài (trả px), `color` cho màu (trả `rgb(...)`).
+ * Đổi một biểu thức CSS dùng token (`var(--core-space-gap-lg)`) thành giá trị đã resolve trên TRANG ĐANG CHẠY — theme nào
+ * đang áp thì token theo theme đó. `chieu`: `width` cho độ dài (trả px), `color` cho màu (trả `rgb(...)`), `box-shadow`
+ * cho bóng (trả chuỗi đã tính, `none` khi không có), `opacity` cho độ mờ.
+ *
+ * TỪ CHỐI (ADR-0138 quyết định 9): mọi `var(--core-…)` trong biểu thức phải có giá trị khai trên chính phần tử dò.
+ * Tham số Horizon `var(--sap…)` — spec component gọi thẳng khi không có token ngữ nghĩa (`FormField.md` §Trạng thái) —
+ * chịu cùng phép từ chối: tên gõ sai thì `var()` cũng lặng lẽ rơi về giá trị như khi thuộc tính không đặt.
+ * Token tầng component (`--core-<tên component>-…`) không có giá trị khai ở đâu trong Core — mặc định nằm ở chỗ
+ * đọc — nên `var()` không giải được, và trình duyệt lặng lẽ trả giá trị như khi thuộc tính không đặt (`width` →
+ * `auto`, `color` → màu kế thừa): phép dò cũ vẫn "chạy" mà đo sai. Hàm ném lỗi nêu tên token thay vì trả giá trị ấy.
+ * Phép đo so với bí danh ngữ nghĩa ở `docs/Design/DESIGN.md` §12.5 cột *Bí danh*. Token dự án tự gán ở `:root` vẫn
+ * qua (có giá trị khai). Hàm dò tương ứng của spec Vitest: `shared/components/do-token.testing.ts`.
  */
 export async function docToken(
   page: Page,
-  chieu: 'width' | 'color',
+  chieu: 'width' | 'color' | 'box-shadow' | 'opacity',
   bieuThuc: string,
 ): Promise<string> {
-  return page.evaluate(
+  const ketQua = await page.evaluate(
     ({ chieu, bieuThuc }) => {
       const e = document.createElement('div');
       e.style.position = 'absolute';
       e.style.visibility = 'hidden';
       e.style.setProperty(chieu, bieuThuc);
       document.body.appendChild(e);
-      const kq = getComputedStyle(e).getPropertyValue(chieu);
-      e.remove();
-      return kq;
+      try {
+        const kieu = getComputedStyle(e);
+        const chuaKhai = [...bieuThuc.matchAll(/var\(\s*(--(?:core-|sap)[\w-]+)/g)]
+          .map((m) => m[1]!)
+          .filter((ten, i, ds) => ds.indexOf(ten) === i)
+          .filter((ten) => kieu.getPropertyValue(ten).trim() === '');
+        return { chuaKhai, giaTri: kieu.getPropertyValue(chieu) };
+      } finally {
+        e.remove();
+      }
     },
     { chieu, bieuThuc },
   );
+  if (ketQua.chuaKhai.length)
+    throw new Error(
+      `Token không có giá trị khai trên phần tử dò: ${ketQua.chuaKhai.join(', ')} (trong "${bieuThuc}"). ` +
+        'Token tầng component không khai ở :root (ADR-0138) — đo so với bí danh ngữ nghĩa ở docs/Design/DESIGN.md §12.5 cột Bí danh; ' +
+        'hoặc tên token sai.',
+    );
+  return ketQua.giaTri;
 }
 
 export async function docDo(page: Page, bieuThuc: string): Promise<number> {

@@ -1,0 +1,45 @@
+// Design/Screens/04-trang-chu.md. Khe giữa PageHeader và nội dung do bố cục màn đặt (PageHeader.md *Cần chốt* 1):
+// PageHeader không còn khoảng ngoài, nên cột của màn đặt `gap` bằng `--core-space-section-sm`.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.loi-tat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Liên kết lối tắt: không gạch chân khi nghỉ — cả danh sách nằm trong `<nav>` (Screens/04 bảng trạng thái liên kết).
+.loi-tat__lien {
+  --core-icon-size: var(--core-size-icon-md);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+  color: var(--core-color-text-link);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--core-color-text-link-hover);
+      text-decoration: underline;
+    }
+  }
+
+  &:active {
+    color: var(--core-color-text-link-hover);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: var(--core-focus-ring-offset);
+  }
+}

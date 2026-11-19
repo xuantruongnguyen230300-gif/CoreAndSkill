@@ -19,8 +19,9 @@ verified: 2026-11-05
 | F0–F3 | Đã đóng — số đo bundle lấy ngay sau khi F3 xong, 2026-09-18: [`05-gate.md:498`](05-gate.md). Ba màn của F3: `src/FE/src/app/platform/quan-tri/quan-tri.routes.ts`, chuỗi `path: 'phan-quyen'` | — |
 | Khu quản trị đơn vị | Có code: `src/FE/src/app/platform/he-thong/don-vi/don-vi.routes.ts`, chuỗi `canActivate: [systemOperatorGuard]`; gọi đường thật của card — `src/FE/src/app/platform/he-thong/don-vi/services/don-vi.service.ts`, chuỗi `private readonly duongDan = '/core/system/tenants';` | Đóng khi B3 xong, như §1 — B3 chưa ai đối chiếu là xong ([`../../be/trien-khai/04-b3-van-hanh.md:9`](../../be/trien-khai/04-b3-van-hanh.md)) |
 | Khu thông báo trong ứng dụng, component tải tệp lên | Chưa có gì dưới `src/FE/src/app/` | Như §1 |
-| Nút xuất dữ liệu | Chưa có nút. Hàm lưu tệp xuất đã có: `src/FE/src/app/core/http/tai-tep.ts`, chuỗi `export function luuTepXuat(` — chưa màn nào gọi ([`../11-grid-and-metadata.md`](../11-grid-and-metadata.md) §11, hàng *Xuất dữ liệu theo bộ lọc đang xem*) | Như §1 |
-| Module mẫu | Không ở repo Core — đúng §4.1 | Ở dự án hạ nguồn đầu tiên |
+| Nút xuất dữ liệu | ✅ CÓ THẬT (đối chiếu 2026-11-10): màn danh sách người dùng có nút Xuất, gọi `GET /core/users/export` kèm `columns` — `src/FE/src/app/platform/quan-tri/nguoi-dung/services/nguoi-dung.service.ts`, chuỗi `responseType: 'blob',`; lưu tệp bằng `luuTepXuat` của `src/FE/src/app/core/http/tai-tep.ts` ([`../11-grid-and-metadata.md`](../11-grid-and-metadata.md) §11, hàng *Xuất dữ liệu theo bộ lọc đang xem*) | — |
+| Module mẫu cho skill scaffold | Không ở repo Core — đúng §4.1 | Ở dự án hạ nguồn đầu tiên |
+| Module ví dụ `sample-catalog` | Chưa có mã: thư mục `src/FE/src/app/modules/` không có (đọc 2026-11-17) | Chỉ bản dev, dự án thật xoá — [ADR-0155](../../../adr/0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md) |
 
 ---
 
@@ -39,7 +40,7 @@ verified: 2026-11-05
 
 **Khu quản trị đơn vị** (`/he-thong/don-vi` theo bản đồ route ở [`../../../quy-uoc/fe-routing-guard.md`](../../../quy-uoc/fe-routing-guard.md) §1, tài khoản vận hành, [`../../../contracts/tenants.md`](../../../contracts/tenants.md)) — **sau F3, đóng khi B3 xong.** Dựng được ngay sau F3 trên dữ liệu giả đúng card, vì nó dùng lại khuôn lưới và form của F3 và chỉ khác ở đường gác — cờ vận hành thay vì ma trận quyền. Đóng khi endpoint của card đó chạy thật ở pha B3 ([`../../be/trien-khai/04-b3-van-hanh.md`](../../be/trien-khai/04-b3-van-hanh.md)).
 
-**Module mẫu** — sau F3, ở dự án hạ nguồn đầu tiên, **không** ở repo Core: §4.1.
+**Module mẫu** — sau F3, ở dự án hạ nguồn đầu tiên, **không** ở repo Core: §4.1. Khác với **module ví dụ** `sample-catalog` ở repo Core — chỉ bản dev, không BE, dự án thật xoá ([ADR-0155](../../../adr/0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md)).
 
 Bốn pha F0–F3 đã đóng, và không còn tệp kế hoạch riêng cho từng pha — phần còn sống nằm ở tệp chủ của nó: danh sách kiểm chứng ở mục *Kiểm chứng* của từng tệp `fe/*.md`, lệnh dựng HTTPS ở máy dev ở [`../17-phuc-vu-va-trien-khai.md`](../17-phuc-vu-va-trien-khai.md) §4.2. Kế hoạch gốc của bốn pha còn trong lịch sử git.
 
@@ -67,7 +68,7 @@ F0 ──► F1 ──► F2 ──► F3
 
 ### 3.1 F1 trước F2
 
-Màn đăng nhập là màn đầu tiên có giao diện thật. Dựng nó khi chưa có token nghĩa là sẽ chọn màu tại chỗ rồi sửa lại sau — đúng thứ nợ mà cổng F6/F7 sinh ra để chặn.
+Màn đăng nhập là màn đầu tiên có giao diện thật. Dựng nó khi chưa có token nghĩa là sẽ chọn màu tại chỗ rồi sửa lại sau — đúng thứ nợ mà cổng màu literal (luật F71) sinh ra để chặn.
 
 Ngoại lệ nhỏ có thể chấp nhận: dựng khung màn đăng nhập ở cuối F1 khi token đã sẵn, để F2 chỉ còn phần logic.
 
@@ -83,7 +84,7 @@ Các màn quản trị của F3 đều nằm sau guard permission. Không có au
 | F1 | Màu literal, component dumb | Token và component dùng chung vừa có, luật mới bắt đầu có nghĩa |
 | F2 | Chữ tiếng Việt trong template | i18n vừa có |
 | F3 | Ngân sách bundle | Lúc này mới có đủ màn để đo một con số có nghĩa |
-| Sau F3 | Ranh giới giữa các module | Module nghiệp vụ đầu tiên ra đời — ở dự án hạ nguồn (§4.1) |
+| Sau F3 | Ranh giới giữa các module | Module ví dụ ở repo Core cho F2, F4 đầu vào đầu tiên (ADR-0155); module nghiệp vụ thật đầu tiên ra đời ở dự án hạ nguồn (§4.1) |
 
 Mã luật cụ thể và pha bật của **từng** mã: cột "Bật ở pha" ở [`05-gate.md`](05-gate.md) §3 — nơi duy nhất giữ ánh xạ đó. Bảng này chỉ giữ lý do.
 
@@ -99,7 +100,7 @@ Nguyên tắc đằng sau bảng này: **tính năng trước, cổng ngay sau**
 | Màn Core ở `platform/` — danh sách ở [`../../../quy-uoc/fe-architecture.md`](../../../quy-uoc/fe-architecture.md) §2.3 | Nội dung của `modules/` |
 | Hạ tầng: envelope, interceptor, guard, i18n, theme, menu | Biểu đồ, upload, xuất dữ liệu ([`../01-core-components.md`](../01-core-components.md) §3) |
 
-**`modules/` chưa có thư mục nào ở cuối F3, và đó là đúng.** Thư mục đó ra đời cùng module nghiệp vụ đầu tiên — ở dự án hạ nguồn, không ở repo Core (§4.1). Đừng tạo sẵn thư mục rỗng: Git không theo dõi thư mục rỗng, nên nó biến mất ở bản clone kế tiếp và tạo ra một mục nghiệm thu không bao giờ tick đúng.
+**`modules/` chưa có thư mục nào ở cuối F3, và đó là đúng.** Ở repo Core, thư mục đó ra đời cùng module ví dụ `sample-catalog` (ADR-0155); module nghiệp vụ thật đầu tiên ra đời ở dự án hạ nguồn (§4.1). Đừng tạo sẵn thư mục rỗng: Git không theo dõi thư mục rỗng, nên nó biến mất ở bản clone kế tiếp và tạo ra một mục nghiệm thu không bao giờ tick đúng.
 
 Điều này có một hệ quả trực tiếp lên cổng F2 và F4 — xem [`05-gate.md`](05-gate.md).
 
@@ -107,7 +108,7 @@ Nguyên tắc đằng sau bảng này: **tính năng trước, cổng ngay sau**
 
 > 📖 Quyết định và phương án đã loại: [`../../../adr/0032-module-mau-o-du-an-ha-nguon.md`](../../../adr/0032-module-mau-o-du-an-ha-nguon.md).
 
-Repo Core **không** chứa module mẫu. Module mẫu là module nghiệp vụ đầu tiên của dự án hạ nguồn đầu tiên dựng trên Core. Skill scaffold module viết ở dự án đó, chạy thật trên chính module đó, rồi mới đưa về Core.
+Repo Core **không** chứa module mẫu cho skill scaffold. Module ví dụ `sample-catalog` của ADR-0155 không phải bản gốc đó: không BE, không quyền, chỉ bản dev. Module mẫu là module nghiệp vụ đầu tiên của dự án hạ nguồn đầu tiên dựng trên Core. Skill scaffold module viết ở dự án đó, chạy thật trên chính module đó, rồi mới đưa về Core.
 
 **Định nghĩa hoàn thành:**
 

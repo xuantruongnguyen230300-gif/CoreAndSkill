@@ -729,20 +729,160 @@ public class PermissionSeedParityTests
     private static IReadOnlyCollection<string> DeclaredResources()
         => CorePermissionCatalog.Resources(ArchitectureFixture.InfrastructureAssembly);
 
+    // Tập seed ĐÃ TRỪ khoá/tài nguyên bị bỏ có chủ đích (PermissionRetirementScanner). Phép so với danh mục C# chạy trên tập này;
+    // tập bỏ tự nó bị canh bởi ba test RetiredKeys_* bên dưới.
     private static IReadOnlyCollection<string> SeededPermissions()
-        => SeedRows(PermissionTable)
+    {
+        var retired = RetiredPermissionCodes();
+
+        return SeedRows(PermissionTable)
+            .Where(row => !retired.Contains(PermissionSeedScanner.RequiredValue(row, "code", PermissionTable)!))
             .Select(row => $"{PermissionSeedScanner.RequiredValue(row, "code", PermissionTable)}"
                          + $"|{PermissionSeedScanner.RequiredValue(row, "resource_key", PermissionTable)}")
             .ToList();
+    }
 
     private static IReadOnlyCollection<string> SeededResources()
-        => SeedRows(ResourceTable)
-            .Select(row => PermissionSeedScanner.RequiredValue(row, "key", ResourceTable))
-            .ToList();
+    {
+        var retired = RetiredResourceKeys();
 
+        return SeedRows(ResourceTable)
+            .Select(row => PermissionSeedScanner.RequiredValue(row, "key", ResourceTable)!)
+            .Where(key => !retired.Contains(key))
+            .ToList();
+    }
+
+    // Mọi dòng INSERT của UpOperations, SAU KHI gỡ câu xoá mềm được nhận. Mọi câu sửa/xoá khác trên hai bảng vẫn làm bộ đọc ném.
     private static IReadOnlyList<IReadOnlyDictionary<string, string?>> SeedRows(string table)
-        => Migrations()
-            .SelectMany(migration => migration.UpOperations)
+        => UpOperationsWithoutRetirements(out _, out _)
             .SelectMany(operation => PermissionSeedScanner.ReadRows(operation, table))
             .ToList();
+
+    private static IReadOnlyList<MigrationOperation> UpOperationsWithoutRetirements(
+        out List<string> retiredCodes, out List<string> retiredResourceKeys)
+    {
+        var codes = new List<string>();
+        var keys = new List<string>();
+
+        var operations = Migrations()
+            .SelectMany(migration => migration.UpOperations)
+            .Select(operation => PermissionRetirementScanner.WithoutRetirements(operation, codes, keys))
+            .ToList();
+
+        retiredCodes = codes;
+        retiredResourceKeys = keys;
+        return operations;
+    }
+
+    private static HashSet<string> RetiredPermissionCodes()
+    {
+        UpOperationsWithoutRetirements(out var codes, out _);
+        return codes.ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static HashSet<string> RetiredResourceKeys()
+    {
+        UpOperationsWithoutRetirements(out _, out var keys);
+        return keys.ToHashSet(StringComparer.Ordinal);
+    }
+
+    // ===== Khoá bị bỏ có chủ đích — ADR-0159 quyết định 3, 9 =====
+    //
+    // Phép so B7 hai chiều chạy trên (tập seed − tập bỏ). Ba test dưới giữ cho phép trừ đó không thành lối thoát: tập bỏ mà migration
+    // gỡ phải BẰNG danh sách khai ở RetiredPermissionCatalog, từng khoá bỏ phải từng được seed, và không khoá bỏ nào còn trong danh
+    // mục C#.
+
+    [Fact]
+    public void RetiredKeys_MigrationRetirements_AreExactlyTheDeclaredList()
+    {
+        RetiredPermissionCodes().OrderBy(x => x, StringComparer.Ordinal)
+            .ShouldBe(RetiredPermissionCatalog.Permissions.OrderBy(x => x, StringComparer.Ordinal),
+                "Migration xoá mềm khoá ngoài danh sách RetiredPermissionCatalog, hoặc danh sách khai khoá mà migration không bỏ. "
+              + "Sửa danh sách đó là sửa ADR-0159 quyết định 3.");
+
+        RetiredResourceKeys().OrderBy(x => x, StringComparer.Ordinal)
+            .ShouldBe(RetiredPermissionCatalog.Resources.OrderBy(x => x, StringComparer.Ordinal),
+                "Migration xoá mềm tài nguyên ngoài danh sách RetiredPermissionCatalog, hoặc ngược lại.");
+    }
+
+    [Fact]
+    public void RetiredKeys_WereSeededByAnEarlierInsert()
+    {
+        var seededCodes = SeedRows(PermissionTable)
+            .Select(row => PermissionSeedScanner.RequiredValue(row, "code", PermissionTable)!)
+            .ToHashSet(StringComparer.Ordinal);
+        var seededKeys = SeedRows(ResourceTable)
+            .Select(row => PermissionSeedScanner.RequiredValue(row, "key", ResourceTable)!)
+            .ToHashSet(StringComparer.Ordinal);
+
+        RetiredPermissionCatalog.Permissions.Where(code => !seededCodes.Contains(code)).ShouldBeEmpty(
+            "Khoá được khai là bỏ nhưng chưa từng được seed — danh sách bỏ đang nói về thứ không tồn tại.");
+        RetiredPermissionCatalog.Resources.Where(key => !seededKeys.Contains(key)).ShouldBeEmpty(
+            "Tài nguyên được khai là bỏ nhưng chưa từng được seed.");
+    }
+
+    [Fact]
+    public void RetiredKeys_AreNotDeclaredByTheCatalog()
+    {
+        var declaredCodes = DeclaredPermissions().Select(x => x.Split('|')[0]).ToHashSet(StringComparer.Ordinal);
+        var declaredKeys = DeclaredResources().ToHashSet(StringComparer.Ordinal);
+
+        RetiredPermissionCatalog.Permissions.Where(declaredCodes.Contains).ShouldBeEmpty(
+            "Một khoá vừa bị bỏ vừa còn trong danh mục C# — một trong hai sai.");
+        RetiredPermissionCatalog.Resources.Where(declaredKeys.Contains).ShouldBeEmpty(
+            "Một tài nguyên vừa bị bỏ vừa còn trong danh mục C#.");
+    }
+
+    // ===== Detector_* cho phép gỡ khoá bị bỏ (T1) =====
+
+    [Fact]
+    public void Detector_B7_Retirement_Strips_TheExactStatement_AndCollectsItsCodes()
+    {
+        var codes = new List<string>();
+        var keys = new List<string>();
+
+        var stripped = PermissionRetirementScanner.WithoutRetirements(
+            "INSERT INTO core.permission (code, resource_key) VALUES ('core.user.read', 'core.user');\n"
+          + "UPDATE core.permission SET is_deleted = true, updated_at = now(), updated_by = 'system' "
+          + "WHERE code IN ('core.user.write', 'core.menu.read') AND is_deleted = false;\n",
+            codes, keys);
+
+        codes.ShouldBe(["core.user.write", "core.menu.read"]);
+        keys.ShouldBeEmpty();
+        stripped.ShouldNotContain("UPDATE");
+        stripped.ShouldContain("INSERT INTO core.permission");
+    }
+
+    // Câu xoá mềm KHÁC hình dạng — thêm mệnh đề, đổi cột, bỏ điều kiện — không được gỡ, nên bộ đọc vẫn ném.
+    [Theory]
+    [InlineData("UPDATE core.permission SET is_deleted = true WHERE code IN ('core.user.read');")]
+    [InlineData("UPDATE core.permission SET is_deleted = true, updated_at = now(), updated_by = 'system' WHERE code IN ('core.user.read');")]
+    [InlineData("UPDATE core.permission SET is_deleted = true, updated_at = now(), updated_by = 'system' WHERE resource_key = 'core.user' AND is_deleted = false;")]
+    [InlineData("UPDATE core.permission SET resource_key = 'core.menu', updated_at = now(), updated_by = 'system' WHERE code IN ('core.user.read') AND is_deleted = false;")]
+    [InlineData("DELETE FROM core.permission WHERE code IN ('core.user.read');")]
+    public void Detector_B7_Retirement_DoesNotStrip_AnyOtherMutation_SoTheReaderStillThrows(string sql)
+    {
+        var codes = new List<string>();
+        var stripped = PermissionRetirementScanner.WithoutRetirements(sql, codes, new List<string>());
+
+        codes.ShouldBeEmpty();
+        Should.Throw<InvalidOperationException>(
+            () => PermissionSeedScanner.ReadRows(new SqlOperation { Sql = stripped }, PermissionTable));
+    }
+
+    [Fact]
+    public void Detector_B7_Retirement_Strips_ResourceStatement_ByKeyColumn()
+    {
+        var codes = new List<string>();
+        var keys = new List<string>();
+
+        var stripped = PermissionRetirementScanner.WithoutRetirements(
+            "UPDATE core.permission_resource SET is_deleted = true, updated_at = now(), updated_by = 'system' "
+          + "WHERE key IN ('core.menu') AND is_deleted = false;\n",
+            codes, keys);
+
+        keys.ShouldBe(["core.menu"]);
+        codes.ShouldBeEmpty();
+        PermissionSeedScanner.ReadRows(new SqlOperation { Sql = stripped }, ResourceTable).ShouldBeEmpty();
+    }
 }

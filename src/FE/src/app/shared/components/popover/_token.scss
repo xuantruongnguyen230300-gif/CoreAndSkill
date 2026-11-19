@@ -1,0 +1,8 @@
+// Mặc định của token tầng component `popover` (fe-ui-conventions.md §3.7; Design/Components/Popover.md mục *Token
+// dùng*). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use '../token' as tp;`.
+
+$bg: var(--core-popover-bg, var(--core-color-bg-surface-raised));
+$text: var(--core-popover-text, var(--core-color-text-default));
+$title: var(--core-popover-title, var(--core-color-text-strong));
+$radius: var(--core-popover-radius, var(--core-radius-overlay));
+$width: var(--core-popover-width, var(--core-size-popover-md));

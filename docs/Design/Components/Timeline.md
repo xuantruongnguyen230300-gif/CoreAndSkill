@@ -6,158 +6,239 @@ verified: chua-doi-chieu
 
 # Timeline
 
-📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa có class, chưa có component Angular nào hiện thực hoá spec này.
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Mã `Timeline` đã về ngày 2026-11-10 — `core-timeline`, `core-timeline-item` và harness; không thay component cũ nào (bản cũ chỉ là đặc tả, [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10, pha 3, lượt C). Chưa có người mở tệp này ra đối chiếu trọn với mã nên `verified:` giữ `chua-doi-chieu`. Nhãn còn `🚧` vì nợ ở cột *Còn nợ → sẽ thành*.
 
-**Nền:** tự dựng, không bọc PrimeNG. Theo [`../COMPONENTS.md`](../COMPONENTS.md) §4 đây là một danh sách dọc có chấm và vạch nối — thuần trình bày, không có hành vi nào thuộc nhóm "khó".
+Đọc mã 2026-11-10, chỉ bằng đọc mã (không chạy ứng dụng). Neo bằng chuỗi tìm được trong tệp; thư mục `src/FE/src/app/shared/components/timeline/`.
+
+| Mục trong spec | Có thật hôm nay (đọc mã 2026-11-10) | Còn nợ → sẽ thành |
+| --- | --- | --- |
+| Lớp và selector | `src/FE/src/app/shared/components/timeline/timeline.component.ts`, chuỗi `selector: 'core-timeline'`; `timeline-item.component.ts`, chuỗi `selector: 'core-timeline-item'` | Không còn nợ |
+| Ngữ nghĩa | `timeline.component.ts`, chuỗi `host: { role: 'list' }`; `timeline-item.component.ts`, chuỗi `role: 'listitem'`, chuỗi `'[attr.title]': 'null'` | Không còn nợ |
+| Mốc bỏ qua, thời gian | `timeline-item.component.html`, chuỗi `timeline__skipped`, chuỗi `<time [attr.datetime]="iso">` | Không còn nợ |
+| Khoá dịch | `timeline-item.component.html`, chuỗi `'chung.dongThoiGian.boQua' \| translate` | Khoá `chung.dongThoiGian.boQua` chưa có trong `src/FE/public/i18n/vi.json` — người dùng ghi vào tệp dịch (luật F23) |
+| Style | `timeline-item.component.scss`, chuỗi `@layer core.components`; `src/FE/src/app/shared/components/timeline/_token.scss`, chuỗi `--core-timeline-marker-skipped`; đóng gói mặc định | Không còn nợ |
+| Harness, test | `timeline.harness.ts`, chuỗi `export class TimelineHarness`; `timeline.component.spec.ts` | Không còn nợ |
+| Nơi dùng | Chưa màn nào dùng `<core-timeline` (dựng để tái dùng, quyết định 3 của ADR-0131) | Không còn nợ |
+
+**Nền:** tự dựng, thuần trình bày — một cột dọc có chấm và đường nối, không có hành vi "khó" nào của [`../COMPONENTS.md`](../COMPONENTS.md) §4. Thư mục `src/FE/src/app/shared/components/timeline/`; hai component cùng thư mục — danh sách `core-timeline` và mục `core-timeline-item`.
+
+**Mốc nguồn:** HIG không có trang tương ứng — suy diễn từ `lists-and-tables` (đọc 2026-11-16); giá trị: tự dựng; token: nhóm `--core-timeline-*`.
 
 ---
 
 ## Mục đích
 
-Kể lại một chuỗi sự việc theo thứ tự thời gian, và cho biết chuỗi đó đang dừng ở đâu.
+Kể lại một chuỗi sự việc theo thứ tự thời gian — ai làm gì lúc nào — và cho thấy chuỗi đó đang dừng ở đâu.
 
 ## Khi nào dùng / khi nào KHÔNG dùng
 
 | Dùng | Không dùng |
 | --- | --- |
-| Nhật ký thay đổi của một bản ghi: ai đổi gì, lúc nào, từ giá trị nào sang giá trị nào | 🛑 Quy trình mà **người đang nhìn màn hình** bấm để đi tiếp → [`Stepper.md`](./Stepper.md). Ranh giới ở dưới |
-| Luồng trình duyệt một chứng từ: ai đã duyệt, ai đang giữ, còn ai phía sau | 🛑 Danh sách bản ghi có thể sắp xếp và lọc → [`DataTable.md`](./DataTable.md). Timeline không phân trang theo cột, không sắp xếp lại được |
-| Nhật ký đăng nhập, vết kiểm toán khi thanh tra hỏi "ai sửa dòng này" | 🛑 Một thông báo đơn lẻ → [`NoticeBanner.md`](./NoticeBanner.md) |
-| Lịch sử một hồ sơ qua nhiều lần nộp lại | 🛑 Nội dung không có thứ tự thời gian → [`Card.md`](./Card.md) xếp thành lưới |
+| Nhật ký thay đổi của một bản ghi: ai đổi gì, lúc nào | 🛑 Dẫn người dùng qua các bước nhập liệu → luồng nhiều bước (`stepper`, chưa có spec) |
+| Luồng duyệt: ai đã duyệt, ai đang giữ, còn ai phía sau — mục chưa tới lượt hiện bằng tone `neutral` hay `skipped` | 🛑 Dữ liệu cần lọc, sắp xếp, so sánh theo cột → [`Table.md`](./Table.md) |
+| Hoạt động gần đây, vết kiểm toán khi cần trả lời "ai sửa dòng này" | 🛑 Chỉ có một giá trị tiến độ → [`Progress.md`](./Progress.md) |
+| | 🛑 Một thông báo đơn lẻ → `alert` (spec do lượt khác viết) |
+| | 🛑 Nội dung không có thứ tự thời gian → [`Card.md`](./Card.md) xếp thành lưới |
 
-### Vì sao `approval` và `history` là hai biến thể của MỘT component
-
-[`../COMPONENTS.md`](../COMPONENTS.md) §1 ưu tiên mở rộng hơn đẻ mới. Hai thứ này dùng chung toàn bộ khung dựng — cột chấm, vạch nối dọc, khối nội dung bên phải, cách xuống dòng ở màn nhỏ. Khác biệt duy nhất là **có mục chưa xảy ra hay không**, và đó đúng là thứ một biến thể diễn tả được.
-
-Tách đôi sẽ cho hai component có 90% CSS trùng nhau, và ngày đổi khoảng cách dọc thì phải sửa hai chỗ — đúng khuôn hỏng mà [`../../../.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) §5 cấm.
-
-### Ranh giới với `Stepper` — một câu
-
-> **Ai quyết định mục tiếp theo xảy ra khi nào?**
->
-> Người đang nhìn màn hình → `Stepper`. Người khác, hoặc hệ thống → `Timeline` biến thể `approval`.
+**Ranh giới với chỉ báo bước, một câu:** ai quyết định mục tiếp theo xảy ra khi nào? Người đang nhìn màn hình → luồng nhiều bước. Người khác hay hệ thống → `Timeline`.
 
 ## Biến thể
 
-| Biến thể | Có mục chưa xảy ra? | Thứ tự | Dùng khi |
-| --- | --- | --- | --- |
-| `history` | 🛑 Không — mọi mục đều đã xảy ra | **Mới nhất ở trên** | **Mặc định.** Nhật ký thay đổi, vết kiểm toán |
-| `approval` | ✅ Có — các cấp chưa tới lượt vẫn hiện | **Cũ nhất ở trên**, theo đúng chiều đi của hồ sơ | Luồng trình duyệt |
+Không có biến thể. Nhật ký và luồng duyệt dùng chung khung; khác nhau ở tone từng mục và ở thứ tự **nơi dùng** sắp. Bảng cách dùng:
 
-**Hai biến thể đảo ngược thứ tự, và điều đó có chủ đích.** Người mở nhật ký gần như luôn hỏi *"vừa có chuyện gì"* — mới nhất phải ở trên. Người mở luồng duyệt hỏi *"hồ sơ đang ở đâu và còn qua ai"* — phải đọc xuôi chiều mới hiểu. Dùng chung một chiều cho cả hai là làm sai một trong hai.
+| Cách dùng | Tone mục | Thứ tự do nơi dùng | Ghi chú |
+| --- | --- | --- | --- |
+| Nhật ký thay đổi | `neutral`; icon là loại sự việc (sửa, tạo, khoá) | Mới nhất ở trên | Không tô màu theo loại: nhật ký không có "tốt" và "xấu", chỉ có "đã xảy ra" |
+| Luồng duyệt — đã duyệt | `success`, icon "đã xong" — [`../Icons.md`](../Icons.md) hàng *Bước · mục đã xong* | Theo đúng chiều đi của hồ sơ | Tiêu đề tự nói "đã duyệt" |
+| Luồng duyệt — đang chờ | `brand`, icon "đang chờ" — [`../Icons.md`](../Icons.md) hàng *Bước · mục đang chờ* | như trên | Bước hiện tại; thời gian chờ ("đã 1 ngày") đặt vào `time` |
+| Luồng duyệt — trả lại | `danger`, icon theo hàng *Lỗi* của [`../Icons.md`](../Icons.md) | như trên | Lý do hiện ngay trong thân, nơi người lập nhìn thấy đầu tiên |
+| Luồng duyệt — chưa tới lượt | `neutral`, icon "chưa tới lượt" — [`../Icons.md`](../Icons.md) hàng *Bước · mục chưa tới lượt* | như trên | Tiêu đề nói "chưa tới lượt" |
+| Bước bị bỏ qua | `skipped` | như trên | Không thoả điều kiện, không áp dụng cho đơn này; **thắng** `tone` |
+
+Mới nhất ở trên hay cũ nhất ở trên là quy ước **nhất quán trong một sản phẩm**, không phải thuộc tính của component: thứ tự DOM là thứ tự hiển thị, để trình đọc màn hình kể đúng theo thứ tự người nhìn thấy.
+
+`skipped` đổi **ba thứ không phải màu**: viền chấm nét đứt, icon bỏ qua (`player-skip-forward`, khi nơi dùng không truyền `icon`), và chữ "Bỏ qua:" hiện trước tiêu đề. Màu nhạt chỉ bổ trợ. Lý do bỏ qua do nơi dùng đặt vào `time` hay thân mục, **không** lặp lại chữ "Bỏ qua".
 
 ## Kích thước
 
-`Timeline` **không** dùng thang `--size-control-*`.
-
-| Khoản | Giá trị |
-| --- | --- |
-| Đường kính chấm | `--timeline-dot`; dưới `$bp-sm` là `--timeline-dot-sm` — số thật ở [`../DESIGN.md`](../DESIGN.md) §6.5 |
-| Độ dày vạch nối | `--timeline-line-w` |
-| Khe chấm → nội dung | `--sp-5` |
-| Khe dọc giữa hai mục | `--sp-6` |
-| Cỡ chữ tiêu đề mục | `--fs-sm`, `--fw-semibold` |
-| Cỡ chữ dòng siêu dữ liệu | `--fs-xs`, màu `--color-text-muted` |
-| Khối trích dẫn | Nền `--color-surface-2`, `--radius-sm`, đệm `--sp-4`, dải trái `--border-w-strong` |
-
-Hai mật độ:
-
-| Cỡ | Khe dọc | Dùng khi |
-| --- | --- | --- |
-| `sm` | `--sp-5` | Trong [`Drawer.md`](./Drawer.md), trong [`Card.md`](./Card.md) hẹp |
-| `md` | `--sp-6` | **Mặc định.** Tab nhật ký của một màn chi tiết |
+Một kích thước, không có ba cỡ: danh sách không phải control. Chấm cao bằng `--core-size-control-sm`, icon trong chấm `--core-size-icon-sm`, viền chấm `--core-border-width-control`. Khe chấm → nội dung `--core-space-gap-md`; khe dọc giữa hai mục `--core-space-gap-lg`; đường nối rộng `--core-border-width-default`. Marker và khoảng cách theo một mật độ gọn của Core — [`../DESIGN.md`](../DESIGN.md) §5.1.
 
 ## Trạng thái
 
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
-| `default` | Cột chấm bên trái, vạch nối chạy từ chấm này xuống chấm kế. Mục cuối **không** có vạch nối kéo xuống — một vạch treo lửng nói rằng còn gì đó phía dưới mà không có gì cả | Có |
-| `hover` | Chỉ khi mục bấm được (mở bản ghi liên quan): nền khối nội dung đổi `--color-surface-2`. Mục thường **không** có hover — nó là thông tin, không phải nút. **Bọc trong `@media (hover: hover)`** | Có |
-| `focus-visible` | Mục bấm được nhận `outline` `--color-focus`, `outline-offset: 2px` quanh khối nội dung | Có |
-| `active` | Mục bấm được đang bị nhấn: nền `--color-surface-3` | Có |
-| `disabled` | **Không áp dụng cho cả dải.** Một mục quá khứ không thể bị "vô hiệu hoá" — nó đã xảy ra rồi. Ở `approval`, mục chưa tới lượt dùng trạng thái riêng, xem bảng dưới | — |
-| `loading` | *Lần đầu:* ba mục [`SkeletonLoader.md`](./SkeletonLoader.md) đúng hình dạng mục thật. *Tải thêm:* một dòng spinner ở **cuối** dải, giữ nguyên các mục đã có. `aria-busy` cả hai ca | Có |
-| `error` | Tải hỏng: [`EmptyState.md`](./EmptyState.md) biến thể `error` kèm nút "Thử lại". Nếu đã tải được một phần thì **giữ phần đó** và chỉ báo lỗi ở cuối dải | Có |
-| `empty` | Chưa có sự việc nào: `EmptyState` biến thể `compact`, câu nói rõ là *chưa có gì xảy ra* chứ không phải *không tải được*. Hai ca này người dùng luôn hiểu nhầm nếu dùng chung một câu | Có |
+| `default` | Cột chấm bên trái, đường nối `--core-timeline-line` chạy từ chấm xuống mục kế. Mục **cuối** không có đường nối kéo xuống. Tiêu đề `--core-timeline-title-text` kiểu `--core-typography-label-md-*`; thời gian `--core-timeline-time-text` kiểu `--core-typography-caption-*`; thân kiểu `--core-typography-body-sm-*`, màu `--core-color-text-default` | Có |
+| `hover` | **Không áp dụng.** Mục là thông tin, không phải nút. Liên kết hay nút trong thân tự có hover | — |
+| `focus-visible` | **Không áp dụng cho danh sách.** Chỉ liên kết hay nút nơi dùng đặt trong thân nhận focus | — |
+| `active` | **Không áp dụng.** Không có gì để nhấn | — |
+| `disabled` | **Không áp dụng.** Một mục quá khứ không thể bị "vô hiệu hoá" — nó đã xảy ra. Bước không áp dụng dùng `skipped`, không phải khoá | — |
+| `loading` | **Không áp dụng cho chính danh sách.** Lần đầu: nơi dùng hiện `skeleton` đúng hình các mục thật; tải thêm: một dòng chờ ở cuối, giữ nguyên các mục đã có; `aria-busy` ở nơi dùng | Có, ở nơi dùng |
+| `error` | **Không áp dụng cho khung.** Tải hỏng: nơi dùng hiện [`EmptyState.md`](./EmptyState.md) kèm nút thử lại; đã tải được một phần thì **giữ phần đó** và báo lỗi ở cuối dải | Có, ở nơi dùng |
+| `empty` | **Không áp dụng cho khung.** Chưa có sự việc: nơi dùng hiện `EmptyState` nói rõ *chưa có gì xảy ra* — không dùng chung câu với *không tải được*, hai ca người dùng luôn hiểu nhầm | Có, ở nơi dùng |
 
-### Bốn trạng thái của một mục ở biến thể `approval`
-
-| Trạng thái mục | Chấm | Vạch nối phía dưới | Nghĩa |
-| --- | --- | --- | --- |
-| `done` | Nền `--color-success`, icon `pi-check` | `--color-success` | Đã duyệt, đã qua |
-| `current` | Viền `--color-brand`, icon `pi-spinner`, nền `--color-surface` | `--color-border-subtle` | Đang chờ người này |
-| `rejected` | Nền `--color-danger`, icon `pi-times-circle` | `--color-border-subtle` | Đã trả lại — hồ sơ quay về người lập |
-| `upcoming` | Viền `--color-border`, icon `pi-circle`, chữ `--color-text-muted` | `--color-border-subtle` | Chưa tới lượt |
-
-Bốn trạng thái khác nhau bằng **icon**, không chỉ bằng màu — [`../DESIGN.md`](../DESIGN.md) §2.7.
-
-Ở biến thể `history`, chấm mang **icon của loại sự việc** (`pi-pencil` sửa, `pi-plus` tạo, `pi-lock` khoá, `pi-check` duyệt) trên nền `--color-surface` viền `--color-border`. Không tô màu theo loại — nhật ký không có "tốt" và "xấu", nó chỉ có "đã xảy ra".
+Trạng thái riêng của một mục — `skipped`: chấm viền `--core-timeline-marker-skipped` nét đứt cùng icon bỏ qua; tiêu đề và thân màu `--core-timeline-skipped-text`; chữ "Bỏ qua:" đứng trước tiêu đề. Ở chế độ màu cưỡng bức nét đứt vẫn giữ nên vẫn phân biệt được.
 
 ## Token dùng
 
+Token tầng component của `Timeline`: tên và mặc định theo [`../DESIGN.md`](../DESIGN.md) §6.5, không chép giá trị:
+
 | Nhóm | Token |
 | --- | --- |
-| Màu | `--color-surface`, `--color-surface-2`, `--color-surface-3`, `--color-text`, `--color-text-muted`, `--color-text-on-brand`, `--color-brand`, `--color-success`, `--color-danger`, `--color-border`, `--color-border-subtle`, `--color-focus` |
-| Chữ | `--fs-2xs`, `--fs-xs`, `--fs-sm`, `--fw-medium`, `--fw-semibold`, `--lh-snug`, `--lh-normal` |
-| Khoảng cách | `--sp-2`, `--sp-3`, `--sp-4`, `--sp-5`, `--sp-6` |
-| Hình dạng | `--radius-sm`, `--radius-full`, `--border-w`, `--border-w-strong` |
-| Kích thước | `--icon-sm`, `--timeline-dot`, `--timeline-dot-sm`, `--timeline-line-w` |
-| Icon | `pi-check`, `pi-times-circle`, `pi-spinner`, `pi-circle`, `pi-lock`, `pi-pencil`, `pi-plus` — [`../Icons.md`](../Icons.md) §5 |
+| Đường nối, chấm | `--core-timeline-line`, `--core-timeline-marker-bg`, `--core-timeline-marker-border` |
+| Màu chấm theo tone | `--core-timeline-marker-success`, `--core-timeline-marker-warning`, `--core-timeline-marker-danger`, `--core-timeline-marker-brand`, `--core-timeline-marker-skipped` |
+| Chữ | `--core-timeline-title-text`, `--core-timeline-time-text`, `--core-timeline-skipped-text` |
+
+Ngữ nghĩa dùng thẳng:
+
+| Nhóm | Token |
+| --- | --- |
+| Khoảng cách | `--core-space-gap-xs`, `--core-space-gap-md`, `--core-space-gap-lg`, `--core-space-inset-xs` |
+| Kích thước, góc, viền | `--core-size-control-sm`, `--core-size-icon-sm`, `--core-border-width-default`, `--core-border-width-control`, `--core-radius-pill` |
+| Chữ | `--core-typography-label-md-*`, `--core-typography-caption-*`, `--core-typography-body-sm-*` |
+| Màu | `--core-color-text-default` |
 
 ## Responsive
 
-| Ngưỡng | Hành vi |
-| --- | --- |
-| ≥ `$bp-md` | Cột chấm bên trái, nội dung bên phải. Dòng siêu dữ liệu nằm cùng hàng với tiêu đề nếu đủ chỗ |
-| `$bp-sm` … `$bp-md` | Dòng siêu dữ liệu xuống dòng riêng dưới tiêu đề |
-| < `$bp-sm` | Cột chấm **thu hẹp**: chấm giảm còn `--timeline-dot-sm`, khe còn `--sp-4`. Khối trích dẫn trải hết bề rộng còn lại |
+Component không có ngưỡng `$bp-*` riêng.
 
-Cột chấm không bao giờ bị bỏ hẳn. Nó là thứ duy nhất nói rằng đây là một chuỗi chứ không phải một danh sách rời rạc.
+| Điều kiện | Hành vi |
+| --- | --- |
+| Mọi bề rộng | Hai cột: chấm cố định, nội dung `minmax(0, 1fr)`. Cột chấm **không bao giờ bị bỏ** — nó là thứ duy nhất nói đây là một chuỗi chứ không phải danh sách rời |
+| Nội dung dài | Xuống dòng, không tràn; đặt được trong hộp thoại cỡ `sm` ([`Dialog.md`](./Dialog.md)) hay cột hẹp của trang |
+| Thời gian | Dòng riêng dưới tiêu đề ở mọi bề rộng |
 
 ## Accessibility
 
+Không có mẫu APG riêng; ngữ nghĩa danh sách.
+
 | Khoản | Yêu cầu |
 | --- | --- |
-| Thẻ | `<ol>` — có thứ tự, và thứ tự là thông tin. Biến thể `history` đảo chiều bằng CSS, **không** đảo trong DOM: thứ tự DOM giữ đúng chiều thời gian để trình đọc màn hình kể lại đúng |
-| Chấm và vạch nối | Thuần trang trí: `aria-hidden="true"`. Ý nghĩa của chúng phải có trong chữ |
-| Trạng thái mục | Nói bằng **chữ**, không chỉ bằng icon: "đã duyệt", "đang chờ", "chưa tới lượt". Icon một mình không đọc lên được |
-| Thời gian | Dùng `<time datetime="…">` với giá trị máy đọc được. Hiện thời gian **tuyệt đối**; thời gian tương đối ("2 giờ trước") chỉ làm chú thích thêm |
-| Mục bấm được | `<button>` hoặc `<a>` thật bên trong mục, không phải bắt sự kiện trên cả khối |
-| Tải thêm | Nút "Tải thêm" là `<button>` thật. Sau khi tải, focus về **mục mới đầu tiên**, không về đầu dải |
-| Thay đổi giá trị | Cặp cũ → mới phải đọc được thành câu: "từ Nhân viên nhập liệu sang Kế toán trưởng". Gạch ngang chữ cũ là tín hiệu thị giác, không phải ngữ nghĩa |
-| Chữ | Đi qua tầng i18n — [`../../RULES.md`](../../RULES.md) §7 F8 |
+| Thẻ | `core-timeline` mang `role="list"`; `core-timeline-item` mang `role="listitem"`. Trình đọc màn hình đọc "danh sách, N mục" |
+| Chấm và đường nối | Thuần trang trí: `aria-hidden="true"`. Hệ quả: `tone` và `icon` **không** được đọc, nên `title` phải tự nói trạng thái ("Đã duyệt", "Từ chối", "Chưa tới lượt") — không chỉ dựa vào màu (WCAG 1.4.1) |
+| Mốc `skipped` | Ngoại lệ duy nhất: component tự thêm chữ "Bỏ qua:" hiện trước tiêu đề (WCAG 1.1.1, 1.4.1), trình đọc màn hình đọc "Bỏ qua: Bước 2 · Giám đốc khối, Chỉ áp dụng khi nghỉ trên ba ngày". Tiêu đề giữ tên bước |
+| Thời gian | Khi có `dateTime`, thời gian là `<time datetime="…">` có giá trị máy đọc được. Hiện thời gian **tuyệt đối**; thời gian tương đối ("2 giờ trước") chỉ là chú thích thêm |
+| Phần tử `title` của host | Input `title` không được để lại thuộc tính `title` gốc trên host — thuộc tính đó thành chú thích trình duyệt lặp lại tiêu đề |
+| Tương tác | Chỉ liên kết, nút trong thân nhận focus. Mục bấm được là `<a>` hay `<button>` thật bên trong thân, không bắt sự kiện trên cả khối |
+| Cặp cũ → mới | Nơi dùng viết thành câu đọc được: "từ Nhân viên nhập liệu sang Kế toán trưởng"; gạch ngang chữ cũ chỉ là tín hiệu thị giác |
+| Chữ | Chữ "Bỏ qua:" qua khoá dịch; tiêu đề, thời gian, thân do nơi dùng truyền đã dịch |
 
-## API dự kiến
+### Bản đồ phím
+
+| Phím | Hành vi |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Chỉ qua liên kết, nút nơi dùng đặt trong thân mục. Danh sách và mục không là điểm dừng |
+
+## API
+
+Tên theo [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §1.5: `TimelineComponent` (`core-timeline`, tệp `timeline.component.ts`) và `TimelineItemComponent` (`core-timeline-item`, tệp `timeline-item.component.ts`). Checklist [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §6.1, luật F70:
+
+| # | Mục | Có / không áp dụng | Tên input, output, slot, khoá dịch, token hoặc lý do |
+| --- | --- | --- | --- |
+| 1 | Bốn quy ước | Có | `input()` dạng hàm; `input.required` chỉ cho `title`; tên trung tính nghiệp vụ; không `ViewChild` |
+| 2 | Điểm mở rộng | Có | Thân mục qua `<ng-content>`; `ng-template`: không áp dụng — mục là thẻ lồng, không phải mảng dữ liệu |
+| 3 | `ControlValueAccessor` | Không áp dụng | Không phải control nhập liệu |
+| 4 | `input()`, `model()`, `output()` | Có | Chỉ `input()` (`title`, `time`, `dateTime`, `icon`, `tone`, `skipped`); không trạng thái hai chiều, không sự kiện |
+| 5 | Chuỗi ghi đè qua khoá dịch | Có | Khoá `chung.dongThoiGian.boQua` |
+| 6 | Token tầng component | Có | `--core-timeline-*` — mục *Token dùng* |
+| 7 | Harness | Có | `TimelineHarness`, `TimelineItemHarness` — mục *Harness* |
+| 8 | API công khai ổn định | Có | Đổi tên hay kiểu của input, khoá dịch là thay đổi phá vỡ: mục *Dự án phải làm gì* trong `CHANGELOG.md` ([`../../quy-uoc/repo-artifact.md`](../../quy-uoc/repo-artifact.md) §15.2) |
+
+### `core-timeline`
 
 | Tên | Chiều | Kiểu | Mặc định | Ghi chú |
 | --- | --- | --- | --- | --- |
-| `items` | input | `ReadonlyArray<TimelineItem>` | `[]` | Chữ ký đầy đủ ở [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §9 |
-| `variant` | input | `'history' \| 'approval'` | `'history'` | |
-| `size` | input | `'sm' \| 'md'` | `'md'` | |
-| `loading` | input | `boolean` | `false` | |
-| `hasMore` | input | `boolean` | `false` | Còn mục chưa tải; bật nút "Tải thêm" ở cuối dải |
-| `itemSelected` | output | `string` | — | Phát khoá mục, chỉ với mục được khai là bấm được |
-| `loadMore` | output | `void` | — | |
+| (nội dung mặc định) | `<ng-content>` | các `core-timeline-item` | — | Các mục theo thứ tự hiển thị. Không có input, không có output |
 
-Nút hành động của bước hiện hành ở biến thể `approval` (Duyệt / Trả lại) **không** thuộc component này — chúng là [`Button.md`](./Button.md) do trang truyền vào qua slot của mục hiện hành. Lý do: quyền bấm hai nút đó là chuyện nghiệp vụ, và một component dumb không được quyết ai thấy nút nào.
+### `core-timeline-item`
 
-`Timeline` là component **dumb** ([`../COMPONENTS.md`](../COMPONENTS.md) §5).
+| Tên | Chiều | Kiểu | Mặc định | Ghi chú |
+| --- | --- | --- | --- | --- |
+| `title` | `input.required` | `string` | — | "Trần Thị Bình đã duyệt": ai cộng việc đã làm; tự nói trạng thái |
+| `time` | `input` | `string \| null` | `null` | Thời gian **đã định dạng** để hiện, dựng bằng `coreDate` hay `coreRelative` của [`Format.md`](./Format.md) |
+| `dateTime` | `input` | `string \| null` | `null` | Giá trị máy đọc được cho `<time datetime>` — ISO 8601. Có thì `time` được bọc trong `<time>`; không có thì `time` là chữ thường |
+| `icon` | `input` | `CoreIconName \| null` | `null` | Icon trong chấm, trang trí. Mốc `skipped` không truyền thì dùng `player-skip-forward` |
+| `tone` | `input` | `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'brand'` | `'neutral'` | Màu viền và icon của chấm; phản ánh ra `data-tone`. Bị bỏ qua khi `skipped` |
+| `skipped` | `input` | `boolean` | `false` | Bước bị bỏ qua. Phản ánh ra `data-skipped` |
+| (nội dung mặc định) | `<ng-content>` | bất kỳ | — | Thân mục: ghi chú nguyên văn của người duyệt, người thực hiện… Ẩn khi rỗng |
+
+`tone` mặc định `neutral`: quên khai thì ra một sự việc thường, không phải một bước đã duyệt hay bị từ chối.
+
+`skipped` là input riêng, không phải một giá trị của `tone`: `tone` chỉ là màu, còn `skipped` đổi hình chấm và thêm chữ nên đọc được khác.
+
+Nút Duyệt, Trả lại của bước hiện hành **không** thuộc component: là [`Button.md`](./Button.md) do trang đặt vào thân mục, vì quyền bấm hai nút đó là chuyện nghiệp vụ và một component dumb không quyết ai thấy nút nào. Ẩn nút không thay được kiểm tra quyền ở máy chủ.
+
+### Điểm mở rộng
+
+- **Thân mục:** `<ng-content>` của `core-timeline-item` — chữ, trích dẫn, liên kết, một cặp cũ → mới.
+- **Chuỗi:** khoá dịch ở mục dưới; chỉ một chuỗi.
+- **Hình thức:** token tầng component ở bảng `Token dùng`. Màu chấm theo tone có token riêng, không đọc token của `tag`.
+
+### Khoá i18n
+
+| Khoá | Câu | Dùng ở |
+| --- | --- | --- |
+| `chung.dongThoiGian.boQua` | Bỏ qua: | Chữ hiện trước tiêu đề của mốc `skipped`. Dự án ghi đè bằng khai lại đúng khoá ở tầng dự án |
+
+### Harness
+
+| Lớp | `hostSelector` | Thành viên |
+| --- | --- | --- |
+| `TimelineHarness` | `core-timeline` | `getItems(filter?)` |
+| `TimelineItemHarness` | `core-timeline-item` | `with({ title?, tone?, skipped? })`; `getTitle()` (gồm chữ "Bỏ qua:" khi có), `getTime()`, `getDateTime()`, `getTone()`, `isSkipped()`, `getBodyText()` |
+
+## Ngoại lệ so với nguồn hình thức
+
+Không có. HIG không có trang cho dòng thời gian, nên không có chuẩn riêng để đo; chỗ nào đo được thì theo bảng dịch ([`../DESIGN.md`](../DESIGN.md) §1.2) gần nhất với `lists-and-tables`:
+
+- Trạng thái không chỉ bằng màu — chấm `skipped` đổi viền, icon và chữ "Bỏ qua:" (hàng 11; mục *Biến thể*).
+- Chữ tiêu đề mức chính, thời gian và mô tả mức phụ theo token màu chữ (hàng 13); chữ của mục chọn được để chép — không `user-select: none` (hàng 71).
+- Các mục xếp theo thứ tự đọc, từ trên xuống (hàng 18); thứ tự DOM là thứ tự nhìn thấy (mục *Biến thể*, *Accessibility*).
+
+## Ổn định bố cục, hiệu năng
+
+Không trạng thái nào đổi kích thước hay vị trí của component liền kề: cột chấm cố định, mục `skipped` chỉ đổi nét viền, icon và thêm chữ "Bỏ qua:" trong cùng dòng tiêu đề. Tải thêm, tải lỗi, rỗng là việc của nơi dùng — chúng đặt sau `core-timeline`, không chen vào giữa. Luật CSS của [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): không `backdrop-filter`, không bóng, không chuyển động. Ngân sách DOM: mỗi mục một khối nhỏ cố định; nhật ký dài tải theo trang, nơi dùng giữ tổng DOM trong ngân sách của ADR-0146 — *Cần chốt* 1.
 
 ## Do / Don't
 
-- ✅ Ở `history` để mới nhất lên trên; ở `approval` đọc xuôi chiều.
-- ✅ Hiện giá trị cũ → giá trị mới, không chỉ ghi "đã cập nhật". Một dòng "đã cập nhật thông tin" không trả lời được câu hỏi duy nhất mà người đọc nhật ký có.
-- ✅ Hiện thời gian chờ ở mục `current`: "đã 1 ngày" là thứ làm người ta hành động; một dấu thời gian trần thì không.
-- ✅ Bắt buộc có lý do ở mục `rejected`, và hiện nó ở chỗ người lập nhìn thấy đầu tiên.
-- ❌ Không dùng thời gian tương đối một mình.
-- ❌ Không vẽ vạch nối kéo xuống từ mục cuối.
-- ❌ Không tô màu theo loại sự việc ở biến thể `history`.
-- ❌ Không hiện nút Duyệt ở mục chưa tới lượt — và ẩn nút **không** thay được kiểm tra quyền ở máy chủ.
+- ✅ Tiêu đề là ai cộng việc đã làm: "Trần Thị Bình đã duyệt", "Phòng nhân sự yêu cầu bổ sung hồ sơ".
+- ✅ Thứ tự nhất quán trong một sản phẩm: mới nhất ở trên cho hoạt động; theo thứ tự bước cho luồng duyệt.
+- ✅ Hiện giá trị cũ → giá trị mới ở thân mục, không chỉ ghi "đã cập nhật" — đó là câu duy nhất người đọc nhật ký hỏi.
+- ✅ Thân mục chứa ghi chú nguyên văn của người duyệt, không tóm tắt.
+- ✅ Truyền cả `time` đã định dạng và `dateTime`; thời gian chờ ở bước hiện tại ("đã 1 ngày") thì hiện được.
+- ❌ Không dùng thời gian tương đối một mình cho hạn chót hay ngày hiệu lực.
+- ❌ Không để chỉ màu nói trạng thái — `title` nói bằng chữ.
+- ❌ Không tô màu theo loại sự việc ở nhật ký.
+- ❌ Không hiện nút Duyệt ở mục chưa tới lượt.
 
 ## Cần chốt
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Nhật ký dài tải thêm bằng nút hay tự tải khi cuộn tới đáy? Nút thì kiểm soát được và thân thiện với bàn phím; tự tải thì mượt hơn nhưng dễ làm người dùng mất chỗ đang đọc | Sau F3 — dự án hạ nguồn đầu tiên có màn nhật ký |
-| 2 | Một lượt sửa đổi nhiều trường cùng lúc hiện thành **một** mục hay nhiều mục? Một mục thì dải gọn nhưng phải gấp/mở; nhiều mục thì dải dài ra rất nhanh với những thao tác sửa hàng loạt | Sau F3 — `ba-analyst` của màn nhật ký đầu tiên, theo cách ghi vết ở `core.audit_log` |
-| 3 | Ở `approval`, luồng có nhánh (hai người duyệt song song) thì vẽ thế nào? Hôm nay spec chỉ mô tả luồng **tuyến tính**. Luồng nhánh cần một hình thức khác hẳn và chưa có ở đây | Sau F3 — dự án hạ nguồn đầu tiên có quy trình duyệt song song |
+| 1 | Nhật ký dài tải thêm bằng nút hay tự tải khi cuộn tới đáy? Component chưa có chỗ cho cả hai: nút "Tải thêm" là việc của nơi dùng, đặt sau `core-timeline`. Nút thì kiểm soát được và thân thiện với bàn phím; tự tải thì dễ làm người dùng mất chỗ đang đọc | Dự án đầu tiên có màn nhật ký |
+| 2 | Một lượt sửa nhiều trường cùng lúc hiện thành một mục hay nhiều mục? Một mục thì gọn nhưng phải gấp mở; nhiều mục thì dải dài nhanh với thao tác sửa hàng loạt | `ba-analyst` của màn nhật ký đầu tiên, theo cách ghi vết ở `core.audit_log` |
+| 3 | Luồng duyệt có nhánh (hai người duyệt song song) chưa vẽ được — chỉ có chuỗi tuyến tính | Dự án đầu tiên có quy trình duyệt song song |
+| 4 | **Đã chốt 2026-11-13 (người dùng):** viền chấm dùng `--core-border-width-control`; `--core-border-width-strong` đã gỡ ở [`../DESIGN.md`](../DESIGN.md) §12.5 | Đã trả lời |
+
+## Danh sách hành vi của bản cũ và phân loại
+
+[ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 17, [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §11.2. Nguồn: spec `Timeline` cũ (viết đè ở lượt này), `src/FE`. **Bản cũ chỉ là đặc tả**: đọc 2026-11-10, dưới `src/FE/src/app/` và `src/FE/e2e/` không có component, unit test hay màn nào dùng timeline; `docs/contracts/` và `docs/luong/` không nhắc nó. Vì thế cột *ca đang ghim* là *chưa có ca* ở mọi hàng; nơi viết ca là unit test của component mới.
+
+Các hàng *bỏ có chủ đích* của `Timeline` đổi thẻ gốc, mục bấm được, cỡ chấm và khối trích dẫn — thuộc giao diện và accessibility, đã duyệt ở dòng 2026-11-10 của [`../../adr/nhat-ky-quyet-dinh.md`](../../adr/nhat-ky-quyet-dinh.md); không có tiền tố chờ duyệt. Các mục *nơi dùng tự lo* liên quan luồng duyệt chỉ nêu lại điều bản cũ đã khai; luật nghiệp vụ của luồng duyệt không do spec này quyết.
+
+| # | Hành vi của bản cũ | Phân loại | Ca đang ghim |
+| --- | --- | --- | --- |
+| 1 | Hai biến thể `history` (mới nhất ở trên) và `approval` (cũ nhất ở trên, có mục chưa xảy ra); thứ tự DOM giữ chiều thời gian, CSS đảo cho `history` | **nơi dùng tự lo.** Component không đảo gì: thứ tự DOM là thứ tự hiển thị, nơi dùng sắp theo thứ tự muốn đọc. Hai cách dùng ở bảng *Biến thể* | *chưa có ca* |
+| 2 | Thẻ `<ol>` — có thứ tự, thứ tự là thông tin | **bỏ có chủ đích.** `role="list"`/`listitem` trên phần tử tuỳ biến; trình đọc màn hình vẫn đọc "danh sách, N mục" | *chưa có ca* |
+| 3 | Chấm và vạch nối `aria-hidden`; trạng thái nói bằng chữ, không chỉ bằng icon | **giữ.** `title` tự nói trạng thái; mốc `skipped` thêm chữ "Bỏ qua:" hiện | *chưa có ca* |
+| 4 | `<time datetime>` với giá trị máy đọc được; hiện thời gian tuyệt đối | **giữ.** Input `dateTime` | *chưa có ca* |
+| 5 | Bốn trạng thái mục `approval` — `done`, `current`, `rejected`, `upcoming` — khác nhau bằng icon và màu | **giữ** ý. `tone` `success`/`brand`/`danger`/`neutral` cộng `icon` và `skipped` (bảng *Biến thể*); bốn tên trạng thái nghiệp vụ không còn là input | *chưa có ca* |
+| 6 | Mục cuối không có vạch nối kéo xuống | **giữ** | *chưa có ca* |
+| 7 | Mục bấm được: hover, `active` đổi nền khối, `itemSelected` phát khoá mục | **bỏ có chủ đích.** Mục không tương tác; mục bấm được là `<a>` hay `<button>` trong thân (nơi dùng). Không còn `itemSelected` | *chưa có ca* |
+| 8 | `loading` (ba mục skeleton, dòng chờ cuối dải), `hasMore`, `loadMore` | **nơi dùng tự lo.** `skeleton` và nút "Tải thêm" đặt quanh `core-timeline`; `Cần chốt` #1 | *chưa có ca* |
+| 9 | `error` (có thể giữ phần đã tải) và `empty` (câu *chưa có gì* khác câu *không tải được*) | **nơi dùng tự lo** — `EmptyState` ở nơi dùng | *chưa có ca* |
+| 10 | Nút Duyệt, Trả lại của bước hiện hành là `Button` do trang truyền vào thân mục; quyền bấm là nghiệp vụ | **nơi dùng tự lo.** Nơi dùng hôm nay: không có | *chưa có ca* |
+| 11 | Hiện thời gian chờ ở mục `current`; bắt buộc có lý do ở mục `rejected` | **nơi dùng tự lo** — nội dung `time` và thân mục; đã ghi ở Do/Don't | *chưa có ca* |
+| 12 | Hai cỡ `sm`/`md`; chấm co nhỏ dưới ngưỡng `$bp-sm`; khối trích dẫn có nền `--color-surface-2` và dải trái | **bỏ có chủ đích.** Một cỡ chấm `--core-size-control-sm`, thân là nội dung tự do — nơi dùng tự đặt khối trích dẫn nếu cần | *chưa có ca* |
+| 13 | Cặp cũ → mới đọc thành câu | **nơi dùng tự lo** — nội dung thân mục | *chưa có ca* |
+
+Việc cho `test-engineer` ở lượt thay: viết các ca hàng 2, 3, 4, 5, 6 ở unit test của component mới; các hàng *nơi dùng tự lo* chưa có nơi dùng nên chưa cần ca.

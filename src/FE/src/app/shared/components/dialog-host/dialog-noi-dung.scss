@@ -1,0 +1,30 @@
+// Dùng chung cho nội dung hộp do `DialogService` mở (thân hộp xác nhận, nội dung xác nhận, nội dung thông báo).
+// CDK đặt nội dung trong `.cdk-dialog-container`; khung bên trong là khối flex, nên phần tử chủ phải là khối.
+@layer core.components {
+  :host {
+    display: block;
+  }
+
+  // Dòng lỗi của hộp xác nhận giữ chỗ cố định MỘT dòng chữ (không phải một dải `core-alert`): hiện hay ẩn lỗi không
+  // đổi chiều cao hộp (DESIGN.md §9.1; Dialog.md mục *Ổn định bố cục*). Lỗi là chữ `text-danger` kèm icon; chữ dài hơn
+  // một dòng thì dòng giãn ra.
+  .core-dialog__error {
+    min-block-size: 1lh;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-dialog__error-text {
+    display: flex;
+    gap: var(--core-space-gap-sm);
+    margin: 0;
+    color: var(--core-color-text-danger);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  // Căn quang học theo dòng đầu của chữ (cùng cách `core-alert`).
+  .core-dialog__error-icon {
+    margin-block-start: calc((1lh - var(--core-size-icon-md)) / 2);
+  }
+}

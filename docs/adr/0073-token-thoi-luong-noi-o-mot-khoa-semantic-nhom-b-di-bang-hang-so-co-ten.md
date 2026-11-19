@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0073 — Token thời lượng nối ở **một khoá semantic** của preset; nhóm hoạt ảnh Angular đi bằng **hằng số có tên** truy ngược được về token; `Dialog` và `Drawer` bỏ bất đối xứng vào/ra
 
-> **Trạng thái:** Đã chấp nhận (2026-09-23) · Sửa một phần bởi [ADR-0075](0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md) (2026-09-23) · Sửa một phần bởi [ADR-0123](0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md) (2026-11-06)
+> **Trạng thái:** Đã thay thế bởi [ADR-0131](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) (2026-11-09)
+>
+> Thay thế bởi [`0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md). PrimeNG gỡ trọn trong lô gỡ PrimeNG ngày 2026-11-10 (ADR-0131 quyết định 9). Thang chuyển động mới: [ADR-0132](0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 12.
 >
 > ADR-0123: PrimeNG 21 đọc thời lượng từ CSS nên quyết định 3 và 4 (hằng TypeScript, F37) hết hiệu lực; phần còn hiệu lực đọc ở bảng *ADR cũ — phần nào còn hiệu lực* của ADR đó. Quyết định 5 thay bằng dòng 2026-11-06 ở [`nhat-ky-quyet-dinh.md`](nhat-ky-quyet-dinh.md): `Dialog`, `Drawer` khôi phục bất đối xứng đường cong, thời lượng vẫn một cho hai chiều. Dòng đó thi hành quyết định 7 của ADR-0123, nên dòng trạng thái không thêm đoạn nào.
 >

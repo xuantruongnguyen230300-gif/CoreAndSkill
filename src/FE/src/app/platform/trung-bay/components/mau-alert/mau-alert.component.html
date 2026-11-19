@@ -1,0 +1,58 @@
+<app-trung-bay-muc
+  ma="alert"
+  tieuDe="Alert"
+  moTa="Thông báo nằm trong trang: bốn tông, tiêu đề, hành động, nút đóng."
+>
+  <app-trung-bay-hang tieuDe="Bốn tông">
+    @for (t of tong; track t.tone) {
+      <app-trung-bay-mau [nhan]="t.tone" rong>
+        <core-alert [tone]="t.tone">{{ t.chu }}</core-alert>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Có tiêu đề">
+    <app-trung-bay-mau nhan="heading" rong>
+      <core-alert tone="warning" title="Cần xem lại">
+        Chưa hoàn tất: 4 chức danh đang được dùng nên chưa xoá.
+      </core-alert>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Nhiều dòng" rong>
+      <core-alert tone="danger" title="Không lưu được">
+        {{ 'Có 2 lỗi cần sửa:\nHọ và tên không được để trống.\nEmail chưa đúng định dạng.' }}
+      </core-alert>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Hành động và nút đóng">
+    <app-trung-bay-mau nhan="coreAlertActions" rong>
+      <core-alert tone="danger">
+        Lỗi: không lưu được thay đổi. Hãy thử lại.
+        <button coreAlertActions coreButton variant="secondary" size="sm" type="button">
+          {{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="dismissible" rong>
+      <div coreLiveRegion>
+        @if (conHien()) {
+          <core-alert tone="info" dismissible (dismissed)="dong()">
+            Lưu ý: dữ liệu đã được sắp xếp lại theo tên.
+          </core-alert>
+        }
+      </div>
+      @if (!conHien()) {
+        <button
+          #nutHienLai
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="datLai()"
+        >
+          Hiện lại alert
+        </button>
+      }
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

@@ -12,12 +12,12 @@ export const a12FocusOLoiDau = phepDo(
     ma: 'A12',
     ten: 'gửi form còn lỗi: focus về ô lỗi đầu tiên',
     nguon: [
-      'docs/Design/Components/FormRow.md:140 (§Accessibility — Submit lỗi: đặt focus vào trường lỗi đầu tiên)',
-      'docs/Design/Components/FormRow.md:100 (người dùng bấm submit: kèm cuộn tới trường lỗi đầu tiên và đặt focus vào đó)',
-      'docs/Design/Screens/01-dang-nhap.md:185 (kiểm tra dữ liệu — bấm gửi khi còn ô thiếu: focus về ô lỗi đầu tiên)',
+      'docs/Design/Components/FormField.md:140 (§Accessibility — Lỗi: gửi form còn lỗi thì focus về ô mang aria-invalid đầu tiên)',
+      'docs/Design/Components/FormField.md:286 (hàng 30 — gửi form còn lỗi, focus về ô lỗi đầu tiên; aria-invalid do field đặt)',
+      'docs/Design/Screens/01-dang-nhap.md:226 (kiểm tra dữ liệu — bấm gửi khi còn ô thiếu: focus về ô lỗi đầu tiên)',
     ],
   },
-  async (page: Page, vung: string = 'main form') => {
+  async (page: Page, vung = 'main form') => {
     await choTrangYen(page);
     const d = await page.evaluate((vung) => {
       const hien = (e: Element) => (e as HTMLElement).checkVisibility({ checkVisibilityCSS: true });

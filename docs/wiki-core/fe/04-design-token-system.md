@@ -6,7 +6,7 @@ verified: 2026-11-05
 
 # 04. Hệ design token
 
-> **Hiện trạng:** hàng ghi `✅ CÓ THẬT` ở §10 đã đối chiếu với `src/` ngày 2026-11-05, neo ở từng hàng. Các khối SCSS ở §3.2, §4.1, §6.2 là minh hoạ cơ chế, không trích code đang chạy; khối ở §7.1 là khuôn — danh sách sub-preset thật đọc ở tệp nguồn. Hiện trạng repo: [`../../README.md`](../../README.md) mục *Trạng thái repo*.
+> **Hiện trạng:** hàng ghi `✅ CÓ THẬT` ở §10 đã đối chiếu với `src/` vào ngày ghi ở từng hàng, neo ở từng hàng. Các khối SCSS ở §3.2, §6.2 là minh hoạ cơ chế, không trích code đang chạy; khối CSS ở §4.1 là trích rút gọn từ tệp token sinh. Hiện trạng repo: [`../../README.md`](../../README.md) mục *Trạng thái repo*.
 >
 > **Giá trị token — tên khoá, mã màu, thang chữ — nằm ở [`../../Design/DESIGN.md`](../../Design/DESIGN.md), không nằm ở file này.** File này mô tả *cơ chế* và *luật*. Mọi tên token viết dưới đây là **minh hoạ cách đặt tên**, không phải danh sách chốt.
 >
@@ -87,21 +87,24 @@ Cái giá: hai token ngữ nghĩa trùng giá trị giữ hai bản mã thô —
 
 ### 4.1 Cơ chế
 
-```scss
-:root {                       /* mặc định: sáng */
-  --color-surface: <giá trị cột "sáng" ở DESIGN.md>;
-  --color-text:    <giá trị cột "sáng" ở DESIGN.md>;
+Theme chọn bằng thuộc tính `data-core-color` trên `<html>`, ba giá trị `light`, `dark`, `auto`; tệp token sinh phát khối theo đúng khuôn dưới đây ([ADR-0144](../../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 1, 2). Khối rút gọn từ `src/FE/src/styles/sinh-ngu-nghia.css`. Giá trị đổi ở bảng token của [`DESIGN.md`](../../Design/DESIGN.md), không sửa tay tệp sinh.
+
+```css
+:root,
+[data-core-color="light"] {       /* sáng — cũng là giá trị khi thuộc tính vắng */
+  color-scheme: light;
+  --core-color-bg-canvas: <giá trị sáng>;
 }
 
-:root[data-theme='dark'] {    /* lựa chọn tường minh của người dùng */
-  --color-surface: <giá trị cột "tối">;
-  --color-text:    <giá trị cột "tối">;
+[data-core-color="dark"] {        /* lựa chọn tối tường minh */
+  color-scheme: dark;
+  --core-color-bg-canvas: <giá trị tối>;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {   /* theo hệ điều hành, trừ khi người dùng đã chọn sáng */
-    --color-surface: <giá trị cột "tối">;
-    --color-text:    <giá trị cột "tối">;
+  [data-core-color="auto"] {      /* theo hệ điều hành — cùng khối tối */
+    color-scheme: dark;
+    --core-color-bg-canvas: <giá trị tối>;
   }
 }
 ```
@@ -110,7 +113,7 @@ Ba trạng thái, không phải hai: **sáng**, **tối**, và **theo hệ đi�
 
 **Mặc định là sáng.** Người mở ứng dụng lần đầu mà chưa từng chọn gì nhận theme sáng; ứng dụng **không** đọc cờ tối của hệ điều hành để quyết hộ. Lý do và cái giá: [`../../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md`](../../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md), [`../../Design/DESIGN.md`](../../Design/DESIGN.md) §8.
 
-`:root:not([data-theme='light'])` trong khối media là chi tiết bắt buộc: thiếu nó thì người dùng chọn "sáng" trên một máy đang để chế độ tối vẫn nhận giao diện tối, và lựa chọn của họ trông như bị lờ đi.
+Chỉ giá trị `auto` mới đi qua câu truy vấn hệ điều hành; `light` và `dark` là lựa chọn tường minh, không đọc cờ nào. Vì vậy người chọn "sáng" trên một máy đang để chế độ tối vẫn nhận giao diện sáng. Bẫy ngược lại: giá trị ngoài ba cái trên — nhất là `system`, tên người dùng thấy ở lựa chọn và là giá trị lưu — không khớp khối nào ngoài `:root`, nên người chọn "theo hệ điều hành" nhận sáng mà không báo lỗi nào; script đặt thuộc tính phải đổi `system` thành `auto` ([`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.5).
 
 ### 4.2 Ba luật đi kèm
 
@@ -122,15 +125,15 @@ Ba trạng thái, không phải hai: **sáng**, **tối**, và **theo hệ đi�
 
 Lựa chọn chế độ là **tuỳ chọn hiển thị của một máy**, không phải dữ liệu tài khoản. Lưu ở `localStorage` là đúng chỗ, và là một trong số ít thứ được phép lưu ở đó ([`14-security.md`](14-security.md) §6).
 
-Bẫy khi thi công: đọc `localStorage` và đặt thuộc tính `data-theme` phải xảy ra **trước khi khung hình đầu tiên vẽ**, nếu không người dùng thấy một nháy trắng rồi mới sang tối. Đặt ở `app.config.ts` sau khi Angular khởi động đã là quá muộn — việc này thuộc về một đoạn script nhỏ chạy sớm trong tài liệu HTML gốc.
+Bẫy khi thi công: đọc `localStorage` và đặt thuộc tính `data-core-color` phải xảy ra **trước khi khung hình đầu tiên vẽ**, nếu không người dùng thấy một nháy trắng rồi mới sang tối. Đặt ở `app.config.ts` sau khi Angular khởi động đã là quá muộn — việc này thuộc về một đoạn script nhỏ chạy sớm trong tài liệu HTML gốc.
 
-Hệ quả của mặc định sáng (§4.1): khi chưa có lựa chọn nào được lưu, thuộc tính phải mang giá trị **sáng**. **Vắng** thuộc tính nghĩa là theo hệ điều hành — đúng thứ mặc định không được làm. Cách áp: [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.5.
+Hệ quả của mặc định sáng (§4.1): khi chưa có lựa chọn nào được lưu, thuộc tính phải mang giá trị **sáng**. Thuộc tính vắng cũng rơi về khối `:root` — sáng — nhưng script vẫn luôn đặt nó, để thuộc tính phản ánh đúng lựa chọn và không phụ thuộc vào thứ tự khối. Cách áp: [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.5.
 
 ---
 
-## 5. Vì sao cấm hex literal trong SCSS của component (luật F6)
+## 5. Vì sao cấm màu literal trong style của component (luật F71)
 
-Một mã hex trong file style của component là **một bản sao của một quyết định**. Ba hệ quả, xếp theo mức độ khó phát hiện:
+Một mã màu — hex hay hàm màu — trong file style của component là **một bản sao của một quyết định**. Ba hệ quả, xếp theo mức độ khó phát hiện:
 
 1. **Đổi theme sẽ sót đúng những chỗ đó.** Tìm và sửa được, nhưng lần sau lại sót lần nữa.
 2. **Chế độ tối không chạm tới được.** Token đổi, hex thì không — kết quả là một mảng màu sáng nằm giữa giao diện tối.
@@ -142,7 +145,7 @@ Nơi **duy nhất** được phép giữ literal là chỗ khai token toàn cụ
 
 ---
 
-## 6. Vì sao cấm cả `rgb()` / `rgba()` literal (luật F7) — và vì sao miễn trừ theo CÚ PHÁP
+## 6. Vì sao luật F71 bắt cả hàm màu `rgb()` / `rgba()`, không chỉ hex — và vì sao miễn trừ theo CÚ PHÁP
 
 ### 6.1 Cổng hex mù đúng một nửa bài toán
 
@@ -170,77 +173,31 @@ Phải **gỡ dạng được phép ra khỏi dòng trước, rồi mới hỏi 
 
 ---
 
-## 7. Ánh xạ token sang thư viện UI
+## 7. Token tới component — đọc thẳng trong CSS, không qua thư viện
 
-PrimeNG có hệ theming riêng. Để nó chạy song song với token của mình là có hai hệ màu cùng tồn tại và không ai biết chỗ nào thắng — triệu chứng là "sửa token mà nút không đổi màu".
-
-Cách đúng: một **preset styled** ở `core/theme/`, dựng từ preset Aura bằng `definePreset`, đăng ký một lần lúc cấu hình app, và **không** để theme mặc định của thư viện chạy kèm. Preset **không giữ mã màu nào** — nó chỉ trỏ tên biến CSS của mình:
+Component dùng chung tự dựng dưới `shared/components/` đọc token bằng `var(--core-…)` ngay trong CSS của chính nó. Không có tầng ánh xạ nào giữa token và component: không preset, không lớp bí danh tới thư viện. Đổi một token thì mọi component đọc nó đổi theo, vì chỉ có một biến.
 
 | Việc | Cơ chế |
 | --- | --- |
-| Tầng được ghi đè | Tầng **semantic**: primary, highlight, formField, content, overlay, text, mask nằm dưới `colorScheme`, mỗi màu trỏ một `var(--color-*)` — `mask` chỉ mang khoá `background`, lớp phủ sau hộp modal, trỏ `var(--color-overlay)`; `focusRing` nằm ngoài `colorScheme` vì dùng chung hai chế độ — màu `var(--color-focus)`, hình học outline + offset của [`DESIGN.md`](../../Design/DESIGN.md) §2.6 |
-| Thời lượng chuyển động của thư viện | Cũng ở tầng semantic, nhưng **ngoài** `colorScheme` vì nó không đổi theo chế độ sáng/tối: `transitionDuration` (mọi chuyển tiếp nhỏ) và `mask.transitionDuration` (backdrop của lớp nổi modal), mỗi giá trị trỏ một `var(--dur-*)`. Hai khoá, không phải một khoá cho mỗi component — mọi sub-preset đều đổ về đây; xem §7.2 |
-| Thang màu 50–950 của preset | **Không** dựng. Tầng semantic đã trỏ token của mình thì không còn chỗ nào cần thang đó |
-| Component token còn trỏ thẳng palette | Đè riêng từng chỗ, cũng bằng `var(--color-*)` |
-| Chế độ tối của thư viện | Tắt: `providePrimeNG` đặt `darkModeSelector: false`. Biến `--color-*` đã đổi theo `data-theme` (§4.1), nên component thư viện đổi theo mà không cần cơ chế tối thứ hai |
-| Thứ tự lớp CSS | Bật `cssLayer`; lớp của thư viện xếp **trước** style của app, để style của mình thắng mà không cần `!important` |
+| Tầng component được đọc | CSS của component đọc token tầng component của chính nó (`--core-<tên thư mục>-*`) và mọi token tầng ngữ nghĩa; không đọc tầng nguyên thuỷ, không đọc token tầng component của component khác ([`../../adr/0133-css-component-doc-moi-token-ngu-nghia-khong-doc-nguyen-thuy-khong-doc-token-component-khac.md`](../../adr/0133-css-component-doc-moi-token-ngu-nghia-khong-doc-nguyen-thuy-khong-doc-token-component-khac.md)) |
+| Chỗ khai token | Nguyên thuỷ và ngữ nghĩa: tệp sinh `sinh-*.css` phẳng dưới `src/FE/src/styles/`, một tệp mỗi tầng, khai ở `:root` — phát từ bảng token của `DESIGN.md`, không sửa tay ([ADR-0144](../../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 1, 2; [`../../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](../../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 2). Tầng component không có giá trị khai: mặc định nằm ở chỗ đọc, `var(<token>, <bí danh ngữ nghĩa>)`, lấy từ partial `_token.scss` cạnh component, nạp cùng component — ghi đè ở `:root`, ở tổ tiên hay trên chính phần tử đều tới được bằng kế thừa ([`../../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md`](../../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md)). Tệp `_tp-*.scss` dưới `styles/` không còn (đọc mã 2026-11-12): `ls src/FE/src/styles/_tp-*.scss` không có tệp |
+| Chế độ tối | Một cơ chế: token tầng ngữ nghĩa đổi theo `data-core-color` (§4.1); component không khai nhánh tối nào |
+| Thứ tự lớp CSS | Câu khai thứ tự lớp nằm ở `sinh-lop.css`, đứng trước mọi `@layer` khác trong `styles.scss`; style của component nằm trong `core.components`, CSS của dự án hạ nguồn không lớp nên thắng Core mà không cần `!important` (ADR-0132 quyết định 10) |
+| Lớp nổi | CDK, ở top layer khi trình duyệt hỗ trợ popover; thang `--core-z-*` chỉ quyết lớp trong luồng trang (ADR-0132 quyết định 11) |
 
-### 7.1 Cú pháp import preset — ghép từng sub-preset, không import object `Aura` gộp
+Preset PrimeNG ở `core/theme/` — tầng ánh xạ token sang thư viện — gỡ cùng lô gỡ PrimeNG ngày 2026-11-10 ([`../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9). Thư viện chuyên dụng về sau, nếu mang theming riêng, nối vào token theo ADR của ca đó.
 
-`@primeuix/themes/aura` export default một object gộp tĩnh khoảng 90 sub-preset — mỗi loại control PrimeNG một sub-preset (`button`, `toast`, `message`, `datatable`...). Import object đó kéo theo theme của toàn bộ ~90 component vào bundle initial, kể cả những component chưa màn nào dùng — đã đo thấy làm bundle initial vượt ngân sách cảnh báo của luật F14 ([`../../RULES-FE.md`](../../RULES-FE.md)). Quyết định và số liệu đo: [`../../adr/0038-preset-primeng-tung-sub-theo-phan-dung.md`](../../adr/0038-preset-primeng-tung-sub-theo-phan-dung.md).
+**Hệ quả:** literal màu chỉ còn ở các tệp sinh `sinh-*.css` ([`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.3). Đổi bảng màu là sửa một nơi.
 
-Cú pháp đã chốt: package tách sẵn export theo sub-path cho từng sub-preset — `@primeuix/themes/aura/<x>`, với `<x>` là tên component viết thường (`base`, `button`, `toast`, `message`...). `core/theme/prime-preset.ts` ghép TỪNG sub-preset đó thành preset gốc bằng cách spread, rồi mới truyền vào `definePreset` cùng phần override token:
+### 7.1 Preset thư viện — hết áp dụng
 
-```typescript
-import { definePreset } from '@primeuix/themes';
-import AuraBase from '@primeuix/themes/aura/base';
-import AuraToast from '@primeuix/themes/aura/toast';
-// Thêm một dòng import tương tự cho mỗi sub-preset mới cần — xem luật F29 dưới đây.
+Không còn preset nào để ghép: gói `@primeuix/themes` và `core/theme/prime-preset.ts` gỡ ngày 2026-11-10, luật F29 hết áp dụng cùng ngày. Số mục giữ để số các mục sau không đổi.
 
-const AURA_SUBSET = {
-  ...AuraBase, // token gốc (primitive + semantic) — luôn cần, mọi sub-preset khác tham chiếu tới
-  components: {
-    toast: AuraToast, // tập sub-preset phải liệt kê: luật F29
-  },
-};
+### 7.2 Thời lượng chuyển động — token theo vai, đọc thẳng trong CSS
 
-export const CORE_PRIME_PRESET = definePreset(AURA_SUBSET, {
-  /* phần override semantic — xem bảng trên */
-});
-```
+Component đọc thời lượng và đường cong từ token chuyển động tầng ngữ nghĩa — `--core-motion-duration-*` theo vai, `--core-motion-ease-*` theo hướng — ngay trong `transition`, `animation` của chính nó; không truyền số nào từ TypeScript. Mode giảm chuyển động đổi thời lượng về 0 ngay ở tầng token, riêng `loop` chậm lại; chế độ chuyển động là tệp sinh `sinh-chuyen-dong.css` ([ADR-0139](../../adr/0139-fiori-1-154-tren-nxt-chep-nguyen-ma-nxt-bang-cong-cu-tat-dinh-tep-sinh-cam-sua-tay-bo-do-hai-tang-so-nxt-va-fiori.md) bảng *Quyết định cũ bị đảo*, dòng ADR-0132 quyết định 12). Khối ép `0.01ms` của luật F63 không còn trong mã (đọc 2026-11-12: chuỗi `0.01ms` không xuất hiện dưới `src/FE/src`). Chọn bậc theo vai, nhịp lớp nổi neo một chủ: [`../../Design/DESIGN.md`](../../Design/DESIGN.md) §7.
 
-Tập sub-preset phải có — gồm cả component con mà component PrimeNG được import dựng bên trong — là **luật F29** ở [`../../RULES-FE.md`](../../RULES-FE.md) §7, lý do ở [`../../adr/0056-f29-tinh-component-con-duoc-dung-ben-trong.md`](../../adr/0056-f29-tinh-component-con-duoc-dung-ben-trong.md). Danh sách sub-preset thật cần hôm nay đọc trực tiếp ở `src/FE/src/app/core/theme/prime-preset.ts` — không chép lại danh sách đó vào tài liệu này (luật `.claude/CLAUDE.md` §6: nội dung đếm được bằng lệnh thì không chép tay).
-
-⚠️ **Cái giá phải trả:** thiếu một sub-preset khi thêm component mới không gây lỗi biên dịch — component vẫn chạy nhưng **sai theme** (dùng token mặc định của PrimeNG thay vì `var(--color-*)`). Cổng F29 ([`../../RULES-FE.md`](../../RULES-FE.md)) bắt sub-preset thiếu cho component PrimeNG import trực tiếp; vế *component con thật sự dựng bên trong* chỉ `prime-preset.spec.ts` canh.
-
-**Hệ quả:** literal màu chỉ còn ở tệp khai token (`_tokens.scss`, [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §3.3). Đổi bảng màu là sửa một nơi; CSS của mình và component thư viện không thể vẽ hai màu khác nhau cho cùng một token, vì cả hai đọc cùng một biến.
-
-### 7.2 Thời lượng chuyển động — nối ở gốc, và đè trên lớp chuyển động khi gốc không với tới
-
-Thời lượng **không** đi theo khuôn "mỗi component một chỗ đè" của màu, vì hình dạng của nó ở tầng dưới khác hẳn: mọi sub-preset đều khai `root.transitionDuration` trỏ tới **một trong hai** tên — `{transition.duration}` hoặc `{form.field.transition.duration}` — và Aura lại khai nhánh thứ hai bằng chính nhánh thứ nhất. Hai nhánh hội tụ, nên nối ở gốc là **một** dòng và mọi component bọc thêm về sau tự thừa hưởng. Khai thêm nhánh `formField` cho "dễ đọc" là dựng nguồn thứ hai cho cùng một giá trị — đúng thứ mục này cấm.
-
-Phía kia của ranh giới là các component mà thời lượng chuyển động **không** đi qua token nào của preset: thư viện viết cứng nó trong khai báo `animation` của **lớp chuyển động theo pha** — một lớp gắn lúc vào, một lớp gắn lúc ra. Token vẫn tới được, vì bộ chạy chuyển động của thư viện, khi không được truyền thời lượng, đọc **giá trị đã tính** của phần tử — và trình duyệt đã giải `var()` trước đó. Nên luật **F62** ([`../../RULES-FE.md`](../../RULES-FE.md) §7) đè thời lượng và đường cong ngay trên lớp chuyển động, ở tệp gom override, bằng `var(--dur-*)` và `var(--ease-*)`; lớp bọc không truyền số nào từ TypeScript. Truyền số thì thư viện ghi nó thành style nội tuyến và bỏ qua CSS — giá trị lại sống ở nơi thứ hai.
-
-⚠️ Hai bẫy, cả hai im lặng:
-
-- **Tên lớp chuyển động là tên nội bộ của thư viện, không phải API.** Đổi tên ở một lượt nâng thì khối đè không khớp gì, thư viện chạy lại số của nó, build và lint vẫn xanh. Chỉ spec của lớp bọc — đo giá trị đã tính trên phần tử đang mang lớp pha — bắt được.
-- **Thư viện định thời theo thời lượng LỚN NHẤT** trong mọi `transition`, `animation` của phần tử chuyển động. Một `transition` dài hơn giành quyền kết thúc pha, và phần tử nhảy về chỗ cũ trong khoảng lệch. Đè cả hai, cùng token.
-
-Component nào, phương án đã loại, cái giá: [`../../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md`](../../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md).
-
-✅ **CÓ THẬT** (ADR-0123 đã thi công; đối chiếu 2026-11-06 bằng đọc mã, cộng `ng test` cùng ngày cho hàng spec):
-
-| Hạng mục | Neo |
-| --- | --- |
-| Lớp bọc không còn hằng thời lượng, không bind input chuyển động nào | `grep -rnE '\[(show\|hide)?[tT]ransitionOptions\]\|_TRANSITION_OPTIONS' src/FE/src/app/shared/ui` không in dòng nào |
-| `Dialog` đè hai pha trên lớp chuyển động | `src/FE/src/styles/_thu-vien.scss`, chuỗi `&.p-dialog-enter-active {` |
-| `Drawer` đè hai pha trên tấm, gỡ `transition` của thư viện trên tấm | Cùng tệp, chuỗi `&:is(.p-drawer-enter-left, .p-drawer-enter-right, .p-drawer-enter-bottom) {` và `transition: none;` |
-| `Toast` đè hai pha, kể cả `transition` của phần tử con | Cùng tệp, chuỗi `p-toast .p-toast-message-enter-active {` và `p-toast .p-toast-message-content {` |
-| Lớp nổi neo một khối chung | Cùng tệp, chuỗi `body .p-anchored-overlay-enter-active {` |
-| Spec cạnh từng lớp bọc chứng minh token tới đích | Bốn khối `describe` nêu ở dòng F62 của [`../../RULES-FE.md`](../../RULES-FE.md) — không chép lại ở đây |
-| Section F37 và canary đã gỡ | `grep -c '^section "F37' scripts/fe-gate.sh` in `0`; `ls scripts/tests/` không có `fe-gate-f37.test.sh` |
-
-🚧 Khối đè lớp phủ của `Drawer` trong `src/FE/src/styles/_thu-vien.scss` chưa đối chiếu ở lượt này: một lượt sửa lỗi lớp phủ còn sót lại sau khi đóng đang chạy và có thể đổi khối đó. Sẽ thành: khối đè trỏ lớp pha `-active` của thư viện, và lớp phủ rời `<body>` khi pha ra xong.
+✅ **CÓ THẬT** (đối chiếu 2026-11-12): token theo vai ở `src/FE/src/styles/sinh-ngu-nghia.css`, chuỗi `--core-motion-ease-enter: cubic-bezier(0, 0, 0, 1);`; mode giảm ở `src/FE/src/styles/sinh-chuyen-dong.css`, chuỗi `[data-core-motion="reduced"]`, và `loop` chậm lại ở chính tệp đó, chuỗi `--core-motion-duration-loop: var(--core-duration-1600);`.
 
 Nếu chỉ nhớ một câu từ mục này: **hai nơi giữ cùng một giá trị thì chúng sẽ lệch nhau; việc phải làm là chọn một nơi làm nguồn, không phải cẩn thận hơn.**
 
@@ -264,33 +221,31 @@ Kiểm bằng công cụ dev: giá trị `font-family` đã tính toán phải *
 
 - [ ] Mọi token trong `Design/` có mặt trong stylesheet toàn cục, **đúng tên**
 - [ ] Không token nào được thêm mà chưa có tên trong `Design/`
-- [ ] Tìm hex trong SCSS của `src/app` → **không kết quả** (luật F6)
-- [ ] Tìm `rgb(`/`rgba(` trong SCSS của `core/`, `shared/`, `platform/` → chỉ còn dạng đọc token pha alpha (luật F7)
-- [ ] Đổi một token màu thương hiệu → **cả** CSS của mình lẫn component thư viện đổi theo
+- [ ] Chạy bộ dò của luật F71 với đủ bảng miễn trừ ([`trien-khai/05-gate.md`](trien-khai/05-gate.md) §8.4) → dòng tổng in `màu: 0`; dạng đọc token pha alpha không bị tính
+- [ ] Đổi một token màu thương hiệu → mọi component đọc nó đổi theo
 - [ ] Mở lần đầu, chưa từng chọn theme, trên máy đang để chế độ tối → giao diện **sáng**
 - [ ] Chọn "theo hệ điều hành" trên máy đang để chế độ tối → không mảng nào còn nền sáng
-- [ ] Tìm mã màu trong `core/theme/` → không kết quả; preset chỉ trỏ `var(--color-*)`
 - [ ] Chọn "sáng" tường minh khi hệ điều hành đang tối → giao diện sáng thật
 - [ ] Tải lại trang ở chế độ tối → **không có nháy trắng**
 - [ ] `font-family` đã tính toán phân giải ra đúng font đã khai (§8)
 - [ ] Tab bằng bàn phím qua một màn mẫu → thấy rõ trạng thái focus ở mọi control
 - [ ] Mọi cặp màu token đạt ngưỡng tương phản AA ở **cả hai** chế độ
-- [ ] Một nút và một bảng của thư viện UI render đúng màu token
+- [ ] Một nút và một bảng dùng chung render đúng màu token
 
 ---
 
 ## 10. §Áp dụng — Core này có gì, cố ý thiếu gì
 
-> Hàng `✅ CÓ THẬT` đã đối chiếu với `src/` ngày 2026-11-05, neo ở cột *Ghi chú*. Ý nghĩa ba ký hiệu trạng thái: [`../README.md`](../README.md) §9.
+> Hàng `✅ CÓ THẬT` đã đối chiếu với `src/` vào ngày ghi ở chính hàng đó, neo ở cột *Ghi chú*. Ý nghĩa ba ký hiệu trạng thái: [`../README.md`](../README.md) §9.
 
 | Hạng mục | Trạng thái | Ghi chú |
 | --- | --- | --- |
-| Tầng ngữ nghĩa là bề mặt công khai, mã thô chỉ làm giá trị trong file khai token | ✅ CÓ THẬT (2026-11-05) | §3.2, [`DESIGN.md`](../../Design/DESIGN.md) §1 — `src/FE/src/styles/_tokens.scss`, chuỗi `--color-brand: #1a56b8;`. Vế *component không viết mã thô* do cổng F6, F7 canh |
-| Bốn họ token: màu, chữ, khoảng cách, bóng và bo góc | ✅ CÓ THẬT (2026-11-05) | Pha F1 — màu, bo góc, bóng ở `src/FE/src/styles/_tokens.scss` (chuỗi `--color-surface:`, `--radius-md:`, `--shadow-1:`); chữ ở `src/FE/src/styles/_typography.scss` (chuỗi `--fs-md:`); khoảng cách ở `src/FE/src/styles/_spacing.scss` (chuỗi `--sp-4:`) |
-| Ba trạng thái sáng / tối / theo hệ điều hành, mặc định sáng | ✅ CÓ THẬT (2026-11-05) | §4.1 — [`../../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md`](../../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md); `src/FE/src/app/core/theme/theme.service.ts`, chuỗi `export type ThemePreference`; script sớm ở `src/FE/src/index.html`, chuỗi `t === 'dark' ? 'dark' : 'light'`; khối theo hệ điều hành ở `src/FE/src/styles/_tokens.scss`, chuỗi `:root:not([data-theme='light'])` |
-| Preset ánh xạ token vào thư viện UI | ✅ CÓ THẬT (2026-11-05) | §7 — preset trỏ `var(--color-*)`, không giữ mã màu: `src/FE/src/app/core/theme/prime-preset.ts`, chuỗi `export const CORE_PRIME_PRESET = definePreset(AURA_SUBSET`; đăng ký ở `src/FE/src/app/app.config.ts`, chuỗi `darkModeSelector: false, cssLayer: true` |
-| Cổng F6 và F7 | ✅ CÓ THẬT (2026-11-05) | Bật ngay khi token vừa có, ở pha F1 — `scripts/fe-gate.sh`, chuỗi `section "F6 - ` và `section "F7 - `; canary và lỗ đã biết ở dòng F6, F7 của [`../../RULES-FE.md`](../../RULES-FE.md) |
-| Sinh token tự động từ nguồn Design | ❌ chưa | Điều kiện: số token vượt mức chép tay còn tin cậy được |
+| Tầng ngữ nghĩa là bề mặt công khai, mã thô chỉ làm giá trị trong tệp khai token | ✅ CÓ THẬT (2026-11-16) | §3.2, [`DESIGN.md`](../../Design/DESIGN.md) §1 — mã thô nằm ở tầng nguyên thuỷ, `src/FE/src/styles/sinh-nguyen-thuy.css`, chuỗi `--core-color-neutral-0: #ffffff;`; tầng ngữ nghĩa là bí danh hay giá trị theo theme, như `src/FE/src/styles/sinh-ngu-nghia.css`, chuỗi `--core-color-bg-canvas: var(--core-color-neutral-150);`. Vế *component không viết mã thô* do cổng F71 canh |
+| Bốn họ token: màu, chữ, khoảng cách, bóng và bo góc | ✅ CÓ THẬT (2026-11-12) | Màu, chữ, bo góc, bóng ở `src/FE/src/styles/sinh-ngu-nghia.css` (chuỗi `--core-color-text-link:`, `--core-typography-body-md:`, `--core-radius-container:`, `--core-elevation-raised:`); khoảng cách ở `src/FE/src/styles/sinh-nguyen-thuy.css` (chuỗi `--core-space-1:`) |
+| Ba trạng thái sáng / tối / theo hệ điều hành, mặc định sáng | ✅ CÓ THẬT (2026-11-16) | §4.1 — [`../../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md`](../../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md); `src/FE/src/app/core/theme/theme.service.ts`, chuỗi `export type ThemePreference`; script sớm ở `src/FE/src/index.html`, chuỗi `t === 'dark' ? 'dark' : t === 'system' ? 'auto' : 'light'`; khối theo hệ điều hành ở `src/FE/src/styles/sinh-ngu-nghia.css`, chuỗi `:root[data-core-color='auto']` |
+| Component đọc token thẳng trong CSS, không qua preset thư viện | ✅ CÓ THẬT (2026-11-16) | §7 — `ls src/FE/src/app/core/theme` không có tệp preset; token tầng component đọc kèm mặc định từ partial cạnh component theo [ADR-0138](../../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md), như `src/FE/src/app/shared/components/app-shell/_token.scss`, chuỗi `$bg: var(--core-app-shell-bg`; `src/FE/src/styles/` không còn tệp `_tp-*.scss`. Preset PrimeNG gỡ cùng lô gỡ PrimeNG ngày 2026-11-10 |
+| Cổng màu literal — luật F71 | ✅ CÓ THẬT (2026-11-10) | `scripts/fe-gate.sh`, chuỗi `section "F71 - `; bộ dò `scripts/fe-do-gia-tri-viet-cung.mjs` chạy trên `src/FE` với đủ bảng [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §8.4 in `màu: 0`. Phần `px` của cùng luật, canary và lỗ đã biết: dòng F71 của [`../../RULES-FE.md`](../../RULES-FE.md) |
+| Sinh token tự động từ nguồn Design | 🚧 ĐÃ CHỐT — ĐANG THI CÔNG | [ADR-0144](../../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 1, 2: bộ sinh CSS từ bảng token của `DESIGN.md`, kèm cổng *CSS sinh khớp bảng*; chưa thi công |
 | Nhiều bộ thương hiệu trên cùng một bản build | ❌ chưa | Điều kiện: có sản phẩm thứ hai chạy chung một lần triển khai |
 | Chế độ tương phản cao riêng | ❌ chưa | Điều kiện: có yêu cầu thật từ người dùng |
 | Miễn trừ cổng màu theo **giá trị** | ❌ loại, không hoãn `K16` | §6.2 — miễn trừ chỉ theo cú pháp |
@@ -307,6 +262,6 @@ Kiểm bằng công cụ dev: giá trị `font-family` đã tính toán phải *
 | --- | --- |
 | Giá trị token cụ thể | [`../../Design/DESIGN.md`](../../Design/DESIGN.md) |
 | Viết style component thế nào | [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) |
-| Bọc thư viện UI | [`05-component-library.md`](05-component-library.md) |
+| Component dùng chung, thư viện chuyên dụng | [`05-component-library.md`](05-component-library.md) |
 | Tương phản màu và ngưỡng | [`15-accessibility.md`](15-accessibility.md) |
-| Cổng ép luật F6/F7 | [`trien-khai/05-gate.md`](trien-khai/05-gate.md) |
+| Cổng ép luật F71 | [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §8.4, §8.5 |

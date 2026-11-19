@@ -1,0 +1,169 @@
+// CheckMatrix — bảng ô đánh dấu hai chiều (Design/Components/CheckMatrix.md). Một mật độ gọn; không bóng, không
+// `backdrop-filter`, không hoạt cảnh (ADR-0146). Khung (viền, bo góc) là của bề mặt bao bảng, không phải của component.
+@use './token' as tp;
+
+@layer core.components {
+  .core-check-matrix {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .core-check-matrix__frame {
+    position: relative;
+  }
+
+  // Vùng cuộn: cuộn ngang khi bảng rộng hơn khung, cuộn dọc khi nơi dùng giới hạn chiều cao; nhận focus để cuộn bằng phím.
+  .core-check-matrix__scroll {
+    overflow: auto;
+    background-color: tp.$bg;
+  }
+
+  .core-check-matrix__scroll:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
+  }
+
+  .core-check-matrix__table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--core-color-text-default);
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-check-matrix[data-loading] tbody:not(:has(.core-check-matrix__busy)) {
+    opacity: var(--core-opacity-busy);
+  }
+
+  .core-check-matrix__table th,
+  .core-check-matrix__table td {
+    padding: tp.$cell-padding;
+    border-block-end: var(--core-border-width-default) solid tp.$row-border;
+    background-color: tp.$bg;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .core-check-matrix__table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--core-z-sticky);
+    color: tp.$group-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    white-space: nowrap;
+  }
+
+  .core-check-matrix__col {
+    text-align: center;
+  }
+
+  .core-check-matrix__col--extra {
+    text-align: start;
+  }
+
+  // Cột đầu ghim trái; góc trên trái vừa ghim trái vừa dính đỉnh nên đứng trên cả hai.
+  .core-check-matrix__corner,
+  .core-check-matrix__row-head {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--core-z-sticky);
+    min-inline-size: 12rem;
+    font-weight: inherit;
+  }
+
+  .core-check-matrix__table thead .core-check-matrix__corner {
+    z-index: calc(var(--core-z-sticky) + 1);
+  }
+
+  .core-check-matrix__group-row th {
+    background-color: tp.$group-bg;
+    color: tp.$group-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  // Nhãn nhóm nằm trong phần tử dính bên trong ô `colspan`, nên không trôi khỏi khung khi cuộn ngang.
+  .core-check-matrix__group {
+    position: sticky;
+    inset-inline-start: tp.$cell-padding;
+    display: inline-block;
+  }
+
+  .core-check-matrix__row-label {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .core-check-matrix__hint {
+    display: block;
+    color: tp.$group-text;
+    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-check-matrix__cell {
+    min-block-size: tp.$row-height;
+    text-align: center;
+  }
+
+  .core-check-matrix__cell--extra {
+    text-align: start;
+  }
+
+  .core-check-matrix__extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: tp.$extra-gap;
+  }
+
+  .core-check-matrix__box {
+    display: inline-flex;
+  }
+
+  // Dấu "đã đổi, chưa lưu": chấm tròn nhỏ màu chính đè lên góc trên phải của chính ô tick (phần tử giả, định vị tuyệt
+  // đối — không đổi cỡ ô, không bóng). Ô tick là `.core-checkbox__input` của `core-checkbox` lồng bên trong; ô tick có
+  // nhãn hiện (cột "Khác") cũng mang chấm ở ô tick, không ở cuối nhãn. Chữ ẩn "đã đổi" của template vẫn là dấu cho
+  // trình đọc màn hình — chấm chỉ là dấu nhìn.
+  .core-check-matrix__box[data-changed] .core-checkbox__input {
+    position: relative;
+  }
+
+  .core-check-matrix__box[data-changed] .core-checkbox__input::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(tp.$changed-size / -2);
+    inset-inline-end: calc(tp.$changed-size / -2);
+    inline-size: tp.$changed-size;
+    block-size: tp.$changed-size;
+    border-radius: var(--core-radius-pill);
+    background-color: tp.$changed;
+    pointer-events: none;
+  }
+
+  .core-check-matrix__na {
+    color: tp.$group-text;
+  }
+
+  // Lần tải đầu: thân chỉ có một ô trống. Cao một dòng thì khung chỉ cao bằng đầu bảng + một dòng, mà đầu bảng dính
+  // đỉnh (`z-index` sticky) che gần hết lớp phủ bận — chỉ báo nằm giữa khung rơi sau nó. Giữ thân đủ cao (`block-size`
+  // của ô bảng là chiều cao tối thiểu) để vòng quay hiện rõ dưới đầu bảng.
+  .core-check-matrix__busy {
+    block-size: tp.$busy-height;
+    min-block-size: tp.$row-height;
+  }
+
+  // Chế độ màu cưỡng bức: màu nền tác giả bị bỏ, nên chấm lấy màu hệ thống `Highlight` để còn thấy.
+  @media (forced-colors: active) {
+    .core-check-matrix__box[data-changed] .core-checkbox__input::after {
+      background-color: Highlight;
+    }
+  }
+
+  @media (hover: hover) {
+    .core-check-matrix__table tbody tr:not(.core-check-matrix__group-row):hover > * {
+      background-color: tp.$row-hover-bg;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+// Phần tử chủ của hộp khai báo không vẽ gì: hộp nằm ở lớp nổi của CDK, nội dung chiếu chỉ vào đó khi mở.
+@layer core.components {
+  :host {
+    display: none;
+  }
+}

@@ -1,18 +1,31 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # ConfirmDialog
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Bản tối thiểu đã có ở `src/FE` (F2, ADR-0037) — biến thể `danger` đã có màn dùng; bảng "đã có → còn thiếu" ngay dưới đây.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Hộp xác nhận không còn là một component riêng: NXT Design để nó cùng entry point `packages/ui/dialog` với hộp thoại (bản chụp `nxt-2026-11-10`), nên spec của nó gộp vào [`Dialog.md`](./Dialog.md) — hàng `dialog` của [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 ghi `ConfirmDialog` ở cột *thay cho*. Rút vì gộp, không phải vì spec sai: mọi hành vi người dùng đã chốt ngày 2026-11-10 — focus nút huỷ, bấm nền là huỷ, giữ hộp mở khi đang xử lý hay lỗi, ba mức — **giữ nguyên** ở `Dialog.md`, mỗi hành vi kèm ca đang ghim nó.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp; component `ConfirmDialog` tự dựng ở `shared/components/confirm-dialog/`, selector `core-confirm-dialog` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8. Hộp xác nhận khai báo là `core-dialog-confirm`, hộp xác nhận mệnh lệnh là `DialogService.confirm`, cùng thư mục `shared/components/dialog/` — [`Dialog.md`](./Dialog.md) |
+> | API: `open`, `severity`, `title`, `message`, `confirmLabel`, `cancelLabel`, `requireAcknowledge`, `loading`, `error`, `confirmed`, `cancelled` | Giữ nguyên tên và nghĩa ở `core-dialog-confirm` — mục *API dự kiến* của `Dialog.md` |
+> | Nền: bản tự viết bẫy focus, Escape, bấm nền trực tiếp | Dựng trên `@angular/cdk/dialog`: bẫy focus, khoá cuộn, Escape do CDK; `Dialog.md` mục *Nền* |
+> | Icon trong vòng tròn nền `*-bg`; nút xếp dọc dưới `$bp-sm` | Bỏ có chủ đích, theo NXT — các hàng 26, 32 bảng hành vi của `Dialog.md`, mang nhãn chờ duyệt |
+> | Lớp chồng `--z-dialog` cho cả backdrop lẫn hộp | Top layer, lớp mở sau nằm trên — [`../DESIGN.md`](../DESIGN.md) §6.4 |
+> | "Làm cho hoàn tác được rồi làm luôn" là cách tốt nhất | Không đổi, nhưng "Hoàn tác" chưa làm trong đợt này (cần endpoint BE ngoài phạm vi TK-D6 của ADR-0131; người dùng chốt giữ hộp xác nhận) — `Dialog.md` hàng 30 |
+>
+> Nguồn sống: [`Dialog.md`](./Dialog.md); bảng đối chiếu [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** đích đến là dựng **trên** [`Dialog.md`](./Dialog.md), không bọc thư viện riêng — việc dựng lại để sau (quyết định 2026-10-06, Q09); **tới khi đó giữ bản tự dựng hiện có**. Nó thừa hưởng toàn bộ bẫy focus, khoá cuộn nền, Escape từ `Dialog`; phần thêm vào chỉ là một bố cục cố định và một hợp đồng "đúng hai kết quả".
 
 ## Đã có → còn thiếu (F2, ADR-0037)
 
-Component: `src/FE/src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`. Đối chiếu 2026-10-06: dùng ở nhiều màn dưới `src/FE/src/app/platform` (tìm bằng chuỗi `<app-confirm-dialog`), gồm cả `severity="danger"` (`ho-so.page.html`, `danh-sach-vai-tro.page.html`), `severity="ask"` (`hop-tao-don-vi.component.html`, `hop-quan-tri-don-vi.component.html`) và `severity="warning"` (`danh-sach-don-vi.page.html`, `chi-tiet-nguoi-dung.page.html`).
+Component: `src/FE/src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`. Đối chiếu 2026-10-06: dùng ở nhiều màn dưới `src/FE/src/app/platform` (tìm bằng chuỗi `<core-confirm-dialog`), gồm cả `severity="danger"` (`ho-so.page.html`, `danh-sach-vai-tro.page.html`), `severity="ask"` (`hop-tao-don-vi.component.html`, `hop-quan-tri-don-vi.component.html`) và `severity="warning"` (`danh-sach-don-vi.page.html`, `chi-tiet-nguoi-dung.page.html`).
 
 | Khoản | Đã có | Còn thiếu |
 | --- | --- | --- |
@@ -21,7 +34,7 @@ Component: `src/FE/src/app/shared/components/confirm-dialog/confirm-dialog.compo
 | Biến thể `danger` | Có, qua một màn thật | — |
 | Biến thể `ask`/`warning` | Dựng trong CSS/logic (icon, màu vòng, nút xác nhận `primary`) và đã có màn dùng (đối chiếu 2026-10-06): `ask` ở `hop-tao-don-vi.component.html`, `hop-quan-tri-don-vi.component.html`; `warning` ở `danh-sach-don-vi.page.html`, `chi-tiet-nguoi-dung.page.html` | Hình thức thật trên trình duyệt **chưa đo** |
 | Bẫy focus, Escape, backdrop, focus vào nút huỷ lúc mở, trả focus lúc đóng | Có, viết tay bằng `effect()` + truy vấn DOM trong chính component | — |
-| `requireAcknowledge` (ô đánh dấu bắt buộc) | Có, nhưng dựng bằng `<input type="checkbox">` thuần (`confirm-dialog.component.html` chuỗi `<input type="checkbox"`), chưa qua `Check.md`. `Check` đã dựng (`src/FE/src/app/shared/ui/check/check.component.ts`) nên lý do cũ không còn | Đổi sang `Check` khi làm khoản "Nền" ở trên. Chưa màn nào truyền `requireAcknowledge` (không thấy trong `*.html` dưới `platform`) — chưa được thử qua thực tế |
+| `requireAcknowledge` (ô đánh dấu bắt buộc) | Có, nhưng dựng bằng `<input type="checkbox">` thuần (`confirm-dialog.component.html` chuỗi `<input type="checkbox"`), chưa qua component `Check` (spec nay là [`Checkbox.md`](./Checkbox.md)). `Check` đã dựng (`src/FE/src/app/shared/ui/check/check.component.ts`) nên lý do cũ không còn | Đổi sang `Checkbox` khi làm khoản "Nền" ở trên. Chưa màn nào truyền `requireAcknowledge` (không thấy trong `*.html` dưới `platform`) — chưa được thử qua thực tế |
 | `loading`/`error` | Có, đúng luật (Escape/backdrop bị chặn khi `loading`, hộp giữ mở khi `error`) | — |
 | Responsive (`< $bp-sm` đổi cột, đảo thứ tự nút) | Dựng trong CSS (`@include tu-man-hinh`) | Chưa thử trên màn hình thật hẹp — chưa được thử qua thực tế |
 

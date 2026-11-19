@@ -88,6 +88,6 @@ public sealed class UserAdminStampFailureTests
     {
         var currentUser = Substitute.For<ICurrentUser>();
         currentUser.UserName.Returns("quantri");
-        return new UserAdminService(users, OfflineCoreDbContext.Create(Guid.NewGuid()), TimeProvider.System, currentUser);
+        return new UserAdminService(users, OfflineCoreDbContext.Create(Guid.NewGuid()));
     }
 }

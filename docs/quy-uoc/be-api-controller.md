@@ -22,6 +22,7 @@ verified: chua-doi-chieu
 > | ✅ **Bảng *dùng gì thay phép so tên* ở §4.5 khớp code** — neo ở cột *Có thật ở* (đối chiếu 2026-11-05) | — |
 > | ✅ **Lượt 1 của OpenAPI ở §8.2 và ngoại lệ tiền tố thứ hai ở §8.1 khớp code** — neo ở §8.2 (đối chiếu 2026-10-06) | Luật R11 — khai `[ProducesResponseType]` theo từng nhóm controller, ArchTest ở lượt khai cuối ([ADR-0118](../adr/0118-openapi-sinh-bang-goi-cua-aspnetcore-xem-thu-bang-scalar-chi-o-development-ide-mo-trang-scalar-bo-cong-http.md) quyết định 4) |
 > | ✅ **Quy tắc origin chung ở §7.3 và lớp 1 ở §7.2 khớp code** ([ADR-0129](../adr/0129-development-nhan-moi-cong-https-localhost-mot-ham-origin-chung-cho-cors-va-lop-1-go-kiem-cong-prestart.md)) — hàm chung: `src/BE/Core/CoreAndSkill.Core.Web/Security/OriginAllowlist.cs`, chuỗi `public static bool IsAllowed(string? origin, IEnumerable<string>? allowedOrigins, bool isDevelopment)`; CORS: `src/BE/Core/CoreAndSkill.Core.Web/DependencyInjection/CoreWebServiceCollectionExtensions.cs`, chuỗi `.SetIsOriginAllowed(originAllowlist.IsAllowed)`, không còn lời gọi `.WithOrigins(`; lớp 1: `src/BE/Core/CoreAndSkill.Core.Web/Security/AntiforgeryValidationMiddleware.cs`, chuỗi `!originAllowlist.IsAllowed(origin)`. Test: `OriginAllowlistTests.cs`, `OriginAllowlistHostTests.cs` dưới `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Security/` xanh (đối chiếu 2026-11-09) | — |
+> | ✅ **Hai đường của bộ đọc thân ở §2.4 khớp code** (đọc mã 2026-11-11) — thân không giải mã được: `src/BE/Core/CoreAndSkill.Core.Web/ExceptionHandling/CoreExceptionHandler.cs`, chuỗi `exception is DecoderFallbackException && httpContext.Request.HasJsonContentType()`; media type, `charset` không hỗ trợ: `src/BE/Core/CoreAndSkill.Core.Web/DependencyInjection/CoreWebServiceCollectionExtensions.cs`, chuỗi `GetType().Name == "UnsupportedContentTypeFilter"`. Test ghim 400 `CORE.VALIDATION.FAILED`, `fieldErrors` rỗng: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Web/ModelBindingEndpointTests.cs`, chuỗi `CreateRole_AnUndecodableUtf16Body_IsA400Envelope_WithNoFieldErrors_NeverA500` và `CreateRole_AnUnsupportedMediaTypeOrCharset_IsA400Envelope_NotA415FrameworkProblem`; phía chế độ xem: `ListViewsRawBodyEndpointTests.cs` dưới `ListViews/`. Ba lớp test xanh — kiến trúc sư chạy 2026-11-11, lọc theo tên lớp, cả `B4FilesEndpointTests` | — |
 > | Các mục còn lại chưa ai mở code ra so, nên `verified:` giữ `chua-doi-chieu` | Từng mục lật riêng lẻ khi có người đối chiếu |
 >
 > Đây là file chủ của mọi mốc `— định nghĩa gốc` bên dưới ([`../OWNERSHIP.md`](../OWNERSHIP.md) §3). File khác
@@ -155,12 +156,12 @@ Toàn bộ payload serialize theo `JsonNamingPolicy.CamelCase`, nhưng **khoá**
 | Đường | Xử lý | Ở đâu |
 | --- | --- | --- |
 | `ApiControllerBase.HandleResult` | Mọi `Result` từ handler | `Core.Web` |
-| `IExceptionHandler` của Core, nối bằng `UseExceptionHandler()` | `DbUpdateConcurrencyException` → 409 `CommonErrors.ConcurrencyConflict` — dịch ghi qua `DbContext`/`IUnitOfWork`, handler không bắt (§5.3 `be-cqrs-handler.md`); ghi qua `UserManager` đi đường khác (hàng dưới). `LoginAttemptLimitExceededException` → 429 `SecurityErrors.RateLimitExceeded` kèm `Retry-After`, §6.5. `BadHttpRequestException { StatusCode: 413 }`, hoặc `InvalidDataException` khi request là form → 400 `FileErrors.TooLarge` (thân vượt trần trong lúc đọc dở). **Client huỷ** (`RequestAborted` đã huỷ, chuỗi `InnerException` chứa `OperationCanceledException`/`IOException`) → 499, không envelope, log `Debug` — luật R10. Exception còn lại → 500 `CommonErrors.Unexpected`, không lộ chi tiết | `Core.Web` |
+| `IExceptionHandler` của Core, nối bằng `UseExceptionHandler()` | `DbUpdateConcurrencyException` → 409 `CommonErrors.ConcurrencyConflict` — dịch ghi qua `DbContext`/`IUnitOfWork`, handler không bắt (§5.3 `be-cqrs-handler.md`); ghi qua `UserManager` đi đường khác (hàng dưới). `LoginAttemptLimitExceededException` → 429 `SecurityErrors.RateLimitExceeded` kèm `Retry-After`, §6.5. `BadHttpRequestException { StatusCode: 413 }`, hoặc `InvalidDataException` khi request là form → 400 `FileErrors.TooLarge` (thân vượt trần trong lúc đọc dở). `DecoderFallbackException` khi request mang thân JSON (`HasJsonContentType`) → 400 `CommonErrors.ValidationFailed`, không `fieldErrors`, log `Debug` — thân không giải mã được theo `charset` khai, ví dụ `charset=utf-16` mang surrogate lẻ hay số byte lẻ: bộ đọc thân MVC ném ở bước model binding, trước validator; cùng ngoại lệ ở chỗ khác vẫn 500. **Client huỷ** (`RequestAborted` đã huỷ, chuỗi `InnerException` chứa `OperationCanceledException`/`IOException`) → 499, không envelope, log `Debug` — luật R10. Exception còn lại → 500 `CommonErrors.Unexpected`, không lộ chi tiết | `Core.Web` |
 | `IdentityConcurrency.DetectConflict` (ghi qua `UserManager`) | 409 `CommonErrors.ConcurrencyConflict` — **không** qua `IExceptionHandler`: `UserStore` tự bắt `DbUpdateConcurrencyException` bên trong, `DetectConflict` đọc mã `"ConcurrencyFailure"` rồi forward qua `Result` bình thường (`ApiControllerBase.HandleResult`, hàng đầu bảng) — [`06-concurrency-control.md`](../wiki-core/be/06-concurrency-control.md) §6.1 | `Core.Infrastructure` |
 | `OnRedirectToLogin` của cookie scheme | 401 `SecurityErrors.NotAuthenticated` — chưa đăng nhập hoặc phiên hết hạn; mọi `ChallengeResult` đi qua đây | `Core.Web`, §7.4 |
 | `OnRedirectToAccessDenied` của cookie scheme | 403 `SecurityErrors.Forbidden` — mọi `ForbidResult` đi qua đây | `Core.Web`, §7.4 |
 | `AntiforgeryValidationMiddleware` | 403 `SecurityErrors.OriginRejected` — request ghi mang `Origin` ngoài allowlist; 403 `SecurityErrors.CsrfRejected` — thiếu hoặc sai `X-XSRF-TOKEN`. Chặn trước khi tới phân quyền | `Core.Web`, §7.2 |
-| `ModelBindingProblemFactory` | Body không parse được, kiểu sai, thiếu tham số bắt buộc — lỗi xảy ra **trước** khi vào action. Trường **trong** body bị thiếu/rỗng không thuộc hàng này: đó là việc của validator (`CORE.VALIDATION.REQUIRED`) | `Core.Web` |
+| `ModelBindingProblemFactory` | Body không parse được, kiểu sai, thiếu tham số bắt buộc — lỗi xảy ra **trước** khi vào action. Cả media type hay `charset` mà bộ đọc thân không hỗ trợ (`text/plain`, `application/xml`, `charset=latin1`, `utf-32`, tên bịa): 400 `CORE.VALIDATION.FAILED`, không `fieldErrors`, **không** 415 — `AddControllers` gỡ `UnsupportedContentTypeFilter` của MVC, bộ lọc vốn trả 415 `application/problem+json` trước khi lỗi tới đây. Status 400 vì suy từ `type` theo §1.1. Tiền lệ envelope thay ProblemDetails của framework: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Web/B4FilesEndpointTests.cs`, chuỗi `Upload_ABodyThatIsNotMultipart_Returns400_AsAnEnvelope_NotAFrameworkProblemDocument`. Trường **trong** body bị thiếu/rỗng không thuộc hàng này: đó là việc của validator (`CORE.VALIDATION.REQUIRED`) | `Core.Web` |
 | `UploadSizeLimitAttribute` | 400 `FileErrors.TooLarge` — `Content-Length` khai vượt trần, chặn trước khi đọc thân | `Core.Web` |
 | `OnRejected` của rate limiter | 429 `SecurityErrors.RateLimitExceeded` — request bị chặn **trước** khi tới action nào, nên không có `Result` để bọc | `Core.Web`, §6 |
 | `PasswordChangeRequiredMiddleware` | 403 `SecurityErrors.PasswordChangeRequired` — chặn trước khi vào action, xem [`be-architecture.md`](be-architecture.md) §3.1. Đọc cờ từ claim `CoreClaimTypes.MustChangePassword` (§7.4), **không** truy DB; cờ trong cookie chỉ đổi khi cookie được cấp lại sau đổi mật khẩu | `Core.Web` |
@@ -236,7 +237,7 @@ trong ba mức (luật S11 ở [`../RULES.md`](../RULES.md),
 | Attribute | Dùng cho | Kiểm gì |
 | --- | --- | --- |
 | `[RequirePermission("<code>")]` | Endpoint nghiệp vụ của đơn vị | Khoá quyền qua `IPermissionChecker` — ma trận vai trò, hoặc cờ `has_permission_bypass` (§4.3) |
-| `[RequireSystemOperator]` | Khu quản trị hệ thống — [`../adr/0017-khu-quan-tri-he-thong.md`](../adr/0017-khu-quan-tri-he-thong.md) | Cờ `is_system_operator` của tài khoản. **Không** đi qua ma trận quyền |
+| `[RequireSystemOperator]` | Endpoint chỉ tài khoản vận hành được gọi — [`../adr/0017-khu-quan-tri-he-thong.md`](../adr/0017-khu-quan-tri-he-thong.md). 🚧 Sau [ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): chỉ còn vào, ra chế độ làm việc trong đơn vị ([`../contracts/tenants.md`](../contracts/tenants.md) §7); khu Đơn vị chuyển sang `[RequirePermission]` với khoá đặc quyền `core.tenant.manage` — chỉ tài khoản vận hành có khoá đó, nên menu, tuyến, endpoint gác chung một cơ chế | Cờ `is_system_operator` của tài khoản. **Không** đi qua ma trận quyền |
 | `[AuthenticatedOnly("<lý do>")]` | Endpoint **của bản thân**: hồ sơ, đổi mật khẩu, `me`, đăng xuất | Chỉ cần đã đăng nhập. Chuỗi lý do bắt buộc — người review đọc được ngay tại chỗ vì sao endpoint này không đòi quyền |
 
 S11 bắt cả ca không khai mức nào lẫn ca khai hai mức — bằng ArchTest, lúc build.
@@ -284,7 +285,7 @@ Permission key có khuôn `<tài nguyên>.<hành động>`, khai bằng hằng s
 public static class CorePermissions
 {
     public const string UserRead  = "core.user.read";
-    public const string UserWrite = "core.user.write";
+    public const string UserCreate = "core.user.create";
     // …
 }
 ```
@@ -301,6 +302,8 @@ Ma trận sống trong DB, không trong code:
 
 Tên bảng số **ít** ([`../database/schema-core.md`](../database/schema-core.md) §2.1). `IPermissionChecker` tra qua
 ba bảng đó theo vai trò của người dùng.
+
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 4, 19). Sẽ thành: `IPermissionChecker` có **hai** nhánh bỏ qua ma trận — cờ bypass như dưới nhưng **trừ** khoá đặc quyền, và tài khoản vận hành: đang làm việc trong một đơn vị thì tập quyền hiệu lực là toàn danh mục, ngoài chế độ đó đúng khoá đặc quyền `core.tenant.manage`. Nhánh vai trò bỏ qua mọi khoá đặc quyền. Có thật hôm nay: đoạn dưới.
 
 **Cờ `has_permission_bypass` là nhánh DUY NHẤT bỏ qua ma trận**
 ([ADR-0021](../adr/0021-hai-co-dac-quyen-la-hai-cot-loai-tru.md)):
@@ -688,6 +691,31 @@ chối ở **request kế tiếp** — kể cả quản trị đặt lại hộ 
 ([ADR-0029](../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md)).
 Hiện thực ở `Core.Infrastructure` gọi `UserManager.UpdateSecurityStampAsync` **tường minh** trong chính
 thao tác đó. **Mở khoá không đổi stamp.** Hợp đồng: [`../contracts/users.md`](../contracts/users.md) §8, §9.
+
+**Thao tác nào làm phiên nào hết hiệu lực** ([ADR-0160](../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md)):
+
+| Thao tác | Phiên hết hiệu lực | Cơ chế |
+| --- | --- | --- |
+| Tự đăng xuất | Mọi phiên của chính mình, trên mọi máy | Xoay stamp, rồi xoá cookie của trình duyệt đang gọi |
+| Quản trị buộc đăng xuất | Mọi phiên của tài khoản đích | Xoay stamp |
+| Tự đổi mật khẩu, đổi mật khẩu bắt buộc | Mọi phiên khác; phiên đang gọi được cấp lại cookie | Identity xoay stamp |
+| Khoá; đặt lại mật khẩu hộ; khôi phục quản trị đơn vị | Mọi phiên của tài khoản đích | Xoay stamp |
+| Xoá | Mọi phiên của tài khoản đích | Xoay stamp, cộng bộ lọc xoá mềm |
+| Ngưng đơn vị | Mọi phiên của đơn vị | Phép 2 ở trên |
+| Mở khoá; đổi vai trò, quyền; bỏ cờ bypass; sửa email, họ tên | Không phiên nào | Quyền đọc lại ở mỗi request |
+
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đối chiếu 2026-11-18): hai hàng đầu có mã, **test chưa chạy**.
+>
+> | Có thật hôm nay | Sẽ thành |
+> | --- | --- |
+> | `LogoutCommand`, `POST /users/{id}/revoke-sessions` gọi `IIdentityService.RevokeSessionsAsync` — `src/BE/Core/CoreAndSkill.Core.Infrastructure/Identity/IdentityService.cs`, hàm `RevokeSessionsAsync(`; đổi mật khẩu trong chế độ làm việc cấp lại cookie không mang claim đơn vị đang làm việc | Test `SessionRevocationDatabaseTests`, `IdentityServiceRevokeSessionsTests` xanh |
+
+**Mọi phép xoay stamp đi qua `UserManager.UpdateSecurityStampAsync`, đổi cả `concurrency_stamp`.** Không `ExecuteUpdate`
+riêng cột `security_stamp`: `UserStore.UpdateAsync` của Identity ghi lại mọi cột của thực thể đã đọc, nên một lượt sửa tài
+khoản đọc trước lúc xoay rồi lưu sau đó sẽ ghi đè stamp mới bằng stamp cũ — phiên đã huỷ sống lại, không lỗi nào báo. Xung
+đột ở phép xoay: đọc lại, thử lại **một** lần. Đăng xuất **luôn** xoá cookie, kể cả khi phép xoay hỏng. Tài khoản vận hành
+đang làm việc trong một đơn vị xoay ở **đơn vị gốc**. Ngày có cache cho phép kiểm stamp, phép xoay xoá mục cache trong cùng
+thao tác.
 
 **Gia hạn ở mọi request mang phiên hợp lệ.** Mốc hết hạn tính từ request gần nhất qua được phép kiểm phiên.
 Cơ chế: `ShouldRenew = true` sau khi phép kiểm qua. **Không** dựa vào `SlidingExpiration`. Request mà handler trả

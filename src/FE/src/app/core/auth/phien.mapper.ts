@@ -15,6 +15,7 @@ export function sangNguoiDungHienTai(dto: PhienDto): NguoiDungHienTai {
     preferredLanguage: dto.preferredLanguage,
     tenantCode: dto.tenantCode,
     tenantName: dto.tenantName,
+    workingTenant: dto.workingTenant,
     quyen: dto.permissions,
   };
 }

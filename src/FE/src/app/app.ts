@@ -3,14 +3,15 @@ import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { LoiTaiPhanMaService } from './core/navigation/loi-tai-phan-ma';
-import { ButtonComponent } from './shared/components/button/button.component';
-import { EmptyStateComponent } from './shared/components/empty-state/empty-state.component';
-import { ToastComponent } from './shared/ui/toast/toast.component';
+import { ToastService } from './core/toast/toast.service';
+import { CoreButton } from './shared/components/button/public-api';
+import { CoreEmptyState } from './shared/components/empty-state/public-api';
+import { CoreToastList } from './shared/components/toast-host/toast.component';
 import { UnsavedChangesDialogComponent } from './platform/shell/unsaved-changes-dialog/unsaved-changes-dialog.component';
 
 /**
  * Gốc bootstrap của app — KHÔNG phải `platform/shell` (khung thật có sidebar/topbar, thuộc F2).
- * `<app-unsaved-changes-dialog>` (F2, ADR-0040) đứng cạnh `<app-toast>`: cùng khuôn hộp thoại
+ * `<app-unsaved-changes-dialog>` (F2, ADR-0040) đứng cạnh `<core-toast>`: cùng khuôn hộp thoại
  * toàn app dựng MỘT lần ở gốc, đọc registry của `core/` — quy-uoc/fe-routing-guard.md §4.1.
  */
 @Component({
@@ -19,9 +20,9 @@ import { UnsavedChangesDialogComponent } from './platform/shell/unsaved-changes-
   imports: [
     RouterOutlet,
     TranslatePipe,
-    ButtonComponent,
-    EmptyStateComponent,
-    ToastComponent,
+    CoreButton,
+    CoreEmptyState,
+    CoreToastList,
     UnsavedChangesDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,4 +36,6 @@ export class App {
    * nó ở gói theo tuyến thì nó hỏng cùng lúc với thứ nó báo.
    */
   protected readonly loiTaiPhanMa = inject(LoiTaiPhanMaService);
+  /** Danh sách toast do service giữ; `<core-toast>` là component dumb nên nơi ghép này nối hai bên. */
+  protected readonly toast = inject(ToastService);
 }

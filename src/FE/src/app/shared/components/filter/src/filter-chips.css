@@ -1,0 +1,183 @@
+/* Hàng chip điều kiện đang áp (Design/Components/Filter.md). MỘT dòng, không xuống dòng, không cuộn ngang: chip tràn
+   gộp thành chip "+N" (`filter-chips.ts`, `tinhLai`). Chip là viên thuốc nền `--core-filter-chip-bg`, nút gỡ tròn ở
+   cuối; rê chuột đổi nền tức thì (DESIGN.md §7). */
+@layer core.components {
+  .core-filter-chips-host {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .core-filter-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--core-space-gap-md);
+    min-inline-size: 0;
+    block-size: var(--core-filter-chip-height, 1.5rem);
+    overflow: hidden;
+  }
+
+  .core-filter-chips__list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    gap: var(--core-space-gap-md);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .core-filter-chips__item {
+    display: flex;
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  /* Đang đo bề rộng tự nhiên của chip (`tinhLai`): bỏ trần theo hàng. */
+  .core-filter-chips[data-do] .core-filter-chips__item,
+  .core-filter-chips[data-do] .core-filter-chip {
+    max-inline-size: none;
+  }
+
+  .core-filter-chips__item[hidden],
+  .core-filter-chips__more[hidden] {
+    display: none;
+  }
+
+  .core-filter-chip,
+  .core-filter-chips__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--core-filter-chip-height, 1.5rem);
+    padding-inline: var(--core-space-inset-sm);
+    border: 0;
+    border-radius: var(--core-filter-chip-radius, var(--core-radius-pill));
+    background: var(--core-filter-chip-bg, var(--core-color-bg-subtle));
+    color: var(--core-filter-chip-text, var(--core-color-text-default));
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-label-xs-size);
+    font-weight: var(--core-typography-label-xs-weight);
+    line-height: var(--core-typography-leading);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .core-filter-chip {
+    --core-icon-size: var(--core-size-icon-xs);
+    max-inline-size: 100%;
+    padding-inline-end: var(--core-space-gap-xs);
+  }
+
+  /* Phần tên điều kiện giữ nguyên, phần giá trị cắt bằng dấu ba chấm; `title` mang chữ đầy đủ. */
+  .core-filter-chip__ten {
+    flex: none;
+  }
+
+  .core-filter-chip__gia-tri {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Nút gỡ tròn: vùng bấm là cả chip (một điểm dừng Tab, cao tối thiểu 24px). */
+  .core-filter-chip__go {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--core-size-icon-md);
+    block-size: var(--core-size-icon-md);
+    border-radius: var(--core-radius-pill);
+    color: var(--core-color-icon-subtle);
+  }
+
+  .core-filter-chips__more {
+    flex: none;
+    justify-content: center;
+    min-inline-size: 2.5ch;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .core-filter-chips__clear {
+    flex: none;
+    block-size: var(--core-size-control-sm);
+    padding-inline: var(--core-space-inset-sm);
+    border: 0;
+    border-radius: var(--core-filter-chip-radius, var(--core-radius-pill));
+    background: transparent;
+    color: var(--core-color-text-link);
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-label-xs-size);
+    font-weight: var(--core-typography-label-xs-weight);
+    line-height: var(--core-typography-leading);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .core-filter-chip:hover .core-filter-chip__go {
+      background: var(--core-color-bg-subtle-hover);
+    }
+
+    .core-filter-chips__more:hover {
+      background: var(--core-color-bg-subtle-hover);
+    }
+
+    .core-filter-chips__clear:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .core-filter-chip:focus-visible,
+  .core-filter-chips__more:focus-visible,
+  .core-filter-chips__clear:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
+  }
+
+  /* Popover danh sách chip còn lại của "+N": lớp nổi bo --core-radius-overlay, một bóng, không lớp nền. */
+  .core-filter-chips__pane {
+    display: flex;
+    max-inline-size: calc(100vw - 2 * var(--core-space-inset-lg));
+    margin-block: var(--core-space-gap-xs);
+    padding: var(--core-space-inset-sm);
+    border-radius: var(--core-radius-overlay);
+    background: var(--core-color-bg-surface-raised);
+    box-shadow: var(--core-elevation-pop);
+  }
+
+  .core-filter-chips__pane:focus {
+    outline: none;
+  }
+
+  .core-filter-chips__pane-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--core-space-gap-sm);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .core-filter-chips__pane-list > li {
+    display: flex;
+    max-inline-size: 100%;
+  }
+
+  @media (forced-colors: active) {
+    .core-filter-chips__pane {
+      outline: var(--core-border-width-default) solid CanvasText;
+    }
+
+    .core-filter-chip,
+    .core-filter-chips__more {
+      outline: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

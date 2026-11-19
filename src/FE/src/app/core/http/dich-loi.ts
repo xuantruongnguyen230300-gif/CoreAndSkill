@@ -10,9 +10,26 @@ import { laLoiXuyenSuot } from './loi-xuyen-suot';
  */
 const KHOA_DU_PHONG = 'loi.CORE.CLIENT.UNKNOWN_ERROR_CODE';
 
+/** Khối tuỳ chọn trong câu dịch: `[[ … {{Tham}} … ]]`. */
+const KHOI_TUY_CHON = /\[\[([^\]]*)\]\]/g;
+/** Chỗ giữ tham số còn nguyên sau khi dịch — tham số không tới. */
+const THAM_SO_CON_NGUYEN = /\{\{\s*\w+\s*\}\}/;
+
+/**
+ * Một câu dịch viết được MỘT khối tuỳ chọn cho tham số mà BE chỉ gửi khi có (`messageParams` "khoá vắng khi rỗng",
+ * ví dụ `CORE.IMPORT.COLUMNS_MISMATCH`): `Tệp không khớp mẫu.[[ Thiếu cột: {{MissingColumns}}.]]`. Khối nào còn nguyên chỗ
+ * giữ `{{…}}` sau khi dịch — tham số không tới — thì bỏ cả khối; khối đủ tham số thì chỉ gỡ dấu `[[ ]]`. ngx-translate không
+ * có cú pháp điều kiện, và để lại `{{MissingColumns}}` trên màn là lộ khoá kỹ thuật.
+ */
+export function giaiKhoiTuyChon(cau: string): string {
+  return cau
+    .replace(KHOI_TUY_CHON, (_, noi: string) => (THAM_SO_CON_NGUYEN.test(noi) ? '' : noi))
+    .trim();
+}
+
 /**
  * Tra bảng dịch theo mã; đường lùi là câu BE gửi kèm — ba bậc của 08-i18n.md §5.4. Dùng chung bởi
- * `errorInterceptor` (toast) VÀ bởi các màn tự hiện lỗi ở khu lỗi riêng (đăng nhập, đổi mật khẩu,
+ * `errorInterceptor` (hộp thông báo lỗi) VÀ bởi các màn tự hiện lỗi ở khu lỗi riêng (đăng nhập, đổi mật khẩu,
  * hồ sơ) — một hàm, một chỗ, tránh hai bản dịch mã lỗi lệch nhau.
  *
  * `status` BẮT BUỘC, không có giá trị mặc định: một lời gọi quên truyền phải lỗi biên dịch, không
@@ -37,7 +54,7 @@ export function dichLoi(
   const khoa = `loi.${body.error.code}`;
   const cau = translate.instant(khoa, { ...(body.error.messageParams ?? {}), ...thamSoThem });
   if (cau !== khoa) {
-    return cau;
+    return giaiKhoiTuyChon(cau);
   }
   // Bậc 2 chỉ khi BE gửi câu thật; rỗng/chỉ khoảng trắng rơi xuống bậc 3 (08-i18n.md §5.4).
   const cauBe = body.error.message;
@@ -48,8 +65,8 @@ export function dichLoi(
 
 /**
  * Câu cho chỗ hiện lỗi RIÊNG của màn gọi thẳng `dichLoi` — khu lỗi đăng nhập, toast màn tự bắn khi
- * request mang `BO_QUA_TOAST_LOI`: `null` với lớp lỗi xuyên suốt (`laLoiXuyenSuot`), vì interceptor
- * đã toast nó kèm `traceId`; mọi lỗi khác như `dichLoi`. Màn có form hoặc hộp dùng `applyFormFailure`
+ * request mang `MAN_TU_HIEN_LOI`: `null` với lớp lỗi xuyên suốt (`laLoiXuyenSuot`), vì interceptor
+ * đã mở hộp lỗi cho nó kèm `traceId`; mọi lỗi khác như `dichLoi`. Màn có form hoặc hộp dùng `applyFormFailure`
  * / `fieldErrorsText` ở `shared/forms/` — hai hàm đó cùng luật.
  */
 export function dichLoiChoMan(translate: TranslateService, loi: ApiFailureError): string | null {

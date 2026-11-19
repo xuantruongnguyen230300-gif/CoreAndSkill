@@ -1,0 +1,40 @@
+// Mặc định của token tầng component `table` (fe-ui-conventions.md §3.7; Design/Components/Table.md mục *Token dùng*;
+// kích thước hàng ở DESIGN.md §5.1). Chỉ biến Sass, không phát CSS. Dùng chung cho `table.scss`, `columns.scss`.
+
+// Nền, chữ, vạch
+$bg: var(--core-table-bg, var(--core-color-bg-surface));
+$header-bg: var(--core-table-header-bg, var(--core-color-bg-surface));
+$header-text: var(--core-table-header-text, var(--core-color-text-subtle));
+$row-border: var(--core-table-row-border, var(--core-color-border-subtle));
+
+// Liên kết trong ô (lối vào chi tiết ở ô định danh): màu liên kết, không gạch chân; rê hoặc focus bàn phím thì gạch chân
+$link-text: var(--core-table-link-text, var(--core-color-text-link));
+$link-text-hover: var(--core-table-link-text-hover, var(--core-color-text-link-hover));
+
+// Kích thước: hàng và tiêu đề là sàn, hàng xuống dòng thì giãn
+$row-height: var(--core-table-row-height, var(--core-size-row-md));
+$header-height: var(--core-table-header-height, var(--core-size-row-header));
+$scroll-min-height: var(--core-table-scroll-min-height, var(--core-layout-scroll-region-min));
+
+// Hàng: rê chuột rất nhẹ, chọn, đang mở
+$row-bg-hover: var(--core-table-row-bg-hover, var(--core-color-bg-surface-hover));
+$row-bg-selected: var(--core-table-row-bg-selected, var(--core-color-bg-selected));
+$row-bg-selected-hover: var(
+  --core-table-row-bg-selected-hover,
+  var(--core-color-bg-selected-hover)
+);
+$row-bg-current: var(--core-table-row-bg-current, var(--core-color-bg-surface-hover));
+$row-current-indicator: var(--core-table-row-current-indicator, var(--core-color-border-selected));
+
+// Dải tô sáng đầu hàng (`tr[data-highlight]`)
+$row-indicator-width: var(--core-table-row-indicator-width, var(--core-space-inset-xs));
+$row-highlight-danger: var(--core-table-row-highlight-danger, var(--core-color-border-danger));
+$row-highlight-warning: var(--core-table-row-highlight-warning, var(--core-color-border-warning));
+$row-highlight-success: var(--core-table-row-highlight-success, var(--core-color-border-success));
+$row-highlight-info: var(--core-table-row-highlight-info, var(--core-color-border-info));
+
+// Cột ghim, sắp xếp, hàng giữ chỗ
+$sticky-divider: var(--core-table-sticky-divider, var(--core-color-border-strong));
+$sort-icon: var(--core-table-sort-icon, var(--core-color-icon-subtle));
+$sort-icon-active: var(--core-table-sort-icon-active, var(--core-color-icon-primary));
+$placeholder-bg: var(--core-table-placeholder-bg, var(--core-color-bg-placeholder));

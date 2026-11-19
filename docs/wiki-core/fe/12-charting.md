@@ -6,11 +6,11 @@ verified: 2026-11-05
 
 # 12. Biểu đồ
 
-> 📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG** (đối chiếu cả tệp 2026-11-05, chỉ bằng đọc mã: `src/FE/src/app/shared/ui/` chưa có `chart`, `src/FE/package.json` chưa có thư viện biểu đồ) — **trừ bảng màu biểu đồ**, đã có trong token: hàng ✅ CÓ THẬT ở §10. Với riêng chủ đề này còn thêm một tầng nữa: **Core cấp component biểu đồ, nhưng KHÔNG gắn sẵn thư viện biểu đồ nào vào bundle khởi động**. Xem §2.
+> 📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG** (đối chiếu 2026-11-10, chỉ bằng đọc mã: `src/FE/src/app/` chưa có component biểu đồ, `src/FE/package.json` chưa có thư viện biểu đồ, `src/FE/src/styles/` không khai token `--chart-*`). Với riêng chủ đề này còn thêm một tầng nữa: **component biểu đồ thuộc Core, nhưng KHÔNG gắn sẵn thư viện biểu đồ nào vào bundle khởi động**. Xem §2.
 >
-> 📖 Component: [`../../Design/Components/Chart.md`](../../Design/Components/Chart.md) · Giá trị màu: [`../../Design/DESIGN.md`](../../Design/DESIGN.md) §2.8 · Quyết định và ba ràng buộc: [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md).
+> 📖 Quyết định và ba ràng buộc: [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md) · Spec `Chart` đã rút theo TK-D8, chờ thiết kế bên NXT: [`../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 5 · Giá trị màu: [`../../Design/DESIGN.md`](../../Design/DESIGN.md).
 >
-> Câu *"vẽ biểu đồ bằng gì"* đã có trả lời ở `Chart.md`, mục *Nền*. File này giữ lý lẽ quanh câu trả lời đó: vì sao thư viện không vào bundle khởi động (§2), hỏi gì khi xét lại lựa chọn (§3), và phần tiếp cận (§4).
+> Câu *"vẽ biểu đồ bằng gì"* chưa có trả lời: chưa có thiết kế trong `docs/Design/`, và bọc một thư viện ngoài thì mỗi ca một ADR (ADR-0131 quyết định 6). File này giữ lý lẽ quanh câu hỏi đó: vì sao thư viện không vào bundle khởi động (§2), hỏi gì khi chọn thư viện (§3), và phần tiếp cận (§4).
 
 ---
 
@@ -47,7 +47,7 @@ Các màn Core là các route khai ở `src/FE/src/app/app.routes.ts` và các t
 Một biểu đồ luôn gắn với một câu hỏi nghiệp vụ cụ thể: xu hướng của *cái gì*, phân bố theo *tiêu chí nào*. Đó là kiến thức của module. Nếu Core **cài sẵn thư viện biểu đồ vào bundle khởi động**, hai chuyện xảy ra:
 
 1. **Core gánh một phụ thuộc cho một tính năng nó không dùng** — mỗi lần nâng Angular lại phải kiểm tính tương thích của một thư viện không màn Core nào chạm tới ([`16-nen-tang-va-nang-cap.md`](16-nen-tang-va-nang-cap.md) §3).
-2. **Mọi dự án trả giá bundle cho một tính năng phần lớn trong số đó không bật.** Mọi biến thể của [`../../Design/Components/Chart.md`](../../Design/Components/Chart.md) trừ `line` đều vẽ bằng HTML/CSS bên trong lớp bọc và không cần thư viện nào.
+2. **Mọi dự án trả giá bundle cho một tính năng phần lớn trong số đó không bật.** Nhiều dạng biểu đồ vẽ được bằng HTML/CSS và không cần thư viện nào.
 
 **Lập luận thứ hai có thêm một vế rủi ro** — component biểu đồ dùng chung sẽ tiến hoá theo nhu cầu của module đầu tiên, mang tên gọi và đơn vị của module đó. Rủi ro đó có thật, và nó được chặn bằng một ràng buộc thay vì bằng việc không có component: [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md) ràng buộc 3 cấm từ vựng nghiệp vụ trong ba component đó, và *Điều kiện lật* của ADR coi lần rò thứ ba là dấu hiệu phải xem lại toàn bộ quyết định.
 
@@ -65,26 +65,26 @@ Lập luận thường gặp là: cài sẵn thì module đầu tiên khỏi ph�
 
 ### 2.4 Điều kiện để cài THƯ VIỆN
 
-> 🔄 **Mục này đã đổi phạm vi cùng §2.2.** Nó từng nói cả chỗ đặt *component*; [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md) lật vế đó — component ở Core, tại [`../../Design/Components/Chart.md`](../../Design/Components/Chart.md). Điều kiện dưới đây chỉ còn áp cho **thư viện**.
+> 🔄 **Mục này đã đổi phạm vi cùng §2.2.** Nó từng nói cả chỗ đặt *component*; [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md) lật vế đó — component ở Core. Điều kiện dưới đây chỉ còn áp cho **thư viện**.
 
-Thư viện đã chọn: component biểu đồ của PrimeNG cho biến thể `line` ([`../../Design/Components/Chart.md`](../../Design/Components/Chart.md) mục *Nền*). Nó vẽ bằng `chart.js`, gói phải thêm vào phụ thuộc lúc cài (`Chart.md` §Cần chốt, câu 4).
+Chưa chọn thư viện nào. Chọn bằng một ADR riêng — thêm phụ thuộc ngoài, mỗi ca một ADR ([`../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 6); tiêu chí ở §3.
 
-Cài khi màn **đầu tiên** dùng biến thể `line` thật sự cần, và khi đó:
+Cài khi màn **đầu tiên** cần một dạng biểu đồ mà HTML/CSS không vẽ được, và khi đó:
 
 - Phụ thuộc được cài kèm lý do ghi ngay cạnh chỗ khai.
-- **Nạp theo yêu cầu, không vào bundle khởi động** — ADR-0019 ràng buộc 1. Dự án không vẽ đường không tải một byte nào của nó.
-- Mọi biến thể `Chart` trừ `line` vẽ bằng HTML/CSS bên trong cùng lớp bọc `shared/ui/chart` và **không** chạm tới thư viện này.
+- **Nạp theo yêu cầu, không vào bundle khởi động** — ADR-0019 ràng buộc 1. Dự án không dùng dạng đó không tải một byte nào của nó.
+- Dạng vẽ được bằng HTML/CSS nằm trong cùng component biểu đồ và **không** chạm tới thư viện này.
 
 ---
 
 ## 3. Chọn thư viện thế nào — tiêu chí, không phải tên
 
-Lựa chọn đã có (§2.4) và nó đỗ câu 1. Bảng dưới là các câu phải hỏi lại nếu xét đổi thư viện, theo thứ tự này — ba câu đầu thường đã loại được phần lớn ứng viên. Câu 4 và 5 là cái giá của lựa chọn hiện tại: PrimeNG vẽ trên canvas, màu nạp bằng script (`Chart.md` mục *Nền*).
+Chưa có lựa chọn (§2.4). Bảng dưới là các câu phải hỏi khi chọn, theo thứ tự này — ba câu đầu thường đã loại được phần lớn ứng viên.
 
 | # | Câu hỏi | Vì sao hỏi trước |
 | --- | --- | --- |
-| 1 | Thư viện UI đang dùng đã có component biểu đồ chưa? | Nếu có, dùng nó là tránh được một phụ thuộc nữa và một hệ theme nữa |
-| 2 | Nó có bọc được sau `shared/ui` không? | Nếu không bọc được thì luật F5 bị vi phạm ngay từ đầu |
+| 1 | `docs/Design/` đã có spec cho dạng biểu đồ đó chưa? | Có thì tự dựng theo spec như mọi component — có khi không cần thư viện nào, và không thêm một hệ theme nữa |
+| 2 | Nó có bọc được sau component biểu đồ của Core không — kiểu, sự kiện, tên slot của thư viện không lọt ra ngoài? | Không bọc được thì màn phụ thuộc thẳng vào thư viện, và đổi thư viện là sửa mọi màn (ADR-0131 quyết định 6) |
 | 3 | Nó nặng bao nhiêu, và có tải theo nhu cầu được không? | Biểu đồ hiếm khi ở màn đầu tiên; nó phải nằm trong lazy chunk |
 | 4 | Nó nhận màu từ biến CSS được không? | Nếu phải truyền mã màu cứng thì hệ token bị chọc thủng ở đúng chỗ nhiều màu nhất |
 | 5 | Vẽ bằng canvas hay SVG? | Quyết định thẳng khả năng tiếp cận — §4 |
@@ -193,7 +193,7 @@ Ba ràng buộc nếu có mức thay đổi: nói rõ **so với kỳ nào**; **
 
 ## 9. Kiểm chứng — dùng khi biểu đồ đầu tiên ra đời
 
-- [ ] Thư viện biểu đồ chỉ được import trong lớp bọc `shared/ui/chart` (thư mục theo cột Nền, [`05-component-library.md`](05-component-library.md) §3), phụ thuộc khai kèm lý do; `core/` và mọi màn không nhắc tới nó
+- [ ] Thư viện biểu đồ chỉ được import trong component biểu đồ — thư mục và luật giới hạn chỗ import do ADR chọn thư viện chốt (ADR-0131 quyết định 6) —, phụ thuộc khai kèm lý do; `core/` và mọi màn không nhắc tới nó
 - [ ] Biểu đồ nằm trong lazy chunk, không trong bundle khởi động
 - [ ] Màu biểu đồ đến từ token, đổi theo chế độ sáng/tối
 - [ ] Có câu tóm tắt kết luận, tính từ chính dữ liệu đang vẽ
@@ -206,16 +206,16 @@ Ba ràng buộc nếu có mức thay đổi: nói rõ **so với kỳ nào**; **
 
 ## 10. §Áp dụng — Core này có gì, cố ý thiếu gì
 
-> Đối chiếu với `src/` ngày 2026-11-05, chỉ bằng đọc mã: hàng ghi ✅ CÓ THẬT có neo ở cột *Ghi chú*; hàng ghi 📐 là đích đến đã có đặc tả ở `docs/Design/`, chưa thi công — không phải nợ. Ý nghĩa ký hiệu: [`../README.md`](../README.md) §9.
+> Đối chiếu với `src/` ngày 2026-11-10, chỉ bằng đọc mã: không hàng nào ✅ CÓ THẬT; hàng ghi 📐 là đích đến chưa thi công — không phải nợ. Ý nghĩa ký hiệu: [`../README.md`](../README.md) §9.
 
 | Hạng mục | Trạng thái | Ghi chú |
 | --- | --- | --- |
-| Cài thư viện biểu đồ, sau lớp bọc `shared/ui/chart` | ❌ chưa | Điều kiện: màn đầu tiên dùng biến thể `line` thật sự cần (§2.4). Thư viện đã chọn ở `Chart.md` — component biểu đồ của PrimeNG |
-| Component biểu đồ **thuộc Core** | 📐 đích đến — chưa thi công | [`../../Design/Components/Chart.md`](../../Design/Components/Chart.md) mang nhãn 📐, code chưa có. Điều kiện cấp bởi [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md), **đi trước** ngưỡng hai module — cái giá ghi ở mục *Hệ quả tiêu cực* của ADR |
-| Hai lớp bù tiếp cận cho biểu đồ | 📐 đích đến — chưa thi công | `Chart.md` bắt buộc bảng số liệu tương đương ngay ở mục *Khi nào dùng*, và bắt nhãn số hiện rõ cho ba màu dưới ngưỡng tương phản (§4.1); code chưa có |
-| Bảng màu biểu đồ trong hệ token | ✅ CÓ THẬT 2026-11-05 | [`../../Design/DESIGN.md`](../../Design/DESIGN.md) §2.8 — `--chart-1`…`--chart-8`, thang mức độ, dải hai chiều, đã chạy qua phép kiểm bằng máy ở cả hai theme (§4.3). Neo: `src/FE/src/styles/_tokens.scss` — chuỗi `--chart-1:` ở cả khối `:root` lẫn `@mixin dark-tokens` |
+| Cài thư viện biểu đồ, sau component biểu đồ của Core | ❌ chưa | Điều kiện: màn đầu tiên cần một dạng biểu đồ HTML/CSS không vẽ được, và một ADR chọn thư viện (§2.4) |
+| Component biểu đồ **thuộc Core** | ❌ chưa | Điều kiện: NXT Design có thiết kế biểu đồ — spec `Chart` đã rút theo TK-D8 ([`../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 5); dựng lại thì chép từ bản NXT. Thuộc Core theo [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md), **đi trước** ngưỡng hai module — cái giá ghi ở mục *Hệ quả tiêu cực* của ADR |
+| Hai lớp bù tiếp cận cho biểu đồ | 📐 đích đến — chưa thi công | §4.1 — câu tóm tắt tính từ dữ liệu và bảng số liệu thay thế; spec biểu đồ khi dựng lại phải mang cả hai. Code chưa có |
+| Bảng màu biểu đồ trong hệ token | ❌ chưa | Điều kiện: có spec biểu đồ trong `docs/Design/` — bảng màu đi cùng nó vào [`../../Design/DESIGN.md`](../../Design/DESIGN.md) (§4.3). `src/FE/src/styles/` không khai token `--chart-*` theo [`../../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](../../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 7; ca ghim sự vắng mặt: `src/FE/src/app/core/theme/token-core.spec.ts`, chuỗi `expect(giaTri('--chart-1')).toBe('');` |
 | Kéo và thu phóng biểu đồ | ❌ chưa | Điều kiện: giảm số điểm và đổi loại biểu đồ đều không đủ (§5) |
-| Thư viện biểu đồ trong **bundle khởi động** | ❌ loại, không hoãn `K33` | §2.2, §2.3 — mọi biến thể trừ `line` vẽ bằng HTML/CSS, nên cài sẵn là bắt mọi dự án trả giá cho thứ phần lớn không bật. ADR-0019 ràng buộc 1 |
+| Thư viện biểu đồ trong **bundle khởi động** | ❌ loại, không hoãn `K33` | §2.2, §2.3 — nhiều dạng biểu đồ vẽ được bằng HTML/CSS, nên cài sẵn là bắt mọi dự án trả giá cho thứ phần lớn không bật. ADR-0019 ràng buộc 1 |
 | Biểu đồ không trả lời câu hỏi nào | ❌ loại, không hoãn `K34` | §1 — chiếm màn hình và tốn bảo trì |
 | Trục giá trị cắt gốc mà không đánh dấu | ❌ loại, không hoãn `K35` | §6 — bóp méo dữ liệu |
 | Màu là kênh thông tin duy nhất | ❌ loại, không hoãn `K36` | §4.2 |
@@ -230,7 +230,7 @@ Ba ràng buộc nếu có mức thay đổi: nói rõ **so với kỳ nào**; **
 | --- | --- |
 | Ngưỡng Nhóm A / Nhóm B | [`01-core-components.md`](01-core-components.md) §3 |
 | Ranh giới Core ↔ Module | [`../../kien-truc-core-module.md`](../../kien-truc-core-module.md) §4 |
-| Bọc thư viện UI, luật F5 | [`05-component-library.md`](05-component-library.md) §2 |
+| Bọc thư viện chuyên dụng | [`05-component-library.md`](05-component-library.md) §2 |
 | Bảng màu và token | [`04-design-token-system.md`](04-design-token-system.md) |
 | Tiếp cận nói chung | [`15-accessibility.md`](15-accessibility.md) |
 | Chi phí phụ thuộc khi nâng cấp | [`16-nen-tang-va-nang-cap.md`](16-nen-tang-va-nang-cap.md) §3 |

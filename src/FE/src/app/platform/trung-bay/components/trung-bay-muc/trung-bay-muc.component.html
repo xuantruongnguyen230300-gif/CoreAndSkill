@@ -1,0 +1,13 @@
+<section class="muc" [id]="ma()" [attr.aria-labelledby]="idTieuDe()">
+  <h2 class="muc__tieu-de" [id]="idTieuDe()">{{ tieuDe() }}</h2>
+  @if (moTa()) {
+    <p class="muc__mo-ta">{{ moTa() }}</p>
+  }
+  @if (tuongTac()) {
+    <p class="muc__ghi-chu">
+      Hover và focus-visible không dựng tĩnh được: rê chuột hoặc nhấn Tab để xem — trang không giả
+      lập hai trạng thái này.
+    </p>
+  }
+  <div class="muc__noi-dung"><ng-content /></div>
+</section>

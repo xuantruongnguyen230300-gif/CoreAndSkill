@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # Gọi API từ Frontend — envelope, interceptor, ranh giới DTO
 
-> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đối chiếu 2026-09-21 cho §4.2, §5.1 và ba điểm của §2.2 — bản sao context ở nhánh CSRF, chỗ đặt `dichLoi`, điều kiện phương thức của nhánh CSRF; bổ sung 2026-09-23 cho §2.1, nhánh blob của §2.2, luật 2–5 của §6.4 và §6.2. Phần còn lại chưa ai đối chiếu):
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đối chiếu 2026-09-21 cho §4.2, §5.1 và ba điểm của §2.2 — bản sao context ở nhánh CSRF, chỗ đặt `dichLoi`, điều kiện phương thức của nhánh CSRF; bổ sung 2026-09-23 cho §2.1, nhánh blob của §2.2, luật 2–5 của §6.4 và §6.2; bổ sung 2026-11-10 cho luật 1, 6 của §6.4 và `TIMEOUT_XUAT_FILE` của §6.3. Phần còn lại chưa ai đối chiếu):
 >
 > | Có thật hôm nay | Sẽ thành |
 > | --- | --- |
@@ -16,11 +16,12 @@ verified: chua-doi-chieu
 > | §2.1 và §6.4 luật 2 (đối chiếu 2026-09-23): `src/FE/src/app/core/http/api-result.model.ts` — `export const CO_TAC_DUNG_PHU`; `core/interceptors/auth.interceptor.ts` — `const canToken = GHI.has(req.method) || req.context.get(CO_TAC_DUNG_PHU);`; `error.interceptor.ts` — `const duocGuiLai = !LENH_AN_TOAN.has(yeuCau.method) || yeuCau.context.get(CO_TAC_DUNG_PHU);` | — |
 > | §2.2 nhánh blob và §6.4 luật 3–5 (đối chiếu 2026-09-23): `error.interceptor.ts` — `if (err.error instanceof Blob)` bóc thân trước khi dịch; `src/FE/src/app/core/http/tai-tep.ts` — `export function tenTepTuPhanHoi(`, `export function luuTepXuat(`, nhánh `header === null` **ném lỗi** chứ không đặt tên dự phòng | — |
 > | §2.2 lớp lỗi xuyên suốt và §1 `status` **đã khớp** (đối chiếu 2026-09-25): `src/FE/src/app/core/http/loi-xuyen-suot.ts` — `export function laLoiXuyenSuot(`; `error.interceptor.ts` — `if (laLoiXuyenSuot(err.status, body))` đứng trước nhánh 429, và `new ApiFailureError(body, err.status)`; `dich-loi.ts` — `export function dichLoiChoMan(`; `api-result.model.ts` — `readonly status = 0,`; `vi.json` có `loi.CORE.SYSTEM.UNEXPECTED` | — |
-> | §2.1 `lamMoi`, §2.2 ý 2 (đối chiếu 2026-09-26): `error.interceptor.ts` — `xsrf.lamMoi({ boQuaToastLoi:`; `xsrf-token.store.ts` — `lamMoi(tuyChon:` | — |
-> | §2.1 tách service khỏi store (đối chiếu 2026-11-06): `src/FE/src/app/core/auth/xsrf-token.service.ts` — `layToken(boQuaToastLoi: boolean): Observable<string>`; `src/FE/src/app/core/auth/xsrf-token.store.ts` — `private readonly service = inject(XsrfTokenService);` | — |
+> | §2.1 `lamMoi`, §2.2 ý 2 (đối chiếu 2026-11-12): `error.interceptor.ts` — `xsrf.lamMoi({ manTuHienLoi: yeuCau.context.get(MAN_TU_HIEN_LOI) })`; `xsrf-token.store.ts` — `lamMoi(tuyChon: { readonly manTuHienLoi?: boolean } = {})` | — |
+> | §2.1 tách service khỏi store (đối chiếu 2026-11-06): `src/FE/src/app/core/auth/xsrf-token.service.ts` — `layToken(manTuHienLoi: boolean): Observable<string>` (tên tham số đối chiếu lại 2026-11-12); `src/FE/src/app/core/auth/xsrf-token.store.ts` — `private readonly service = inject(XsrfTokenService);` | — |
+> | 🚧 §2.2 kênh hiện lỗi ([ADR-0163](../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md), chốt 2026-11-18) — đã về trong cây làm việc, chưa đối chiếu sau lượt thi công: `src/FE/src/app/core/hien-loi/kenh-hien-loi.ts` — `export function kenhHienLoi(`; `error.interceptor.ts` — `const hien = (cau: string): void => hienLoi.hien(cau, err.status, body);` | Phép chia đúng *Kênh hiện lỗi* ở §2.2; ca ghim kênh theo nó |
 > | 🚧 §5.2 `context` (chốt 2026-09-25): `crud.ts` — `export function theoId<`, `export function danhSachTrang<` chưa nhận `HttpContext`; để né, `NguoiDungService.chiTiet`, `VaiTroService.chiTiet`, `timKiem(searchText: string` gọi thẳng `HttpClient` | Hai hàm nhận `context?`; ba phương thức quay về hàm chung |
-> | §6.4 luật 1 và luật 6 **chưa đối chiếu được**: chưa service nào gọi endpoint xuất, và `TIMEOUT_XUAT_FILE` của §6.3 chưa có trong `src/FE` | Màn đầu tiên có nút xuất dựng theo sáu luật §6.4, khai hằng số timeout cùng lượt |
-> | 📐 Hàm retry của §6.2 và hai hằng timeout của §6.3 **chưa thi công** (đối chiếu 2026-09-23, 2026-09-25): `src/FE/src/app/core/http/` không có tệp `retry.ts` nào, và `thuLaiKhiLoiMang`/`TIMEOUT_MAC_DINH`/`TIMEOUT_XUAT_FILE` không xuất hiện ở đâu dưới `src/FE`. Luật của hai mục — F42, F52, F53 — nằm ở chính hai mục đó và có hiệu lực ngay. Chữ ký để dựng nằm ở [`fe-api-client-chua-thi-cong.md`](fe-api-client-chua-thi-cong.md), không phải thứ `import` được hôm nay — đọc nó như mã có sẵn thì lỗi biên dịch, và lối thoát dễ nhất khỏi lỗi đó là viết bản thứ hai ngay trong feature | Service đầu tiên cần retry dựng `core/http/retry.ts` theo khuôn ở [`fe-api-client-chua-thi-cong.md`](fe-api-client-chua-thi-cong.md) §6.2 rồi áp tại service đó. **Một** bản, ở `core/` — retry rải mỗi feature một bản là ca §5 của CLAUDE.md. Timeout: khai hằng số theo chữ ký §6.3 của tệp đó; luật F42 ở [`../RULES-FE.md`](../RULES-FE.md) |
+> | §6.4 luật 1, luật 6 và `TIMEOUT_XUAT_FILE` của §6.3 **đã khớp** (đối chiếu 2026-11-10): `src/FE/src/app/core/http/timeout.ts` — `export const TIMEOUT_XUAT_FILE = 120_000;`; `src/FE/src/app/platform/quan-tri/nguoi-dung/services/nguoi-dung.service.ts` — `responseType: 'blob',`, `observe: 'response',`, `context: new HttpContext().set(CO_TAC_DUNG_PHU, true),`, `.pipe(timeout(TIMEOUT_XUAT_FILE));`; `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.ts` — `luuTepXuat(res);`; nút xuất tự báo đang chờ: `danh-sach-nguoi-dung.page.html` cùng thư mục — `[loading]="dangXuat()"`. Không chỗ nào dưới `src/FE/src/app` mở endpoint xuất bằng `window.open` hay liên kết | — |
+> | 📐 Hàm retry của §6.2 **chưa thi công** (đối chiếu 2026-09-23, 2026-09-25, lại 2026-11-10): `src/FE/src/app/core/http/` không có tệp `retry.ts` nào, và `thuLaiKhiLoiMang` không xuất hiện ở đâu dưới `src/FE`. `TIMEOUT_MAC_DINH` của §6.3 có từ 2026-11-17: `src/FE/src/app/core/http/timeout.ts` — `export const TIMEOUT_MAC_DINH = 30_000;`. Luật của hai mục — F42, F52, F53 — nằm ở chính hai mục đó và có hiệu lực ngay. Chữ ký để dựng nằm ở [`fe-api-client-chua-thi-cong.md`](fe-api-client-chua-thi-cong.md), không phải thứ `import` được hôm nay — đọc nó như mã có sẵn thì lỗi biên dịch, và lối thoát dễ nhất khỏi lỗi đó là viết bản thứ hai ngay trong feature | Service đầu tiên cần retry dựng `core/http/retry.ts` theo khuôn ở [`fe-api-client-chua-thi-cong.md`](fe-api-client-chua-thi-cong.md) §6.2 rồi áp tại service đó. **Một** bản, ở `core/` — retry rải mỗi feature một bản là ca §5 của CLAUDE.md. Timeout: service còn lại áp `TIMEOUT_MAC_DINH`; luật F42 ở [`../RULES-FE.md`](../RULES-FE.md) |
 >
 > **Hình dạng envelope có đúng một file chủ: [`be-api-controller.md`](be-api-controller.md).** §1 khai kiểu TypeScript **phản chiếu** nó; lệch thì file BE thắng, file này sửa theo.
 
@@ -86,8 +87,8 @@ export function docEnvelopeLoi(err: HttpErrorResponse): ApiFailure | null {
     : null;
 }
 
-/** Cờ tắt toast mặc định cho ĐÚNG một request — không phải cờ toàn cục; không tắt lớp lỗi xuyên suốt (§2.2). */
-export const BO_QUA_TOAST_LOI = new HttpContextToken<boolean>(() => false);
+/** Màn tự hiện lỗi của ĐÚNG một request, interceptor không hiện nó — không phải cờ toàn cục; không tắt lớp lỗi xuyên suốt (§2.2). */
+export const MAN_TU_HIEN_LOI = new HttpContextToken<boolean>(() => false);
 
 /** Cờ cho request mà 401 là câu trả lời BÌNH THƯỜNG, không phải hết phiên — §2.5. */
 export const BO_QUA_HET_PHIEN = new HttpContextToken<boolean>(() => false);
@@ -237,9 +238,9 @@ Token XSRF chia hai lớp: service gọi HTTP, store chỉ giữ state — store
 export class XsrfTokenService {
   private readonly http = inject(HttpClient);
 
-  /** `boQuaToastLoi`: cờ của request gốc khi `errorInterceptor` làm mới ở nhánh CSRF (§2.2). */
-  layToken(boQuaToastLoi: boolean): Observable<string> {
-    const context = new HttpContext().set(BO_QUA_TOAST_LOI, boQuaToastLoi);
+  /** `manTuHienLoi`: cờ của request gốc khi `errorInterceptor` làm mới ở nhánh CSRF (§2.2). */
+  layToken(manTuHienLoi: boolean): Observable<string> {
+    const context = new HttpContext().set(MAN_TU_HIEN_LOI, manTuHienLoi);
     return this.http
       .get<ApiResult<{ token: string }>>('/core/antiforgery/token', { context })
       .pipe(map(unwrapData), map((d) => d.token));
@@ -254,9 +255,9 @@ export class XsrfTokenStore {
   readonly token = this._token.asReadonly();
 
   /** Gọi lúc khởi động app, sau đăng nhập, sau đăng xuất — và một lần khi gặp CSRF_REJECTED (§2.2). */
-  lamMoi(tuyChon: { readonly boQuaToastLoi?: boolean } = {}): Observable<string> {
+  lamMoi(tuyChon: { readonly manTuHienLoi?: boolean } = {}): Observable<string> {
     return this.service
-      .layToken(tuyChon.boQuaToastLoi ?? false)
+      .layToken(tuyChon.manTuHienLoi ?? false)
       .pipe(tap((t) => this._token.set(t)));
   }
 }
@@ -284,13 +285,17 @@ Bốn ràng buộc:
 Thứ tự nhánh trong bộ xử lý lỗi `xuLyLoi(yeuCau)` — dựng theo **từng request**; khối đầy đủ của `error.interceptor.ts` ở [`ly-do/fe-api-client.md`](../wiki-core/fe/ly-do/fe-api-client.md) §2.2, sửa cùng lượt với code (luật D44, [`../RULES-DOCS.md`](../RULES-DOCS.md)):
 
 1. `inject()` gọi ở **thân hàm interceptor**, không trong callback của `catchError`.
-2. 403 `CORE.AUTH.CSRF_REJECTED` trên **lệnh ghi** (`!LENH_AN_TOAN.has(method)`) hoặc request `GET` mang dấu `CO_TAC_DUNG_PHU` (§2.1 ràng buộc 3, §6.4), chưa mang cờ `DA_THU_LAI_XSRF` ⇒ `xsrf.lamMoi()` (GET token mang `BO_QUA_TOAST_LOI` của request gốc) rồi gửi lại **đúng một lần**: bản clone mang header mới và cờ đặt trên **bản sao** context (`ctxDaThuLaiXsrf`), lần gửi lại bọc lại bằng chính `catchError(xuLyLoi(guiLai))`. `ORIGIN_REJECTED` không vào nhánh này.
-3. 401 ⇒ `SessionExpiryHandler.handle()` trừ request mang `BO_QUA_HET_PHIEN` (§2.5); không toast.
-4. 403 `CORE.AUTH.FORBIDDEN` ⇒ `auth.lamMoiQuyen()` rồi đi tiếp xuống nhánh 5; `CORE.AUTH.PASSWORD_CHANGE_REQUIRED` ⇒ `void auth.lamMoiPhien()`, không toast, không điều hướng; 403 mang mã **nghiệp vụ** ⇒ trả thẳng cho màn, không toast, không làm mới quyền.
-5. Lớp lỗi xuyên suốt (`laLoiXuyenSuot`, dưới) ⇒ toast theo định nghĩa gốc dưới, **không** xét `BO_QUA_TOAST_LOI`.
-6. 429 ⇒ toast `dichLoi(translate, body, err.status, thamSoRetryAfter(err))`; 409 `CORE.CONCURRENCY.CONFLICT` ⇒ toast, không gửi lại, không tải lại hộ. Cả hai tôn trọng `BO_QUA_TOAST_LOI`.
-7. Lỗi kèm `fieldErrors` ⇒ **không toast** — lỗi thuộc về form.
-8. Còn lại ⇒ toast `dichLoi(translate, body, err.status)` kèm `traceId` trừ khi `BO_QUA_TOAST_LOI`.
+2. 403 `CORE.AUTH.CSRF_REJECTED` trên **lệnh ghi** (`!LENH_AN_TOAN.has(method)`) hoặc request `GET` mang dấu `CO_TAC_DUNG_PHU` (§2.1 ràng buộc 3, §6.4), chưa mang cờ `DA_THU_LAI_XSRF` ⇒ `xsrf.lamMoi()` (GET token mang `MAN_TU_HIEN_LOI` của request gốc) rồi gửi lại **đúng một lần**: bản clone mang header mới và cờ đặt trên **bản sao** context (`ctxDaThuLaiXsrf`), lần gửi lại bọc lại bằng chính `catchError(xuLyLoi(guiLai))`. `ORIGIN_REJECTED` không vào nhánh này.
+3. 401 ⇒ `SessionExpiryHandler.handle()` trừ request mang `BO_QUA_HET_PHIEN` (§2.5); không hiện gì.
+4. 403 `CORE.AUTH.FORBIDDEN` ⇒ `auth.lamMoiQuyen()` rồi đi tiếp xuống nhánh 5; `CORE.AUTH.PASSWORD_CHANGE_REQUIRED` ⇒ `void auth.lamMoiPhien()`, không hiện gì, không điều hướng; 403 mang mã **nghiệp vụ** ⇒ trả thẳng cho màn, không hiện gì, không làm mới quyền.
+5. Lớp lỗi xuyên suốt (`laLoiXuyenSuot`, dưới) ⇒ hộp thông báo lỗi, **không** xét `MAN_TU_HIEN_LOI`.
+6. 429 ⇒ toast cảnh báo `dichLoi(translate, body, err.status, thamSoRetryAfter(err))`; 409 `CORE.CONCURRENCY.CONFLICT` ⇒ toast cảnh báo, không gửi lại, không tải lại hộ. Cả hai tôn trọng `MAN_TU_HIEN_LOI`.
+7. Lỗi kèm `fieldErrors` ⇒ **không hiện gì** — lỗi thuộc về form.
+8. Còn lại ⇒ `dichLoi(translate, body, err.status)` trừ khi `MAN_TU_HIEN_LOI`: mất kết nối (`CORE.CLIENT.NO_CONNECTION`) vào hộp thông báo lỗi, mọi lỗi khác vào toast lỗi.
+
+**Kênh hiện lỗi — định nghĩa gốc** ([ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md), [ADR-0163](../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md)): hai kênh, chia ở **một** chỗ của `core/`, theo nhánh trên. **Hộp thông báo lỗi**, tone `danger`: lớp lỗi xuyên suốt, mất kết nối, lỗi tải phần mã khi đã có màn ([`fe-routing-guard.md`](fe-routing-guard.md) §8.1). **Toast**: cảnh báo cho xung đột, siết tần suất — mã `CORE.CONCURRENCY.*`, `CORE.RATE_LIMIT.*`, status 429 —; lỗi cho mọi lỗi còn lại. **Không kênh nào của interceptor:** 401 — điều hướng là thông điệp (nhánh 3); lỗi kèm `fieldErrors` — dưới ô (nhánh 7); lỗi của request mang `MAN_TU_HIEN_LOI` — màn hiện tại chỗ: khối lỗi trong hộp thoại đang mở, khu lỗi màn đăng nhập. Trạng thái lỗi của lưới, của màn là khối tiêu đề kèm *Thử lại*; câu của nó vẫn đi kênh trên ([`fe-architecture.md`](fe-architecture.md) luật 10). Màn tự hiện một lỗi thao tác mà không có chỗ tại chỗ thì đi cùng phép chia. Câu ở cả hai kênh là kết quả `dichLoi`. Spec Design, spec màn trỏ về đoạn này, không chép bảng kênh; hình, thời gian, nội dung dòng chi tiết của toast: [`../Design/Components/Toast.md`](../Design/Components/Toast.md). Hộp: `traceId` — nếu có — vào vùng chi tiết kèm nhãn `chung.thongBao.maTheoDoi`. `core/` không import `DialogService` (F1): `core/` khai một cổng — kiểu của lỗi cần hiện và một `InjectionToken` của bên hiện —, `app.config.ts` cấp bản hiện thực đặt dưới `platform/shell/`, bản đó gọi `DialogService.notify`. Mỗi lúc nhiều nhất một hộp do bản hiện thực mở: lỗi tới khi hộp đang mở xếp hàng; lỗi trùng `code` — với lỗi không envelope: trùng câu — với hộp đang mở hay đang chờ thì không thêm hộp. Luật gộp chỉ áp cho hộp. Tên cổng, kiểu do `frontend-expert` đặt.
+
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-12, lại 2026-11-18): cổng — `src/FE/src/app/core/hien-loi/ben-hien-loi.ts`, chuỗi `export const BEN_HIEN_LOI = new InjectionToken<BenHienLoi>('BEN_HIEN_LOI');`; bản hiện thực — `src/FE/src/app/platform/shell/hien-loi/hien-loi-bang-hop.service.ts`, cấp ở `src/FE/src/app/app.config.ts`, chuỗi `{ provide: BEN_HIEN_LOI, useExisting: HienLoiBangHopService },`; cờ — `src/FE/src/app/core/http/api-result.model.ts`, chuỗi `export const MAN_TU_HIEN_LOI`. 🚧 Phép chia kênh: dòng §2.2 ở bảng đầu tệp. Khối mã ở tệp lý do §2.2 còn tên cũ và nhánh toast cũ — chưa chép lại theo mã.
 
 Mọi nhánh kết thúc bằng `throwError(() => new ApiFailureError(body, err.status))`; `body` là `docEnvelopeLoi(err)` — thân lỗi là `Blob` kiểu JSON (request `responseType: 'blob'`, §6.4) thì đọc thành text và parse **trước** bước này.
 
@@ -302,15 +307,15 @@ Hiện thực: `src/FE/src/app/core/http/dich-loi.ts` — `export function dichL
 
 **Nhánh 4 — `lamMoiQuyen()` nạp lại tập quyền VÀ menu trong cùng bước** ([`fe-routing-guard.md`](fe-routing-guard.md) §3.3); vì sao không điều hướng: cùng file §8. `PASSWORD_CHANGE_REQUIRED` đi qua `lamMoiPhien()` rồi `mustChangePasswordGuard` trả đích (§5.4 của file đó). 403 mang mã **nghiệp vụ** thì màn đọc `code` từ `ApiFailureError` và hiển thị theo card.
 
-**Lớp lỗi xuyên suốt — định nghĩa gốc** ([ADR-0094](../adr/0094-lop-loi-xuyen-suot-luon-toast-ke-ca-khi-man-tat-toast.md)): mọi 5xx, có envelope hay không; 403 `CORE.AUTH.*` ([`../contracts/auth.md`](../contracts/auth.md) §11) trừ `PASSWORD_CHANGE_REQUIRED`; 403 không envelope thì ngoài lớp. Nhận diện ở **một** hàm, `core/http/loi-xuyen-suot.ts` — `laLoiXuyenSuot(status, body): boolean`, cho cả interceptor lẫn mọi hàm dựng câu cho khu lỗi của màn (chúng trả `null` với lớp này). Lớp này **luôn** toast kèm `traceId`, có cờ hay không; 5xx không envelope toast câu của `CORE.CLIENT.SERVER_UNAVAILABLE`, không `traceId`. `vi.json` có `loi.CORE.SYSTEM.UNEXPECTED`, câu không nhúng `traceId`. Mất kết nối, 429, 409 ngoài lớp.
+**Lớp lỗi xuyên suốt — định nghĩa gốc** ([ADR-0094](../adr/0094-lop-loi-xuyen-suot-luon-toast-ke-ca-khi-man-tat-toast.md), kênh hộp theo [ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md), [ADR-0163](../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md)): mọi 5xx, có envelope hay không; 403 `CORE.AUTH.*` ([`../contracts/auth.md`](../contracts/auth.md) §11) trừ `PASSWORD_CHANGE_REQUIRED`; 403 không envelope thì ngoài lớp. Nhận diện ở **một** hàm, `core/http/loi-xuyen-suot.ts` — `laLoiXuyenSuot(status, body): boolean`, cho cả interceptor lẫn mọi hàm dựng câu cho khu lỗi của màn (chúng trả `null` với lớp này). Lớp này **luôn** mở hộp thông báo lỗi kèm `traceId`, có cờ hay không; 5xx không envelope mở hộp mang câu của `CORE.CLIENT.SERVER_UNAVAILABLE`, không `traceId`. `vi.json` có `loi.CORE.SYSTEM.UNEXPECTED`, câu không nhúng `traceId`. Mất kết nối, 429, 409 ngoài lớp.
 
-**Nhánh 6 — toast 429 lấy số giây từ header `Retry-After`, header thắng envelope.** Request mang `BO_QUA_TOAST_LOI` (như màn đăng nhập) hiện 429 ở khu lỗi của màn, số giây từ `messageParams.RetryAfterSeconds` — `ApiFailureError` không mang header; hợp đồng buộc BE gửi cùng số ([`../contracts/auth.md`](../contracts/auth.md) §10). Với 409 `CONCURRENCY.CONFLICT`, màn tải lại bản ghi và cho người dùng **xem bản mới** rồi mới lưu lần nữa; token đồng thời khai một lần ở [`../wiki-core/be/06-concurrency-control.md`](../wiki-core/be/06-concurrency-control.md) §6.3 — FE không tự chọn header hay trường mang nó, model của màn giữ nguyên chuỗi `version` nhận từ `GET`.
+**Nhánh 6 — toast 429 lấy số giây từ header `Retry-After`, header thắng envelope.** Request mang `MAN_TU_HIEN_LOI` (như màn đăng nhập) hiện 429 ở khu lỗi của màn, số giây từ `messageParams.RetryAfterSeconds` — `ApiFailureError` không mang header; hợp đồng buộc BE gửi cùng số ([`../contracts/auth.md`](../contracts/auth.md) §10). Với 409 `CONCURRENCY.CONFLICT`, màn tải lại bản ghi và cho người dùng **xem bản mới** rồi mới lưu lần nữa; token đồng thời khai một lần ở [`../wiki-core/be/06-concurrency-control.md`](../wiki-core/be/06-concurrency-control.md) §6.3 — FE không tự chọn header hay trường mang nó, model của màn giữ nguyên chuỗi `version` nhận từ `GET`.
 
-**`BO_QUA_TOAST_LOI` là `HttpContextToken`, không phải cờ toàn cục, và chỉ tắt toast cho lỗi của màn.** Cách dùng:
+**`MAN_TU_HIEN_LOI` là `HttpContextToken`, không phải cờ toàn cục: request mang nó hứa màn tự hiện lỗi của màn, nên interceptor không hiện lỗi đó — hộp hay toast.** Tên cũ `BO_QUA_TOAST_LOI` — [ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md) quyết định 4. Cách dùng:
 
 ```typescript
-// Màn này hiển thị lỗi ngay trong form nên tự lo, không cần toast.
-const ctx = new HttpContext().set(BO_QUA_TOAST_LOI, true);
+// Màn này hiển thị lỗi ngay trong form nên tự lo, interceptor không hiện.
+const ctx = new HttpContext().set(MAN_TU_HIEN_LOI, true);
 this.http.post<ApiResult<NguoiDungDto>>('/core/users', body, { context: ctx });
 ```
 
@@ -474,7 +479,7 @@ Luật: **một lỗi HTTP được xử lý ở đúng một chỗ.** `errorInt
 
 | Dạng | Vì sao cấm |
 | --- | --- |
-| `catchError` bắn toast | Hai toast cho một sự cố — interceptor đã bắn rồi |
+| `catchError` tự hiện lỗi mà request không mang `MAN_TU_HIEN_LOI` | Hai lần hiện cho một sự cố — interceptor đã mở hộp rồi |
 | `catchError(() => of([]))` | Nuốt lỗi, biến hỏng thành rỗng (§1.2) |
 | `try/catch` quanh lời gọi API | Lỗi RxJS không đi vào `catch` của khối `try` bao ngoài `subscribe` — khối đó chỉ tạo cảm giác đã xử lý |
 
@@ -613,15 +618,15 @@ Service của feature:
 export class NguoiDungService {
   private readonly http = inject(HttpClient);
   private readonly duongDan = '/core/users';   // NGẮN — interceptor ghép base URL
-  private readonly ctx = new HttpContext().set(BO_QUA_TOAST_LOI, true);
+  private readonly ctx = new HttpContext().set(MAN_TU_HIEN_LOI, true);
 
   danhSach(q: PageQuery): Observable<PagedList<NguoiDung>> {
-    // Không context: lỗi tải danh sách đi toast.
+    // Không context: lỗi tải danh sách đi kênh của interceptor (§2.2).
     return danhSachTrang<NguoiDungDto, NguoiDung>(this.http, this.duongDan, q, mapNguoiDung);
   }
 
   chiTiet(id: string): Observable<NguoiDung> {
-    // Màn chi tiết tự hiện lỗi — tắt toast.
+    // Màn chi tiết tự hiện lỗi — interceptor không hiện.
     // 🚧 Chữ ký ĐÍCH: `theoId` hôm nay nhận bốn đối số, chưa nhận `this.ctx` — chép nguyên dòng dưới
     // là lỗi biên dịch. Hôm nay `NguoiDungService.chiTiet` gọi thẳng `HttpClient` (bảng đầu file).
     return theoId<NguoiDungDto, NguoiDung>(this.http, this.duongDan, id, mapNguoiDung, this.ctx);
@@ -647,7 +652,7 @@ Angular hủy request HTTP khi observable bị unsubscribe. Hai chỗ phải kha
 
 > 📖 Màn danh sách **không** tự viết vòng huỷ — `ListStateStore` đã giữ ([`fe-architecture.md`](fe-architecture.md) §2.8). Ô tìm không dẫn tới danh sách phân trang (gợi ý của `Autocomplete`) thì theo khuôn `TraCuuVaiTroStore` (trích ở [`ly-do/fe-api-client.md`](../wiki-core/fe/ly-do/fe-api-client.md) §6.1), với hai luật: `switchMap` trên `Subject` từ khoá, và **`catchError` nằm TRONG `switchMap`** — trả một giá trị mang câu lỗi, hoặc đổi trạng thái rồi trả `EMPTY`; không để lỗi chạy ra ngoài.
 
-**Gợi ý lọc ở máy chủ, không tải hết rồi lọc ở FE.** Trang gửi chuỗi gõ làm `searchText` của endpoint danh sách, lấy một trang đầu. `Autocomplete` tự chờ ngừng gõ và giữ `minChars` rồi mới phát `search` ([`../Design/Components/Autocomplete.md`](../Design/Components/Autocomplete.md)); trang **không** chờ ngừng gõ lần hai.
+**Gợi ý lọc ở máy chủ, không tải hết rồi lọc ở FE.** Trang gửi chuỗi gõ làm `searchText` của endpoint danh sách, lấy một trang đầu. `Combobox` ở chế độ `server` tự chờ ngừng gõ (`debounce`) và giữ `minChars` rồi mới phát `query` ([`../Design/Components/Combobox.md`](../Design/Components/Combobox.md)); trang **không** chờ ngừng gõ lần hai.
 
 **`switchMap` chứ không `mergeMap`.**
 
@@ -679,16 +684,16 @@ Hai luật, có hiệu lực ngay ([`../RULES-FE.md`](../RULES-FE.md)):
 - **F42** — Timeout đặt ở service, khai tường minh cho từng nhóm endpoint. Endpoint xuất báo cáo được phép lâu hơn — nhưng phải **khai bằng một hằng số có tên**, không phải bằng cách bỏ timeout đi.
 - **F53** — Thao tác dài hơn ngưỡng `TIMEOUT_XUAT_FILE` (kết xuất lớn, nhập hàng loạt): BE trả mã việc, FE hỏi trạng thái theo chu kỳ — **không nâng timeout**. Khuôn phía BE: [`be-cqrs-handler.md`](be-cqrs-handler.md) §10.3; pha B4: [`../wiki-core/be/trien-khai/05-b4-tep-nhap-xuat-thong-bao.md`](../wiki-core/be/trien-khai/05-b4-tep-nhap-xuat-thong-bao.md).
 
-📐 `src/FE` chưa có `TIMEOUT_MAC_DINH`/`TIMEOUT_XUAT_FILE` hôm nay, nên code đang lệch F42 — việc sửa ở GitHub Issues, mã F42; dòng luật F42 ở [`../RULES-FE.md`](../RULES-FE.md). Chữ ký hai hằng số: [`fe-api-client-chua-thi-cong.md`](fe-api-client-chua-thi-cong.md) §6.3.
+✅ **CÓ THẬT** (đối chiếu 2026-11-10): `TIMEOUT_XUAT_FILE` — `src/FE/src/app/core/http/timeout.ts`, chuỗi `export const TIMEOUT_XUAT_FILE = 120_000;`; `NguoiDungService.xuat` dùng nó. `TIMEOUT_MAC_DINH` có (đối chiếu 2026-11-17): cùng tệp, chuỗi `export const TIMEOUT_MAC_DINH = 30_000;`; mới `NguoiDungService.xoa` dùng — lời gọi thường của các service khác chưa khai timeout, code còn lệch F42 — việc sửa ở GitHub Issues, mã F42; dòng luật F42 ở [`../RULES-FE.md`](../RULES-FE.md).
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-api-client.md`](../wiki-core/fe/ly-do/fe-api-client.md) §6.3
 
 ### 6.4 Tải tệp xuất về máy — blob qua `HttpClient`, tên tệp từ `Content-Disposition`
 
-Chốt 2026-09-22 ([ADR-0062](../adr/0062-endpoint-xuat-kiem-token-chong-gia-mao-nhu-lenh-ghi.md)); phía BE **đã có** (`[RequireAntiforgery]` trên action `Export`, kiểm qua HTTP 2026-09-23). Phía FE: **đường ống đã có, chưa màn nào gọi** — luật 2–5 khớp code (đối chiếu 2026-09-23, bảng đầu file), luật 1 chưa có chỗ gọi để đối chiếu, luật 6 còn 📐 (`TIMEOUT_XUAT_FILE` chưa có trong `src/FE`). Endpoint xuất ([`../contracts/exports.md`](../contracts/exports.md) §1) đòi `X-XSRF-TOKEN` dù là `GET`, nên **không mở được bằng URL** — sáu luật:
+Chốt 2026-09-22 ([ADR-0062](../adr/0062-endpoint-xuat-kiem-token-chong-gia-mao-nhu-lenh-ghi.md)); phía BE **đã có** (`[RequireAntiforgery]` trên action `Export`, kiểm qua HTTP 2026-09-23). Phía FE **có thật**: luật 2–5 khớp code (đối chiếu 2026-09-23), luật 1 và 6 khớp chỗ gọi đầu tiên — nút xuất của màn danh sách người dùng (đối chiếu 2026-11-10); neo ở bảng đầu file. Endpoint xuất ([`../contracts/exports.md`](../contracts/exports.md) §1) đòi `X-XSRF-TOKEN` dù là `GET`, nên **không mở được bằng URL** — sáu luật:
 
 1. **Tải qua `HttpClient`** với `responseType: 'blob'` và `observe: 'response'`; **không** `window.open`, không `<a href>` trỏ thẳng API, không `<form>` — điều hướng không mang được header, và BE từ chối là đúng.
-2. **Request mang dấu tác dụng phụ** — `HttpContextToken` tên `CO_TAC_DUNG_PHU`, khai ở `core/http/api-result.model.ts` cùng chỗ `BO_QUA_TOAST_LOI`/`BO_QUA_HET_PHIEN`. **Phải ở `core/`**: hai interceptor đều đọc nó, mà `core/` không import ngược lên được (F1). Service gọi export đặt cờ; `authInterceptor` gắn token (§2.1 ràng buộc 3), `errorInterceptor` gửi lại đúng một lần khi `CSRF_REJECTED` (§2.2). Không tự đặt header trong service, và **không** gắn token cho mọi `GET` — làm vậy thì `errorInterceptor` hết phân biệt được `GET` nào được gửi lại, kể cả `xsrf.lamMoi()`.
+2. **Request mang dấu tác dụng phụ** — `HttpContextToken` tên `CO_TAC_DUNG_PHU`, khai ở `core/http/api-result.model.ts` cùng chỗ `MAN_TU_HIEN_LOI`/`BO_QUA_HET_PHIEN`. **Phải ở `core/`**: hai interceptor đều đọc nó, mà `core/` không import ngược lên được (F1). Service gọi export đặt cờ; `authInterceptor` gắn token (§2.1 ràng buộc 3), `errorInterceptor` gửi lại đúng một lần khi `CSRF_REJECTED` (§2.2). Không tự đặt header trong service, và **không** gắn token cho mọi `GET` — làm vậy thì `errorInterceptor` hết phân biệt được `GET` nào được gửi lại, kể cả `xsrf.lamMoi()`.
 3. **Tên tệp đọc từ `Content-Disposition`**: `filename*` (giải mã percent-encoding) trước, `filename` sau. **Header đọc ra `null` là lỗi, không phải lý do đặt tên dự phòng** — nó nghĩa là BE chưa khai header vào `Access-Control-Expose-Headers` ([`be-api-controller.md`](be-api-controller.md) §7.3).
 4. **Kích hoạt tải bằng một hàm dùng chung ở `core/http/`** — object URL từ blob, thẻ `<a download>` tạm, click, rồi `URL.revokeObjectURL`. Feature không viết lại đoạn này.
 5. **Nhánh lỗi:** với `responseType: 'blob'`, `err.error` của lỗi 4xx/5xx là một `Blob` — `docEnvelopeLoi` trả `null` và người dùng nhận câu chung của lỗi không envelope thay cho câu của một lỗi 422 có mã. `errorInterceptor` **bóc envelope từ thân `Blob` kiểu JSON trước khi dịch** (§2.2, nơi duy nhất dịch lỗi).

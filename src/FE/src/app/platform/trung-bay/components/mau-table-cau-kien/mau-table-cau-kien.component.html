@@ -1,0 +1,160 @@
+<app-trung-bay-muc
+  ma="table"
+  tieuDe="Table"
+  moTa="Cấu kiện bảng native cho mọi hình dạng không phải danh sách phía máy chủ: tô sáng, hàng đang mở và đang chọn, số căn phải, cột cố định, sắp xếp, tải, tuỳ biến cột. Danh sách phía máy chủ dùng DataGrid. Dữ liệu là mảng giả."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Cấu kiện bảng native">
+    <app-trung-bay-mau
+      nhan="Tô sáng, hàng đang mở, hàng đang chọn, số căn phải, cột chữ dài, cột cố định, sắp xếp"
+      caHang
+    >
+      <core-table-scroll label="Danh sách nhân viên">
+        <table coreTable stickyHeader [(coreSort)]="sapXep" aria-label="Danh sách nhân viên">
+          <thead>
+            <tr>
+              <th scope="col" class="table__sticky" coreSortHeader="ma">Mã</th>
+              <th scope="col" coreSortHeader="hoTen">Họ và tên</th>
+              <th scope="col" class="table__num" coreSortHeader="luong">Lương</th>
+              <th scope="col">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of dong; track d.nv.id) {
+              <tr
+                [attr.data-highlight]="d.dauHieu"
+                [attr.aria-current]="d.dangMo ? 'true' : null"
+                [attr.aria-selected]="d.dangChon ? 'true' : null"
+              >
+                <th scope="row" class="table__sticky">{{ d.nv.ma }}</th>
+                <td>{{ d.nv.hoTen }}</td>
+                <td class="table__num">{{ soLuong(d.nv.luong) }}</td>
+                <td class="table__wrap">{{ d.ghiChu }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </core-table-scroll>
+    </app-trung-bay-mau>
+
+    <app-trung-bay-mau nhan='Nhóm hàng: mỗi nhóm một tbody với th scope="rowgroup"' caHang>
+      <core-table-scroll label="Danh sách nhân viên">
+        <table coreTable aria-label="Danh sách nhân viên">
+          <thead>
+            <tr>
+              <th scope="col">Mã</th>
+              <th scope="col">Họ và tên</th>
+            </tr>
+          </thead>
+          @for (n of nhom; track n.ten) {
+            <tbody>
+              <tr>
+                <th scope="rowgroup" colspan="2">{{ n.ten }}</th>
+              </tr>
+              @for (nv of n.dong; track nv.id) {
+                <tr>
+                  <td>{{ nv.ma }}</td>
+                  <td>{{ nv.hoTen }}</td>
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+      </core-table-scroll>
+    </app-trung-bay-mau>
+
+    <app-trung-bay-mau nhan="loading · tbody[coreTablePlaceholder]" caHang>
+      <core-table-scroll label="Danh sách nhân viên">
+        <table coreTable loading aria-label="Danh sách nhân viên">
+          <thead>
+            <tr>
+              <th scope="col">Mã</th>
+              <th scope="col">Họ và tên</th>
+              <th scope="col">Phòng ban</th>
+            </tr>
+          </thead>
+          <tbody coreTablePlaceholder [columns]="3" [rows]="3"></tbody>
+        </table>
+      </core-table-scroll>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Lớp phủ bận trên bảng tải lại">
+    <app-trung-bay-mau
+      nhan="core-busy-indicator overlay · hiện sau 1 giây, dòng cũ giữ dưới lớp phủ"
+      caHang
+    >
+      <div class="phu">
+        <core-table-scroll label="Danh sách nhân viên">
+          <table coreTable loading aria-label="Danh sách nhân viên">
+            <thead>
+              <tr>
+                <th scope="col">Mã</th>
+                <th scope="col">Họ và tên</th>
+                <th scope="col">Phòng ban</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (nv of mauNgan; track nv.id) {
+                <tr>
+                  <td>{{ nv.ma }}</td>
+                  <td>{{ nv.hoTen }}</td>
+                  <td>{{ nv.phongBan }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </core-table-scroll>
+        <core-busy-indicator busy />
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Tuỳ biến cột">
+    <app-trung-bay-mau nhan="core-table-columns · ColumnsState" caHang>
+      <core-inline gap="md" align="start">
+        <core-table-columns [state]="cot" />
+        <core-inline gap="sm">
+          <button coreButton variant="primary" size="sm" type="button" (click)="cot.apply()">
+            {{ 'chung.luu' | translate }}
+          </button>
+          <button coreButton variant="ghost" size="sm" type="button" (click)="datLai()">
+            Đặt lại mặc định
+          </button>
+        </core-inline>
+      </core-inline>
+      <core-table-scroll label="Danh sách nhân viên">
+        <table coreTable aria-label="Danh sách nhân viên">
+          <thead>
+            <tr>
+              @for (c of cot.visible(); track c.key) {
+                <th scope="col">{{ c.label }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (nv of mauNgan; track nv.id) {
+              <tr>
+                @for (c of cot.visible(); track c.key) {
+                  <td>{{ giaTri(nv, c.key) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </core-table-scroll>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="[coreTableColumnsFor]">
+      <button
+        coreIconButton
+        variant="secondary"
+        type="button"
+        aria-label="Cài đặt bảng"
+        coreTooltip="Cài đặt bảng"
+        [coreTableColumnsFor]="cot"
+      >
+        <core-icon name="action-settings" />
+      </button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

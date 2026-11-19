@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0061 — `primeicons` là phụ thuộc tường minh của FE: ghim chính xác trong `package.json`, nạp stylesheet đúng một lần
 
-> **Trạng thái:** Đã chấp nhận (2026-09-22)
+> **Trạng thái:** Đã thay thế bởi [ADR-0132](0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) (2026-11-10)
+>
+> Thay thế bởi [`0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md).
 
 ## Bối cảnh
 

@@ -1,0 +1,56 @@
+// Design/Components/Icon.md §Token dùng; Icons.md §1, §3. Token tầng component `--core-icon-size`: mặc định ở
+// `_token.scss`, đọc qua biến của partial. Component cha đặt `--core-icon-size` trên phần tử của mình để đổi cỡ
+// icon lồng bên trong; giá trị đó tới icon bằng kế thừa. Icon vẽ bằng nét (Lucide), độ dày nét `--core-size-icon-stroke`.
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    // Biến nội bộ theo COMPONENTS.md §6: khai và đọc trong tệp này, không khai ở :root.
+    --icon-effective-size: #{tp.$size};
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--icon-effective-size);
+    block-size: var(--icon-effective-size);
+    vertical-align: middle;
+  }
+
+  :host([data-size='sm']) {
+    --icon-effective-size: var(--core-size-icon-sm);
+  }
+
+  :host([data-size='md']) {
+    --icon-effective-size: var(--core-size-icon-md);
+  }
+
+  :host([data-size='lg']) {
+    --icon-effective-size: var(--core-size-icon-lg);
+  }
+
+  // Icon Lucide là icon NÉT trên lưới 24: không tô, nét `currentColor`, đầu và nối nét tròn, độ dày là token.
+  // Độ dày tính theo hệ toạ độ `viewBox`, nên phóng theo cỡ icon.
+  .core-icon__svg {
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--core-size-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  // Chấm đặc của vài icon (`fill="currentColor"` trong tệp Lucide): tô, nét vẫn kèm theo như nguồn.
+  .core-icon__dac {
+    fill: currentColor;
+  }
+
+  // Tương phản cưỡng bức của hệ điều hành: nét và chấm đặc bằng màu chữ hệ thống (Icons.md §1 hàng *Cách vẽ*).
+  @media (forced-colors: active) {
+    .core-icon__svg {
+      stroke: CanvasText;
+    }
+
+    .core-icon__dac {
+      fill: CanvasText;
+    }
+  }
+}

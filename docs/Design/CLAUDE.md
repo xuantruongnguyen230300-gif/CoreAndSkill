@@ -20,13 +20,14 @@ verified: chua-doi-chieu
 
 ## 1. Khu này là nguồn UI duy nhất
 
-[`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §7 đã chốt: mọi tham chiếu về giao diện — layout, câu chữ, token, trạng thái component, ảnh màn hình — lấy từ `docs/Design/`. File bạn đang đọc là phần chi tiết của quyết định đó.
+Nguồn nguyên tắc hình thức của giao diện là Apple Human Interface Guidelines, trang Components, dịch sang web: phần chung và mục macOS của mỗi trang là chuẩn, mục iOS, iPadOS, visionOS, watchOS, tvOS chỉ để tham khảo. HIG không cấp giá trị; CoreAndSkill tự dựng trên token CSS ba tầng và Angular CDK, **`docs/Design/` quyết và ghi** ([`../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md`](../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md) quyết định 1–4, 9). Luật web giữ trên HIG và bảng dịch HIG → web: [`DESIGN.md`](./DESIGN.md) §1. Trên `docs/Design/` là nghiệp vụ hiện có của từng màn — bảng bậc ở §5. Mọi tham chiếu về giao diện trong repo — layout, câu chữ, token, trạng thái component, ảnh màn hình — **đọc** từ `docs/Design/`. File bạn đang đọc là phần chi tiết của quyết định đó.
 
-Hệ quả cứng, ba điều:
+Hệ quả cứng, bốn điều:
 
 1. **Không dựng prototype HTML song song.** Không có trang demo tĩnh, không có Storybook được coi là nguồn. Một prototype là **bản xem trước**, không phải nguồn; giữ nó như nguồn thứ hai là mua đúng lỗi mà [`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §5 cấm.
-2. **Không có nguồn UI thứ hai trong `docs/`.** [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) nói *cách viết* component (control flow, cách bọc PrimeNG, cách chia file SCSS). Nó **không** giữ giá trị token, không giữ bảng trạng thái component, không mô tả layout màn hình. Ranh giới: *quy ước = cách viết, Design = trông ra sao*.
-3. **Không có nguồn UI thứ hai trong code.** Khi có `src/`, file SCSS khai `:root` là **nơi giá trị được áp**, không phải nơi giá trị được **quyết**. Xem §5.
+2. **Không có nguồn UI thứ hai trong `docs/`.** [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) nói *cách viết* component (control flow, cách bọc thư viện chuyên dụng, cách chia file SCSS). Nó **không** giữ giá trị token, không giữ bảng trạng thái component, không mô tả layout màn hình. Ranh giới: *quy ước = cách viết, Design = trông ra sao*.
+3. **Không có nguồn UI thứ hai trong code.** Khi có `src/`, file SCSS khai `:root` là **nơi giá trị được áp**, không phải nơi giá trị được **quyết** — giá trị token sống ở bảng máy đọc của [`DESIGN.md`](./DESIGN.md), CSS token do bộ sinh phát ra từ bảng đó ([`../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md`](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 1, 2). Xem §5.
+4. **Không chép HIG, không tài sản Apple.** Trích HIG bằng cách diễn lại tiếng Việt kèm đoạn cuối URL của trang trong dấu backtick (ví dụ `buttons`); không chép nguyên văn, không ảnh. Không phông SF, không SF Symbols, không mẫu của Apple Design Resources; không đặt tên token, component, lớp CSS theo tên thương hiệu hay vật liệu của Apple (ADR-0153 quyết định 4, 8). Không câu nào viết *HIG quy định* cho điều HIG không viết — điều suy ra thì ghi *suy diễn*.
 
 ### Vì sao khu này phủ cả Core lẫn nghiệp vụ — ngoại lệ có chủ đích
 
@@ -34,7 +35,7 @@ Luật xương sống của repo là **gỡ nghiệp vụ khỏi Core**: [`../ki
 
 `docs/Design/` là **ngoại lệ duy nhất được ghi nhận** của luật đó: một screen spec được phép mô tả màn nghiệp vụ, và một prompt pack được phép trộn màn Core với màn nghiệp vụ trong cùng một luồng.
 
-Lý do rất cụ thể — chia đôi khu này sẽ phá đúng thứ nó sinh ra để làm. Câu hỏi mà khu Design tồn tại để trả lời là *"giao diện chỗ này trông ra sao"*. Người hỏi câu đó đang nhìn **một màn hình**, và một màn hình thật luôn là hỗn hợp: `Sidebar` + `Topbar` của Core bọc quanh một `DataTable` liệt kê dữ liệu nghiệp vụ. Nếu tách thành `docs/Design/` (Core) và `spec/<feature>/ui-spec.md` (nghiệp vụ), người đọc phải ghép hai file mới dựng lại được một màn — và hai file đó sẽ lệch nhau, đúng khuôn hỏng ở [`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §3.
+Lý do rất cụ thể — chia đôi khu này sẽ phá đúng thứ nó sinh ra để làm. Câu hỏi mà khu Design tồn tại để trả lời là *"giao diện chỗ này trông ra sao"*. Người hỏi câu đó đang nhìn **một màn hình**, và một màn hình thật luôn là hỗn hợp: `AppShell` của Core bọc quanh một `Table` liệt kê dữ liệu nghiệp vụ. Nếu tách thành `docs/Design/` (Core) và `spec/<feature>/ui-spec.md` (nghiệp vụ), người đọc phải ghép hai file mới dựng lại được một màn — và hai file đó sẽ lệch nhau, đúng khuôn hỏng ở [`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §3.
 
 **Nhưng ngoại lệ có biên, và biên nằm ở `Components/`:**
 
@@ -154,9 +155,24 @@ Hai luật đi kèm:
 
 ---
 
-## 5. Chiều cập nhật — `Design/` là nguồn, code đuổi theo
+## 5. Chiều cập nhật — `Design/` quyết, code đuổi theo
 
-**Quyết định: `docs/Design/` *quyết* giá trị; `src/FE/` *áp* giá trị.**
+**Quyết định: `docs/Design/` quyết và ghi hình thức theo thứ bậc dưới đây; `src/FE/` *áp*.**
+
+| Bậc | Nguồn | Quyết gì |
+| --- | --- | --- |
+| 1 | Nghiệp vụ hiện có — spec màn đã duyệt, hợp đồng dưới `docs/contracts/`, luồng | Chức năng, luật nghiệp vụ, điều kiện quyền, câu thông điệp nghiệp vụ, hợp đồng API. Chỉ đổi khi người dùng duyệt từng mục |
+| 2 | `docs/Design/` | Mọi quyết định hình thức và tương tác: bảng token, danh sách luật web và bảng dịch HIG → web của [`DESIGN.md`](./DESIGN.md), spec component, spec màn |
+| 3 | Apple HIG — phần chung và mục macOS của các trang Components, cùng trang nền tảng thiết kế chúng trỏ tới; theo ngày đọc | **Nguồn nguyên tắc**: `docs/Design/` viết theo nó; chỗ khác nó là một hàng `luật web LW<n>` của bảng dịch hay một hàng ngoại lệ có mã ở spec. Quyết định đã chốt trước không tự lật vì HIG nói khác — người dùng chốt từng điểm va |
+| 4 | Bản xem trước đã duyệt bằng mắt 2026-11-13, không lưu trong git | **Đầu vào một lần**, đã dùng xong: giá trị đã vào bảng token và spec giữ, không tính lại theo HIG |
+
+> 📖 Nguồn hình thức HIG, bốn bậc, luật web: [`../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md`](../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md). Phần hiện thực còn hiệu lực, hạ cờ tệp sinh: [`../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md`](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md). Giá trị token, bộ sinh, icon, phông: [`../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md`](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md). Phạm vi đợt: [`../adr/0149-dot-nay-chi-component-dung-chung-datagrid-moi-chua-go-table-data-table-be-hang-loat-va-xuat-theo-id-tam-hoan-bo-cuc-prototype-da-duyet.md`](../adr/0149-dot-nay-chi-component-dung-chung-datagrid-moi-chua-go-table-data-table-be-hang-loat-va-xuat-theo-id-tam-hoan-bo-cuc-prototype-da-duyet.md).
+
+Mỗi giá trị trong một spec đứng được trên đúng một trong ba chân:
+
+1. **Tên token** — giá trị ở bảng máy đọc của `DESIGN.md`; spec không chép giá trị.
+2. **Token tầng component** `--core-<tên>-*` — spec nêu tên và token ngữ nghĩa làm mặc định; mặc định hiện thực ở partial của component ([`COMPONENTS.md`](./COMPONENTS.md) §6).
+3. **Ngoại lệ có tên** — một hàng của bảng *Ngoại lệ so với nguồn hình thức* (§6), lý do mang đúng một mã của ADR-0143 quyết định 11; chỗ khác HIG đã có hàng `luật web LW<n>` ở bảng dịch thì spec trỏ về hàng đó, không thêm hàng ngoại lệ.
 
 Khi code lệch spec: **sửa code**, không sửa spec cho khớp code.
 
@@ -170,11 +186,12 @@ Chiều xuôi có một cái giá thật, phải nói ra: **spec đi trước co
 
 Thứ tự bắt buộc, không đảo:
 
-1. Sửa [`DESIGN.md`](./DESIGN.md) (hoặc spec component liên quan).
-2. Ghi lại **quyết định đổi**: một dòng trong mục `Lịch sử quyết định` của chính file vừa sửa, gồm *giá trị cũ → giá trị mới → vì sao*. Nếu là thay đổi lớn (đổi cả hệ màu, đổi cơ chế theme), viết một ADR trong [`../adr/`](../adr/) và trỏ tới nó.
-3. Áp vào code.
+1. **Tra bậc nguồn.** Giá trị mới là token thì sửa bảng token của `DESIGN.md`. Giá trị lệch nguồn hình thức thì nó là ngoại lệ có tên với đúng một mã lý do của ADR-0143 quyết định 11: `nghiep-vu`, `tro-nang`, `phap-ly` cần người dùng duyệt từng mục; `hieu-nang` kiến trúc sư đối chiếu ADR-0146.
+2. Sửa [`DESIGN.md`](./DESIGN.md) (hoặc spec component liên quan).
+3. Ghi lại **quyết định đổi**: một dòng trong mục `Lịch sử quyết định` của chính file vừa sửa, gồm *giá trị cũ → giá trị mới → vì sao*. Nếu là thay đổi lớn (đổi cả hệ màu, đổi cơ chế theme), viết một ADR trong [`../adr/`](../adr/) và trỏ tới nó.
+4. Áp vào code.
 
-**Điều kiện duy nhất để sửa spec cho khớp code là bước 2 đã xảy ra.** Không có bước 2, "sửa spec cho khớp code" chỉ là chiều ngược trá hình.
+**Điều kiện duy nhất để sửa spec cho khớp code là bước 3 đã xảy ra.** Không có bước 3, "sửa spec cho khớp code" chỉ là chiều ngược trá hình.
 
 ### Đọc code là được phép, và cần thiết
 
@@ -188,18 +205,45 @@ Bắt buộc; thiếu mục nào là spec chưa xong:
 
 | Mục | Vì sao bắt buộc |
 | --- | --- |
-| Mục đích | Một câu. Không có nó thì không ai phân biệt được `NoticeBanner` với `Toast` |
+| Mục đích | Một câu. Không có nó thì không ai phân biệt được `Alert` với `Toast` |
 | Khi nào dùng / **khi nào KHÔNG dùng** | Vế thứ hai là vế ngăn được việc phát sinh component trùng vai |
 | Biến thể + kích thước | Bảng. Mỗi biến thể nói rõ *dùng khi nào* |
 | **Đầy đủ trạng thái** | `default` · `hover` · `focus-visible` · `active` · `disabled` · `loading` · `error` · `empty`. Cái nào không áp dụng thì **ghi "không áp dụng" kèm lý do**, không bỏ trống dòng |
 | Token dùng | Chỉ tên token từ [`DESIGN.md`](./DESIGN.md). Một giá trị thô không có token đằng sau là lỗi phải ghi vào `Cần chốt` |
 | Responsive | Hành vi ở từng điểm ngắt |
 | Accessibility | Vai trò ARIA, phím tắt, thứ tự focus, cái gì được đọc lên |
-| API dự kiến | Input/output. Đây là hợp đồng người dựng phải khớp |
-| Bọc thư viện hay tự dựng | PrimeNG hay hand-rolled — quyết định này đổi hoàn toàn khối lượng việc |
+| API | Đúng tám mục của checklist ở [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §6.1; mỗi mục ghi *có* kèm tên input, slot, khoá dịch, token — hoặc *không áp dụng* kèm lý do. Đây là hợp đồng người dựng phải khớp |
+| Bọc thư viện hay tự dựng | Tự dựng trên Angular CDK hay HTML thuần, hay bọc một thư viện chuyên dụng — ca sau cần ADR riêng ([`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §2). Quyết định này đổi hoàn toàn khối lượng việc |
 | `Cần chốt` | Chỗ cố ý để ngỏ. Không còn gì thì ghi `Không còn` |
+| Ổn định bố cục, hiệu năng | Trạng thái nào đổi kích thước hay vị trí của component liền kề (phải là không), và tuân luật CSS của [ADR-0146](../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md). Không áp dụng thì ghi lý do |
+| Dòng **Mốc nguồn** | Component theo trang HIG nào, đọc ngày nào, giá trị lấy từ đâu. Khuôn ở mục dưới |
+| Bảng **Ngoại lệ so với nguồn hình thức** | Mỗi chỗ component khác **trang HIG ở dòng *Mốc nguồn* của nó, đã dịch theo bảng dịch** của [`DESIGN.md`](./DESIGN.md) §1: một hàng *# · chỗ · nguồn hình thức · CoreAndSkill · lý do · vì sao*; cột *lý do* là đúng một mã của ADR-0143 quyết định 11 (`nghiep-vu`, `tro-nang`, `hieu-nang`, `phap-ly`), người duyệt theo mã như cũ. Chỗ khác đã có hàng `luật web LW<n>` ở bảng dịch thì không lặp (ADR-0153 quyết định 12). Không có chỗ nào thì ghi một câu *Không có* — bảng vẫn có mặt để người đọc biết đã xét |
+
+Hai dòng cuối chỉ buộc spec viết hay viết đè từ W2 (ADR-0143 bảng chuyển tiếp) và spec mang `🚧` hay `✅`; spec mang `📐` và spec `kind: lich-su` miễn. Spec sống viết trước ADR-0153 giữ dòng *Mốc nguồn* dạng bản xem trước tới lượt của nó; hàng ngoại lệ đo theo bản xem trước được xét lại ở chính lượt đó. Spec chưa tới lượt còn dòng *Nguồn gốc*, *Mốc Fiori*, bảng ngoại lệ của nguồn cũ — chúng không còn là nguồn, và bị thay chứ không sửa tại chỗ. Liệt kê — PASS khi W2 xong là lệnh không in dòng nào:
+
+```bash
+grep -L '^kind: lich-su' docs/Design/Components/*.md | xargs grep -lE '^\*\*(Nguồn gốc|Mốc Fiori):\*\*|^## Ngoại lệ so với (Fiori|NXT)'
+```
 
 **Bỏ trống một dòng trạng thái là lỗi nặng hơn viết sai nó.** Dòng sai thì có người cãi; dòng trống thì người dựng tự bịa, và mỗi người bịa một kiểu.
+
+### Khuôn dòng mốc nguồn — định nghĩa gốc
+
+Một đoạn một dòng, mở bằng `**Mốc nguồn:**`, đặt ngay dưới dòng **Nền** và trước dấu `---` đầu tiên của spec. Là chữ, không là liên kết, và không trích đường dẫn của bản xem trước (không lưu trong git). Dòng phải có: chữ `HIG`; đoạn cuối URL của ít nhất một trang HIG trong dấu backtick — hoặc cụm *không có trang tương ứng* kèm *suy diễn*; ngày đọc. Giá trị lấy từ đâu ghi tiếp sau (ADR-0153 quyết định 11). Hai dạng:
+
+```text
+**Mốc nguồn:** HIG `<trang>` (đọc YYYY-MM-DD); giá trị: bản xem trước đã duyệt 2026-11-13, khối "<tên khối>" — hoặc: tự dựng; token: nhóm `--core-<nhóm>-*`.
+**Mốc nguồn:** HIG không có trang tương ứng — suy diễn từ `<trang>` (đọc YYYY-MM-DD); giá trị: tự dựng; token: nhóm `--core-<nhóm>-*`.
+```
+
+Dòng là **chuẩn đối chiếu nguyên tắc**: bảng ngoại lệ của spec đo theo trang HIG dòng nêu, sau khi dịch theo bảng dịch. Spec vẫn đứng trên HIG (§5) — đo để thấy chỗ khác, không để HIG thắng. Phần *giá trị* của dòng là nhãn xuất xứ: spec và bảng token thắng bản xem trước khi khác nhau ([`COMPONENTS.md`](./COMPONENTS.md) mục *Mốc nguồn*).
+
+Liệt kê spec `🚧`, `✅` còn thiếu dòng — PASS khi lệnh không in dòng nào; mục §29 của [`../../.claude/check-docs.sh`](../../.claude/check-docs.sh) canh cùng điều đó (luật F81, [`../RULES-FE.md`](../RULES-FE.md)). Lệnh hai (P1 của ADR-0153) liệt kê spec có dòng chưa trỏ HIG — PASS khi mọi spec sống đã tới lượt; §29 chỉ đếm dòng, không đọc vế *trỏ HIG*:
+
+```bash
+for f in $(grep -L '^kind: lich-su' docs/Design/Components/*.md); do LC_ALL=C grep -m1 -qE '^(🚧|✅) ' "$f" && [ "$(grep -c '^\*\*Mốc nguồn:\*\*' "$f")" != 1 ] && echo "$f"; done
+for f in $(grep -L '^kind: lich-su' docs/Design/Components/*.md); do LC_ALL=C grep -m1 -qE '^(🚧|✅) ' "$f" && grep -m1 '^\*\*Mốc nguồn:\*\*' "$f" | grep -qv 'HIG' && echo "$f"; done
+```
 
 ---
 
@@ -207,7 +251,7 @@ Bắt buộc; thiếu mục nào là spec chưa xong:
 
 | Khu | Giữ gì | Chiều |
 | --- | --- | --- |
-| [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) | **Cách thi công**: cú pháp Angular, cách bọc PrimeNG, cách tổ chức SCSS, luật cấm hex literal | Nó **ép** luật; `Design/` **cung cấp** giá trị hợp lệ để tuân luật đó |
+| [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) | **Cách thi công**: cú pháp Angular, cách bọc thư viện chuyên dụng, cách tổ chức SCSS, luật cấm giá trị viết cứng | Nó **ép** luật; `Design/` **cung cấp** giá trị hợp lệ để tuân luật đó |
 | [`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md) | **Lý thuyết hệ token**: vì sao có nhiều tầng token, vì sao dùng CSS custom property, cơ chế theme hoạt động ra sao | Nó giải thích **cơ chế**; `Design/` khai **giá trị cụ thể** |
 | [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) | **Lý thuyết thư viện component**: dumb/smart, khi nào bọc thư viện ngoài | Nó giải thích **nguyên tắc**; `Design/` khai **từng component** |
 | [`../wiki-core/fe/15-accessibility.md`](../wiki-core/fe/15-accessibility.md) | **Chuẩn accessibility chung** và cách kiểm | `Design/` áp chuẩn đó vào từng component |
@@ -223,7 +267,7 @@ Bắt buộc; thiếu mục nào là spec chưa xong:
 ## 8. Luật viết trong khu này
 
 - **Tiếng Việt.** Định danh kỹ thuật giữ tiếng Anh (`focus-visible`, `aria-live`, `TemplateRef`). Đây là chỗ khu này lệch dự án tiền nhiệm — tài liệu Design của nó viết tiếng Anh; repo này thống nhất tiếng Việt theo [`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §10.
-- **Không hardcode giá trị trong spec component.** Viết tên token, không viết mã màu. Mã màu thật xuất hiện ở **đúng một chỗ**: bảng token trong [`DESIGN.md`](./DESIGN.md).
+- **Không hardcode giá trị trong spec component.** Viết tên token, không viết mã màu. Giá trị thật của mọi token sống ở **đúng một chỗ**: bảng máy đọc trong [`DESIGN.md`](./DESIGN.md) (ADR-0144 quyết định 1); CSS token do bộ sinh phát ra từ bảng đó, spec không chép giá trị.
 - **Mở rộng component có sẵn thay vì đẻ component mới.** Cần một biến thể chưa có → thêm dòng vào spec đang có. Đẻ một class song song là cách một hệ có hai định nghĩa nút bấm.
 - **Không chép số đếm được.** Không viết "khu này có N component". Đếm bằng lệnh:
 
@@ -231,7 +275,7 @@ Bắt buộc; thiếu mục nào là spec chưa xong:
 ls docs/Design/Components/*.md | wc -l
 ```
 
-> 📖 Đếm trạng thái thi công từng component: [`COMPONENTS.md`](./COMPONENTS.md) §3 — không đếm bằng chuỗi trong mục lục (mục lục cố ý không có cột trạng thái).
+> 📖 Đếm trạng thái thi công từng component: [`COMPONENTS.md`](./COMPONENTS.md) §3 — không đếm bằng chuỗi trong mục lục (mục lục không có cột trạng thái — §4).
 
 - **Không chép secret, khoá API, thông tin đăng nhập** vào bất kỳ spec, prompt pack, hay hướng dẫn chụp màn hình nào.
 - **Trước khi coi một thay đổi là xong:**
@@ -311,9 +355,13 @@ Mỗi việc có đúng một khuôn được gọi tên. Chỉ trỏ tới **th
 
 | Quyết định | Nội dung |
 | --- | --- |
-| Chiều cập nhật | `Design/` quyết, code áp. Lý do và cái giá phải trả ở §5 |
+| Chiều cập nhật (2026-11-13, ADR-0143 quyết định 2, người dùng chốt) | Nghiệp vụ hiện có → `Design/` quyết và ghi → code áp; bản xem trước đã duyệt là đầu vào một lần. Vì sao: người dùng chốt nguồn hình thức là ngôn ngữ iOS đơn giản tự dựng, Fiori và NXT thôi là nguồn. Bảng bậc ở §5 |
+| Mốc nguồn và bảng ngoại lệ của spec component (2026-11-13, ADR-0143 quyết định 10, 11) | Dòng *Mốc nguồn* và bảng *Ngoại lệ so với nguồn hình thức*, bốn mã lý do. Vì sao: chuẩn để đo khác biệt là bản xem trước đã duyệt và ngôn ngữ iOS đơn giản của `DESIGN.md`. Khuôn ở §6 |
+| Nguồn nguyên tắc hình thức, bốn bậc (2026-11-16, ADR-0153 quyết định 1, 3, 9, người dùng chốt) | Ngôn ngữ iOS đơn giản tự dựng → Apple HIG trang Components dịch sang web, phần chung và mục macOS là chuẩn; HIG thành bậc 3, bản xem trước bậc 4. Vì sao: một chuẩn ngoài đọc được từng trang thay cho chuẩn chỉ có trong chính `DESIGN.md`. Bảng bậc ở §5, luật web và bảng dịch ở `DESIGN.md` §1 |
+| Mốc nguồn và bảng ngoại lệ đo theo HIG (2026-11-16, ADR-0153 quyết định 11, 12) | Dòng *Mốc nguồn* trỏ trang HIG kèm ngày đọc, phần giá trị ghi sau; bảng ngoại lệ đo chỗ khác trang đó, đã dịch; chỗ đã có hàng `luật web` không lặp. Vì sao: có lại chuẩn đo bên ngoài. Khuôn ở §6 |
 | Ngoại lệ Core↔nghiệp vụ | Khu Design phủ cả hai, trừ `Components/`. Phép thử ở §1 |
 | Ngôn ngữ | Tiếng Việt, lệch dự án tiền nhiệm (tiếng Anh). Lý do ở §8 |
 | Không có `Prototypes/` | Nguồn UI duy nhất, không có bản xem trước song song. Lý do ở §1 |
 | Bỏ mục `Normalize on redesign` ở giai đoạn 1 | Chưa có app để chê. Thay bằng `Cần chốt`. Lý do ở §2 |
 | Khuôn nhãn *Chờ duyệt:* | Câu chữ chưa có nguồn mang tiền tố in nghiêng ở đầu ô; người dùng duyệt thì xoá tiền tố. Luật ở §8 |
+| Chủ của giá trị token (2026-11-13, ADR-0144 quyết định 1) | Giá trị token ở bảng máy đọc trong `DESIGN.md`; CSS do bộ sinh phát ra. Vì sao: một nguồn máy đọc, tài liệu chỉ trỏ, cổng *CSS sinh khớp bảng* canh hai bên |

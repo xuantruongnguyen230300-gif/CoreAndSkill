@@ -179,19 +179,19 @@ import { sangNguoiDungHienTai } from './phien.mapper';
 import { TabSessionBroadcastService } from './tab-session-broadcast.service';
 ```
 
-### 3.4 Directive `appHasPermission`
+### 3.4 Directive `coreHasPermission`
 
 - **Khoá tự chế thì sao** — Khoá tự chế không gây lỗi: `coQuyen()` trả `false` và nút biến mất với **mọi** người, kể cả tài khoản đủ quyền — deny-by-default làm chuỗi sai trông y hệt chuỗi đúng của một người thiếu quyền.
 
 - **Ẩn nút là gì** — Nó là phép lịch sự với người dùng — đừng bày ra thứ họ bấm vào sẽ nhận lỗi. Người biết dùng công cụ phát triển vẫn gọi được API. Vì vậy trường không được phép xem thì BE không gửi — không phải FE ẩn nó đi.
 
-- **Cú pháp `*` và luật F9** — F9 cấm `*ngIf`/`*ngFor`/`*ngSwitch`, không cấm directive cấu trúc của app; cổng quét đúng tên ba chỉ thị cũ nên `*appHasPermission` không bị báo nhầm.
+- **Cú pháp `*` và luật F9** — F9 cấm `*ngIf`/`*ngFor`/`*ngSwitch`, không cấm directive cấu trúc của app; cổng quét đúng tên ba chỉ thị cũ nên `*coreHasPermission` không bị báo nhầm.
 
 ### 3.5 `systemOperatorGuard` — gác bằng CỜ, không bằng ma trận quyền
 
 Cùng khuôn với hai guard trên và cùng lý do: trả `UrlTree` chứ không `navigate()` rồi `return false` ([`fe-routing-guard.md`](../../../quy-uoc/fe-routing-guard.md) §3.2), và đích là màn 403 chứ không phải trang chủ ([`fe-routing-guard.md`](../../../quy-uoc/fe-routing-guard.md) §3.3).
 
-- **Vì sao không có directive cho cờ** — Thêm một directive kiểu `appHasPermission` cho cờ này là dựng một đường gác thứ hai cho thứ đã có một đường. Vào được màn là dùng được mọi thao tác trên màn. Cờ không nằm trong `permissions` nên cũng không có khoá quyền nào để truyền vào `permissionGuard`.
+- **Vì sao không có directive cho cờ** — Thêm một directive kiểu `coreHasPermission` cho cờ này là dựng một đường gác thứ hai cho thứ đã có một đường. Vào được màn là dùng được mọi thao tác trên màn. Cờ không nằm trong `permissions` nên cũng không có khoá quyền nào để truyền vào `permissionGuard`.
 
 - **Cờ không tắt mục nào ở menu, vì không mục menu nào trỏ vào khu này** — Guard là lớp chặn **duy nhất**, và đường vào `/he-thong` hôm nay là **URL gõ thẳng** ([`../../../Design/Screens/00-khung-ung-dung.md`](../../../Design/Screens/00-khung-ung-dung.md), bảng *Quyết định bố cục*). Đó là quyết định, không phải chỗ còn sót: ba bước lọc menu ([`../../../database/schema-core.md`](../../../database/schema-core.md) §6.3) chỉ diễn đạt được **quyền**, **vai trò**, hoặc *"mọi người đã đăng nhập"* — không bước nào đọc được cờ, nên một mục trỏ vào khu này hiện sai người dù khai cách nào. Cơ chế cho một đường vào nhìn thấy được đã được xét và **hoãn**: [`../../../adr/0079-khu-he-thong-khong-nhan-duong-vao-nhin-thay-duoc-o-v1.md`](../../../adr/0079-khu-he-thong-khong-nhan-duong-vao-nhin-thay-duoc-o-v1.md).
 

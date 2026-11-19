@@ -1,0 +1,14 @@
+<section [attr.aria-labelledby]="idTieuDe">
+  <h3 class="khoi-gia-tri-nhat-ky__tieu-de" [id]="idTieuDe">{{ tieuDe() }}</h3>
+  @if (muc(); as ds) {
+    <dl coreDescriptions [columns]="1">
+      @for (m of ds; track $index) {
+        <div coreDescription [label]="m.nhan ?? ('nhatKy.chiTiet.giaTri' | translate)">
+          {{ m.giaTri | coreText }}
+        </div>
+      }
+    </dl>
+  } @else {
+    <p class="khoi-gia-tri-nhat-ky__khong-ghi">{{ khongGhi() }}</p>
+  }
+</section>

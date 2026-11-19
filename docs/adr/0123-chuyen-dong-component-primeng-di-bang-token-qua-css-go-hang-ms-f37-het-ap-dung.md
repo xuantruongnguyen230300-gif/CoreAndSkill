@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0123 — Thời lượng và đường cong chuyển động của component PrimeNG đi bằng token **qua CSS**, đè trên lớp chuyển động của thư viện; gỡ mọi hằng `*_MS` của nhóm B; F37 hết áp dụng
 
-> **Trạng thái:** Đã chấp nhận (2026-11-06)
+> **Trạng thái:** Đã thay thế bởi [ADR-0131](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) (2026-11-09)
+>
+> Thay thế bởi [`0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md). PrimeNG gỡ trọn trong lô gỡ PrimeNG ngày 2026-11-10, cùng tệp đè `_thu-vien.scss`; luật F62 hết áp dụng (ADR-0131 quyết định 14). Thang chuyển động mới: [ADR-0132](0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 12.
 
 ## Bối cảnh
 

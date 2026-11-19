@@ -1,0 +1,14 @@
+// Tiêu đề khối (<h3>) và câu "không ghi" (chữ phụ, Screens/13 mục Chi tiết).
+.khoi-gia-tri-nhat-ky__tieu-de {
+  margin: 0 0 var(--core-space-gap-md);
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.khoi-gia-tri-nhat-ky__khong-ghi {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

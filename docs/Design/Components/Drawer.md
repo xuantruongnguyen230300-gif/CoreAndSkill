@@ -1,229 +1,294 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Drawer
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE/src/app/shared/ui/drawer/` (FE-3, 2026-10-08) — mới biến thể `edit`; biến thể `inspect` **hoãn** theo quyết định của người dùng (§"Biến thể `inspect` — hoãn"). Bảng "Đã có → còn thiếu" ngay dưới khai đúng những mục đã mở source ra so; mục không có tên trong bảng thì chưa ai đối chiếu.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-12 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Fiori 1.154 không có tấm trượt từ cạnh cho form: người dùng duyệt Q2 (form ngắn → `sap.m.Dialog`, form dài → trang riêng) và câu 8 của [ADR-0141](../../adr/0141-phong-72-tam-hoan-vi-giay-phep-giu-plus-jakarta-sap-icons-ve-bang-svg-v5-tam-lech-lon-fiori-nguoi-dung-duyet.md), phương án (a) — không chép entry point NXT `drawer`. Rút vì khuôn này trái Fiori, không vì spec sai: nghiệp vụ của ba form tạo — trường, điều kiện, nút, câu chữ, luật hỏi trước khi bỏ thay đổi — chuyển nguyên sang hộp thoại cỡ `md` (ADR-0141 quyết định 42). Bước 1 của thủ tục rút thoả (đọc mã 2026-11-12): thư mục `shared/components/drawer/`, `shared/components/drawer-host/` và trang trưng bày `mau-drawer` không còn dưới `src/FE/src/app`; lệnh `grep -rn "core-drawer\|DrawerService" src/FE/src` không in nơi dùng nào.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp; khung sinh `core-drawer-layout` ở `shared/components/drawer/`, lớp ghép `CoreDrawerHost` (`core-drawer`) và `DrawerService` ở `shared/components/drawer-host/` | Đã rút: không nhãn cấp tệp, không dòng ở bảng §3.2 của [`../COMPONENTS.md`](../COMPONENTS.md); hàng `drawer` của §3.1 còn vì entry point còn trong bản chụp NXT, ghi *không chép*. Mã đã gỡ |
+> | Form tạo, sửa vừa phải dựng trên ngăn kéo cạnh phải; ranh giới với hộp thoại là câu *"có cần nhìn thấy thứ phía sau không"* | Form ngắn → hộp thoại cỡ `md` — [`Dialog.md`](./Dialog.md) (ba form tạo người dùng, đơn vị, quản trị mới); form dài → trang riêng, [`ObjectPage.md`](./ObjectPage.md) chế độ sửa |
+> | `canClose`, `canCloseKhiDaDoi` — hỏi trước khi đóng khi form đã đổi; câu hỏi dùng khoá `chung.roiBieuMau.*` | Luật nghiệp vụ giữ ở đường đóng của hộp thoại: `dirty` + `dismissAttempted` — [`Dialog.md`](./Dialog.md) mục *Hành vi khi người dùng đóng*; câu chữ giữ ở spec màn |
+> | Panel lọc từng dựng trên ngăn kéo | Panel neo dưới nút lọc — [`Filter.md`](./Filter.md) |
+> | Tầng 5 của luật chống lồng nhau có `Drawer` | Không còn — [`../COMPONENTS.md`](../COMPONENTS.md) §2.4. Dải điều hướng thành ngăn kéo ở khổ hẹp là hành vi riêng của [`AppShell.md`](./AppShell.md), không dùng component này |
+> | Ca `danh-sach-nguoi-dung.giu-hanh-vi-drawer.spec.ts` (bảng *Có thật hôm nay* dưới) | Tệp còn, tên còn nhắc Drawer nhưng nội dung ghim panel lọc của `core-filter` (đọc 2026-11-12, chuỗi `describe('DanhSachNguoiDungPage — giữ hành vi Drawer (bảng lọc)'`) — đổi tên là việc của `test-engineer` |
+>
+> Nguồn sống: [`Dialog.md`](./Dialog.md); bảng đối chiếu entry point NXT ↔ component: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
-**Nền:** **bọc PrimeNG**. Cùng nhóm "khó" với [`Dialog.md`](./Dialog.md) theo [`../COMPONENTS.md`](../COMPONENTS.md) §4: bẫy focus, khôi phục focus khi đóng, khoá cuộn nền. Đúng được toàn bộ ca biên là hàng trăm dòng và rất nhiều lần sai.
+Phần dưới là nguyên văn spec lúc rút, **không sửa** — chỉ giữ để người sau thấy hiện trạng và quyết định cũ. Dòng nhãn `🚧` cấp tệp đã gỡ; mọi câu *"có thật hôm nay"* dưới đây đúng tới 2026-11-12, trước khi mã gỡ.
 
-## Đã có → còn thiếu
+**Đang rút khỏi màn Core — viết lại theo Fiori 2026-11-11 (lô 0b).** Người dùng duyệt Q2: Fiori 1.154 không có tấm trượt từ cạnh cho form; **form tạo, sửa ngắn → [`Dialog.md`](./Dialog.md); form dài → trang riêng** ([`ObjectPage.md`](./ObjectPage.md) ở chế độ sửa). Màn Core không dùng `drawer` ([`ADR-0141`](../../adr/0141-phong-72-tam-hoan-vi-giay-phep-giu-plus-jakarta-sap-icons-ve-bang-svg-v5-tam-lech-lon-fiori-nguoi-dung-duyet.md) quyết định 40). Đổi khung **không** đổi nghiệp vụ: mọi trường, điều kiện, nút, câu thông báo và luật "hỏi trước khi bỏ thay đổi" (`canClose`) chuyển nguyên sang khung mới (ADR-0141 quyết định 42). Phần thân dưới đây tả component **đang có ở mã**, giữ làm mô tả hiện trạng cho tới khi rút. Rút theo thủ tục bốn bước ở [`../COMPONENTS.md`](../COMPONENTS.md) §8 — tệp này chỉ đổi `kind` thành `lich-su` khi bước 1 thoả (ba form tạo đã chuyển khung, không còn nơi import dưới `src/`) và hàng của nó đã rời bảng §3; entry point NXT `drawer` còn chép hay loại khỏi công cụ chép là câu 8 của ADR-0141, còn mở.
 
-Component: `src/FE/src/app/shared/ui/drawer/drawer.component.ts` — selector `app-drawer`, class `DrawerComponent`, bọc `p-drawer` (PrimeNG 21.1.10 cài ở thư mục `node_modules` — không có trong git; khai phụ thuộc ở `src/FE/package.json`). Đối chiếu 2026-10-08 bằng **đọc mã**; ba dòng dựa vào mã thư viện — lớp xếp chồng, `role`, bẫy focus — và dòng chuyển động đọc lại trên bản 21.1.10 ngày 2026-11-07; có ca kiểm ở `drawer.component.spec.ts` (tên ca ghi ở cột "Đã có"), nhưng **người soạn spec chưa tự chạy** bộ test — xanh/đỏ do lượt chạy test báo. Hình thức thật (bề rộng, bo góc, bóng, chuyển động) **chưa đo trên trình duyệt**.
-
-| Khoản | Đã có | Còn thiếu |
+| Mục trong spec | Có thật hôm nay (đối chiếu neo trong mã 2026-11-12) | Sẽ thành |
 | --- | --- | --- |
-| Biến thể `edit` | Có: `drawer.component.html` chuỗi `[modal]="true"`, `[blockScroll]="true"`, `[dismissible]="true"` — lớp phủ, khoá cuộn nền, bấm lớp phủ đóng. `variant = input<'edit'>('edit')` chỉ nhận một giá trị | — |
-| Biến thể `inspect` | Không dựng — đúng quyết định hoãn (2026-10-08): `variant` chỉ nhận `'edit'`, khớp §API; chú thích lớp ở `drawer.component.ts` ghi cùng quyết định (chuỗi `HOÃN`, trỏ về mục hoãn của file này) | — (không phải nợ của code hôm nay; điều kiện mở lại ở §"Biến thể `inspect` — hoãn") |
-| Cỡ `sm` / `md` / `lg` | Có: lớp `app-drawer--<cỡ>` (`drawer.component.ts` § `lopGoc`); bề rộng `min(var(--layout-drawer-w-lg), 92vw)` ở `src/FE/src/styles/_thu-vien.scss` § `.app-drawer--lg.app-drawer--right`; ba token là bí danh thang dialog ở `src/FE/src/styles/_spacing.scss` § `--layout-drawer-w-lg` | — |
-| Vị trí `right` / `left` / `bottom` | Có. Dưới `$bp-sm` neo `bottom`, `left` giữ nguyên — ca `dưới $bp-sm: neo đáy; position="left" giữ neo trái ở mọi ngưỡng`. Truy vấn lấy từ hằng dùng chung, không tự khai (đọc mã 2026-10-08): `drawer.component.ts` § `matchMedia?.(TRUY_VAN_DUOI_BP_SM)`, hằng ở `src/FE/src/app/core/theme/diem-ngat.ts` § `TRUY_VAN_DUOI_BP_SM`; cổng F58 của `scripts/fe-gate.sh` OK cùng ngày. Cao tối đa 85vh, có vạch ở đầu: `_thu-vien.scss` § `.app-drawer--bottom`. Vạch là phần tử giả `&::before` với `content: ''` — không mang chữ nào để trình đọc màn hình đọc, không nhận focus; không có trình nghe kéo nào dưới `src/FE/src/app/shared/ui/drawer/` (không có chuỗi `pointerdown`, `touchstart`) — khớp §Responsive, dòng < `$bp-sm`. Chú thích trong `_thu-vien.scss` nay gọi đúng tên (chuỗi `vạch trang trí ở đầu`); bốn token của vạch khớp bảng "Vạch trang trí của drawer neo đáy" ở §Kích thước | — |
-| Lớp xếp chồng | Có: `p-drawer` đặt `z-index` của tấm bằng bậc `modal` trong cấu hình thư viện, lớp phủ thấp hơn tấm một đơn vị (gói `primeng` đã cài, tệp `primeng-drawer.mjs`, chuỗi `ZIndexUtils.set('modal'`); bậc đó là `src/FE/src/app/core/theme/prime-z-index.ts` chuỗi `modal: 400, // --z-backdrop` — khớp §Kích thước | — |
-| Ba phần, chỉ thân cuộn | Có: slot đầu (`<h2>` tiêu đề + nút đóng do thư viện vẽ, bật bằng `drawer.component.html` chuỗi `[closable]="true"` — đọc mã 2026-11-07), thân, chân (`[slot=footer]`); ca `chân nằm ngoài thân cuộn (chỉ thân cuộn)` | — |
-| `role="dialog"`, `aria-modal`, `aria-labelledby` | Có — **đặt lại sau khi mở** vì `p-drawer` cứng `role="complementary"` (gói `primeng` đã cài, tệp `primeng-drawer.mjs`, chuỗi `role="complementary"`): `drawer.component.ts` § `khiHien`; ca `mở: phần tử gốc mang role="dialog", aria-modal, aria-labelledby trỏ vào tiêu đề và id = panelId` | Thuộc tính đặt bằng DOM sau sự kiện `onShow`, không bằng khai báo — PrimeNG vẽ lại phần tử gốc thì mất; chưa thấy ca ép điều đó |
-| Bẫy focus | Có, do `p-drawer` (`pFocusTrap` gắn sẵn); ca `bẫy focus: Tab ra khỏi phần tử cuối vòng về phần tử đầu, không thoát ra nền` | — |
-| Focus khi mở | Có: vào ô nhập đầu tiên của thân, không có thì vào nút đóng — ca `mở: focus vào ô nhập ĐẦU TIÊN, không vào nút đóng` và `mở: thân không có ô nhập → focus vào nút đóng`. Đặt focus qua hàm gắn cờ ô tự nhận focus (đọc mã 2026-10-08): `drawer.component.ts` § `khiHien` gọi `datFocusLucMo(dich, { preventScroll: true })`, hàm ở `src/FE/src/app/shared/forms/focus-luc-mo.ts` — khớp §Accessibility dòng *Focus khi mở* (rời ô đầu khi chưa sửa gì thì không báo) | Không ca nào của `drawer.component.spec.ts` kiểm cờ `data-focus-luc-mo` trên ô đầu; hành vi cờ có ca ở `focus-luc-mo.spec.ts` và `input.component.cham.spec.ts`, không qua `Drawer` |
-| Focus khi đóng | Có, mọi đường: nút đóng, `Escape`, bấm lớp phủ, trang cha đặt `open = false`; phần tử đã mở không còn trong DOM thì về `main` (`drawer.component.ts` § `traFocus`). Ca: `Escape: phát closed…`, `nút đóng…`, `bấm lớp phủ…`, `trang cha đặt open = false…`, `phần tử đã mở không còn trong DOM → focus về vùng <main>` | — |
-| `loading` | Có: `aria-busy="true"` trên thân, đầu và chân vẫn dựng — ca `loading → aria-busy="true" trên thân, đầu và chân vẫn có mặt` | — |
-| Nhả lớp phủ và khoá cuộn nền khi đóng — §Accessibility dòng *Cuộn nền* (đọc mã 2026-11-07) | Có. Đóng thường: thư viện gỡ lớp phủ khi pha ra kết thúc. Component bị huỷ giữa pha ra — khe thư viện không tự dọn: `drawer.component.ts` chuỗi `this.destroyRef.onDestroy(() => this.donLopPhuKhiHuy())`; § `donLopPhuKhiHuy` gọi `destroyModal()` của thư viện rồi gỡ thẳng lớp phủ khỏi DOM. Ca `đóng xong hoạt ảnh ra: lớp phủ được gỡ khỏi <body> và khoá cuộn nền được nhả`, `huỷ component giữa lúc lớp phủ đang ra: không để lại lớp phủ và khoá cuộn nền`; người soạn chưa chạy test | Chưa đo trên trình duyệt |
-| Chuyển động (đọc mã 2026-11-07) | **Có trong mã, theo bảng ba cơ chế ở §Trạng thái.** Tấm: `_thu-vien.scss` § `&:is(.p-drawer-enter-left, .p-drawer-enter-right, .p-drawer-enter-bottom)` mang `var(--dur-base)` + `var(--ease-decelerate)`, § `&:is(.p-drawer-leave-left, .p-drawer-leave-right, .p-drawer-leave-bottom)` mang `var(--dur-base)` + `var(--ease-accelerate)`; keyframes của thư viện giữ nguyên. `transition: transform` của thư viện: **gỡ hẳn** — § `.app-drawer` khai `transition: none`, nhánh thứ hai mà dòng hai của bảng ba cơ chế cho phép. Chế độ toàn màn: không đè, đúng §Cần chốt 3. Lớp phủ: § `.p-drawer-mask.p-overlay-mask-enter-active` và § `.p-drawer-mask.p-overlay-mask-leave-active` — trỏ đúng lớp pha của bản đang cài — chạy keyframes riêng của app (§ `@keyframes app-drawer-mask-vao`, § `@keyframes app-drawer-mask-ra`, màu `--color-overlay`) với `var(--dur-base)` và `var(--ease-standard)` ở cả hai pha. Lớp bọc không truyền thời lượng nào: không tệp nào dưới `src/FE/src` còn chuỗi `DRAWER_THOI_LUONG_MS`, `DRAWER_DUONG_CONG` hay `[transitionOptions]`; ca kiểm hằng cũ đã gỡ. Ca kiểm `drawer.component.spec.ts`: `tấm — pha vào: --dur-base, --ease-decelerate`, `tấm — pha ra: --dur-base, --ease-accelerate`, `lớp phủ — cả hai pha: --dur-base, --ease-standard, keyframes riêng của app`; người soạn chưa chạy test | **Spec không khai đường cong và keyframes của lớp phủ** — §Trạng thái chỉ quyết tấm; mã chọn `--ease-standard` và keyframes riêng, chưa ai chốt đó là ý định. Nhịp trên trình duyệt **chưa đo**, kể cả việc tấm không nhảy về chỗ cũ ở pha ra. Nhánh giảm chuyển động **chưa đo**: các ca trên tự `pending` khi cờ bật — cách kiểm ở [`../DESIGN.md`](../DESIGN.md) §7 *Giảm chuyển động* |
-| `panelId` | Có, **ngoài bảng API ban đầu**: `drawer.component.ts` chuỗi `readonly panelId = input<string \| null>(null)` — đặt `id` lên phần tử gốc, đích `aria-controls` của nút mở. Đã thêm vào §API dự kiến | — |
-| `dirty` · `confirmDiscard` | — | **Chưa dựng.** Hôm nay không màn nào cần: panel lọc luôn `dirty = false`, chưa có màn sửa nằm trong Drawer |
-| `fullScreen` của thư viện | Lớp bọc **không phơi** (không có chuỗi `fullScreen` ngoài chú thích dưới `src/FE/src/app`) — khớp §Kích thước: trần `92vw`, tấm phủ kín màn là `Dialog` toàn màn | — |
-| `closed` | Phát khi người dùng đóng (nút đóng, `Escape`, lớp phủ); **không** phát khi trang cha tự đặt `open = false` — khớp danh sách ở §API | — |
-| `Escape` hỏi xác nhận khi `dirty` · `aria-live` khi đổi bản ghi | — | Thuộc `dirty` (chưa dựng) và `inspect` (hoãn) |
+| Nền và hình dạng | **Có.** Khung sinh `src/FE/src/app/shared/components/drawer/src/drawer.ts`, chuỗi `selector: 'core-drawer-layout'` (tệp sinh — không sửa tay); lớp ghép `src/FE/src/app/shared/components/drawer-host/drawer.service.ts`, chuỗi `export class DrawerService`, chuỗi `positionStrategy: this.overlay.position().global().right('0').top('0'),` (neo cạnh phải) | — |
+| API | **Có.** `src/FE/src/app/shared/components/drawer-host/drawer.component.ts`, chuỗi `selector: 'core-drawer',` (lớp `CoreDrawerHost`). `variant`, `position` đã bỏ. **Không còn nơi dùng trong màn Core** (đọc mã 2026-11-12: chuỗi `<core-drawer` chỉ còn ở trang trưng bày `src/FE/src/app/platform/trung-bay/components/mau-drawer/mau-drawer.component.html`); panel lọc không còn dựng trên Drawer | — |
+| Vai trò, tên, `id` | **Có.** `src/FE/src/app/shared/components/drawer-host/drawer.service.ts`, chuỗi `ariaLabelledBy:` trỏ vào `<h2>` của khung; `src/FE/src/app/shared/components/drawer-host/drawer.component.ts`, chuỗi `id: this.panelId() ?? undefined,` — `<h2>` mang id suy từ `DialogRef` | — |
+| Focus lúc mở, lúc đóng | **Có.** `src/FE/src/app/shared/components/dialog-host/dialog-focus.ts`, chuỗi `export function datFocusDauTam(`; trả focus ở `src/FE/src/app/shared/components/dialog-host/overlay-stack.service.ts`, chuỗi `private traFocus(` | — |
+| Dọn lớp phủ khi component bị huỷ | **Có.** `src/FE/src/app/shared/components/drawer-host/drawer.component.ts`, chuỗi `this.destroyRef.onDestroy(() => this.dong());`; ca ghim ở `drawer.component.spec.ts` cùng thư mục, chuỗi `đặt open=false rồi huỷ chủ NGAY` | — |
+| `canClose` | **Có.** `src/FE/src/app/shared/components/drawer-host/drawer.service.ts`, chuỗi `private choPhepDong(`: hỏi qua `closePredicate` của CDK (`coreDrawerLayoutCanClose` đọc `canClose` mà khung đã đăng ký) | — |
+| Hàm hỗ trợ "đóng khi đã đổi" | **Có.** `src/FE/src/app/shared/components/drawer-host/drawer-can-close.ts`, chuỗi `export function canCloseKhiDaDoi(` — không còn nơi dùng dưới `platform/` ngoài trang trưng bày; `drawer.component.ts` cùng thư mục, chuỗi `requestClose(): void {`. Ca: `drawer-can-close.spec.ts`, chuỗi `describe('canCloseKhiDaDoi`; `drawer.component.spec.ts`, chuỗi `describe('CoreDrawerHost'` | — |
+| Neo đáy dưới `$bp-sm`, vạch trang trí | Mã không có neo đáy: `src/FE/src/app/shared/components/drawer/src/drawer.css`, chuỗi `.core-drawer-pane--sm`; bề rộng `min(100vw, …)` | — |
+| Harness | **Có.** `src/FE/src/app/shared/components/drawer/drawer.harness.ts`, chuỗi `export class DrawerHarness` | — |
+| Ca đang ghim | `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.giu-hanh-vi-drawer.spec.ts`, chuỗi `describe('DanhSachNguoiDungPage — giữ hành vi Drawer (bảng lọc)'` — tên còn nhắc Drawer, chưa đối chiếu nội dung ca trong lượt này | `test-engineer` đổi tên theo khung hiện hành |
+| Rút khỏi màn Core (Fiori, Q2) | **Đang rút.** Ba form tạo đã sang `Dialog` cỡ `md`: `src/FE/src/app/platform/quan-tri/nguoi-dung/components/hop-tao-nguoi-dung/hop-tao-nguoi-dung.component.html`, `src/FE/src/app/platform/he-thong/don-vi/components/hop-tao-don-vi/hop-tao-don-vi.component.html`, `src/FE/src/app/platform/he-thong/don-vi/components/hop-quan-tri-don-vi/hop-quan-tri-don-vi.component.html` (mỗi tệp chuỗi `<core-dialog`). Còn lại: thư mục `drawer/`, `drawer-host/` và trang trưng bày `mau-drawer` | **Nợ FE đợt 2:** gỡ `drawer/`, `drawer-host/`, `mau-drawer` khỏi mã; sau đó tệp spec này chỉ đổi `kind` thành `lich-su` theo thủ tục ở [`../COMPONENTS.md`](../COMPONENTS.md) §8 — **không chuyển lịch sử ở lượt này** |
+
+Mục không có tên trong bảng thì chưa ai đối chiếu với mã. Không ca `it.fails` nào ghim lỗi của `Drawer`.
+
+**Nền:** tự dựng, trên `@angular/cdk/dialog` (gói CDK đã có sẵn, không thư viện UI). Bẫy focus, khôi phục focus, khoá cuộn nền là hành vi "khó" của [`../COMPONENTS.md`](../COMPONENTS.md) §4; bản cũ giao việc đó cho PrimeNG, bản mới giao cho CDK — cùng gói với [`Dialog.md`](./Dialog.md). Thư mục lớp ghép `src/FE/src/app/shared/components/drawer-host/` (khung sinh ở `shared/components/drawer/src/drawer.ts`), tệp chính `drawer.component.ts`, lớp `CoreDrawerHost` ([`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §1.5). Tệp chia theo F22: service, khung, mặt khai báo.
+
+**Nguồn gốc:** NXT Design, bản chụp `nxt-2026-11-11` — HEAD `d7471a7e30171eb0c74ee953318c0479a0e9a45b` cộng thay đổi chưa commit lúc chụp, sha256 manifest `0ad357bdd782149be4686436d247f5dd11c0150494c5ffa3e9b138f369ac517d`; entry point `packages/ui/drawer` (`NxtDrawer`, `nxt-drawer-layout`; `SPEC.md` ghi cập nhật 2026-11-06); ngày chép: 2026-11-12; API deprecated đã bỏ: không có.
+
+**Mốc Fiori:** Fiori không có tấm trượt từ cạnh cho form tạo, sửa — `sap.m.Dialog` OpenUI5 1.154.0 cho form ngắn, trang riêng cho form dài. Component này rút khỏi màn Core (Q2).
 
 ---
 
 ## Mục đích
 
-Mở một tấm trượt từ cạnh màn hình để xem hoặc sửa nhanh một bản ghi, mà danh sách phía sau vẫn còn nguyên.
+Mở một tấm trượt từ cạnh phải để tạo, sửa một bản ghi, hay xem nhanh chi tiết, trong khi danh sách phía sau giữ nguyên ngữ cảnh — bộ lọc, vị trí cuộn.
 
 ## Khi nào dùng / khi nào KHÔNG dùng
 
 | Dùng | Không dùng |
 | --- | --- |
-| Xem chi tiết một hàng trong [`DataTable.md`](./DataTable.md) mà không rời danh sách | 🛑 Việc cần **dứt điểm** trước khi làm tiếp: xác nhận xoá, form tạo mới → [`Dialog.md`](./Dialog.md). Xem ranh giới dưới đây |
-| Sửa nhanh vài trường của một bản ghi, rồi sửa tiếp bản ghi kế bên | 🛑 Nội dung dài, nhiều nhóm trường, cần đọc kỹ → một **màn riêng**, không phải lớp nổi |
-| Panel lọc của màn danh sách — [`FilterPanel.md`](./FilterPanel.md) tự đặt `Drawer` biến thể `edit`, cỡ `lg`, `dirty` luôn `false` (đặc tả ở §"Trong `Drawer`" của file đó); mở bằng nút lọc của [`Toolbar.md`](./Toolbar.md), đóng thì focus về nút lọc | 🛑 Danh sách hành động ngắn → [`Menu.md`](./Menu.md) |
-| Dạng drawer của [`Sidebar.md`](./Sidebar.md) ở màn nhỏ | 🛑 Một dòng chú → [`Tooltip.md`](./Tooltip.md) |
+| Form tạo/sửa vừa phải; xem nhanh chi tiết một hàng bảng. Bộ lọc nâng cao **không** dùng `Drawer` nữa: panel lọc là phần của [`Filter.md`](./Filter.md), neo dưới nút lọc | 🛑 Xác nhận ngắn một câu → hộp xác nhận của [`Dialog.md`](./Dialog.md). Xác nhận xoá cần cắt ngữ cảnh để người dùng dừng và đọc |
+| | 🛑 Việc cần **dứt điểm** trước khi làm tiếp, form 1–3 trường → [`Dialog.md`](./Dialog.md) |
+| | 🛑 Form rất dài, nhiều bước, cần cả màn hình → một **trang riêng** |
+| | 🛑 Mở drawer từ trong drawer: **cấm** — chia bước trong cùng drawer, hay đó là một màn riêng |
+| | 🛑 Danh sách hành động ngắn → [`Menu.md`](./Menu.md); một dòng chú → [`Tooltip.md`](./Tooltip.md) |
+| | 🛑 Thông tin không cần chặn tương tác với trang → hiện trong trang |
 
-### Ranh giới với `Dialog` — câu hỏi quyết định
+**Ranh giới với `Dialog` — một câu hỏi.** *Người dùng có cần nhìn thấy thứ phía sau trong lúc thao tác không?* Có → `Drawer`. Không → `Dialog`. `Drawer` luôn **modal**: có lớp phủ, bẫy focus, `aria-modal`; "xem tiếp hàng khác mà không đóng" (biến thể `inspect` của bản cũ) hoãn và không có trong spec này — hàng 15 bảng hành vi.
 
-> **Người dùng có cần nhìn thấy thứ phía sau trong lúc thao tác không?**
->
-> Có → `Drawer`. Không → `Dialog`.
-
-Đó là khác biệt thật, và nó kéo theo mọi thứ còn lại: `Dialog` nằm giữa màn hình vì nó muốn bạn nhìn nó và chỉ nó; `Drawer` nép vào cạnh vì nó muốn bạn còn thấy danh sách. Một `Dialog` đặt sát mép màn hình vẫn là `Dialog`, và một `Drawer` phủ kín màn hình thì đã không còn là `Drawer`.
-
-Hệ quả: `Drawer` **không dùng cho thao tác phá huỷ**. Xác nhận xoá cần cắt đứt ngữ cảnh để người dùng dừng lại và đọc — đó đúng là việc của [`ConfirmDialog.md`](./ConfirmDialog.md).
-
-`Drawer` là component riêng, không phải biến thể của `Dialog`: `inspect` không bẫy focus và không mang `aria-modal`, ngược hẳn định nghĩa `Dialog`; mục lục [`../COMPONENTS.md`](../COMPONENTS.md) §3 giữ hai dòng.
+Sau khi lưu rồi đóng, báo kết quả bằng [`Toast.md`](./Toast.md): drawer đã biến mất nên không còn chỗ trong trang.
 
 ## Biến thể
 
-| Biến thể | Nền phía sau | Dùng khi |
-| --- | --- | --- |
-| `inspect` | **Không có lớp phủ.** Danh sách phía sau vẫn bấm được, chọn hàng khác thì drawer đổi nội dung theo | Xem chi tiết, duyệt qua nhiều bản ghi liên tiếp. **Hoãn** — §"Biến thể `inspect` — hoãn" |
-| `edit` | Có lớp phủ `--color-overlay`, nền phía sau khoá lại | Khi drawer chứa form đang sửa — tránh mất dữ liệu đang gõ vì một cú bấm nhầm ra ngoài. **Mặc định** trong lúc `inspect` hoãn |
+Không có biến thể hình thức. Hai thứ hay bị nhầm là biến thể:
 
-**Biến thể `inspect` là lý do component này tồn tại.** Nó cho phép bấm hàng này xem, bấm hàng kia xem tiếp, không phải đóng mở liên tục. Đó là thao tác thật của người kiểm tra dữ liệu, và `Dialog` không làm được vì nó chặn. Chọn hàng khác thì nội dung **đổi tại chỗ**, không đóng rồi mở lại; đang tải dở mà chọn tiếp thì màn bỏ kết quả của request cũ — luật ở [`Autocomplete.md`](./Autocomplete.md) §API.
-
-Cái giá của `inspect`, phải nói rõ: nó **không** bẫy focus (nền sau vẫn thao tác được thì bẫy focus là mâu thuẫn), nên nó cũng **không** mang `aria-modal`. Hai biến thể vì vậy khác nhau cả về ngữ nghĩa ARIA — xem mục Accessibility. `p-drawer` **không** cho tắt bẫy focus (đã đọc 2026-10-08, đọc lại trên bản 21.1.10 ngày 2026-11-06) — §Cần chốt 2.
-
-### Biến thể `inspect` — hoãn
-
-Chốt 2026-10-08 (người dùng): **không dựng `inspect` bây giờ.** Biến thể vẫn nằm trong spec — mọi dòng nói về `inspect` ở §Responsive, §Accessibility, §Do / Don't là đích đến của nó khi mở lại — nhưng không phải việc còn nợ của code hôm nay.
-
-| Khoản | Nội dung |
+| Thứ | Là gì |
 | --- | --- |
-| Vì sao hoãn | Hôm nay không màn nào cần: màn danh sách chỉ mở panel lọc, và panel lọc dùng `edit` ([`FilterPanel.md`](./FilterPanel.md) §"Trong `Drawer`"). `inspect` lại không bọc được `p-drawer` (§Cần chốt 2), nên dựng nó là tự dựng cả phần khung — một khối việc lớn không có màn nào để đối chiếu |
-| Trong lúc hoãn | `variant` chỉ nhận `'edit'`, mặc định `'edit'` (§API) |
-| Điều kiện mở lại | Một spec màn dưới [`../Screens/`](../Screens/) cần thao tác "bấm hàng này xem, bấm hàng kia xem tiếp" trong khi danh sách phía sau vẫn bấm được, và ghi rõ nó cần `inspect`. Chưa có spec màn như vậy thì không dựng |
-| Khi mở lại | Tự dựng phần khung theo câu trả lời ở §Cần chốt 2; `edit` vẫn bọc. `variant` thành `'inspect' \| 'edit'`, mặc định `'inspect'` — dạng nhẹ nhất, sai theo hướng an toàn; rà mọi nơi gọi không truyền `variant`, vì mặc định đổi dưới chân chúng |
-
-| Vị trí neo | Dùng khi |
-| --- | --- |
-| `right` | **Mặc định.** Chi tiết bản ghi, panel lọc — hướng đọc tự nhiên đi từ danh sách bên trái sang |
-| `left` | Chỉ cho dạng drawer của `Sidebar` ở màn nhỏ, để khớp vị trí nó vốn đứng |
-| `bottom` | Chỉ ở màn < `$bp-sm`, nơi tấm trượt ngang không đủ bề rộng |
+| Vị trí | Luôn **cạnh phải**, toạ độ vật lý, không đổi theo chiều chữ của trang. Cạnh trái và đáy của bản cũ bỏ — hàng 13 |
+| Hộp xác nhận "rời khỏi biểu mẫu khi chưa lưu?" | Không phải biến thể của drawer: là hộp xác nhận [`Dialog.md`](./Dialog.md) mở từ `canClose`, ngoại lệ duy nhất của luật *không mở hộp từ trong drawer* |
 
 ## Kích thước
 
-`Drawer` **không** dùng thang `--size-control-*`. Cỡ ở đây là **bề rộng**, và chiều cao luôn là trọn màn hình.
-
-| Cỡ | Bề rộng | Dùng khi |
+| Cỡ | Bề rộng tối đa | Dùng khi |
 | --- | --- | --- |
-| `sm` | `--layout-drawer-w-sm` | Xem nhanh vài trường |
-| `md` | `--layout-drawer-w-md` | **Mặc định.** Chi tiết bản ghi, form ngắn |
-| `lg` | `--layout-drawer-w-lg` | Panel lọc nhiều trường, nội dung có bảng con |
+| `sm` | `--core-drawer-width-sm` | Bộ lọc, chi tiết ngắn |
+| `md` | `--core-drawer-width-md` | **Mặc định.** Form tạo/sửa |
+| `lg` | `--core-drawer-width-lg` | Chi tiết có bảng con; panel lọc nhiều trường |
 
-Ba bậc là bí danh của thang `--layout-dialog-w-*` ([`../DESIGN.md`](../DESIGN.md) §6.1) — cùng họ lớp nổi có đầu–thân–chân, một thang, không đẻ bậc mới.
-
-Trần cứng: `min(<bề rộng cỡ>, 92vw)`. Một drawer rộng hơn 92% màn hình đã là một `Dialog` toàn màn, và lúc đó nên dùng đúng component đó.
-
-Ba phần, giống `Dialog`: đầu (tiêu đề + nút đóng), thân (cuộn được), chân (hành động). **Chỉ thân cuộn** — đầu và chân đứng yên, vì nút đóng phải luôn với tới được và nút Lưu không được trôi mất ở một form dài.
-
-Bo góc: `--radius-0` ở cạnh dính mép màn hình, `--radius-lg` ở hai góc còn lại. Đổ bóng `--shadow-4`.
-
-**Vạch trang trí của drawer neo đáy** (dưới `$bp-sm`, §Responsive; chốt 2026-10-08, người dùng — ghi đúng bộ code đang vẽ, `src/FE/src/styles/_thu-vien.scss` § `.app-drawer--bottom`, khối `&::before`):
-
-| Khoản | Token |
-| --- | --- |
-| Bề rộng | `--sp-8` |
-| Độ dày | `--sp-2` |
-| Khoảng cách tới mép trên của tấm | `--sp-3` (đệm trên của vạch) |
-| Bo góc | `--radius-full` |
-| Màu | `--color-border` |
-
-Vạch căn giữa theo trục ngang, không co lại khi tấm hẹp. Là nét vẽ thuần (phần tử giả không có nội dung): không nhận focus, không vào cây accessibility.
-
-Lớp: `--z-backdrop` cho cả tấm lẫn lớp phủ — cùng bậc `Dialog`, **dưới** `ConfirmDialog`, để hộp "bỏ thay đổi?" mở ra nằm trên drawer. Thang lớp và luật thứ tự: [`../DESIGN.md`](../DESIGN.md) §6.4; file này không khai lại.
+Bề rộng thật là `min(100vw, bề rộng cỡ)`: màn hẹp hơn thì drawer chiếm toàn bộ bề rộng. Chiều cao luôn là trọn khung nhìn. Ba phần: đầu (tiêu đề `<h2>`, mô tả, nút Đóng), thân cuộn riêng, chân dính đáy căn phải, ẩn khi rỗng. **Chỉ thân cuộn** — nút Đóng phải luôn với tới và nút Lưu không được trôi mất. Đệm đầu và thân `--core-space-inset-lg`, đệm chân `--core-space-inset-md` dọc, khe giữa các nút `--core-space-gap-sm`, khe tiêu đề — mô tả `--core-space-gap-xs`. Viền một cạnh về phía nội dung `--core-border-width-default`, đường kẻ đầu — chân `--core-drawer-border`, bóng `--core-elevation-modal`. Bề rộng không đổi theo mật độ.
 
 ## Trạng thái
 
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
-| `default` | Nền `--color-surface`, viền `--color-border` ở cạnh giáp nội dung, `--shadow-4`. Trượt bằng `transform`, `--dur-base` cho cả hai chiều; đường cong `--ease-decelerate` chiều vào, `--ease-accelerate` chiều ra — **một thời lượng, hai đường cong**, §Chuyển động vào/ra | Có |
-| `hover` | **Không áp dụng cho chính tấm drawer.** Nó là vùng chứa; hover thuộc về từng control bên trong | — |
-| `focus-visible` | **Không áp dụng cho chính tấm drawer** — nó không nhận focus. Nhưng thứ tự Tab bên trong là bắt buộc: nút đóng → nội dung theo thứ tự đọc → nhóm hành động ở chân | — |
+| `default` | Nền `--core-drawer-bg`; viền và đường kẻ `--core-drawer-border`; `--core-elevation-modal`; lớp phủ `--core-drawer-backdrop`. Trượt vào từ cạnh phải | Có |
+| `hover` | **Không áp dụng cho chính tấm.** Nó là vùng chứa; hover thuộc từng control bên trong | — |
+| `focus-visible` | **Không áp dụng cho chính tấm** — nó không nhận focus. Thứ tự Tab bên trong là bắt buộc: nút Đóng → thân theo thứ tự đọc → chân | — |
 | `active` | **Không áp dụng.** Không có gì để nhấn xuống | — |
-| `disabled` | **Không áp dụng cho chính tấm drawer.** Từng control con nhận `disabled` thật. 🛑 Không phủ một lớp `pointer-events: none` lên cả drawer — control biến mất khỏi thứ tự Tab mà trình đọc màn hình không biết vì sao | — |
-| `loading` | Nội dung chưa về: màn đặt [`SkeletonLoader.md`](./SkeletonLoader.md) theo đúng hình dạng nội dung sắp tới vào slot thân; `Drawer` đặt `aria-busy="true"` trên thân. **Đầu và chân dựng ngay** — tiêu đề và nút đóng phải có mặt từ khung hình đầu tiên, nếu không người dùng mở nhầm thì không có đường thoát | Có |
-| `error` | Tải nội dung hỏng: màn đặt [`EmptyState.md`](./EmptyState.md) biến thể `error` kèm nút "Thử lại" vào slot thân. **Drawer không tự đóng** — đóng đi thì người dùng không biết vừa có chuyện gì | Có |
-| `empty` | Bản ghi không còn tồn tại (vừa bị người khác xoá): màn đặt `EmptyState` nói rõ điều đó vào slot thân, chỉ có nút "Đóng". Phân biệt hẳn với `error` — một cái là hỏng, một cái là mất | Có |
+| `disabled` | **Không áp dụng cho chính tấm.** Từng control con nhận `disabled` thật. 🛑 Không phủ `pointer-events: none` lên cả drawer — control biến khỏi thứ tự Tab mà trình đọc màn hình không biết vì sao. Chặn *đóng* là `disableClose`, không phải `disabled` | — |
+| `loading` | Input `loading` đặt `aria-busy="true"` trên thân. **Đầu và chân dựng ngay** — tiêu đề và nút Đóng có mặt từ khung hình đầu tiên, để người mở nhầm có đường thoát. Khung chờ hiện trong thân do màn đặt (`SkeletonLoader` (spec đã rút)). Đang ghi thì nơi dùng đặt `disableClose` cùng nút Lưu `loading` | Có |
+| `error` | Tải nội dung hỏng: màn đặt [`EmptyState.md`](./EmptyState.md) biến thể `error` kèm nút "Thử lại" vào thân. **Drawer không tự đóng** — đóng đi thì người dùng không biết vừa có chuyện gì. Lỗi trường: `form-field` trong thân | Có |
+| `empty` | Bản ghi không còn tồn tại: màn đặt `EmptyState` nói rõ điều đó vào thân, chỉ có nút "Đóng". Phân biệt hẳn với `error` — một cái hỏng, một cái mất | Có |
 
-### Chuyển động vào/ra — một thời lượng, hai đường cong, đến từ ba cơ chế
+### Hành vi khi người dùng đóng
 
-Chiều vào và chiều ra dùng **chung** `--dur-base`; đường cong tách theo hướng — `--ease-decelerate` chiều vào, `--ease-accelerate` chiều ra (chốt 2026-11-06, người dùng — dòng cùng ngày ở [`../../adr/nhat-ky-quyet-dinh.md`](../../adr/nhat-ky-quyet-dinh.md)). Pha vào và pha ra là hai lớp CSS rời nhau, nên hai đường cong dựng được ([`../../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md`](../../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md) quyết định 7), và [`../DESIGN.md`](../DESIGN.md) §7 khai đích danh hai vai hướng đó. Thời lượng không tách: §7 giao việc trượt drawer cho **một** bậc, `--dur-base`, và thang không có vai nào cho một thời lượng riêng chiều ra — cùng lập luận với [`Dialog.md`](./Dialog.md) §Trạng thái. Trạng thái trước chốt này — một thời lượng, một đường cong `--ease-standard` cho hai chiều — là [`../../adr/0073-token-thoi-luong-noi-o-mot-khoa-semantic-nhom-b-di-bang-hang-so-co-ten.md`](../../adr/0073-token-thoi-luong-noi-o-mot-khoa-semantic-nhom-b-di-bang-hang-so-co-ten.md) quyết định 5. Hình dạng là keyframes của thư viện: tấm trượt vào từ cạnh neo, trượt ra về cạnh đó, không mờ dần.
+Đường đóng của người dùng có ba: Escape, bấm nền, nút Đóng ở đầu. Mặt khai báo xử lý theo thứ tự, **dừng ở điều kiện đúng đầu tiên**:
 
-🛑 **Người dựng phải biết: chuyển động của component này đến từ BA cơ chế, không phải một.** Đây là chỗ phức tạp nhất spec để lại, và giấu nó đi thì người sửa sau sẽ đổi một cơ chế rồi tưởng đã đổi hết.
-
-| Cơ chế | Chở khoản nào | Token tới bằng đường nào |
+| # | Điều kiện | Kết quả |
 | --- | --- | --- |
-| CSS của thư viện — lớp pha vào/ra theo vị trí neo, gắn lên tấm trong lúc chuyển động | Nhịp vào/ra của chính tấm trượt | Thời lượng, đường cong viết cứng trong lớp pha. **Đè** bằng một khối ở `src/FE/src/styles/_thu-vien.scss`: `--dur-base` cho cả hai pha, `--ease-decelerate` cho pha vào, `--ease-accelerate` cho pha ra, giữ nguyên keyframes của thư viện; lớp bọc không truyền số nào bằng TypeScript — luật **F62** ([`../../RULES-FE.md`](../../RULES-FE.md) §7) |
-| CSS tĩnh của thư viện — `@primeuix/styles/drawer` § `transition: transform 0.3s` trên `.p-drawer` | Thời lượng của chính phép trượt `transform` | Một con số trần, không qua biến nào. **Đè** cùng tệp: thời lượng `--dur-base`, bằng hai pha — thư viện định thời theo thời lượng lớn nhất trên tấm, một `transition` dài hơn giành quyền kết thúc pha và tấm nhảy về chỗ cũ trước khi ẩn. Đường cong theo pha đang chạy — `--ease-decelerate` trong pha vào, `--ease-accelerate` trong pha ra — hoặc gỡ hẳn `transition` này: ADR-0123 quyết định 3 đòi mọi `transition` trên phần tử chuyển động mang cùng token với pha đang chạy, hoặc bị gỡ. Chọn cách nào là việc của người dựng |
-| CSS của thư viện — lớp pha vào/ra riêng của chế độ toàn màn | Chuyển động của chế độ toàn màn thư viện | Cùng đường đè như dòng đầu — **không dựng** vì lớp bọc không phơi chế độ này (§Cần chốt 3) |
+| 1 | `disableClose` là `true` | Không gì xảy ra: tấm ở lại, không phát output, không gọi `canClose` |
+| 2 | Có `canClose` | Gọi `canClose()`. Trả `true` (đồng bộ) thì đóng; `false` thì ở lại; `Promise` hay `Observable` thì ở lại tới khi có câu trả lời, `true` mới đóng; trong lúc chờ, các yêu cầu đóng khác bị bỏ qua |
+| 3 | Còn lại | Tấm đóng, focus về nơi đã mở, rồi phát `closed` đúng một lần |
 
-Mọi khối đè là CSS và sống ở `_thu-vien.scss` — quyết định 8 của ADR-0073, nay là khuôn chung của F62 cho mọi component PrimeNG (ADR-0123 quyết định 1). Khối nào đã dựng, khối nào chưa: §Đã có → còn thiếu, dòng *Chuyển động*.
+Đóng **kèm kết quả** (`DrawerRef.close(kếtQuả)` với kết quả khác `undefined`, ca nút "Lưu" của mặt dịch vụ) luôn đóng, không hỏi. Nút "Huỷ" gọi `ref.close()` không kèm kết quả nên đi qua `canClose`; ở mặt khai báo, chân là phần tử chiếu của nơi dùng nên không với tới `DialogRef` — nơi dùng gọi `requestClose()` của `core-drawer` (mục *API dự kiến*). Nội dung trả `false` ngay khi chưa có thay đổi là sai: kiểm "đã đổi chưa" trước, chỉ hỏi khi có thay đổi. `canClose` mở hộp xác nhận thì dùng tiêu đề "Rời khỏi biểu mẫu khi chưa lưu?", nút "Rời khỏi" và "Ở lại", mức `ask` — không phải `danger`, vì người dùng nhập lại được. Chữ và việc dựng `canClose` cho form nằm một chỗ: hàm `canCloseKhiDaDoi` (mục *API dự kiến*), khoá `chung.roiBieuMau.*` (mục *Khoá i18n*).
 
-⚠️ **Chế độ toàn màn của thư viện không phải một biến thể của spec này.** §Biến thể chỉ có `inspect` và `edit`, và §Kích thước chặn trần ở `min(<bề rộng cỡ>, 92vw)` — một tấm trượt phủ kín màn đã là `Dialog` toàn màn. Khối đè ở dòng cuối bảng trên vì thế sẽ canh một chế độ Core **không** vẽ tới. Đã chốt đóng (2026-10-08, theo điều kiện ghi ở §Cần chốt 3): lớp bọc khoá hẳn chế độ này nên khối đó **không được dựng**; nếu sau này phơi `fullScreen` thì phải dựng khối đè cùng lúc.
+**Đặc tính của CDK ở đường bấm nền.** CDK hỏi `closePredicate` **hai lần** khi người dùng bấm nền: một lần của chính nó, một lần ở lời gọi `close()` kế tiếp. Với `canClose` đồng bộ thì vô hại; với `canClose` trả `Promise` hay `Observable` (hộp xác nhận) thì cờ `pending` của `DrawerService` (`drawer-host/drawer.service.ts`, chuỗi `if (guard.pending) return false;`) chặn lần hỏi thứ hai — người dùng chỉ thấy **một** hộp. Ca ghim: `src/FE/src/app/shared/components/drawer-host/drawer.service.spec.ts`, chuỗi `yêu cầu xen giữa bị bỏ qua` (ca ghim ở màn `danh-sach-nguoi-dung.drawer-tao.spec.ts` đã xoá cùng form tạo chuyển sang `Dialog`, nơi bấm nền không đóng). Hệ quả cho người viết ca: số lần gọi `canClose` ở đường bấm nền **không** bằng một.
+
+Khi nơi dùng tự đặt `open` về `false` (bấm "Áp dụng" ở panel lọc) tấm cũng đóng và trả focus nhưng **không** phát `closed` — handler `closed` của `FilterPanel` (spec đã rút) bỏ phần chưa áp, không được chạy khi vừa áp xong. Khi component chủ bị huỷ (đổi tuyến, bấm Back, rời màn ngay sau Escape) tấm gỡ ngay, không để lại lớp phủ hay khoá cuộn nền.
+
+**Chuyển động.** Tấm trượt vào từ cạnh phải: `--core-motion-duration-slow` và `--core-motion-ease-enter` — bậc `slow` vì tấm đi vào từ rìa tầm nhìn ([`../DESIGN.md`](../DESIGN.md) §7). Ra: tấm gỡ tức thì, như mã NXT; bản cũ trượt ra `--dur-base` với đường cong tăng tốc — hàng 12 bảng hành vi. Khai `prefers-reduced-motion: reduce` thì token về 0 và khối giảm chuyển động toàn cục phủ nốt.
 
 ## Token dùng
 
+Tầng component — [`../DESIGN.md`](../DESIGN.md) §12.5 `drawer`, không chép giá trị:
+
 | Nhóm | Token |
 | --- | --- |
-| Màu | `--color-surface`, `--color-surface-2`, `--color-border`, `--color-border-subtle`, `--color-text`, `--color-text-muted`, `--color-overlay`, `--color-focus` |
-| Chữ | `--fs-xs`, `--fs-sm`, `--fs-lg`, `--fw-semibold`, `--lh-snug` |
-| Khoảng cách | `--sp-2` (độ dày vạch trang trí), `--sp-3` (khoảng cách vạch tới mép trên), `--sp-4`, `--sp-5`, `--sp-6`, `--sp-8` (bề rộng vạch trang trí) |
-| Hình dạng | `--radius-0`, `--radius-lg`, `--radius-full` (vạch trang trí), `--border-w`, `--border-w-strong` |
-| Kích thước | `--layout-drawer-w-sm`, `--layout-drawer-w-md`, `--layout-drawer-w-lg` |
-| Bóng, lớp | `--shadow-4`, `--z-backdrop` |
-| Chuyển động | `--dur-base`, `--ease-decelerate`, `--ease-accelerate` |
+| Hộp | `--core-drawer-bg`, `--core-drawer-border`, `--core-drawer-backdrop` |
+| Bề rộng | `--core-drawer-width-sm`, `--core-drawer-width-md`, `--core-drawer-width-lg` |
 
-🛑 **Ba token ở dòng cuối bảng tới đích bằng khối đè CSS ở `_thu-vien.scss`, và mọi khối chạm tấm phải mang token của pha đang chạy.** Một khối đè lớp pha vào/ra, một khối đè — hoặc gỡ — `transition: transform` của tấm — §Trạng thái, bảng ba cơ chế. Không phần nào đi qua TypeScript. Bảng này vẫn giữ token vì `Drawer` vẫn **quyết** giá trị — khác hẳn [`Tooltip.md`](./Tooltip.md), nơi bảng token bỏ hẳn nhóm chuyển động vì spec ở đó không đặt được số nào cả.
+Ngữ nghĩa dùng thẳng, như CSS của NXT: `--core-color-text-default`, `--core-color-text-strong`, `--core-color-text-subtle`, `--core-elevation-modal`, `--core-border-width-default`, `--core-space-inset-md`, `--core-space-inset-lg`, `--core-space-gap-xs`, `--core-space-gap-sm`, `--core-space-gap-md`, `--core-typography-heading-md`, `--core-typography-body-sm`, `--core-motion-duration-slow`, `--core-motion-ease-enter`. Khe tiêu đề — mô tả là `--core-space-gap-xs`, không phải bậc nguyên thuỷ `--nxt-space-0-5` mà CSS NXT đọc — CSS component không đọc tầng nguyên thuỷ (ADR-0132 quyết định 1).
+
+Lớp xếp chồng: top layer khi trình duyệt hỗ trợ popover; lớp mở sau nằm trên lớp mở trước, nên hộp "rời khỏi biểu mẫu?" mở trên drawer, và bảng gợi ý của `combobox`, `tooltip`, `menu` mở từ trong drawer hiện trên tấm; không `z-index` bằng số — [`../DESIGN.md`](../DESIGN.md) §6.4, luật 1.
 
 ## Responsive
 
-| Ngưỡng | Hành vi |
+Không có ngưỡng `$bp-*` riêng.
+
+| Điều kiện | Hành vi |
 | --- | --- |
-| ≥ `$bp-lg` | Neo phải, bề rộng theo cỡ. Biến thể `inspect` không có lớp phủ |
-| `$bp-md` … `$bp-lg` | Giữ nguyên; cỡ `lg` co xuống 92vw nếu cần |
-| < `$bp-md` | **Biến thể `inspect` chuyển thành `edit`** — có lớp phủ, có bẫy focus. Ở màn hẹp drawer che gần hết danh sách rồi, nên lời hứa "vẫn thấy phía sau" không còn đúng, và giữ nó là nói dối |
-| < `$bp-sm` | Neo **đáy**, cao tối đa 85vh, có một **vạch trang trí** ở đầu (chốt 2026-10-08, người dùng): chỉ là nét vẽ, **không kéo được** — không có thao tác kéo, không nhận focus, ẩn với trình đọc màn hình. Đóng vẫn bằng nút đóng, `Escape`, bấm lớp phủ. Trượt từ đáy đặt nút hành động vào vùng ngón cái với tới. **Miễn trừ:** `position: left` giữ neo trái ở mọi ngưỡng — drawer điều hướng của [`Sidebar.md`](./Sidebar.md) trượt từ trái, không đổi sang `bottom` |
+| Khung nhìn hẹp hơn bề rộng cỡ | Tấm chiếm 100vw, vẫn neo cạnh phải — người dùng chốt 2026-11-11, nguyên tắc «component viết mới là nguồn», theo mã `src/FE/src/app/shared/components/drawer/src/drawer.css`, chuỗi `inline-size: min(100vw, var(--core-drawer-width-md, var(--core-size-drawer-md)));`. Bản cũ neo **đáy**, cao tối đa `85vh`, có một vạch trang trí ở đầu, dưới `$bp-sm`; trần `92vw` ở khổ rộng hơn — hàng 13, 14 bảng hành vi |
+| Form trong thân | Nơi dùng đặt lưới layout để về một cột theo container query — lưới là entry point `layout` của pha 3; tới đó nơi dùng tự xếp một cột |
+| Thân cao hơn khung nhìn | Thân cuộn riêng, đầu và chân luôn hiện |
 
 ## Accessibility
 
 | Khoản | Yêu cầu |
 | --- | --- |
-| Vai trò | `role="dialog"`. Biến thể `edit` thêm `aria-modal="true"`; biến thể `inspect` **không** mang thuộc tính đó — nền sau vẫn thao tác được thì khai `aria-modal` là khai sai |
-| Nhãn | `aria-labelledby` trỏ vào tiêu đề ở đầu drawer. Tiêu đề phải nói **bản ghi nào**, không phải "Chi tiết" |
-| Bẫy focus | Chỉ ở `edit`. `Tab` vòng trong drawer, không thoát ra nền sau |
-| Focus khi mở | Vào **nút đóng** ở `inspect`; vào **ô nhập đầu tiên** ở `edit`. Ô đầu tự nhận focus đó theo luật chỉ báo *bắt buộc* của [`FormRow.md`](./FormRow.md) (rời ô khi chưa sửa gì thì không báo) |
-| Focus khi đóng | Trả về đúng phần tử đã mở drawer — thường là một [`IconButton.md`](./IconButton.md) trong hàng bảng, hoặc nút lọc của [`Toolbar.md`](./Toolbar.md). Áp cho **mọi** đường đóng: nút đóng, `Escape`, bấm lớp phủ, và khi trang cha đặt `open = false` (bấm Áp dụng ở panel lọc). `Drawer` ghi nhớ phần tử đang giữ focus lúc mở rồi trả về đó; phần tử đó không còn trong DOM thì focus về vùng `main`. Đây là khoản hay bị bỏ nhất |
-| Bàn phím | `Escape` đóng. Ở `edit` có dữ liệu chưa lưu thì `Escape` **hỏi xác nhận** trước, không đóng thẳng |
-| Cuộn nền | Khoá ở `edit`, giữ nguyên ở `inspect` |
-| Đổi bản ghi khi đang mở | Ở `inspect`, chọn hàng khác thì nội dung đổi — phải báo qua `aria-live="polite"`, nếu không người dùng trình đọc màn hình không biết drawer vừa đổi nội dung |
-| Chữ | Đi qua tầng i18n — [`../../RULES.md`](../../RULES.md) §7 F8 |
+| Vai trò | Phần tử gốc của tấm `role="dialog"` và `aria-modal="true"`; CDK đặt `aria-hidden` cho phần còn lại của trang |
+| Tên | `aria-labelledby` trỏ vào `<h2>` **có thật** của khung, id do khung cấp — **một chuỗi duy nhất**, hết chỗ lệch giữa tên truy cập và tiêu đề nhìn thấy (NXT tự ghi là điểm dễ lệch). Tiêu đề nói **bản ghi nào**, không phải "Chi tiết" |
+| `id` | Phần tử gốc mang `id` = input `panelId` — đích `aria-controls` của nút mở. Nút mở giữ `aria-expanded` đồng bộ với `open` |
+| Bẫy focus | `Tab` và `Shift+Tab` vòng trong tấm, không ra nền sau |
+| Focus lúc mở | `initialFocus` mặc định `first-field`: ô nhập đầu tiên của thân (không `disabled`, `hidden`, `readonly`), đặt qua `datFocusLucMo` nên ô mang cờ ô tự nhận focus ([`FormField.md`](./FormField.md)); thân không có ô nhập thì **nút Đóng**. `first-tabbable` — mặc định của NXT, luôn rơi vào nút Đóng — chỉ nhận khi nơi dùng thật sự cần |
+| Focus lúc đóng | Về **đúng phần tử đã mở tấm** — nút lọc hay nút trong hàng bảng; phần tử đó không còn trong DOM thì về `main`. Áp cho mọi đường: nút Đóng, Escape, bấm nền, nơi dùng đặt `open` về `false`. Đây là khoản hay bị bỏ nhất |
+| Escape | Chỉ lớp **trên cùng** nhận: bảng gợi ý của `combobox` và `tooltip` mở từ trong tấm đóng trước, tấm đóng ở lần Escape kế. Thứ tự đóng theo bảng *Hành vi khi người dùng đóng* |
+| Khoá cuộn nền | Nền không cuộn khi tấm mở; nhả khi đóng; giữ vị trí cuộn |
+| Nút Đóng | `coreIconButton` `variant="ghost"`, icon `x` trang trí, `aria-label` từ khoá `chung.dong` |
+| Chữ | Mọi chữ mặc định qua khoá dịch — mục *Khoá i18n* |
 
 ## API dự kiến
 
+| Lớp | Selector / chỗ dùng | Vai |
+| --- | --- | --- |
+| `DrawerService` | `providedIn: 'root'` | Mở bằng mã: `open` — chép từ NXT |
+| `DrawerLayoutComponent` | `core-drawer-layout`; chân `[coreDrawerFooter]` | Khung đầu — thân — chân; chép từ NXT |
+| `DrawerComponent` | `core-drawer` | Tấm khai báo `[open]` + output, cho mọi nơi dùng hiện có. **CoreAndSkill thêm** |
+
+Mặt khai báo dựng trên `DrawerService` và khung, không cài hành vi thứ hai; tấm khai báo sống theo component chủ. Cùng lý do với [`Dialog.md`](./Dialog.md): nơi dùng giữ `open` là giá trị dẫn xuất của store và đóng đi qua `closed`.
+
+### `DrawerComponent`
+
 | Tên | Chiều | Kiểu | Mặc định | Ghi chú |
 | --- | --- | --- | --- | --- |
-| `open` | input | `boolean` | `false` | Trang cha giữ nguồn sự thật |
-| `variant` | input | `'edit'` | `'edit'` | `'inspect'` hoãn — kiểu và mặc định khi mở lại: §"Biến thể `inspect` — hoãn" |
-| `position` | input | `'right' \| 'left' \| 'bottom'` | `'right'` | |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `'md'` | |
-| `panelId` | input | `string \| null` | `null` | `id` đặt lên phần tử gốc — đích `aria-controls` của nút mở (nút lọc của [`Toolbar.md`](./Toolbar.md)). Thêm 2026-10-08 theo [`FilterPanel.md`](./FilterPanel.md) §"Trong `Drawer`", dòng `id` |
-| `title` | input | `string` | — | **Bắt buộc.** Không có mặc định; một lớp nổi không tiêu đề là một lớp nổi vô danh |
-| `loading` | input | `boolean` | `false` | |
-| `dirty` | input | `boolean` | `false` | Có dữ liệu chưa lưu. Khi `true`, mọi đường đóng đều đi qua bước hỏi xác nhận |
-| `closed` | output | `void` | — | Phát mọi lần drawer đóng: nút đóng, `Escape`, bấm lớp phủ |
-| `confirmDiscard` | output | `void` | — | Phát khi người dùng chọn bỏ thay đổi ở bước hỏi xác nhận |
+| `open` | `input` | `boolean` | `false` | Nơi dùng giữ nguồn sự thật |
+| `title` | `input.required` | `string` | — | Không có mặc định; một lớp nổi không tiêu đề là một lớp nổi vô danh. Là chuỗi duy nhất — vừa tiêu đề nhìn thấy vừa tên truy cập |
+| `description` | `input` | `string \| null` | `null` | Phạm vi hay điều kiện: "Các trường có dấu * là bắt buộc." |
+| `size` | `input` | `'sm' \| 'md' \| 'lg'` | `'md'` | Mục *Kích thước* |
+| `panelId` | `input` | `string \| null` | `null` | `id` đặt lên phần tử gốc — đích `aria-controls` của nút mở |
+| `loading` | `input` | `boolean` | `false` | `aria-busy` trên thân |
+| `disableClose` | `input` | `boolean` | `false` | Chặn mọi đường đóng của người dùng, ví dụ khi đang ghi |
+| `canClose` | `input` | `() => boolean \| Promise<boolean> \| Observable<boolean>`, hay `undefined` | `undefined` | Hỏi trước khi đóng không kèm kết quả. Chép từ NXT |
+| `initialFocus` | `input` | `'first-field' \| 'first-tabbable' \| 'container'` hoặc một selector chuỗi | `'first-field'` | Mục *Accessibility* |
+| `closed` | `output` | `void` | — | Người dùng đóng và việc đóng được phép — bảng *Hành vi khi người dùng đóng*, hàng 3. Phát sau khi tấm đã gỡ và focus đã về nơi mở. Không phát khi nơi dùng đặt `open` về `false` |
 
-Nội dung vào qua ba slot: đầu, thân, chân. Khác [`Menu.md`](./Menu.md) — ở đó nội dung phải vào qua mảng vì component cần biết danh sách mục để làm phím mũi tên; ở đây không có hành vi nào phụ thuộc nội dung, nên slot là đúng. Nội dung tự dựng của `loading`, `error`, `empty` cũng vào qua slot thân — `Drawer` ở tầng bọc nên không import chúng ([`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 5).
+**Phương thức của `DrawerComponent`:**
 
-`Drawer` là component **dumb** — nó không tự tải bản ghi ([`../COMPONENTS.md`](../COMPONENTS.md) §5).
+| Tên | Chữ ký | Ghi chú |
+| --- | --- | --- |
+| `requestClose` | `() => void` | Đóng như người dùng bấm nút Đóng ở đầu: theo `disableClose` rồi `canClose`; được phép thì phát `closed`. Cho nút "Huỷ" ở chân (`(click)="drawer.requestClose()"` với `#drawer` trên `core-drawer`). `disableClose` bật hay tấm chưa mở thì không làm gì. **CoreAndSkill thêm** — NXT dựng `NxtDrawer` bằng `DrawerService` nên nút chân có `DialogRef` trong tay |
+
+**Hàm hỗ trợ `canCloseKhiDaDoi`** (`drawer-can-close.ts`, cùng thư mục): `(daDoi: () => boolean, dialogs: DialogService, translate: TranslateService) => DrawerCanClose`. Chưa đổi thì trả `true` đồng bộ — không hộp nào chớp lên; đã đổi thì mở hộp xác nhận mức `ask` bằng `DialogService.confirm` với bốn khoá `chung.roiBieuMau.*` và trả `Observable<boolean>` — `true` chỉ khi chọn "Rời khỏi". `daDoi` được hỏi mỗi lần người dùng đóng, không chụp lúc dựng. Nơi dùng gán kết quả vào input `canClose`; hàm không phải một component nên không thêm vào danh sách selector ở đầu mục.
+
+Thân vào qua `<ng-content>`; chân qua phần tử mang `coreDrawerFooter`. Nút "Áp dụng" ở chân gắn vào form trong thân bằng thuộc tính `form` — chân nằm ngoài thẻ `<form>` mà Enter trong một trường vẫn gửi. Chân theo luật chung của chân hộp ([`Dialog.md`](./Dialog.md), mục *API dự kiến*): tối đa một `primary`, đứng cuối; "Huỷ" là `ghost`; drawer chỉ xem thì nút "Đóng" là `secondary`.
+
+### `DrawerService`
+
+| Phương thức | Chữ ký | Ghi chú |
+| --- | --- | --- |
+| `open` | `(content: ComponentType<C> \| TemplateRef<C>, config?: DrawerConfig<D>) => DialogRef<R, C>` | Nội dung đặt `core-drawer-layout` ở gốc. `DrawerConfig`: `size` (`'md'`), `data`, `disableClose` (`false`), `canClose`, `initialFocus` (`'first-field'`). **Không có `title` trong config** — tiêu đề nằm ở khung, để tên truy cập không thể lệch tiêu đề. `ref.close(kếtQuả)` kèm kết quả khác `undefined` luôn đóng, không hỏi |
+
+`DrawerLayoutComponent`: `title` (`input.required`), `description`, và `canClose` khai ngay trong nội dung — nơi biết form đã đổi chưa; config thắng nếu có cả hai.
+
+Tấm tạo bằng `DrawerService` gắn vòng đời như hộp của [`Dialog.md`](./Dialog.md): không để `closeOnNavigation` của CDK đóng nó lúc bấm Back khi `canClose` đang hỏi — `canClose` đi qua `closePredicate` của CDK nên cũng áp cho việc đóng khi Back; NXT chưa có e2e cho ca này. Như hộp, tấm chỉ gỡ khi lượt điều hướng hoàn tất **và path đổi**; đổi query param hay fragment không đóng tấm (xem [`Dialog.md`](./Dialog.md), mục *Vòng đời*).
+
+### Checklist API — [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §6.1, luật F70
+
+| # | Mục | Ở `Drawer` |
+| --- | --- | --- |
+| 1 | Bốn quy ước | Có: `input()`/`output()` dạng hàm; `input.required` cho `title`; tên trung tính nghiệp vụ; không `ViewChild` |
+| 2 | Điểm mở rộng | Có: thân `<ng-content>`, chân `coreDrawerFooter`; `open()` nhận `TemplateRef` hay component. Nội dung `loading`, `error`, `empty` do màn đặt vào thân |
+| 3 | `ControlValueAccessor` | Không áp dụng: không phải control biểu mẫu |
+| 4 | `input()`, `model()`, `output()` | `input()` và `output()`; **không `model()` cho `open`** — cùng lý do `Dialog` |
+| 5 | Chuỗi qua khoá dịch | Có — mục *Khoá i18n* |
+| 6 | Token tầng component | Có: các token `--core-drawer-*` ở [`../DESIGN.md`](../DESIGN.md) §12.5 |
+| 7 | Harness | Có — mục dưới |
+| 8 | API công khai ổn định | Đổi tên hay kiểu một input, output, slot, hay thứ tự ba hàng *Hành vi khi người dùng đóng* là thay đổi phá vỡ: mục *Dự án phải làm gì* trong `CHANGELOG.md` ([`../../quy-uoc/repo-artifact.md`](../../quy-uoc/repo-artifact.md) §15.2). Bỏ `variant`, `position`, đổi `slot="footer"` thành `coreDrawerFooter` là phá vỡ của chính lượt này |
+
+### Khoá i18n
+
+| Khoá | Câu | Chỗ dùng |
+| --- | --- | --- |
+| `chung.dong` | Đóng (có sẵn) | `aria-label` nút Đóng của khung |
+| `chung.roiBieuMau.tieuDe` | Rời khỏi biểu mẫu khi chưa lưu? | Tiêu đề hộp xác nhận của `canCloseKhiDaDoi` |
+| `chung.roiBieuMau.moTa` | Thay đổi của bạn sẽ mất nếu rời đi. | Mô tả hộp |
+| `chung.roiBieuMau.roi` | Rời khỏi | Nút xác nhận (`confirmLabel`) |
+| `chung.roiBieuMau.o` | Ở lại | Nút huỷ (`cancelLabel`) |
+
+Bốn khoá `chung.roiBieuMau.*` đã có ở `src/FE/public/i18n/vi.json` (đọc mã 2026-11-11) và do hàm `canCloseKhiDaDoi` dùng; không dùng `chung.roiTrang.*` — người dùng không rời trang. Mọi chữ khác — tiêu đề, mô tả, nút ở chân — do nơi gọi truyền đã dịch. Dự án ghi đè bằng tệp dịch của mình.
+
+### Harness
+
+| Lớp | `hostSelector` | Thành viên |
+| --- | --- | --- |
+| `DrawerHarness` | `.cdk-dialog-container` có khung `core-drawer-layout`, tìm bằng `documentRootLocatorFactory()` | `with({ title?, id? })`; `getTitle()`, `getId()`, `isBusy()`; `pressEscape()`, `clickBackdrop()`, `clickClose()`; `getFooterButtons()`; `getFocusedElement()` |
 
 ## Do / Don't
 
-- ✅ Dùng `inspect` khi người dùng sẽ xem nhiều bản ghi liên tiếp.
 - ✅ Dựng đầu và chân ngay từ khung hình đầu tiên, kể cả khi thân còn đang tải.
-- ✅ Hỏi xác nhận trước khi đóng một drawer có dữ liệu chưa lưu.
-- ✅ Trả focus về đúng nút đã mở nó.
-- ❌ Không dùng `Drawer` cho xác nhận xoá. Đó là việc của `ConfirmDialog`.
+- ✅ Hỏi xác nhận trước khi đóng một drawer có thay đổi chưa lưu — bằng `canClose`.
+- ✅ Trả focus về đúng nút đã mở.
+- ✅ Báo kết quả sau khi lưu bằng `Toast`.
+- ✅ Đặt `disableClose` khi đang ghi.
+- ❌ Không dùng `Drawer` cho xác nhận xoá. Đó là việc của hộp xác nhận.
 - ❌ Không cho thân, đầu và chân cùng cuộn.
-- ❌ Không mở drawer chồng lên drawer. Cần đi sâu một cấp nữa thì đó là một màn riêng.
-- ❌ Không khai `aria-modal` cho biến thể `inspect`.
+- ❌ Không mở drawer chồng lên drawer.
+- ❌ Không phủ `pointer-events: none` lên cả tấm để "khoá".
+- ❌ Không truyền tên truy cập tách khỏi tiêu đề hiển thị.
+- ❌ Không ghi `z-index` bằng số cho lớp nổi.
 
 ## Cần chốt
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Có cho kéo đổi bề rộng không? Người dùng bảng nhiều cột hay muốn drawer hẹp lại. Đổi lại là một thao tác chuột nữa phải có đường đi bằng bàn phím | Sau F3 — dự án hạ nguồn đầu tiên có bảng nhiều cột kèm drawer |
-| 2 | **Đã chốt 2026-10-08 (người dùng): hoãn `inspect`** — §"Biến thể `inspect` — hoãn". Bằng chứng kỹ thuật giữ lại cho lần mở lại: `p-drawer` 21.1.10 **không** cho tắt bẫy focus (đọc lại 2026-11-06) — template của nó gắn cứng `pFocusTrap` trên phần tử gốc, không nối `[pFocusTrapDisabled]` ra input nào (đọc tệp `primeng-drawer.mjs` trong gói `primeng` đã cài, chuỗi `pFocusTrap`; tệp này không nằm trong git nên người đối chiếu tự mở từ `node_modules`); và cứng `role="complementary"`, không `aria-modal`. Hệ quả khi mở lại: `inspect` **tự dựng phần khung**, `edit` vẫn bọc | Đã trả lời |
-| 3 | **Tự đóng 2026-10-08:** lớp bọc không phơi `fullScreen` (`drawer.component.ts` không có chuỗi đó ngoài chú thích), khối override không dựng; mở lại nếu ai phơi `fullScreen`. Câu hỏi gốc: khối đè cho chế độ toàn màn (lớp pha riêng của chế độ đó, §Trạng thái) có đáng dựng không, khi §Biến thể và §Kích thước của chính spec này **không** cho `Drawer` phủ kín màn? Dựng thì `_thu-vien.scss` mang một khối canh thứ chưa ai vẽ tới — và một khối override không có gì trên màn để đối chiếu là khối sẽ mục ruỗng trong im lặng. Không dựng thì thời lượng thư viện đặt cho chế độ đó nằm ngoài hệ, chờ ngày có người bật chế độ đó mà không biết nó không theo token nào | `frontend-expert` khi dựng `Drawer`, dựa trên việc lớp bọc có phơi chế độ đó ra hay khoá hẳn. Khoá hẳn thì câu hỏi này tự đóng |
-| 4 | **Đã chốt 2026-10-08 (người dùng):** vạch ở đầu drawer neo đáy chỉ là nét trang trí, không kéo được — §Responsive, dòng < `$bp-sm` | Đã trả lời |
-| 5 | **Đã chốt 2026-10-08 (người dùng):** hình thức vạch trang trí ghi đúng bộ code đang vẽ — §Kích thước, "Vạch trang trí của drawer neo đáy", và §Token dùng | Đã trả lời |
+| 1 | Có cho kéo đổi bề rộng không? Người dùng bảng nhiều cột hay muốn drawer hẹp lại. Đổi lại là một thao tác chuột nữa phải có đường đi bằng bàn phím | Dự án đầu tiên có bảng nhiều cột kèm drawer |
+| 2 | Giá trị thô trong CSS NXT không có token: `translateX(100%)` của chuyển động vào. [`../CLAUDE.md`](../CLAUDE.md) §6: giá trị thô không có token là lỗi phải ghi ở đây. `100%` là toàn bề rộng của chính tấm, không phải một cỡ — có thể giữ như hằng cấu trúc nếu bộ dò F71 không bắt. Mã về 2026-11-10 giữ `translateX(100%)`; bộ dò F71 không bắt | `test-engineer` (chạy bộ dò); `design-expert` |
+| 3 | `canClose` đi qua `closePredicate` nên cũng chặn việc CDK đóng tấm khi bấm Back (NXT ghi chưa có e2e). Hợp đồng quan sát được: khi `canClose` đang hỏi mà người dùng Back, hỏi một lần; Back bị guard huỷ thì tấm ở lại | `frontend-expert`; `test-engineer` viết ca khi có nơi dùng truyền `canClose` |
+
+## Danh sách hành vi của bản cũ và phân loại
+
+[ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 17, [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §11.2. Nguồn: spec `Drawer` cũ, unit test của lớp bọc cũ, spec ghim ở `platform/`, `e2e/`, khảo sát API 2026-11-09.
+
+Viết tắt tệp ca, đường dẫn tính từ `src/FE/`: **[DR]** = `src/app/shared/ui/drawer/drawer.component.spec.ts` — tệp ca của bản cũ, đã xoá cùng bản cũ 2026-11-10; tên ca ở bảng giữ làm nguồn gốc hành vi; **[ND]** = `src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.giu-hanh-vi-drawer.spec.ts`; **[E10]** = `e2e/man/10-nguoi-dung.spec.ts` (khối `người dùng — danh sách — bảng lọc`). Nơi dùng hôm nay: `FilterPanel` ở màn danh sách người dùng, cùng ba form tạo (người dùng, đơn vị, quản trị đơn vị — hàng *Nơi dùng ngoài `FilterPanel`* ở bảng đầu tệp); ca của ba form nằm ở màn của chúng.
+
+| # | Hành vi của bản cũ | Phân loại | Ca đang ghim |
+| --- | --- | --- | --- |
+| 1 | Mở/đóng khai báo; nơi dùng đặt `open = false` (bấm "Áp dụng") thì **không** phát `closed` nhưng vẫn trả focus về nút đã mở | **giữ** | [DR] `trang cha đặt open = false (bấm Áp dụng): KHÔNG phát closed nhưng vẫn trả focus về nút đã mở`. [ND] `nút Áp dụng nằm ngoài <form> nhưng bấm vẫn gửi: URL mang điều kiện, bảng đóng, focus về nút Lọc`. [E10] `áp lọc: hộp thoại đóng, focus về nút lọc, URL và chip cập nhật, nút lọc mang số điều kiện` |
+| 2 | Phần tử gốc `role="dialog"`, `aria-modal`, **`aria-labelledby` trỏ vào tiêu đề**, `id` = `panelId` (đích `aria-controls`); nút lọc `aria-expanded` đồng bộ | **giữ** — lệch NXT (`aria-label` = config `title`, không `id`) | [DR] `mở: phần tử gốc mang role="dialog", aria-modal, aria-labelledby trỏ vào tiêu đề và id = panelId`. [ND] `nút Lọc đồng bộ với bảng: đóng aria-expanded=false, mở aria-expanded=true, bảng là role=dialog mang đúng id`. [E10] `nút lọc mở hộp thoại modal; focus vào trường đầu tiên; nút mang aria-expanded/aria-controls` |
+| 3 | Focus lúc mở: **ô nhập đầu tiên của thân**, không có ô thì nút Đóng; đặt qua `datFocusLucMo`; mở lại sau Escape vẫn vào trường đầu | **giữ** — lệch NXT (`first-tabbable` luôn rơi vào nút Đóng); `Xoá hết` giữ tấm mở và đưa focus về trường đầu là việc của `FilterPanel` — **nơi dùng tự lo** | [DR] `mở: focus vào ô nhập ĐẦU TIÊN của thân, không vào nút đóng`; `mở: thân không có ô nhập → focus vào nút đóng`. [ND] `Escape rồi mở lại ngay: mở được lần hai, vẫn focus vào trường đầu (không kẹt sau lần đóng trước)`. [E10] `Xoá hết: gỡ điều kiện ngay, hộp thoại giữ mở, focus về trường đầu` |
+| 4 | Bẫy focus: Tab và Shift+Tab không ra nền | **giữ** | [DR] `bẫy focus: Tab ra khỏi phần tử cuối vòng về phần tử đầu, không thoát ra nền`. [E10] `bẫy focus: Tab và Shift+Tab không bao giờ ra khỏi hộp thoại` |
+| 5 | Đóng bằng Escape, nút Đóng, bấm nền: phát `closed`, đóng, **trả focus về nút đã mở**, `aria-expanded` về `false`, URL không đổi | **giữ** | [DR] `Escape: phát closed, đóng drawer và trả focus về nút đã mở`; `nút đóng: phát closed và trả focus về nút đã mở`; `bấm lớp phủ: phát closed và trả focus về nút đã mở`. [ND] `bấm nền: bảng đóng, focus về nút Lọc, aria-expanded về false, URL không đổi`. [E10] `Escape đóng hộp thoại và trả focus về nút lọc` |
+| 6 | Bấm nền khi đã chọn dở một trường: bỏ phần chưa áp, mở lại thấy trường trống | **giữ**; việc bỏ nháp là **nơi dùng tự lo** — `FilterPanel` nghe `closed` | [ND] `bấm nền khi đã chọn dở một trường: bỏ phần chưa áp, URL không đổi, mở lại thấy trường trống` |
+| 7 | Phần tử đã mở không còn trong DOM thì focus về vùng `main` | **giữ** — NXT chỉ có `restoreFocus`, đường lui này CoreAndSkill thêm | [DR] `phần tử đã mở không còn trong DOM → focus về vùng <main>` |
+| 8 | `loading`: `aria-busy="true"` trên thân; đầu và chân vẫn dựng | **giữ** | [DR] `loading → aria-busy="true" trên thân, đầu và chân vẫn có mặt` |
+| 9 | Ba phần, **chỉ thân cuộn**; chân nằm ngoài thân cuộn | **giữ** | [DR] `chân nằm ngoài thân cuộn (chỉ thân cuộn)` |
+| 10 | Nút "Áp dụng" ở chân gắn vào form bằng thuộc tính `form`: Enter trong một trường cũng áp lọc | **giữ** — chân chiếu nội dung; gắn form là việc của nơi dùng | [ND] `nút Áp dụng nằm ngoài <form> nhưng bấm vẫn gửi …` |
+| 11 | Đóng xong thì gỡ lớp phủ và khoá cuộn; component bị huỷ giữa lúc lớp phủ đang ra, bấm Back khi tấm mở, rời màn ngay sau Escape — không để lại lớp phủ hay khoá cuộn | **giữ** — tấm gỡ theo vòng đời component chủ | [DR] `đóng thì không dựng gì vào <body>`; `đóng xong hoạt ảnh ra: lớp phủ được gỡ khỏi <body> và khoá cuộn nền được nhả`; `huỷ component giữa lúc lớp phủ đang ra: không để lại lớp phủ và khoá cuộn nền`. [ND] `bấm Back khi bảng đang mở: màn rời đi, không còn hộp thoại, lớp phủ hay khoá cuộn nền nào ở lại`; `rời màn NGAY sau Escape (lúc lớp phủ đang đóng): không để lại lớp phủ và khoá cuộn nền` — ca "giữa lúc lớp phủ đang ra" mất đối tượng khi tấm ra tức thì (hàng 12), viết lại thành "đóng rồi huỷ chủ ngay: không sót lớp phủ" |
+| 12 | Chuyển động: tấm — vào `--dur-base` + `--ease-decelerate`, ra `--dur-base` + `--ease-accelerate`, `transition: transform` của thư viện gỡ; lớp phủ chạy keyframes riêng `--dur-base` + `--ease-standard` | **bỏ có chủ đích** — theo NXT: vào `--core-motion-duration-slow` + `--core-motion-ease-enter` (trượt từ cạnh phải); ra tức thì, khớp *Chiều thu* của [`../DESIGN.md`](../DESIGN.md) §7 *Lớp nổi neo*; lớp phủ theo token của lớp nổi | [DR] `tấm — pha vào: --dur-base, --ease-decelerate`; `tấm — pha ra: --dur-base, --ease-accelerate …`; `lớp phủ — cả hai pha: --dur-base, --ease-standard, keyframes riêng của app` — đổi token mong đợi; ca pha ra ghim hành vi mới (ra tức thì) |
+| 13 | Vị trí `right`/`left`/`bottom`: dưới `$bp-sm` neo đáy, cao tối đa `85vh`, vạch trang trí ở đầu (hình thức do người dùng chốt 2026-10-08); `left` giữ neo trái ở mọi ngưỡng cho drawer của `Sidebar` | `right` **giữ**. `bottom` và vạch **bỏ có chủ đích** — người dùng chốt 2026-11-11, component mới là nguồn: tấm luôn neo phải, ở màn hẹp chiếm 100vw. `left` **bỏ có chủ đích** — nơi dùng duy nhất là drawer điều hướng của `Sidebar`, chưa dựng và sẽ thành sidenav của `app-shell` (pha 4) | [DR] `dưới $bp-sm: neo đáy; position="left" giữ neo trái ở mọi ngưỡng` — viết lại thành "khung nhìn hẹp: tấm chiếm 100vw, neo phải" |
+| 14 | Ba cỡ `sm`/`md`/`lg`, trần `min(bề rộng cỡ, 92vw)`; bo góc `--radius-lg` ở hai góc phía trong, `--radius-0` ở cạnh dính mép | Ba cỡ **giữ**. Trần 92vw và bo góc **bỏ có chủ đích** — theo NXT trần `100vw`, tấm vuông góc, một viền ở cạnh phía nội dung | *chưa có ca* |
+| 15 | Biến thể `edit` (lớp phủ, khoá cuộn, bẫy focus) và `inspect` (không lớp phủ, không bẫy focus, chọn hàng khác thì nội dung đổi tại chỗ, `aria-live` khi đổi bản ghi) — `inspect` hoãn từ 2026-10-08 | `edit` **giữ** — NXT luôn modal; input `variant` bỏ vì chỉ còn một giá trị. `inspect` **bỏ có chủ đích** — chưa nơi dùng nào, NXT không có; điều kiện mở lại: một spec màn cần "xem tiếp hàng khác mà danh sách phía sau vẫn bấm được" | *chưa có ca* |
+| 16 | `dirty` và `confirmDiscard` — Escape hỏi xác nhận khi có dữ liệu chưa lưu (chưa dựng) | **bỏ có chủ đích** — thay bằng `canClose` của NXT, cùng việc, linh hoạt hơn; hôm nay panel lọc luôn `dirty = false` | *chưa có ca* |
+| 17 | `fullScreen` của thư viện không phơi; không có tấm phủ kín màn | **giữ** — không có | *chưa có ca* |
+| 18 | Lớp nổi mở từ trong drawer hiện trên tấm: hộp xác nhận, `tooltip`, bảng gợi ý của `combobox`; Escape đóng lớp trên cùng trước | **giữ** — top layer, thứ tự mở; theo NXT | *chưa có ca* cho riêng tấm; [`Tooltip.md`](./Tooltip.md) hàng 3 ghi *chưa có ca* ghim "`tooltip` trong drawer: `Escape` đóng tooltip, drawer ở lại" |
+
+## Ngoại lệ so với Fiori
+
+Không có — component không còn được màn Core dùng.
+
+## Lịch sử quyết định
+
+| Ngày | Giá trị cũ → giá trị mới | Vì sao |
+| --- | --- | --- |
+| 2026-11-11 | Form tạo dựng trên `Drawer` cạnh phải (người dùng, đơn vị, quản trị đơn vị) → **rút khỏi màn Core**: form ngắn `Dialog`, form dài trang riêng | Fiori không có ngăn kéo cho form; người dùng duyệt Q2 — ADR-0141 quyết định 40 |
+| 2026-11-11 | Bảng *Độ lệch so với NXT* → bảng *Ngoại lệ so với Fiori* | Thứ bậc Fiori → NXT |
+| 2026-11-12 | Bảng *có thật hôm nay*: ba form tạo "còn dựng `<core-drawer`" → đã chuyển sang `Dialog` `md`; không còn nơi dùng ngoài trang trưng bày; neo đổi theo thư mục `drawer-host/`, tên lớp `DrawerComponent` → `CoreDrawerHost`. Nội dung spec **giữ nguyên**, chưa chuyển sang lịch sử | Mã đã về (lô 3a); phiên chính chốt theo uỷ quyền 2026-11-12 — việc chuyển `kind` làm khi gỡ mã |

@@ -16,8 +16,14 @@ REPO="$(cd "$T/../.." && pwd)"
 GATE="$REPO/scripts/dev-config-check.sh"
 [ -f "$GATE" ] || { echo "ABORT — không thấy scripts/dev-config-check.sh"; exit 2; }
 NFAIL=0
-P_LAUNCH=src/BE/CoreAndSkill.Api/Properties/launchSettings.json
-P_APPSET=src/BE/CoreAndSkill.Api/appsettings.Development.json
+# Project host: luật tìm ở MỘT chỗ, scripts/dev/ham-chung-dev.sh (ADR-0157 quyết định 23) — canary không viết cứng tên host.
+[ -f "$REPO/scripts/dev/ham-chung-dev.sh" ] || { echo "ABORT — không thấy scripts/dev/ham-chung-dev.sh"; exit 2; }
+# shellcheck source=../dev/ham-chung-dev.sh
+. "$REPO/scripts/dev/ham-chung-dev.sh"
+dev_tim_host "$REPO" || exit 2
+HOST_REL="src/BE/$DEV_HOST_NAME"
+P_LAUNCH="$HOST_REL/Properties/launchSettings.json"
+P_APPSET="$HOST_REL/appsettings.Development.json"
 P_ENVDEV=src/FE/src/environments/environment.development.ts
 P_ANGULAR=src/FE/angular.json
 
@@ -60,7 +66,7 @@ printf '\n== canary dev-config-check — bản chép ở thư mục tạm ==\n'
 
 # Cặp đỏ: mọi ca "do" bên dưới — cùng bản chép, khác đúng một chỗ.
 dung
-ca "bản chép nguyên vẹn -> PASS, có in dòng OK của cả ba cặp" xanh "dev-config-check.sh PASS" "apiBaseUrl của FE dev" "angular.json serve bật ssl" "tenantCode FE dev" "!FAIL"
+ca "bản chép nguyên vẹn -> PASS, có in dòng OK của cả hai cặp, không còn cặp mã đơn vị (ADR-0162)" xanh "dev-config-check.sh PASS" "apiBaseUrl của FE dev" "angular.json serve bật ssl" "!tenantCode" "!FAIL"
 
 # ---------------------------------------------------------------- cặp 1: cổng API
 # Cặp xanh: ca "nguyên vẹn" ở đầu.
@@ -89,11 +95,16 @@ ca "cấu hình development của serve ghi đè port -> FAIL" do "ghi đè port
 dung
 ca "cấu hình e2e giữ port 4300/ssl false (khối configurations) -> PASS" xanh "angular.json serve dùng cổng 4200"
 
-# ---------------------------------------------------------------- cặp 3: tenant
-dung; sua "$P_ENVDEV" "s#tenantCode: 'DEMO'#tenantCode: 'KHAC'#"
-ca "FE tenantCode=KHAC, BE FirstTenantCode=DEMO -> FAIL, nêu hai giá trị" do "'KHAC'" "'DEMO'" "FirstTenantCode"
-dung; sua "$P_ENVDEV" "s#tenantCode: 'DEMO'#tenantCode: 'KHAC'#"; sua "$P_APPSET" 's#"FirstTenantCode": "DEMO"#"FirstTenantCode": "KHAC"#'
-ca "đổi ĐỒNG BỘ tenant cả hai sang KHAC -> PASS" xanh "tenantCode FE dev = FirstTenantCode BE = KHAC"
+# Cặp mã đơn vị đã bỏ (ADR-0162 quyết định 4; luật T14): đổi FirstTenantCode của BE không còn làm đỏ cổng.
+dung; sua "$P_APPSET" 's#"FirstTenantCode": "DEMO"#"FirstTenantCode": "KHAC"#'
+ca "BE đổi FirstTenantCode sang KHAC -> PASS (cổng không còn cặp mã đơn vị)" xanh "dev-config-check.sh PASS" "!FirstTenantCode"
+
+# ---------------------------------------------------------------- project host (ADR-0157 quyết định 23)
+# Cổng tìm host bằng luật "thư mục DUY NHẤT dưới src/BE có appsettings.Development.json", không bằng tên viết cứng.
+dung; mv "$DIR/$HOST_REL" "$DIR/src/BE/Host.Khac"
+ca "thư mục host đổi tên -> PASS (cổng không viết cứng tên host)" xanh "dev-config-check.sh PASS" "!ABORT"
+dung; mkdir -p "$DIR/src/BE/Host.Thu.Hai"; cp "$REPO/$P_APPSET" "$DIR/src/BE/Host.Thu.Hai/appsettings.Development.json"
+ca "hai thư mục dưới src/BE cùng có appsettings.Development.json -> thoát 2, nêu luật, không đoán" "loi-2" "ABORT" "hơn một thư mục" "!PASS"
 
 # ---------------------------------------------------------------- đầu vào thiếu
 dung; rm -f "$DIR/$P_APPSET"

@@ -1,3 +1,4 @@
+using CoreAndSkill.Core.Application.Common;
 using CoreAndSkill.Core.Domain.Common;
 
 namespace CoreAndSkill.Core.Application.Import;
@@ -6,10 +7,20 @@ namespace CoreAndSkill.Core.Application.Import;
 // tự nghĩ khuôn khác.
 public static class ImportErrors
 {
-    // Thiếu cột bắt buộc, hoặc tiêu đề không khớp mẫu — kiểm CÙNG LƯỢT đếm dòng, trước khi tạo việc.
+    // Phần trình bày sai — JSON hỏng, khoá không phải cột của lệnh, hai nhãn trùng nhau, khuôn ngày ngoài allowlist: lỗi kiểm hợp
+    // lệ trên `fieldErrors["Presentation"]` (contracts/exports.md §2). Hàm chứ không trường: fieldErrors dựng từ mã có sẵn.
+    public static Error InvalidPresentation()
+        => CommonErrors.ValidationFailed.WithFieldErrors(new Dictionary<string, IReadOnlyList<FieldError>>
+        {
+            ["Presentation"] = [new FieldError(CommonErrors.Format.Code, new Dictionary<string, string>())],
+        });
+
+    // Tiêu đề không khớp mẫu — kiểm CÙNG LƯỢT đếm dòng, trước khi tạo việc. messageParams (khoá vắng khi rỗng, giá trị nối bằng
+    // dấu phẩy): MissingColumns — khoá cột —, DuplicateColumns — tiêu đề đúng chữ trong tệp. Cột lạ KHÔNG còn là lỗi: nó vào
+    // `ignoredColumns` (ADR-0158 quyết định 8). Câu không có chỗ giữ tham số: FE ghép câu từ messageParams (quyết định 12).
     public static readonly Error ColumnsMismatch = new(
         "CORE.IMPORT.COLUMNS_MISMATCH",
-        "Tệp thiếu cột bắt buộc: {MissingColumns}.",
+        "Tiêu đề cột của tệp không khớp với tệp mẫu.",
         ErrorType.Validation);
 
     // Vượt trần Core:Import:MaxRows — đếm TRƯỚC khi tạo việc; thông điệp nêu số dòng thực tế và giới hạn.

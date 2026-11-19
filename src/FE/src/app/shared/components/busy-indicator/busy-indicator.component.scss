@@ -1,0 +1,91 @@
+// Design/Components/BusyIndicator.md — MỘT vòng quay (chỉ còn khi tải lại / tải trang kế; lần tải đầu là skeleton):
+// tuyến tính một vòng `--core-motion-duration-loop`, chỉ `transform`; thân vùng mờ `--core-opacity-busy` trong
+// `--core-motion-duration-normal`. Giảm chuyển động: token nhịp vòng đổi ở khối toàn cục nên vòng CHẬM LẠI, không dừng
+// (vòng mang `data-core-loop`). Không `backdrop-filter`.
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    display: none;
+  }
+
+  // ---------------------------------------------------------------- overlay
+  :host([data-variant='overlay'][data-shown]) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  // Lớp phủ chắn chuột và bàn phím vào vùng; màu phủ là nền bề mặt pha tới `1 - --core-opacity-busy` — nhìn như thân vùng
+  // mờ `--core-opacity-busy`. Hiện mờ `opacity` (khi giảm chuyển động, thời lượng về gần 0).
+  :host([data-variant='overlay']) .core-busy-indicator__panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+    background: color-mix(
+      in srgb,
+      var(--core-color-bg-surface) calc(100% * (1 - var(--core-opacity-busy))),
+      transparent
+    );
+    outline: none;
+    animation: core-busy-in var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+  }
+
+  // Vòng focus là bóng `inset` bên trong lớp phủ.
+  :host([data-variant='overlay']) .core-busy-indicator__panel:focus-visible {
+    box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  // ---------------------------------------------------------------- inline
+  :host([data-variant='inline'][data-shown]) {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  :host([data-variant='inline']) .core-busy-indicator__panel {
+    display: flex;
+  }
+
+  // ---------------------------------------------------------------- vòng quay
+  .core-busy-indicator__spinner {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: tp.$size-lg;
+    block-size: tp.$size-lg;
+    // Nét vòng = `--core-size-icon-stroke` (số không đơn vị, như nét icon), nhân với 1px.
+    border: calc(1px * var(--core-size-icon-stroke)) solid tp.$color;
+    border-inline-end-color: transparent;
+    border-radius: var(--core-radius-pill);
+    animation: core-busy-spin var(--core-motion-duration-loop) var(--core-motion-ease-linear)
+      infinite;
+  }
+
+  :host([data-size='md']) .core-busy-indicator__spinner {
+    inline-size: tp.$size-md;
+    block-size: tp.$size-md;
+  }
+
+  @keyframes core-busy-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes core-busy-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // Chế độ màu cưỡng bức: vòng lấy màu chữ hệ thống để còn thấy.
+  @media (forced-colors: active) {
+    .core-busy-indicator__spinner {
+      border-color: CanvasText;
+      border-inline-end-color: transparent;
+    }
+  }
+}

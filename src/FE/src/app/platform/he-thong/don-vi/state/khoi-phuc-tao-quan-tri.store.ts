@@ -24,6 +24,11 @@ import { cauLoiKhongPhaiApi } from '../../../../core/http/dich-loi';
  * Tách khỏi page để giữ *.page.ts dưới ngưỡng dòng (fe-architecture.md §5, luật F22). Store cấp ở
  * `providers` của page (ADR-0049) nên chết cùng màn. `HopQuanTriDonViComponent` KHÔNG biết store
  * này: page đọc nó rồi truyền GIÁ TRỊ xuống bằng `input()` và nghe `output()` để gọi hàm ở đây.
+ *
+ * Hai hộp thoại (Design/Screens/20-don-vi.md): "Khôi phục quản trị" cỡ `sm`, "Tạo quản trị mới" cỡ `md` (Q2:
+ * thay Drawer). Cả hai: form đã đổi thì Escape, "Huỷ" của hộp phát `dismissAttempted` → cờ `hienThiXacNhanHuy`
+ * mở hộp hỏi rời — chỉ một hộp mở tại một thời điểm nên một cờ đủ; chữ của hộp hỏi do component chọn theo hộp đang
+ * mở (`chung.roiTrang.*` cho khôi phục, `chung.roiBieuMau.*` cho tạo quản trị).
  */
 @Injectable()
 export class KhoiPhucTaoQuanTriStore {
@@ -118,6 +123,7 @@ export class KhoiPhucTaoQuanTriStore {
     this.formKhoiPhuc.reset({ userName: '', tempPassword: '', goLaiMa: '' });
     this._daGui.set(false);
     this._loiChung.set(null);
+    this._hienThiXacNhanHuy.set(false);
     this._dangMo.set('khoi-phuc');
   }
 
@@ -132,6 +138,7 @@ export class KhoiPhucTaoQuanTriStore {
     });
     this._daGui.set(false);
     this._loiChung.set(null);
+    this._hienThiXacNhanHuy.set(false);
     this._dangMo.set('tao-quan-tri');
   }
 
@@ -153,6 +160,7 @@ export class KhoiPhucTaoQuanTriStore {
     this._loiChung.set(null);
   }
 
+  /** Hộp đang mở (khôi phục hay tạo quản trị) báo người dùng cố đóng khi form đã đổi. */
   onDismissAttempted(): void {
     this._hienThiXacNhanHuy.set(true);
   }

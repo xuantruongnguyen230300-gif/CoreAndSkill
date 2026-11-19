@@ -55,4 +55,9 @@ internal sealed class AppUserStore(CoreDbContext context, IdentityErrorDescriber
     }
 
     private void Forget(AppUser user) => Context.Entry(user).State = EntityState.Detached;
+
+    // Gỡ một bản ghi đã lưu hỏng vì xung đột đồng thời khỏi bộ theo dõi, để lần FindByIdAsync kế tiếp đọc bản mới từ database
+    // thay vì trả đúng thực thể cũ đang được theo dõi (FindAsync ưu tiên bộ theo dõi) — nếu không, lần thử lại trượt y như lần đầu.
+    // Chỗ gọi: IdentityService.RevokeSessionsAsync.
+    internal void Detach(AppUser user) => Forget(user);
 }

@@ -22,7 +22,7 @@ Luồng này **không** dành cho hai ca: đổi mật khẩu của **chính mì
 
 | Cần có | Ghi chú |
 | --- | --- |
-| Quyền `core.user.reset-password` | **Khoá riêng**, tách khỏi `core.user.write` |
+| Quyền `core.user.reset-password` | **Khoá riêng**, tách khỏi `core.user.update` |
 | Người dùng đích thuộc cùng đơn vị | |
 | Đích qua được **Luật 5** | [`../contracts/users.md`](../contracts/users.md) §2 — chặn đích vượt tư cách người gọi, và chặn tự đặt lại cho chính mình |
 | Mật khẩu tạm do quản trị tự gõ, đạt chính sách | Chính sách **giống nhau ở mọi môi trường**, luật **S9** |
@@ -46,7 +46,7 @@ Cùng cơ chế và cùng nhịp với việc khoá tài khoản ở luồng `D5
 
 ### Vì sao khoá quyền tách riêng
 
-Đặt lại được mật khẩu của người khác là đặt lại được mật khẩu của **quản trị khác**. Gộp nó vào `core.user.write` thì mọi người sửa được email cũng chiếm được tài khoản bất kỳ.
+Đặt lại được mật khẩu của người khác là đặt lại được mật khẩu của **quản trị khác**. Gộp nó vào `core.user.update` thì mọi người sửa được email cũng chiếm được tài khoản bất kỳ.
 
 ## 4. Hỏng ở đâu — và ai thấy gì
 
@@ -90,4 +90,4 @@ Neo của `D4`, đối chiếu 2026-10-06. Đường dẫn BE tính từ `src/BE
 | Phiên đang mở của đích trượt ở request kế tiếp | `CoreAndSkill.Core.Web/DependencyInjection/CoreWebServiceCollectionExtensions.cs`: `var sessionValid = await identityService.IsSessionValidAsync(userId, stamp, ct);` |
 | Nhật ký kiểm toán cho lần đặt lại | `CoreAndSkill.Core.Infrastructure/Persistence/Interceptors/AuditLogInterceptor.cs`: `ValueChanged(entry, nameof(AppUser.PasswordHash))` ghi `AuditActionCodes.UserPasswordChange` |
 | Chính sách mật khẩu chung mọi môi trường | Khối `"Password"` chỉ có ở `src/BE/CoreAndSkill.Api/appsettings.json`; `appsettings.Development.json` không ghi đè |
-| FE — nút ở màn chi tiết, sau quyền riêng | `pages/chi-tiet/chi-tiet-nguoi-dung.page.html`: `*appHasPermission="'core.user.reset-password'"`, `<app-hop-dat-lai-mat-khau`; `services/nguoi-dung.service.ts`: `` `${this.duongDan}/${id}/reset-password` `` |
+| FE — nút ở màn chi tiết, sau quyền riêng | mục *Đặt lại mật khẩu* của menu thao tác (đối chiếu lại 2026-11-12) — `pages/chi-tiet/chi-tiet-nguoi-dung.page.ts`: `this.auth.coQuyen('core.user.reset-password')`; `pages/chi-tiet/chi-tiet-nguoi-dung.page.html`: `<app-hop-dat-lai-mat-khau`; `services/nguoi-dung.service.ts`: `` `${this.duongDan}/${id}/reset-password` `` |

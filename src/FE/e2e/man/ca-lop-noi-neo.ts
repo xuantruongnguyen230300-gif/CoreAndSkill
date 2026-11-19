@@ -1,7 +1,7 @@
-// Ca chung cho LỚP NỔI NEO (Menu, Autocomplete) dưới giảm chuyển động. Chạy ở project `rong-sang`, nơi
+// Ca chung cho LỚP NỔI NEO (Menu, Combobox) dưới giảm chuyển động. Chạy ở project `rong-sang`, nơi
 // `playwright.config.ts` đặt `reducedMotion: 'reduce'`. Hồi quy cần khoá: lớp nổi để tại chỗ trong khung cuộn của
-// bảng/hộp thoại bị cú cuộn của chính nó đóng ngay (~15ms) — khi có hoạt ảnh, bộ nghe cuộn của PrimeNG gắn sau
-// hoạt ảnh nên cú cuộn lọt qua; khi giảm chuyển động thì gắn ngay. Bộ chọn bám vai trò ARIA, không chuỗi tiếng Việt.
+// bảng/hộp thoại bị cú cuộn của chính nó đóng ngay (~15ms) — lớp nổi mới dựng ở lớp phủ CDK, ngoài khung cuộn, nên
+// cú cuộn không chạm tới; ca vẫn giữ để hồi quy ấy không quay lại. Bộ chọn bám vai trò ARIA, không chuỗi tiếng Việt.
 import type { Locator, Page } from '@playwright/test';
 
 import { expect } from '../ha-tang/fixture';
@@ -34,8 +34,8 @@ export async function moMenuVaKiemConMo(page: Page, nut: Locator): Promise<Locat
   await expect(menu).toHaveCount(1);
   await expect(nut).toHaveAttribute('aria-expanded', 'true');
 
-  // Khung `.p-menu` gồm cả tiêu đề (nếu có) nằm trên `role=menu`; neo đo theo khung, không theo danh sách bên trong.
-  const m = (await page.locator('.p-menu').boundingBox())!;
+  // Hộp menu mới là chính phần tử `role=menu` (`[coreMenu]`, tiêu đề nếu có nằm trong nó); neo đo theo hộp đó.
+  const m = (await menu.boundingBox())!;
   const n = (await nut.boundingBox())!;
   const khung = page.viewportSize()!;
   expect(m.x, 'menu không tràn trái khung nhìn').toBeGreaterThanOrEqual(0);

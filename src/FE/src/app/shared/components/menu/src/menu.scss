@@ -1,0 +1,115 @@
+// Design/Components/Menu.md — hộp nổi neo: bo `--core-radius-overlay`, bóng `--core-elevation-pop`, không viền; mục bo
+// `--core-radius-segment-thumb`, rê chuột đổi nền TỨC THÌ (chỉ khi `(hover: hover)`); bung và thu tức thì; bề rộng tối
+// thiểu `$min-width`, rộng theo nhãn dài nhất (nhãn không xuống dòng); không `backdrop-filter`.
+@use '../token' as tp;
+
+@layer core.components {
+  .core-menu {
+    --core-icon-size: var(--core-size-icon-md);
+
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-inline-size: tp.$min-width;
+    max-block-size: min(70vh, calc(tp.$item-height * 14));
+    overflow-y: auto;
+    padding: var(--core-space-inset-sm);
+    border-radius: tp.$radius;
+    background: tp.$bg;
+    box-shadow: var(--core-elevation-pop);
+  }
+
+  .core-menu__group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .core-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-lg);
+    box-sizing: border-box;
+    min-block-size: tp.$item-height;
+    padding-inline: var(--core-space-inset-md);
+    border: 0;
+    border-radius: var(--core-radius-segment-thumb);
+    background: transparent;
+    color: tp.$item-text;
+    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .core-menu__item > core-icon {
+    flex: none;
+    color: var(--core-color-icon-subtle);
+  }
+
+  @media (hover: hover) {
+    .core-menu__item:hover {
+      background: tp.$item-bg-hover;
+    }
+  }
+
+  // Mục đang được bàn phím trỏ tới: nền như hover cộng vòng focus là bóng `inset` vẽ TRONG mục (bóng ngoài sẽ bị mép
+  // menu cắt).
+  .core-menu__item:focus {
+    outline: none;
+    background: tp.$item-bg-hover;
+  }
+
+  .core-menu__item:focus-visible {
+    box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  // Mục phá huỷ: chữ đỏ (người dùng chốt 2026-11-16); vị trí cuối menu sau vạch ngăn là kênh thứ nhất.
+  .core-menu__item[data-tone='danger'] {
+    color: tp.$item-danger-text;
+  }
+
+  .core-menu__item[aria-disabled='true'] {
+    opacity: var(--core-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  // Mục radio có chỗ cho dấu chọn sẵn: chọn mục không đổi bề rộng menu (DESIGN.md §9.1). Hộp có mục radio thì MỌI mục
+  // chừa cùng cột đó (Menu.md mục *Kích thước*), nên mép chữ của mục lệnh và mục radio thẳng một đường.
+  .core-menu__item--radio::before,
+  .core-menu:has(.core-menu__item--radio) .core-menu__item:not(.core-menu__item--radio)::before {
+    content: '';
+    flex: none;
+    inline-size: var(--core-size-icon-md);
+    block-size: var(--core-size-icon-md);
+  }
+
+  .core-menu__item--radio[aria-checked='true']::before {
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .core-menu__label {
+    padding: var(--core-space-inset-xs) var(--core-space-inset-md);
+    color: tp.$label-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-menu__separator {
+    margin-block: var(--core-space-gap-xs);
+    border-block-start: var(--core-border-width-default) solid var(--core-color-border-default);
+  }
+
+  @media (forced-colors: active) {
+    .core-menu {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+
+    .core-menu__item:focus-visible {
+      outline: var(--core-focus-ring-width) solid Highlight;
+    }
+  }
+}

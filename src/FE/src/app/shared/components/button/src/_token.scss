@@ -1,0 +1,47 @@
+// Mặc định của token tầng component `button` (fe-ui-conventions.md §3.7; Design/Components/Button.md mục *Token dùng*;
+// số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS.
+
+$height-md: var(--core-button-height-md, var(--core-size-control-md));
+$height-sm: var(--core-button-height-sm, var(--core-size-control-sm));
+$padding-inline-md: var(--core-button-padding-inline-md, var(--core-space-inset-lg));
+$padding-inline-sm: var(--core-button-padding-inline-sm, 0.625rem);
+$gap: var(--core-button-gap, var(--core-space-gap-md));
+$radius: var(--core-button-radius, var(--core-radius-control));
+$icon-size: var(--core-button-icon-size, var(--core-size-icon-md));
+
+$primary-bg: var(--core-button-primary-bg, var(--core-color-bg-primary));
+$primary-bg-hover: var(--core-button-primary-bg-hover, var(--core-color-bg-primary-hover));
+$primary-text: var(--core-button-primary-text, var(--core-color-text-on-primary));
+$secondary-bg: var(--core-button-secondary-bg, var(--core-color-bg-subtle));
+$secondary-bg-hover: var(--core-button-secondary-bg-hover, var(--core-color-bg-subtle-hover));
+$secondary-text: var(--core-button-secondary-text, var(--core-color-text-default));
+$ghost-bg: var(--core-button-ghost-bg, var(--core-color-bg-transparent));
+$ghost-bg-hover: var(--core-button-ghost-bg-hover, var(--core-color-bg-subtle));
+$ghost-text: var(--core-button-ghost-text, var(--core-color-text-subtle));
+// Trong lớp nổi (hộp thoại, popover, menu, panel — button.scss, khối `.cdk-overlay-container`): cùng token tầng
+// component, mặc định rơi về bậc `-raised` của token ngữ nghĩa — theme tối sáng hơn nền lớp nổi một bậc (DESIGN.md §2).
+$secondary-bg-raised: var(--core-button-secondary-bg, var(--core-color-bg-subtle-raised));
+$secondary-bg-hover-raised: var(
+  --core-button-secondary-bg-hover,
+  var(--core-color-bg-subtle-raised-hover)
+);
+$ghost-bg-hover-raised: var(--core-button-ghost-bg-hover, var(--core-color-bg-subtle-raised));
+$pressed-bg-raised: var(--core-button-pressed-bg, var(--core-color-bg-subtle-raised-hover));
+
+$danger-bg: var(--core-button-danger-bg, var(--core-color-bg-danger-subtle));
+$danger-bg-hover: var(--core-button-danger-bg-hover, var(--core-color-bg-danger-subtle-hover));
+$danger-text: var(--core-button-danger-text, var(--core-color-text-danger));
+
+// Viền: mặc định trong suốt — Filter đè `--core-button-secondary-border` khi đang có điều kiện lọc (Button.md, Cần chốt 4).
+$primary-border: var(--core-button-primary-border, var(--core-color-bg-transparent));
+$secondary-border: var(--core-button-secondary-border, var(--core-color-bg-transparent));
+$ghost-border: var(--core-button-ghost-border, var(--core-color-bg-transparent));
+$danger-border: var(--core-button-danger-border, var(--core-color-bg-transparent));
+
+// Nút bật/tắt đang bật (ngoại lệ #1 `tro-nang`: có viền để trạng thái không chỉ khác ở màu).
+$pressed-bg: var(--core-button-pressed-bg, var(--core-color-bg-subtle-hover));
+$pressed-text: var(--core-button-pressed-text, var(--core-color-text-default));
+$pressed-border: var(--core-button-pressed-border, var(--core-color-border-strong));
+
+$spinner-width: var(--core-button-spinner-width, var(--core-border-width-control));
+$spinner-radius: var(--core-button-spinner-radius, var(--core-radius-pill));

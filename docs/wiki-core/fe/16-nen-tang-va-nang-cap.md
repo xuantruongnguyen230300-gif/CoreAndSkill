@@ -10,7 +10,7 @@ verified: chua-doi-chieu
 >
 > Hai câu hỏi mà không ai đặt ra cho tới lúc đã quá muộn để trả lời rẻ: **"app này chạy được trên trình duyệt nào"** và **"bao lâu nâng framework một lần"**. File này trả lời trước cả hai.
 >
-> 📖 Phiên bản đã chốt của framework, thư viện UI, thư viện dịch và toolchain đi kèm, cùng **kế hoạch nâng bản lớn kế tiếp trước khi bản đang dùng hết hỗ trợ**: [`../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md). File này giữ **chính sách**; con số và lịch nằm ở ADR đó và ở `package.json` + `.nvmrc`.
+> 📖 Phiên bản đã chốt của framework, thư viện dịch và toolchain đi kèm, cùng **kế hoạch nâng bản lớn kế tiếp trước khi bản đang dùng hết hỗ trợ**: [`../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md). File này giữ **chính sách**; con số và lịch nằm ở ADR đó và ở `package.json` + `.nvmrc`.
 >
 > Không thuộc file này: quét lỗ hổng phụ thuộc — [`14-security.md`](14-security.md) §7. Ngân sách bundle — [`13-performance.md`](13-performance.md) §4.
 
@@ -52,27 +52,30 @@ Framework trước, thư viện bên thứ ba sau. **Không gộp một lần.**
 
 ---
 
-## 3. Ràng buộc thật: thư viện UI quyết định nhịp, không phải framework
+## 3. Ràng buộc thật: phụ thuộc chạy cùng ứng dụng quyết định nhịp, không phải framework
 
 Đây là chỗ kế hoạch ở §2 hay vỡ trong thực tế.
 
-Framework nâng được ngay ngày ra bản mới. **Thư viện UI thường sau vài tuần tới vài tháng.** Và thư viện UI là thứ mà toàn bộ bảng, form, hộp thoại của hệ thống này đứng trên.
+Framework nâng được ngay ngày ra bản mới. **Thư viện bên thứ ba thường sau vài tuần tới vài tháng**, và thư viện nào khai `peerDependencies` trên framework thì chặn lượt nâng tới khi nó có bản hỗ trợ.
 
-> **Luật: không nâng bản lớn của framework trước khi thư viện UI có bản hỗ trợ.**
+> **Luật: không nâng bản lớn của framework trước khi mọi phụ thuộc chạy cùng ứng dụng có bản hỗ trợ bản lớn đó.**
 
 Nâng trước sẽ dẫn tới việc ép cài cho qua, rồi phát hiện vỡ ở đúng những component phức tạp nhất, lúc đã không lùi được nữa.
 
-Kiểm trước khi bắt đầu — hai lệnh, đọc kết quả thay vì đoán:
+Ràng buộc này nặng nhất khi một thư viện UI dựng phần lớn giao diện: PrimeNG từng quyết nhịp nâng của cả FE, và mỗi lỗi riêng của nó sau một lượt nâng thành một luật phải canh — lý do nó gỡ ngày 2026-11-10 ([`../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md), mục *Vì sao rời PrimeNG*). Từ lô đó, component dùng chung tự dựng trên `@angular/cdk`, gói phát hành cùng bản lớn với framework; thư viện chuyên dụng vào sau thì mỗi gói một ADR, và câu hỏi *gói này có theo kịp framework không* là một phần của ADR đó ([`05-component-library.md`](05-component-library.md) §2).
+
+Kiểm trước khi bắt đầu — đọc kết quả thay vì đoán:
 
 ```bash
 cd src/FE
 npm outdated
-npm info primeng peerDependencies
+npm info @angular/cdk peerDependencies          # lặp lại cho mỗi gói ở "dependencies" có khai peer trên @angular/*
+npm info @ngx-translate/core peerDependencies
 ```
 
-**Khi bản vá bảo mật đòi nâng bản lớn mà thư viện UI chưa sẵn sàng:** ghi đè phiên bản cho đúng gói bắc cầu bị ảnh hưởng, **không** nâng cả framework. Ghi lý do ngay cạnh chỗ ghi đè — thứ đó phải được gỡ khi nâng thật, và sẽ không ai nhớ nếu không viết ra.
+**Khi bản vá bảo mật đòi nâng bản lớn mà một phụ thuộc chưa sẵn sàng:** ghi đè phiên bản cho đúng gói bắc cầu bị ảnh hưởng, **không** nâng cả framework. Ghi lý do ngay cạnh chỗ ghi đè — thứ đó phải được gỡ khi nâng thật, và sẽ không ai nhớ nếu không viết ra.
 
-Danh sách phụ thuộc phải kiểm khi nâng gồm cả những gói **không** theo nhịp phát hành của framework (thư viện dịch, bộ locale của thư viện UI). Chúng không đổi ba mốc ở §2.2, nhưng chúng có thể vỡ.
+Danh sách phụ thuộc phải kiểm khi nâng gồm cả những gói **không** theo nhịp phát hành của framework (thư viện dịch). Chúng không đổi ba mốc ở §2.2, nhưng chúng có thể vỡ.
 
 ---
 
@@ -82,7 +85,7 @@ Build xanh **không** đủ. Bốn thứ hay vỡ âm thầm, xếp theo khả n
 
 | # | Kiểm gì | Vì sao dễ vỡ |
 | --- | --- | --- |
-| 1 | **Giao diện của thư viện UI** | Cơ chế theme là API đổi thường xuyên giữa các bản lớn. So bằng ảnh chụp màn hình, không nhìn lướt |
+| 1 | **Giao diện** | Hành vi của CDK — lớp nổi, focus, định vị — và cách trình duyệt áp CSS có thể đổi giữa các bản lớn. So bằng ảnh chụp màn hình, không nhìn lướt |
 | 2 | **Chế độ zoneless** | Thay đổi trong cơ chế phát hiện thay đổi tác động thẳng vào đây — [`13-performance.md`](13-performance.md) §2 |
 | 3 | **Kích thước bundle** | So với ngân sách; một bản lớn có thể đổi cách chia chunk |
 | 4 | **Bộ test** | Bộ chạy test và API test cũng đổi giữa các bản |
@@ -91,16 +94,16 @@ Dòng 1 đáng nhấn mạnh: nó vỡ theo kiểu **trông vẫn chạy**. Khô
 
 ### 4.1 Cơ chế vỡ không báo lỗi — rà trước khi tin build xanh
 
-Mỗi dòng là một cơ chế đã đổi hành vi của Core khi nâng bản lớn của framework và thư viện UI mà không lỗi build nào báo. Ví dụ ghi bản lớn mà thay đổi xuất hiện — đó là sự kiện của bản phát hành, không phải bản đang ghim (`K47`).
+Mỗi dòng là một cơ chế đã đổi hành vi của Core khi nâng bản lớn của framework và thư viện component mà không lỗi build nào báo. Ví dụ ghi bản lớn mà thay đổi xuất hiện — đó là sự kiện của bản phát hành, không phải bản đang ghim (`K47`). Bốn dòng có ví dụ PrimeNG là sự kiện của lượt nâng ngày 2026-11-06, trước khi thư viện gỡ ngày 2026-11-10; mã chịu chúng đã gỡ cùng thư viện, nên cột *Chỗ bắt hôm nay* của chúng nói chỗ phải dựng lại khi một thư viện chuyên dụng vào.
 
 | Cơ chế | Vì sao không báo lỗi | Chỗ bắt hôm nay |
 | --- | --- | --- |
-| Mã Core chọn phần tử bên trong component thư viện theo thuộc tính nội bộ (`data-pc-section`) | Thư viện đổi giá trị thì selector khớp không phần tử nào: không ngoại lệ, chỉ mất hành vi. Ví dụ: Menu của PrimeNG 21 đổi `data-pc-section="menuitem"` thành `"item"`, lớp vá của `app-menu` mất `menuitemradio` và `aria-checked` | Chú thích *Hỏng khi nào* cạnh selector — `src/FE/src/app/shared/ui/menu/menu.component.ts`, chuỗi `Hỏng khi nào: PrimeNG đổi`. Ca kiểm của `menu.component.spec.ts` tự dựng DOM mang sẵn giá trị thuộc tính, nên **không** bắt được lần đổi sau; lưới giao diện chưa có ca nào kiểm `menuitemradio` |
+| Mã Core chọn phần tử bên trong component thư viện theo thuộc tính nội bộ | Thư viện đổi giá trị thì selector khớp không phần tử nào: không ngoại lệ, chỉ mất hành vi. Ví dụ: Menu của PrimeNG 21 đổi `data-pc-section="menuitem"` thành `"item"`, lớp vá của menu cũ mất `menuitemradio` và `aria-checked` | Chú thích *Hỏng khi nào* cạnh mỗi selector như thế trong component bọc thư viện chuyên dụng, cộng một ca lưới giao diện đọc DOM thật — ca kiểm tự dựng DOM mang sẵn giá trị thuộc tính không bắt được lần đổi sau |
 | Trường công khai của component thư viện đổi thành signal | Mã cũ đọc trường như giá trị và nhận về một hàm. Ví dụ: `container`, `containerViewChild` của PrimeNG 21 | `tsc` chặt bắt khi kiểu được khai; qua `any` hay ép kiểu thì lọt |
-| Phần tử rời DOM bằng hoạt ảnh CSS thật thay vì gỡ đồng bộ | Phần tử còn trong DOM tới khi hoạt ảnh xong; ca kiểm đo ngay sau thao tác đóng thì đỏ. Ví dụ: lớp `p-leave-to` của PrimeNG 21 | Ca kiểm chờ điều kiện, không đo ngay — `src/FE/src/app/shared/ui/drawer/drawer.component.spec.ts`, chuỗi `Chờ điều kiện đúng.` |
+| Phần tử rời DOM bằng hoạt ảnh CSS thật thay vì gỡ đồng bộ | Phần tử còn trong DOM tới khi hoạt ảnh xong; ca kiểm đo ngay sau thao tác đóng thì đỏ. Ví dụ: lớp `p-leave-to` của PrimeNG 21 | Ca kiểm chờ điều kiện, không đo ngay sau thao tác đóng |
 | Dữ liệu locale CLDR đóng gói cùng framework | Tên khuôn (`'short'`, `'shortDate'`) đổi kết quả theo bản cài; build, test xanh. Ví dụ: `shortDate` của `vi` thành `d/M/yy` ở Angular 21 | Khuôn ngày giờ đi qua seam `CORE_I18N` — [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §5.5, luật F36 |
 | Sàn trình duyệt mặc định của framework | Xê dịch theo bản cài, không cảnh báo | Khai tường minh — §5 |
-| Lớp nổi neo để ở nơi gắn mặc định của thư viện | Lớp nổi vẫn dựng, vẫn hiện; hỏng chỉ lộ khi nút neo nằm trong một khung cuộn của trang và việc mở lớp nổi làm khung đó cuộn: hộp định vị lệch theo cha định vị (ô `sticky` của bảng), lời gọi focus vào hộp cuộn khung, rồi bộ nghe cuộn mà thư viện gắn lúc hiện đóng hộp. Dưới giảm chuyển động hay khi khung nhìn thấp, hộp đóng gần như ngay khi mở — trông như lỗi chuyển động. Ví dụ: PrimeNG 21 mặc định `'self'` (gói `primeng` đã cài, tệp `primeng-config.mjs`, chuỗi `overlayAppendTo = signal('self'`) — menu hàng của bảng mở xong đóng ngay, bảng gợi ý `Autocomplete` và ô số dòng `Paginator` đóng ngay. Mặc định đó không mới ở bản 21: PrimeNG 20 cũng mặc định `'self'` và gắn bộ nghe cuộn lúc hiện (đọc gói tải về ngoài repo, 2026-11-07). Lỗi được thấy lần đầu ở lần kiểm dưới cờ giảm chuyển động sau lượt nâng lên 21; thay đổi nào của bản 21 làm nó lộ ra thì chưa xác định | Luật F65 — `appendTo="body"` trên từng thẻ, ví dụ `src/FE/src/app/shared/ui/menu/menu.component.html`, chuỗi `appendTo="body"`. Thư viện đổi cách gắn hộp ở một lượt nâng sau thì hai ca Karma *lớp nổi gắn vào body* của `Menu`, `Autocomplete` đỏ; `Pagination` chỉ có ca lưới giao diện, chạy tay. Neo đầy đủ: ô *Ép bằng gì* của F65 ở [`../../RULES-FE.md`](../../RULES-FE.md) |
+| Lớp nổi neo để ở nơi gắn mặc định của thư viện | Lớp nổi vẫn dựng, vẫn hiện; hỏng chỉ lộ khi nút neo nằm trong một khung cuộn của trang và việc mở lớp nổi làm khung đó cuộn: hộp định vị lệch theo cha định vị (ô `sticky` của bảng), lời gọi focus vào hộp cuộn khung, rồi bộ nghe cuộn mà thư viện gắn lúc hiện đóng hộp. Dưới giảm chuyển động hay khi khung nhìn thấp, hộp đóng gần như ngay khi mở — trông như lỗi chuyển động. Ví dụ: PrimeNG 21 mặc định `'self'` (gói `primeng` cài lúc đó, đọc ngày 2026-11-07, tệp `primeng-config.mjs`, chuỗi `overlayAppendTo = signal('self'`) — menu hàng của bảng mở xong đóng ngay, bảng gợi ý `Autocomplete` và ô số dòng `Paginator` đóng ngay. Mặc định đó không mới ở bản 21: PrimeNG 20 cũng mặc định `'self'` và gắn bộ nghe cuộn lúc hiện (đọc gói tải về ngoài repo, 2026-11-07). Lỗi được thấy lần đầu ở lần kiểm dưới cờ giảm chuyển động sau lượt nâng lên 21; thay đổi nào của bản 21 làm nó lộ ra thì chưa xác định | Lớp nổi của component tự dựng đi qua CDK ở top layer, không qua nơi gắn của thư viện nào. Ca lưới giao diện dưới cờ giảm chuyển động vẫn chạy — `src/FE/e2e/man/ca-lop-noi-neo.ts`, hàm `moMenuVaKiemConMo`. Luật F65 — gắn từng thẻ PrimeNG vào `body` — hết áp dụng ngày 2026-11-10 |
 
 ---
 
@@ -174,8 +177,8 @@ Luật F9 có vai trò kép thường bị bỏ qua: ngoài việc giữ mã ngu
 Theo [`../../../.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) §6, không chép số phiên bản vào tài liệu — chúng sẽ sai và không ai sửa. Khi `src/FE` tồn tại:
 
 ```bash
-grep -E '"@angular/core"|"primeng"' src/FE/package.json   # đang ở bản nào
-cd src/FE && npm outdated @angular/core primeng           # rỗng = chưa tụt
+grep -E '"@angular/core"|"@angular/cdk"' src/FE/package.json   # đang ở bản nào
+cd src/FE && npm outdated @angular/core @angular/cdk               # rỗng = chưa tụt
 grep -cvE '^[[:space:]]*(#|$)' src/FE/.browserslistrc     # số dòng khai trình duyệt; PASS khi ≥ 1
 ```
 
@@ -205,7 +208,7 @@ Dòng thứ hai là dòng hay bị bỏ qua nhất và có hậu quả rõ nhấ
 - [ ] Tệp khoá phụ thuộc được commit; không phụ thuộc nào dùng dải phiên bản mở
 - [ ] Đầu ra build không có cảnh báo ngừng hỗ trợ nào chưa xử lý
 - [ ] Không còn cú pháp framework lỗi thời (luật F9)
-- [ ] Trước mỗi lần nâng bản lớn: đã kiểm thư viện UI có bản hỗ trợ
+- [ ] Trước mỗi lần nâng bản lớn: đã kiểm mọi phụ thuộc chạy cùng ứng dụng có bản hỗ trợ (§3)
 - [ ] Sau mỗi lần nâng: đã so ảnh chụp màn hình, kiểm zoneless, kiểm bundle, chạy test
 
 ---
@@ -219,21 +222,21 @@ Dòng thứ hai là dòng hay bị bỏ qua nhất và có hậu quả rõ nhấ
 | Khai phạm vi trình duyệt tường minh | ✅ CÓ THẬT 2026-11-06 | §5 — từ pha F0, kèm ghi chú căn cứ; giá trị theo sàn mặc định của bản Angular đang ghim, người dùng chốt 2026-11-06. Neo: `src/FE/.browserslistrc` (chuỗi `Khai tường minh dù giá trị bằng đúng mặc định của Angular`, chuỗi `Điều kiện siết lại: có số liệu người dùng thật`) |
 | Tệp khoá phụ thuộc được commit, phiên bản ghim | ✅ CÓ THẬT 2026-11-06 | §7, §9 — [`../../quy-uoc/repo-artifact.md`](../../quy-uoc/repo-artifact.md). Neo: `src/FE/package-lock.json` (chuỗi `"lockfileVersion"`), `git ls-files src/FE/package-lock.json` in ra tệp đó; `grep -nE '"[~^]' src/FE/package.json` chỉ in dòng của `engines` — không phụ thuộc nào dùng dải |
 | Không để tụt quá một bản lớn | ✅ CÓ THẬT 2026-11-06 | §2.1 — ba mốc ở §2.2. Lệnh §8 và `npm view @angular/core dist-tags`: bản lớn ghim ở `src/FE/package.json` (chuỗi `"@angular/core":`) kém nhãn `latest` một bậc — dưới mốc thứ ba. Mốc thứ nhất đối chiếu lịch hỗ trợ ở angular.dev, lượt này chưa đối chiếu. Số phiên bản không chép vào đây (`K47`) |
-| Kiểm thư viện UI trước khi nâng | ✅ CÓ THẬT 2026-11-06 | §3 — lần nâng bản lớn 2026-11-06 không nâng framework trước thư viện UI: `npm view primeng@<bản ghim> peerDependencies` nhận đúng bản lớn `@angular/core` đang ghim; `@ngx-translate/core` khai dải mở phía trên (`>=`), không chặn. Bản ghim đọc ở `src/FE/package.json`, chuỗi `"primeng":`, chuỗi `"@ngx-translate/core":` |
+| Kiểm phụ thuộc trước khi nâng | ✅ CÓ THẬT 2026-11-06 | §3 — lần nâng bản lớn 2026-11-06 không nâng framework trước thư viện UI: `peerDependencies` của PrimeNG bản ghim lúc đó nhận đúng bản lớn `@angular/core`; `@ngx-translate/core` khai dải mở phía trên (`>=`), không chặn. PrimeNG gỡ ngày 2026-11-10; lượt nâng kế tiếp kiểm theo lệnh ở §3, bản ghim đọc ở `src/FE/package.json`, chuỗi `"@angular/cdk":`, chuỗi `"@ngx-translate/core":` |
 | Checklist bốn mục sau mỗi lần nâng | 🚧 đang thi công | §4 — lần nâng 2026-11-06 có bằng chứng cho mục 2, 3, 4; mục 1 chưa. Bảng dưới |
 | Ghim phiên bản môi trường build (`.nvmrc` + `engines`) | ✅ CÓ THẬT 2026-11-06 | §9 — từ pha F0. Neo: tệp `src/FE/.nvmrc`; `src/FE/package.json` (chuỗi `"engines": {`) — bản ở `.nvmrc` nằm trong dải `engines`; CI đọc đúng tệp đó và cài theo tệp khoá — `.github/workflows/docs-gate.yml` (chuỗi `node-version-file: src/FE/.nvmrc`, chuỗi `run: npm ci`) |
 | Kế hoạch nâng bản lớn kế tiếp trước khi bản đang dùng hết hỗ trợ | ❌ chưa | Kế hoạch của lần nâng trước — quyết định 2 ở [`0028-toolchain-fe-va-ke-hoach-nang-cap.md:30`](../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) — đã thi công 2026-11-06. Điều kiện: lập trước khi bản đang ghim chạm một mốc ở §2.2 — đọc bằng lệnh §8 và lịch hỗ trợ ở angular.dev. Kế hoạch nâng lên 22 có một điều kiện vào: việc chuyển bộ chạy test sang Vitest đang hoãn phải xong trước — quyết định 3 ở [`0126-hoan-chuyen-vitest-sang-pr-rieng-ngay-sau-pr-nang-angular-21-muon-nhat-truoc-angular-22.md`](../../adr/0126-hoan-chuyen-vitest-sang-pr-rieng-ngay-sau-pr-nang-angular-21-muon-nhat-truoc-angular-22.md) |
 | Nâng theo lịch cố định | ❌ chưa | Điều kiện: hiện nâng theo ba mốc ở §2.2. Chuyển sang nhịp cố định khi đội đủ lớn để việc nâng có người chịu trách nhiệm |
 | Cập nhật phụ thuộc tự động | ❌ chưa | Điều kiện: CI đủ tin cậy để một PR tự động xanh có nghĩa |
 | Siết phạm vi trình duyệt | ❌ chưa | Điều kiện: có số liệu người dùng thật (§5.5) |
-| Nâng framework trước khi thư viện UI sẵn sàng | ❌ loại, không hoãn `K46` | §3 — dẫn tới ép cài cho qua rồi vỡ ở chỗ phức tạp nhất |
+| Nâng framework trước khi phụ thuộc chạy cùng ứng dụng sẵn sàng | ❌ loại, không hoãn `K46` | §3 — dẫn tới ép cài cho qua rồi vỡ ở chỗ phức tạp nhất |
 | Chép số phiên bản vào tài liệu | ❌ loại, không hoãn `K47` | §8 — đọc bằng lệnh |
 
 > 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** — hàng *Checklist bốn mục sau mỗi lần nâng* (đối chiếu 2026-11-06; kết quả chạy là của lượt nâng bản lớn cùng ngày, lượt đối chiếu không chạy lại):
 >
 > | Có thật hôm nay | Sẽ thành |
 > | --- | --- |
-> | Mục 2: `src/FE/src/app/app.config.ts` có `provideZonelessChangeDetection(),`, `grep -c 'zone.js' src/FE/package.json` in `0`, `ng test` xanh. Mục 3: `ng build` dưới ngân sách `initial` ở `src/FE/angular.json`, chuỗi `"type": "initial",`. Mục 4: `ng test` (bộ chạy ở `src/FE/angular.json`, chuỗi `"builder": "@angular/build:karma"`) và `npm run e2e` xanh. Mục 1: chỉ có lưới giao diện đo DOM theo spec `docs/Design/` và quét axe — không có bằng chứng so ảnh trước và sau đợt nâng | Mục 1 có bằng chứng so ảnh trước và sau đợt nâng — lưới không tự so, cái giá ghi ở [`0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md:260`](../../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md) |
+> | Mục 2: `src/FE/src/app/app.config.ts` có `provideZonelessChangeDetection(),`, `grep -c 'zone.js' src/FE/package.json` in `0`, `ng test` xanh. Mục 3: `ng build` dưới ngân sách `initial` ở `src/FE/angular.json`, chuỗi `"type": "initial",`. Mục 4: `ng test` — lượt nâng chạy với bộ chạy Karma, đã thay bằng Vitest ngày 2026-11-09 theo [ADR-0130](../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md) — và `npm run e2e` xanh. Mục 1: chỉ có lưới giao diện đo DOM theo spec `docs/Design/` và quét axe — không có bằng chứng so ảnh trước và sau đợt nâng | Mục 1 có bằng chứng so ảnh trước và sau đợt nâng — lưới không tự so, cái giá ghi ở [`0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md:260`](../../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md) |
 
 > Cách đọc ba ký hiệu của bảng trên — và khi nào *"FE thiếu X"* là finding: [`../README.md`](../README.md) §9.
 
@@ -248,5 +251,5 @@ Dòng thứ hai là dòng hay bị bỏ qua nhất và có hậu quả rõ nhấ
 | Quét lỗ hổng phụ thuộc | [`14-security.md`](14-security.md) §7 |
 | Cái gì được commit | [`../../quy-uoc/repo-artifact.md`](../../quy-uoc/repo-artifact.md) |
 | Vì sao giữ cấu trúc thư mục thay vì workspace | [`../../adr/0007-fe-giu-cau-truc-thu-muc.md`](../../adr/0007-fe-giu-cau-truc-thu-muc.md) |
-| Bọc thư viện UI để giảm chi phí nâng cấp | [`05-component-library.md`](05-component-library.md) §2 |
+| Bọc thư viện chuyên dụng để giảm chi phí nâng cấp | [`05-component-library.md`](05-component-library.md) §2 |
 | Cổng F9 | [`trien-khai/05-gate.md`](trien-khai/05-gate.md) |

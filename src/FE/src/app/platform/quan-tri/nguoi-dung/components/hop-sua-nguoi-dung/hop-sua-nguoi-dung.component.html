@@ -1,54 +1,126 @@
-<app-dialog
+<core-dialog
   [open]="hienThi()"
-  size="sm"
+  size="md"
   [title]="'nguoiDung.form.tieuDeSua' | translate: { tenDangNhap: tenDangNhap() }"
-  [dirty]="form().dirty"
+  [dirty]="form().dirty || vaiTroDirty()"
   [loading]="dangGui()"
   [loadingBlocksClose]="dangGui()"
   (closed)="closed.emit()"
   (dismissAttempted)="dismissAttempted.emit()"
 >
   <app-banner-loi-hop [xungDot]="xungDot()" [loiChung]="loiChung()" (thuLai)="thuLai.emit()" />
-  <form #formEl [formGroup]="form()" class="form-grid" (ngSubmit)="submitted.emit()">
-    <app-form-row [label]="'nguoiDung.cot.tenDangNhap' | translate" controlId="ndsua-ten"
-      ><app-input id="ndsua-ten" type="text" [readonly]="true" [value]="tenDangNhap()"
-    /></app-form-row>
+  <form
+    #formEl
+    id="hop-sua-nguoi-dung-form"
+    [formGroup]="form()"
+    class="form-grid"
+    (ngSubmit)="submitted.emit()"
+  >
+    <core-form-field [label]="'nguoiDung.cot.tenDangNhap' | translate" [readonly]="true">
+      <input coreInput id="ndsua-ten" type="text" [value]="tenDangNhap()" />
+    </core-form-field>
     @let loiEmail = loiTruong().email;
-    <app-form-row
+    <core-form-field
       [label]="'nguoiDung.form.email' | translate"
       [required]="true"
-      controlId="ndsua-email"
       [error]="loiEmail"
     >
-      <app-input
+      <input
+        coreInput
         id="ndsua-email"
         type="text"
         inputmode="email"
         [formControl]="form().controls.email"
-        [describedBy]="loiEmail !== null ? 'ndsua-email-error' : null"
       />
-    </app-form-row>
+    </core-form-field>
     @let loiHoTen = loiTruong().fullName;
-    <app-form-row
+    <core-form-field
       [label]="'nguoiDung.form.hoTen' | translate"
       [required]="true"
-      controlId="ndsua-ho-ten"
       [error]="loiHoTen"
     >
-      <app-input
-        id="ndsua-ho-ten"
-        type="text"
-        [formControl]="form().controls.fullName"
-        [describedBy]="loiHoTen !== null ? 'ndsua-ho-ten-error' : null"
-      />
-    </app-form-row>
+      <input coreInput id="ndsua-ho-ten" type="text" [formControl]="form().controls.fullName" />
+    </core-form-field>
+
+    <!-- Ô "Vai trò" theo đúng MỘT trong ba ca (Screens/10, hộp "Sửa người dùng"). -->
+    @switch (kieuVaiTro()) {
+      @case ('sua') {
+        <core-form-field
+          [label]="'nguoiDung.form.vaiTro' | translate"
+          [required]="true"
+          [error]="loiTruong().roleIds"
+        >
+          <core-combobox
+            multiple
+            searchMode="server"
+            [options]="vaiTro().options"
+            [values]="daChon()"
+            [loading]="vaiTro().loading"
+            [placeholder]="'nguoiDung.vaiTro.goiYTim' | translate"
+            (query)="onTim($event)"
+            (valuesChange)="chon.emit($event)"
+          />
+        </core-form-field>
+        @if (vaiTro().error) {
+          <!-- Combobox.md hàng 16: khối lỗi của lần tìm là của màn, đặt cạnh ô, trong luồng. -->
+          <div class="hop-sua-nguoi-dung__loi-tim">
+            <p role="alert">{{ vaiTro().error }}</p>
+            <button coreButton variant="ghost" size="sm" type="button" (click)="thuLaiTim()">
+              <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+            </button>
+          </div>
+        }
+        @if (heThongCuaMinh().length > 0) {
+          <!-- Không có control để gắn nhãn: nhóm chỉ đọc, nhãn là tên của nhóm. -->
+          <div
+            class="hop-sua-nguoi-dung__he-thong"
+            role="group"
+            aria-labelledby="ndsua-he-thong-nhan"
+          >
+            <span id="ndsua-he-thong-nhan" class="hop-sua-nguoi-dung__nhan">{{
+              'nguoiDung.ganVaiTro.vaiTroHeThongCuaBan' | translate
+            }}</span>
+            <span class="hop-sua-nguoi-dung__badge">
+              @for (vt of heThongCuaMinh(); track vt.id) {
+                <core-tag>{{ vt.name }}</core-tag>
+              }
+            </span>
+          </div>
+        }
+      }
+      @case ('chi-doc') {
+        <!-- Thiếu quyền gán vai trò: ô chỉ đọc, KHÔNG ẩn — vẫn thấy người này mang vai trò gì; request gửi lại đúng tập hiện có. -->
+        <core-form-field
+          [label]="'nguoiDung.form.vaiTro' | translate"
+          [readonly]="true"
+          [hint]="'nguoiDung.form.vaiTroChiDoc' | translate"
+        >
+          <core-combobox multiple readonly [options]="tuyChonHienCo()" [values]="idHienCo()" />
+        </core-form-field>
+      }
+      @case ('toan-quyen') {
+        <core-form-field [label]="'nguoiDung.form.vaiTro' | translate" [readonly]="true">
+          <input
+            coreInput
+            id="ndsua-toan-quyen"
+            type="text"
+            [value]="'nguoiDung.vaiTro.toanQuyen' | translate"
+          />
+        </core-form-field>
+      }
+    }
   </form>
-  <div slot="footer">
-    <app-button variant="secondary" (clicked)="closed.emit()">{{
-      'chung.huy' | translate
-    }}</app-button>
-    <app-button variant="primary" [loading]="dangGui()" (clicked)="submitted.emit()">{{
-      'chung.luu' | translate
-    }}</app-button>
-  </div>
-</app-dialog>
+  <button coreButton coreDialogFooter type="button" (click)="closed.emit()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="hop-sua-nguoi-dung-form"
+    [loading]="dangGui()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

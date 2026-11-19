@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# scripts/tests/fe-lint-f35.test.sh — canary cho luật F35 (và F24 đi cùng khối) của `ng lint`:
+# scripts/tests/fe-lint-f35.test.sh — canary cho luật F35 của `ng lint`, kèm ca đối chứng F1:
 # zone `sharedLayerZones` / `platformLayerZones` trong src/FE/eslint.config.js
 # (docs/quy-uoc/fe-architecture.md §4.7; lý do ở wiki-core/fe/ly-do/fe-architecture.md §4.7).
+# Luật F24 (shared/ui/ không import shared/components/) đã hết áp dụng cùng PrimeNG (ADR-0131).
+# Thư mục shared/ui/ không còn, canary không có ca F24 nào.
+# Phụ thuộc: canary này KHÔNG đọc zone F24 và không cần `sharedUiZones` còn hay đã gỡ khỏi
+# eslint.config.js; nó chạy đúng ở cả hai trạng thái. Thứ tự gỡ khối đó không ảnh hưởng canary.
 #
 # Cổng lint không có section riêng để chấm như fe-gate.sh, nên canary gọi THẲNG ESLint của src/FE
 # với ĐÚNG eslint.config.js đang chạy thật — không chép lại zone nào (luật T1, docs/RULES.md §8).
@@ -33,9 +37,10 @@
 #        được LỚP hỏng, vì nó không dựa vào việc ai đó nhớ kiểm đường dẫn.
 #
 # Hai cách cắm vi phạm, vì resolver chỉ phân giải import tới tệp CÓ THẬT:
-#   - chiều shared/ → platform/ và F24 shared/ui/ → shared/components/: `eslint --stdin` với
-#     `--stdin-filename` đặt đoạn mã vào một đường dẫn trong cây thật; import trỏ tới tệp thật của
-#     platform/ hoặc shared/components/. Không để lại tệp nào phải hoàn nguyên.
+#   - chiều shared/ → platform/, đối chứng F1 core/ → shared/components/ và ca xanh
+#     shared/components/<A> → shared/components/<B>: `eslint --stdin` với `--stdin-filename` đặt
+#     đoạn mã vào một đường dẫn trong cây thật; import trỏ tới tệp thật của platform/ hoặc
+#     shared/components/. Không để lại tệp nào phải hoàn nguyên.
 #   - chiều platform/ → modules/ và shared/ → modules/: repo Core KHÔNG có modules/ (ADR-0032), nên
 #     dựng fixture TẠM (mktemp -d) chứa cả tệp vi phạm lẫn tệp modules/ bị import, rồi chạy ESLint
 #     từ thư mục đó với `--config` trỏ về eslint.config.js thật. Với `--config` tường minh, ESLint 9
@@ -76,18 +81,20 @@ neo_component() {
   find "$FE/src/app/$1" -name '*.component.ts' -not -name '*.spec.ts' 2>/dev/null | LC_ALL=C sort | head -1
 }
 
-UI_TEP="$(neo_component shared/ui)"
 CPN_TEP="$(neo_component shared/components)"
+# Component thứ hai (thứ tự byte, khác thư mục với CPN_TEP) — nguồn của ca xanh A → B.
+CPN2_TEP="$(find "$FE/src/app/shared/components" -name '*.component.ts' -not -name '*.spec.ts' 2>/dev/null \
+  | LC_ALL=C sort | while IFS= read -r f; do [ "$(dirname "$f")" != "$(dirname "$CPN_TEP")" ] && { echo "$f"; break; }; done)"
 PLAT_TEP="$(find "$FE/src/app/platform" -name '*.ts' -not -name '*.spec.ts' 2>/dev/null | LC_ALL=C sort | head -1)"
 CORE_DIR="$(find "$FE/src/app/core" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | LC_ALL=C sort | head -1)"
 
-[ -n "$UI_TEP" ]   || { echo "ABORT — không thấy *.component.ts nào dưới src/app/shared/ui/; canary F24 mất mỏ neo"; exit 2; }
-[ -n "$CPN_TEP" ]  || { echo "ABORT — không thấy *.component.ts nào dưới src/app/shared/components/; canary F24 mất mỏ neo"; exit 2; }
+[ -n "$CPN_TEP" ]  || { echo "ABORT — không thấy *.component.ts nào dưới src/app/shared/components/; canary F35 mất mỏ neo"; exit 2; }
+[ -n "$CPN2_TEP" ] || { echo "ABORT — shared/components/ có dưới hai thư mục component; ca xanh A → B mất mỏ neo"; exit 2; }
 [ -n "$PLAT_TEP" ] || { echo "ABORT — không thấy *.ts nào dưới src/app/platform/; canary F35 mất đích import"; exit 2; }
 [ -n "$CORE_DIR" ] || { echo "ABORT — không thấy thư mục con nào dưới src/app/core/; L3 mất chỗ đứng đối chứng"; exit 2; }
 
-UI_DIR="$(dirname "$UI_TEP")"
 CPN_DIR="$(dirname "$CPN_TEP")"
+CPN2_DIR="$(dirname "$CPN2_TEP")"
 
 # ---------------------------------------------------------------- chấm
 # cham <tên ca> <kỳ vọng: do|xanh> <chuỗi thông điệp phải có khi đỏ> <output> <exit>
@@ -141,31 +148,24 @@ fixture_case() {
   cham "$name" "$expect" "$msg" "$out" "$code"
 }
 
-printf '\n\033[1m== canary F35/F24 — gọi thẳng ESLint với eslint.config.js thật ==\033[0m\n'
-printf '  mỏ neo dẫn xuất lúc chạy (L1): ui=%s · components=%s · platform=%s · core=%s\n' \
-  "${UI_DIR#$FE/src/app/}" "${CPN_DIR#$FE/src/app/}" "${PLAT_TEP#$FE/src/app/}" "${CORE_DIR#$FE/src/app/}"
+printf '\n\033[1m== canary F35 (đối chứng F1) — gọi thẳng ESLint với eslint.config.js thật ==\033[0m\n'
+printf '  mỏ neo dẫn xuất lúc chạy (L1): components=%s · components-2=%s · platform=%s · core=%s\n' \
+  "${CPN_DIR#$FE/src/app/}" "${CPN2_DIR#$FE/src/app/}" "${PLAT_TEP#$FE/src/app/}" "${CORE_DIR#$FE/src/app/}"
 
 # --- chiều shared/ → platform/ (F35), trên cây thật
 stdin_case "shared/components import platform/ -> ĐỎ" \
   "$CPN_DIR" "$PLAT_TEP" do "shared/ không được import platform/"
 
-stdin_case "shared/ui import platform/ -> ĐỎ (zone F35 áp cả cây shared/)" \
-  "$UI_DIR" "$PLAT_TEP" do "shared/ không được import platform/"
-
-# --- F24 vẫn phải đỏ sau khi gộp vào khối shared/** (bẫy "khối sau thay khối trước", ly-do §4.6)
-stdin_case "shared/ui import shared/components -> ĐỎ (F24 còn nguyên sau khi gộp khối)" \
-  "$UI_DIR" "$CPN_TEP" do "shared/ui/ không được import shared/components/"
-
 # --- L3: đối chứng phân giải cho ca xanh ngay dưới.
-# ĐÚNG tệp đích của ca xanh, nhập từ core/ — F1 cấm chiều này, nên ca này PHẢI đỏ. Nó đỏ thì đích
-# phân giải được, và chỉ khi đó cái xanh của ca sau mới có nghĩa. Ca này xanh = resolver đã chết và
-# ca sau đang xanh rỗng.
-stdin_case "ĐỐI CHỨNG L3: core/ import chính tệp shared/ui đó -> ĐỎ (F1) ⇒ đích phân giải được" \
-  "$CORE_DIR" "$UI_TEP" do "core/ không được import shared/"
+# ĐÚNG tệp đích của ca xanh (CPN_TEP), nhập từ core/ — F1 cấm chiều này, nên ca này PHẢI đỏ. Nó đỏ
+# thì đích phân giải được, và chỉ khi đó cái xanh của ca sau mới có nghĩa. Ca này xanh = resolver đã
+# chết và ca sau đang xanh rỗng.
+stdin_case "ĐỐI CHỨNG L3: core/ import chính tệp shared/components đó -> ĐỎ (F1) ⇒ đích phân giải được" \
+  "$CORE_DIR" "$CPN_TEP" do "core/ không được import shared/"
 
-# --- đối chứng trên cây thật: shared/components import shared/ui là chiều ĐÚNG
-stdin_case "shared/components import shared/ui -> XANH (chiều cho phép, đã có L3 bảo chứng)" \
-  "$CPN_DIR" "$UI_TEP" xanh ""
+# --- đối chứng trên cây thật: shared/components/<A> import shared/components/<B> là chiều ĐÚNG
+stdin_case "shared/components/<A> import shared/components/<B> -> XANH (chiều cho phép, đã có L3 bảo chứng)" \
+  "$CPN2_DIR" "$CPN_TEP" xanh ""
 
 # --- chiều platform/ → modules/ (F35), fixture tạm
 fixture_case "platform/ import modules/ -> ĐỎ (fixture có modules/kho thật)" \

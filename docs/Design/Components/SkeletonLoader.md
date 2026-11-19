@@ -1,12 +1,24 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # SkeletonLoader
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Bản tối thiểu đã có ở `src/FE` (F2, ADR-0037) — biến thể `text`/`block` đã có màn dùng; bảng "đã có → còn thiếu" ngay dưới đây.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Component `SkeletonLoader` được thay bởi [`Skeleton.md`](./Skeleton.md): thêm `heading`, `control`; `wide` thành `long`, `half` thành `medium`; bỏ `group`, `preset`, `repeat`, `rounded`; thêm hàm `deferredLoading()`. Mã cũ của component còn ở `src/FE` tới khi lượt thay hàng `skeleton` xoá nó; spec thì rút ngay vì bản mới đã viết. Rút vì component được thay, không phải vì spec sai. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp và bảng *Đã có → còn thiếu* của `app-skeleton-loader` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Selector `app-skeleton-loader`; input `variant`, `size`, `width`, `lines`, `repeat`, `preset`, `rounded` | `core-skeleton`: `variant`, `lines`, `size` (chỉ `circle`), `width`; bỏ `repeat`, `preset`, `rounded` — [`Skeleton.md`](./Skeleton.md) mục *Danh sách hành vi*, hàng 4–7 |
+> | Bốn bậc `width` `full` / `wide` / `half` / `short` | `full` / `long` / `medium` / `short` — [`Skeleton.md`](./Skeleton.md) hàng 3 |
+> | `variant="group"` kèm `preset` — khuôn ghép sẵn, không vẽ gì | Bỏ; nơi dùng ghép tay — [`Skeleton.md`](./Skeleton.md) hàng 5 |
+> | Hỏi: có ngưỡng thời gian trước khi hiện skeleton không (`Cần chốt` #1 cũ) | Có hàm `deferredLoading()` — [`Skeleton.md`](./Skeleton.md) mục *Thời gian*; lượt thay chưa áp cho nơi dùng hiện có |
+>
+> Nguồn sống: [`Skeleton.md`](./Skeleton.md) và hàng `skeleton` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** tự dựng, không bọc PrimeNG — theo [`../COMPONENTS.md`](../COMPONENTS.md) §4, đây là một hình chữ nhật có màu nền. Không có hành vi nào để mượn, và một lớp bọc thư viện chỉ thêm CSS mặc định phải đè.
 
@@ -56,7 +68,7 @@ Giữ chỗ đúng hình dạng của nội dung sắp hiện, trong lúc dữ l
 | `text` | Một hoặc nhiều vạch cao bằng một dòng chữ; dòng cuối ngắn hơn — một đoạn văn thật không bao giờ kết thúc đúng mép phải | Tiêu đề, đoạn mô tả, ô chữ trong bảng |
 | `block` | Khối chữ nhật đặc, `--radius-sm` | Ô nhập, nút, ảnh thu nhỏ, ô số liệu |
 | `circle` | Hình tròn, `--radius-full` | [`Avatar.md`](./Avatar.md), chấm trạng thái |
-| `group` | Bộ khối ghép sẵn khớp một component cụ thể | Hàng của [`DataTable.md`](./DataTable.md), thân [`Card.md`](./Card.md) |
+| `group` | Bộ khối ghép sẵn khớp một component cụ thể | Thân [`Card.md`](./Card.md). Hàng bảng: [`Table.md`](./Table.md) tự vẽ hàng giữ chỗ, không ghép `SkeletonLoader` ở đó |
 
 ## Kích thước
 

@@ -2,6 +2,7 @@
 export interface VaiTro {
   readonly id: string;
   readonly name: string;
+  readonly description: string | null;
   readonly isSystem: boolean;
   readonly userCount: number;
   readonly createdAt: Date | null;

@@ -1,0 +1,94 @@
+// Ô chọn của DataGrid (DataGrid.md *Accessibility*, hàng *Chọn*) — dựng nhẹ trên `<input type="checkbox">` gốc, không
+// một component mỗi hàng: đổi trang dựng lại 100 ô chọn, mỗi ô nay là MỘT phần tử (đo F82 2026-11-16, ADR-0146).
+// Hình theo Checkbox.md bằng token ngữ nghĩa; chính ô nhập là vùng bấm (≥ 24×24px), hộp vẽ bằng `::before`, dấu bằng
+// `::after`. Partial của `data-grid.o-chon.scss`, gọi trong khối `core-data-grid` của tệp đó.
+
+// Cạnh hộp: một dòng chữ thân (cỡ × chiều cao dòng).
+$hop: calc(var(--core-typography-body-md-size) * var(--core-typography-leading));
+
+@mixin o-chon {
+  .hop-chon {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    inline-size: var(--core-size-control-sm);
+    block-size: var(--core-size-control-sm);
+    margin: 0 auto;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .hop-chon::before,
+  .hop-chon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    margin: auto;
+  }
+
+  .hop-chon::before {
+    inline-size: $hop;
+    block-size: $hop;
+    border: var(--core-border-width-control) solid var(--core-color-border-strong);
+    border-radius: var(--core-radius-check);
+    background-color: var(--core-color-bg-surface);
+  }
+
+  // Dấu tick: hai cạnh của một khung xoay; ẩn bằng `scale(0)` tới khi chọn.
+  .hop-chon::after {
+    inline-size: calc(#{$hop} * 0.32);
+    block-size: calc(#{$hop} * 0.55);
+    // Nét = 1px × `--core-size-icon-stroke` (số không đơn vị — DESIGN.md §6.2).
+    border-inline-end: calc(1px * var(--core-size-icon-stroke)) solid
+      var(--core-color-text-on-primary);
+    border-block-end: calc(1px * var(--core-size-icon-stroke)) solid
+      var(--core-color-text-on-primary);
+    transform: translateY(-10%) rotate(45deg) scale(0);
+  }
+
+  .hop-chon:is(:checked, :indeterminate)::before {
+    border-color: var(--core-color-bg-primary);
+    background-color: var(--core-color-bg-primary);
+  }
+
+  .hop-chon:checked::after {
+    transform: translateY(-10%) rotate(45deg) scale(1);
+  }
+
+  // Hỗn hợp (ô tiêu đề khi chọn một phần trang): gạch ngang.
+  .hop-chon:indeterminate::after {
+    inline-size: calc(#{$hop} * 0.55);
+    block-size: 0;
+    border-inline-end: 0;
+    transform: none;
+  }
+
+  .hop-chon:focus-visible {
+    outline: none;
+  }
+
+  .hop-chon:focus-visible::before {
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .hop-chon:disabled {
+    opacity: var(--core-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .hop-chon::before {
+      border-color: CanvasText;
+    }
+
+    .hop-chon:is(:checked, :indeterminate)::before {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+
+    .hop-chon::after {
+      border-color: HighlightText;
+    }
+  }
+}

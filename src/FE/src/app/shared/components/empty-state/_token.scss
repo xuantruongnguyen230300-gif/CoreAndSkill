@@ -1,0 +1,6 @@
+// Mặc định của token tầng component `empty-state` (fe-ui-conventions.md §3.7; Design/Components/EmptyState.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS.
+$title-text: var(--core-empty-state-title-text, var(--core-color-text-strong));
+$text: var(--core-empty-state-text, var(--core-color-text-subtle));
+$padding-block: var(--core-empty-state-padding-block, var(--core-space-section-xl));
+$padding-inline: var(--core-empty-state-padding-inline, var(--core-space-inset-xl));

@@ -1,0 +1,11 @@
+// Mặc định của token tầng component `tooltip` (fe-ui-conventions.md §3.7; Design/Components/Tooltip.md mục *Token
+// dùng*; số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục
+// này `@use '../token' as tp;`.
+
+$bg: var(--core-tooltip-bg, var(--core-color-bg-inverse));
+$text: var(--core-tooltip-text, var(--core-color-text-inverse));
+$radius: var(--core-tooltip-radius, var(--core-radius-tooltip));
+$max-width: var(--core-tooltip-max-width, var(--core-layout-item-min-lg));
+$padding-block: var(--core-tooltip-padding-block, 0.3125rem);
+$padding-inline: var(--core-tooltip-padding-inline, 0.625rem);
+$offset: var(--core-tooltip-offset, 0.375rem);

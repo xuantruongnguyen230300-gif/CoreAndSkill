@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { danhSachTrang } from '../../../../core/http/crud';
-import { ApiResult, BO_QUA_TOAST_LOI } from '../../../../core/http/api-result.model';
+import { ApiResult, MAN_TU_HIEN_LOI } from '../../../../core/http/api-result.model';
 import { PagedList, PageQuery } from '../../../../core/http/paged.model';
 import { unwrapData } from '../../../../core/http/unwrap';
 import {
@@ -17,16 +17,16 @@ import { mapDonVi } from './don-vi.mapper';
 
 /**
  * contracts/tenants.md. Mọi endpoint mang `[RequireSystemOperator]` — không phải permission
- * (Design/Screens/20-don-vi.md). `danhSach` KHÔNG tắt toast — cùng lý do ở `VaiTroService.danhSach`
- * (nguoi-dung.service.ts): màn danh sách (`ListStateStore`) không giữ chi tiết lỗi, nên toast mặc
- * định của interceptor là nơi DUY NHẤT mang câu lỗi cụ thể. Mọi lời gọi còn lại tắt toast — màn tự
- * hiện lỗi theo card ở đúng nơi cần (NoticeBanner trong hộp, hoặc field error).
+ * (Design/Screens/20-don-vi.md). `danhSach` KHÔNG mang `MAN_TU_HIEN_LOI` — cùng lý do ở `VaiTroService.danhSach`
+ * (nguoi-dung.service.ts): màn danh sách (`ListStateStore`) không giữ chi tiết lỗi, nên hộp thông báo lỗi mặc
+ * định của interceptor là nơi DUY NHẤT mang câu lỗi cụ thể. Mọi lời gọi còn lại mang cờ — màn tự hiện lỗi theo
+ * card ở đúng nơi cần (`core-alert` trong hộp, field error, hay hộp thông báo lỗi của nhánh "bật lại") (F43).
  */
 @Injectable({ providedIn: 'root' })
 export class DonViService {
   private readonly http = inject(HttpClient);
   private readonly duongDan = '/core/system/tenants';
-  private readonly ctx = new HttpContext().set(BO_QUA_TOAST_LOI, true);
+  private readonly ctx = new HttpContext().set(MAN_TU_HIEN_LOI, true);
 
   danhSach(q: PageQuery): Observable<PagedList<DonVi>> {
     return danhSachTrang<DonViDto, DonVi>(this.http, this.duongDan, q, mapDonVi);

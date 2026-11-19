@@ -153,7 +153,7 @@ Ba nơi dùng:
 
 | Nơi | Cách |
 | --- | --- |
-| Template | Directive `*appHasPermission` — [`05-component-library.md`](05-component-library.md) §4 |
+| Template | Directive `*coreHasPermission` — [`05-component-library.md`](05-component-library.md) §4 |
 | Route | Guard permission dạng factory, mã truyền làm đối số: `permissionGuard('core.user.read')` ([`../../quy-uoc/fe-routing-guard.md`](../../quy-uoc/fe-routing-guard.md) §3.3) |
 | Menu | Server đã lọc sẵn — xem §6 |
 

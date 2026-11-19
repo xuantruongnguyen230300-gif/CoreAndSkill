@@ -231,6 +231,8 @@ chỉ quét assembly `Core.Infrastructure`, nên module phải mang cổng đố
 | Tài khoản người dùng | Mật khẩu Identity không tạo được bằng SQL ([`schema-core.md`](schema-core.md) §4.1). Tài khoản đầu tiên do lệnh bootstrap tạo — [`script-runbook.md`](script-runbook.md) §3.3 |
 | Dữ liệu của một đơn vị — vai trò mặc định, ánh xạ vai trò → quyền, menu | Mang `tenant_id`, sinh ra cùng đơn vị: service tạo đơn vị ghi — [`../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../adr/0023-dich-vu-tao-don-vi-dung-chung.md) |
 
+**Ngoại lệ có tên — chỉ một migration:** migration dịch khoá quyền của [ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 9 ghi `core.role_permission`, `core.menu_item` của mọi đơn vị. Nó không sinh dữ liệu cho đơn vị nào — việc đó vẫn của service tạo đơn vị —, chỉ dịch dòng đang có theo mã quyền, mã mục, giữ `tenant_id` của từng dòng; điều kiện 4 giữ. Với luật M6 đó là ca *backfill toàn hệ có chủ đích* ([`../wiki-core/be/17-multi-tenant.md`](../wiki-core/be/17-multi-tenant.md) §8). Migration khác ghi dữ liệu đơn vị cần quyết định riêng. Có mã (đọc 2026-11-18): `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/Migrations/20261118033500_DichQuyenSangManHinhVaThaoTac.cs`, chuỗi `NGOẠI LỆ CÓ TÊN`.
+
 ### 4.2 Backfill lớn KHÔNG nằm trong migration — bốn lý do
 
 Backfill vài triệu dòng trong migration thì khoá bảng suốt transaction, không rollback được, không đo được tiến độ, không dừng rồi tiếp được.

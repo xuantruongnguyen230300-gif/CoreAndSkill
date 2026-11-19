@@ -1,0 +1,81 @@
+<app-trung-bay-muc
+  ma="value-help"
+  tieuDe="Value help"
+  moTa='Bảng chọn giá trị từ một danh mục lớn: ô tìm lọc không dấu trên mọi cột, đoạn khớp tô đậm. Chọn một hàng là xong; chọn nhiều thì có ô đánh dấu và thanh "Đã chọn". Hover và focus-visible: rê chuột hay Tab để xem.'
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Chế độ chọn">
+    <app-trung-bay-mau nhan="Chọn một, tìm cục bộ, có ghi chú" rong>
+      <core-value-help
+        [items]="phongBan"
+        [columns]="cot()"
+        [itemKey]="khoaCua"
+        [itemLabel]="nhanCua"
+        caption="Danh mục phòng ban"
+        hint="Gõ tên hoặc mã phòng ban để lọc."
+        [(value)]="mot"
+        [(query)]="timMot"
+        (picked)="daChon.set($event.label)"
+      />
+      @if (daChon(); as nhan) {
+        <p role="status">Đã chọn: {{ nhan }}</p>
+      }
+    </app-trung-bay-mau>
+    <app-trung-bay-mau
+      nhan='Có giá trị hiện tại: hàng Nhân sự mang aria-current="true", nền riêng và dấu ✓ sau tên'
+      rong
+    >
+      <core-value-help
+        [items]="phongBan"
+        [columns]="cot()"
+        [itemKey]="khoaCua"
+        [itemLabel]="nhanCua"
+        caption="Danh mục phòng ban"
+        value="NS"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="multiple" rong>
+      <core-value-help
+        multiple
+        [items]="phongBan"
+        [columns]="cot()"
+        [itemKey]="khoaCua"
+        [itemLabel]="nhanCua"
+        caption="Danh mục phòng ban"
+        [(values)]="nhieu"
+      />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="loading" rong>
+      <core-value-help
+        loading
+        [items]="[]"
+        [columns]="cot()"
+        [itemKey]="khoaCua"
+        [itemLabel]="nhanCua"
+        caption="Danh mục phòng ban"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan='Danh mục rỗng, chưa gõ gì: "Chưa có dữ liệu"' rong>
+      <core-value-help
+        [items]="[]"
+        [columns]="cot()"
+        [itemKey]="khoaCua"
+        [itemLabel]="nhanCua"
+        caption="Danh mục phòng ban"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan='Chữ tìm không khớp: gợi ý và nút "Xoá tìm kiếm"' rong>
+      <core-value-help
+        [items]="phongBan"
+        [columns]="cot()"
+        [itemKey]="khoaCua"
+        [itemLabel]="nhanCua"
+        caption="Danh mục phòng ban"
+        [query]="'zzz'"
+      />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

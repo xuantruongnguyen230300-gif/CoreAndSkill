@@ -1,0 +1,36 @@
+<app-trung-bay-muc
+  ma="icon"
+  tieuDe="Icon"
+  moTa="Bộ icon của Core, nét theo màu chữ. Bảng dưới lấy trực tiếp từ bộ thật."
+>
+  <app-trung-bay-hang tieuDe="Kích thước">
+    @for (c of kichCo; track c) {
+      <app-trung-bay-mau [nhan]="c">
+        <core-icon name="account" [size]="c" />
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="Không đặt size: theo component chứa">
+      <core-icon name="account" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Biến thể">
+    <app-trung-bay-mau nhan="Trang trí (mặc định)">
+      <core-icon name="bell" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Mang nghĩa (label)">
+      <core-icon name="alert" label="Cảnh báo" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Bảng icon">
+    <ul class="bang-icon">
+      @for (ten of tatCa; track ten) {
+        <li class="bang-icon__o">
+          <core-icon [name]="ten" size="md" />
+          <span class="bang-icon__ten">{{ ten }}</span>
+        </li>
+      }
+    </ul>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

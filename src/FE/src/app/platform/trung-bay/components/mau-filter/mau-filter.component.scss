@@ -1,0 +1,7 @@
+// Chú thích dưới mẫu không có điều kiện nào. Chỉ đọc token ngữ nghĩa (ADR-0133).
+.ghi-chu {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

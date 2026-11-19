@@ -120,6 +120,15 @@ public static class CoreWebServiceCollectionExtensions
             // chặn trường thiếu/null TRƯỚC validator và ra nhầm FORMAT. "Thiếu" là việc của validator (REQUIRED) —
             // be-api-controller.md §2.4 chỉ giao cho model binding phần body không parse được, sai kiểu.
             options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+            // Content-Type/charset thân không hỗ trợ: filter mặc định của MVC đổi nó thành 415 `application/problem+json` (ProblemDetails của
+            // framework) TRƯỚC khi ModelStateInvalidFilter kịp gọi ModelBindingProblemFactory. Gỡ để mọi thân không đọc được — kể cả
+            // media type/charset lạ — đi CÙNG một đường: 400 CORE.VALIDATION.FAILED (be-api-controller.md §2.4, hàng ModelBindingProblemFactory).
+            for (var i = options.Filters.Count - 1; i >= 0; i--)
+            {
+                if (options.Filters[i].GetType().Name == "UnsupportedContentTypeFilter") // kiểu `internal` của MVC — chỉ gỡ được theo tên
+                    options.Filters.RemoveAt(i);
+            }
         }).ConfigureApiBehaviorOptions(options =>
         {
             // Lỗi model binding ra envelope như mọi lỗi khác — be-api-controller.md §2.4.
@@ -195,6 +204,7 @@ public static class CoreWebServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
         services.AddScoped<ITenantContext, HttpContextTenantContext>();
+        services.AddScoped<IOperatorWorkSession, HttpContextOperatorWorkSession>();
         services.AddScoped<IClientAddressAccessor, HttpContextClientAddressAccessor>();
         // AddProblemDetails() bắt buộc đi kèm — middleware của UseExceptionHandler() đòi có nó
         // (hoặc ExceptionHandlingPath) lúc khởi động, dù CoreExceptionHandler luôn xử lý (trả true)
@@ -288,6 +298,19 @@ public static class CoreWebServiceCollectionExtensions
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return;
+        }
+
+        // Chế độ làm việc của tài khoản vận hành (ADR-0159 quyết định 19): đơn vị đang làm việc bị ngưng hoặc biến mất SAU lúc `enter`
+        // thì chế độ tự hết — claim bị gỡ khỏi phiên, người dùng vẫn đăng nhập ở đơn vị gốc. Tra bằng ITenantLookup (bảng đơn vị
+        // không lọc theo đơn vị) trong phạm vi đơn vị GỐC đang mở ở trên.
+        if (OperatorWorkClaims.Read(principal) is { } working)
+        {
+            var workingTenant = await tenantLookup.FindByIdAsync(working.WorkingTenantId, ct);
+            if (workingTenant is null || !workingTenant.IsActive)
+            {
+                var principalFactory = services.GetRequiredService<ISessionPrincipalFactory>();
+                context.ReplacePrincipal(principalFactory.WithWorkingTenant(principal!, null));
+            }
         }
 
         // Gia hạn ở MỌI request mang phiên hợp lệ — không dựa vào SlidingExpiration.

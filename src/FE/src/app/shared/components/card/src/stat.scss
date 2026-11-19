@@ -1,0 +1,77 @@
+// Design/Components/Card.md mục `core-stat` — một chỉ số chính kèm xu hướng: giá trị `heading-lg`, vòng icon
+// `--core-size-control-md`. Token nhóm `--core-card-stat-*`.
+@use '../token' as tp;
+
+@layer core.components {
+  .core-stat {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--core-space-gap-md);
+    min-inline-size: 0;
+  }
+
+  .core-stat__icon {
+    --core-icon-size: var(--core-size-icon-md);
+
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--core-size-control-md);
+    block-size: var(--core-size-control-md);
+    border-radius: tp.$stat-icon-radius;
+    background: tp.$stat-icon-bg;
+    color: tp.$stat-icon-color;
+  }
+
+  .core-stat__body {
+    display: grid;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+  }
+
+  .core-stat__label {
+    color: tp.$stat-label-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-stat__value {
+    color: tp.$stat-value-text;
+    font: var(--core-typography-heading-lg-weight) var(--core-typography-heading-lg-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .core-stat__unit {
+    margin-inline-start: var(--core-space-gap-sm);
+    color: tp.$stat-label-text;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-stat__delta {
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    color: tp.$stat-neutral-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-stat__delta[data-tone='positive'] {
+    color: tp.$stat-positive-text;
+  }
+
+  .core-stat__delta[data-tone='negative'] {
+    color: tp.$stat-negative-text;
+  }
+
+  .core-stat__caption {
+    color: tp.$stat-label-text;
+    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+}

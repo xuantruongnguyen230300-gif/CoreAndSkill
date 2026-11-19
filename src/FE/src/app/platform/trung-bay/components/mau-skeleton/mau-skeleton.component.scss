@@ -1,0 +1,14 @@
+// Ghép skeleton cho đúng hình thật: avatar tròn cạnh cụm tiêu đề và dòng chữ. Chỉ đọc token ngữ nghĩa (ADR-0133).
+.ghep {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}
+
+.ghep__chu {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  min-inline-size: 0;
+}

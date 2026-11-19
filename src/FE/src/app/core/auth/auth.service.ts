@@ -7,6 +7,7 @@ import {
   Subscription,
   catchError,
   finalize,
+  from,
   map,
   of,
   switchMap,
@@ -19,7 +20,7 @@ import {
   ApiFailureError,
   ApiResult,
   BO_QUA_HET_PHIEN,
-  BO_QUA_TOAST_LOI,
+  MAN_TU_HIEN_LOI,
 } from '../http/api-result.model';
 import { unwrapData } from '../http/unwrap';
 import { XsrfTokenStore } from './xsrf-token.store';
@@ -77,7 +78,7 @@ export class AuthService {
   /**
    * `napPhienKhoiDong()` là lời gọi `me` DUY NHẤT chạy khi `daDangNhap()` còn `false` — chạy song
    * song với `XsrfTokenStore.lamMoi()` trong `provideAppInitializer` (fe-routing-guard.md §3.6).
-   * 401 là trạng thái BÌNH THƯỜNG lúc này — không toast, không điều hướng, tự resolve; lỗi
+   * 401 là trạng thái BÌNH THƯỜNG lúc này — không hộp lỗi, không điều hướng, tự resolve; lỗi
    * KHÁC 401 mới ném tiếp để `app.config.ts` bọc `catchError(() => of(null))` theo đúng mẫu gốc.
    */
   napPhienKhoiDong(): Observable<void> {
@@ -104,15 +105,15 @@ export class AuthService {
    * KHÔNG gọi lại `me` (fe-routing-guard.md §3.6, Design/Screens/01-dang-nhap.md). Lấy lại token
    * XSRF ngay sau đó — token cũ gắn với danh tính lúc phát (07-auth-identity.md §3.2); đọc DTO và
    * lấy token không phụ thuộc thứ tự, nhưng cả hai phải xong trước khi `subscribe` báo hoàn tất.
-   * Màn đăng nhập tự hiện lỗi ở khu lỗi của mình → tắt toast mặc định.
+   * Màn đăng nhập tự hiện lỗi ở khu lỗi của mình → tắt hộp lỗi mặc định.
    */
   dangNhap(payload: DangNhapPayload): Observable<void> {
-    const ctx = new HttpContext().set(BO_QUA_TOAST_LOI, true);
+    const ctx = new HttpContext().set(MAN_TU_HIEN_LOI, true);
     return this.http.post<ApiResult<PhienDto>>('/core/auth/login', payload, { context: ctx }).pipe(
       map(unwrapData),
       tap((d) => this._nguoiDung.set(sangNguoiDungHienTai(d))),
-      // Lỗi lấy token cũng rơi vào khu lỗi của màn đăng nhập: cùng cờ tắt toast với lời gọi login.
-      switchMap(() => this.xsrf.lamMoi({ boQuaToastLoi: true })),
+      // Lỗi lấy token cũng rơi vào khu lỗi của màn đăng nhập: cùng cờ tắt hộp lỗi với lời gọi login.
+      switchMap(() => this.xsrf.lamMoi({ manTuHienLoi: true })),
       map(() => undefined),
     );
   }
@@ -121,7 +122,7 @@ export class AuthService {
    * `POST /core/auth/logout` (contracts/auth.md §4). 401 ở đây KHÔNG phải hết phiên — phiên có
    * thể đã hết trước khi bấm đăng xuất — nên mang `BO_QUA_HET_PHIEN` VÀ được coi là "đã đăng
    * xuất" giống 200 (D6 — Design/Screens/00-khung-ung-dung.md). Lỗi khác thì để nguyên trạng thái,
-   * interceptor tự toast, màn ở lại và thử lại được.
+   * interceptor tự mở hộp lỗi, màn ở lại và thử lại được.
    */
   dangXuat(): Observable<void> {
     const ctx = new HttpContext().set(BO_QUA_HET_PHIEN, true);
@@ -148,6 +149,32 @@ export class AuthService {
       switchMap(() => this.xsrf.lamMoi().pipe(catchError(() => of(null)))),
       map(() => undefined),
     );
+  }
+
+  /**
+   * `POST /core/system/tenants/{id}/enter` (contracts/tenants.md §7) — tài khoản vận hành vào làm việc trong đơn vị
+   * `id`. Lỗi (404 `CORE.TENANT.NOT_FOUND`, 422 `CORE.TENANT.INACTIVE`) đi đường lỗi chuẩn: interceptor hiện hộp
+   * thông báo lỗi, `Observable` báo lỗi để nơi gọi giữ nguyên màn.
+   */
+  vaoDonVi(id: string): Observable<void> {
+    return this.doiCheDoLamViec(`/core/system/tenants/${encodeURIComponent(id)}/enter`);
+  }
+
+  /** `POST /core/system/tenants/leave` (contracts/tenants.md §7) — thoát chế độ làm việc, về phiên đơn vị gốc. */
+  thoatDonVi(): Observable<void> {
+    return this.doiCheDoLamViec('/core/system/tenants/leave');
+  }
+
+  /**
+   * `enter`/`leave` cấp lại cookie phiên (claim đơn vị làm việc thêm hoặc gỡ; danh tính không đổi nên token XSRF còn
+   * dùng được). Xong thì nạp lại `me` VÀ menu bỏ qua cache — tập quyền và cây menu đều đổi theo đơn vị
+   * (Design/Screens/00-khung-ung-dung.md bảng *Quyết định bố cục*, hàng "Vào, ra chế độ làm việc"). `me` hỏng thì
+   * interceptor hiện lỗi, `me` cũ ở lại — không chặn kết quả của `enter`/`leave` đã thành công.
+   */
+  private doiCheDoLamViec(duongDan: string): Observable<void> {
+    return this.http
+      .post<ApiResult<null>>(duongDan, null)
+      .pipe(switchMap(() => from(this.lamMoiPhien({ napLaiMenu: true }))));
   }
 
   private lamMoiKhiTabHienLai(): void {

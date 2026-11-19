@@ -4,21 +4,21 @@ import { DUNG_SAI_PX, choTrangYen, phepDo } from './chung';
 
 /**
  * A10 — ô mật khẩu chừa chỗ cho nút hiện/ẩn: chữ gõ vào không chạy xuống dưới nút.
- * "Nút hiện/ẩn" của một ô = `<button>` đang hiện nằm CHỒNG lên hộp của ô (nút ở ngoài hộp ô thì chữ không thể chạy
- * dưới nó, phép đo không có gì để báo). Điều kiện: mép phải của vùng chữ — mép phải ô trừ viền phải và đệm phải —
- * không vượt mép trái của nút. Đo hình học trên trang đã render, không đọc token: spec nói bằng kết quả
- * ("chuỗi mật khẩu dài không chạy xuống dưới nút"), công thức `calc()` là việc của CSS.
+ * "Nút hiện/ẩn" của một ô = `<button>` đang hiện nằm TRONG khung ô (`.core-form-field__control`) cùng `<input>` — nút ở
+ * ngoài khung ô thì chữ không thể chạy dưới nó, phép đo không có gì để báo. Điều kiện: mép phải của vùng chữ — mép
+ * phải ô trừ viền phải và đệm phải — không vượt mép trái của nút. Spec giữ điều này BẰNG BỐ CỤC (nút cạnh ô nhập
+ * trong khung, không chồng lên) nên phép đo vẫn hình học trên trang đã render: spec nói bằng kết quả ("chuỗi mật
+ * khẩu dài không chạy xuống dưới nút"), cách xếp là việc của CSS.
  */
 export const a10OMatKhauDemPhai = phepDo(
   {
     ma: 'A10',
     ten: 'ô mật khẩu: đệm phải chừa đủ chỗ cho nút hiện/ẩn, chữ không chạy dưới nút',
     nguon: [
-      'docs/Design/Components/AuthField.md:82 (§Kích thước — với password, đệm phải cộng tương tự để chuỗi mật khẩu dài không chạy xuống dưới nút hiện/ẩn)',
-      'docs/Design/Components/Input.md:63 (§Biến thể password — đệm phải chừa chỗ nút, cùng khuôn AuthField)',
+      'docs/Design/Components/FormField.md:274 (hàng 18 — ô mật khẩu chừa chỗ cho nút: chữ gõ dài không chạy xuống dưới nút, giữ bằng bố cục: nút nằm trong khung ô cạnh ô nhập)',
     ],
   },
-  async (page: Page, vung: string = 'main') => {
+  async (page: Page, vung = 'main') => {
     await choTrangYen(page);
     const d = await page.evaluate((vung) => {
       const hien = (e: Element) => (e as HTMLElement).checkVisibility({ checkVisibilityCSS: true });
@@ -31,14 +31,9 @@ export const a10OMatKhauDemPhai = phepDo(
       ) as HTMLInputElement[]) {
         if (o.type === 'hidden' || !hien(o)) continue;
         const ro = o.getBoundingClientRect();
-        const nutDe = Array.from(document.querySelectorAll(`${vung} button`)).filter((b) => {
-          if (!hien(b)) return false;
-          const rb = b.getBoundingClientRect();
-          const giaoNgang = rb.left < ro.right && rb.right > ro.left;
-          const giaoDoc = rb.top < ro.bottom && rb.bottom > ro.top;
-          // nút "của ô": nằm hẳn trong hộp ô theo chiều ngang, không phải nút ngoài hàng
-          return giaoNgang && giaoDoc && rb.left >= ro.left && rb.right <= ro.right + 0.5;
-        });
+        // nút "của ô": cùng khung ô `.core-form-field__control` với <input>, không phải nút ngoài hàng
+        const khungO = o.closest('.core-form-field__control');
+        const nutDe = Array.from(khungO?.querySelectorAll('button') ?? []).filter(hien);
         if (nutDe.length === 0) continue;
         soO += 1;
         const s = getComputedStyle(o);

@@ -1,0 +1,15 @@
+// Mặc định của token tầng component `check-matrix` (fe-ui-conventions.md §3.7; Design/Components/CheckMatrix.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS.
+$bg: var(--core-check-matrix-bg, var(--core-color-bg-surface));
+$row-height: var(--core-check-matrix-row-height, var(--core-size-row-md));
+$cell-padding: var(--core-check-matrix-cell-padding, var(--core-space-inset-lg));
+$extra-gap: var(--core-check-matrix-extra-gap, var(--core-space-gap-md));
+$row-border: var(--core-check-matrix-row-border, var(--core-color-border-subtle));
+$row-hover-bg: var(--core-check-matrix-row-hover-bg, var(--core-color-bg-surface-hover));
+$group-bg: var(--core-check-matrix-group-bg, var(--core-color-bg-canvas));
+$group-text: var(--core-check-matrix-group-text, var(--core-color-text-subtle));
+$changed: var(--core-check-matrix-changed, var(--core-color-bg-primary));
+// Đường kính chấm "đã đổi" ở góc ô tick — một bậc khoảng cách ngữ nghĩa, không phải bề dày viền.
+$changed-size: var(--core-check-matrix-changed-size, var(--core-space-gap-lg));
+// Chiều cao tối thiểu của thân lúc tải lần đầu: sáu dòng, đủ chỗ cho vòng quay dưới đầu bảng dính.
+$busy-height: var(--core-check-matrix-busy-height, calc(var(--core-size-row-md) * 6));

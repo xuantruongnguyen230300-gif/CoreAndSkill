@@ -1,0 +1,23 @@
+// Mặc định của token tầng component `toast` (fe-ui-conventions.md §3.7; Design/Components/Toast.md mục *Token dùng*).
+// Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use './token' as tp;`.
+
+// Nền khối nổi — đáy của thẻ: nền nhạt theo tone là màu trong suốt, xếp lên đáy này để toast không lộ trang bên dưới.
+$bg: var(--core-toast-bg, var(--core-color-bg-surface-raised));
+$bg-success: var(--core-toast-bg-success, var(--core-color-bg-success-subtle));
+$bg-info: var(--core-toast-bg-info, var(--core-color-bg-info-subtle));
+$bg-warning: var(--core-toast-bg-warning, var(--core-color-bg-warning-subtle));
+$bg-danger: var(--core-toast-bg-danger, var(--core-color-bg-danger-subtle));
+$border-success: var(--core-toast-border-success, var(--core-color-border-success));
+$border-info: var(--core-toast-border-info, var(--core-color-border-info));
+$border-warning: var(--core-toast-border-warning, var(--core-color-border-warning));
+$border-danger: var(--core-toast-border-danger, var(--core-color-border-danger));
+$icon-success: var(--core-toast-icon-success, var(--core-color-icon-success));
+$icon-info: var(--core-toast-icon-info, var(--core-color-icon-info));
+$icon-warning: var(--core-toast-icon-warning, var(--core-color-icon-warning));
+$icon-danger: var(--core-toast-icon-danger, var(--core-color-icon-danger));
+$text: var(--core-toast-text, var(--core-color-text-default));
+$title: var(--core-toast-title, var(--core-color-text-strong));
+$radius: var(--core-toast-radius, var(--core-radius-overlay));
+$width: var(--core-toast-width, var(--core-size-popover-md));
+$offset: var(--core-toast-offset, var(--core-space-section-xl));
+$accent-width: var(--core-toast-accent-width, var(--core-space-gap-sm));

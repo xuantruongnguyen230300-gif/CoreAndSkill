@@ -1,0 +1,20 @@
+<dl coreDescriptions>
+  <div coreDescription [label]="'vaiTro.form.ten' | translate">{{ vaiTro()?.name }}</div>
+  <!-- Mô tả: null hay rỗng → "—"; giữ xuống dòng người dùng gõ. -->
+  <div coreDescription full multiline [label]="'vaiTro.form.moTa' | translate">
+    {{ vaiTro()?.description | coreText }}
+  </div>
+  <div coreDescription [label]="'vaiTro.cot.loai' | translate">
+    @if (vaiTro()?.isSystem) {
+      {{ 'vaiTro.loai.heThong' | translate }}
+    } @else {
+      <span aria-hidden="true">—</span>
+    }
+  </div>
+  <div coreDescription [label]="'vaiTro.cot.soNguoiDung' | translate">
+    {{ vaiTro()?.userCount }}
+  </div>
+  <div coreDescription [label]="'vaiTro.cot.ngayTao' | translate">
+    {{ vaiTro()?.createdAt | coreDate }}
+  </div>
+</dl>

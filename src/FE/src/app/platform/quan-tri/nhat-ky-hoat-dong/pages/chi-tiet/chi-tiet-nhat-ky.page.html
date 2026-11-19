@@ -1,0 +1,79 @@
+<core-page-header [title]="tieuDe()" [breadcrumb]="duongDan()" [loading]="quaNguongTai()">
+  <a
+    coreIconButton
+    corePageBack
+    routerLink=".."
+    queryParamsHandling="preserve"
+    variant="ghost"
+    size="sm"
+    [attr.aria-label]="'nhatKy.chiTiet.quayLai' | translate"
+    [coreTooltip]="'nhatKy.chiTiet.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (khongTimThay()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nhatKy.chiTiet.khongTimThay' | translate"
+    [description]="'nhatKy.chiTiet.khongTimThayMoTa' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      routerLink=".."
+      queryParamsHandling="preserve"
+    >
+      {{ 'nhatKy.chiTiet.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (loiTai(); as loi) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nhatKy.chiTiet.loiTai' | translate"
+    [description]="loi.than"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="taiChiTiet()">
+      {{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <!-- Thân trang: lớp phủ bận ba chấm khi lần tải đầu quá 1000 ms (Screens/13 §Trạng thái). -->
+  <div class="chi-tiet-nhat-ky__than">
+    <core-object-page navigation="anchors">
+      <core-object-page-section
+        id="thong-tin"
+        [title]="'nhatKy.chiTiet.phanThongTin' | translate"
+        [busy]="dangTaiLanDau()"
+      >
+        <app-the-thong-tin-nhat-ky [chiTiet]="chiTiet()" />
+      </core-object-page-section>
+
+      <core-object-page-section
+        id="gia-tri"
+        [title]="'nhatKy.chiTiet.phanGiaTri' | translate"
+        [busy]="dangTaiLanDau()"
+      >
+        <!-- Hai khối cạnh nhau khi đủ rộng, xếp dọc "Trước" rồi "Sau" khi hẹp — `core-grid` auto theo bề rộng của chính nó. -->
+        <core-grid columns="auto">
+          <app-khoi-gia-tri-nhat-ky
+            [tieuDe]="'nhatKy.chiTiet.truoc' | translate"
+            [muc]="giaTriTruoc()"
+            [khongGhi]="'nhatKy.chiTiet.khongCoTruoc' | translate"
+          />
+          <app-khoi-gia-tri-nhat-ky
+            [tieuDe]="'nhatKy.chiTiet.sau' | translate"
+            [muc]="giaTriSau()"
+            [khongGhi]="'nhatKy.chiTiet.khongCoSau' | translate"
+          />
+        </core-grid>
+      </core-object-page-section>
+    </core-object-page>
+    <core-busy-indicator [busy]="dangTaiLanDau()" />
+  </div>
+}

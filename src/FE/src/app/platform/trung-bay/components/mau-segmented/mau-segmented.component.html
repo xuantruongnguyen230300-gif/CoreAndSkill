@@ -1,0 +1,104 @@
+@let nhanThang = 'Tháng';
+@let nhanQuy = 'Quý';
+@let nhanNam = 'Năm';
+@let nhanKhoa = 'Đã khoá';
+@let nhomNhan = 'Kỳ báo cáo';
+
+<app-trung-bay-muc
+  ma="segmented"
+  tieuDe="Segmented"
+  moTa="Chọn một trong hai đến năm lựa chọn loại trừ nhau, hiện hết cùng lúc."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Biến thể">
+    <app-trung-bay-mau nhan="Có nhãn (mặc định)">
+      <core-segmented
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang },
+          { value: 'quy', label: nhanQuy },
+          { value: 'nam', label: nhanNam },
+        ]"
+        [(value)]="chon"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="iconOnly">
+      <core-segmented
+        iconOnly
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang, icon: 'calendar' },
+          { value: 'quy', label: nhanQuy, icon: 'appointment-2' },
+          { value: 'nam', label: nhanNam, icon: 'appointment' },
+        ]"
+        value="thang"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="showLabel">
+      <core-segmented
+        showLabel
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang },
+          { value: 'quy', label: nhanQuy },
+        ]"
+        value="thang"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="size=sm">
+      <core-segmented
+        size="sm"
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang },
+          { value: 'quy', label: nhanQuy },
+        ]"
+        value="quy"
+      />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="Chưa chọn">
+      <core-segmented
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang },
+          { value: 'quy', label: nhanQuy },
+        ]"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled">
+      <core-segmented
+        disabled
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang },
+          { value: 'quy', label: nhanQuy },
+        ]"
+        value="thang"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Một option bị khoá">
+      <core-segmented
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang },
+          { value: 'khoa', label: nhanKhoa, disabled: true },
+        ]"
+        value="thang"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="loading">
+      <core-segmented
+        loading
+        [label]="nhomNhan"
+        [options]="[
+          { value: 'thang', label: nhanThang },
+          { value: 'quy', label: nhanQuy },
+        ]"
+        value="thang"
+      />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

@@ -1,0 +1,41 @@
+// Một mẫu: khung nhẹ quanh component thật, nhãn nhỏ bên dưới. Chỉ đọc token ngữ nghĩa (ADR-0133).
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+:host([data-rong]) {
+  flex: 1 1 var(--core-layout-item-min-lg);
+}
+
+.mau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-xs);
+  margin: 0;
+}
+
+.mau__khung {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--core-space-inset-sm);
+  border: var(--core-border-width-default) dashed var(--core-color-border-subtle);
+  border-radius: var(--core-radius-control);
+}
+
+:host([data-ca-hang]) {
+  flex: 1 1 100%;
+}
+
+:host([data-rong]) .mau__khung,
+:host([data-ca-hang]) .mau__khung {
+  align-items: stretch;
+}
+
+.mau__nhan {
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow-wrap: anywhere;
+}

@@ -9,6 +9,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, Subject, of, throwError } from 'rxjs';
+import type { Mocked, Mock } from 'vitest';
 
 import { AuthService } from '../../../../core/auth/auth.service';
 import { DoiMatKhauService } from '../../../../core/auth/doi-mat-khau.service';
@@ -42,16 +43,16 @@ interface PageTest {
   loiChung(): string | null;
 }
 
-/** `DoiMatKhauService` tắt toast (BO_QUA_TOAST_LOI) nên màn là nơi DUY NHẤT hiện lỗi. */
+/** `DoiMatKhauService` tắt toast (MAN_TU_HIEN_LOI) nên màn là nơi DUY NHẤT hiện lỗi. */
 describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào vẫn phải HIỆN', () => {
   let fixture: ComponentFixture<DoiMatKhauBatBuocPage>;
-  let doiMatKhau: jasmine.SpyObj<DoiMatKhauService>;
-  let lamMoiPhien: jasmine.Spy<() => Promise<void>>;
+  let doiMatKhau: Mocked<Pick<DoiMatKhauService, 'doiBatBuoc'>>;
+  let lamMoiPhien: Mock<() => Promise<void>>;
   let page: PageTest;
 
   beforeEach(async () => {
-    doiMatKhau = jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiBatBuoc']);
-    lamMoiPhien = jasmine.createSpy('lamMoiPhien').and.resolveTo();
+    doiMatKhau = { doiBatBuoc: vi.fn() };
+    lamMoiPhien = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     await TestBed.configureTestingModule({
       imports: [DoiMatKhauBatBuocPage],
       providers: [
@@ -87,7 +88,7 @@ describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào
 
   for (const fieldErrors of [null, {}]) {
     it(`CHANGE_PASSWORD_FAILED với fieldErrors = ${JSON.stringify(fieldErrors)} → khu lỗi chung mang câu của mã`, async () => {
-      doiMatKhau.doiBatBuoc.and.returnValue(
+      doiMatKhau.doiBatBuoc.mockReturnValue(
         throwError(() => loiApi('CORE.AUTH.CHANGE_PASSWORD_FAILED', fieldErrors)),
       );
 
@@ -103,7 +104,7 @@ describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào
   // fe-ui-conventions.md §6.2: mã gốc không nói thay mã con; mã chưa hiện ở ô nào lên khu lỗi của
   // AuthCard, mỗi mã một dòng — khu lỗi giữ ngắt dòng.
   it('CHANGE_PASSWORD_FAILED chỉ có khoá lạ → khu lỗi mang câu của từng MÃ CON, mỗi mã một dòng', async () => {
-    doiMatKhau.doiBatBuoc.and.returnValue(
+    doiMatKhau.doiBatBuoc.mockReturnValue(
       throwError(() =>
         loiApi('CORE.AUTH.CHANGE_PASSWORD_FAILED', {
           KhoaLa: [
@@ -121,15 +122,19 @@ describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào
     const haiDong = 'loi.CORE.VALIDATION.REQUIRED\nloi.CORE.USER.PASSWORD_TOO_SHORT';
     expect(page.loiChung()).toBe(haiDong);
     const khuLoi = (fixture.nativeElement as HTMLElement).querySelector(
-      '.auth-card__khu-loi .notice-banner__than',
+      'core-alert .core-alert__message',
     );
     expect(khuLoi?.textContent).toContain(haiDong);
-    expect(getComputedStyle(khuLoi as Element).whiteSpace).toBe('pre-line');
+    // Phần tử trực tiếp mang chữ của khu lỗi giữ ngắt dòng (AuthCard bọc câu — Alert sinh không giữ).
+    const nutChu = document
+      .createTreeWalker(khuLoi as Node, NodeFilter.SHOW_TEXT)
+      .nextNode() as Text;
+    expect(getComputedStyle(nutChu.parentElement as Element).whiteSpace).toBe('pre-line');
   });
 
   // fe-ui-conventions.md §6.1/§6.2: mọi mã đi qua `applyFormFailure`, không lọc theo danh sách mã.
   it('mã NGOÀI danh sách cũ kèm fieldErrors khoá khớp (NewPassword) → lỗi vào ô, khu lỗi chung trống', async () => {
-    doiMatKhau.doiBatBuoc.and.returnValue(
+    doiMatKhau.doiBatBuoc.mockReturnValue(
       throwError(() =>
         loiApi('CORE.AUTH.MA_NGOAI_DANH_SACH', {
           NewPassword: [{ code: 'CORE.AUTH.PASSWORD_TOO_SHORT', messageParams: null }],
@@ -141,7 +146,7 @@ describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(page.form.controls.newPassword.errors?.['server']).toEqual([
+    expect(page.form.controls.newPassword.errors?.['server']).toStrictEqual([
       'loi.CORE.AUTH.PASSWORD_TOO_SHORT',
     ]);
     expect(page.loiChung()).toBeNull();
@@ -151,8 +156,8 @@ describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào
   // khi phản hồi mang `fieldErrors` (không ô nào bị tô, không khu lỗi).
   it('PASSWORD_CHANGE_NOT_REQUIRED → gọi lại me rồi rời màn, không hiện lỗi', async () => {
     const router = TestBed.inject(Router);
-    const dieuHuong = spyOn(router, 'navigateByUrl').and.resolveTo(true);
-    doiMatKhau.doiBatBuoc.and.returnValue(
+    const dieuHuong = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    doiMatKhau.doiBatBuoc.mockReturnValue(
       throwError(() =>
         loiApi('CORE.AUTH.PASSWORD_CHANGE_NOT_REQUIRED', {
           NewPassword: [{ code: 'CORE.AUTH.PASSWORD_TOO_SHORT', messageParams: null }],
@@ -163,10 +168,10 @@ describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào
     page.gui();
     expect(lamMoiPhien).toHaveBeenCalledTimes(1);
     // Page nối `.then` vào CHÍNH promise này trước — chờ nó xong là phần điều hướng đã chạy.
-    await lamMoiPhien.calls.mostRecent().returnValue;
+    await lamMoiPhien.mock.results.at(-1)?.value;
 
     expect(lamMoiPhien).toHaveBeenCalledTimes(1);
-    expect(dieuHuong).toHaveBeenCalledOnceWith('/');
+    expect(dieuHuong).toHaveBeenCalledExactlyOnceWith('/');
     expect(page.loiChung()).toBeNull();
     expect(page.form.controls.newPassword.errors).toBeNull();
   });
@@ -175,16 +180,16 @@ describe('DoiMatKhauBatBuocPage — lỗi 422 không gắn được vào ô nào
 /**
  * fe-ui-conventions.md §6.3 + Design/Screens/01 "kiểm tra dữ liệu": ô nhập lại phải khớp ô mật khẩu
  * mới, kiểm ở FE; lỗi `mismatch` nằm trên CHÍNH ô nhập lại, câu `VALIDATION_MISMATCH` dưới ô đó.
- * Gõ qua DOM; `AuthField` đánh dấu touched khi rời ô. Không `setValue` sẵn ở `beforeEach`: một ca cần
+ * Gõ qua DOM; `coreInput` đánh dấu touched khi rời ô. Không `setValue` sẵn ở `beforeEach`: một ca cần
  * ô mật khẩu mới CHƯA từng đổi giá trị.
  */
 describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm khớp ở FE', () => {
   let fixture: ComponentFixture<DoiMatKhauBatBuocPage>;
-  let doiMatKhau: jasmine.SpyObj<DoiMatKhauService>;
+  let doiMatKhau: Mocked<Pick<DoiMatKhauService, 'doiBatBuoc'>>;
   let page: PageTest;
 
   beforeEach(async () => {
-    doiMatKhau = jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiBatBuoc']);
+    doiMatKhau = { doiBatBuoc: vi.fn() };
     await TestBed.configureTestingModule({
       imports: [DoiMatKhauBatBuocPage],
       providers: [
@@ -238,9 +243,17 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
     o(id).dispatchEvent(new Event('blur'));
   }
 
+  /**
+   * Thông điệp lỗi của ô nhập lại — FormField theo Fiori: ô `aria-invalid="true"`, `aria-describedby` trỏ tới thông
+   * điệp trạng thái `data-status="error"` (FormField.md §Accessibility). `undefined` khi ô không báo lỗi.
+   */
   function loiNhapLai(): string | undefined {
-    return (fixture.nativeElement as HTMLElement)
-      .querySelector('#doi-mat-khau-bat-buoc-nhap-lai-error')
+    const oNhapLai = o('doi-mat-khau-bat-buoc-nhap-lai');
+    if (oNhapLai.getAttribute('aria-invalid') !== 'true') return undefined;
+    return (oNhapLai.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .map((id) => (id ? document.getElementById(id) : null))
+      .find((e) => e?.getAttribute('data-status') === 'error')
       ?.textContent?.trim();
   }
 
@@ -262,7 +275,7 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
   });
 
   it('sửa ô mật khẩu mới cho khớp → lỗi không khớp biến mất; gửi thì gọi API', async () => {
-    doiMatKhau.doiBatBuoc.and.returnValue(new Observable<void>());
+    doiMatKhau.doiBatBuoc.mockReturnValue(new Observable<void>());
     go('doi-mat-khau-bat-buoc-hien-tai', 'cu');
     go('doi-mat-khau-bat-buoc-moi', 'Moi-12345');
     go('doi-mat-khau-bat-buoc-nhap-lai', 'Moi-54321');
@@ -274,7 +287,7 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
     expect(loiNhapLai()).toBeUndefined();
 
     page.gui();
-    expect(doiMatKhau.doiBatBuoc).toHaveBeenCalledOnceWith({
+    expect(doiMatKhau.doiBatBuoc).toHaveBeenCalledExactlyOnceWith({
       currentPassword: 'cu',
       newPassword: 'Moi-54321',
     });
@@ -317,7 +330,7 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
 
   // AuthCard.md §Trạng thái `loading`: `aria-busy` trên <form>, không trên khung.
   it('đang gửi → aria-busy="true" nằm trên <form>, không trên div.auth-card', async () => {
-    doiMatKhau.doiBatBuoc.and.returnValue(new Observable<void>());
+    doiMatKhau.doiBatBuoc.mockReturnValue(new Observable<void>());
     go('doi-mat-khau-bat-buoc-hien-tai', 'cu');
     go('doi-mat-khau-bat-buoc-moi', 'Moi-12345');
     go('doi-mat-khau-bat-buoc-nhap-lai', 'Moi-12345');
@@ -326,37 +339,40 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
 
     const goc = fixture.nativeElement as HTMLElement;
     expect(goc.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
-    expect(goc.querySelector('.auth-card')?.hasAttribute('aria-busy')).toBeFalse();
+    expect(goc.querySelector('.auth-card')?.hasAttribute('aria-busy')).toBe(false);
   });
 
   // Screens/01-dang-nhap.md "Đổi mật khẩu — đang gửi": mọi ô disabled như màn Đăng nhập, giữ giá trị,
   // nút hiện/ẩn khoá kèm; lỗi → mở lại.
   it('đang gửi → ba ô và nút hiện/ẩn disabled, giữ giá trị; API lỗi → mở lại', async () => {
     const mau = new Subject<void>();
-    doiMatKhau.doiBatBuoc.and.returnValue(mau);
+    doiMatKhau.doiBatBuoc.mockReturnValue(mau);
     go('doi-mat-khau-bat-buoc-hien-tai', 'cu');
     go('doi-mat-khau-bat-buoc-moi', 'Moi-12345');
     go('doi-mat-khau-bat-buoc-nhap-lai', 'Moi-12345');
     page.gui();
     await veLai();
+    // Nút hiện/ẩn theo dõi thuộc tính `disabled` của ô (MutationObserver) — khoá ở lần vẽ kế tiếp sau khi form khoá ô.
+    await veLai();
 
     const goc = fixture.nativeElement as HTMLElement;
     for (const id of ['hien-tai', 'moi', 'nhap-lai']) {
-      expect(o(`doi-mat-khau-bat-buoc-${id}`).disabled)
-        .withContext(id)
-        .toBeTrue();
+      expect(o(`doi-mat-khau-bat-buoc-${id}`).disabled, id).toBe(true);
     }
     expect(o('doi-mat-khau-bat-buoc-moi').value).toBe('Moi-12345');
-    const nut = goc.querySelectorAll<HTMLButtonElement>('.auth-field__nut-hien-an');
+    const nut = goc.querySelectorAll<HTMLButtonElement>('core-password-reveal button');
     expect(nut.length).toBeGreaterThan(0);
-    nut.forEach((n) => expect(n.disabled).toBeTrue());
+    // Nút khoá: `disabled` gốc, hoặc `aria-disabled` của `Button` (khoá mà vẫn giữ focus — Button.md).
+    nut.forEach((n) =>
+      expect(n.disabled || n.getAttribute('aria-disabled') === 'true', 'nút hiện/ẩn khoá').toBe(
+        true,
+      ),
+    );
 
     mau.error(new Error('mạng'));
     await veLai();
     for (const id of ['hien-tai', 'moi', 'nhap-lai']) {
-      expect(o(`doi-mat-khau-bat-buoc-${id}`).disabled)
-        .withContext(id)
-        .toBeFalse();
+      expect(o(`doi-mat-khau-bat-buoc-${id}`).disabled, id).toBe(false);
     }
   });
 
@@ -369,7 +385,7 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
     }
 
     it('lỗi máy chủ → focus về đúng ô đang giữ focus lúc gửi', async () => {
-      doiMatKhau.doiBatBuoc.and.returnValue(
+      doiMatKhau.doiBatBuoc.mockReturnValue(
         throwError(() => loiApi('CORE.AUTH.CHANGE_PASSWORD_FAILED', null)),
       );
       dien();
@@ -381,7 +397,7 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
     });
 
     it('không phần tử nào giữ focus, không ô nào lỗi → ô đầu tiên của form', async () => {
-      doiMatKhau.doiBatBuoc.and.returnValue(
+      doiMatKhau.doiBatBuoc.mockReturnValue(
         throwError(() => loiApi('CORE.AUTH.CHANGE_PASSWORD_FAILED', null)),
       );
       dien();
@@ -393,7 +409,7 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
     });
 
     it('không phần tử nào giữ focus, có ô báo lỗi → ô lỗi đầu tiên', async () => {
-      doiMatKhau.doiBatBuoc.and.returnValue(
+      doiMatKhau.doiBatBuoc.mockReturnValue(
         throwError(() =>
           loiApi('CORE.VALIDATION.FAILED', {
             NewPassword: [{ code: 'CORE.VALIDATION.REQUIRED', messageParams: null }],
@@ -407,5 +423,85 @@ describe('DoiMatKhauBatBuocPage — ô nhập lại mật khẩu mới, kiểm k
       await veLai();
       expect(document.activeElement).toBe(o('doi-mat-khau-bat-buoc-moi'));
     });
+  });
+});
+
+/**
+ * Screens/01-dang-nhap.md, mục Đổi mật khẩu bắt buộc › *Sơ đồ bố cục*: cùng khung xác thực với màn Đăng
+ * nhập (`core-auth-page` + `core-auth-card`, AuthCard.md); Đăng xuất là nút `ghost` căn giữa dưới nút chính.
+ */
+describe('DoiMatKhauBatBuocPage — khung xác thực', () => {
+  let fixture: ComponentFixture<DoiMatKhauBatBuocPage>;
+  let el: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DoiMatKhauBatBuocPage],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: { nguoiDung: signal({ userName: 'an' }), lamMoiPhien: vi.fn() },
+        },
+        { provide: DoiMatKhauService, useValue: { doiBatBuoc: vi.fn() } },
+        {
+          provide: CORE_ROUTES,
+          useValue: {
+            dangNhap: '/dang-nhap',
+            doiMatKhauBatBuoc: '/d',
+            khongCoQuyen: '/k',
+            sauDangNhap: '/',
+          },
+        },
+        { provide: CORE_BRANDING, useValue: { name: 'Sản phẩm X', shortName: 'X' } },
+        provideTranslateService({
+          lang: 'vi',
+          fallbackLang: 'vi',
+          loader: provideTranslateLoader(FakeTranslateLoader),
+        }),
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DoiMatKhauBatBuocPage);
+    fixture.detectChanges();
+    el = fixture.nativeElement as HTMLElement;
+  });
+
+  it('một <main> chứa một <h1>, form, nút Đăng xuất; Footer chiếu vào [coreAuthFooter] NGOÀI <main>', () => {
+    expect(el.querySelectorAll('main').length).toBe(1);
+    const main = el.querySelector('main') as HTMLElement;
+    expect(main.querySelectorAll('h1').length).toBe(1);
+    expect(main.querySelector('form')).not.toBeNull();
+    const footer = el.querySelector('footer') as HTMLElement;
+    expect(footer.closest('main')).toBeNull();
+    expect(main.compareDocumentPosition(footer)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(footer.classList.contains('footer--auth')).toBe(true);
+  });
+
+  it('tên sản phẩm vào brandName của core-auth-page: phía trên thẻ, trước <h1>', () => {
+    const dong = el.querySelector('main .auth-page__ten') as HTMLElement;
+    expect(dong.textContent).toBe('Sản phẩm X');
+    expect(dong.compareDocumentPosition(el.querySelector('h1') as Node)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('nút Đăng xuất đứng sau form, ngoài form, căn giữa dưới nút chính', () => {
+    const form = el.querySelector('form') as HTMLFormElement;
+    const dangXuat = el.querySelector('.doi-mat-khau__dang-xuat') as HTMLElement;
+    expect(form.contains(dangXuat)).toBe(false);
+    expect(form.compareDocumentPosition(dangXuat)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(getComputedStyle(dangXuat).alignSelf).toBe('center');
+  });
+
+  it('chưa có lỗi: vùng role="alert" có sẵn, rỗng, đứng trước form; không có core-alert', () => {
+    const vung = el.querySelector('main [role="alert"]') as HTMLElement;
+    expect(vung).not.toBeNull();
+    expect(vung.children.length).toBe(0);
+    expect(el.querySelector('core-alert')).toBeNull();
+    expect(
+      vung.compareDocumentPosition(el.querySelector('form') as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });

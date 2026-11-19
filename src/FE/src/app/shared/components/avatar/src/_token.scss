@@ -1,0 +1,38 @@
+// Mặc định của token tầng component `avatar` (fe-ui-conventions.md §3.7; Design/Components/Avatar.md mục *Token dùng*).
+// Chỉ biến Sass, không phát CSS.
+
+// Kích thước: đường kính và cỡ chữ theo cỡ.
+$size-sm: var(--core-avatar-size-sm, var(--core-size-control-sm));
+$size-md: var(--core-avatar-size-md, var(--core-size-44));
+$size-lg: var(--core-avatar-size-lg, var(--core-size-56));
+$font-sm: var(--core-avatar-font-sm, var(--core-typography-label-sm-size));
+$font-md: var(--core-avatar-font-md, var(--core-typography-label-md-size));
+$font-lg: var(--core-avatar-font-lg, var(--core-typography-heading-md-size));
+$radius: var(--core-avatar-radius, var(--core-radius-pill));
+
+// Màu: mười tông, mọi tông dùng chung một cặp nền nhạt primary (người dùng chốt 2026-11-13). Tông chỉ để phân biệt;
+// cơ chế băm theo tên giữ để sau này thêm bảng màu mà không đổi API.
+$tone-bg: (
+  1: var(--core-avatar-tone-1-bg, var(--core-color-bg-primary-subtle)),
+  2: var(--core-avatar-tone-2-bg, var(--core-color-bg-primary-subtle)),
+  3: var(--core-avatar-tone-3-bg, var(--core-color-bg-primary-subtle)),
+  4: var(--core-avatar-tone-4-bg, var(--core-color-bg-primary-subtle)),
+  5: var(--core-avatar-tone-5-bg, var(--core-color-bg-primary-subtle)),
+  6: var(--core-avatar-tone-6-bg, var(--core-color-bg-primary-subtle)),
+  7: var(--core-avatar-tone-7-bg, var(--core-color-bg-primary-subtle)),
+  8: var(--core-avatar-tone-8-bg, var(--core-color-bg-primary-subtle)),
+  9: var(--core-avatar-tone-9-bg, var(--core-color-bg-primary-subtle)),
+  10: var(--core-avatar-tone-10-bg, var(--core-color-bg-primary-subtle)),
+);
+$tone-text: (
+  1: var(--core-avatar-tone-1-text, var(--core-color-text-on-primary-subtle)),
+  2: var(--core-avatar-tone-2-text, var(--core-color-text-on-primary-subtle)),
+  3: var(--core-avatar-tone-3-text, var(--core-color-text-on-primary-subtle)),
+  4: var(--core-avatar-tone-4-text, var(--core-color-text-on-primary-subtle)),
+  5: var(--core-avatar-tone-5-text, var(--core-color-text-on-primary-subtle)),
+  6: var(--core-avatar-tone-6-text, var(--core-color-text-on-primary-subtle)),
+  7: var(--core-avatar-tone-7-text, var(--core-color-text-on-primary-subtle)),
+  8: var(--core-avatar-tone-8-text, var(--core-color-text-on-primary-subtle)),
+  9: var(--core-avatar-tone-9-text, var(--core-color-text-on-primary-subtle)),
+  10: var(--core-avatar-tone-10-text, var(--core-color-text-on-primary-subtle)),
+);

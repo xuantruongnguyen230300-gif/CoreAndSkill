@@ -34,28 +34,34 @@ GUONG=src/app/core/theme/diem-ngat.ts
 grep -qF "TRUY_VAN_DUOI_BP_XS = '(max-width: 479.98px)';" "$REAL_FE/$GUONG" || { echo "ABORT — $GUONG thật không còn hằng TRUY_VAN_DUOI_BP_XS = 479.98px để làm nền cho ca"; exit 2; }
 grep -qx '\$bp-xs: 480px;' "$REAL_FE/$SP" || { echo "ABORT — $SP thật không còn dòng '\$bp-xs: 480px;'"; exit 2; }
 
+# Số hằng của tệp phản chiếu — đếm trên BẢN SAO ngay sau khi dựng, không ghim, không đếm trên cây thật lúc đầu
+# (cây thật có thể đổi giữa hai lần chép): ca X1, X2, X3 đòi cổng nêu đúng số đó.
+dem_hang() { SO_HANG=$(grep -c '^export const TRUY_VAN_' "$DIR/$GUONG"); SO_BIEN=$(grep -c '^[$]bp-' "$DIR/$SP"); }
 ca() { cham_dot_bien F58 "$@"; }
 
 printf '\n\033[1m== canary F58 — bản sao code thật, gọi thẳng scripts/fe-gate.sh ==\033[0m\n'
 
 # ---------------------------------------------------------------- ca xanh
 dung_ban_sao
+dem_hang
 ca "X1 không đổi -> OK, cổng nêu số hằng và số biến đã đọc" xanh \
-  "2 hằng của diem-ngat.ts khớp bảng" "5 biến đã đọc"
+  "$SO_HANG hằng của diem-ngat.ts khớp bảng" "$SO_BIEN biến đã đọc"
 
 # Cặp đỏ: D1 — cùng đổi $bp-xs, hằng đứng yên.
 dung_ban_sao
+dem_hang
 doi "$SP" 's{^\$bp-xs: 480px;}{\$bp-xs: 500px;}m' '$bp-xs: 500px;'
 doi "$GUONG" 's{479\.98px}{499.98px}' '499.98px'
 ca "X2 đổi \$bp-xs và hằng theo -> OK (cổng đọc giá trị từ _spacing.scss)" xanh \
-  "2 hằng của diem-ngat.ts khớp bảng"
+  "$SO_HANG hằng của diem-ngat.ts khớp bảng"
 
 # Cặp đỏ: D6 và D7 — cùng tệp, đúng dòng vi phạm thật.
 dung_ban_sao
+dem_hang
 cam src/app/shared/zz/zz.ts "el.style.setProperty('max-width', '1px');
 const subpathLen = 3;"
 ca "X3 setProperty('max-width') và subpathLen dưới shared/ -> OK" xanh \
-  "2 hằng của diem-ngat.ts khớp bảng"
+  "$SO_HANG hằng của diem-ngat.ts khớp bảng"
 
 # ---------------------------------------------------------------- ca đỏ
 dung_ban_sao

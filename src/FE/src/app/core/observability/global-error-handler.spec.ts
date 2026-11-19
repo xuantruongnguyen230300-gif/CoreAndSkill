@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { Mock, MockInstance } from 'vitest';
 
 import { ApiFailureError } from '../http/api-result.model';
 import { CLIENT_ERROR_OUTPUT, ClientErrorOutput } from './client-error-output';
@@ -9,17 +10,17 @@ import { GlobalErrorHandler } from './global-error-handler';
 
 describe('GlobalErrorHandler', () => {
   describe('với bộ thu lỗi giả', () => {
-    let capture: jasmine.Spy;
+    let capture: Mock;
     let handler: GlobalErrorHandler;
-    let consoleError: jasmine.Spy;
+    let consoleError: MockInstance;
 
     beforeEach(() => {
-      capture = jasmine.createSpy('capture');
+      capture = vi.fn();
       TestBed.configureTestingModule({
         providers: [GlobalErrorHandler, { provide: ClientErrorReporter, useValue: { capture } }],
       });
       handler = TestBed.inject(GlobalErrorHandler);
-      consoleError = spyOn(console, 'error');
+      consoleError = vi.spyOn(console, 'error').mockReturnValue(undefined as never);
     });
 
     it('lỗi runtime → đưa cho bộ thu lỗi VÀ vẫn in ra console', () => {
@@ -27,7 +28,7 @@ describe('GlobalErrorHandler', () => {
 
       handler.handleError(loi);
 
-      expect(capture).toHaveBeenCalledOnceWith(loi);
+      expect(capture).toHaveBeenCalledExactlyOnceWith(loi);
       expect(consoleError).toHaveBeenCalledWith(loi);
     });
 
@@ -48,17 +49,21 @@ describe('GlobalErrorHandler', () => {
     it('promise bị từ chối bằng giá trị không phải Error vẫn được đưa đi', () => {
       handler.handleError('chuỗi bị ném');
 
-      expect(capture).toHaveBeenCalledOnceWith('chuỗi bị ném');
+      expect(capture).toHaveBeenCalledExactlyOnceWith('chuỗi bị ném');
     });
 
     it('bộ thu lỗi ném → handleError không ném', () => {
-      capture.and.throwError('bộ thu lỗi hỏng');
+      capture.mockImplementation(() => {
+        throw new Error('bộ thu lỗi hỏng');
+      });
 
       expect(() => handler.handleError(new Error('x'))).not.toThrow();
     });
 
     it('console.error ném → handleError không ném', () => {
-      consoleError.and.throwError('console hỏng');
+      consoleError.mockImplementation(() => {
+        throw new Error('console hỏng');
+      });
 
       expect(() => handler.handleError(new Error('x'))).not.toThrow();
     });
@@ -87,7 +92,7 @@ describe('GlobalErrorHandler', () => {
         ],
       });
       handler = TestBed.inject(ErrorHandler);
-      spyOn(console, 'error');
+      vi.spyOn(console, 'error').mockReturnValue(undefined as never);
     });
 
     it('đầu ra ném lỗi RỒI đẩy lỗi đó ngược vào ErrorHandler → đúng một lần gửi, không vòng lặp', () => {

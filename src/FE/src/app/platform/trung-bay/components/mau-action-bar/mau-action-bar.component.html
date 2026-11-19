@@ -1,0 +1,50 @@
+<app-trung-bay-muc
+  ma="action-bar"
+  tieuDe="Action bar"
+  moTa="Thanh dính đáy vùng cuộn cho hành động kết thúc của một trang sửa hay tạo, kèm nút thông báo của form. Nút thông báo mang màu và số của loại nặng nhất; thanh dính đáy nên mỗi mẫu đặt một thanh trong khung riêng."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Không thông báo và bốn loại thông báo">
+    <app-trung-bay-mau nhan="messages rỗng: không có nút thông báo" rong>
+      <core-action-bar>
+        <span coreActionBarStatus>Đã lưu lúc 09:30</span>
+        <button coreButton variant="ghost" type="button">{{ 'chung.huy' | translate }}</button>
+        <button coreButton variant="primary" type="button">{{ 'chung.luu' | translate }}</button>
+      </core-action-bar>
+    </app-trung-bay-mau>
+    @for (b of bienThe; track b.loai) {
+      <app-trung-bay-mau [nhan]="'messages · ' + b.loai" rong>
+        <core-action-bar [messages]="b.tin()">
+          <button coreButton variant="ghost" type="button">{{ 'chung.huy' | translate }}</button>
+          <button coreButton variant="primary" type="button">{{ 'chung.luu' | translate }}</button>
+        </core-action-bar>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Tương tác">
+    <app-trung-bay-mau nhan="Bấm một tin để focus vào trường; messagesOpen hai chiều" rong>
+      <core-form-field label="Họ và tên" required>
+        <input coreInput id="tb-ab-ten" type="text" />
+      </core-form-field>
+      <core-action-bar
+        [messages]="tinHonHop()"
+        (messageSelect)="daChon.set($event.title)"
+      >
+        <span coreActionBarStatus>Có thay đổi chưa lưu</span>
+        <button coreButton variant="ghost" type="button" (click)="dangMo.set(!dangMo())">
+          Bật/tắt danh sách
+        </button>
+        <button coreButton variant="primary" type="button">{{ 'chung.luu' | translate }}</button>
+      </core-action-bar>
+      @if (daChon(); as tieuDe) {
+        <p role="status">Đã chọn tin: {{ tieuDe }}</p>
+      }
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="label" rong>
+      <core-action-bar label="Thanh thao tác của hồ sơ">
+        <button coreButton variant="primary" type="button">{{ 'chung.luu' | translate }}</button>
+      </core-action-bar>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

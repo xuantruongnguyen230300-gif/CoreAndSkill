@@ -37,6 +37,24 @@ thêm một tầng nữa để debug khi số liệu hiển thị sai.
 `IRepository<T>` tổng quát buộc mọi entity mang cùng một bề mặt, và phần lớn implementation sẽ có
 method không dùng.
 
+**Vì sao `AddNewAsync` của chế độ xem được tự lưu.** Luật giữ *điểm commit*, không giữ *thời điểm đẩy câu
+lệnh*. Trong transaction của `UnitOfWork`, `SaveChangesAsync` chỉ đẩy câu lệnh xuống database; commit hay
+rollback vẫn do `TransactionBehavior` quyết theo `Result`. Thứ đổi là vi phạm ràng buộc hiện ra **trong**
+handler. Đó đúng là thứ cần: EF Core chỉ biết vi phạm chỉ mục duy nhất lúc câu lệnh chạy, và câu lệnh chạy ở
+bước commit thì ngoại lệ ra sau khi handler đã trả thành công — không còn chỗ nào đổi nó thành `Result`, lần
+thua thành 500. Ba phương án đã loại:
+
+| Phương án | Vì sao loại |
+| --- | --- |
+| `IExceptionHandler` ánh xạ mọi vi phạm duy nhất thành 409 | Đổi mã lỗi công khai của mọi chỉ mục, kể cả chỗ đang có chủ ý để lỗi lưu ra 500 |
+| `INSERT … ON CONFLICT DO NOTHING` bằng SQL thô | Vẫn ghi ngay, lại đi vòng các interceptor chạy trong `SaveChangesAsync` — kiểm toán, gán đơn vị, dấu thời gian |
+| Trùng khoá thì ghi đè | Đổi quyết định 4 của ADR-0134 — hợp đồng nói lần thua nhận 409, không ghi gì |
+
+Cái giá: người đọc repository không còn suy được *"không repository nào chạm database trước commit"*; ai thêm
+lệnh ghi sau `AddNewAsync` trong cùng handler phải biết dòng đầu đã xuống database, dù vẫn trong transaction.
+Cùng hình dạng đã có ở một dịch vụ hạ tầng không phải repository — `TenantProvisioningService` tự lưu dòng đơn
+vị để bắt `uq_tenant_code` — nên đây là lần thứ hai của một khuôn, không phải một khuôn mới.
+
 ### 2.2 `IQueryable` không được rò ra khỏi Application
 
 Bốn hậu quả nếu để rò, xếp theo mức độ khó phát hiện:

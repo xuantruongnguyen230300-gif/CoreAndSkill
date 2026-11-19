@@ -32,13 +32,29 @@ internal sealed class ExportUsersCommandHandler(
 {
     // Tiêu đề cột là KHOÁ kỹ thuật ổn định, không phải câu hiển thị (BE không ghép câu). Tệp xuất dùng
     // ngôn ngữ nào — của người xuất hay của đơn vị — chưa file tài liệu nào chốt (luồng N3 §6).
-    private static readonly string[] Headers = ["UserName", "FullName", "Email", "Roles", "Status", "CreatedAt"];
+    //
+    // Bảng cột xuất: khoá trên dây (UsersListAllowlists.ExportColumns) → tiêu đề + cách lấy giá trị. Thứ tự
+    // khai ở đây không quyết định thứ tự tệp — thứ tự tệp là thứ tự `columns` gửi lên, hoặc thứ tự của
+    // allowlist khi vắng `columns`. Test ghim hai danh sách này khớp nhau.
+    private static readonly IReadOnlyDictionary<string, (string Header, Func<UserListItemDto, string?> Value)> ColumnMap =
+        new Dictionary<string, (string, Func<UserListItemDto, string?>)>
+        {
+            ["userName"] = ("UserName", u => u.UserName),
+            ["fullName"] = ("FullName", u => u.FullName),
+            ["email"] = ("Email", u => u.Email),
+            ["roles"] = ("Roles", u => string.Join("; ", u.Roles.Select(r => r.Name))),
+            ["status"] = ("Status", u => u.IsLocked ? "locked" : "active"),
+            ["createdAt"] = ("CreatedAt", u => u.CreatedAt?.ToString("O", CultureInfo.InvariantCulture)),
+        };
 
     public async Task<Result<ExportFile>> Handle(ExportUsersCommand command, CancellationToken ct)
     {
         // roleId không tồn tại là LỖI, không phải "tệp rỗng" — cùng luật với danh sách.
         if (command.RoleId is { } roleId && !await roles.ExistsAsync(roleId, ct))
             return Result.Failure<ExportFile>(UserErrors.RoleNotFound.WithParams(("RoleId", roleId)));
+
+        // Xuất theo dòng đã chọn (ADR-0154 quyết định 10) — validator đã bảo đảm không đi cùng tham số lọc nào.
+        var selectedIds = command.Ids is { Count: > 0 } ids ? ids : null;
 
         var criteria = new UserSearchCriteria(
             Page: 1,
@@ -47,20 +63,28 @@ internal sealed class ExportUsersCommandHandler(
             command.SortDescending,
             command.SearchText,
             command.RoleId,
-            command.Status);
+            command.Status,
+            selectedIds);
 
+        // Cột thật sẽ ghi, sau khi áp mặc định — validator đã bảo đảm mỗi khoá thuộc allowlist và không lặp.
+        string[] columns = command.Columns is { Count: > 0 } requested ? [.. requested] : UsersListAllowlists.ExportColumns;
+        var headers = columns.Select(c => ColumnMap[c].Header).ToArray();
+        var selectors = columns.Select(c => ColumnMap[c].Value).ToArray();
+
+        // Theo id: rowCount là số tài khoản TÌM THẤY trong các id đã gửi — id không có, đã xoá, đơn vị khác bị bỏ qua. Không id
+        // nào khớp thì lỗi, không tệp rỗng, không dòng nhật ký (ADR-0154 quyết định 10, phương án M).
         var maxRows = exportOptions.Value.MaxRows;
         var rowCount = await users.CountAsync(criteria, ct);
+        if (selectedIds is not null && rowCount == 0)
+            return Result.Failure<ExportFile>(ExportErrors.NoSelectedRows);
+
         if (rowCount > maxRows)
             return Result.Failure<ExportFile>(ExportErrors.TooManyRows.WithParams(("RowCount", rowCount), ("MaxRows", maxRows)));
 
-        // Chỉ ghi thứ ĐÃ CHỌN: bộ lọc và số dòng — không nguyên đối tượng đầu vào, không dữ liệu của
-        // người dùng bị xuất (luật S13).
-        auditTrail.Record(new AuditEntry(
-            AuditActions.UserExport,
-            TargetType: "core.user",
-            TargetId: "export",
-            AfterValueJson: JsonSerializer.Serialize(new
+        // Chỉ ghi thứ ĐÃ CHỌN: bộ lọc — hay danh sách id đã gửi, ở chỗ của bộ lọc —, các cột đã ghi vào tệp (ADR-0135 quyết định 4)
+        // và số dòng — không nguyên đối tượng đầu vào, không dữ liệu của người dùng bị xuất (luật S13).
+        object auditValue = selectedIds is null
+            ? new
             {
                 format = command.Format,
                 sortBy = criteria.SortBy,
@@ -68,8 +92,24 @@ internal sealed class ExportUsersCommandHandler(
                 searchText = criteria.SearchText,
                 roleId = criteria.RoleId,
                 status = criteria.Status,
+                columns,
                 rowCount,
-            }, new JsonSerializerOptions(JsonSerializerDefaults.Web))));
+            }
+            : new
+            {
+                format = command.Format,
+                sortBy = criteria.SortBy,
+                sortDescending = criteria.SortDescending,
+                ids = selectedIds,
+                columns,
+                rowCount,
+            };
+
+        auditTrail.Record(new AuditEntry(
+            AuditActions.UserExport,
+            TargetType: "core.user",
+            TargetId: "export",
+            AfterValueJson: JsonSerializer.Serialize(auditValue, new JsonSerializerOptions(JsonSerializerDefaults.Web))));
 
         var format = command.Format == ExportFormats.Xlsx ? TabularFormat.Xlsx : TabularFormat.Csv;
         var fileName = string.Create(
@@ -78,21 +118,13 @@ internal sealed class ExportUsersCommandHandler(
 
         return new ExportFile(fileName, ExportFormats.ContentType(command.Format), async (output, token) =>
         {
-            await using var writer = await writerFactory.CreateAsync(format, output, Headers, token);
+            await using var writer = await writerFactory.CreateAsync(format, output, headers, token);
 
             // Đọc theo lô, ghi từng dòng — không nạp toàn bộ kết quả rồi mới ghi. Chặn cứng ở maxRows
             // kể cả khi dữ liệu tăng giữa lúc đếm và lúc ghi.
             await foreach (var user in users.StreamAsync(criteria, maxRows, token))
             {
-                await writer.WriteRowAsync(
-                [
-                    user.UserName,
-                    user.FullName,
-                    user.Email,
-                    string.Join("; ", user.Roles.Select(r => r.Name)),
-                    user.IsLocked ? "locked" : "active",
-                    user.CreatedAt?.ToString("O", CultureInfo.InvariantCulture),
-                ], token);
+                await writer.WriteRowAsync([.. selectors.Select(select => select(user))], token);
             }
 
             await writer.CompleteAsync(token);

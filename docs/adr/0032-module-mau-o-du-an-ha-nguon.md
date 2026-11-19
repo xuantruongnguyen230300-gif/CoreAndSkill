@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0032 — Module mẫu là module nghiệp vụ thật đầu tiên của dự án hạ nguồn đầu tiên, không nằm trong repo Core
 
-> **Trạng thái:** Đã chấp nhận (2026-09-14)
+> **Trạng thái:** Đã chấp nhận (2026-09-14) · Sửa một phần bởi [ADR-0155](0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md) (2026-11-17)
 
 ## Bối cảnh
 

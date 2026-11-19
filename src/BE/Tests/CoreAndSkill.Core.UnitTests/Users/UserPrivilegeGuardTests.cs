@@ -24,7 +24,7 @@ public class UserPrivilegeGuardTests
         var callerId = Guid.NewGuid();
         var roleId = Guid.NewGuid();
         _permissionChecker.GetEffectivePermissionsAsync(callerId, Arg.Any<CancellationToken>())
-            .Returns(new HashSet<string> { "core.user.read", "core.user.write" });
+            .Returns(new HashSet<string> { "core.user.read", CorePermissions.UserUpdate });
         _permissionChecker.StubRolePermissions(new Dictionary<Guid, string[]> { [roleId] = ["core.user.read"] });
 
         var check = await CreateGuard().LoadRoleEscalationCheckAsync(callerId, [roleId], CancellationToken.None);
@@ -40,7 +40,7 @@ public class UserPrivilegeGuardTests
         _permissionChecker.GetEffectivePermissionsAsync(callerId, Arg.Any<CancellationToken>())
             .Returns(new HashSet<string> { "core.user.read" });
         _permissionChecker.StubRolePermissions(
-            new Dictionary<Guid, string[]> { [roleId] = ["core.user.read", "core.permission.write"] });
+            new Dictionary<Guid, string[]> { [roleId] = ["core.user.read", CorePermissions.RoleGrant] });
 
         var check = await CreateGuard().LoadRoleEscalationCheckAsync(callerId, [roleId], CancellationToken.None);
 
@@ -258,7 +258,7 @@ public class UserPrivilegeGuardTests
         _permissionChecker.GetEffectivePermissionsAsync(callerId, Arg.Any<CancellationToken>())
             .Returns(new HashSet<string> { "core.user.read" });
         _permissionChecker.GetEffectivePermissionsAsync(targetId, Arg.Any<CancellationToken>())
-            .Returns(new HashSet<string> { "core.user.read", "core.permission.write" });
+            .Returns(new HashSet<string> { "core.user.read", CorePermissions.RoleGrant });
 
         var result = await CreateGuard().EnsureCanResetPasswordAsync(callerId, targetId, CancellationToken.None);
 
@@ -292,7 +292,7 @@ public class UserPrivilegeGuardTests
         var targetId = Guid.NewGuid();
         ArrangeSystemOperator(targetId);
         _permissionChecker.GetEffectivePermissionsAsync(callerId, Arg.Any<CancellationToken>())
-            .Returns(new HashSet<string> { "core.user.read", "core.user.reset-password", "core.permission.write" });
+            .Returns(new HashSet<string> { "core.user.read", "core.user.reset-password", CorePermissions.RoleGrant });
         _permissionChecker.GetEffectivePermissionsAsync(targetId, Arg.Any<CancellationToken>())
             .Returns(new HashSet<string>());
 
@@ -316,6 +316,79 @@ public class UserPrivilegeGuardTests
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe(UserErrors.SystemRoleLockForbidden.Code);
+    }
+
+    // Luật 6 — xoá tài khoản (docs/contracts/users.md §2, ADR-0154 quyết định 5).
+    [Fact]
+    public async Task EnsureCanDeleteAsync_Self_IsCannotDeleteSelf_BusinessRule_BeforeAnyLookup()
+    {
+        var userId = Guid.NewGuid();
+        _userLookup.HasPermissionBypassAsync(userId, Arg.Any<CancellationToken>()).Returns(true);
+
+        var result = await CreateGuard().EnsureCanDeleteAsync(userId, userId, CancellationToken.None);
+
+        result.Error!.Code.ShouldBe("CORE.USER.CANNOT_DELETE_SELF");
+        result.Error.Type.ShouldBe(CoreAndSkill.Core.Domain.Common.ErrorType.BusinessRule);
+        _userLookup.ReceivedCalls().ShouldBeEmpty("vế chính mình xét trước — kể cả khi người gọi mang cờ bypass");
+        _permissionChecker.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task EnsureCanDeleteAsync_TargetHasPermissionBypass_IsForbidden_EvenForABypassCaller()
+    {
+        var callerId = Guid.NewGuid();
+        var targetId = Guid.NewGuid();
+        _userLookup.HasPermissionBypassAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(true);
+
+        var result = await CreateGuard().EnsureCanDeleteAsync(callerId, targetId, CancellationToken.None);
+
+        result.Error!.Code.ShouldBe("CORE.USER.DELETE_TARGET_FORBIDDEN");
+        result.Error.Type.ShouldBe(CoreAndSkill.Core.Domain.Common.ErrorType.Forbidden);
+    }
+
+    // Tập quyền của tài khoản vận hành RỖNG — vế tập quyền cho mọi người gọi qua, nên vế cờ vận hành phải chặn riêng.
+    [Fact]
+    public async Task EnsureCanDeleteAsync_TargetIsSystemOperator_WithEmptyPermissions_IsForbidden()
+    {
+        var callerId = Guid.NewGuid();
+        var targetId = Guid.NewGuid();
+        ArrangeSystemOperator(targetId);
+        _permissionChecker.GetEffectivePermissionsAsync(callerId, Arg.Any<CancellationToken>())
+            .Returns(new HashSet<string> { "core.user.read", "core.user.delete", CorePermissions.RoleGrant });
+        _permissionChecker.GetEffectivePermissionsAsync(targetId, Arg.Any<CancellationToken>()).Returns(new HashSet<string>());
+
+        var result = await CreateGuard().EnsureCanDeleteAsync(callerId, targetId, CancellationToken.None);
+
+        result.Error!.Code.ShouldBe(UserErrors.DeleteTargetForbidden.Code);
+    }
+
+    // Vế "vượt quyền" là luật 1 chiều gỡ cho cả tập vai trò đích: xoá gỡ hết chúng.
+    [Fact]
+    public async Task EnsureCanDeleteAsync_TargetHasAPermissionTheCallerLacks_IsForbidden()
+    {
+        var callerId = Guid.NewGuid();
+        var targetId = Guid.NewGuid();
+        _permissionChecker.GetEffectivePermissionsAsync(callerId, Arg.Any<CancellationToken>())
+            .Returns(new HashSet<string> { "core.user.read", "core.user.delete" });
+        _permissionChecker.GetEffectivePermissionsAsync(targetId, Arg.Any<CancellationToken>())
+            .Returns(new HashSet<string> { "core.user.read", CorePermissions.RoleGrant });
+
+        var result = await CreateGuard().EnsureCanDeleteAsync(callerId, targetId, CancellationToken.None);
+
+        result.Error!.Code.ShouldBe(UserErrors.DeleteTargetForbidden.Code);
+    }
+
+    [Fact]
+    public async Task EnsureCanDeleteAsync_TargetPermissionsAreASubsetOfTheCallers_Succeeds()
+    {
+        var callerId = Guid.NewGuid();
+        var targetId = Guid.NewGuid();
+        _permissionChecker.GetEffectivePermissionsAsync(callerId, Arg.Any<CancellationToken>())
+            .Returns(new HashSet<string> { "core.user.read", "core.user.delete" });
+        _permissionChecker.GetEffectivePermissionsAsync(targetId, Arg.Any<CancellationToken>())
+            .Returns(new HashSet<string> { "core.user.read" });
+
+        (await CreateGuard().EnsureCanDeleteAsync(callerId, targetId, CancellationToken.None)).IsSuccess.ShouldBeTrue();
     }
 
     private void ArrangeSystemOperator(Guid userId)

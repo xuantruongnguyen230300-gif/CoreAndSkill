@@ -1,0 +1,16 @@
+// Mặc định của token tầng component `radio-group` (fe-ui-conventions.md §3.7; Design/Components/RadioGroup.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS. Cỡ nút theo ô tick của Checkbox (hàng `radio-group` chưa có ở
+// DESIGN.md §12.4).
+
+$size: var(--core-radio-group-size, 1.125rem);
+$accent: var(--core-radio-group-accent, var(--core-color-bg-primary));
+$accent-readonly: var(--core-radio-group-accent-readonly, var(--core-color-icon-subtle));
+$border: var(--core-radio-group-border, var(--core-color-border-strong));
+$border-invalid: var(--core-radio-group-border-invalid, var(--core-color-border-danger));
+
+// Legend của nhóm là nhãn trường: một màu `text-label` cho mọi nhãn trường (DESIGN.md §2).
+$label-text: var(--core-radio-group-label-text, var(--core-color-text-label));
+$option-text: var(--core-radio-group-option-text, var(--core-color-text-default));
+$hint-text: var(--core-radio-group-hint-text, var(--core-color-text-subtle));
+$error-text: var(--core-radio-group-error-text, var(--core-color-text-danger));
+$required-text: var(--core-radio-group-required-text, var(--core-color-text-danger));

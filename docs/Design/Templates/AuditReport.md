@@ -62,7 +62,7 @@ Lệnh hoặc hành động cụ thể cho từng phát hiện mức chặn.
 | # | Nhóm | Mức | Ở đâu | Vấn đề | Sửa thế nào |
 | --- | --- | --- | --- | --- | --- |
 | 1 | trung thực | **chặn** | `Components/Toast.md` mục Trạng thái | Khẳng định "hiện dùng `aria-live="polite"`" nhưng repo chưa có `src/` | Đổi câu về thì tương lai, hoặc đổi nhãn file |
-| 2 | toàn vẹn | cảnh báo | `Components/Badge.md` | Thiếu dòng `loading` trong bảng trạng thái | Thêm dòng, ghi `Không áp dụng.` kèm lý do |
+| 2 | toàn vẹn | cảnh báo | `Components/Tag.md` | Thiếu dòng `loading` trong bảng trạng thái | Thêm dòng, ghi `Không áp dụng.` kèm lý do |
 
 Ba mức, không hơn:
 

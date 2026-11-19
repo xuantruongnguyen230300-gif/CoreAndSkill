@@ -1,12 +1,19 @@
-@if (xungDot()) {
-  <app-notice-banner severity="warning"
-    >{{ 'loi.CORE.CONCURRENCY.CONFLICT' | translate }}
-    <div>
-      <app-button variant="secondary" size="sm" (clicked)="thuLai.emit()">{{
-        'chung.thuLai' | translate
-      }}</app-button>
-    </div></app-notice-banner
-  >
-} @else if (loiChung()) {
-  <app-notice-banner severity="danger" size="sm">{{ loiChung() }}</app-notice-banner>
-}
+<div coreLiveRegion="assertive">
+  @if (xungDot()) {
+    <core-alert tone="warning"
+      >{{ 'loi.CORE.CONCURRENCY.CONFLICT' | translate }}
+      <button
+        coreAlertActions
+        coreButton
+        variant="secondary"
+        size="sm"
+        type="button"
+        (click)="thuLai.emit()"
+      >
+        {{ 'nguoiDung.hanhDong.taiLai' | translate }}
+      </button></core-alert
+    >
+  } @else if (loiChung()) {
+    <core-alert tone="danger">{{ loiChung() }}</core-alert>
+  }
+</div>

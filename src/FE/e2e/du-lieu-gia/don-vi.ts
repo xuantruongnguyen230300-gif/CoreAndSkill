@@ -2,7 +2,7 @@
 // (`GET /core/system/tenants`). Đơn vị hệ thống KHÔNG nằm trong kết quả; màn không có chi tiết.
 import type { DonViDto } from '../../src/app/platform/he-thong/don-vi/models/don-vi.dto';
 import type { CaGia } from '../ha-tang/api-gia';
-import { loiHeThongKhongLuong, trangDanhSach } from './chung';
+import { caDanhSachTheoTrang, loiHeThongKhongLuong, trangDanhSach } from './chung';
 
 const DUONG_DAN = '/core/system/tenants';
 
@@ -46,6 +46,33 @@ export function danhSachDonViCoDuLieu(): CaGia {
     duongDan: DUONG_DAN,
     phanHoi: trangDanhSach(trangMau(), { totalCount: 8 }),
   };
+}
+
+/** Số đơn vị của danh sách nhiều trang: đủ ba trang ở cỡ 20 (20 + 20 + 5) để đổi trang, đổi cỡ trang, sắp xếp có chỗ đo. */
+const SO_DON_VI_NHIEU_TRANG = 45;
+
+/**
+ * Danh sách NHIỀU trang theo query của request (`page`, `pageSize`, `sortBy`, `sortDescending`, `searchText`): mỗi
+ * request nhận đúng trang nó hỏi — ca kiểm đổi trang, cỡ trang, sắp xếp của lưới. Tìm theo mã hoặc tên, như BE
+ * (docs/contracts/tenants.md §1); thứ tự mặc định theo `name` tăng dần không mô phỏng — giữ thứ tự sinh ra.
+ */
+export function danhSachDonViNhieuTrang(): CaGia {
+  const tatCa = Array.from({ length: SO_DON_VI_NHIEU_TRANG }, (_, i) =>
+    donVi(i, { name: `${TEN[i % TEN.length]!} ${i + 1}` }),
+  );
+  const soSanhChu = (k: 'code' | 'name') => (a: DonViDto, b: DonViDto) =>
+    a[k].localeCompare(b[k], 'vi');
+  return caDanhSachTheoTrang<DonViDto>(DUONG_DAN, tatCa, {
+    soSanh: {
+      code: soSanhChu('code'),
+      name: soSanhChu('name'),
+      createdAt: (a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''),
+    },
+    loc: (d, tuKhoa) => {
+      const k = tuKhoa.toLowerCase();
+      return d.code.toLowerCase().includes(k) || d.name.toLowerCase().includes(k);
+    },
+  });
 }
 
 /** Danh sách rỗng lần đầu dùng — chưa đơn vị nào (ca `first-use`, có nút "Tạo đơn vị"). */

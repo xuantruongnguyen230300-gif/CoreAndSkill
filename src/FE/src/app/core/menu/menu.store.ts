@@ -28,9 +28,12 @@ export class MenuStore {
 
   private readonly _items = signal<readonly MenuNode[]>([]);
   private readonly _state = signal<TrangThaiMenu>('idle');
+  private readonly _loi = signal<unknown>(null);
 
   readonly items = this._items.asReadonly();
   readonly state = this._state.asReadonly();
+  /** Lỗi của lần tải cuối khi `state` là `error` (màn đổi câu theo mã — Design/Screens/04-trang-chu.md); `null` còn lại. */
+  readonly loi = this._loi.asReadonly();
   readonly rong = computed(() => this._state() === 'idle' && this._items().length === 0);
 
   /** `AuthService` gọi sau khi phiên thiết lập/làm mới quyền (fe-api-client.md §2.2). */
@@ -38,22 +41,25 @@ export class MenuStore {
     const khoa = this.khoaCache(userId);
     const coSan = this.cache.get(khoa);
     if (coSan) {
+      this._loi.set(null);
       this._items.set(coSan);
       this._state.set(coSan.length === 0 ? 'empty' : 'idle');
       return;
     }
 
     this.dangTai?.unsubscribe();
+    this._loi.set(null);
     this._state.set('loading');
     this.dangTai = this.service
       .layMenu()
       .pipe(
-        // Request mang BO_QUA_TOAST_LOI nên lỗi của màn không toast — riêng lớp lỗi xuyên suốt (5xx,
-        // 403 `CORE.AUTH.*`) interceptor VẪN toast kèm traceId (ADR-0094). Không dữ liệu dự phòng:
+        // Request mang MAN_TU_HIEN_LOI nên lỗi của màn không mở hộp lỗi — riêng lớp lỗi xuyên suốt (5xx,
+        // 403 `CORE.AUTH.*`) interceptor VẪN mở hộp lỗi kèm traceId (ADR-0094, ADR-0142). Không dữ liệu dự phòng:
         // Sidebar tự hiện `error` kèm Thử lại (Design/Screens/00-khung-ung-dung.md, Trạng thái → lỗi).
         // Lỗi không vào cache — lần sau vẫn đi server.
-        catchError(() => {
+        catchError((err: unknown) => {
           this._items.set([]);
+          this._loi.set(err);
           this._state.set('error');
           return EMPTY;
         }),
@@ -77,6 +83,7 @@ export class MenuStore {
     this.dangTai?.unsubscribe();
     this.dangTai = null;
     this.cache.clear();
+    this._loi.set(null);
     this._items.set([]);
     this._state.set('idle');
   }

@@ -92,4 +92,43 @@ find "$DIR/src/app" \( -name '*.ts' -o -name '*.html' \) -not -path '*/zz/*' -de
 cam "$HTML" "<p>{{ bien | translate }}</p>"
 cham F8 "không trích được khoá literal nào -> FAIL (không xanh rỗng)" do
 
+# --- miễn trừ có tên của vế (1): .html dưới src/app/platform/trung-bay/ (05-gate.md §8.6, hàng F8 ở RULES-FE.md)
+# Cùng một nội dung chữ tiếng Việt được cắm ở nhiều nơi; chỉ đường dẫn đầy đủ của đúng thư mục
+# trang trưng bày được miễn. Ca (1) và (2)/(3) là một cặp: (1) chứng minh miễn trừ có hiệu lực ở mọi độ
+# sâu, (2)/(3) chứng minh nó không rò sang thư mục chỉ giống tên.
+VIET="<p>Xin chào</p>"
+TB=src/app/platform/trung-bay
+
+# (1) hai tệp: một ngay dưới thư mục, một ở thư mục con sâu hai tầng -> vế 1 xanh, dòng OK nói số tệp được miễn
+dung_ban_sao; cam "$TB/zz.page.html" "$VIET"; cam "$TB/a/b/zz.page.html" "$VIET"
+cham_dich_danh F8 "chữ tiếng Việt trong .html dưới platform/trung-bay/ (sâu 0 và 2 tầng) -> PASS" xanh \
+  "tệp được miễn dưới src/app/platform/trung-bay/" '!template chứa chữ tiếng Việt'
+
+# (1b) chỉ tệp ở thư mục con sâu hai tầng: miễn trừ phải phủ mọi độ sâu, không riêng tầng một
+dung_ban_sao; cam "$TB/a/b/zz.page.html" "$VIET"
+cham_dich_danh F8 "chữ tiếng Việt chỉ ở .html sâu hai tầng dưới platform/trung-bay/ -> PASS" xanh \
+  '!template chứa chữ tiếng Việt'
+
+# (2) cùng tệp dưới platform/trung-bay-khac/ (tên bắt đầu bằng trung-bay) -> đỏ, đúng tệp và đúng dòng
+dung_ban_sao; cam "src/app/platform/trung-bay-khac/zz.page.html" "$VIET"
+cham_dich_danh F8 "chữ tiếng Việt trong .html dưới platform/trung-bay-khac/ -> FAIL (không miễn theo tiền tố tên)" do \
+  "platform/trung-bay-khac/zz.page.html:1:$VIET"
+
+# (3) cùng tệp dưới shared/components/trung-bay/ (cùng tên thư mục, khác đường dẫn đầy đủ) -> đỏ
+dung_ban_sao; cam "src/app/shared/components/trung-bay/zz.page.html" "$VIET"
+cham_dich_danh F8 "chữ tiếng Việt trong .html dưới shared/components/trung-bay/ -> FAIL (không miễn theo tên thư mục)" do \
+  "shared/components/trung-bay/zz.page.html:1:$VIET"
+
+# (4) tệp trong thư mục được miễn dùng khoá literal không có trong vi.json -> vế 2 vẫn đỏ, vế 1 không đỏ vì tệp đó
+dung_ban_sao; cam "$TB/zz.page.html" "<p>{{ 'khongCo.khoaNay' | translate }}</p>"
+cham_dich_danh F8 "'khongCo.khoaNay' | translate trong .html dưới platform/trung-bay/ -> FAIL ở vế 2" do \
+  "khongCo.khoaNay ← " "zz.page.html" '!template chứa chữ tiếng Việt'
+
+# (5) cây chỉ còn .html dưới platform/trung-bay/ -> chốt chống xanh rỗng đếm SAU khi trừ nên vẫn đỏ
+dung_ban_sao
+find "$DIR/src/app" -name '*.html' -not -path "$DIR/$TB/*" -delete
+cam "$TB/zz.page.html" "$VIET"
+cham_dich_danh F8 "cây chỉ có .html dưới platform/trung-bay/ -> FAIL (chốt xanh rỗng đếm sau khi trừ)" do \
+  "không có tệp *.html nào" "xanh rỗng" '!không template nào chứa chữ tiếng Việt'
+
 ket_thuc fe-gate-f8.test.sh

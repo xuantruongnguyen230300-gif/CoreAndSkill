@@ -1,0 +1,15 @@
+// Mặc định của token tầng component `auth-page` (DESIGN.md §6.5; spec Design/Components/AuthCard.md mục Token dùng).
+// Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use './token' as tp;`.
+
+$bg: var(--core-auth-page-bg, var(--core-color-bg-canvas));
+// Tên sản phẩm phía trên thẻ và khe tới thẻ.
+$brand-name-font: var(
+  --core-auth-page-brand-name-font,
+  var(--core-typography-heading-md-weight) var(--core-typography-heading-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans)
+);
+$brand-name-text: var(--core-auth-page-brand-name-text, var(--core-color-text-strong));
+$brand-gap: var(--core-auth-page-brand-gap, var(--core-space-section-lg));
+$panel-padding-block: var(--core-auth-page-panel-padding-block, var(--core-space-section-md));
+$panel-padding-inline: var(--core-auth-page-panel-padding-inline, var(--core-space-inset-lg));
+$panel-gap: var(--core-auth-page-panel-gap, var(--core-space-section-md));

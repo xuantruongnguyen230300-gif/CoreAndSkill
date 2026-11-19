@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { caDanhSachTheoTrang } from '../du-lieu-gia/chung';
 import { thanhCong, thatBai, TRACE_ID_GIA } from './envelope';
 import { expect, test } from './fixture';
 import { docDanhMucMaLoi, kiemTraMaLoi } from './ma-loi-hop-dong';
@@ -72,6 +73,75 @@ test.describe('xanh — hạ tầng phục vụ đúng cái đã khai', () => {
         fieldErrors: { UserName: [{ code: 'CORE.VALIDATION.REQUIRED' }] },
       },
     });
+  });
+});
+
+test.describe('xanh — ca giả đọc query của chính request (danh sách phân trang)', () => {
+  test('phanHoiTheoQuery nhận đúng query của từng request, hai request khác query nhận hai phản hồi khác nhau', async ({
+    page,
+    apiGia,
+  }) => {
+    apiGia.khaiBao({
+      phuongThuc: 'GET',
+      duongDan: '/core/danh-sach-thu',
+      phanHoi: thanhCong({ page: 0 }),
+      phanHoiTheoQuery: (q) =>
+        thanhCong({ page: Number(q.get('page')), pageSize: Number(q.get('pageSize')) }),
+    });
+    await moTrangCanary(page);
+
+    const a = await goi(page, `${API}/core/danh-sach-thu?page=2&pageSize=50`);
+    const b = await goi(page, `${API}/core/danh-sach-thu?page=7&pageSize=20`);
+
+    expect(a.body).toMatchObject({ data: { page: 2, pageSize: 50 } });
+    expect(b.body).toMatchObject({ data: { page: 7, pageSize: 20 } });
+  });
+
+  test('caDanhSachTheoTrang cắt đúng trang, đọc pageSize, sắp xếp và tổng sau lọc', async ({
+    page,
+    apiGia,
+  }) => {
+    const tatCa = Array.from({ length: 137 }, (_, i) => ({ id: i + 1, ten: `ten-${i + 1}` }));
+    apiGia.khaiBao(
+      caDanhSachTheoTrang('/core/nguoi-thu', tatCa, {
+        soSanh: { id: (a, b) => a.id - b.id },
+        loc: (d, k) => d.ten.includes(k),
+      }),
+    );
+    await moTrangCanary(page);
+    const lay = async (q: string) =>
+      (await goi(page, `${API}/core/nguoi-thu${q}`)).body as {
+        data: { items: { id: number }[]; page: number; pageSize: number; totalCount: number };
+      };
+
+    const mac = await lay('');
+    const t2 = await lay('?page=2&pageSize=50');
+    const cuoi = await lay('?page=7');
+    const giam = await lay('?sortBy=id&sortDescending=true');
+    const loc = await lay('?searchText=ten-13');
+
+    expect([mac.data.page, mac.data.pageSize, mac.data.totalCount]).toEqual([1, 20, 137]);
+    expect(mac.data.items.map((d) => d.id)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect([t2.data.items[0]!.id, t2.data.items.length, t2.data.pageSize]).toEqual([51, 50, 50]);
+    expect([cuoi.data.items.length, cuoi.data.items[0]!.id]).toEqual([17, 121]);
+    expect(giam.data.items[0]!.id).toBe(137);
+    expect([loc.data.totalCount, loc.data.items.length]).toEqual([9, 9]);
+  });
+
+  test('không có phanHoiTheoQuery thì phản hồi cố định, bỏ qua query như trước', async ({
+    page,
+    apiGia,
+  }) => {
+    apiGia.khaiBao({
+      phuongThuc: 'GET',
+      duongDan: '/core/danh-sach-co-dinh',
+      phanHoi: thanhCong({ co: 'dinh' }),
+    });
+    await moTrangCanary(page);
+
+    const kq = await goi(page, `${API}/core/danh-sach-co-dinh?page=9`);
+
+    expect(kq.body).toMatchObject({ data: { co: 'dinh' } });
   });
 });
 
@@ -155,12 +225,12 @@ function chayCa(): Map<string, KetQuaCon> {
   const duyet = (s: Suite) => {
     for (const sp of s.specs ?? []) {
       const loi = sp.tests.flatMap((t) => t.results.flatMap((x) => x.errors ?? []));
-      // eslint-disable-next-line no-control-regex
       kq.set(sp.title, {
         ok: sp.ok,
         thongDiep: loi
           .map((e) => e.message)
           .join('\n')
+          // eslint-disable-next-line no-control-regex
           .replace(/\u001b\[[0-9;]*m/g, ''),
       });
     }

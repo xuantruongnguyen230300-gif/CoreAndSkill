@@ -1,0 +1,88 @@
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="hienThiXacNhanHuy()"
+  severity="ask"
+  [title]="'chung.roiTrang.tieuDe' | translate"
+  [message]="'chung.roiTrang.moTa' | translate"
+  [confirmLabel]="'chung.roiTrang.xacNhan' | translate"
+  (confirmed)="discardConfirmed.emit()"
+  (cancelled)="discardCancelled.emit()"
+/>
+
+<core-dialog
+  [open]="hienThi()"
+  size="sm"
+  [title]="tieuDe()"
+  [dirty]="form().dirty"
+  [loading]="dangLuu()"
+  [loadingBlocksClose]="dangLuu()"
+  (closed)="closed.emit()"
+  (dismissAttempted)="dismissAttempted.emit()"
+>
+  <div class="hop-vai-tro__bao-loi" coreLiveRegion="assertive">
+    @if (xungDot()) {
+      <core-alert tone="warning"
+        >{{ 'loi.CORE.CONCURRENCY.CONFLICT' | translate }}
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="taiLai.emit()"
+        >
+          <core-icon name="refresh" />{{ 'vaiTro.hanhDong.taiLai' | translate }}
+        </button></core-alert
+      >
+    } @else if (loiChung()) {
+      <core-alert tone="danger">{{ loiChung() }}</core-alert>
+    }
+  </div>
+  <form
+    #formEl
+    id="hop-vai-tro-form"
+    [formGroup]="form()"
+    class="form-grid"
+    (ngSubmit)="submitted.emit()"
+  >
+    <core-form-field
+      [label]="'vaiTro.form.ten' | translate"
+      [required]="true"
+      [readonly]="tenChiDoc()"
+      [hint]="tenChiDoc() ? ('vaiTro.form.tenHeThong' | translate) : undefined"
+      [error]="loiTen()"
+    >
+      <input
+        coreInput
+        #oTen
+        id="vai-tro-ten"
+        type="text"
+        autocomplete="off"
+        [formControl]="form().controls.name"
+      />
+    </core-form-field>
+    <core-form-field counter [label]="'vaiTro.form.moTa' | translate" [error]="loiMoTa()">
+      <textarea
+        coreInput
+        id="vai-tro-mo-ta"
+        rows="3"
+        [attr.maxlength]="tranMoTa"
+        [formControl]="form().controls.description"
+      ></textarea>
+    </core-form-field>
+  </form>
+  <!-- Chân theo Fiori (Dialog.md *Chân hộp*): Huỷ kiểu mặc định TRƯỚC, nút chính SAU, dồn phải; đầu hộp không nút ✕. -->
+  <button coreButton coreDialogFooter type="button" (click)="huy.emit()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="hop-vai-tro-form"
+    [loading]="dangLuu()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

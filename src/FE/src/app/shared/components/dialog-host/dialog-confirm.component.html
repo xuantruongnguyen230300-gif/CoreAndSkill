@@ -1,0 +1,14 @@
+<ng-template #noiDung>
+  <core-dialog-confirm-body
+    [title]="title()"
+    [message]="message()"
+    [confirmLabel]="confirmLabel()"
+    [cancelLabel]="cancelLabel()"
+    [severity]="severity()"
+    [requireAcknowledge]="requireAcknowledge()"
+    [loading]="loading()"
+    [error]="error()"
+    (confirmed)="confirmed.emit()"
+    (cancelled)="huy()"
+  />
+</ng-template>

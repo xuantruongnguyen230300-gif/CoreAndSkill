@@ -4,27 +4,31 @@ scope: core
 verified: chua-doi-chieu
 ---
 
-# Quy ước giao diện — Angular, PrimeNG, token, i18n, form
+# Quy ước giao diện — Angular, component dùng chung, token, i18n, form
 
-> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đối chiếu 2026-09-21, **chỉ §5.5, §6.1, §6.2, §6.4, §6.5**; riêng §5.5 đối chiếu lại 2026-09-23 sau khi ADR-0063 thi công xong khuôn ngày giờ chốt 2026-11-06 đối chiếu 2026-11-09 sau khi thi công xong, và §6.1 đối chiếu lại 2026-09-24 sau khi ADR-0078 thi công xong; 2026-10-08 thêm đoạn `ViewEncapsulation.None` của §4.2, đoạn *Ô tự đặt focus lúc mở* của §6.5, §7, §7.1 và kiểu `FilterField` của §9). Mọi mục còn lại **chưa đối chiếu với `src/FE`**, kể cả mục đã có code.
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đối chiếu 2026-09-21, **chỉ §5.5, §6.1, §6.2, §6.4, §6.5**; riêng §5.5 đối chiếu lại 2026-09-23 sau khi ADR-0063 thi công xong khuôn ngày giờ chốt 2026-11-06 đối chiếu 2026-11-09 sau khi thi công xong, và §6.1 đối chiếu lại 2026-09-24 sau khi ADR-0078 thi công xong; 2026-10-08 thêm đoạn `ViewEncapsulation.None` của §4.2, đoạn *Ô tự đặt focus lúc mở* của §6.5, §7 và §7.1). Mọi mục còn lại **chưa đối chiếu với `src/FE`**, kể cả mục đã có code.
 >
 > | Có thật hôm nay | Sẽ thành |
 > | --- | --- |
 > | §5.5 phần `LOCALE_ID` và dữ liệu locale **đã khớp** ([ADR-0063](../adr/0063-locale-id-den-tu-seam-core-i18n.md) thi công xong, đối chiếu 2026-09-23): `src/FE/src/app/core/config/core-i18n.ts` có `registerLocaleData(ngonNgu.localeData, ngonNgu.code);` và `{ provide: LOCALE_ID, useValue: i18n.defaultLanguage },`; `src/FE/src/app/app.config.ts` chỉ còn truyền `localeData: localeVi` **vào** `provideCoreI18n({`; `app.config.spec.ts` có ca `KHÔNG cấp LOCALE_ID trực tiếp — giá trị đó đến từ provideCoreI18n`. Việc **vắng mặt** hai chuỗi đó ngoài seam do cổng F36 canh chứ không do câu này — [`../RULES.md`](../RULES.md) §7 | — |
-> | §5.5 khuôn ngày giờ — ✅ **CÓ THẬT** (đối chiếu 2026-11-09): `src/FE/src/app/core/config/core-i18n.ts`, chuỗi `{ provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { dateFormat: macDinh.dateTimeFormat } },`; `src/FE/src/app/app.config.ts`, chuỗi `dateTimeFormat: 'HH:mm dd/MM/y',`; `src/FE/src/app/platform/he-thong/don-vi/pages/danh-sach/danh-sach-don-vi.page.html`, chuỗi `(dv.createdAt \| date)`; hai lệnh tự rà ở §5.5 không in dòng nào | — |
+> | §5.5 không khuôn ngày giờ — ✅ **CÓ THẬT** (đối chiếu 2026-11-09): `src/FE/src/app/core/config/core-i18n.ts`, chuỗi `{ provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { dateFormat: macDinh.dateTimeFormat } },`; `src/FE/src/app/app.config.ts`, chuỗi `dateTimeFormat: 'HH:mm dd/MM/y',`; hai lệnh tự rà ở §5.5 không in dòng nào | — |
 > | §6.2 **đã khớp** (đối chiếu 2026-09-24; chữ ký nhận `ApiFailureError` và đoạn *Toast và banner* 2026-09-25): `src/FE/src/app/shared/forms/apply-form-failure.ts` có `export function applyFormFailure(`, `if (laLoiXuyenSuot(loi.status, loi.body))` và trả `cauTungMa(`; `field-errors-text.ts` cùng thư mục cũng chặn bằng `laLoiXuyenSuot(`; màn đăng nhập gọi `dichLoiChoMan(this.translate, err)`; `src/FE/src/app/shared/forms/field-errors-text.ts` có `.join('\n')`; `src/FE/src/app/shared/forms/focus-o-sai-dau-tien.ts` có `export function focusOSaiKhiGuiSai(` và `export function focusOSaiDauTien(`. Trạng thái tải hỏng (đối chiếu 2026-09-26): khung luôn có tiêu đề, thân `dichLoiChoMan` — `ho-so.page.ts` `loiTaiHoSo`, `chi-tiet-nguoi-dung.page.html` `#khoiLoiTai`, `ma-tran-phan-quyen.page.html` `[errorHeading]`; `tra-cuu-vai-tro.store.ts` `cauLoi(` | — |
 > | §6.5: `src/FE/src/app/shared/forms/field-error-text.ts` có `export function fieldErrorText(` | — |
 > | Khu đơn vị khớp §6.2 về vai: `src/FE/src/app/platform/he-thong/don-vi/state/tao-don-vi.store.ts` có `private readonly _lanGuiSai = signal(0);`; `src/FE/src/app/platform/he-thong/don-vi/components/hop-tao-don-vi/hop-tao-don-vi.component.ts` có `focusOSaiKhiGuiSai(this.lanGuiSai` (component nhận qua `input()`) | — |
 > | §6.2 mã gốc → ô **đã khớp** (đối chiếu 2026-09-24): `src/FE/src/app/shared/forms/apply-form-failure.ts` có `maGocVaoO: BangMaGocVaoO<F> = {},` và `return oMaGoc ? null : dichLoi(translate, body, loi.status);`; dưới `src/FE/src/app/platform/`, `tao-don-vi.store.ts`, `tao-nguoi-dung.store.ts`, `hop-vai-tro.store.ts` có `const MA_GOC_VAO_O:`, `hop-chi-tiet-nguoi-dung.store.ts` có `const MA_GOC_VAO_O_SUA:` | — |
-> | §6.4 dưới `src/FE/src/app/platform/`: `hop-tao-don-vi.component.html` có `controlId="dv-tao-ma"` và `'dv-tao-ma-error' : 'dv-tao-ma-hint'`, khớp `FormRow`/`Input`. **Lệch ở mọi `.html` có cả `<app-dialog` lẫn `<form`:** banner lỗi đứng trước `<form>`; nút gửi `(clicked)` ở `slot="footer"`, không `type="submit"` | Chưa quyết: sửa mẫu hay ghi ngoại lệ cho form trong Dialog |
-> | §6.1 CVA: `src/FE/src/app/shared/components/input/input.component.ts` có `this.ngControl.valueAccessor = this` — cách đăng ký khớp. **Hết ca lệch chỗ đặt** (đối chiếu 2026-09-24): [ADR-0078](../adr/0078-cot-nen-giu-quyen-quyet-thu-muc-button-va-input-doi-sang-shared-components.md) quyết định 2 đã thi công xong — `Button` và `Input` nay ở `shared/components/`, và `src/FE/src/app/shared/components/button/button.component.ts` mang chú thích `Tự dựng, không bọc PrimeNG (§Nền)`, khớp cột `Nền` ([`../Design/COMPONENTS.md`](../Design/COMPONENTS.md) §3 — bảng mục lục là chỗ **khai** giá trị; §4 là quy tắc **chọn** giá trị). `Check` **chưa bao giờ** là ca lệch — nó khai `bọc PrimeNG` và `src/FE/src/app/shared/ui/check/check.component.ts` có `import { CheckboxModule } from 'primeng/checkbox';`, tức đúng chỗ; `app-date-picker` chưa có trong `src/FE/src/app/shared/` | — |
+> | §6.4 dưới `src/FE/src/app/platform/` (đối chiếu 2026-11-11): ô form dùng `app-form-field` bọc `input` mang `appInput` — `hop-tao-don-vi.component.html` có `<app-form-field` và `id="dv-tao-ma"`; `grep -rn 'app-form-row' src/FE/src/app --include=*.html` không in gì, nên mẫu §6.4 còn tả cặp `FormRow`/`Input` đã thay. Hai form tạo `hop-tao-don-vi`, `hop-tao-nguoi-dung` nằm trong `app-drawer`: nút gửi `type="submit"` ở chân drawer, gắn vào form bằng thuộc tính `form` — chuỗi `form="hop-tao-don-vi-form"`. **Lệch ở `.html` có cả `<app-dialog` lẫn `<form`:** banner lỗi đứng trước `<form>`; nút gửi mang `appDialogFooter` và `(click)`, không `type="submit"` — ví dụ `hop-sua-nguoi-dung.component.html`, chuỗi `(click)="submitted.emit()"` | Chưa quyết: viết lại mẫu §6.4 theo `FormField`; form trong Dialog theo cách gắn `form` như Drawer, hay ghi ngoại lệ |
+> | §6.1 CVA (đối chiếu 2026-11-10): `src/FE/src/app/shared/components/form-field/input.directive.ts` và `src/FE/src/app/shared/components/checkbox/checkbox.component.ts` có `this.ngControl.valueAccessor = this` — cách đăng ký khớp. Chỗ đặt khớp cột `Nền` ([`../Design/COMPONENTS.md`](../Design/COMPONENTS.md) §3): `src/FE/src/app/shared/components/button/button.component.ts` mang chú thích chuỗi `Tự dựng — chép từ entry point` | — |
 > | Khu người dùng gọi hàm §6.2 (đối chiếu 2026-09-24): `src/FE/src/app/platform/quan-tri/nguoi-dung/state/tao-nguoi-dung.store.ts` có `applyFormFailure(`; `hop-chi-tiet-nguoi-dung.store.ts` cùng thư mục có `applyFormFailure(` và `fieldErrorsText(` | — |
 > | §6.3 hàm nhập lại (đối chiếu 2026-09-25): `src/FE/src/app/shared/forms/nhap-lai-phai-khop.ts` có `export function nhapLaiPhaiKhop(`; `ho-so.page.ts`, `doi-mat-khau-bat-buoc.page.ts` gọi nó | — |
-> | §6.2 ngoại lệ có tên của màn đăng nhập **đã khớp** (đối chiếu 2026-10-06): `src/FE/src/app/platform/xac-thuc/pages/dang-nhap/dang-nhap.page.ts` có `this.translate.instant('xacThuc.dangNhap.loiSaiThongTinVanHanh')` trong nhánh `ma === 'CORE.AUTH.INVALID_CREDENTIALS' && vanHanh`, và `private cauLoiCauHinh(` cho nhánh khoá `TenantCode` ở chế độ thường; mọi mã khác rơi về `dichLoiChoMan(this.translate, err)` | — |
+> | §6.2 màn đăng nhập không còn ngoại lệ — có mã, **test chưa chạy** (đối chiếu 2026-11-18): `src/FE/src/app/platform/xac-thuc/pages/dang-nhap/dang-nhap.page.ts` không còn khoá `loiSaiThongTinVanHanh`, `loiCauHinhMaDonVi`; mọi mã rơi về `dichLoiChoMan(this.translate, err)` hay vào ô qua `CORE.VALIDATION.FAILED` | Spec màn đăng nhập xanh |
 > | §4.2 đoạn `ViewEncapsulation.None` **đã khớp** (đối chiếu 2026-10-08, chạy ba lệnh dò của §4.2 trên `src/FE`): `src/FE/src/app/shared/components/auth-card/auth-card.component.ts` có `encapsulation: ViewEncapsulation.None`, `styleUrl: './auth-card.component.scss'` và chú thích chuỗi `theo fe-ui-conventions.md §4.2 luật 4 (luật F55)`; dòng cấp cao nhất duy nhất của `auth-card.component.scss` ngoài `@use` là `app-auth-card {`. `src/FE/src/app/shared/components/auth-page/auth-page.component.ts` có `styleUrl: './auth-page.component.scss'`, không còn `encapsulation:`; `auth-page.component.scss` mở đầu bằng `:host {`. Lệnh dò style nội tuyến không in gì | — |
-> | §7, §7.1 điểm ngắt **đã khớp** (đối chiếu 2026-10-08): `src/FE/src/styles/_spacing.scss` có `@mixin duoi-man-hinh($nguong) {` và `@media (max-width: $nguong - 0.02px) {`; `src/FE/src/app/core/theme/diem-ngat.ts` có `export const TRUY_VAN_DUOI_BP_XS = '(max-width: 479.98px)';`, mỗi hằng có khối chú thích liền trên nêu `$bp-*`; `src/FE/src/app/shared/ui/data-table/data-table.component.ts`, `src/FE/src/app/shared/ui/drawer/drawer.component.ts` và `src/FE/src/app/shared/components/topbar/topbar.component.ts` có `from '../../../core/theme/diem-ngat';`; `src/FE/src/app/shared/components/toolbar/toolbar.component.scss` có `@include s.duoi-man-hinh(s.$bp-xs) {`. Việc **vắng mặt** `@media` độ rộng ngoài `_spacing.scss` và hằng điểm ngắt ngoài tệp phản chiếu do cổng F58 canh chứ không do câu này — trạng thái cổng: dòng F58 ở [`../RULES-FE.md`](../RULES-FE.md) | — |
-> | Ba khối lệnh cổng của tệp này chạy tay nguyên văn trên `src/FE` (2026-10-06): F9 ở §1.4, F7 ở §3.2, F8 ở §5.2 — không khối nào in dòng nào; mỗi khối đỏ đúng trên một tệp vi phạm giả đặt ngoài repo. Trạng thái cổng của từng luật: [`../RULES-FE.md`](../RULES-FE.md) | — |
-> | **Chưa đối chiếu:** §1–§4 (trừ đoạn `ViewEncapsulation.None` của §4.2), §5.1–§5.4, phần còn lại của §6.3, §8–§10 (trừ kiểu `FilterField` của §9); mẫu `FormNguoiDungPage` ở §6.1; F23 chưa có section ([`../wiki-core/fe/trien-khai/05-gate.md`](../wiki-core/fe/trien-khai/05-gate.md) §3.1) | Đối chiếu từng mục rồi mới lật `verified:` |
+> | §7, §7.1 điểm ngắt **đã khớp** (đối chiếu 2026-10-08): `src/FE/src/styles/_spacing.scss` có `@mixin duoi-man-hinh($nguong) {` và `@media (max-width: $nguong - 0.02px) {`; `src/FE/src/app/core/theme/diem-ngat.ts` có `export const TRUY_VAN_DUOI_BP_XS = '(max-width: 479.98px)';`, mỗi hằng có khối chú thích liền trên nêu `$bp-*`; `src/FE/src/app/shared/components/table/table.component.ts` và `src/FE/src/app/shared/components/app-shell/app-shell.component.ts` có `from '../../../core/theme/diem-ngat';`, và `src/FE/src/app/shared/components/auth-page/auth-page.component.scss` có `@include s.duoi-man-hinh(s.$bp-xs) {` (hai neo này đối chiếu lại 2026-11-10). Việc **vắng mặt** `@media` độ rộng ngoài `_spacing.scss` và hằng điểm ngắt ngoài tệp phản chiếu do cổng F58 canh chứ không do câu này — trạng thái cổng: dòng F58 ở [`../RULES-FE.md`](../RULES-FE.md) | — |
+> | Hai khối lệnh cổng của tệp này chạy tay nguyên văn trên `src/FE` (2026-10-06): F9 ở §1.4, F8 ở §5.2 — không khối nào in dòng nào; mỗi khối đỏ đúng trên một tệp vi phạm giả đặt ngoài repo. Trạng thái cổng của từng luật: [`../RULES-FE.md`](../RULES-FE.md) | — |
+> | §9 kiểu `UiMenuItem`, `CoreFilterChip`, `ChipLoc`, `CoreComboboxOption`, `CoreSegmentedOption`, `FooterLink` chép theo mã (đối chiếu 2026-11-12); `DataGridColumn` chép theo mã (đối chiếu 2026-11-16); `ToastItem`, `ToastRef`, `NavItem` (đối chiếu 2026-11-10, chưa đối chiếu lại) — neo ở đầu từng tiểu mục của §9 | — |
+> | §5.5 ngoại lệ `Intl` của `shared/pipes/format/` (chốt 2026-11-10) — ✅ **CÓ THẬT** (đối chiếu 2026-11-10): `src/FE/src/app/shared/pipes/format/format-core.ts`, chuỗi `new Intl.NumberFormat(locale, options)`; hai lệnh tự rà ở §5.5 không in dòng nào. Đường đọc mã ngôn ngữ ngoài seam (chốt 2026-11-10, đối chiếu cùng ngày): `src/FE/src/app/core/config/core-i18n.ts`, chuỗi `export function injectCoreLocale(): string {`; `src/FE/src/app/shared/pipes/format/format-pipes.ts`, chuỗi `locale: injectCoreLocale(),` | — |
+> | §3.7, §4.1 token tầng component ([ADR-0138](../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md), chốt 2026-11-11) — đã chuyển xong (đọc mã 2026-11-11): mỗi component có token tầng component có partial `src/FE/src/app/shared/components/<tên>/_token.scss`, ví dụ `button/_token.scss`, chuỗi `$primary-bg: var(--core-button-primary-bg,`; `ls src/FE/src/styles/_tp-*.scss` không có tệp; `grep -c "@use 'tp-" src/FE/src/styles/styles.scss` in `0` | — |
+> | §3.7 khung ô dùng chung và hàm dò token (chốt 2026-11-11, đọc mã cùng ngày): khung dùng chung đã về mã (đọc 2026-11-11): `src/FE/src/app/shared/components/form-field/_form-field-khung.scss`, chuỗi `@mixin o-khung`; picker đứng riêng `@include` nó — `src/FE/src/app/shared/components/date-picker/date-picker.component.scss`, chuỗi `@include khung.o-khung(`. Một hàm dò dùng chung — `src/FE/src/app/shared/components/do-token.testing.ts`, chuỗi `export function giaTriToken(`; lệnh `grep -rln 'function giaTriToken(' src/FE/src` chỉ in tệp đó | Không còn — cả hai mục đã về mã |
+> | **Chưa đối chiếu:** §1–§4 (trừ đoạn `ViewEncapsulation.None` của §4.2), §5.1–§5.4, phần còn lại của §6.3, §8–§10 (trừ các kiểu mang neo ở §9); mẫu `FormNguoiDungPage` ở §6.1; F23 chưa có section ([`../wiki-core/fe/trien-khai/05-gate.md`](../wiki-core/fe/trien-khai/05-gate.md) §3.1) | Đối chiếu từng mục rồi mới lật `verified:` |
 >
 > **Nguồn giao diện duy nhất là [`../Design/`](../Design/)**; khi hai bên lệch, `Design/` thắng.
 
@@ -32,7 +36,7 @@ verified: chua-doi-chieu
 
 ## 1. Angular — khuôn bắt buộc cho mọi code mới
 
-Stack: **Angular standalone + signals**, **PrimeNG**, **ngx-translate**. Phiên bản, toolchain: [`../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md); file này **không** chép số phiên bản (hướng đã khoá `K47` ở [`../wiki-core/fe/16-nen-tang-va-nang-cap.md`](../wiki-core/fe/16-nen-tang-va-nang-cap.md)).
+Stack: **Angular standalone + signals**, **Angular CDK**, **ngx-translate**; component dùng chung tự dựng trên token CSS ba tầng, không thư viện UI ([`../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md`](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md), [`../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md`](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 8). Phiên bản, toolchain: [`../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md); file này **không** chép số phiên bản (hướng đã khoá `K47` ở [`../wiki-core/fe/16-nen-tang-va-nang-cap.md`](../wiki-core/fe/16-nen-tang-va-nang-cap.md)).
 
 | Dùng | **Cấm** |
 | --- | --- |
@@ -149,33 +153,50 @@ Cổng quét **văn bản**: chú thích **gọi tên** cú pháp cũ, không g�
 
 | Loại | Tên file | Tên class | Selector |
 | --- | --- | --- | --- |
-| Page (smart) | `<ten>.page.ts` | `TenPage` | `app-<ten>` |
-| Component (dumb) | `<ten>.component.ts` | `TenComponent` | `app-<ten>` |
-| Directive | `<ten>.directive.ts` | `TenDirective` | `appTen` (camelCase) |
+| Page (smart) | `<ten>.page.ts` | `TenPage` | `<tt>-<ten>` |
+| Component (dumb) | `<ten>.component.ts` | `TenComponent` | `<tt>-<ten>` |
+| Component gắn lên phần tử native — chỉ khi spec cần ngữ nghĩa của chính phần tử đó | `<ten>.component.ts` | `TenComponent` | `<phần tử>[<tt>Ten]`, mỗi phần tử một vế: `button[coreButton], a[coreButton]` |
+| Directive | `<ten>.directive.ts` | `TenDirective`; dưới `shared/`: `Core<Ten>` (đoạn *Tên lớp* dưới) | `<tt>Ten` (camelCase) |
+| Directive gắn lên phần tử native | `<ten>.directive.ts`, cùng thư mục với component đi kèm nó | `TenDirective`; dưới `shared/`: `Core<Ten>` | `<phần tử>[<tt>Ten]`: `input[coreInput], textarea[coreInput], select[coreInput]` — lớp `CoreInput` ở `shared/components/form-field/src/form-field.ts` |
 | Service | `<ten>.service.ts` | `TenService` | — |
 | Mapper | `<ten>.mapper.ts` | hàm `mapTen()` | — |
 
-Tiền tố `app` khai một lần trong `eslint.config.js` (`@angular-eslint/component-selector` và `directive-selector`).
+**Tiền tố selector theo thư mục — định nghĩa gốc** — giá trị của `<tt>` trong bảng trên (chốt 2026-11-11, dòng *Tiền tố selector theo thư mục* ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)):
+
+| Thư mục | `<tt>` | Ví dụ |
+| --- | --- | --- |
+| `shared/` — `shared/components/`, `shared/directives/`, `shared/pipes/` | `core` | Mọi component và directive dùng chung — tiền tố `core` giữ qua lượt viết lại hình thức ([ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 12): `core-busy-indicator`, và khung `core-app-shell`, `core-sidenav`, `core-topbar`; tên pipe dùng chung: `coreDate` |
+| `platform/`, gốc ứng dụng, mã module | `app` | `app-root`, page và component của màn, trang trưng bày, pipe riêng của module |
+
+**Tên pipe** mang `<tt>` của thư mục chứa nó, viết `<tt>Ten` camelCase như selector thuộc tính (chốt 2026-11-16, dòng *Tên pipe dùng chung theo tiền tố thư mục* ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). Cổng: chưa có — review (`core-reviewer`) canh.
+
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-16): mọi pipe của `shared/pipes/format/` mang `core<Tên>` — `src/FE/src/app/shared/pipes/format/format-pipes.ts`, chuỗi `@Pipe({ name: 'coreDate' })`; `src/FE/src/app/shared/pipes/format/format-label-pipes.ts`, chuỗi `@Pipe({ name: 'coreMoney', pure: false })`. Mục *Phá vỡ* ở `CHANGELOG.md`, chuỗi `pipe của `shared/pipes/format/``.
+
+**Tên lớp component mã riêng dưới `shared/components/` — định nghĩa gốc:** `Core<Tên>` viết PascalCase, không hậu tố `Component` — `CoreBusyIndicator`, `CoreIcon`, `CoreButton`, `CoreDialog`. Tên tệp và selector vẫn theo hai bảng trên. Cột *Tên class* `TenComponent` của bảng đầu áp cho `platform/`, gốc ứng dụng và mã module.
+
+**Tên lớp directive mã riêng dưới `shared/` — định nghĩa gốc:** cùng khuôn, `Core<Tên>` không hậu tố `Directive`, cho mọi directive dưới `shared/directives/` và mọi directive mã riêng đặt cạnh component dưới `shared/components/` — `CoreHasPermission`, `CoreSort`, `CoreTooltip`, `CoreInput`, `CoreLiveRegion`. Tên tệp `<ten>.directive.ts` và selector `coreTen` giữ như hai bảng trên. Cột *Tên class* `TenDirective` áp cho `platform/`, gốc ứng dụng và mã module. Lý do như component: một thư mục một khuôn tên, và mã sinh gọi tới directive riêng bằng tên lớp (chốt 2026-11-12, dòng *Tên lớp directive mã riêng dưới `shared/`* ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đọc mã 2026-11-12): có thật — `src/FE/src/app/shared/components/table/src/table.ts`, chuỗi `export class CoreSort`; `src/FE/src/app/shared/components/form-field/src/form-field.ts`, chuỗi `export class CoreInput`. Còn khuôn cũ — `src/FE/src/app/shared/directives/has-permission.directive.ts`, chuỗi `export class HasPermissionDirective`, nơi dùng ở `src/FE/src/app/platform/quan-tri/vai-tro/pages/danh-sach/danh-sach-vai-tro.page.ts` và `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/chi-tiet/chi-tiet-nguoi-dung.page.ts`, chuỗi `HasPermissionDirective,`. Sẽ thành `CoreHasPermission` ở lô 2 — `frontend-expert`, cùng lượt đổi tên lớp hai nơi dùng và spec; selector `[coreHasPermission]` đã đúng. Cổng: chưa có — review (`core-reviewer`) canh. Lý do: mã sinh gọi tới component riêng bằng tên lớp, nên một thư mục chỉ mang một khuôn tên (chốt 2026-11-12, dòng *Tên lớp mã riêng dưới `shared/`* ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đọc mã 2026-11-12): có thật — `src/FE/src/app/shared/components/busy-indicator/busy-indicator.component.ts`, chuỗi `export class CoreBusyIndicator`; `src/FE/src/app/shared/components/icon/icon.component.ts`, chuỗi `export class CoreIcon`. Còn khuôn cũ ở thư mục chưa thay — `src/FE/src/app/shared/components/footer/footer.component.ts`, chuỗi `export class FooterComponent`. Sẽ thành `Core<Tên>` ở lô 2 — `frontend-expert`, cùng lượt thay thư mục đó. Cổng: chưa có — review (`core-reviewer`) canh. ESLint khai tiền tố theo thư mục: mỗi tiền tố một khối `files` ở `eslint.config.js`, cả `@angular-eslint/component-selector` lẫn `directive-selector`. 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đọc mã 2026-11-11): một tiền tố `app` cho mọi thư mục — `src/FE/eslint.config.js`, chuỗi `prefix: 'app',`; mọi selector dưới `shared/` mang `app`, như `src/FE/src/app/shared/components/button/button.component.ts`, chuỗi `selector: 'button[appButton]`. Sẽ thành bảng trên ở lô 2 — `frontend-expert`, cùng lượt đổi nơi dùng, harness, neo lưới.
+
+Selector component có hai dạng, phần tử và thuộc tính, và giữ qua lượt viết lại hình thức (ADR-0143 quyết định 12); rule `component-selector` nhận hai dạng, `type: 'element'` và `type: 'attribute'` — ✅ CÓ THẬT (đối chiếu 2026-11-10): `src/FE/eslint.config.js`, chuỗi `type: 'attribute',`.
 
 **Tên tiếng Việt không dấu cho định danh miền nghiệp vụ** (`NguoiDung`, `PhanQuyen`); định danh kỹ thuật giữ tiếng Anh (`input`, `signal`, `PagedList`). Không trộn hai thứ trong cùng một danh từ.
 
 ---
 
-## 2. Bọc PrimeNG — luật có cổng, không phải lời khuyên
+## 2. Thư viện chuyên dụng — chỉ vào qua component của Core
 
-### 2.1 Luật F5
+### 2.1 Luật
 
-> **Component nghiệp vụ không import trực tiếp `primeng/*`. Mọi thứ đi qua lớp bọc ở `shared/ui/`.**
+> **Component dùng chung tự dựng ở `shared/components/`. Thư viện chuyên dụng, khi có, chỉ được bọc bên trong một component của Core** — màn chỉ thấy `app-*` và API của Core; kiểu, sự kiện, tên slot của thư viện không lọt ra ngoài. Mỗi thư viện một ADR, vì đó là thêm phụ thuộc ngoài ([`../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md`](../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 6).
 
-`shared/ui/` giữ các bọc **mỏng**; `shared/components/` ghép chúng thành khối có nghĩa với sản phẩm; phần còn lại của app chỉ biết `app-*`. Ranh giới: [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §3.
+Ranh giới, thư mục theo cột "Nền": [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §2, §3. Component Design ghi **tự dựng** nằm ở `shared/components/`. Luật F5 và F24 *Hết áp dụng* ở [`../RULES-FE.md`](../RULES-FE.md).
 
-Component Design ghi **bọc PrimeNG** (`DataTable`) nằm ở `shared/ui/`; component Design ghi **tự dựng** (`Button`, `Input`, `FormRow`, `Toolbar`) nằm ở `shared/components/`, không import `primeng/`. Chiều ngược cũng cấm — luật F24: [`fe-architecture.md`](fe-architecture.md) §2.2, [§2.8](fe-architecture.md), [§4.6](fe-architecture.md).
+> 📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa ca thư viện chuyên dụng nào — mục `dependencies` của `src/FE/package.json` không khai thư viện UI nào ngoài `@angular/cdk` (đối chiếu 2026-11-10).
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §2.1
 
-### 2.2 Allowlist — đường dẫn duy nhất được import `primeng/`
+### 2.2 Chỗ được import thư viện — theo ADR của từng ca
 
-> 📖 Allowlist đầy đủ: [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §2.4 — cổng F5 đọc đúng bảng đó.
+Không có allowlist chung. ADR của mỗi thư viện chuyên dụng chốt thư mục của component bọc nó và luật giới hạn chỗ import thư viện, bằng mã luật mới. Ba ca trở lên cần cùng một kiểu giới hạn thì gộp thành một luật chung (ADR-0131, *Điều kiện xét lại* 3).
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §2.2
 
@@ -185,16 +206,13 @@ Component Design ghi **bọc PrimeNG** (`DataTable`) nằm ở `shared/ui/`; com
 
 > 📖 Lý do, bẫy, ví dụ mở rộng (gồm phép thử nhanh để biết một bọc có hẹp đúng cách): [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §2.3
 
-### 2.4 Khi thư viện thiếu thứ cần
+### 2.4 Khi chưa có component cần
 
 Thứ tự ưu tiên, không đảo:
 
-1. Dùng component có sẵn của thư viện, bọc lại.
-2. Ghép nhiều component của thư viện trong một bọc.
-3. Tự viết component trong `shared/components/`, không phụ thuộc thư viện.
-4. Override CSS của thư viện — **chỉ trong file style dành riêng cho override** (§4.4), không rải trong style của component nghiệp vụ.
-
-Mỗi override (bước 4) phải kèm chú thích nói **vì sao** và **cái gì sẽ hỏng nếu thư viện đổi**.
+1. Ghép từ component dùng chung đang có dưới `shared/components/`.
+2. Viết spec ở `docs/Design/` trước, rồi dựng component từ spec — thủ tục dựng và lượt thay: [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §11.
+3. Component khó mà tự dựng trên CDK không đủ: bọc một thư viện chuyên dụng bên trong một component của Core, theo §2.1 — một ADR.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §2.4
 
@@ -202,11 +220,9 @@ Mỗi override (bước 4) phải kèm chú thích nói **vì sao** và **cái g
 
 ## 3. Design token — màu khai một chỗ
 
-### 3.1 Hai luật
+### 3.1 Luật F71
 
-> **F6 — Không hex color literal trong SCSS của component.**
->
-> **F7 — Không `rgb()`/`rgba()` literal trong SCSS. Ngoại lệ duy nhất là dạng `rgb(var(--x) / a)`.**
+> **F71 — Style chỉ đọc token: không màu literal (hex hay hàm màu), không `px` khác `0`, `1`.** Phạm vi đầy đủ, phần cổng canh và phần review canh: dòng F71 ở [`../RULES-FE.md`](../RULES-FE.md) §7.
 
 ```scss
 // ✔ đúng
@@ -224,27 +240,23 @@ Mỗi override (bước 4) phải kèm chú thích nói **vì sao** và **cái g
 
 🛑 **Không bao giờ miễn trừ theo giá trị.**
 
-Cổng gỡ dạng được phép ra khỏi dòng **rồi mới hỏi lại**, không loại cả dòng:
+Dạng duy nhất được tha là đọc token ra rồi pha alpha: `rgb(var(--x) / a)`. Bộ dò gỡ dạng đó khỏi dòng **rồi mới hỏi lại** phần còn lại, không loại cả dòng. Ngoài dạng đó, miễn trừ chỉ theo tệp nêu tên ở bảng của [`../wiki-core/fe/trien-khai/05-gate.md`](../wiki-core/fe/trien-khai/05-gate.md) §8.4 — không có lối miễn từng dòng.
 
-```bash
-# Luật F7 — PASS khi không in ra dòng nào.
-[ -d src/FE/src/app ] || { echo "F7: không có src/FE/src/app để quét"; exit 1; }
-grep -rnE 'rgba?\(' src/FE/src/app --include='*.scss' \
-  | sed -E 's/rgba?\( *var\(--[A-Za-z0-9_-]+\) *\/[^)]*\)//g' \
-  | grep -E 'rgba?\('
-```
+> 📖 Lệnh chạy tay và bẫy khi hiện thực bộ dò: [`../wiki-core/fe/trien-khai/05-gate.md`](../wiki-core/fe/trien-khai/05-gate.md) §8.4, §8.5
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §3.2
 
 ### 3.3 Nơi duy nhất được giữ literal
 
-`src/styles/_tokens.scss` là ngoại lệ duy nhất; cổng loại trừ đúng file đó, **không** loại trừ cả thư mục.
+`src/styles/_nguyen-thuy.scss` — tầng primitive — là tệp duy nhất mang literal màu ([`../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 2). Cổng F71 miễn đúng các tệp nêu tên ở bảng của [`../wiki-core/fe/trien-khai/05-gate.md`](../wiki-core/fe/trien-khai/05-gate.md) §8.4, **không** miễn cả thư mục.
+
+> ✅ CÓ THẬT (đối chiếu 2026-11-10): section `F71` của `scripts/fe-gate.sh` — bộ dò `scripts/fe-do-gia-tri-viet-cung.mjs` chạy trên `src/FE` với đủ bảng §8.4 — in `OK`, dòng tổng `màu: 0 · px: 0`: không literal màu nào ngoài `_nguyen-thuy.scss`, không `px` khác `0`, `1` nào ngoài các tệp miễn `px` của bảng đó. Trạng thái luật: dòng F71 của [`../RULES-FE.md`](../RULES-FE.md).
 
 ```scss
-// src/styles/_tokens.scss — NƠI DUY NHẤT trong src/ được phép có literal màu
+// src/styles/_nguyen-thuy.scss — tệp duy nhất trong src/ được mang literal màu
 :root {
-  /* Mỗi token ở docs/Design/DESIGN.md §2 chiếm đúng một dòng:   <tên token>: <giá trị cột "sáng">;
-     Khối tối trong @media (prefers-color-scheme: dark) và :root[data-theme].
+  /* Mỗi token primitive ở docs/Design/DESIGN.md chiếm đúng một dòng:   <tên token>: <giá trị>;
+     Giá trị theo theme nằm ở tầng ngữ nghĩa, không ở tệp này.
      Danh sách KHÔNG chép sang tài liệu nào — kể cả file này. */
 }
 ```
@@ -258,45 +270,113 @@ File này **không được** chứa một dòng `--token: giá-trị` nào — 
 ### 3.4 Chiều cập nhật — `Design/` là nguồn, code đuổi theo
 
 ```
-docs/Design/  ──(người quyết định thiết kế sửa)──▶  src/styles/_tokens.scss  ──▶  component
+docs/Design/  ──(người quyết định thiết kế sửa)──▶  tệp token (§3.3, §3.7)  ──▶  component
 ```
 
 Không có chiều ngược. Cần màu mới:
 
 1. Thêm token vào [`../Design/DESIGN.md`](../Design/DESIGN.md) kèm tên và ngữ cảnh dùng.
-2. Thêm biến vào file token global.
-3. Dùng `var(--ten-token)` trong component.
+2. Thêm biến vào tệp token của đúng tầng: nguyên thuỷ, ngữ nghĩa ở `src/styles/` ([`../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 2); tầng component ở partial `_token.scss` của component (§3.7).
+3. Dùng `var(--ten-token)` trong component — token tầng component của chính nó thì qua partial (§3.7).
 
-> ⚠️ **Đừng chép danh sách token vào file này hay tài liệu nào khác.** Đếm bằng lệnh ở §3.2.
+> ⚠️ **Đừng chép danh sách token vào file này hay tài liệu nào khác.**
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §3.4
 
 ### 3.5 Theme trước paint và font — định nghĩa gốc
 
-Cơ chế `data-theme` và mặc định sáng thuộc [`../Design/DESIGN.md`](../Design/DESIGN.md) §8; mục này chỉ khai **cách thi công**.
+Cơ chế `data-core-color` và mặc định sáng thuộc [`../Design/DESIGN.md`](../Design/DESIGN.md) §8; hợp đồng thuộc tính theo [ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 3. Mục này chỉ khai **cách thi công**.
 
 | Quyết định | Nội dung |
 | --- | --- |
-| Áp theme **trước paint** | `index.html` có **đúng một** script nội tuyến, đặt trong `<head>` trước mọi `<link rel="stylesheet">`: đọc `localStorage` khoá `theme`, đặt `data-theme` trên `<html>` |
-| Giá trị lưu ↔ thuộc tính | `'light'` / `'dark'` → đặt nguyên; `'system'` → **bỏ** thuộc tính (theo hệ điều hành); vắng hoặc giá trị lạ → `'light'` ([`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md) §4.3) |
+| Áp theme **trước paint** | `index.html` có **đúng một** script nội tuyến, đặt trong `<head>` trước mọi `<link rel="stylesheet">`: đọc `localStorage` khoá `theme`, đặt `data-core-color` trên `<html>` |
+| Giá trị lưu ↔ thuộc tính | Giá trị lưu giữ ba lựa chọn `'light'`, `'dark'`, `'system'`. `'dark'` → `dark`; `'system'` → `auto` — khối `[data-core-color="auto"]` theo hệ điều hành; `'light'`, vắng hoặc giá trị lạ → `light`. Thuộc tính luôn có mặt ([`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md) §4.3) |
 | Đọc `localStorage` | Bọc `try/catch`; ném lỗi ⇒ coi như vắng ([`../wiki-core/fe/14-security.md`](../wiki-core/fe/14-security.md) §6.3) |
 | CSP cho script đó | Qua **hash** `'sha256-…'` trong `script-src`; **không** `'unsafe-inline'`. Script đổi một ký tự thì hash đổi — tính lại và cập nhật header ở tầng phục vụ ([`../wiki-core/fe/14-security.md`](../wiki-core/fe/14-security.md) §4) |
 | `ThemeService` ở `core/theme/` | Đọc/ghi **cùng** khoá `localStorage` và **cùng** thuộc tính; không áp lại lúc khởi động — script đã áp |
-| Font | `@font-face` khai ở `src/styles/_typography.scss`; tệp ở `src/FE/public/fonts/`, tự phục vụ, **không CDN**; chỉ bốn nét 400/500/600/700 ([`../Design/DESIGN.md`](../Design/DESIGN.md) §3.1) |
+| Font | `@font-face` khai ở `src/styles/_font.scss`; tệp ở `src/FE/public/fonts/`, tự phục vụ, **không CDN**, không gói npm; họ sans là một tệp biến thiên trục `wght` cho mỗi dải `latin`, `vietnamese` — thang cân nặng của token quyết nét được dùng, không giới hạn nét nạp ([`../Design/DESIGN.md`](../Design/DESIGN.md) §3.1; [`../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 13) |
 
 ```html
 <!-- index.html — script nội tuyến DUY NHẤT; CSP cho phép bằng hash của đúng nội dung này -->
 <script>
   (function () {
     var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t === 'system') { return; }
-    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    try {
+      t = localStorage.getItem('theme');
+    } catch (e) {}
+    document.documentElement.setAttribute(
+      'data-core-color',
+      t === 'dark' ? 'dark' : t === 'system' ? 'auto' : 'light',
+    );
   })();
 </script>
 ```
 
+✅ CÓ THẬT (đối chiếu 2026-11-12): `src/FE/src/index.html`, chuỗi `t === 'dark' ? 'dark' : t === 'system' ? 'auto' : 'light',`; `src/FE/src/app/core/theme/theme.service.ts`, chuỗi `preference === 'system' ? 'auto' : preference`. Hash của script trong `Caddyfile`, chuỗi `'sha256-2OXsrKyFYY3svsk+v0//ujLxyIAbp4U5M96HBRnR9Sg='`, khớp nội dung script ngày đó.
+
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §3.5
+
+### 3.6 CSS của component đọc token nào
+
+| Được đọc | Không đọc |
+| --- | --- |
+| Token tầng component của chính nó — `--core-<tên thư mục component>-…` | Tầng nguyên thuỷ |
+| Mọi token tầng ngữ nghĩa — nhóm ở danh sách đóng của [`../Design/DESIGN.md`](../Design/DESIGN.md) §1 | Token tầng component của component khác — trừ chỗ có tên ở §3.7, hàng *Đọc ngoài thư mục chủ* |
+
+- Component cha đặt `--core-icon-size` trên phần tử của mình để đổi cỡ icon lồng bên trong: đó là ghi đè một bí danh, không phải đọc ([`../Design/DESIGN.md`](../Design/DESIGN.md) §1). "Cha" là component **gần icon nhất** có phép gán — giá trị đi bằng kế thừa nên phép gán gần hơn thắng. `Button` gán `--core-icon-size` trên chính phần tử chủ (`button.component.scss`, chuỗi `--core-icon-size: #{tp.$icon-size};`), nên tổ tiên của nút gán `--core-icon-size` thì icon trong nút **không** đổi; đường đổi từ ngoài là `--core-button-icon-size`. Ca ghim: `src/FE/src/app/shared/components/ghi-de-token-tang-component.spec.ts`, nhóm chuỗi `(d) --core-icon-size: thứ tự ưu tiên`.
+- Mã component đọc nguyên thuỷ hay đọc token component khác thì sửa: sang token ngữ nghĩa đúng vai; không vai nào khớp thì sang token tầng component của chính nó, khai ở `DESIGN.md` trước mã.
+- Ép: lệnh dò đọc nguyên thuỷ ở [`../Design/DESIGN.md`](../Design/DESIGN.md) §1; đọc token component khác thì review canh — người review đọc từng `var(--core-…)` trong tệp style của component.
+
+Quyết định và phương án đã loại: [`../adr/0133-css-component-doc-moi-token-ngu-nghia-khong-doc-nguyen-thuy-khong-doc-token-component-khac.md`](../adr/0133-css-component-doc-moi-token-ngu-nghia-khong-doc-nguyen-thuy-khong-doc-token-component-khac.md).
+
+### 3.7 Mặc định của token tầng component — partial `_token.scss` cạnh component
+
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Hôm nay tầng component còn khai ở `src/styles/` — hàng §3.7 của bảng đầu tệp. Mã mới và lượt chuyển viết theo mục này. Vì sao, và các phương án đã loại: [`../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md`](../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md). Luật: F73 ở [`../RULES-FE.md`](../RULES-FE.md).
+
+| Việc | Cách viết |
+| --- | --- |
+| Token tầng component không có giá trị khai trong Core | Không gán `--core-<tên thư mục>-…` ở `src/styles/`, ở `:root`, ở `:host` hay ở selector nào trong stylesheet của chính component. Mặc định nằm ở chỗ đọc, dạng `var(<token>, <bí danh>)`, nên giá trị gán ở `:root`, ở phần tử tổ tiên hay trên chính phần tử vẫn tới component bằng kế thừa |
+| Một partial mỗi thư mục component | `shared/components/<tên>/_token.scss`: chỉ biến Sass, mỗi token một dòng, bí danh đúng cột *Bí danh* của [`../Design/DESIGN.md`](../Design/DESIGN.md) §12.5. Partial không phát CSS, nên `@use` nó ở bao nhiêu stylesheet cũng không nhân CSS |
+| Đọc qua biến của partial | Mọi stylesheet trong thư mục `@use './token' as tp;` rồi đọc `tp.$<tên>`. Không viết `var(--core-<tên thư mục>-…)` ngoài partial: thiếu phần mặc định thì thuộc tính mất giá trị khi không ai ghi đè, và build vẫn xanh |
+| Nội suy trong giá trị custom property | Sass không tính biểu thức trong giá trị custom property: viết `#{tp.$<tên>}`. Quên `#{}` thì CSS ra nguyên chữ `tp.$<tên>` — build vẫn xanh |
+| Bí danh tới một token tầng component khác của chính nó | Trỏ tới biến kia trong cùng partial, qua nội suy |
+| Đọc ngoài thư mục chủ | Chỉ ở chỗ có tên dưới đây, mỗi chỗ một dòng `@use` mà lệnh 4 in ra. (1) `src/styles/_lop-noi.scss` — CSS của phần tử CDK dựng quanh `Dialog`, `Drawer`, ngoài mọi view — `@use` partial của hai component đó. (2) Hai chỗ đọc chéo ADR-0138 quyết định 3 kê tên: `pagination` đọc `form-field`, trang ma trận phân quyền đọc `table`. (3) `date-picker` đứng ngoài `app-form-field` vẽ khung ô bằng mixin của partial `form-field/_form-field-khung.scss`, `@use` từ `date-picker.component.scss`: khung ô có một định nghĩa và `FormField` làm chủ; picker không viết `var(--core-form-field-…)` nào, không khai biến khung riêng (dòng 2026-11-11 ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). Chỗ mới là trái §3.6 cho tới khi một quyết định ghi tên nó vào hàng này |
+| Gán token tầng component của component khác | Vẫn được, trong `@layer core.components`: cha đặt `--core-icon-size` trên phần tử của mình; thanh hành động đặt `--core-button-secondary-*` lên nút của nó. Đó là gán, không phải đọc (§3.6) |
+| Test đọc token theo tên | Phần tử dò đặt ngoài component không giải được token tầng component — token không có giá trị khai, và `var()` không giải được thì thuộc tính lặng lẽ nhận giá trị như khi không đặt. Spec và lưới giao diện so với bí danh ngữ nghĩa ở `DESIGN.md` §12.5, qua hàm dò dùng chung: `giaTriToken` ở `shared/components/do-token.testing.ts` cho spec; `docToken`, `docDo` ở `e2e/ha-tang/lop-a/chung.ts` cho lưới. Hàm dò ném lỗi khi token không có giá trị khai trên phần tử dò — token tầng component đã chuyển, hay tên sai. Spec không viết hàm dò riêng |
+
+```scss
+// shared/components/button/_token.scss — chỉ biến Sass, không phát CSS; mỗi token một dòng
+$gap: var(--core-button-gap, <bí danh ở DESIGN.md §12.5>);
+$secondary-bg: var(--core-button-secondary-bg, <bí danh ở DESIGN.md §12.5>);
+```
+
+```scss
+// shared/components/button/button.component.scss
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    --button-bg: #{tp.$secondary-bg}; // giá trị custom property: nội suy
+    gap: tp.$gap; // thuộc tính thường: đọc thẳng
+    background-color: var(--button-bg);
+  }
+}
+```
+
+**Lệnh tự rà F73**, chạy ở gốc repo. Lệnh 1 chỉ PASS sau lượt chuyển cuối của ADR-0138; lệnh 2, 3 PASS khi không in gì; lệnh 4 PASS khi in đúng những chỗ hàng *Đọc ngoài thư mục chủ* kê tên.
+
+```bash
+# 1. Không tệp nào dưới src/styles/ và không stylesheet nào của chính component gán token tầng component của nó
+for d in src/FE/src/app/shared/components/*/; do c=$(basename "$d"); p=$c; [ "$c" = layout ] && p='layout-(flow|grid)'; grep -rnE --include='*.scss' -e "^[[:space:]]*--core-$p-[a-z0-9-]+[[:space:]]*:" src/FE/src/styles "$d"; done
+# 2. Không đọc thẳng token tầng component của chính nó ngoài partial
+for d in src/FE/src/app/shared/components/*/; do c=$(basename "$d"); p=$c; [ "$c" = layout ] && p='layout-(flow|grid)'; grep -rnE --include='*.scss' --exclude='_token.scss' -e "var\(--core-$p-[a-z0-9-]+" "$d"; done
+# 3. Biến Sass trong giá trị custom property mà không nội suy
+grep -rnE --include='*.scss' -e '^[[:space:]]*--[a-z0-9-]+[[:space:]]*:[^#]*[a-z-]+\.\$[a-z]' src/FE/src
+# 4. Stylesheet @use tệp của thư mục khác — partial token hay partial khung; đường dẫn có `/` mà không mở bằng `./`
+grep -rnE --include='*.scss' -e "@use '(\.\./|[^.'][^']*/)" src/FE/src
+```
+
+Điểm mù: lệnh 3 bỏ sót dòng đã có một chỗ nội suy đúng đứng trước chỗ quên nội suy; lệnh 2 không thấy token đọc trong chuỗi style của `.ts`, `.html`.
 
 ---
 
@@ -306,12 +386,13 @@ Cơ chế `data-theme` và mặc định sáng thuộc [`../Design/DESIGN.md`](.
 
 ```
 src/styles/
-├── _tokens.scss      # biến màu, bán kính, bóng đổ, thang z-index. NƠI DUY NHẤT có literal
+├── _tokens.scss      # token cũ — màu, bóng, vòng focus, họ chữ là bí danh var() tới token mới; hình học giữ giá trị (ADR-0132 quyết định 7)
 ├── _typography.scss  # họ chữ, cỡ chữ, cân nặng, chiều cao dòng
 ├── _spacing.scss     # thang khoảng cách, breakpoint
-├── _thu-vien.scss    # override component thư viện — mỗi override kèm lý do
-└── styles.scss       # điểm vào: @use bốn file trên + reset + lớp tiện ích toàn cục
+└── styles.scss       # điểm vào: @use các file trên + reset + lớp tiện ích toàn cục
 ```
+
+Token tầng nguyên thuỷ và ngữ nghĩa là CSS dưới `src/FE/src/styles/` do một bộ sinh đọc bảng máy đọc ở `DESIGN.md` phát ([`../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md`](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 1–3). Tầng component không ở `src/styles/`: mặc định của nó ở partial `_token.scss` trong thư mục component — §3.7. CSS toàn cục chỉ giữ nền: nguyên thuỷ, ngữ nghĩa, font, câu khai `@layer`, reset, base, lớp tiện ích, CSS của phần tử CDK dựng quanh lớp nổi (`_lop-noi.scss`), và token cũ tới khi người đọc cuối của chúng được thay.
 
 Ngưỡng dòng cho từng file: [`fe-architecture.md`](fe-architecture.md) §5.
 
@@ -321,7 +402,7 @@ Ngưỡng dòng cho từng file: [`fe-architecture.md`](fe-architecture.md) §5.
 
 Style nằm trong `styleUrl` của chính component — không khai `styles` nội tuyến trong `@Component`. Style chạm phần tử chủ thì dùng `:host`. Bốn luật:
 
-1. **Không `::ng-deep`.** Cần chạm vào bên trong component thư viện → dùng file override (§4.4).
+1. **Không `::ng-deep`.** Component dùng chung cần cho nơi dùng đổi hình thức thì mở token tầng component hay slot, không cho nơi dùng chạm vào bên trong nó.
 2. **Không `!important`** trừ khi kèm chú thích nói rõ đè cái gì và vì sao không đè được bằng độ ưu tiên chọn lọc; thiếu chú thích là finding trong review.
 3. **Không selector theo thẻ trần** (`div`, `span`) ở cấp cao. Đặt lớp có tên.
 4. **`ViewEncapsulation.None` chỉ khi component phải đặt style lên nội dung chiếu qua `<ng-content>`** — phần tử đó mang thuộc tính đóng gói của trang chiếu nó, nên style đóng gói của component không chạm tới, còn `::ng-deep` bị luật 1 cấm. Style chỉ chạm phần tử chủ thì không cần `None`. Component tắt đóng gói phải đủ ba điều kiện (luật F55):
@@ -329,16 +410,26 @@ Style nằm trong `styleUrl` của chính component — không khai `styles` n�
    - Chú thích ở `@Component` nói style chạm phần tử chiếu nào, và vì sao.
    - Style vẫn nằm trong `styleUrl`.
 
+**Component gắn lên phần tử native** (§1.5) — `button[appButton]`:
+
+- Style chỉ chạm phần tử chủ và template của chính nó thì giữ đóng gói mặc định, viết `:host`, `:host([data-variant='primary'])`. Nội dung chiếu chỉ cần nhận custom property — cỡ icon lồng bên trong — thì vẫn không cần `None`: custom property kế thừa qua ranh giới đóng gói. `ViewEncapsulation.None` chỉ khi điều kiện của luật 4 đúng.
+- Cần `None` thì "selector phần tử của chính component" là **đúng selector của component**, đủ mọi vế: bọc cả tệp trong `button[appButton], a[appButton] { … }`. Không dùng class do host gắn — `.button` — làm gốc cấp cao nhất: class đó gắn được lên phần tử bất kỳ ngoài component.
+- Style của component mới nằm trong `@layer core.components` (ADR-0132 quyết định 10), nên khối bọc đứng trong lớp: `@layer core.components { button[appButton], a[appButton] { … } }`.
+
+**Directive gắn lên phần tử native** — `input[coreInput]` — không có tệp style. Ô nhập trông thế nào do CSS của component chứa nó quyết, dưới selector của component đó: `core-form-field` vẽ `.core-input` (đối chiếu 2026-11-12: `src/FE/src/app/shared/components/form-field/src/form-field.css`, chuỗi `.core-input {` — CSS của directive nằm trong tệp của component chứa nó). Một `input[coreInput]` đứng ngoài `core-form-field` chỉ nhận lớp `.core-input` mà CSS đó vẽ; cần style ở đó là câu hỏi cho spec, không phải một khối CSS toàn cục mới.
+
 ```bash
 # Component tắt đóng gói style — mỗi tệp in ra phải đủ ba điều kiện của luật 4
 grep -rln 'ViewEncapsulation.None' src/FE/src/app --include='*.ts' --exclude='*.spec.ts'
-# Selector cấp cao nhất của một tệp SCSS — PASS khi mọi dòng in ra mở đầu bằng selector phần tử của component
+# Selector cấp cao nhất của một tệp SCSS — PASS khi mọi dòng in ra mở đầu bằng selector của component
 grep -nE '^[^[:space:]/@}$]' <tệp>.component.scss
+# Cùng phép đó cho tệp bọc trong `@layer` — selector cấp cao nhất thụt hai dấu cách
+grep -nE '^  [^[:space:]/@}$-]' <tệp>.component.scss
 # Style nội tuyến — PASS khi không in gì
 grep -rnE '^[[:space:]]*styles:' src/FE/src/app --include='*.ts' --exclude='*.spec.ts'
 ```
 
-Lệnh thứ hai chỉ thấy dòng bắt đầu ở cột đầu: một khối `@media` hay `@supports` đặt ở cấp cao nhất thì selector bên trong nó thụt lề và lọt — đọc tay các khối `@` của tệp đó.
+Lệnh thứ hai chỉ thấy dòng bắt đầu ở cột đầu, lệnh thứ ba chỉ thấy dòng thụt đúng hai dấu cách. Một khối `@media` hay `@supports` lồng thêm một tầng thì selector bên trong nó lọt cả hai — đọc tay các khối `@` của tệp đó. Lệnh thứ ba áp cho tệp mà dòng đầu không phải `@use` là `@layer`; ở tệp không bọc lớp, dòng thụt hai dấu cách là khai báo, không phải selector.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §4.2
 
@@ -346,23 +437,31 @@ Lệnh thứ hai chỉ thấy dòng bắt đầu ở cột đầu: một khối 
 
 Được phép một tập lớp tiện ích nhỏ trong `styles.scss` (căn lề, ẩn khi in, chỉ cho trình đọc màn hình); **không** dựng hệ tiện ích tự chế song song với hệ token.
 
-Lớp `form-grid` (lưới của `<form>` màn, thân `Dialog`) khai **một lần** ở đây; số cột và khe do [`../Design/Components/FormRow.md`](../Design/Components/FormRow.md) §Responsive quyết, `span` của `FormRow` chiếm cột trong lưới này. Màn không tự viết `grid-template-columns` cho form.
+**Tên lớp tiện ích.** Lớp tiện ích toàn cục mang tiền tố `core-`, chẳng hạn `.core-truncate` ([`../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 1). Lớp mới trùng vai một lớp đang có thì không thêm — dùng lớp đang có, và lớp đang có giữ tên, như `.sr-only` (quyết định 10). Tiền tố `core-` chỉ dành cho lớp tiện ích toàn cục: class của component không mang tiền tố ([`../Design/COMPONENTS.md`](../Design/COMPONENTS.md) §6).
+
+Lớp `form-grid` (lưới của `<form>` màn, thân `Dialog`) khai **một lần** ở đây; số cột, khe và cách một trường chiếm cả hàng do [`../Design/Components/FormField.md`](../Design/Components/FormField.md) §Responsive, đoạn *Lưới form*, quyết. Màn không tự viết `grid-template-columns` cho form.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §4.3
 
 ### 4.4 Override thư viện
 
-Gom vào `_thu-vien.scss`; mỗi khối override bắt buộc có chú thích trả lời hai câu:
+Không có thư viện UI nào để đè. Ca thư viện chuyên dụng (§2.1) đè CSS của thư viện ở chỗ ADR của ca đó chốt.
 
-```scss
-// Vì sao: bảng của thư viện đặt padding dòng lớn hơn thang khoảng cách của Design.
-// Hỏng khi nào: thư viện đổi tên lớp nội bộ này ở bản nâng cấp — kiểm lại sau mỗi lần nâng major.
-.p-datatable .p-datatable-tbody > tr > td {
-  padding: var(--sp-3) var(--sp-4);
-}
-```
+### 4.5 Dấu chỉ báo chờ lặp
 
-> 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §4.4
+Chỉ báo chờ lặp — icon quay của nút đang tải, hàng giữ chỗ, chỉ báo bận — mang thuộc tính **`data-core-loop`**. Khối giảm chuyển động toàn cục ở `core.reset` (luật F63) bỏ qua phần tử mang dấu **cùng mọi con cháu** của nó, kể cả `::before`, `::after`; chỉ báo vẫn lặp theo `--core-motion-duration-loop`, ở mode giảm thì chậm lại thay vì đứng yên ([`../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md`](../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 12).
+
+- Dấu đặt trên phần tử gốc của chỉ báo: chuyển động của phần tử con — chấm của chỉ báo bận — được miễn cùng.
+- Không gắn dấu cho thứ không phải chỉ báo chờ, cũng không cho phần tử bọc chứa thứ khác: mọi chuyển động bên dưới nó thành chuyển động người dùng không tắt được.
+
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** (đọc mã 2026-11-12):
+>
+> | Có thật hôm nay | Sẽ thành |
+> | --- | --- |
+> | Khối loại trừ: `src/FE/src/styles/styles.scss`, chuỗi `*:not([data-core-loop], [data-core-loop] *)`; token: `src/FE/src/styles/sinh-ngu-nghia.css`, chuỗi `--core-motion-duration-loop:` | — |
+> | Không phần tử nào mang dấu: `grep -rln 'data-core-loop' src/FE/src/app` chỉ in một tệp spec nhắc tên dấu. Vòng quay của `coreButton`, `core-skeleton` và `core-busy-indicator` đứng yên dưới cờ giảm chuyển động | Gốc của từng chỉ báo mang dấu — `frontend-expert`, ở lượt viết lại hình thức của component đó (W4); hoặc luật này đổi nếu chọn cho chỉ báo đứng yên dưới cờ giảm chuyển động. Chưa ai chọn |
+
+> 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §4.5
 
 ---
 
@@ -387,8 +486,9 @@ Gom vào `_thu-vien.scss`; mỗi khối override bắt buộc có chú thích tr
 # Luật F8 — PASS khi không in ra dòng nào.
 # Ép LC_ALL=C.UTF-8: ở locale C (Git Bash, CI), grep so lớp ký tự theo BYTE và bắt nhầm ký tự
 # UTF-8 khác có chung byte với một chữ có dấu.
+# Miễn trừ có tên của vế này — đúng một thư mục, so đường dẫn đầy đủ: hàng F8 ở docs/RULES-FE.md.
 [ -d src/FE/src/app ] || { echo "F8: không có src/FE/src/app để quét"; exit 1; }
-find src/FE/src/app -name '*.html' | while IFS= read -r f; do
+find src/FE/src/app -name '*.html' -not -path 'src/FE/src/app/platform/trung-bay/*' | while IFS= read -r f; do
   perl -0777 -pe 's{<!--.*?-->}{ "\n" x (() = ($& =~ /\n/g)) }gse' "$f" \
     | LC_ALL=C.UTF-8 grep -nE '[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]' \
     | sed "s|^|$f:|"
@@ -421,7 +521,7 @@ Khoá phẳng theo miền, phân cấp bằng dấu chấm, camelCase ở mỗi 
 
 **Luật F23 — mọi tệp ngôn ngữ trong CÙNG một tầng có cùng tập khoá với `vi.json` của tầng đó.** Cổng quét **từng tầng riêng**, `public/i18n/` và `public/i18n-app/` ([`../wiki-core/fe/08-i18n.md`](../wiki-core/fe/08-i18n.md) §2.3), không gộp. Thư mục vắng hay chỉ có một tệp: báo rồi bỏ qua, thoát 0. Đỏ khi một thư mục có từ hai tệp mà thiếu `vi.json`, hoặc tập khoá lệch. Hành vi này khai **ở đây**; lệnh ở [`../wiki-core/fe/trien-khai/05-gate.md`](../wiki-core/fe/trien-khai/05-gate.md) §8.15.
 
-**`CORE_I18N.languages` có một mục ⇒ `LanguageSwitcher` không render** — trạng thái `empty` ở [`../Design/Components/LanguageSwitcher.md`](../Design/Components/LanguageSwitcher.md).
+**Bộ đổi ngôn ngữ chưa có spec:** spec `LanguageSwitcher` đã rút. Khi dựng lại, spec mới quyết hành vi theo số mục của `CORE_I18N.languages`.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §5.3
 
@@ -455,16 +555,23 @@ Khoá phẳng theo miền, phân cấp bằng dấu chấm, camelCase ở mỗi 
 {{ tongTien() | number: '1.0-0' }}
 ```
 
-**Pipe `date` không nhận đối số định dạng ở template** — không tên khuôn như `'short'`, không chuỗi khuôn như `'dd/MM/y'`. Khuôn đến từ seam `CORE_I18N`: mỗi mục ngôn ngữ khai trường bắt buộc `dateTimeFormat` — khuôn ngày giờ —, và `provideCoreI18n` cấp khuôn của mục `defaultLanguage` vào `DATE_PIPE_DEFAULT_OPTIONS`; chữ ký ở [`fe-architecture.md`](fe-architecture.md) §2.5. Giá trị là của app, khai ở `app.config.ts`: `vi` là `HH:mm dd/MM/y` — hiện `03:12 10/09/2026` (người dùng chốt 2026-11-06, dòng cùng ngày ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). Seam hôm nay cấp đúng một khuôn, khuôn ngày giờ; màn đầu tiên cần hiện chỉ ngày thì dừng lại hỏi `architect` để thêm một trường vào mục ngôn ngữ — không viết khuôn ở template. Đã thi công — bảng đầu file.
+**Pipe `date` không nhận đối số định dạng ở template** — không tên khuôn như `'short'`, không chuỗi khuôn như `'dd/MM/y'`. Khuôn đến từ seam `CORE_I18N`: mỗi mục ngôn ngữ khai trường bắt buộc `dateTimeFormat` — khuôn ngày giờ —, và `provideCoreI18n` cấp khuôn của mục `defaultLanguage` vào `DATE_PIPE_DEFAULT_OPTIONS`; chữ ký ở [`fe-architecture.md`](fe-architecture.md) §2.5. Giá trị là của app, khai ở `app.config.ts`: `vi` là `HH:mm dd/MM/y` — hiện `03:12 10/09/2026` (người dùng chốt 2026-11-06, dòng cùng ngày ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). Seam hôm nay cấp đúng một khuôn, khuôn ngày giờ, cho pipe `date`; màn cần hiện chỉ ngày dùng `coreDate` không `time` của `shared/pipes/format/` — ngoại lệ có tên bên dưới — không viết khuôn ở template, không thêm trường vào mục ngôn ngữ. Đã thi công — bảng đầu file.
 
-**`LOCALE_ID`, dữ liệu locale và `DATE_PIPE_DEFAULT_OPTIONS` đến từ seam `CORE_I18N`** — luật F36, [ADR-0063](../adr/0063-locale-id-den-tu-seam-core-i18n.md): `provideCoreI18n` cấp `LOCALE_ID` từ `defaultLanguage` và đăng ký locale của mọi ngôn ngữ khai; `app.config.ts` không cấp `LOCALE_ID`, `DATE_PIPE_DEFAULT_OPTIONS` riêng, không gọi `registerLocaleData` ngoài seam. Phần `LOCALE_ID` và dữ liệu locale đã thi công — bảng đầu file, và cổng F36 canh.
+**`LOCALE_ID`, dữ liệu locale và `DATE_PIPE_DEFAULT_OPTIONS` đến từ seam `CORE_I18N`** — luật F36, [ADR-0063](../adr/0063-locale-id-den-tu-seam-core-i18n.md): `provideCoreI18n` cấp `LOCALE_ID` từ `defaultLanguage` và đăng ký locale của mọi ngôn ngữ khai; `app.config.ts` không cấp `LOCALE_ID`, `DATE_PIPE_DEFAULT_OPTIONS` riêng, không gọi `registerLocaleData` ngoài seam. Code ngoài seam cần **đọc** mã ngôn ngữ thì gọi `injectCoreLocale()` của `core-i18n.ts` trong ngữ cảnh inject, không `inject(LOCALE_ID)`: cổng F36 quét văn bản, nên tên token ngoài seam đỏ cả khi chỉ đọc, và một hằng mã ngôn ngữ viết tay thì cổng không thấy — đúng nguồn thứ hai mà F36 chặn. Phần `LOCALE_ID` và dữ liệu locale đã thi công — bảng đầu file, và cổng F36 canh.
+
+**Ngoại lệ có tên — `shared/pipes/format/`** (kiến trúc sư chốt 2026-11-10, dòng cùng ngày ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)): thư mục của pipe và hàm định dạng ([`../Design/Components/Format.md`](../Design/Components/Format.md)) là nơi **duy nhất ngoài** `core-i18n.ts` được gọi API định dạng của nền tảng — `Intl.DateTimeFormat`, `Intl.NumberFormat`. Ngôn ngữ của nó lấy từ `LOCALE_ID` qua `injectCoreLocale()` (luật F36), không hằng thứ hai. Biên của ngoại lệ:
+
+- Màn và component khác không gọi `Intl` hay `toLocale*String(` — dùng pipe của thư mục đó, hoặc thêm tuỳ chọn vào nó.
+- Pipe `date` của Angular không đổi: luật *không đối số* ở trên vẫn áp cho nó; không còn màn nào dùng `| date` — các màn từng dùng nó đã chuyển sang `coreDate` (2026-11-16, sau khi gỡ thư viện định dạng trùng ở `shared/components/format/`).
+- Hai đường ra cùng một chuỗi: `coreDate` có giờ cho đúng đầu ra của `| date` không đối số ở ngôn ngữ `vi` — unit test của `format` giữ ca đối chiếu đó. Ngôn ngữ thứ hai lệch thứ tự ngày giờ thì xử theo `Format.md` *Cần chốt* 3, không sửa riêng một bên.
 
 Vế khuôn ngày giờ chưa có cổng; tự rà — chạy ở gốc repo:
 
 ```bash
 grep -rnE '\|[[:space:]]*date[[:space:]]*:' src/FE/src/app --include=*.html
 grep -rnE 'DATE_PIPE_DEFAULT_OPTIONS|formatDate\(|toLocale(Date|Time)?String\(|Intl\.DateTimeFormat' src/FE/src/app --include=*.ts \
-  | grep -v '\.spec\.ts:' | grep -v '^src/FE/src/app/core/config/core-i18n\.ts:'
+  | grep -v '\.spec\.ts:' | grep -v '^src/FE/src/app/core/config/core-i18n\.ts:' \
+  | grep -v '^src/FE/src/app/shared/pipes/format/'
 ```
 
 **PASS:** không lệnh nào in dòng nào. Điểm mù: đối số của pipe viết xuống dòng, và template nội tuyến trong `.ts`.
@@ -477,9 +584,9 @@ grep -rnE 'DATE_PIPE_DEFAULT_OPTIONS|formatDate\(|toLocale(Date|Time)?String\(|I
 
 ### 6.1 Khuôn
 
-Chỉ dùng **reactive form có kiểu**. Không template-driven form (`ngModel`) cho form nghiệp vụ — tức mọi template ngoài `shared/ui/`. Lớp bọc ở `shared/ui/` được nối giá trị của chính nó vào control PrimeNG bên trong bằng `[ngModel]` + `(ngModelChange)`: đó không phải form, và form nghiệp vụ chỉ thấy bề mặt ngoài của lớp bọc — CVA hoặc `input()`/`output()`. Ví dụ, đối chiếu 2026-11-06: `src/FE/src/app/shared/ui/check/check.component.html`, chuỗi `[ngModel]="giaTriCVA()"`.
+Chỉ dùng **reactive form có kiểu**. Không template-driven form (`ngModel`) cho form nghiệp vụ. Component dùng chung dưới `shared/components/` cũng không dùng `ngModel`: control của nó cài CVA và tự ghi giá trị vào phần tử native — đối chiếu 2026-11-10: `grep -rln 'ngModel' src/FE/src/app/shared --include='*.html'` không in gì.
 
-> 📖 Khuôn ví dụ đầy đủ (class minh hoạ, chưa khớp tên file/class thật nào trong `src/FE` hôm nay — thực tế dùng khuôn "hộp thoại" như `hop-tao-nguoi-dung.component.ts`): [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §6.1.
+> 📖 Khuôn ví dụ đầy đủ (class minh hoạ, chưa khớp tên file/class thật nào trong `src/FE` hôm nay — thực tế form tạo nằm trong ngăn kéo `app-drawer`, như `hop-tao-nguoi-dung.component.ts`; tên tệp còn giữ tiền tố `hop-`): [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §6.1.
 
 **Tên control trùng tên field của request** — `applyFieldErrors` chỉ đổi chữ hoa đầu khi chuyển khoá `fieldErrors` về tên control.
 
@@ -487,10 +594,10 @@ Chỉ dùng **reactive form có kiểu**. Không template-driven form (`ngModel`
 
 **`getRawValue()` chứ không `value`.**
 
-**Mọi control nhận `[formControl]` — `app-input`, `app-auth-field`, `app-date-picker`, `app-check` — cài `ControlValueAccessor`.** Luật này **không** phụ thuộc tầng: thư mục của một component do cột "Nền" ở [`../Design/COMPONENTS.md`](../Design/COMPONENTS.md) §3 quyết ([`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) §3), nên `app-check` và `app-date-picker` — cả hai `bọc PrimeNG` — nằm ở `shared/ui/` mà vẫn cài CVA như mọi control khác. Đăng ký **không** qua `providers` với `NG_VALUE_ACCESSOR`. Khuôn:
+**Mọi control nhận `[formControl]` — `input[appInput]`, `app-checkbox`, `app-radio-group` — cài `ControlValueAccessor`.** Luật này **không** phụ thuộc thư mục: component bọc thư viện chuyên dụng ([§2.1](#21-luật)) cũng cài CVA như mọi control khác. Đăng ký **không** qua `providers` với `NG_VALUE_ACCESSOR`. Khuôn:
 
 ```typescript
-// shared/components/input/input.component.ts — phần đăng ký CVA
+// shared/components/form-field/input.directive.ts — phần đăng ký CVA
 protected readonly ngControl = inject(NgControl, { self: true, optional: true }); // token được F11 tha — 05-gate.md §8.8
 constructor() {
   if (this.ngControl) this.ngControl.valueAccessor = this;
@@ -498,7 +605,7 @@ constructor() {
 // Trạng thái error của spec: this.ngControl?.invalid && this.ngControl?.touched
 ```
 
-API chi tiết ở spec component: [`../Design/Components/Input.md`](../Design/Components/Input.md), [`../Design/Components/AuthField.md`](../Design/Components/AuthField.md).
+API chi tiết ở spec component: [`../Design/Components/FormField.md`](../Design/Components/FormField.md) mục *API dự kiến*.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §6.1
 
@@ -517,16 +624,11 @@ Page (hoặc store của nó) **không** tự viết vòng lặp gắn lỗi và
 
 🛑 **Mã gốc không nói thay mã con.** Câu của mã gốc chỉ dùng ở đường lùi hoặc dưới ô của bảng trên — mã nào cũng vậy, kể cả `CORE.TENANT.ADMIN_CREATE_FAILED` và `CORE.VALIDATION.FAILED`. Screen spec quyết **chỗ hiện** (bảng *Mã lỗi → chỗ hiện*); **câu nào** thì chỉ mục này quyết. Chốt 2026-09-24.
 
-**Ngoại lệ có tên — màn đăng nhập** ([ADR-0116](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md); [`../Design/Screens/01-dang-nhap.md`](../Design/Screens/01-dang-nhap.md) mục *Câu chữ* và mục *Trạng thái*, nhánh *lỗi*, *kiểm tra dữ liệu*). Màn này có hai chế độ — thường hai ô, vận hành ba ô — nên câu của mã không đúng cho cả hai. Đây là màn **duy nhất** tự chọn câu cho khu lỗi, và chỉ ở hai ca, mỗi ca một khoá riêng của màn:
+**Màn đăng nhập không còn ngoại lệ** ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)): một form cho mọi tài khoản, nên câu của mã đúng cho mọi ca. Khoá `TenantCode` trong `fieldErrors` khi ô Đơn vị ẩn — danh sách một mục — không có ô để gắn: vào khu lỗi với câu của mã, như mọi khoá không có ô. Neo: `src/FE/src/app/platform/xac-thuc/pages/dang-nhap/dang-nhap.page.ts`, chuỗi `Khoá TenantCode khi ô Đơn vị ẩn` (đối chiếu 2026-11-18, test chưa chạy).
 
-| Ca | Câu ở khu lỗi |
-| --- | --- |
-| `CORE.AUTH.INVALID_CREDENTIALS`, chế độ vận hành | `xacThuc.dangNhap.loiSaiThongTinVanHanh` |
-| `CORE.VALIDATION.FAILED` mang khoá `TenantCode`, chế độ thường | `xacThuc.dangNhap.loiCauHinhMaDonVi`; câu các khoá khác — nếu có — nối sau, lấy từ `applyFormFailure`, và các khoá đó vẫn vào ô |
+Màn đăng nhập theo luật chung: `CORE.VALIDATION.FAILED` đi qua `applyFormFailure`; mọi mã khác đi qua `dichLoiChoMan` ([`fe-api-client.md`](fe-api-client.md) §2.2) vào khu lỗi, không vào ô nào — một câu, không chỉ ra phần nào sai (chống dò tài khoản). Bảo đảm thật ở BE: bốn ca một mã, không `fieldErrors` ([`../contracts/auth.md`](../contracts/auth.md) §3). Màn khác cần câu riêng cho khu lỗi thì thêm hàng vào bảng trên kèm căn cứ đã được duyệt, không tự chọn câu trong code.
 
-Ngoài hai ca đó, màn đăng nhập theo luật chung: `CORE.VALIDATION.FAILED` đi qua `applyFormFailure`; mọi mã khác đi qua `dichLoiChoMan` ([`fe-api-client.md`](fe-api-client.md) §2.2) vào khu lỗi, không vào ô nào — một câu, không chỉ ra phần nào sai (chống dò tài khoản). Bảo đảm thật ở BE: bốn ca một mã, không `fieldErrors` ([`../contracts/auth.md`](../contracts/auth.md) §3). Màn khác cần câu riêng cho khu lỗi thì thêm hàng vào bảng trên kèm căn cứ đã được duyệt, không tự chọn câu trong code.
-
-**Toast và banner không đi cùng nhau.** Form dùng `applyFormFailure` tự hiện lỗi của mình, nên lời gọi ghi của nó mang `BO_QUA_TOAST_LOI` — thiếu thì lỗi hiện hai lần. Cờ chỉ tắt toast cho lỗi **của màn**: lớp lỗi xuyên suốt ([`fe-api-client.md`](fe-api-client.md) §2.2) luôn toast, và khu lỗi của màn **bỏ qua** lớp đó — `applyFormFailure`, `fieldErrorsText`, `dichLoiChoMan` trả `null`. Lỗi kèm `fieldErrors` thì interceptor không toast, có cờ hay không.
+**Lỗi do interceptor hiện và khu lỗi của màn không đi cùng nhau.** Form dùng `applyFormFailure` tự hiện lỗi của mình, nên lời gọi ghi của nó mang `MAN_TU_HIEN_LOI` — thiếu thì lỗi hiện hai lần. Cờ chỉ tắt chỗ hiện của interceptor — toast hay hộp, theo *Kênh hiện lỗi* ở [`fe-api-client.md`](fe-api-client.md) §2.2 — cho lỗi **của màn**: lớp lỗi xuyên suốt luôn mở hộp thông báo lỗi, và khu lỗi của màn **bỏ qua** lớp đó — `applyFormFailure`, `fieldErrorsText`, `dichLoiChoMan` trả `null`. Lỗi kèm `fieldErrors` thì interceptor không hiện gì, có cờ hay không. Tên cờ theo [ADR-0142](../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md), kênh theo [ADR-0163](../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md).
 
 **Hàm đưa focus về ô sai khi gửi sai — định nghĩa gốc:** `shared/forms/focus-o-sai-dau-tien.ts` — `focusOSaiKhiGuiSai(lanGuiSai, goc)` gọi trong constructor của component (cần injection context), và `focusOSaiDauTien(goc)` là phần thuần bên dưới nó. Lớp logic tăng `lanGuiSai` (một `signal<number>`, khởi tạo `0`) ở nhánh "bấm gửi nhưng form không hợp lệ"; component đọc nó, và **sau lần render kế tiếp** mới đặt focus về ô sai đầu tiên trong `goc` — ô sai nhận ra bằng `aria-invalid="true"`, do `app-input` đặt khi `invalid && touched`. Luật hiển thị ở [`../wiki-core/fe/09-forms-validation.md`](../wiki-core/fe/09-forms-validation.md) §5. Hộp thoại có hai form thì `goc` chọn form của hộp đang mở. Store giữ `lanGuiSai`, component hộp nhận nó qua `input()` — component không biết store ([`fe-architecture.md`](fe-architecture.md) §3.1).
 
@@ -540,7 +642,7 @@ Ba điểm khi gọi:
 
 > ✅ **CÓ THẬT** (đối chiếu 2026-10-06): `src/FE/src/app/shared/forms/field-errors-text.ts` — câu dự phòng ở chuỗi `const KHOA_CAU_DU_PHONG = 'loi.CORE.VALIDATION.INVALID';`; dưới ô, `applyFieldErrors` dịch qua `cauMaCon`; khu lỗi chung, `cauTungMa` (gọi từ `applyFormFailure` và `fieldErrorsText`) dịch từng mã ở chuỗi `loi.map((l) => cauMaCon(translate, l))`. Ca mã thiếu bản dịch: `field-errors-text.spec.ts`, `apply-form-failure.spec.ts`.
 
-**Ngoại lệ — màn trong `AuthCard`:** `fieldErrors` không khớp ô nào đưa vào khu lỗi của `AuthCard` qua input `errorMessage` ([`../Design/Components/AuthCard.md`](../Design/Components/AuthCard.md) mục *API dự kiến*), **không** toast.
+**Ngoại lệ — màn trong `AuthCard`:** `fieldErrors` không khớp ô nào đưa vào khu lỗi của `AuthCard` qua input `errorMessage` ([`../Design/Components/AuthCard.md`](../Design/Components/AuthCard.md) mục *API dự kiến*), **không** qua hộp của interceptor.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §6.2
 
@@ -591,11 +693,11 @@ Ba điểm khi gọi:
 </form>
 ```
 
-Hai vai tách nhau theo [`../Design/Components/FormRow.md`](../Design/Components/FormRow.md) và [`../Design/Components/Input.md`](../Design/Components/Input.md): `app-form-row` vẽ nhãn, dấu bắt buộc và **dòng lỗi**; `app-input` chỉ vẽ ô và viền lỗi. `id` của `app-input` trùng `controlId` của `app-form-row`. Chuỗi truyền vào `error` đã dịch; có lỗi hay không do `fieldErrorText` quyết (§6.5).
+Hai vai tách nhau giữa hai component cũ `FormRow` và `Input` — spec đã rút, mã sống tới lượt [`../Design/Components/FormField.md`](../Design/Components/FormField.md) thay chúng ([`../Design/COMPONENTS.md`](../Design/COMPONENTS.md) §3.1): `app-form-row` vẽ nhãn, dấu bắt buộc và **dòng lỗi**; `app-input` chỉ vẽ ô và viền lỗi. `id` của `app-input` trùng `controlId` của `app-form-row`. Chuỗi truyền vào `error` đã dịch; có lỗi hay không do `fieldErrorText` quyết (§6.5).
 
-**Viền lỗi và `aria-invalid` của `app-input` suy từ control** — `invalid && touched` (`Input.md`), trang **không** truyền. Chỉ `describedBy` do trang truyền, suy từ **cùng** biến truyền cho `error` của `FormRow`.
+**Viền lỗi và `aria-invalid` của `app-input` suy từ control** — `invalid && touched` (mã của `Input` cũ), trang **không** truyền. Chỉ `describedBy` do trang truyền, suy từ **cùng** biến truyền cho `error` của `FormRow`.
 
-**Id của dòng lỗi và dòng gợi ý suy từ `controlId`**: `<controlId>-error` và `<controlId>-hint` (`FormRow.md`); ô có cả gợi ý lẫn lỗi thì `describedBy` nhận hai id cách nhau một dấu cách.
+**Id của dòng lỗi và dòng gợi ý suy từ `controlId`**: `<controlId>-error` và `<controlId>-hint` (mã của `FormRow` cũ); ô có cả gợi ý lẫn lỗi thì `describedBy` nhận hai id cách nhau một dấu cách.
 
 Nút gửi dùng `type="submit"` và `loading`, không dùng `(clicked)`.
 
@@ -609,7 +711,7 @@ Hàm ở `shared/forms/field-error-text.ts`, cạnh `applyFieldErrors`; page g�
 
 Hiện thực: `src/FE/src/app/shared/forms/field-error-text.ts` — `export function fieldErrorText(`, nhận `control`, `formSubmitted`, `translate`, trả `string | null`. Lỗi client dịch bằng khoá `loi.CORE.CLIENT.VALIDATION_<KHOÁ VIẾT HOA>`, tham số dịch là object lỗi của validator.
 
-Luật — lý do từng dòng ở tệp `ly-do` cùng mục; luật hiển thị gốc ở mục Trạng thái của [`../Design/Components/FormRow.md`](../Design/Components/FormRow.md), bảng *Lỗi hiện khi nào*:
+Luật — lý do từng dòng ở tệp `ly-do` cùng mục. Luật *lỗi hiện khi nào* nằm ở đây; spec [`../Design/Components/FormField.md`](../Design/Components/FormField.md) chỉ vẽ chuỗi nhận được (hàng `empty` của mục *Trạng thái*):
 
 1. Control không có lỗi → `null`.
 2. Control chưa `touched` **và** `formSubmitted` là `false` → `null`.
@@ -621,9 +723,9 @@ Luật — lý do từng dòng ở tệp `ly-do` cùng mục; luật hiển th�
 
 `formSubmitted` là signal "đã gửi" của page — `daGui()` ở §6.1.
 
-**Ô tự đặt focus lúc mở — định nghĩa gốc.** Ô tự đặt focus lúc mở là ô mà màn, `Dialog` hay `Drawer` `edit` đặt focus vào khi mở, không do người dùng chọn. Code nhận ra nó bằng **cờ trên phần tử**: thuộc tính `data-focus-luc-mo`, do đúng một hàm gắn — `shared/forms/focus-luc-mo.ts`:
+**Ô tự đặt focus lúc mở — định nghĩa gốc.** Ô tự đặt focus lúc mở là ô mà màn hay `Dialog` đặt focus vào khi mở, không do người dùng chọn. Code nhận ra nó bằng **cờ trên phần tử**: thuộc tính `data-focus-luc-mo`, do đúng một hàm gắn — `shared/forms/focus-luc-mo.ts`:
 
-- `datFocusLucMo(phanTu: HTMLElement, tuyChon?: FocusOptions): void` — gắn cờ rồi mới đặt focus. Mọi lần đặt focus lúc mở đi qua hàm này, không gọi thẳng `focus()`. Mỗi chỗ có đúng một hàm chọn phần tử rồi gọi nó: `Drawer` — `khiHien`; `Dialog` — hàm chạy khi hộp hiện, của chính lớp bọc, không giao việc đặt focus lúc mở cho `focusOnShow` của PrimeNG; màn xác thực — `AuthField.focus()`, lối đặt focus ban đầu mà trang gọi.
+- `datFocusLucMo(phanTu: HTMLElement, tuyChon?: FocusOptions): void` — gắn cờ rồi mới đặt focus. Mọi lần đặt focus lúc mở đi qua hàm này, không gọi thẳng `focus()`. Mỗi chỗ có đúng một hàm chọn phần tử rồi gọi nó: `Dialog` — `datFocusDauHop` ở `shared/components/dialog-host/dialog-focus.ts`; màn xác thực — hàm chọn ô của chính trang gọi `datFocusLucMo` trên phần tử ô (đối chiếu 2026-11-12).
 - `roiOLaCham(phanTu: EventTarget | null, control: AbstractControl | null): boolean` — `false` khi phần tử vừa mất focus mang cờ **và** control chưa `dirty`; còn lại `true`. CVA gọi `onTouched` lúc rời ô (§6.1) chỉ khi hàm này trả `true`. Lần gọi `onTouched` đi cùng `onChange` thì không qua hàm: control đã `dirty`.
 
 `fieldErrorText` không đổi. Cờ không bao giờ gỡ: ô chưa sửa vẫn là ô chưa sửa dù người dùng tự bấm vào lại; gửi form thì `markAllAsTouched` mở mọi ô. Focus đặt vì lý do khác không cần cờ: về ô sai sau khi gửi (§6.2) — form đã gửi, có cờ hay không cũng như nhau; về ô sau khi tải lại bản mới vì xung đột — theo luật thường, không gắn.
@@ -631,8 +733,8 @@ Luật — lý do từng dòng ở tệp `ly-do` cùng mục; luật hiển th�
 > ✅ **CÓ THẬT** (đối chiếu 2026-10-08) — dòng 3 và đoạn *Ô tự đặt focus lúc mở* (chốt 2026-10-08, dòng cùng ngày ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)):
 >
 > - Tệp `src/FE/src/app/shared/forms/focus-luc-mo.ts` có `export function datFocusLucMo(phanTu: HTMLElement, tuyChon?: FocusOptions): void {` — gắn `setAttribute(CO_FOCUS_LUC_MO, '')` trước `phanTu.focus(tuyChon)` — và `export function roiOLaCham(phanTu: EventTarget | null, control: AbstractControl | null): boolean {`. Spec cạnh nó, `focus-luc-mo.spec.ts`, có các ca `có cờ, control chưa sửa → false`, `có cờ, control đã sửa (dirty) → true`, `không cờ → true, dù control chưa sửa`, `gắn cờ TRƯỚC khi phần tử nhận focus`.
-> - CVA: `src/FE/src/app/shared/components/auth-field/auth-field.component.ts` và `src/FE/src/app/shared/components/input/input.component.ts` có `if (roiOLaCham(event.target, this.ngControl?.control ?? null)) {` bọc `this.onTouched();` trong `chamVao`; template của cả hai gọi `(blur)="chamVao($event)"`. `src/FE/src/app/shared/forms/field-error-text.ts` giữ `(!control.touched && !formSubmitted)`.
-> - Ba chỗ đặt focus lúc mở đi qua `datFocusLucMo`: `src/FE/src/app/shared/ui/drawer/drawer.component.ts` — `if (dich) datFocusLucMo(dich, { preventScroll: true });` trong `khiHien`; `src/FE/src/app/shared/ui/dialog/dialog.component.ts` — `datFocusLucMo(dich);` trong `khiHien`, và `dialog.component.html` có `[focusOnShow]="false"`; `auth-field.component.ts` — `if (o) datFocusLucMo(o);` trong `focus()`. Cùng tệp đó, `focusLai()` gọi `focus()` thường — trả focus vì lý do khác, không gắn cờ, đúng đoạn trên.
+> - CVA (đối chiếu lại 2026-11-12): directive `CoreInput` — `src/FE/src/app/shared/components/form-field/src/form-field.ts`, chuỗi `export class CoreInput {` — bọc hàm touched mà Angular đăng ký vào accessor của chính phần tử: chuỗi `if (roiOLaCham(this.el, this.ngControl?.control ?? null)) touched();`. `src/FE/src/app/shared/forms/field-error-text.ts` giữ `(!control.touched && !formSubmitted)`.
+> - Chỗ đặt focus lúc mở đi qua `datFocusLucMo` (đối chiếu 2026-11-12): `src/FE/src/app/shared/components/dialog-host/dialog-focus.ts` — `datFocusLucMo(dich);` trong `datFocusDauHop`; `src/FE/src/app/platform/xac-thuc/pages/dang-nhap/dang-nhap.page.ts` — `lucMo ? datFocusLucMo(el.nativeElement) : el.nativeElement.focus()` (ô gõ thường); ô Đơn vị (combobox) đi qua `oDonVi.focus(lucMo)` tới `src/FE/src/app/shared/components/combobox/src/combobox.ts` — `if (lucMo) datFocusLucMo(box);` và `if (roiOLaCham(this.box().nativeElement, control)) this.onTouched();`, cùng nhánh đó ngoài lúc mở đặt focus thường (`el.nativeElement.focus()`) — trả focus vì lý do khác, không gắn cờ, đúng đoạn trên; `src/FE/src/app/platform/xac-thuc/pages/doi-mat-khau-bat-buoc/doi-mat-khau-bat-buoc.page.ts` — `if (o) datFocusLucMo(o.nativeElement);`.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §6.5
 
@@ -658,6 +760,8 @@ Luật — lý do từng dòng ở tệp `ly-do` cùng mục; luật hiển th�
 }
 ```
 
+Thang `$bp-*` có một bậc `$bp-xs` riêng của CoreAndSkill; giá trị chỉ quyết ở `DESIGN.md` §6.3 (kiến trúc sư chốt thang 2026-11-10, dòng cùng ngày ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). Hậu tố của biến chỉ gồm chữ thường — cổng F58 đọc dòng `$bp-<chữ thường>: <N>px;` và báo mọi dạng khác —, nên bậc `2xl` chỉ khai khi có nơi dùng đầu tiên, cùng lượt nới bộ đọc của F58.
+
 Component `@use 'spacing' as s;` rồi `@include s.tu-man-hinh(s.$bp-md) { … }`. Cần gỡ một hành vi chỉ có ở màn rộng thì `@include s.duoi-man-hinh(s.$bp-md) { … }` — mobile-first vẫn là mặc định (luật đầu bảng dưới).
 
 | Luật | Vì sao |
@@ -669,7 +773,7 @@ Component `@use 'spacing' as s;` rồi `@include s.tu-man-hinh(s.$bp-md) { … }
 
 ### 7.1 Dưới điểm ngắt, và điểm ngắt trong TypeScript — định nghĩa gốc
 
-> ✅ **CÓ THẬT** (đối chiếu 2026-10-08): `src/FE/src/app/core/theme/diem-ngat.ts` có `export const TRUY_VAN_DUOI_BP_SM = '(max-width: 639.98px)';` — neo đầy đủ ở bảng đầu tệp, hàng §7.
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-12): `src/FE/src/app/core/theme/diem-ngat.ts` có `export const TRUY_VAN_DUOI_BP_SM = '(max-width: 599.98px)';` — neo đầy đủ ở bảng đầu tệp, hàng §7.
 
 **Dưới điểm ngắt** là `max-width` bằng giá trị của biến `$bp-*` **trừ `0.02px`** — một phép trừ cho cả SCSS lẫn TypeScript. Không trừ `1px`, không viết số nguyên.
 
@@ -703,7 +807,8 @@ Mức sàn. Nền đầy đủ: [`../wiki-core/fe/15-accessibility.md`](../wiki-
 | Yêu cầu | Kiểm bằng |
 | --- | --- |
 | Mọi ô nhập có `<label>` gắn đúng, hoặc `aria-label` khi không có nhãn nhìn thấy | Rule accessibility của angular-eslint trong lệnh lint |
-| Nút chỉ có biểu tượng phải có `aria-label` | Như trên |
+| Nút chỉ có biểu tượng phải có `aria-label` | Rule `elements-content` của lint chỉ bắt nút **không có phần tử con nào** — nút chứa một icon lọt. Phần còn lại: cảnh báo bản dev của component nút, quét axe của lưới giao diện ([`../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md`](../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md)) trên màn lưới đi qua, và review. Kích hoạt lint hay `input.required`: vi phạm thật thứ hai lọt tới review hay lưới |
+| Ô nhập mang nghĩa chuẩn — tên đăng nhập, mật khẩu hiện tại, mật khẩu mới, email — khai `autocomplete` đúng giá trị ([`../Design/Components/FormField.md`](../Design/Components/FormField.md) §Accessibility) | Review. Axe chỉ bắt giá trị sai, không bắt thiếu. Kích hoạt lint: vi phạm thật thứ hai lọt tới review |
 | Thao tác được bằng bàn phím: tab tới được, Enter/Space kích hoạt | Thử tay khi làm màn hình mới |
 | Không dùng **chỉ** màu để truyền trạng thái — kèm biểu tượng hoặc chữ | Review |
 | Tương phản chữ/nền đạt mức AA | Token trong [`../Design/`](../Design/) đã tính; không tự chế màu mới |
@@ -715,131 +820,135 @@ Bộ rule accessibility cho template bật sẵn trong `eslint.config.js`, **kh�
 
 ## 9. Kiểu dữ liệu công khai của thư viện UI — định nghĩa gốc
 
-Mọi kiểu trong mục này là **bề mặt công khai của Core**: đổi chúng là đổi hợp đồng.
+Mọi kiểu trong mục này là **bề mặt công khai của Core**: đổi chúng là đổi hợp đồng — mục *Dự án phải làm gì* trong `CHANGELOG.md` ([`repo-artifact.md`](repo-artifact.md) §15.2).
 
 🛑 **Đừng đếm số kiểu ở mục này rồi chép ra chỗ khác** ([`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §6).
 
+Khối dưới chép theo mã, đối chiếu 2026-11-12: `UiMenuItem` — `src/FE/src/app/shared/components/menu-list/ui-menu-item.ts`, chuỗi `readonly disabledReason?: string;`; `CoreFilterChip` — `src/FE/src/app/shared/components/filter/src/filter.ts`, chuỗi `export interface CoreFilterChip {`; `ChipLoc` — mã riêng `src/FE/src/app/shared/components/list-view/chip-loc.ts`, chuỗi `export interface ChipLoc {`.
+
 ```typescript
-/** Một điều kiện lọc đang bật, hiện thành FilterChip. */
-export interface ToolbarChip {
-  key: string;
-  label: string;                        // tên điều kiện: "Trạng thái"
-  value: string | null;                 // giá trị hiển thị: "Hoạt động"
-  removable: boolean;                   // false = điều kiện hệ thống áp
-  lockReason?: string;                  // bắt buộc khi removable = false
-}
-
-/** Một mục trong Menu. */
+/** Một mục của core-menu-list (Design/Components/Menu.md). Khai ở shared/components/menu-list/ui-menu-item.ts. */
 export interface UiMenuItem {
-  key: string;
-  label: string;
-  icon?: string;                        // tên PrimeIcons, không kèm tiền tố
-  disabled?: boolean;
-  disabledReason?: string;              // hiện kèm mục bị khoá
-  danger?: boolean;                     // nhóm cuối, sau vạch ngăn
-  group?: string;
+  readonly key: string;
+  readonly label: string;
+  readonly icon?: CoreIconName;         // tên icon ổn định — kiểu của Icons.md
+  readonly disabled?: boolean;          // vẫn hiện, vẫn nhận focus; kích hoạt bị bỏ qua
+  readonly disabledReason?: string;     // đã dịch; hiện bằng lời chú khi rê chuột hay focus
+  readonly danger?: boolean;            // hành động phá huỷ — tự dồn xuống cuối, sau một vạch ngăn; chữ như mục thường
 }
 
-/** Một nút trong cây, dùng cho TreeSelect và cho DataTable công tắc tree. */
-export interface UiTreeNode {
+/** Chip gỡ được của core-filter-chips (Design/Components/Filter.md). */
+export interface CoreFilterChip {
   key: string;
-  label: string;
-  code?: string;
-  children?: UiTreeNode[];
-  hasChildren?: boolean;                // true mà children rỗng = chưa tải
-  selectable?: boolean;                 // false = vẫn hiện, vẫn xoè, không chọn
+  label: string;                        // "Tên điều kiện: giá trị" đã ghép
+}
+
+/** Chip điều kiện của màn danh sách — mã riêng, rộng hơn CoreFilterChip: chip chỉ đọc vẽ bằng core-chip-khoa. */
+export interface ChipLoc {
+  readonly key: string;
+  readonly label: string;               // tên điều kiện: "Trạng thái"
+  readonly value?: string | null;       // giá trị: "Hoạt động"
+  readonly removable?: boolean;         // false = chip chỉ đọc (điều kiện hệ thống áp)
+  readonly lockReason?: string;         // đã dịch; BẮT BUỘC khi removable = false, đi vào Tooltip
 }
 ```
 
-> 📐 `TimelineItem` (dùng cho `Timeline`) chưa có tệp thật trong `src/FE` hôm nay — chữ ký chuyển sang [`fe-ui-conventions-chua-thi-cong.md`](fe-ui-conventions-chua-thi-cong.md).
+Không component nào nhận cây, nên mục này không có kiểu nút cây: `UiTreeNode` và `FilterField` không còn xuất hiện ở đâu dưới `src/FE/src` (đối chiếu 2026-11-10).
+
+`CoreFilterChip` cùng `ChipLoc` thay `FilterChipItem` và `ToolbarChip`: `chipGoDuoc(`, `chipKhoa(` của `chip-loc.ts` tách một danh sách `ChipLoc` thành chip gỡ được và chip chỉ đọc ([`../Design/Components/Filter.md`](../Design/Components/Filter.md)). `Toolbar` đã gỡ khỏi mã theo [ADR-0131](../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10 (đối chiếu 2026-11-10): `ls src/FE/src/app/shared/components` không còn thư mục `toolbar`, và `grep -rl 'ToolbarChip' src/FE/src` không in gì.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §9
 
 ### Họ kiểu CỘT — mỗi component bảng tự khai kiểu cột
 
-Mỗi component hiển thị dữ liệu dạng cột khai kiểu cột của riêng nó, trong chính tệp component; **không có kiểu gốc chung**. Chép theo code, đối chiếu 2026-10-06:
+Mỗi component hiển thị dữ liệu dạng cột khai kiểu cột của riêng nó, trong chính thư mục component; **không có kiểu gốc chung**. `DataGrid` có **một** kiểu cột — `DataGridColumn`; bảng tĩnh `table[coreTable]` do nơi dùng tự vẽ `thead`, `tbody` nên không có kiểu cột. Chép theo mã, đối chiếu 2026-11-16: `src/FE/src/app/shared/components/data-grid/data-grid.types.ts`, chuỗi `export interface DataGridColumn {`.
 
 ```typescript
-/** Table — khai ở shared/components/table/table.component.ts. `cell` BẮT BUỘC: không có bộ vẽ mặc định theo chuỗi. */
-export interface TableColumnDef<T = unknown> {
-  readonly key: string;
-  readonly header: string;
+/** core-data-grid — khai ở shared/components/data-grid/data-grid.types.ts. */
+export interface DataGridColumn {
+  readonly key: string;        // cũng là khoá trong sortBy khi cột sắp xếp được, và khoá của coreDataGridCell
+  readonly labelKey: string;   // khoá dịch của tiêu đề — lưới tự dịch
+  readonly width?: string;     // bề rộng CSS; cột grow dùng nó làm bề rộng tối thiểu
   readonly align?: 'start' | 'end';
-  readonly width?: string;
-  readonly cell: TemplateRef<{ $implicit: T; column: TableColumnDef<T> }>;
-}
-
-/** DataTable — khai ở shared/ui/data-table/data-table.component.ts, re-export ở shared/ui/types.ts. */
-export interface DataColumnDef<T = unknown> {
-  readonly key: string;
-  readonly header: string;
-  readonly width?: string;
-  readonly align?: 'start' | 'end';
-  readonly hideBelow?: 'xs' | 'sm' | 'md' | 'lg';   // điểm ngắt mà cột bị ẩn
   readonly sortable?: boolean;
-  readonly priority?: 'high' | 'low';               // 'low' bị ẩn trước khi thu hẹp
-  readonly cell?: TemplateRef<{ $implicit: T }>;
-  readonly value?: (row: T) => string;              // ĐÚNG MỘT trong cell/value; value vẽ thành chữ — cột của seam CORE_SCREEN_EXT
-  // 📐 frozen?: boolean — chưa thi công: DataTable hôm nay chưa dựng công tắc ghim cột
+  readonly identifier?: boolean; // ghim sau cột chọn (nếu có), là th scope="row"
+  readonly grow?: boolean;       // đúng một cột
 }
 ```
 
-> 📐 `EditableColumnDef`, `DataTableSwitches`, `SummaryRow` (dùng cho `EditableGrid`/`DataTable`) chưa có tệp thật trong `src/FE` hôm nay — chữ ký chuyển sang [`fe-ui-conventions-chua-thi-cong.md`](fe-ui-conventions-chua-thi-cong.md).
+Ô của cột không đi theo kiểu cột: dòng không có trường cùng `key` thì nơi dùng khai `ng-template[coreDataGridCell]`; cột thêm qua seam `CORE_SCREEN_EXT` vẽ bằng một mẫu lặp đọc `value(row)` của `ScreenExtColumn` ([`fe-architecture.md`](fe-architecture.md) §2.7).
 
-**Một cột `DataColumnDef` có đúng một trong `cell` và `value`**; thiếu cả hai hay có cả hai thì component ném lỗi lúc dựng cột. `value` dành cho cột thêm qua seam ([`fe-architecture.md`](fe-architecture.md) §2.7). Cột `Table` luôn có `cell`.
+> 📐 `EditableColumnDef` chưa có tệp thật trong `src/FE` hôm nay — chữ ký ở [`fe-ui-conventions-chua-thi-cong.md`](fe-ui-conventions-chua-thi-cong.md).
 
 **Trường cùng nghĩa mang cùng tên và cùng kiểu ở mọi kiểu cột.** Kiểu cột mới, hay trường mới ở một kiểu đã có, chép đúng tên và kiểu của trường cùng nghĩa ở kiểu kia. Không có cổng nào kiểm điều này; người review kiểm.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §9
 
-### Bảy kiểu danh sách lựa chọn
+### Kiểu danh sách lựa chọn
 
-Bảy component nhận mảng lựa chọn; **không** gộp thành một kiểu chung.
+Mỗi component nhận mảng lựa chọn khai kiểu của riêng nó; **không** gộp thành một kiểu chung. Chép theo mã, đối chiếu 2026-11-12: `CoreComboboxOption` — `src/FE/src/app/shared/components/combobox/src/combobox.ts`, chuỗi `export interface CoreComboboxOption<K = string> {`; `CoreSegmentedOption` — `src/FE/src/app/shared/components/segmented/src/segmented.ts`, chuỗi `export interface CoreSegmentedOption<T extends string = string> {`; `FooterLink` — `src/FE/src/app/shared/components/footer/footer.component.ts`, chuỗi `export interface FooterLink {`.
 
 ```typescript
-export interface Option { key: string; label: string; hint?: string }          // Autocomplete
-export interface SegmentOption { value: string; label: string; icon?: string; disabled?: boolean }
-                                            // 📐 icon?, disabled? chưa thi công — kiểu thật ở input.component.ts chỉ có value, label
-// LanguageOption khai ở core/config/core-i18n.ts (fe-architecture.md §2.5), không tệp nào re-export — cùng kiểu với CORE_I18N.languages
-export interface FooterLink { label: string; href: string; external?: boolean }
-
-/** Một trường trong FilterPanel. Seam CORE_SCREEN_EXT chưa nhận trường lọc — lý do hoãn: fe-architecture.md §2.7.
- *  ✅ CÓ THẬT (đối chiếu 2026-10-08): src/FE/src/app/shared/components/filter-panel/filter-panel.component.ts,
- *  chuỗi `export interface FilterField {` — cùng tên trường, cùng tập `kind`; code khai mọi trường `readonly`. */
-export interface FilterField {
-  key: string;
+export interface CoreComboboxOption<K = string> {           // core-combobox — mục không chọn được thì bỏ khỏi mảng, không khoá
+  key: K; label: string;
+  description?: string;                                     // mã, viết tắt — căn cuối dòng, cũng được tìm
+  group?: string;                                           // mục cùng nhóm phải liền nhau trong options
+  keywords?: string;                                        // chỉ để tìm, không hiện
+}
+export interface CoreSegmentedOption<T extends string = string> {   // core-segmented — generic theo kiểu giá trị
+  value: T;
   label: string;
-  kind: 'text' | 'number' | 'date' | 'daterange' | 'select' | 'multiselect' | 'tree' | 'check'
-      | 'autocomplete';
-                                            // 'date' → DatePicker mode='single'; 'daterange' → mode='range'
-                                            // 'autocomplete' → Autocomplete variant='single', tìm qua máy chủ; giá trị là
-                                            //   khoá của mục đã chọn. Kết quả tìm và nhãn vào qua input của FilterPanel, không qua đây
-  options?: ReadonlyArray<SegmentOption>;   // cho 'select' / 'multiselect'
-  nodes?: ReadonlyArray<UiTreeNode>;        // cho 'tree'
-  placeholder?: string;                     // bắt buộc với 'autocomplete' — input bắt buộc của Autocomplete
-  group?: string;                           // trường cùng group xếp chung <fieldset>
+  icon?: CoreIconName;
+  disabled?: boolean;                                       // chỉ option này không chọn được
 }
+// LanguageOption khai ở core/config/core-i18n.ts (fe-architecture.md §2.5), không tệp nào re-export — cùng kiểu với CORE_I18N.languages
+export interface FooterLink { readonly label: string; readonly href: string; readonly external?: boolean }
 ```
 
-> 📐 `TabItem`, `StepItem`, `ChartSeries`, `DateRangePreset` (dùng cho `Tabs`/`Stepper`/`Chart`/`DatePicker` mode `range`) chưa có tệp thật trong `src/FE` hôm nay — chữ ký chuyển sang [`fe-ui-conventions-chua-thi-cong.md`](fe-ui-conventions-chua-thi-cong.md).
+Lối tắt khoảng ngày (`presets`, kiểu `DateRangePreset`) **không có trong mã** — `date-picker` không mang chúng (đối chiếu 2026-11-12); spec còn tả chúng, chờ *Cần chốt* 12 của [`../Design/Components/DatePicker.md`](../Design/Components/DatePicker.md).
 
-### Ba kiểu của khung ứng dụng
+`Tabs` và `Timeline` nhận phần tử con (`app-tab`, `app-timeline-item`), không nhận mảng dữ liệu, nên không có kiểu mục công khai — [`../Design/Components/Tabs.md`](../Design/Components/Tabs.md), [`../Design/Components/Timeline.md`](../Design/Components/Timeline.md).
+
+### Kiểu của khung ứng dụng
+
+`ToastItem` và `ToastRef` khai ở `core/` vì `ToastService` ở đó; component vẽ toast đọc chúng, không ngược lại. 🚧 Hai kiểu đang đổi theo [ADR-0163](../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md) — bốn tone, mọi toast tự tắt, không toast ở lại; khối `ToastItem` và đoạn `ToastRef` dưới chép lại theo mã khi lượt thi công xong (D44) — bảng chuyển tiếp ở ADR đó. Chép theo mã, đối chiếu 2026-11-10: `src/FE/src/app/core/toast/toast.model.ts`, chuỗi `readonly thoiGianTuTatMs: number | null;`; `src/FE/src/app/core/toast/toast.service.ts`, chuỗi `export class ToastRef {`; `src/FE/src/app/shared/components/app-shell/nav-item.ts`, chuỗi `readonly heading?: boolean;`.
 
 ```typescript
-export interface NavItem {                                  // Sidebar — tối đa hai cấp
-  id: string; label: string; icon?: string;
-  route?: string;                                           // bỏ trống = mục chỉ để nhóm
-  children?: ReadonlyArray<NavItem>; disabled?: boolean;
+/** Một mục của app-sidenav (Design/Components/AppShell.md). Khai ở shared/components/app-shell/nav-item.ts. */
+export interface NavItem {                                  // cây tối đa hai cấp; khoá track là vị trí trong mảng, không có id
+  readonly label: string;                                   // đã dịch
+  readonly icon?: IconName;                                 // tên icon ổn định — tên từ máy chủ qua toIconName ở platform/shell
+  readonly link?: string;                                   // mục có children là nút mở/đóng nhóm: link của nó bị bỏ qua
+  readonly exact?: boolean;                                 // so khớp chính xác — trang tổng quan
+  readonly badge?: string | number;
+  readonly children?: readonly NavItem[];
+  readonly heading?: boolean;                               // tiêu đề nhóm, không tương tác
+  readonly disabled?: boolean;                              // tính năng tắt — KHÔNG dùng cho "không có quyền": mục đó máy chủ lọc
+  readonly hint?: string;                                   // lời chú của mục disabled, đã dịch
+}
+
+/** Một toast đang hiện — phần tử của ToastService.danhSach(). Khai ở core/toast/toast.model.ts. */
+export interface ToastItem {
+  readonly id: number;                                      // tăng dần — hai toast trùng nội dung là hai lần hiện
+  readonly severity: 'success' | 'info' | 'warning' | 'danger';
+  readonly summary: string;                                 // đã dịch
+  readonly traceId: string | null;
+  readonly hanhDong: ToastHanhDong | null;                  // { nhan: string; chay: () => void } — chạy tối đa một lần
+  readonly thoiGianTuTatMs: number | null;                  // đã giải ở service; null = không tự tắt
 }
 ```
 
-> 📐 `ToastItem`, `UploadItem` (dùng cho `Toast`/`FileUpload`) chưa có tệp thật trong `src/FE` hôm nay — chữ ký chuyển sang [`fe-ui-conventions-chua-thi-cong.md`](fe-ui-conventions-chua-thi-cong.md).
+`ToastRef` là lớp, không phải interface: mỗi lời gọi `thanhCong`, `thongTin`, `canhBao`, `loi` của `ToastService` trả một `ToastRef` mang `id`, `afterDismissed` — phát đúng một lần lý do ẩn (`'timeout' | 'action' | 'dismiss'`) rồi hoàn tất — và `dismiss()`. Hành vi: [`../Design/Components/Toast.md`](../Design/Components/Toast.md).
+
+> 📐 `UploadItem` (dùng cho `FileUpload`) chưa có tệp thật trong `src/FE` hôm nay — chữ ký ở [`fe-ui-conventions-chua-thi-cong.md`](fe-ui-conventions-chua-thi-cong.md).
 
 Ba luật đi kèm:
 
-1. **`UiMenuItem` và `UiTreeNode` mang tiền tố `Ui`, hai kiểu kia thì không**: `MenuItem` đã là tên entity phía backend ([`be-entity-domain.md`](be-entity-domain.md)), `TreeNode` là tên PrimeNG dùng.
-2. **Không kiểu nào để lọt kiểu của PrimeNG ra ngoài** ([`../Design/COMPONENTS.md`](../Design/COMPONENTS.md) §4 luật 2).
+1. **`UiMenuItem` mang tiền tố `Ui`, các kiểu khác thì không**: `MenuItem` đã là tên entity phía backend ([`be-entity-domain.md`](be-entity-domain.md)). Kiểu nút cây, khi có component nhận cây, cũng mang tiền tố `Ui` (`UiTreeNode`): `TreeNode` là tên chung mà nhiều thư viện cây dùng, nên tên trần dễ trùng khi một thư viện chuyên dụng vào sau.
+2. **Không kiểu nào để lọt kiểu của thư viện UI ra ngoài** ([`../Design/COMPONENTS.md`](../Design/COMPONENTS.md) §4 luật 2).
 3. **Mọi chuỗi hiển thị trong MỌI kiểu ở mục này đã đi qua i18n TRƯỚC khi tới component** — không kiểu nào mang khoá dịch.
+
+Bộ chọn của ba component lớp nổi — `app-dialog`, `app-dialog-confirm`, `app-dialog-layout`, `DialogService`; `app-drawer`, `app-drawer-layout`, `DrawerService`; `[appMenuTriggerFor]`, `[appMenu]`, `[appMenuItem]`, `app-menu-list` — và đủ API của chúng: spec cùng tên dưới [`../Design/Components/`](../Design/Components/). Mục này không chép lại.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §9
 
@@ -847,13 +956,11 @@ Ba luật đi kèm:
 
 | Luật | Nội dung | Mục |
 | --- | --- | --- |
-| F5 | Không import trực tiếp `primeng/*` ngoài allowlist | §2 |
-| F6 | Không hex literal trong SCSS component | §3 |
-| F7 | Không `rgb()`/`rgba()` literal, trừ dạng đọc token | §3.2 |
 | F8 | Template không chứa chữ tiếng Việt | §5 |
 | F9 | Không còn cú pháp Angular cũ | §1.4 |
 | F13 | Mọi `@for` có `track` — `ng build` ép | §1.2 |
 | F23 | Mọi file ngôn ngữ có cùng tập khoá | §5.3 |
 | F58 | Truy vấn độ rộng chỉ qua hai mixin của `_spacing.scss` và tệp phản chiếu điểm ngắt cho TypeScript | §7, §7.1 |
+| F71 | Style chỉ đọc token — không màu literal, không `px` khác `0`, `1`; miễn trừ theo cú pháp `rgb(var(--x) / a)` và theo tệp nêu tên | §3 |
 
 Bảng đầy đủ: [`../RULES.md`](../RULES.md) §7. Nền lý thuyết: [`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md) · [`../wiki-core/fe/05-component-library.md`](../wiki-core/fe/05-component-library.md) · [`../wiki-core/fe/08-i18n.md`](../wiki-core/fe/08-i18n.md).

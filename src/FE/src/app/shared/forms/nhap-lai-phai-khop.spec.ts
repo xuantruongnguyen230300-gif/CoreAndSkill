@@ -19,10 +19,10 @@ describe('nhapLaiPhaiKhop() — validator cấp group, lỗi trên ô nhập l�
     const form = dungForm();
     form.setValue({ moi: 'Moi-12345', nhapLai: 'Moi-54321' });
 
-    expect(form.controls.nhapLai.errors).toEqual({ mismatch: true });
+    expect(form.controls.nhapLai.errors).toStrictEqual({ mismatch: true });
     expect(form.controls.moi.errors).toBeNull();
     expect(form.errors).toBeNull();
-    expect(form.invalid).toBeTrue();
+    expect(form.invalid).toBe(true);
   });
 
   it('khớp → không lỗi, form hợp lệ', () => {
@@ -30,14 +30,14 @@ describe('nhapLaiPhaiKhop() — validator cấp group, lỗi trên ô nhập l�
     form.setValue({ moi: 'Moi-12345', nhapLai: 'Moi-12345' });
 
     expect(form.controls.nhapLai.errors).toBeNull();
-    expect(form.valid).toBeTrue();
+    expect(form.valid).toBe(true);
   });
 
   it('ô nhập lại rỗng → không `mismatch`, chỉ còn `required` của ô', () => {
     const form = dungForm();
     form.setValue({ moi: 'Moi-12345', nhapLai: '' });
 
-    expect(form.controls.nhapLai.errors).toEqual({ required: true });
+    expect(form.controls.nhapLai.errors).toStrictEqual({ required: true });
   });
 
   it('đổi Ô GỐC → tính lại: khớp thì gỡ `mismatch`, lệch lại thì gắn lại', () => {
@@ -48,7 +48,7 @@ describe('nhapLaiPhaiKhop() — validator cấp group, lỗi trên ô nhập l�
     expect(form.controls.nhapLai.errors).toBeNull();
 
     form.controls.moi.setValue('Khac-000');
-    expect(form.controls.nhapLai.errors).toEqual({ mismatch: true });
+    expect(form.controls.nhapLai.errors).toStrictEqual({ mismatch: true });
   });
 
   it('gõ ô nhập lại khi ô gốc CHƯA từng đổi giá trị → vẫn tính ngay', () => {
@@ -56,7 +56,7 @@ describe('nhapLaiPhaiKhop() — validator cấp group, lỗi trên ô nhập l�
 
     form.controls.nhapLai.setValue('Moi-54321');
 
-    expect(form.controls.nhapLai.errors).toEqual({ mismatch: true });
+    expect(form.controls.nhapLai.errors).toStrictEqual({ mismatch: true });
   });
 
   it('giữ lỗi khác đang có trên ô nhập lại (vd `server`) khi ô gốc đổi; `mismatch` đứng sau', () => {
@@ -65,11 +65,14 @@ describe('nhapLaiPhaiKhop() — validator cấp group, lỗi trên ô nhập l�
     form.controls.nhapLai.setErrors({ server: ['câu của máy chủ'] });
 
     form.controls.moi.setValue('Khac-000');
-    expect(form.controls.nhapLai.errors).toEqual({ server: ['câu của máy chủ'], mismatch: true });
-    expect(Object.keys(form.controls.nhapLai.errors ?? {})).toEqual(['server', 'mismatch']);
+    expect(form.controls.nhapLai.errors).toStrictEqual({
+      server: ['câu của máy chủ'],
+      mismatch: true,
+    });
+    expect(Object.keys(form.controls.nhapLai.errors ?? {})).toStrictEqual(['server', 'mismatch']);
 
     form.controls.moi.setValue('Moi-12345');
-    expect(form.controls.nhapLai.errors).toEqual({ server: ['câu của máy chủ'] });
+    expect(form.controls.nhapLai.errors).toStrictEqual({ server: ['câu của máy chủ'] });
   });
 
   it('reset form → hết `mismatch`', () => {
@@ -78,7 +81,7 @@ describe('nhapLaiPhaiKhop() — validator cấp group, lỗi trên ô nhập l�
 
     form.reset();
 
-    expect(form.controls.nhapLai.hasError('mismatch')).toBeFalse();
+    expect(form.controls.nhapLai.hasError('mismatch')).toBe(false);
   });
 
   it('khoá `mismatch` → `fieldErrorText` ra câu của `loi.CORE.CLIENT.VALIDATION_MISMATCH`', () => {
@@ -98,6 +101,6 @@ describe('nhapLaiPhaiKhop() — validator cấp group, lỗi trên ô nhập l�
           { moi: new FormControl(''), nhapLai: new FormControl('') },
           { validators: nhapLaiPhaiKhop('moi', 'goLai') },
         ),
-    ).toThrowError(/"goLai"/);
+    ).toThrow(/"goLai"/);
   });
 });

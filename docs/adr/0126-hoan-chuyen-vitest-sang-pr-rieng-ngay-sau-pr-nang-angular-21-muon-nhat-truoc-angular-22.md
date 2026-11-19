@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0126 — Hoãn việc chuyển bộ chạy test FE sang Vitest ra khỏi đợt nâng Angular 21: làm ở PR riêng ngay sau khi PR nâng cấp hợp nhất, muộn nhất trước khi nâng Angular 22
 
-> **Trạng thái:** Đã chấp nhận (2026-11-06)
+> **Trạng thái:** Đã chấp nhận (2026-11-06) · Bổ sung bởi [ADR-0130](0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md) (2026-11-09)
 
 ## Bối cảnh
 

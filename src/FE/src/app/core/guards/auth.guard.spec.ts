@@ -72,7 +72,7 @@ describe('authGuard', () => {
     const ketQua = TestBed.runInInjectionContext(() =>
       authGuard({} as never, { url: '/ho-so' } as never),
     );
-    expect(ketQua).toBeTrue();
+    expect(ketQua).toBe(true);
   });
 
   it('chưa đăng nhập → UrlTree về /dang-nhap kèm returnUrl bằng chính URL đang gõ', () => {
@@ -103,6 +103,7 @@ function dat(auth: AuthService, daDangNhap: boolean): void {
     preferredLanguage: 'vi',
     tenantCode: 'T',
     tenantName: 'T',
+    workingTenant: false,
     quyen: [],
   };
   (auth as unknown as { _nguoiDung: { set: (v: NguoiDungHienTai) => void } })['_nguoiDung'].set(

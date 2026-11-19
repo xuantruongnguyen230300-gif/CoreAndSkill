@@ -61,9 +61,11 @@ describe('HopTaoNguoiDungComponent — focus về ô sai đầu tiên khi bấm 
     });
     fixture.componentRef.setInput('loiChung', null);
     fixture.componentRef.setInput('dangLuu', false);
-    fixture.componentRef.setInput('coQuyenGanVaiTro', false);
+    fixture.componentRef.setInput('chuaCoVaiTro', false);
+    fixture.componentRef.setInput('coQuyenTaoVaiTro', true);
     fixture.componentRef.setInput('vaiTro', VAI_TRO_TRONG);
     fixture.componentRef.setInput('lanGuiSai', 0);
+    fixture.componentRef.setInput('hienThiXacNhanHuy', false);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -75,8 +77,7 @@ describe('HopTaoNguoiDungComponent — focus về ô sai đầu tiên khi bấm 
   }
 
   /**
-   * Chờ điều kiện đúng. PrimeNG 21 thoát phần tử bằng hoạt ảnh CSS thật (lớp `p-leave-to`, gỡ khỏi
-   * DOM khi `transitionend`), không còn gỡ đồng bộ như bản 20 — nên không thể đo ngay sau `onDinh`.
+   * Chờ điều kiện đúng — lớp nổi dựng và gỡ sau một nhịp vẽ, nên không đo ngay sau `onDinh`.
    */
   async function choDen(dieuKien: () => boolean, toiDaMs = 2000): Promise<void> {
     const batDau = Date.now();
@@ -88,11 +89,14 @@ describe('HopTaoNguoiDungComponent — focus về ô sai đầu tiên khi bấm 
 
   async function bamGuiSai(lan: number): Promise<void> {
     form.markAllAsTouched();
+    // `aria-invalid` của ô suy từ chuỗi lỗi truyền vào field (FormField.md, hàng 8 của danh sách hành vi),
+    // không từ control: câu lỗi của trang chỉ có ở ô đang sai — ở đây suy từ validator của form dựng sẵn.
+    const loi = (c: { invalid: boolean }): string | null => (c.invalid ? 'Bắt buộc' : null);
     fixture.componentRef.setInput('loiTruong', {
-      userName: 'Bắt buộc',
-      email: 'Bắt buộc',
-      fullName: 'Bắt buộc',
-      tempPassword: 'Bắt buộc',
+      userName: loi(form.controls.userName),
+      email: loi(form.controls.email),
+      fullName: loi(form.controls.fullName),
+      tempPassword: loi(form.controls.tempPassword),
       roleIds: null,
     });
     fixture.componentRef.setInput('lanGuiSai', lan);
@@ -118,8 +122,8 @@ describe('HopTaoNguoiDungComponent — focus về ô sai đầu tiên khi bấm 
     expect(document.activeElement).toBe(o);
     o.dispatchEvent(new Event('blur'));
     await veLai();
-    expect(form.controls['userName'].touched).toBeFalse();
-    expect(o.hasAttribute('aria-invalid')).toBeFalse();
+    expect(form.controls['userName'].touched).toBe(false);
+    expect(o.hasAttribute('aria-invalid')).toBe(false);
   });
 
   it('lanGuiSai còn 0 → không tự kéo focus dù form đang sai', async () => {
@@ -156,15 +160,28 @@ describe('HopTaoNguoiDungComponent — lỗi của ô "Vai trò" (users.md §5 t
     });
     fixture.componentRef.setInput('loiChung', null);
     fixture.componentRef.setInput('dangLuu', false);
-    fixture.componentRef.setInput('coQuyenGanVaiTro', true);
+    fixture.componentRef.setInput('chuaCoVaiTro', false);
+    fixture.componentRef.setInput('coQuyenTaoVaiTro', true);
     fixture.componentRef.setInput('vaiTro', VAI_TRO_TRONG);
     fixture.componentRef.setInput('lanGuiSai', 0);
+    fixture.componentRef.setInput('hienThiXacNhanHuy', false);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const loi = document.getElementById('nd-tao-vai-tro-error');
+    // Dòng lỗi là thông điệp trạng thái `error` của `core-form-field` bọc ô (Fiori value state; ô mang `aria-invalid`,
+    // `aria-describedby` trỏ thông điệp); vừa xuất hiện thì đọc lên một lần qua `role="alert"` của chính dòng đó
+    // (FormField.md, ngoại lệ so với Fiori hàng 1 — NL-472), như các form khác.
+    const loi = document
+      .querySelector('[role="combobox"]')
+      ?.closest('core-form-field')
+      ?.querySelector<HTMLElement>('.core-form-field__message[data-status="error"]');
     expect(loi?.textContent).toContain('Tối đa 50 phần tử.');
+    expect(loi?.getAttribute('data-status')).toBe('error');
     expect(loi?.getAttribute('role')).toBe('alert');
+    expect(
+      document.querySelector('[role="combobox"]')?.getAttribute('aria-describedby') ?? '',
+      'ô Vai trò trỏ tới câu lỗi của nó',
+    ).toContain(loi!.id);
   });
 });
 
@@ -174,7 +191,7 @@ describe('HopTaoNguoiDungComponent — lỗi của ô "Vai trò" (users.md §5 t
  * phải một câu mất kết nối cố định cho mọi lỗi.
  */
 describe('HopTaoNguoiDungComponent — lớp nổi ô "Vai trò" hiện câu lỗi của lần tìm', () => {
-  it('vaiTro().error mang câu → errorTemplate hiện đúng câu đó', async () => {
+  it('vaiTro().error mang câu → khối lỗi cạnh ô hiện đúng câu đó', async () => {
     await TestBed.configureTestingModule({
       imports: [HopTaoNguoiDungComponent],
       providers: [
@@ -198,13 +215,15 @@ describe('HopTaoNguoiDungComponent — lớp nổi ô "Vai trò" hiện câu l�
     });
     fixture.componentRef.setInput('loiChung', null);
     fixture.componentRef.setInput('dangLuu', false);
-    fixture.componentRef.setInput('coQuyenGanVaiTro', true);
+    fixture.componentRef.setInput('chuaCoVaiTro', false);
+    fixture.componentRef.setInput('coQuyenTaoVaiTro', true);
     fixture.componentRef.setInput('vaiTro', { ...VAI_TRO_TRONG, error: 'Câu lỗi của lần tìm.' });
     fixture.componentRef.setInput('lanGuiSai', 0);
+    fixture.componentRef.setInput('hienThiXacNhanHuy', false);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const loi = document.querySelector('.hop-tao-nguoi-dung__loi-tim');
+    const loi = document.querySelector('.hop-tao-nguoi-dung__loi-tim [role="alert"]');
     expect(loi?.textContent?.trim()).toBe('Câu lỗi của lần tìm.');
   });
 });

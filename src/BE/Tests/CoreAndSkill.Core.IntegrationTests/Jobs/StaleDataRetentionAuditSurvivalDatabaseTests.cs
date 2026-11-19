@@ -58,7 +58,6 @@ public sealed class StaleDataRetentionAuditSurvivalDatabaseTests : IAsyncLifetim
     // core.tenant đứng CUỐI — và đó là câu lệnh phải vỡ, vì core.audit_log vẫn giữ đơn vị lại.
     private static readonly string[] TenantPurgeStatements =
     [
-        "DELETE FROM core.menu_item_role WHERE tenant_id = @t",
         "DELETE FROM core.menu_item WHERE tenant_id = @t",
         "DELETE FROM core.role_permission WHERE tenant_id = @t",
         "DELETE FROM core.app_user_role WHERE tenant_id = @t",

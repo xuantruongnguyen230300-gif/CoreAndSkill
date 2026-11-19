@@ -1,0 +1,115 @@
+<app-trung-bay-muc
+  ma="layout"
+  tieuDe="Layout"
+  moTa="Năm thành phần bố cục thuần trình bày: core-stack, core-inline, core-grid, [coreSpan] và [coreFill]. Mỗi ô là một khối đồng màu để thấy khe, trục và số cột; không tương tác."
+>
+  <app-trung-bay-hang tieuDe="core-stack — khe theo bậc và căn trục ngang">
+    @for (k of khe; track k) {
+      <app-trung-bay-mau [nhan]="'core-stack · gap=' + k">
+        <core-stack [gap]="k"
+          ><div class="o">1</div>
+          <div class="o">2</div>
+          <div class="o">3</div></core-stack
+        >
+      </app-trung-bay-mau>
+    }
+    @for (a of canhStack; track a) {
+      <app-trung-bay-mau [nhan]="'core-stack · align=' + a">
+        <div class="khung">
+          <core-stack gap="sm" [align]="a">
+            <div class="o">1</div>
+            <div class="o o--rong">2</div>
+            <div class="o">3</div>
+          </core-stack>
+        </div>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="core-inline — dàn hàng, xuống dòng">
+    @for (j of canhNgang; track j) {
+      <app-trung-bay-mau [nhan]="'core-inline · justify=' + j" rong>
+        <core-inline [justify]="j" gap="sm"
+          ><div class="o">1</div>
+          <div class="o">2</div>
+          <div class="o">3</div></core-inline
+        >
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="core-inline · align=baseline" rong>
+      <core-inline align="baseline" gap="md">
+        <div class="o o--cao">1</div>
+        <div class="o">2</div>
+      </core-inline>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Mặc định: xuống dòng khi hết chỗ" rong>
+      <div class="khung khung--hep">
+        <core-inline gap="sm"
+          ><div class="o">1</div>
+          <div class="o">2</div>
+          <div class="o">3</div>
+          <div class="o">4</div>
+          <div class="o">5</div>
+          <div class="o">6</div>
+          <div class="o">7</div>
+          <div class="o">8</div></core-inline
+        >
+      </div>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="core-inline · wrap=false" rong>
+      <div class="khung khung--hep">
+        <core-inline gap="sm" [wrap]="false"
+          ><div class="o">1</div>
+          <div class="o">2</div>
+          <div class="o">3</div>
+          <div class="o">4</div>
+          <div class="o">5</div>
+          <div class="o">6</div>
+          <div class="o">7</div>
+          <div class="o">8</div></core-inline
+        >
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="core-grid và [coreSpan] — theo bề rộng của chính lưới">
+    @for (c of cot; track c) {
+      <app-trung-bay-mau [nhan]="'core-grid · columns=' + c" rong>
+        <core-grid [columns]="c" gap="sm">
+          @for (i of sauO; track i) {
+            <div class="o">{{ i }}</div>
+          }
+        </core-grid>
+      </app-trung-bay-mau>
+    }
+    @for (m of coToiThieu; track m) {
+      <app-trung-bay-mau [nhan]="'core-grid · columns=auto · minItem=' + m" rong>
+        <core-grid columns="auto" [minItem]="m" gap="sm">
+          @for (i of sauO; track i) {
+            <div class="o">{{ i }}</div>
+          }
+        </core-grid>
+      </app-trung-bay-mau>
+    }
+    <app-trung-bay-mau nhan="coreSpan" rong>
+      <core-grid gap="sm">
+        <div class="o" [coreSpan]="8">8</div>
+        <div class="o" [coreSpan]="4">4</div>
+        <div class="o" coreSpan="full">full</div>
+        <div class="o" [coreSpan]="{ base: 12, md: 6 }">12 → 6</div>
+        <div class="o" [coreSpan]="{ base: 12, md: 6 }">12 → 6</div>
+      </core-grid>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="[coreFill] — chiếm phần chiều cao còn lại">
+    <app-trung-bay-mau nhan="coreFill" rong>
+      <div class="khung khung--cao">
+        <core-stack gap="sm" coreFill>
+          <div class="o">Phần đầu</div>
+          <div class="o o--lap" coreFill>Ô coreFill chiếm phần còn lại của khung cao cố định</div>
+        </core-stack>
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

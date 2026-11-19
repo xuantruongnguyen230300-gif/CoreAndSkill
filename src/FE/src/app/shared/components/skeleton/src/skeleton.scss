@@ -1,0 +1,116 @@
+// Design/Components/Skeleton.md — khối giữ chỗ đúng hình dạng nội dung sắp có; nhịp mờ chậm chỉ `opacity`
+// (`--core-motion-duration-pulse`, tới `--core-opacity-pulse`). Giảm chuyển động thì ĐỨNG YÊN: host không mang
+// `data-core-loop`, nên rơi vào khối giảm chuyển động toàn cục. Không bóng, không `backdrop-filter`.
+@use '../token' as tp;
+
+@layer core.components {
+  .core-skeleton {
+    --_width: 100%;
+    --_bg: #{tp.$bg};
+
+    display: block;
+    inline-size: var(--_width);
+    max-inline-size: 100%;
+    animation: core-skeleton-pulse var(--core-motion-duration-pulse)
+      var(--core-motion-ease-standard) infinite;
+  }
+
+  // Nằm trong lớp nổi (menu `loading`, hộp thoại đang tải): bậc nền giữ chỗ riêng của lớp nổi. Mọi lớp nổi đi qua CDK
+  // nên là con của `.cdk-overlay-container` — cùng cách `button`, `form-field`, `combobox` nhận ra lớp nổi; skeleton không
+  // cần biết lớp nào bao nó và cha không ghi token của skeleton (ADR-0133).
+  :where(.cdk-overlay-container) .core-skeleton {
+    --_bg: #{tp.$bg-raised};
+  }
+
+  .core-skeleton[data-width='long'] {
+    --_width: 75%;
+  }
+
+  .core-skeleton[data-width='medium'] {
+    --_width: 50%;
+  }
+
+  .core-skeleton[data-width='short'] {
+    --_width: 25%;
+  }
+
+  // Text: mỗi dòng một thanh cao `$height`, căn giữa trong một dòng chữ thật (1lh), nên n dòng cao bằng n dòng thật.
+  .core-skeleton[data-variant='text'] {
+    display: grid;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-skeleton__line {
+    display: block;
+    block-size: tp.$height;
+    margin-block: calc((1lh - #{tp.$height}) / 2);
+    border-radius: tp.$radius;
+    background: var(--_bg);
+  }
+
+  .core-skeleton[data-lines='multi'] .core-skeleton__line:last-child {
+    inline-size: 60%;
+  }
+
+  // Heading: một thanh theo cỡ tiêu đề; `full` ở đây là độ dài tiêu đề thường gặp, không phải cả dòng.
+  .core-skeleton[data-variant='heading'] {
+    font: var(--core-typography-heading-md-weight) var(--core-typography-heading-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    block-size: 0.8em;
+    margin-block: calc((1lh - 0.8em) / 2);
+    border-radius: tp.$radius;
+    background: var(--_bg);
+  }
+
+  .core-skeleton[data-variant='heading'][data-width='full'] {
+    --_width: 40%;
+  }
+
+  .core-skeleton[data-variant='block'] {
+    block-size: tp.$block-height;
+    border-radius: tp.$radius;
+    background: var(--_bg);
+  }
+
+  .core-skeleton[data-variant='control'] {
+    block-size: tp.$control-height;
+    border-radius: tp.$radius;
+    background: var(--_bg);
+  }
+
+  .core-skeleton[data-variant='circle'] {
+    --_size: #{tp.$circle-md};
+
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    border-radius: tp.$radius-circle;
+    background: var(--_bg);
+  }
+
+  .core-skeleton[data-variant='circle'][data-size='sm'] {
+    --_size: #{tp.$circle-sm};
+  }
+
+  .core-skeleton[data-variant='circle'][data-size='lg'] {
+    --_size: #{tp.$circle-lg};
+  }
+
+  @keyframes core-skeleton-pulse {
+    50% {
+      opacity: var(--core-opacity-pulse);
+    }
+  }
+
+  // Chế độ màu cưỡng bức: mọi khối có viền `GrayText` để còn thấy.
+  @media (forced-colors: active) {
+    .core-skeleton__line,
+    .core-skeleton[data-variant='heading'],
+    .core-skeleton[data-variant='block'],
+    .core-skeleton[data-variant='control'],
+    .core-skeleton[data-variant='circle'] {
+      border: var(--core-border-width-default) solid GrayText;
+    }
+  }
+}

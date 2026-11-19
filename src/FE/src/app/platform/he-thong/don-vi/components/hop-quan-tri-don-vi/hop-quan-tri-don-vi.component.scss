@@ -1,0 +1,10 @@
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK nên chủ của nó không được chiếm khe của cột flex chứa nó
+// (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}
+
+// Thân hộp thoại "Tạo quản trị mới": vùng báo lỗi chung (`aria-live`, luôn có mặt) chỉ chiếm chỗ khi có `Alert`.
+.hop-quan-tri-don-vi__bao-loi:not(:empty) {
+  margin-block-end: var(--core-space-gap-md);
+}

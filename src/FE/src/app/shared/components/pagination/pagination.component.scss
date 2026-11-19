@@ -1,0 +1,214 @@
+// Design/Components/Pagination.md — thanh cao tối thiểu cố định, nút số bề rộng cố định, dãy đúng bảy ô từ tám
+// trang: đổi trang không dời thanh. Gộp theo truy vấn vùng chứa (hằng của component, DESIGN.md §6.3). Chuyển động
+// chỉ `transform`, `opacity`; hover đổi nền tức thì (ADR-0146 quyết định 9, ADR-0149 quyết định 8).
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    display: block;
+    container-type: inline-size;
+    // Icon trong nút phân trang: bậc `sm` (DESIGN.md §6.2) — gán bí danh, không đọc token của `icon`.
+    --core-icon-size: var(--core-size-icon-sm);
+  }
+
+  .thanh {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--core-space-gap-xl);
+    min-block-size: tp.$height;
+    padding-inline: var(--core-space-inset-md);
+    color: var(--core-color-text-default);
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .khoang,
+  .nhan,
+  .trang-hep {
+    white-space: nowrap;
+  }
+
+  .nhan {
+    color: var(--core-color-text-subtle);
+  }
+
+  .cum,
+  .co-trang,
+  .toi-trang,
+  .dieu-huong,
+  .day {
+    display: flex;
+    align-items: center;
+    gap: tp.$gap;
+  }
+
+  .cum {
+    gap: var(--core-space-gap-xl);
+  }
+
+  .nut,
+  .chon,
+  .o-nhap {
+    box-sizing: border-box;
+    block-size: tp.$item-size;
+    border-radius: var(--core-radius-control);
+    color: var(--core-color-text-default);
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: tp.$item-size;
+    padding-block: 0;
+    padding-inline: var(--core-space-inset-md);
+    border: 0;
+    background-color: var(--core-color-bg-subtle);
+    cursor: pointer;
+    transition-property: transform, opacity;
+    transition-duration: var(--core-motion-duration-fast);
+    transition-timing-function: var(--core-motion-ease-standard);
+  }
+
+  .nut--icon {
+    inline-size: tp.$item-size;
+    padding-inline: 0;
+  }
+
+  .o {
+    inline-size: tp.$item-width;
+    padding-inline: 0;
+  }
+
+  .o--luoc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--core-color-text-subtle);
+  }
+
+  .nut[aria-current='page'] {
+    background-color: tp.$current-bg;
+    color: tp.$current-text;
+    // "Đậm": cùng độ đậm của vai tiêu đề nhỏ nhất — DESIGN.md §12.3 không có vai độ đậm riêng cho nút.
+    font-weight: var(--core-typography-heading-xs-weight);
+  }
+
+  @media (hover: hover) {
+    .nut:not([aria-disabled='true'], [aria-current='page']):hover {
+      background-color: var(--core-color-bg-subtle-hover);
+    }
+  }
+
+  .nut:not([aria-disabled='true']):active {
+    transform: scale(var(--core-motion-scale-pressed));
+    opacity: var(--core-opacity-pressed);
+  }
+
+  .nut[aria-disabled='true'] {
+    opacity: var(--core-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  // Ô chọn cỡ trang: `<select>` gốc bỏ mũi tên của trình duyệt (`appearance: none`), mũi tên là icon của Core đặt ở mép
+  // phải với cùng đệm ngang như chữ ở mép trái; đệm phải chừa chỗ cho icon để chữ không chạy xuống dưới nó.
+  .chon-khung {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .chon {
+    padding-block: 0;
+    padding-inline: var(--core-space-inset-md)
+      calc(var(--core-space-inset-md) + var(--core-icon-size) + var(--core-space-gap-xs));
+    border: var(--core-border-width-default) solid transparent;
+    background-color: var(--core-color-bg-input);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .chon-mui {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--core-space-inset-md);
+    margin-block: auto;
+    block-size: var(--core-icon-size);
+    color: var(--core-color-text-default);
+    pointer-events: none;
+  }
+
+  .chon[aria-disabled='true'] + .chon-mui {
+    opacity: var(--core-opacity-disabled);
+  }
+
+  .o-nhap {
+    inline-size: tp.$jump-width;
+    padding: 0;
+    border: var(--core-border-width-default) solid transparent;
+    background-color: var(--core-color-bg-input);
+    text-align: center;
+    appearance: textfield;
+  }
+
+  .o-nhap::-webkit-inner-spin-button,
+  .o-nhap::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .o-nhap:focus {
+    border-color: var(--core-color-border-input-focus);
+    background-color: var(--core-color-bg-input-focus);
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-halo-width) var(--core-color-border-input-focus-halo);
+  }
+
+  .o-nhap::placeholder {
+    color: var(--core-color-text-subtle);
+  }
+
+  .chon[aria-disabled='true'],
+  .o-nhap[aria-disabled='true'] {
+    opacity: var(--core-opacity-disabled);
+  }
+
+  .trang-hep {
+    display: none;
+    padding-inline: var(--core-space-inset-xs);
+  }
+
+  @container (max-width: 820px) {
+    .nut--bien,
+    .day,
+    .toi-trang {
+      display: none;
+    }
+
+    .trang-hep {
+      display: inline;
+    }
+  }
+
+  @container (max-width: 520px) {
+    .co-trang {
+      display: none;
+    }
+
+    // Nhãn chữ của Trước, Sau ẩn thị giác nhưng còn trong cây accessibility (tên đọc lên của nút).
+    .chu {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

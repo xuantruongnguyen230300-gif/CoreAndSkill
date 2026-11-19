@@ -1,34 +1,37 @@
-<ng-template #mau let-nd let-compact="compact">
-  @if (coSua() && !compact) {
-    <app-icon-button
-      icon="pencil"
-      size="sm"
+<!-- Screens/10 §Sơ đồ bố cục, cột hành động: nút Sửa (icon) + nút tràn ⋯ — như nhau ở mọi bề rộng; bảng hẹp thì lưới
+     cuộn ngang, cột này ghim phải. -->
+<ng-template #mau let-nd>
+  @if (coSua()) {
+    <button
+      coreIconButton
       variant="ghost"
-      [ariaLabel]="'nguoiDung.hanhDong.suaDong' | translate: { tenDangNhap: nd.userName }"
-      (clicked)="moSua(nd)"
-    />
+      size="sm"
+      [attr.aria-label]="'nguoiDung.hanhDong.suaDong' | translate: { tenDangNhap: nd.userName }"
+      [coreTooltip]="'nguoiDung.hanhDong.suaDong' | translate: { tenDangNhap: nd.userName }"
+      (click)="moSua(nd)"
+    >
+      <core-icon name="edit" />
+    </button>
   }
-  @let muc = mucMenu(nd, compact);
+  @let muc = mucMenu(nd);
   @if (muc.length > 0) {
-    <app-icon-button
-      icon="ellipsis-v"
-      size="sm"
+    <button
+      coreIconButton
       variant="ghost"
-      haspopup="menu"
-      [expanded]="mucMoMenuId() === nd.id"
-      [ariaLabel]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
-      (click)="onMoMenu($event, nd)"
-    />
-    <app-menu
-      [open]="mucMoMenuId() === nd.id"
-      [anchorEvent]="suKienMoMenu()"
-      [items]="muc"
       size="sm"
-      [header]="nd.userName"
-      [ariaLabel]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
-      (selected)="onChonMenu($event, nd)"
-      (openChange)="onDongMenu(nd.id)"
-    />
+      [coreMenuTriggerFor]="menuDong"
+      [attr.aria-label]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
+      [coreTooltip]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
+    >
+      <core-icon name="overflow" />
+    </button>
+    <ng-template #menuDong>
+      <core-menu-list
+        [items]="muc"
+        [ariaLabel]="'nguoiDung.menu.moMenu' | translate: { tenDangNhap: nd.userName }"
+        (selected)="onChonMenu($event, nd)"
+      />
+    </ng-template>
   }
 </ng-template>
 
@@ -41,35 +44,20 @@
   [loiChung]="hop.loiHop()"
   [dangGui]="hop.dangGui()"
   [lanGuiSai]="hop.lanGuiSai()"
+  [kieuVaiTro]="kieuVaiTro()"
+  [vaiTro]="ganVaiTro.vaiTroChon()"
+  [vaiTroDirty]="ganVaiTro.dirty()"
+  [heThongCuaMinh]="ganVaiTro.heThongCuaMinh()"
+  [vaiTroHienCo]="vaiTroHienCo()"
   (submitted)="guiSua()"
   (closed)="dongHop()"
   (dismissAttempted)="hop.onDismissAttempted()"
   (thuLai)="thuLaiSauXungDot()"
-/>
-
-<app-hop-gan-vai-tro
-  [hienThi]="hop.hopDangMo() === 'gan-vai-tro'"
-  [tenDangNhap]="tenDangNhap()"
-  [dirty]="ganVaiTro.dirty()"
-  [vaiTro]="{
-    options: ganVaiTro.timVaiTro.options(),
-    loading: ganVaiTro.timVaiTro.loading(),
-    error: ganVaiTro.timVaiTro.error(),
-    selected: ganVaiTro.dangChon(),
-  }"
-  [heThongCuaMinh]="ganVaiTro.heThongCuaMinh()"
-  [xungDot]="hop.xungDot()"
-  [loiChung]="hop.loiHop()"
-  [dangGui]="hop.dangGui()"
-  (submitted)="guiGanVaiTro()"
-  (closed)="dongHop()"
-  (dismissAttempted)="hop.onDismissAttempted()"
-  (thuLai)="thuLaiSauXungDot()"
   (timKiem)="ganVaiTro.timKiem($event)"
-  (chon)="ganVaiTro.chon($event)"
+  (chon)="chonVaiTro($event)"
 />
 
-<app-confirm-dialog
+<core-dialog-confirm
   [open]="hop.hopXacNhanGo() !== null"
   severity="warning"
   [title]="
@@ -97,7 +85,20 @@
   (thuLai)="thuLaiSauXungDot()"
 />
 
-<app-confirm-dialog
+<!-- Buộc đăng xuất (ADR-0160): mức warning, nút xác nhận nhấn mạnh; lỗi hiện trong chính hộp. -->
+<core-dialog-confirm
+  [open]="hop.hienThiXacNhanBuocDangXuat()"
+  severity="warning"
+  [title]="'nguoiDung.buocDangXuat.tieuDe' | translate: { tenDangNhap: tenDangNhap() }"
+  [message]="'nguoiDung.buocDangXuat.moTa' | translate"
+  [confirmLabel]="'nguoiDung.buocDangXuat.xacNhan' | translate"
+  [loading]="hop.dangGui()"
+  [error]="hop.loiHop()"
+  (confirmed)="xacNhanBuocDangXuat()"
+  (cancelled)="hop.huyXacNhanBuocDangXuat()"
+/>
+
+<core-dialog-confirm
   [open]="hop.hienThiXacNhanKhoa()"
   severity="warning"
   [title]="'nguoiDung.khoa.tieuDe' | translate: { tenDangNhap: tenDangNhap() }"
@@ -109,8 +110,21 @@
   (cancelled)="hop.huyXacNhanKhoa()"
 />
 
+<!-- Xoá: mức `danger`, nút xác nhận `danger`; lỗi trong chính hộp (Screens/10 *Xoá một người dùng*). -->
+<core-dialog-confirm
+  [open]="hop.hienThiXacNhanXoa()"
+  severity="danger"
+  [title]="'nguoiDung.xoa.tieuDe' | translate: { tenDangNhap: tenDangNhap() }"
+  [message]="'nguoiDung.xoa.moTa' | translate"
+  [confirmLabel]="'nguoiDung.xoa.xacNhan' | translate"
+  [loading]="hop.dangGui()"
+  [error]="hop.loiHop()"
+  (confirmed)="xacNhanXoa()"
+  (cancelled)="huyXacNhanXoa()"
+/>
+
 <!-- Dùng chung cho các hộp form phía trên — chỉ một hộp mở tại một thời điểm (hopDangMo). -->
-<app-confirm-dialog
+<core-dialog-confirm
   [open]="hop.hienThiXacNhanHuy()"
   severity="ask"
   [title]="'chung.roiTrang.tieuDe' | translate"

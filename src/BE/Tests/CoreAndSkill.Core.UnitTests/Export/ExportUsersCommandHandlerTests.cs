@@ -186,6 +186,118 @@ public class ExportUsersCommandHandlerTests
         _writers.Format.ShouldBe(TabularFormat.Xlsx);
     }
 
+    // ---- Cột xuất (ADR-0135, luật B37) --------------------------------------------------------
+
+    private async Task<ExportFile> ExportWithColumns(params string[]? columns)
+    {
+        _users.CountAsync(default!, default).ReturnsForAnyArgs(2);
+        _users.StreamAsync(default!, default, default).ReturnsForAnyArgs(Stream(User("an", false, "Admin", "Kế toán"), User("binh", true)));
+        return (await Handler().Handle(new ExportUsersCommand(Columns: columns), default)).Value;
+    }
+
+    private AuditEntry SingleAuditEntry() => (AuditEntry)_audit.ReceivedCalls().Single().GetArguments()[0]!;
+
+    [Fact]
+    public async Task WriteTo_WithColumns_WritesOnlyThoseColumns_InTheOrderSent()
+    {
+        var file = await ExportWithColumns("email", "userName", "status");
+        await WriteAsync(file);
+
+        _writers.Rows[0].ShouldBe(["Email", "UserName", "Status"]);
+        _writers.Rows[1].ShouldBe(["an@vd.vn", "an", "active"]);
+        _writers.Rows[2].ShouldBe(["binh@vd.vn", "binh", "locked"]);
+    }
+
+    [Fact]
+    public async Task WriteTo_WithColumnsInReverseOfTheDefaultOrder_KeepsTheOrderSent()
+    {
+        var file = await ExportWithColumns([.. UsersListAllowlists.ExportColumns.Reverse()]);
+        await WriteAsync(file);
+
+        _writers.Rows[0].ShouldBe(["CreatedAt", "Status", "Roles", "Email", "FullName", "UserName"]);
+        _writers.Rows[1].ShouldBe([Now.ToString("O"), "active", "Admin; Kế toán", "an@vd.vn", "Họ an", "an"]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WriteTo_WithoutColumns_WritesEveryColumn_AsBefore(bool emptyList)
+    {
+        var file = await ExportWithColumns(emptyList ? Array.Empty<string>() : null);
+        await WriteAsync(file);
+
+        _writers.Rows[0].ShouldBe(["UserName", "FullName", "Email", "Roles", "Status", "CreatedAt"]);
+        _writers.Rows[1].ShouldBe(["an", "Họ an", "an@vd.vn", "Admin; Kế toán", "active", Now.ToString("O")]);
+    }
+
+    [Fact]
+    public async Task Handle_TheAuditRowListsTheColumnsActuallyWritten_InFileOrder()
+    {
+        await ExportWithColumns("fullName", "userName");
+
+        using var after = JsonDocument.Parse(SingleAuditEntry().AfterValueJson!);
+        after.RootElement.GetProperty("columns").EnumerateArray().Select(e => e.GetString()).ShouldBe(["fullName", "userName"]);
+    }
+
+    [Fact]
+    public async Task Handle_WithoutColumns_TheAuditRowListsTheDefaultColumns()
+    {
+        await ExportWithColumns(null);
+
+        using var after = JsonDocument.Parse(SingleAuditEntry().AfterValueJson!);
+        after.RootElement.GetProperty("columns").EnumerateArray().Select(e => e.GetString()).ShouldBe(UsersListAllowlists.ExportColumns);
+    }
+
+    [Fact]
+    public void ExportColumnsAllowlist_IsTheSixColumnsOfTheCard_InTheDefaultOrder()
+        => UsersListAllowlists.ExportColumns.ShouldBe(["userName", "fullName", "email", "roles", "status", "createdAt"]);
+
+    [Fact]
+    public async Task Handle_EveryAllowlistedColumn_HasAHeaderAndAValue()
+    {
+        // Ghim allowlist và bảng ánh xạ của handler khớp nhau — thêm khoá vào allowlist mà quên bảng ánh xạ là KeyNotFound lúc xuất.
+        var file = await ExportWithColumns([.. UsersListAllowlists.ExportColumns]);
+        await WriteAsync(file);
+
+        _writers.Rows[0].Count.ShouldBe(UsersListAllowlists.ExportColumns.Length);
+    }
+
+    [Theory]
+    [InlineData("password")]
+    [InlineData("id")]
+    [InlineData("UserName")]
+    [InlineData("")]
+    public void Validator_AColumnOutsideTheAllowlist_IsFormatError_OnColumns(string key)
+    {
+        var result = new ExportUsersCommandValidator().Validate(new ExportUsersCommand(Columns: ["userName", key]));
+
+        result.IsValid.ShouldBeFalse();
+        var error = result.Errors.ShouldHaveSingleItem();
+        error.PropertyName.ShouldBe("Columns");
+        error.ErrorCode.ShouldBe(CommonErrors.Format.Code);
+    }
+
+    [Fact]
+    public void Validator_ARepeatedColumn_IsFormatError_OnColumns()
+    {
+        var result = new ExportUsersCommandValidator().Validate(new ExportUsersCommand(Columns: ["email", "userName", "email"]));
+
+        var error = result.Errors.ShouldHaveSingleItem();
+        error.PropertyName.ShouldBe("Columns");
+        error.ErrorCode.ShouldBe(CommonErrors.Format.Code);
+    }
+
+    [Fact]
+    public void Validator_ColumnsInAnyOrderFromTheAllowlist_AreValid_AsAreNullAndEmpty()
+    {
+        var validator = new ExportUsersCommandValidator();
+
+        validator.Validate(new ExportUsersCommand(Columns: ["createdAt", "userName"])).IsValid.ShouldBeTrue();
+        validator.Validate(new ExportUsersCommand(Columns: [.. UsersListAllowlists.ExportColumns])).IsValid.ShouldBeTrue();
+        validator.Validate(new ExportUsersCommand(Columns: null)).IsValid.ShouldBeTrue();
+        validator.Validate(new ExportUsersCommand(Columns: [])).IsValid.ShouldBeTrue();
+    }
+
     // ---- Validator ---------------------------------------------------------------------------
 
     [Theory]

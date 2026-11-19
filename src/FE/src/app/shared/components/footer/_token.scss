@@ -1,0 +1,21 @@
+// Mặc định của token tầng component `footer` (DESIGN.md §6.5, §12.3; spec Design/Components/Footer.md mục Token dùng).
+// Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use './token' as tp;`.
+
+// `--core-footer-font` là chuỗi `font`: độ đậm + cỡ của bậc nhỏ nhất của thang (không đổi giữa hai cỡ) / dòng cao / họ chữ.
+$font: var(
+  --core-footer-font,
+  var(--core-typography-caption-sm-weight) var(--core-typography-caption-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans)
+);
+$text: var(--core-footer-text, var(--core-color-text-subtle));
+$border: var(--core-footer-border, var(--core-color-border-default));
+$link-text: var(--core-footer-link-text, var(--core-color-text-subtle));
+$link-text-hover: var(--core-footer-link-text-hover, var(--core-color-text-link));
+$link-text-active: var(--core-footer-link-text-active, var(--core-color-text-link-hover));
+$link-min-size: var(--core-footer-link-min-size, var(--core-size-control-sm));
+$padding-block-md: var(--core-footer-padding-block-md, var(--core-space-inset-lg));
+$padding-block-sm: var(--core-footer-padding-block-sm, var(--core-space-inset-md));
+$padding-inline-md: var(--core-footer-padding-inline-md, var(--core-layout-gutter-md));
+$padding-inline-sm: var(--core-footer-padding-inline-sm, var(--core-space-inset-lg));
+$gap: var(--core-footer-gap, var(--core-space-gap-sm));
+$links-gap: var(--core-footer-links-gap, var(--core-space-gap-md));

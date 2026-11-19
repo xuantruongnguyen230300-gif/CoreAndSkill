@@ -1,0 +1,37 @@
+<app-trung-bay-muc
+  ma="empty-state"
+  tieuDe="Empty state"
+  moTa='Khối chữ căn giữa: bảy biến thể cùng trả lời câu hỏi "vì sao vùng này không có nội dung", khác câu chữ và hành động. Không hình minh hoạ, không nền và viền riêng.'
+>
+  <app-trung-bay-hang tieuDe="Bảy biến thể">
+    @for (b of bienThe; track $index) {
+      <app-trung-bay-mau [nhan]="'variant=' + b.variant" rong>
+        <core-empty-state
+          [variant]="b.variant"
+          [title]="b.tieuDe"
+          [description]="b.moTa"
+          [headingLevel]="4"
+        >
+          @switch (b.hanhDong) {
+            @case ('primary') {
+              <button coreEmptyActions coreButton variant="primary" type="button">
+                {{ b.nutKhoa ? (b.nutKhoa | translate) : b.nut }}
+              </button>
+            }
+            @case ('secondary') {
+              <button coreEmptyActions coreButton variant="secondary" type="button">
+                {{ b.nutKhoa ? (b.nutKhoa | translate) : b.nut }}
+              </button>
+            }
+            @case ('lienKet') {
+              <a coreEmptyActions coreButton variant="secondary" routerLink="/trung-bay">
+                {{ b.nutKhoa ? (b.nutKhoa | translate) : b.nut }}
+              </a>
+            }
+          }
+        </core-empty-state>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+</app-trung-bay-muc>

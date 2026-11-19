@@ -8,6 +8,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, Subject, firstValueFrom, from, of, throwError } from 'rxjs';
+import type { Mocked, Mock } from 'vitest';
 
 import { ApiFailure, ApiFailureError, ApiFieldError } from '../../../../core/http/api-result.model';
 import { DonVi } from '../models/don-vi.model';
@@ -40,18 +41,15 @@ const BAT_BUOC: readonly ApiFieldError[] = [
 ];
 
 describe('KhoiPhucTaoQuanTriStore', () => {
-  let service: jasmine.SpyObj<DonViService>;
+  let service: Mocked<Pick<DonViService, 'khoiPhucQuanTri' | 'taoQuanTriMoi'>>;
   let hop: KhoiPhucTaoQuanTriStore;
-  let khiKhongTonTai: jasmine.Spy<() => void>;
+  let khiKhongTonTai: Mock<() => void>;
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<DonViService>('DonViService', [
-      'khoiPhucQuanTri',
-      'taoQuanTriMoi',
-    ]);
+    service = { khoiPhucQuanTri: vi.fn(), taoQuanTriMoi: vi.fn() };
     // Bản dịch giả: câu = `[khoá]` — đủ để phân biệt câu nào được chọn, không cần nạp vi.json.
     const translate = { instant: (khoa: string) => `[${khoa}]` } as unknown as TranslateService;
-    khiKhongTonTai = jasmine.createSpy('khiDonViKhongTonTai');
+    khiKhongTonTai = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -81,7 +79,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
   describe('chống gửi hai lần: gọi lần hai khi lần một chưa xong → chỉ MỘT request', () => {
     it('guiKhoiPhuc', () => {
-      service.khoiPhucQuanTri.and.returnValue(new Subject<void>());
+      service.khoiPhucQuanTri.mockReturnValue(new Subject<void>());
       dienKhoiPhuc();
 
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
@@ -91,7 +89,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
     });
 
     it('guiTaoQuanTri', () => {
-      service.taoQuanTriMoi.and.returnValue(new Subject<void>());
+      service.taoQuanTriMoi.mockReturnValue(new Subject<void>());
       dienTaoQuanTri();
 
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
@@ -103,34 +101,34 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
   describe('khôi phục quản trị', () => {
     it('THÀNH CÔNG → hộp ĐÓNG, gọi thanhCong đúng một lần, cờ dangGui hạ', () => {
-      service.khoiPhucQuanTri.and.returnValue(of(undefined));
-      const thanhCong = jasmine.createSpy('thanhCong');
+      service.khoiPhucQuanTri.mockReturnValue(of(undefined));
+      const thanhCong = vi.fn();
       dienKhoiPhuc();
 
       hop.guiKhoiPhuc(thanhCong, khiKhongTonTai);
 
-      expect(hop.dangMo()).withContext('hộp phải đóng sau khi BE trả 200').toBeNull();
+      expect(hop.dangMo(), 'hộp phải đóng sau khi BE trả 200').toBeNull();
       expect(hop.donViDangThaoTac()).toBeNull();
-      expect(hop.dangGui()).toBeFalse();
+      expect(hop.dangGui()).toBe(false);
       expect(hop.loiChung()).toBeNull();
       expect(thanhCong).toHaveBeenCalledTimes(1);
     });
 
     it('THÀNH CÔNG khi request bất đồng bộ → hộp đóng ngay khi next tới (không chờ finalize)', () => {
       const nguon = new Subject<void>();
-      service.khoiPhucQuanTri.and.returnValue(nguon);
+      service.khoiPhucQuanTri.mockReturnValue(nguon);
       dienKhoiPhuc();
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
-      expect(hop.dangGui()).toBeTrue();
+      expect(hop.dangGui()).toBe(true);
 
       nguon.next();
       expect(hop.dangMo()).toBeNull();
       nguon.complete();
-      expect(hop.dangGui()).toBeFalse();
+      expect(hop.dangGui()).toBe(false);
     });
 
     it('đang gửi thì dongHop() từ ngoài bị khoá (không đóng giữa chừng)', () => {
-      service.khoiPhucQuanTri.and.returnValue(new Subject<void>());
+      service.khoiPhucQuanTri.mockReturnValue(new Subject<void>());
       dienKhoiPhuc();
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
 
@@ -153,7 +151,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
       expect(hop.lanGuiSai()).toBe(2);
 
-      service.khoiPhucQuanTri.and.returnValue(of(undefined));
+      service.khoiPhucQuanTri.mockReturnValue(of(undefined));
       dienKhoiPhuc();
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
       expect(hop.lanGuiSai()).toBe(2);
@@ -169,15 +167,15 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
   describe('tạo quản trị mới', () => {
     it('THÀNH CÔNG → hộp ĐÓNG, thanhCong nhận đúng tên đăng nhập', () => {
-      service.taoQuanTriMoi.and.returnValue(of(undefined));
-      const thanhCong = jasmine.createSpy('thanhCong');
+      service.taoQuanTriMoi.mockReturnValue(of(undefined));
+      const thanhCong = vi.fn();
       dienTaoQuanTri();
 
       hop.guiTaoQuanTri(thanhCong, khiKhongTonTai);
 
-      expect(hop.dangMo()).withContext('hộp phải đóng sau khi BE trả 200').toBeNull();
-      expect(hop.dangGui()).toBeFalse();
-      expect(thanhCong).toHaveBeenCalledOnceWith('admin2');
+      expect(hop.dangMo(), 'hộp phải đóng sau khi BE trả 200').toBeNull();
+      expect(hop.dangGui()).toBe(false);
+      expect(thanhCong).toHaveBeenCalledExactlyOnceWith('admin2');
     });
 
     it('form không hợp lệ → không gọi service (email sai định dạng), lanGuiSai tăng', () => {
@@ -195,17 +193,17 @@ describe('KhoiPhucTaoQuanTriStore', () => {
     beforeEach(() => dienTaoQuanTri());
 
     it('fieldErrors = null → banner chung theo mã, hộp giữ mở', () => {
-      service.taoQuanTriMoi.and.returnValue(
+      service.taoQuanTriMoi.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', null)),
       );
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
       expect(hop.loiChung()).toBe('[loi.CORE.TENANT.ADMIN_CREATE_FAILED]');
       expect(hop.dangMo()).toBe('tao-quan-tri');
-      expect(hop.dangGui()).toBeFalse();
+      expect(hop.dangGui()).toBe(false);
     });
 
     it('fieldErrors = {} → banner chung theo mã', () => {
-      service.taoQuanTriMoi.and.returnValue(
+      service.taoQuanTriMoi.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', {})),
       );
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
@@ -214,7 +212,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
     // fe-ui-conventions.md §6.2: mã gốc không nói thay mã con — lý do cụ thể nằm ở mã con.
     it('fieldErrors toàn khoá lạ → banner mang câu của MÃ CON, không phải của ADMIN_CREATE_FAILED', () => {
-      service.taoQuanTriMoi.and.returnValue(
+      service.taoQuanTriMoi.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', { KhoaLa: BAT_BUOC })),
       );
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
@@ -222,18 +220,18 @@ describe('KhoiPhucTaoQuanTriStore', () => {
     });
 
     it('fieldErrors có khoá khớp → lỗi vào đúng ô, KHÔNG banner chung', () => {
-      service.taoQuanTriMoi.and.returnValue(
+      service.taoQuanTriMoi.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', { TempPassword: BAT_BUOC })),
       );
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
       expect(hop.loiChung()).toBeNull();
-      expect(hop.formTaoQuanTri.controls.tempPassword.errors?.['server']).toEqual([
+      expect(hop.formTaoQuanTri.controls.tempPassword.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
     });
 
     it('lẫn khoá khớp và khoá lạ → ô nhận lỗi VÀ banner mang câu của mã ở khoá lạ, không lặp mã đã hiện ở ô', () => {
-      service.taoQuanTriMoi.and.returnValue(
+      service.taoQuanTriMoi.mockReturnValue(
         throwError(() =>
           loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', {
             TempPassword: BAT_BUOC,
@@ -242,20 +240,20 @@ describe('KhoiPhucTaoQuanTriStore', () => {
         ),
       );
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
-      expect(hop.formTaoQuanTri.controls.tempPassword.errors?.['server']).toEqual([
+      expect(hop.formTaoQuanTri.controls.tempPassword.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
       expect(hop.loiChung()).toBe('[loi.CORE.USER.PASSWORD_TOO_SHORT]');
     });
 
     it('lỗi không phải ApiFailureError (mất mạng) → banner chung câu mất kết nối', () => {
-      service.taoQuanTriMoi.and.returnValue(throwError(() => new Error('boom')));
+      service.taoQuanTriMoi.mockReturnValue(throwError(() => new Error('boom')));
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
       expect(hop.loiChung()).toBe('[loi.CORE.CLIENT.NO_CONNECTION]');
     });
 
     it('mã khác (TENANT.NOT_FOUND) → banner chung theo mã', () => {
-      service.taoQuanTriMoi.and.returnValue(throwError(() => loiApi('CORE.TENANT.NOT_FOUND')));
+      service.taoQuanTriMoi.mockReturnValue(throwError(() => loiApi('CORE.TENANT.NOT_FOUND')));
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
       expect(hop.loiChung()).toBe('[loi.CORE.TENANT.NOT_FOUND]');
     });
@@ -265,7 +263,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
     beforeEach(() => dienKhoiPhuc());
 
     it('RECOVERY_RESET_FAILED với fieldErrors = null → banner chung, hộp giữ mở', () => {
-      service.khoiPhucQuanTri.and.returnValue(
+      service.khoiPhucQuanTri.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.RECOVERY_RESET_FAILED', null)),
       );
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
@@ -274,7 +272,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
     });
 
     it('RECOVERY_RESET_FAILED với fieldErrors = {} → banner chung', () => {
-      service.khoiPhucQuanTri.and.returnValue(
+      service.khoiPhucQuanTri.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.RECOVERY_RESET_FAILED', {})),
       );
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
@@ -282,7 +280,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
     });
 
     it('fieldErrors toàn khoá lạ → banner mang câu của MÃ CON (§6.2)', () => {
-      service.khoiPhucQuanTri.and.returnValue(
+      service.khoiPhucQuanTri.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.RECOVERY_RESET_FAILED', { KhoaLa: BAT_BUOC })),
       );
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
@@ -290,7 +288,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
     });
 
     it('fieldErrors có khoá khớp → lỗi vào ô, KHÔNG banner', () => {
-      service.khoiPhucQuanTri.and.returnValue(
+      service.khoiPhucQuanTri.mockReturnValue(
         throwError(() => loiApi('CORE.VALIDATION.FAILED', { TempPassword: BAT_BUOC })),
       );
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
@@ -304,7 +302,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
   describe('CORE.TENANT.NOT_FOUND → banner trong hộp VÀ tải lại danh sách', () => {
     it('khôi phục: banner theo mã, hộp giữ mở, gọi tải lại đúng một lần', () => {
       dienKhoiPhuc();
-      service.khoiPhucQuanTri.and.returnValue(throwError(() => loiApi('CORE.TENANT.NOT_FOUND')));
+      service.khoiPhucQuanTri.mockReturnValue(throwError(() => loiApi('CORE.TENANT.NOT_FOUND')));
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
       expect(hop.loiChung()).toBe('[loi.CORE.TENANT.NOT_FOUND]');
       expect(hop.dangMo()).toBe('khoi-phuc');
@@ -313,7 +311,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
     it('tạo quản trị: banner theo mã, hộp giữ mở, gọi tải lại đúng một lần', () => {
       dienTaoQuanTri();
-      service.taoQuanTriMoi.and.returnValue(throwError(() => loiApi('CORE.TENANT.NOT_FOUND')));
+      service.taoQuanTriMoi.mockReturnValue(throwError(() => loiApi('CORE.TENANT.NOT_FOUND')));
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
       expect(hop.loiChung()).toBe('[loi.CORE.TENANT.NOT_FOUND]');
       expect(hop.dangMo()).toBe('tao-quan-tri');
@@ -322,7 +320,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
     it('mã lỗi khác (RECOVERY_TARGET_NOT_ELIGIBLE) → KHÔNG tải lại danh sách', () => {
       dienKhoiPhuc();
-      service.khoiPhucQuanTri.and.returnValue(
+      service.khoiPhucQuanTri.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.RECOVERY_TARGET_NOT_ELIGIBLE')),
       );
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
@@ -331,7 +329,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
     it('mất mạng → KHÔNG tải lại danh sách', () => {
       dienKhoiPhuc();
-      service.khoiPhucQuanTri.and.returnValue(throwError(() => new Error('boom')));
+      service.khoiPhucQuanTri.mockReturnValue(throwError(() => new Error('boom')));
       hop.guiKhoiPhuc(() => undefined, khiKhongTonTai);
       expect(khiKhongTonTai).not.toHaveBeenCalled();
     });
@@ -365,7 +363,7 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
     it('lỗi server gắn vào ô của hộp tạo quản trị → loiTruong mang đúng câu đó', () => {
       dienTaoQuanTri();
-      service.taoQuanTriMoi.and.returnValue(
+      service.taoQuanTriMoi.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', { TempPassword: BAT_BUOC })),
       );
       hop.guiTaoQuanTri(() => undefined, khiKhongTonTai);
@@ -381,22 +379,50 @@ describe('KhoiPhucTaoQuanTriStore', () => {
 
       hop.moKhoiPhuc(DON_VI);
       expect(hop.loiTruong().khoiPhuc.userName).toBeNull();
-      expect(hop.daGui()).toBeFalse();
+      expect(hop.daGui()).toBe(false);
       expect(hop.loiChung()).toBeNull();
     });
 
-    it('xác nhận huỷ đóng hộp; huỷ xác nhận thì hộp giữ mở', () => {
-      hop.moTaoQuanTri(DON_VI);
+    it('hộp Khôi phục (Dialog): xác nhận huỷ đóng hộp; huỷ xác nhận thì hộp giữ mở', () => {
+      hop.moKhoiPhuc(DON_VI);
       hop.onDismissAttempted();
-      expect(hop.hienThiXacNhanHuy()).toBeTrue();
+      expect(hop.hienThiXacNhanHuy()).toBe(true);
       hop.huyXacNhanHuy();
-      expect(hop.hienThiXacNhanHuy()).toBeFalse();
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
+      expect(hop.dangMo()).toBe('khoi-phuc');
+
+      hop.onDismissAttempted();
+      hop.xacNhanHuy();
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
+      expect(hop.dangMo()).toBeNull();
+    });
+
+    it('hộp Tạo quản trị (Dialog): form đã đổi thì hỏi qua cùng cờ; "Ở lại" giữ hộp; "Rời khỏi" đóng hộp', () => {
+      hop.moTaoQuanTri(DON_VI);
+      hop.formTaoQuanTri.controls.userName.markAsDirty();
+
+      hop.onDismissAttempted();
+      expect(hop.hienThiXacNhanHuy()).toBe(true);
+      hop.huyXacNhanHuy();
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
       expect(hop.dangMo()).toBe('tao-quan-tri');
 
       hop.onDismissAttempted();
       hop.xacNhanHuy();
-      expect(hop.hienThiXacNhanHuy()).toBeFalse();
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
       expect(hop.dangMo()).toBeNull();
+    });
+
+    it('mở hộp khác không mang hộp hỏi rời của lần trước', () => {
+      hop.moKhoiPhuc(DON_VI);
+      hop.onDismissAttempted();
+
+      hop.moTaoQuanTri(DON_VI);
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
+
+      hop.onDismissAttempted();
+      hop.moKhoiPhuc(DON_VI);
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
     });
   });
 });
@@ -415,11 +441,11 @@ class ViJsonThatLoader extends TranslateLoader {
  */
 describe('KhoiPhucTaoQuanTriStore — tên đăng nhập bị giữ riêng qua bảng dịch thật', () => {
   it('VALIDATION.FAILED kèm fieldErrors.UserName USERNAME_RESERVED → câu thật dưới ô Tên đăng nhập của hộp tạo quản trị, không banner', async () => {
-    const service = jasmine.createSpyObj<DonViService>('DonViService', [
-      'khoiPhucQuanTri',
-      'taoQuanTriMoi',
-    ]);
-    service.taoQuanTriMoi.and.returnValue(
+    const service: Mocked<Pick<DonViService, 'khoiPhucQuanTri' | 'taoQuanTriMoi'>> = {
+      khoiPhucQuanTri: vi.fn(),
+      taoQuanTriMoi: vi.fn(),
+    };
+    service.taoQuanTriMoi.mockReturnValue(
       throwError(
         () =>
           new ApiFailureError({

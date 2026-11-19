@@ -1,0 +1,209 @@
+// Design/Components/DataGrid.md — khung một viền, bo `--core-radius-container`, bóng thẻ; vùng cuộn dọc nằm trong
+// thẻ, giữ chỗ thanh cuộn; tiêu đề dính; cột chọn, định danh ghim trái, hành động ghim phải bằng `sticky`; chỉ vạch
+// ngang giữa hàng. Hàng và ô đổi nền tức thì; chuyển động duy nhất là `opacity` của thân khi tải lại (ADR-0146).
+// Ô chọn ở `data-grid.o-chon.scss`, ô tiêu đề (sắp xếp, tay cầm đổi cỡ) ở `data-grid.tieu-de.scss` — hai tệp style riêng
+// của cùng component (ngân sách style của một tệp, F14); thân rỗng, lỗi ở `_trang-thai.scss`.
+//
+// `ViewEncapsulation.None` (F55): liên kết trong ô nằm trong mẫu ô do nơi dùng khai (`coreDataGridCell`), mang thuộc
+// tính đóng gói của trang chiếu — style đóng gói không chạm tới, `::ng-deep` bị cấm. Mọi selector cấp cao nhất mở
+// đầu bằng `core-data-grid` nên style chỉ có hiệu lực trong cây DOM của lưới.
+@use './token' as tp;
+@use './trang-thai';
+
+@layer core.components {
+  core-data-grid {
+    // Lưới tự ăn phần cao còn lại của cột chứa nó (ListScreen.md §4) và không co dưới sàn: toolbar + vùng cuộn tối
+    // thiểu + phân trang. Màn thấp hơn sàn thì cột chứa tràn — `main` cuộn — thay vì lưới cắt Toolbar hay Pagination.
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-block-size: tp.$min-height;
+    overflow: hidden;
+    // Khung CHỈ bóng, không viền — như Card (DataGrid.md hàng `default`, người dùng chốt 2026-11-16); vạch ngăn bên trong
+    // khung (dưới Toolbar, trên Pagination, giữa hàng) giữ. Theme tối: bóng thành viền sáng mảnh (DESIGN.md §5.1).
+    border-radius: var(--core-radius-container);
+    background-color: tp.$bg;
+    box-shadow: var(--core-elevation-card);
+    color: var(--core-color-text-default);
+
+    // Bề rộng cột chọn mà cột ghim sau nó phải nhường: `--core-data-grid-pin-offset` khi có cột chọn, 0 khi vắng
+    // (DataGrid.md *Chọn nhiều dòng*, ADR-0152 quyết định 7). Một chỗ khai cho `.ghim-hai` và sàn bề rộng của bảng.
+    --dg-pin: #{tp.$pin-offset};
+
+    &:not([data-chon]) {
+      --dg-pin: 0rem;
+    }
+
+    .thanh-cong-cu {
+      flex: none;
+      // Vạch ngăn nằm TRONG chiều cao thanh (`--core-layout-toolbar-height`, Toolbar.md *Kích thước*): vẽ đè lên mép
+      // dưới của khung thanh, không cộng thêm một px.
+      position: relative;
+    }
+
+    .thanh-cong-cu::after {
+      content: '';
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: 0;
+      block-size: var(--core-border-width-default);
+      background-color: var(--core-color-border-default);
+      pointer-events: none;
+    }
+
+    .phan-trang {
+      flex: none;
+      border-block-start: var(--core-border-width-default) solid var(--core-color-border-default);
+    }
+
+    .vung-cuon {
+      position: relative;
+      flex: 1 1 auto;
+      min-block-size: tp.$scroll-min-height;
+      overflow: auto;
+      scrollbar-gutter: stable;
+      container-type: inline-size;
+    }
+
+    .bang {
+      inline-size: 100%;
+      min-inline-size: calc(var(--dg-pin) + var(--tong-cot, 0rem));
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    &[data-actions] .bang {
+      min-inline-size: calc(var(--dg-pin) + var(--tong-cot, 0rem) + #{tp.$actions-width});
+    }
+
+    .cot-chon {
+      inline-size: tp.$pin-offset;
+    }
+
+    .cot-hanh-dong {
+      inline-size: tp.$actions-width;
+    }
+
+    // Tiêu đề dính: cả `thead` một lớp xếp chồng, nên ô ghim của tiêu đề nằm trên ô ghim của thân khi cuộn dọc.
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--core-z-sticky);
+    }
+
+    th,
+    td {
+      box-sizing: border-box;
+      padding-block: 0;
+      padding-inline: var(--core-space-inset-lg);
+      border-block-end: var(--core-border-width-default) solid tp.$row-border;
+      background-color: tp.$bg;
+      text-align: start;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    thead th {
+      block-size: tp.$header-height;
+      color: var(--core-color-text-subtle);
+      font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    tbody th {
+      font-weight: inherit;
+    }
+
+    tbody td,
+    tbody th {
+      block-size: tp.$row-height;
+    }
+
+    .can-cuoi {
+      text-align: end;
+    }
+
+    .o-chon {
+      padding-inline: 0;
+      text-align: center;
+    }
+
+    .o-hanh-dong {
+      padding-inline: var(--core-space-gap-xs);
+      text-align: end;
+    }
+
+    // Cột ghim: `sticky` trong vùng cuộn ngang; nền đặc che phần cuộn bên dưới. Không đổi thứ tự DOM.
+    .ghim-dau {
+      position: sticky;
+      inset-inline-start: 0;
+    }
+
+    .ghim-hai {
+      position: sticky;
+      inset-inline-start: var(--dg-pin);
+    }
+
+    .ghim-cuoi {
+      position: sticky;
+      inset-inline-end: 0;
+    }
+
+    @media (hover: hover) {
+      tbody tr[data-row]:hover > * {
+        background-color: tp.$row-hover-bg;
+      }
+    }
+
+    tbody tr.da-chon > * {
+      background-color: tp.$row-selected-bg;
+    }
+
+    // Rê hàng đang chọn: --core-color-bg-selected-hover (DataGrid.md *Trạng thái*, hover) — tức thì.
+    @media (hover: hover) {
+      tbody tr.da-chon:hover > * {
+        background-color: var(--core-color-bg-selected-hover);
+      }
+    }
+
+    // Phần tử focus trong thân không bị tiêu đề dính che.
+    tbody :is(a, button, input, [tabindex]) {
+      scroll-margin-block-start: tp.$header-height;
+    }
+
+    // Liên kết trong ô (DataGrid.md *Trạng thái*, đoạn *Liên kết trong ô*): mở chi tiết ở ô định danh và mọi `<a>` khác
+    // trừ liên kết mang hình nút (`.core-button`, tự có kiểu). Không gạch chân khi nghỉ — bảng dày mà gạch chân mọi hàng
+    // thì thành vạch dọc cột; gạch chân khi rê (tức thì) và khi focus bàn phím; màu không đổi khi rê.
+    tbody :is(td, th) a:not(.core-button) {
+      color: tp.$link-text;
+      font-weight: var(--core-typography-label-md-weight);
+      text-decoration: none;
+    }
+
+    tbody :is(td, th) a:not(.core-button):focus-visible {
+      text-decoration: underline;
+    }
+
+    @media (hover: hover) {
+      tbody :is(td, th) a:not(.core-button):hover {
+        color: tp.$link-text-hover;
+        text-decoration: underline;
+      }
+    }
+
+    // Tải lại: giữ dòng cũ, mờ đi bằng opacity — không skeleton, không đổi kích thước.
+    .than {
+      transition: opacity var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+    }
+
+    .than[data-ban] {
+      opacity: var(--core-opacity-busy);
+    }
+
+    @include trang-thai.trang-thai;
+  }
+}

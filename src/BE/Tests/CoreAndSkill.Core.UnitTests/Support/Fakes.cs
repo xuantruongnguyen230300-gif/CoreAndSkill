@@ -223,10 +223,14 @@ internal sealed class CapturingWriterFactory : CoreAndSkill.Core.Application.Tab
 
     public bool Completed { get; private set; }
 
+    public IReadOnlyList<CoreAndSkill.Core.Application.Tabular.TabularColumnFormat>? ColumnFormats { get; private set; }
+
     public Task<CoreAndSkill.Core.Application.Tabular.ITabularWriter> CreateAsync(
-        CoreAndSkill.Core.Application.Tabular.TabularFormat format, Stream output, IReadOnlyList<string> headers, CancellationToken ct)
+        CoreAndSkill.Core.Application.Tabular.TabularFormat format, Stream output, IReadOnlyList<string> headers,
+        IReadOnlyList<CoreAndSkill.Core.Application.Tabular.TabularColumnFormat>? columnFormats, CancellationToken ct)
     {
         Format = format;
+        ColumnFormats = columnFormats;
         Rows.Add([.. headers]);
         return Task.FromResult<CoreAndSkill.Core.Application.Tabular.ITabularWriter>(new Writer(this, output));
     }
@@ -250,58 +254,107 @@ internal sealed class CapturingWriterFactory : CoreAndSkill.Core.Application.Tab
     }
 }
 
-// Ghi lại THỨ TỰ lời gọi Save/Discard để test khẳng định "huỷ theo dõi sau MỖI dòng" (§4.2, §6.1).
+// Ghi lại THỨ TỰ lời gọi huỷ theo dõi để test khẳng định "huỷ theo dõi sau MỖI dòng" (§4.2, §6.1).
 internal sealed class RecordingRowWriter : CoreAndSkill.Core.Application.Import.IImportRowWriter
 {
     public List<string> Calls { get; } = [];
 
-    // Dòng nào (theo thứ tự lưu, tính từ 1) thì DB từ chối.
-    public HashSet<int> RejectSaveNumbers { get; } = [];
-
-    private int _saveCount;
-
-    public Task<Result> SaveRowAsync(CancellationToken ct)
-    {
-        _saveCount++;
-        Calls.Add("save");
-        if (RejectSaveNumbers.Contains(_saveCount))
-        {
-            DiscardTrackedChanges();
-            return Task.FromResult(Result.Failure(CoreAndSkill.Core.Application.Import.ImportErrors.RowNotSaved));
-        }
-
-        return Task.FromResult(Result.Success());
-    }
-
     public void DiscardTrackedChanges() => Calls.Add("discard");
 }
 
-internal sealed class ScriptedImportDefinition(string type = "x.import") : CoreAndSkill.Core.Application.Import.IImportDefinition
+internal enum ScriptedGender
 {
-    public string Type { get; } = type;
+    Male,
+    Female,
+}
 
-    public IReadOnlyList<CoreAndSkill.Core.Application.Import.ImportColumn> Columns { get; } =
-        [new("Email", Required: true, Example: "an@vd.vn"), new("Name", Required: false)];
+// Lệnh tạo giả của luồng nhập thử — ICommand thật. Mỗi tham số là một dạng cột: Email (bắt buộc), Name (tuỳ chọn, chữ), BirthDate
+// (ngày), Gender (choice), Active (boolean), ClassId (cột tra cứu `className`), Note (thuộc tính loại trừ — có giá trị mặc định).
+internal sealed record ScriptedCommand(
+    string Email,
+    string? Name,
+    DateOnly? BirthDate = null,
+    ScriptedGender? Gender = null,
+    bool? Active = null,
+    Guid? ClassId = null,
+    string Note = "") : CoreAndSkill.Core.Application.Common.Cqrs.ICommand;
+
+// ISender giả: ghi lại lệnh nhận được theo thứ tự, trả kết quả theo kịch bản (khoá = Email của lệnh). Ghi lại cả lời gọi
+// huỷ theo dõi để test khẳng định thứ tự "gửi lệnh → huỷ theo dõi" của từng dòng.
+internal sealed class ScriptedSender(RecordingRowWriter? rowWriter = null) : MediatR.ISender
+{
+    public List<ScriptedCommand> Sent { get; } = [];
+
+    // Email → lỗi lệnh trả; email không khai thì thành công.
+    public Dictionary<string, Error> Failures { get; } = [];
+
+    public Task<object?> Send(object request, CancellationToken cancellationToken = default)
+    {
+        var command = (ScriptedCommand)request;
+        Sent.Add(command);
+        rowWriter?.Calls.Add($"send:{command.Email}");
+        return Task.FromResult<object?>(Failures.TryGetValue(command.Email, out var error) ? Result.Failure(error) : Result.Success());
+    }
+
+    public Task<TResponse> Send<TResponse>(MediatR.IRequest<TResponse> request, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException();
+
+    public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)
+        where TRequest : MediatR.IRequest
+        => throw new NotSupportedException();
+
+    public IAsyncEnumerable<TResponse> CreateStream<TResponse>(MediatR.IStreamRequest<TResponse> request, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException();
+
+    public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException();
+}
+
+// Định nghĩa nhập thử: cột suy từ ScriptedCommand — email, name, birthDate, gender, active, className (tra cứu → ClassId); Note bị loại.
+internal sealed class ScriptedImportDefinition(string type = "x.import")
+    : CoreAndSkill.Core.Application.Import.ImportDefinition<ScriptedCommand>
+{
+    public static readonly Error ClassNotFound = new("CORE.X.CLASS_NOT_FOUND", "Không có lớp.", ErrorType.BusinessRule);
+
+    public override string Type { get; } = type;
+
+    public override string FileNamePrefix => "x";
+
+    public override IReadOnlyCollection<string> ExcludedProperties { get; } = [nameof(ScriptedCommand.Note)];
+
+    private IReadOnlyList<CoreAndSkill.Core.Application.Import.ImportLookup>? _lookups;
+
+    public override IReadOnlyList<CoreAndSkill.Core.Application.Import.ImportLookup> Lookups
+        => _lookups ??=
+        [
+            new CoreAndSkill.Core.Application.Import.ImportLookup(nameof(ScriptedCommand.ClassId), "className", ClassNotFound, ResolveClassesAsync),
+        ];
 
     // Khoá đã có trong DB.
     public HashSet<string> ExistingKeys { get; } = [];
 
-    // Số dòng → kết quả xử lý; dòng không khai là thành công.
-    public Dictionary<int, CoreAndSkill.Core.Application.Import.ImportRowResult> Results { get; } = [];
+    // Tên lớp → id.
+    public Dictionary<string, Guid> Classes { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    public List<int> Processed { get; } = [];
+    // Cỡ từng lô khoá / giá trị tra cứu khung gửi sang.
+    public List<int> KeyLookups { get; } = [];
 
-    public string NaturalKey(CoreAndSkill.Core.Application.Tabular.TabularRow row)
-        => row.Values.TryGetValue("Email", out var email) && email is not null ? email : $"row:{row.Number}";
+    public List<IReadOnlyCollection<string>> ClassLookups { get; } = [];
 
-    public Task<bool> NaturalKeyExistsAsync(string naturalKey, CancellationToken ct)
-        => Task.FromResult(ExistingKeys.Contains(naturalKey));
+    public override string NaturalKey(CoreAndSkill.Core.Application.Import.ImportRawRow row)
+        => row.GetRaw("email") ?? $"row:{row.RowNumber}";
 
-    public Task<CoreAndSkill.Core.Application.Import.ImportRowResult> ImportRowAsync(
-        CoreAndSkill.Core.Application.Tabular.TabularRow row, CancellationToken ct)
+    public override Task<IReadOnlySet<string>> FindExistingKeysAsync(IReadOnlyCollection<string> naturalKeys, CancellationToken ct)
     {
-        Processed.Add(row.Number);
-        return Task.FromResult(Results.GetValueOrDefault(row.Number) ?? CoreAndSkill.Core.Application.Import.ImportRowResult.Ok);
+        KeyLookups.Add(naturalKeys.Count);
+        return Task.FromResult<IReadOnlySet<string>>(naturalKeys.Where(ExistingKeys.Contains).ToHashSet());
+    }
+
+    private Task<IReadOnlyDictionary<string, object>> ResolveClassesAsync(IReadOnlyCollection<string> names, CancellationToken ct)
+    {
+        ClassLookups.Add(names);
+        return Task.FromResult<IReadOnlyDictionary<string, object>>(
+            names.Where(Classes.ContainsKey).ToDictionary(n => n, n => (object)Classes[n], StringComparer.OrdinalIgnoreCase));
     }
 }
 

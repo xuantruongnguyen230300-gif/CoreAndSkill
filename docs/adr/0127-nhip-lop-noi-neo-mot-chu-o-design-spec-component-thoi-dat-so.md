@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0127 — Nhịp bung và thu của mọi lớp nổi neo có một chủ ở `DESIGN.md` §7; spec `Menu`, `Autocomplete`, `DatePicker` thôi giữ quyền đặt số
 
-> **Trạng thái:** Đã chấp nhận (2026-11-06)
+> **Trạng thái:** Đã chấp nhận (2026-11-06) · Sửa một phần bởi [ADR-0131](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) (2026-11-09)
+>
+> ADR-0131: phần gắn với component PrimeNG hết hiệu lực cùng lô gỡ PrimeNG ngày 2026-11-10. Nguyên tắc *nhịp lớp nổi neo một chủ ở `DESIGN.md` §7* còn, áp lên thang chuyển động mới — [ADR-0132](0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 12.
 
 ## Bối cảnh
 

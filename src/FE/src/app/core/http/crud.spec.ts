@@ -70,11 +70,12 @@ describe('crud — danhSachTrang() / theoId()', () => {
     ).subscribe();
 
     const req = httpMock.expectOne((r) => r.url === '/core/users');
-    expect(req.request.params.get('status'))
-      .withContext('bộ lọc mất thì lưới hiện dữ liệu CHƯA lọc trong khi chip lọc vẫn hiện')
-      .toBe('Locked');
+    expect(
+      req.request.params.get('status'),
+      'bộ lọc mất thì lưới hiện dữ liệu CHƯA lọc trong khi chip lọc vẫn hiện',
+    ).toBe('Locked');
     expect(req.request.params.get('roleId')).toBe('r-1');
-    expect(req.request.params.has('filters')).toBeFalse();
+    expect(req.request.params.has('filters')).toBe(false);
     req.flush({ success: true, data: TRANG_RONG, error: null, traceId: 't' });
   });
 
@@ -93,11 +94,11 @@ describe('crud — danhSachTrang() / theoId()', () => {
     ).subscribe();
 
     const req = httpMock.expectOne((r) => r.url === '/core/users');
-    expect(req.request.params.has('sortBy')).withContext('undefined').toBeFalse();
-    expect(req.request.params.has('searchText')).withContext("'' ở tham số chung").toBeFalse();
-    expect(req.request.params.has('status')).withContext("'' trong filters").toBeFalse();
-    expect(req.request.params.get('roleId')).withContext('ô có giá trị vẫn đi').toBe('r-1');
-    expect(req.request.params.keys().sort()).toEqual(['page', 'pageSize', 'roleId']);
+    expect(req.request.params.has('sortBy'), 'undefined').toBe(false);
+    expect(req.request.params.has('searchText'), "'' ở tham số chung").toBe(false);
+    expect(req.request.params.has('status'), "'' trong filters").toBe(false);
+    expect(req.request.params.get('roleId'), 'ô có giá trị vẫn đi').toBe('r-1');
+    expect(req.request.params.keys().sort()).toStrictEqual(['page', 'pageSize', 'roleId']);
     req.flush({ success: true, data: TRANG_RONG, error: null, traceId: 't' });
   });
 
@@ -137,7 +138,7 @@ describe('crud — danhSachTrang() / theoId()', () => {
         traceId: 't',
       });
 
-    expect(ketQua?.items[0].createdAt).toEqual(new Date('2026-01-02T03:04:05Z'));
+    expect(ketQua?.items[0].createdAt).toStrictEqual(new Date('2026-01-02T03:04:05Z'));
     expect(ketQua?.page).toBe(3);
     expect(ketQua?.pageSize).toBe(10);
     expect(ketQua?.totalCount).toBe(21);
@@ -156,6 +157,6 @@ describe('crud — danhSachTrang() / theoId()', () => {
       traceId: 't',
     });
 
-    expect(ketQua).toEqual({ id: 'u-9', createdAt: new Date('2026-05-06T00:00:00Z') });
+    expect(ketQua).toStrictEqual({ id: 'u-9', createdAt: new Date('2026-05-06T00:00:00Z') });
   });
 });

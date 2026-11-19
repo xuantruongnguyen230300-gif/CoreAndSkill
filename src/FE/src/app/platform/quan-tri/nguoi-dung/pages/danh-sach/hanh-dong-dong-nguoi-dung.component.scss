@@ -1,0 +1,5 @@
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK nên chủ của nó không được chiếm khe của cột flex chứa nó
+// (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}

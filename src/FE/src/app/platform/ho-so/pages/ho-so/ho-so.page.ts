@@ -24,15 +24,20 @@ import { fieldErrorText } from '../../../../shared/forms/field-error-text';
 import { fieldErrorsText } from '../../../../shared/forms/field-errors-text';
 import { focusOSaiKhiGuiSai } from '../../../../shared/forms/focus-o-sai-dau-tien';
 import { nhapLaiPhaiKhop } from '../../../../shared/forms/nhap-lai-phai-khop';
-import { CardComponent } from '../../../../shared/components/card/card.component';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { FormRowComponent } from '../../../../shared/components/form-row/form-row.component';
-import { NoticeBannerComponent } from '../../../../shared/components/notice-banner/notice-banner.component';
-import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
-import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
-import { InputComponent, SegmentOption } from '../../../../shared/components/input/input.component';
+import { CoreCard } from '../../../../shared/components/card/public-api';
+import { CoreDescription } from '../../../../shared/components/descriptions/public-api';
+import { CoreDescriptions } from '../../../../shared/components/descriptions/public-api';
+import { CoreDialogConfirm } from '../../../../shared/components/dialog-host/dialog-confirm.component';
+import { CoreFormField } from '../../../../shared/components/form-field/public-api';
+import { CoreInput } from '../../../../shared/components/form-field/public-api';
+import { CoreAlert } from '../../../../shared/components/alert/public-api';
+import { CoreLiveRegion } from '../../../../shared/components/alert/public-api';
+import { CoreStack } from '../../../../shared/components/layout/public-api';
+import { CorePageHeader } from '../../../../shared/components/page-header/public-api';
+import { CoreButton } from '../../../../shared/components/button/public-api';
+import { DisplayTextPipe } from '../../../../shared/pipes/format/format-pipes';
 import { HoSoService } from '../../services/ho-so.service';
+import { CorePasswordReveal } from '../../../../shared/components/password-reveal/password-reveal.component';
 import { HoSo } from '../../models/ho-so.model';
 
 type TruongThongTin = 'fullName' | 'phoneNumber' | 'preferredLanguage';
@@ -43,6 +48,12 @@ interface GiaTriThongTin {
   readonly fullName: string;
   readonly phoneNumber: string;
   readonly preferredLanguage: string;
+}
+
+/** Một mục của ô chọn ngôn ngữ — `<option>` do trang vẽ. */
+interface TuyChonNgonNgu {
+  readonly value: string;
+  readonly label: string;
 }
 
 const MA_NGON_NGU_MAC_DINH = '__mac-dinh__';
@@ -67,16 +78,21 @@ const SO_DIEN_THOAI_PATTERN = /^[0-9\s+()-]+$/;
   selector: 'app-ho-so',
   standalone: true,
   imports: [
+    CorePasswordReveal,
     ReactiveFormsModule,
     TranslatePipe,
-    CardComponent,
-    ConfirmDialogComponent,
-    FormRowComponent,
-    NoticeBannerComponent,
-    PageHeaderComponent,
-    SkeletonLoaderComponent,
-    ButtonComponent,
-    InputComponent,
+    CoreCard,
+    CoreDescription,
+    CoreDescriptions,
+    DisplayTextPipe,
+    CoreDialogConfirm,
+    CoreFormField,
+    CoreInput,
+    CoreAlert,
+    CoreLiveRegion,
+    CoreStack,
+    CorePageHeader,
+    CoreButton,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ho-so.page.html',
@@ -96,15 +112,12 @@ export class HoSoPage {
   protected readonly dangTaiHoSo = signal(true);
   /**
    * `GET` hồ sơ hỏng. Khung lỗi (tiêu đề + Thử lại) LUÔN vẽ khi khác `null`; `than` là câu `dichLoiChoMan`
-   * — `null` với lớp lỗi xuyên suốt, vì interceptor đã toast nó kèm traceId (Design/Screens/03 §Trạng thái).
+   * — `null` với lớp lỗi xuyên suốt, vì interceptor đã hiện nó bằng hộp lỗi kèm traceId (Design/Screens/03 §Trạng thái).
    */
   protected readonly loiTaiHoSo = signal<{ readonly than: string | null } | null>(null);
   protected readonly hoSo = signal<HoSo | null>(null);
 
-  /** Số hàng skeleton của Card thông tin = số FormRow thật (03-ho-so-ca-nhan.md §Trạng thái). */
-  protected readonly nhieuHangSkeleton = [0, 1, 2, 3, 4] as const;
-
-  protected readonly tuyChonNgonNgu: readonly SegmentOption[] = [
+  protected readonly tuyChonNgonNgu: readonly TuyChonNgonNgu[] = [
     { value: MA_NGON_NGU_MAC_DINH, label: this.translate.instant('hoSo.ngonNgu.macDinhHeThong') },
     ...this.i18n.languages.map((l) => ({ value: l.code, label: l.nativeName })),
   ];

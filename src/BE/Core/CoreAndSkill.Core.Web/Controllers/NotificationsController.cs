@@ -1,5 +1,6 @@
 using CoreAndSkill.Core.Application.Notifications;
 using CoreAndSkill.Core.Web.Http;
+using CoreAndSkill.Core.Web.Identity;
 using CoreAndSkill.Core.Web.Permissions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +11,7 @@ namespace CoreAndSkill.Core.Web.Controllers;
 // phiên (ICurrentUser trong handler), không từ tham số. KHÔNG có endpoint tạo hay xoá thông báo: thông
 // báo sinh ra từ sự kiện nghiệp vụ đi qua Outbox, dọn dẹp đi theo chính sách vòng đời dữ liệu.
 [ApiController]
+[HomeTenantOnly]
 [Route(CoreRoutes.Notifications)]
 public sealed class NotificationsController(ISender mediator) : ApiControllerBase
 {

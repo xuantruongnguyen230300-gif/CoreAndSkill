@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using CoreAndSkill.ArchTests.Support;
 using Shouldly;
 using Xunit;
@@ -6,19 +8,61 @@ namespace CoreAndSkill.ArchTests;
 
 // T9 — docs/RULES.md §8, chi tiết ở docs/wiki-core/be/04-testing-strategy.md §4.2.
 //
-// Câu ở §4.2 ("mọi test class dùng PostgresFixture mang [Trait(\"Category\", \"RequiresDocker\")]")
-// hôm nay đúng chỉ vì có đúng một lớp như vậy. Lớp thứ hai quên [Trait] sẽ KHÔNG bị gì bắt: CI có
+// Câu ở §4.2 ("mọi test class dùng fixture PostgreSQL mang [Trait(\"Category\", \"RequiresDocker\")]")
+// lúc đầu chỉ nhận đúng một kiểu fixture. Lớp test dùng fixture PostgreSQL THỨ HAI (nay có
+// OperationsDatabaseFixture và InstallScriptCluster) quên [Trait] sẽ KHÔNG bị gì bắt: CI có
 // Docker nên CI xanh, và chỗ vỡ là máy dev không Docker — nơi lệnh loại trừ tường minh
-// `--filter "Category!=RequiresDocker"` lẽ ra phải loại nó ra. Cổng này là cơ chế bắt lỗi đó.
+// `--filter "Category!=RequiresDocker"` lẽ ra phải loại nó ra. Cổng này là cơ chế bắt lỗi đó, và nó
+// nhận fixture bằng dấu hiệu máy đọc được (kiểu dựng Testcontainers PostgreSQL), không bằng danh sách tên.
 //
 // Tự kiểm (T1 + kỷ luật canary của repo): đã tạm gỡ dòng [Trait("Category", "RequiresDocker")] khỏi
 // TenantProvisioningDatabaseTests.cs, chạy `dotnet test` thấy đúng test rule thật
 // (TestClassesUsingPostgresFixture_MustCarry_RequiresDockerTrait) chuyển đỏ với thông báo nêu đích
 // danh tên lớp và tên Trait còn thiếu, rồi trả dòng đó lại và chạy lại thấy xanh — không suy diễn.
+// Cùng phép thử đã lặp lại với OperationsScriptsDatabaseTests (fixture thứ hai, đường IClassFixture) và
+// OperationsInstallScriptTests (InstallScriptCluster, đường method nhà máy static) — xem các ca Detector_T9_*Other*.
 public class RequiresDockerTraitTests
 {
     private const string CollectionTypeName = "PostgresCollection";
     private const string FixtureTypeName = "PostgresFixture";
+
+    // Hai nguồn giả cho các ca canary: một fixture thứ hai theo kiểu OperationsDatabaseFixture (container + static thuần),
+    // một hạ tầng không qua constructor theo kiểu InstallScriptCluster (method nhà máy static). Cả hai KHÔNG tên PostgresFixture.
+    private const string OtherFixtureSource = """
+        using Testcontainers.PostgreSql;
+
+        namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+        public sealed class OtherDatabaseFixture : IAsyncLifetime
+        {
+            private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+
+            public static string LocateDirectory() => "database";
+        }
+
+        [CollectionDefinition(Name)]
+        public sealed class OtherDatabaseCollection : ICollectionFixture<OtherDatabaseFixture>
+        {
+            public const string Name = "OtherDatabase";
+        }
+        """;
+
+    private const string OtherClusterSource = """
+        using Testcontainers.PostgreSql;
+
+        namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+        public sealed class OtherCluster : IAsyncDisposable
+        {
+            private readonly PostgreSqlContainer _container;
+
+            private OtherCluster() { _container = new PostgreSqlBuilder("postgres:18").Build(); }
+
+            public static async Task<OtherCluster> StartAsync() => new OtherCluster();
+
+            public static int CountScripts() => 3;
+        }
+        """;
 
     // ===== Luật thật =====
 
@@ -48,13 +92,41 @@ public class RequiresDockerTraitTests
         candidates.ShouldNotBeEmpty();
     }
 
+    // T6 cho bước KHÁM PHÁ: tập fixture đọc ra từ mã thật không được rỗng, nếu không mọi lớp test đều "không dùng fixture nào".
+    [Fact]
+    public void DiscoveredPostgresFixtureTypes_AreNotEmpty()
+    {
+        ReadMarkers().FixtureTypeNames.ShouldNotBeEmpty();
+    }
+
+    // Kiểm chéo bằng một dấu hiệu KHÁC với dấu hiệu của bước khám phá (định danh PostgreSqlBuilder trong thân kiểu): mỗi tệp
+    // test có `using Testcontainers.PostgreSql` THẬT (đọc từ cây cú pháp, không từ văn bản — chuỗi trong raw string không tính)
+    // phải khai ít nhất một fixture đã khám phá, hoặc một lớp test tự dựng container. Alias hoá hay bọc PostgreSqlBuilder qua một
+    // tên khác làm bước khám phá mù thì ca này đỏ, thay vì cổng lặng lẽ không thấy fixture mới.
+    [Fact]
+    public void EveryFileImportingTestcontainersPostgres_DeclaresADiscoveredFixtureOrABuildingTestClass()
+    {
+        var markers = ReadMarkers();
+
+        var blind = EnumerateTestSourceFiles()
+            .Select(file => (File: file, Source: File.ReadAllText(file)))
+            .Where(x => ImportsTestcontainersPostgres(x.Source))
+            .Where(x => !DeclaresDiscoveredFixture(x.Source, markers)
+                     && RequiresDockerTraitScanner.ScanCandidates(x.Source, x.File, markers).Count == 0)
+            .Select(x => x.File)
+            .ToList();
+
+        blind.ShouldBeEmpty();
+    }
+
     // Chốt đầu vào thứ hai: tên collection KHÔNG được hằng hoá trong ArchTest này mà đọc ra từ chính
     // file khai nó. Đổi tên kiểu hay dời file thì test này đỏ, thay vì cả cổng lặng lẽ quét bằng một
     // tên không còn tồn tại và luôn PASS.
     [Fact]
     public void PostgresCollectionName_IsReadFromRealSource()
     {
-        ReadMarkers().CollectionName.ShouldNotBeNullOrWhiteSpace();
+        ReadMarkers().CollectionNames.ShouldNotBeEmpty();
+        ReadMarkers().CollectionNames.ShouldAllBe(name => !string.IsNullOrWhiteSpace(name));
     }
 
     // ===== Detector_* (T1) =====
@@ -187,6 +259,332 @@ public class RequiresDockerTraitTests
         RequiresDockerTraitScanner.Scan(source, "fake.cs", FakeMarkers).ShouldBeEmpty();
     }
 
+    // ===== Detector_* (T1) — fixture PostgreSQL THỨ HAI, không tên PostgresFixture =====
+
+    // Khám phá: kiểu dựng PostgreSqlBuilder là fixture dù tên gì; collection chứa nó được nhận cùng tên const.
+    [Fact]
+    public void Detector_T9_Discovers_AFixtureThatBuildsATestcontainer_RegardlessOfItsName()
+    {
+        var markers = DiscoverFrom(OtherFixtureSource);
+
+        markers.FixtureTypeNames.ShouldBe(["OtherDatabaseFixture"], ignoreOrder: true);
+        markers.CollectionTypeNames.ShouldBe(["OtherDatabaseCollection"], ignoreOrder: true);
+        markers.CollectionNames.ShouldBe(["OtherDatabase"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Detector_T9_Discovers_AStaticFactoryOfAFixture_AndNotAPureStaticHelper()
+    {
+        var markers = DiscoverFrom(OtherClusterSource);
+
+        markers.FixtureTypeNames.ShouldContain("OtherCluster");
+        markers.FactoryMethods["OtherCluster"].ShouldBe(["StartAsync"], ignoreOrder: true);
+    }
+
+    // Dấu hiệu thứ hai ngoài PostgreSqlBuilder: chuỗi ảnh Docker `postgres:<tag>` (vd dựng bằng ContainerBuilder chung).
+    [Fact]
+    public void Detector_T9_Discovers_AFixtureBuiltFromAPostgresImageLiteral()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class GenericContainerFixture : IAsyncLifetime
+            {
+                private readonly object _container = new ContainerBuilder().WithImage("docker.io/library/postgres:18").Build();
+            }
+            """;
+
+        DiscoverFrom(source).FixtureTypeNames.ShouldContain("GenericContainerFixture");
+    }
+
+    // Dấu hiệu thứ ba: chuỗi kết nối `Host=…` tới một máy chủ thật. `Port=1` là quy ước "không với tới" của test offline.
+    [Fact]
+    public void Detector_T9_Discovers_AFixtureHoldingARealConnectionString_ButNotAnUnreachableOfflineOne()
+    {
+        const string real = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class ExternalDatabaseFixture : IAsyncLifetime
+            {
+                public const string ConnectionString = "Host=db.internal;Port=5432;Database=x;Username=u;Password=p";
+            }
+            """;
+        const string offline = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class OfflineContextFactory
+            {
+                public const string NoDatabase = "Host=127.0.0.1;Port=1;Database=offline;Username=x;Password=x";
+            }
+            """;
+
+        var markers = DiscoverFrom(real, offline);
+
+        markers.FixtureTypeNames.ShouldContain("ExternalDatabaseFixture");
+        markers.FixtureTypeNames.ShouldNotContain("OfflineContextFactory");
+    }
+
+    // Lớp test tự dựng container KHÔNG phải fixture — nó là kẻ phải mang Trait. Bị bắt khi thiếu, và không bị bắt khi đủ.
+    [Fact]
+    public void Detector_T9_Catches_ATestClassThatBuildsTheContainerItself_WithoutTrait()
+    {
+        const string source = """
+            using Testcontainers.PostgreSql;
+
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class SelfContainedDatabaseTests
+            {
+                [Fact]
+                public async Task Works()
+                {
+                    await using var container = new PostgreSqlBuilder("postgres:18").Build();
+                }
+            }
+            """;
+
+        var markers = DiscoverFrom(source);
+
+        markers.FixtureTypeNames.ShouldBeEmpty("lớp test không phải fixture");
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", markers).ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Detector_T9_Ignores_ATestClassThatBuildsTheContainerItself_WhenItCarriesTheTrait()
+    {
+        const string source = """
+            using Testcontainers.PostgreSql;
+
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            [Trait("Category", "RequiresDocker")]
+            public sealed class SelfContainedDatabaseTests
+            {
+                [Fact]
+                public async Task Works()
+                {
+                    await using var container = new PostgreSqlBuilder("postgres:18").Build();
+                }
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(source)).ShouldBeEmpty();
+    }
+
+    // Bao đóng qua constructor: kiểu bọc một fixture (giữ container sống hộ) cũng là fixture.
+    [Fact]
+    public void Detector_T9_Discovers_ATypeThatWrapsAFixtureThroughItsConstructor()
+    {
+        const string wrapper = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class HostOverDatabaseFixture(OtherDatabaseFixture database) : IAsyncLifetime
+            {
+            }
+            """;
+        const string test = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class WrappedDatabaseTests(HostOverDatabaseFixture host) : IClassFixture<HostOverDatabaseFixture>
+            {
+            }
+            """;
+
+        var markers = DiscoverFrom(OtherFixtureSource, wrapper, test);
+
+        markers.FixtureTypeNames.ShouldContain("HostOverDatabaseFixture");
+        RequiresDockerTraitScanner.Scan(test, "fake.cs", markers).ShouldNotBeEmpty();
+    }
+
+    // Ca chính của việc: lớp test dùng fixture PostgreSQL KHÁC thiếu trait thì đỏ — bốn đường vào.
+    [Fact]
+    public void Detector_T9_Catches_MissingTrait_OnTheOtherFixture_ViaIClassFixture()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class OtherDatabaseTests(OtherDatabaseFixture db) : IClassFixture<OtherDatabaseFixture>
+            {
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherFixtureSource, source)).ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Detector_T9_Catches_MissingTrait_OnTheOtherFixture_ViaConstructorParameterOnly()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class OtherDatabaseTests
+            {
+                public OtherDatabaseTests(Support.OtherDatabaseFixture? db) { }
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherFixtureSource, source)).ShouldNotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("[Collection(OtherDatabaseCollection.Name)]")]
+    [InlineData("[Collection(\"OtherDatabase\")]")]
+    [InlineData("[Collection(nameof(OtherDatabaseCollection))]")]
+    public void Detector_T9_Catches_MissingTrait_OnTheOtherFixture_ViaItsCollection(string collectionAttribute)
+    {
+        var source = $$"""
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            {{collectionAttribute}}
+            public sealed class OtherDatabaseTests
+            {
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherFixtureSource, source)).ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Detector_T9_Catches_MissingTrait_OnAStaticFactoryOfAnInfrastructureType()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class OtherClusterTests
+            {
+                [Fact]
+                public async Task Works()
+                {
+                    await using var cluster = await OtherCluster.StartAsync();
+                }
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherClusterSource, source)).ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Detector_T9_Catches_MissingTrait_WhenTheFixtureIsOnlyHeldInAField()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class OtherClusterTests
+            {
+                private OtherCluster? _cluster;
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherClusterSource, source)).ShouldNotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("[Trait(\"Category\", \"Slow\")]")]
+    [InlineData("[Trait(\"Other\", \"RequiresDocker\")]")]
+    public void Detector_T9_Catches_WrongTrait_OnTheOtherFixture(string trait)
+    {
+        var source = $$"""
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            {{trait}}
+            public sealed class OtherDatabaseTests(OtherDatabaseFixture db) : IClassFixture<OtherDatabaseFixture>
+            {
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherFixtureSource, source)).ShouldNotBeEmpty();
+    }
+
+    // Đối chứng: cùng các lớp trên, có Trait đúng thì không bị bắt — nếu không thì phép dò đỏ oan mọi thứ.
+    [Fact]
+    public void Detector_T9_Ignores_TheOtherFixtureUsers_WhenTheyCarryTheTrait()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            [Trait("Category", "RequiresDocker")]
+            public sealed class OtherDatabaseTests(OtherDatabaseFixture db) : IClassFixture<OtherDatabaseFixture>
+            {
+            }
+
+            [Trait("Category", "RequiresDocker")]
+            [Collection(OtherDatabaseCollection.Name)]
+            public sealed class OtherCollectionTests
+            {
+                private OtherCluster? _cluster;
+
+                [Fact]
+                public async Task Works() => _cluster = await OtherCluster.StartAsync();
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherFixtureSource, OtherClusterSource, source)).ShouldBeEmpty();
+    }
+
+    // Gọi method static THUẦN của fixture (trả string/int, không trả fixture) là đọc đường dẫn, không dùng container — như
+    // AppUserUniqueIndexesTests gọi PostgresFixture.LocateScriptsDirectory() trong một test không cần Docker.
+    [Fact]
+    public void Detector_T9_Ignores_AClassThatOnlyCallsAPureStaticHelperOfTheFixture()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class ScriptContentTests
+            {
+                [Fact]
+                public void ScriptsAreThere()
+                {
+                    var directory = OtherDatabaseFixture.LocateDirectory();
+                    var count = OtherCluster.CountScripts();
+                }
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherFixtureSource, OtherClusterSource, source)).ShouldBeEmpty();
+    }
+
+    // Tên gần giống không phải fixture: so theo từng định danh, không theo chuỗi con.
+    [Fact]
+    public void Detector_T9_Ignores_ATypeWhoseNameMerelyContainsAFixtureName()
+    {
+        const string source = """
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class UnrelatedTests(MyOtherDatabaseFixtureHelper helper)
+            {
+            }
+            """;
+
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", DiscoverFrom(OtherFixtureSource, source)).ShouldBeEmpty();
+    }
+
+    // Kiểu lồng được xét riêng: một fixture lồng không biến lớp test bao ngoài thành "tự dựng container".
+    [Fact]
+    public void Detector_T9_DoesNotBlameAnOuterTestClass_ForANestedFixtureThatBuildsTheContainer()
+    {
+        const string source = """
+            using Testcontainers.PostgreSql;
+
+            namespace CoreAndSkill.Core.IntegrationTests.Fake;
+
+            public sealed class OuterTests
+            {
+                [Fact]
+                public void Works() { }
+
+                public sealed class NestedFixture : IAsyncLifetime
+                {
+                    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+                }
+            }
+            """;
+
+        var markers = DiscoverFrom(source);
+
+        markers.FixtureTypeNames.ShouldBe(["NestedFixture"], ignoreOrder: true);
+        RequiresDockerTraitScanner.Scan(source, "fake.cs", markers).ShouldBeEmpty();
+    }
+
     [Fact]
     public void Detector_T9_ReadsCollectionName_FromConstant()
     {
@@ -219,19 +617,32 @@ public class RequiresDockerTraitTests
 
     // ===== Hạ tầng =====
 
-    private static DockerFixtureMarkers FakeMarkers => new("Postgres", CollectionTypeName, FixtureTypeName);
+    private static DockerFixtureMarkers FakeMarkers => DockerFixtureMarkers.Of("Postgres", CollectionTypeName, FixtureTypeName);
 
+    // Dấu hiệu khám phá từ các nguồn giả — như ReadMarkers nhưng trên chuỗi mã do ca tự dựng.
+    private static DockerFixtureMarkers DiscoverFrom(params string[] sources) => RequiresDockerTraitScanner.Discover(sources);
+
+    private static bool ImportsTestcontainersPostgres(string source)
+        => CSharpSyntaxTree.ParseText(source).GetCompilationUnitRoot().Usings
+            .Any(u => u.Name?.ToString() == "Testcontainers.PostgreSql");
+
+    private static bool DeclaresDiscoveredFixture(string source, DockerFixtureMarkers markers)
+        => CSharpSyntaxTree.ParseText(source).GetCompilationUnitRoot()
+            .DescendantNodes().OfType<TypeDeclarationSyntax>()
+            .Any(t => markers.FixtureTypeNames.Contains(t.Identifier.Text));
+
+    // Khám phá fixture PostgreSQL và collection của chúng từ MÃ THẬT dưới src/BE/Tests — không hằng hoá tên nào.
     private static DockerFixtureMarkers ReadMarkers()
     {
-        var name = EnumerateTestSourceFiles()
-            .Select(file => RequiresDockerTraitScanner.TryReadCollectionName(File.ReadAllText(file), CollectionTypeName))
-            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
+        var markers = RequiresDockerTraitScanner.Discover(EnumerateTestSourceFiles().Select(File.ReadAllText));
 
-        name.ShouldNotBeNullOrWhiteSpace(
-            $"Không tìm thấy hằng số tên collection trong kiểu {CollectionTypeName} dưới src/BE/Tests — "
-          + "kiểu đã bị đổi tên hoặc dời đi, và cổng T9 đang không quét đúng thứ nó tưởng.");
+        markers.FixtureTypeNames.ShouldNotBeEmpty(
+            "Không khám phá được kiểu fixture PostgreSQL nào dưới src/BE/Tests (không kiểu nào nhắc PostgreSqlBuilder/PostgreSqlContainer) — "
+          + "kiểu đã bị đổi tên, bọc, hoặc dời đi, và cổng T9 đang không quét đúng thứ nó tưởng.");
+        markers.CollectionTypeNames.ShouldNotBeEmpty(
+            "Không khám phá được collection nào chứa fixture PostgreSQL (ICollectionFixture<fixture>) — cổng T9 mù với [Collection(...)].");
 
-        return new DockerFixtureMarkers(name!, CollectionTypeName, FixtureTypeName);
+        return markers;
     }
 
     // Mọi file .cs dưới src/BE/Tests, loại bin/obj — MỘT nguồn duy nhất cho cả T9, T10 và T11

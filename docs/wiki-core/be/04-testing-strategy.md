@@ -239,7 +239,7 @@ Cách làm: một fixture ở phạm vi toàn bộ assembly test khởi động 
 cd src/BE && dotnet test CoreAndSkill.slnx --filter "Category!=RequiresDocker"
 ```
 
-Mọi test class dùng `PostgresFixture` mang `[Trait("Category", "RequiresDocker")]` để lệnh trên loại đúng nhóm. CI phải chạy đủ cả bộ, chia hai bước trong job `backend-gate` của [`docs-gate.yml`](../../../.github/workflows/docs-gate.yml): bước đầu cùng bộ lọc với lệnh trên nhưng build cấu hình Release, bước sau chỉ chạy nhóm `RequiresDocker` và chạy cả khi bước đầu đỏ.
+Lớp test chạm container PostgreSQL — qua fixture nào cũng vậy — mang `[Trait("Category", "RequiresDocker")]` (luật T9 ở [`../../RULES-BE.md`](../../RULES-BE.md)) để lệnh trên loại đúng nhóm. CI phải chạy đủ cả bộ, chia hai bước trong job `backend-gate` của [`docs-gate.yml`](../../../.github/workflows/docs-gate.yml): bước đầu cùng bộ lọc với lệnh trên nhưng build cấu hình Release, bước sau chỉ chạy nhóm `RequiresDocker` và chạy cả khi bước đầu đỏ.
 
 Lệnh trên chạy cấu hình Debug. Tái hiện bước đầu của CI ở máy — cùng cấu hình Release, cùng bộ lọc, chạy trong `src/BE` — SDK ghim ở `src/BE/global.json` chỉ có hiệu lực khi thư mục hiện hành nằm dưới `src/BE` ([`../../quy-uoc/repo-artifact.md`](../../quy-uoc/repo-artifact.md) §3.2):
 

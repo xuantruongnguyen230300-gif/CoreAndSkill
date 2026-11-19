@@ -6,8 +6,8 @@ namespace CoreAndSkill.Core.Infrastructure.Identity;
 // Vai trò — DỮ LIỆU, không phải hằng số trong code (luật S1). docs/database/schema-core.md §4.2.
 //
 // Description và IsSystem mang `private set` (docs/quy-uoc/be-entity-domain.md §1.4): EF vật liệu hoá qua setter riêng;
-// RoleStore của Identity không ghi hai field này. IsSystem chỉ đặt lúc tạo (seed đơn vị mới — ITenantSeedSource). Chưa
-// đường nào ghi Description, nên không có method đổi nó.
+// RoleStore của Identity không ghi hai field này. IsSystem chỉ đặt lúc tạo (seed đơn vị mới — ITenantSeedSource).
+// Description ghi lúc tạo (NewRole) và lúc sửa (ChangeDescription) — vai trò hệ thống cũng đổi được mô tả (roles.md §3).
 public class AppRole : IdentityRole<Guid>, ITenantScoped, IAuditableEntity
 {
     public Guid TenantId { get; init; }
@@ -25,5 +25,8 @@ public class AppRole : IdentityRole<Guid>, ITenantScoped, IAuditableEntity
         Id = EntityId.New();
     }
 
-    public static AppRole NewRole(string name, bool isSystem = false) => new() { Name = name, IsSystem = isSystem };
+    public static AppRole NewRole(string name, bool isSystem = false, string? description = null)
+        => new() { Name = name, IsSystem = isSystem, Description = description };
+
+    public void ChangeDescription(string? description) => Description = description;
 }

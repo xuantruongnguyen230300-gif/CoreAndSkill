@@ -1,0 +1,133 @@
+<core-page-header [title]="'nhatKy.tieuDe' | translate" [description]="'nhatKy.moTa' | translate" />
+
+<!-- Screens/13 §Sơ đồ bố cục: một khung lưới ăn phần cao còn lại; Toolbar ở đầu (ô tìm = người làm, nút Bộ lọc, chip),
+     Pagination ở đáy. Không cột chọn, không cột hành động, không nút chính: màn chỉ đọc, không xuất. -->
+<core-data-grid
+  [label]="'nhatKy.bang.caption' | translate"
+  [rowKey]="khoaDong"
+  [columns]="cot"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="cauHinhToolbar"
+  [filterTemplate]="tplLoc"
+  [chipsTemplate]="tplChip"
+  [emptyTemplate]="tplRong"
+  [errorTemplate]="tplLoi"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="occurredAt" [coreDataGridCellOf]="list.rows()" let-nk
+    ><a class="danh-sach-nhat-ky__lien-ket" [routerLink]="[nk.id]" queryParamsHandling="preserve">{{
+      nk.occurredAt | coreDate: { time: true }
+    }}</a></ng-template
+  >
+  <ng-template coreDataGridCell="actorDisplay" [coreDataGridCellOf]="list.rows()" let-nk>
+    {{ nk.actorDisplay }}
+    @if (nk.isCrossTenant) {
+      <core-tag>{{ 'nhatKy.nguoiLam.donViKhac' | translate }}</core-tag>
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="actionCode" [coreDataGridCellOf]="list.rows()" let-nk>{{
+    nhanThaoTac(nk.actionCode)
+  }}</ng-template>
+  <ng-template coreDataGridCell="targetDisplay" [coreDataGridCellOf]="list.rows()" let-nk>{{
+    doiTuong(nk)
+  }}</ng-template>
+  <!-- Cột của dự án hạ nguồn (seam CORE_SCREEN_EXT): một mẫu cho mỗi cột, in `value(row)` — chữ thuần. -->
+  @for (c of cotMoRong; track c.key) {
+    <ng-template [coreDataGridCell]="c.key" [coreDataGridCellOf]="list.rows()" let-nk>{{
+      c.value(nk)
+    }}</ng-template>
+  }
+</core-data-grid>
+
+<ng-template #tplLoc>
+  <core-filter
+    [panelId]="idPanelLoc"
+    [title]="'nhatKy.loc.tieuDe' | translate"
+    [activeCount]="loc.soDieuKien()"
+    (opened)="loc.moPanel()"
+    (applied)="apDungLoc()"
+    (reset)="loc.xoaHet()"
+  >
+    <core-form-field
+      required
+      [label]="'nhatKy.loc.khoangThoiGian' | translate"
+      [error]="cauLoiKhoang(loc.loiKhoang())"
+    >
+      <core-date-range-picker
+        [max]="loc.homNay"
+        [value]="loc.khoangNhap()"
+        (valueChange)="loc.datKhoang($event)"
+      />
+    </core-form-field>
+    <core-form-field [label]="'nhatKy.loc.loaiThaoTac' | translate">
+      <core-combobox
+        searchMode="local"
+        clearable
+        [placeholder]="'nhatKy.loc.loaiThaoTacGoiY' | translate"
+        [options]="loc.luaChonThaoTac()"
+        [value]="loc.bo.draft().actionCode || null"
+        (valueChange)="loc.datThaoTac($event)"
+      />
+    </core-form-field>
+  </core-filter>
+</ng-template>
+
+<!-- Chip khoảng thời gian LUÔN có và không gỡ được (core-chip-khoa, đứng trước); chip loại thao tác gỡ được. -->
+<ng-template #tplChip>
+  <core-chip-khoa [chips]="loc.chipCoDinh()" />
+  <core-filter-chips
+    [chips]="loc.chipGo()"
+    [returnFocusTo]="boLoc()"
+    (remove)="loc.goChip($event)"
+    (clearAll)="loc.xoaTatCa()"
+  />
+</ng-template>
+
+<ng-template #tplLoi>
+  <core-empty-state variant="error" [title]="'nhatKy.loi.taiThatBai' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      {{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<!-- Hai ca rỗng (Screens/13 §Trạng thái): khoảng mặc định không điều kiện nào khác — không nút; có điều kiện người dùng đặt
+     — nút "Xoá bộ lọc". Ca "chưa có bản ghi nào" không có ở màn này: luôn lọc theo một khoảng. -->
+<ng-template #tplRong let-ca="state">
+  @if (ca === 'empty') {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nhatKy.trong.tieuDe' | translate: { soNgay: loc.soNgayMacDinh }"
+      [description]="'nhatKy.trong.moTa' | translate"
+    />
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nhatKy.khongKetQua.tieuDe' | translate"
+      [description]="'nhatKy.khongKetQua.moTa' | translate: { soNgay: loc.soNgayMacDinh }"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="loc.xoaTatCa()"
+      >
+        {{ 'chung.xoaBoLoc' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>

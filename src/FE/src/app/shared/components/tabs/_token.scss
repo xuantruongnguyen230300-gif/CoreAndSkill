@@ -1,0 +1,15 @@
+// Mặc định của token tầng component `tabs` (fe-ui-conventions.md §3.7; Design/Components/Tabs.md mục *Token dùng*).
+// Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use '../token' as tp;`.
+
+$track-bg: var(--core-tabs-track-bg, var(--core-color-bg-track));
+$thumb-bg: var(--core-tabs-thumb-bg, var(--core-color-bg-thumb));
+$text: var(--core-tabs-text, var(--core-color-text-subtle));
+$text-hover: var(--core-tabs-text-hover, var(--core-color-text-default));
+$text-selected: var(--core-tabs-text-selected, var(--core-color-text-default));
+$height: var(--core-tabs-height, var(--core-size-control-sm));
+$count-height: var(--core-tabs-count-height, var(--core-size-icon-md));
+$count-radius: var(--core-tabs-count-radius, var(--core-radius-pill));
+$count-bg: var(--core-tabs-count-bg, var(--core-color-bg-muted));
+$count-text: var(--core-tabs-count-text, var(--core-color-text-default));
+$count-bg-selected: var(--core-tabs-count-bg-selected, var(--core-color-bg-primary));
+$count-text-selected: var(--core-tabs-count-text-selected, var(--core-color-text-on-primary));

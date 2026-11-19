@@ -7,6 +7,7 @@ using CoreAndSkill.Core.Application.Files;
 using CoreAndSkill.Core.Application.Identity;
 using CoreAndSkill.Core.Application.Import;
 using CoreAndSkill.Core.Application.Jobs;
+using CoreAndSkill.Core.Application.ListViews;
 using CoreAndSkill.Core.Application.Menu;
 using CoreAndSkill.Core.Application.Notifications;
 using CoreAndSkill.Core.Application.Outbox;
@@ -23,6 +24,7 @@ using CoreAndSkill.Core.Infrastructure.Files;
 using CoreAndSkill.Core.Infrastructure.Identity;
 using CoreAndSkill.Core.Infrastructure.Import;
 using CoreAndSkill.Core.Infrastructure.Jobs;
+using CoreAndSkill.Core.Infrastructure.ListViews;
 using CoreAndSkill.Core.Infrastructure.Menu;
 using CoreAndSkill.Core.Infrastructure.Notifications;
 using CoreAndSkill.Core.Infrastructure.Outbox;
@@ -148,6 +150,7 @@ public static class CoreInfrastructureServiceCollectionExtensions
         services.AddScoped<IUserProfileService, UserProfileService>();
         services.AddScoped<IPermissionChecker, PermissionChecker>();
         services.AddScoped<ITenantLookup, TenantLookupService>();
+        services.AddScoped<ILoginTenantQueryService, LoginTenantQueryService>(); // GET /auth/tenants ẩn danh — ADR-0162
         services.AddScoped<ITenantProvisioningService, TenantProvisioningService>();
         services.AddScoped<ITenantAdminQueryService, TenantAdminQueryService>();
         services.AddScoped<ISessionPrincipalFactory, SessionPrincipalFactory>();
@@ -167,7 +170,7 @@ public static class CoreInfrastructureServiceCollectionExtensions
         services.AddScoped<IUserQueryService, UserQueryService>();
         services.AddScoped<IRoleQueryService, RoleQueryService>();
         services.AddScoped<IRoleAdminService, RoleAdminService>();
-        services.AddScoped<IPermissionMatrixService, PermissionMatrixService>();
+        services.AddScoped<IRolePermissionService, RolePermissionService>();
         services.AddScoped<IMenuQueryService, MenuQueryService>();
 
         return services;
@@ -213,6 +216,9 @@ public static class CoreInfrastructureServiceCollectionExtensions
         // Việc chạy nền theo jobId — docs/quy-uoc/be-cqrs-handler.md §10.3.
         services.AddScoped<IJobRepository, EfJobRepository>();
 
+        // Chế độ xem đã lưu của một danh sách — docs/contracts/list-views.md, ADR-0134.
+        services.AddScoped<IUserListViewRepository, EfUserListViewRepository>();
+
         // Outbox — docs/wiki-core/be/12-notifications.md §2. Bộ phát là BackgroundService ĐỊNH KỲ đứng
         // riêng (ADR-0047), không qua IBackgroundJobScheduler.
         services.AddScoped<IOutboxReplayService, OutboxReplayService>();
@@ -230,9 +236,14 @@ public static class CoreInfrastructureServiceCollectionExtensions
         // Nhật ký kiểm toán ghi TƯỜNG MINH (xuất, phát lại outbox) — bổ sung cho AuditLogInterceptor.
         services.AddScoped<IAuditTrail, EfAuditTrail>();
 
+        // Màn Nhật ký hoạt động — đường ĐỌC nhật ký, tự lọc đơn vị (luật B12; ADR-0161).
+        services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
+
+        // Kiểm định nghĩa nhập đứng ĐẦU: định nghĩa sai thì host dừng trước khi bất kỳ việc nền nào chạy (ADR-0158 quyết định 1).
         // THỨ TỰ ĐĂNG KÝ LÀ THỨ TỰ KHỞI ĐỘNG (host gọi StartAsync tuần tự): JobRecovery PHẢI chạy xong
         // TRƯỚC bộ phát outbox. Đảo lại thì bộ phát vừa đẩy một việc `queued` vào hàng đợi (dòng outbox
         // chuyển `done`), JobRecovery thấy việc đó không còn dòng `pending` và đánh dấu nó gián đoạn oan.
+        services.AddHostedService<ImportDefinitionValidationHostedService>();
         services.AddHostedService<JobRecoveryHostedService>();
         services.AddHostedService<FilePurposeCatalogValidationHostedService>();
         services.AddHostedService<OutboxDispatcherHostedService>();

@@ -1,132 +1,214 @@
-@use 'spacing' as s;
+// Design/Components/Toolbar.md — khung cao cố định `$height` ở cả hai chế độ; chip, bộ đếm, dải, ghi chú nằm trong
+// khung, tràn thì cắt chứ không xuống hàng; lớp nổi (menu, popover, tooltip, hộp xác nhận) không chiếm chỗ. Gộp theo
+// truy vấn vùng chứa — hằng của component (DESIGN.md §6.3). Không `backdrop-filter`; bóng một lớp; hover tức thì.
+@use './token' as tp;
 
-// Mọi mục là con TRỰC TIẾP của `.toolbar` (flex, xuống dòng): thứ tự DOM = thứ tự Tab (ô tìm → nút
-// lọc → chip → nhóm hành động, Toolbar.md §Trạng thái `focus-visible`); vị trí nhìn thấy do `order`.
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-4);
-  padding: var(--sp-5);
-  background: var(--color-surface);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-1);
-
-  &--sm {
-    padding: var(--sp-4);
-    gap: var(--sp-3);
+@layer core.components {
+  // Vùng chứa truy vấn tên `core-toolbar`: các điểm ngắt của thanh đo theo bề rộng CỦA THANH, và `ViewManager` (nằm trong
+  // vùng chế độ xem, do trang chiếu vào nên style đóng gói của thanh không chạm tới) đọc cùng vùng chứa này để thu nút
+  // về mũi tên ở ≤ 520px (Toolbar.md *Responsive*; cùng khuôn `core-trang` của AppShell mà PageHeader đọc).
+  :host {
+    display: block;
+    container: core-toolbar / inline-size;
   }
 
-  // Gắn vào khung `DataTable`: đường bao và vạch ngăn do khung vẽ (Toolbar.md §"Cách đặt").
-  &--attached {
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-}
-
-.toolbar__tim {
-  order: 0;
-  position: relative;
-  // Dưới $bp-md ô tìm trải hết hàng của nó, bỏ trần (Toolbar.md §Responsive).
-  flex: 1 1 100%;
-  display: flex;
-  align-items: center;
-
-  @include s.tu-man-hinh(s.$bp-md) {
-    flex: 1 1 240px;
-    min-width: 200px;
-    max-width: var(--toolbar-search-w-max);
-  }
-}
-
-.toolbar__tim-icon {
-  position: absolute;
-  left: var(--sp-4);
-  color: var(--color-text-muted);
-  font-size: var(--icon-sm);
-}
-
-// Ô tìm là ô nhập chữ: một đường biên (DESIGN.md §2.6 *Ô nhập chữ*) — phần dày thêm vẽ vào trong
-// bằng bóng `inset`, hộp ô không đổi. Không vòng ngoài, không `--color-focus`.
-.toolbar__tim-input {
-  --toolbar-vien-them: 0px;
-
-  width: 100%;
-  height: var(--size-control-md);
-  padding: 0 var(--sp-4) 0 calc(var(--sp-4) * 2 + var(--icon-sm));
-  border: var(--border-w) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 var(--toolbar-vien-them) var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--fs-sm);
-
-  &:focus-visible {
-    outline: none;
-    border-color: var(--color-text);
-    --toolbar-vien-them: calc(var(--border-w-strong) - var(--border-w));
+  .khung {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: tp.$gap;
+    box-sizing: border-box;
+    block-size: tp.$height;
+    padding-inline: tp.$padding-inline;
+    background-color: tp.$bg;
+    color: var(--core-color-text-default);
+    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  // Trình duyệt tự điền: giữ nền `--color-surface` và chữ `--color-text`; đường biên ghép chung
-  // một khai báo `box-shadow` (Chrome khai nền tự điền `!important`).
-  &:-webkit-autofill {
-    box-shadow:
-      inset 0 0 0 var(--toolbar-vien-them) var(--color-text),
-      inset 0 0 0 100vmax var(--color-surface);
-    -webkit-text-fill-color: var(--color-text);
-    caret-color: var(--color-text);
-    filter: none; // Firefox tô ô tự điền bằng `filter` trong stylesheet trình duyệt
+  :host([data-placement='standalone']) .khung {
+    border: var(--core-border-width-default) solid var(--core-color-border-default);
+    border-radius: var(--core-radius-container);
+    box-shadow: var(--core-elevation-card);
   }
-}
 
-.toolbar--sm .toolbar__tim-input {
-  height: var(--size-control-sm);
-}
+  :host([data-mode='selection']) .khung {
+    background-color: tp.$selected-bg;
+  }
 
-.toolbar__tim-loading {
-  position: absolute;
-  right: var(--sp-4);
-  color: var(--color-text-muted);
-}
+  .trai,
+  .phai,
+  .nhom-phu {
+    display: flex;
+    align-items: center;
+    gap: tp.$gap;
+  }
 
-.toolbar__nut-loc {
-  order: 1;
-}
+  .trai {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    align-self: stretch;
+  }
 
-.toolbar__hanh-dong {
-  order: 2;
-  margin-left: auto;
-  display: flex;
-  gap: var(--sp-3);
+  .phai {
+    flex: none;
+  }
 
-  // Nhóm trống (màn không đặt nút) không chiếm chỗ.
-  &:empty {
+  .vung-tim {
+    flex: 0 1 var(--core-layout-toolbar-search-width);
+    min-inline-size: 0;
+  }
+
+  .vung-tim > core-search {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .vung-loc {
+    flex: none;
+  }
+
+  // Vùng chế độ xem: bề rộng theo tên (tên ngắn hiện đủ chữ), trần theo token — tên dài cắt `…` trong ViewManager. Thiếu
+  // chỗ thì co TRƯỚC ô tìm (hệ số co 10 so với 1 của ô tìm) và sau vùng chip (hệ số 100) — Toolbar.md *Responsive*,
+  // thứ tự co; `min-inline-size: 0` để tên cắt được thay vì đè sang nút kế bên.
+  .vung-xem {
+    flex: 0 10 auto;
+    min-inline-size: 0;
+    max-inline-size: tp.$view-max-width;
+  }
+
+  // Chỗ giữ sẵn của chip: cao bằng khung, cắt khi tràn; đệm ngang bằng vòng focus để vòng của chip đầu không bị cắt.
+  .vung-chip {
+    display: flex;
+    align-items: center;
+    flex: 1 100 auto;
+    align-self: stretch;
+    min-inline-size: 0;
+    padding-inline: var(--core-focus-ring-width);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ghi-chu {
+    color: var(--core-color-text-subtle);
+    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .vach {
+    flex: none;
+    inline-size: var(--core-border-width-default);
+    block-size: calc(var(--core-size-control-md) / 2);
+    background-color: var(--core-color-border-default);
+  }
+
+  // Chỉ có mục gộp (không liên kết phụ): nút `…` chỉ hiện khi vùng chứa hẹp. Có liên kết phụ thì hiện ở mọi bề rộng.
+  .nut-tran--gop {
     display: none;
   }
 
-  @include s.duoi-man-hinh(s.$bp-xs) {
-    flex: 1 1 100%;
+  // Chế độ chọn: mọi thứ trên một hàng, phần dư cắt bằng ghi chú co lại trước.
+  .trai--chon {
+    overflow: hidden;
+    padding-inline: var(--core-focus-ring-width);
+    gap: var(--core-space-gap-lg);
+  }
 
-    > * {
-      flex: 1 1 auto;
+  .trai--chon > * {
+    flex: none;
+  }
+
+  .dem,
+  .lien-ket,
+  .chip-thong-tin {
+    white-space: nowrap;
+  }
+
+  .dem {
+    font-weight: var(--core-typography-heading-xs-weight);
+  }
+
+  // Chip *gồm N dòng ở trang khác*: cao `--core-toolbar-chip-height` (DESIGN.md §12.4), token riêng của Toolbar.
+  .chip-thong-tin {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: tp.$chip-height;
+    padding-inline: var(--core-space-inset-md);
+    border-radius: var(--core-radius-pill);
+    box-shadow: inset 0 0 0 var(--core-border-width-default) var(--core-color-border-default);
+    color: var(--core-color-text-subtle);
+    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .lien-ket {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--core-color-text-link);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .lien-ket:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
   }
-}
 
-.toolbar__chips {
-  order: 3;
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
+  .trai--chon > .ghi-chu {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-  // Dưới $bp-md chip cuộn ngang trong một dải riêng thay vì xuống nhiều dòng.
-  @include s.duoi-man-hinh(s.$bp-md) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+  @container (max-width: 980px) {
+    .nhom-phu {
+      display: none;
+    }
+
+    .nut-tran--gop {
+      display: inline-flex;
+    }
+  }
+
+  @container (max-width: 700px) {
+    .vung-tim {
+      flex: 1 1 7.5rem;
+      min-inline-size: tp.$search-min-width;
+    }
+
+    .ghi-chu {
+      display: none;
+    }
+
+    // Nút chính và nút của chế độ chọn chỉ còn icon; chữ ẩn thị giác nhưng vẫn là tên đọc lên.
+    .nut-chinh.co-icon,
+    .trai--chon .co-icon,
+    .phai--chon .co-icon {
+      inline-size: var(--core-size-control-md);
+      padding-inline: 0;
+    }
+
+    // Xuất nhiều định dạng giữ mũi tên ▾ cạnh icon — không thu về hình vuông, nếu không mũi tên bị cắt.
+    .phai--chon .co-icon.nut-keo-xuong {
+      inline-size: auto;
+      padding-inline: var(--core-space-inset-md);
+    }
+
+    .nut-chinh.co-icon .chu,
+    .trai--chon .co-icon .chu,
+    .phai--chon .co-icon .chu {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }

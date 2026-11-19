@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, finalize, map } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { filter, map } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { maCommitNgan } from '../../core/config/phien-ban';
@@ -12,24 +20,48 @@ import { MenuNode } from '../../core/menu/menu.model';
 import { MenuStore } from '../../core/menu/menu.store';
 import { ThemePreference, ThemeService } from '../../core/theme/theme.service';
 import { UnsavedChangesService } from '../../core/unsaved-changes/unsaved-changes.service';
-import { FooterComponent } from '../../shared/components/footer/footer.component';
-import { NavItem, SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
-import { TopbarComponent, TopbarUser } from '../../shared/components/topbar/topbar.component';
-import { UiMenuItem } from '../../shared/ui/types';
+import { CoreAppShell } from '../../shared/components/app-shell/public-api';
+import { CoreBrand } from '../../shared/components/app-shell/public-api';
+import type { CoreNavItem } from '../../shared/components/app-shell/public-api';
+import { CoreSidenav } from '../../shared/components/app-shell/public-api';
+import { CoreTopbar } from '../../shared/components/app-shell/public-api';
+import { CoreAlert } from '../../shared/components/alert/public-api';
+import { CoreButton } from '../../shared/components/button/public-api';
+import { CoreSkeleton, coreDeferredLoading } from '../../shared/components/skeleton/public-api';
+import {
+  type AccountMenuItem,
+  ThanhTaiKhoanComponent,
+  type TopbarUser,
+} from './thanh-tai-khoan/thanh-tai-khoan.component';
+import { CoreFooter } from '../../shared/components/footer/footer.component';
+import { toMenuIconName } from '../../shared/components/icon/public-api';
+import { docThuGon, ghiThuGon } from './thu-gon-dai';
 
 /**
- * Design/Screens/00-khung-ung-dung.md. Tầng SMART — inject phiên và menu, truyền xuống
- * `Sidebar`/`Topbar` (dumb, `shared/components/`) qua `input()` (fe-architecture.md §2.3, không
- * ngoại lệ). Khung cao đúng `100dvh`, `main` là vùng cuộn dọc; màn danh sách tự lấp chiều cao `main`
- * (xem shell.component.scss). `Topbar` không mang tiêu đề trang. ADR-0037: `mode`/`sidebarMode` cố định `'expanded'` ở F2 — biến thể collapsed/drawer,
- * flyout menu tài khoản, nút theme và `LanguageSwitcher` hoãn tới F3 (bảng "đã có → còn thiếu" ở
- * Sidebar.md/Topbar.md). Hành vi CỐT LÕI vẫn đủ: menu lọc theo quyền từ server, `aria-current`
- * cho mục đang chọn, đăng xuất, liên kết hồ sơ.
+ * Design/Screens/00-khung-ung-dung.md. Tầng SMART — inject phiên và menu, truyền xuống `core-app-shell` cùng
+ * `core-sidenav`, `core-topbar` (dumb, `shared/components/app-shell/`) qua `input()` (fe-architecture.md §2.3,
+ * không ngoại lệ; luật F27: khung giữ cả ba thẻ `<nav>`, `<header>`, `<main>`). Khung cao đúng `100dvh`; vùng
+ * nội dung là vùng cuộn dọc, màn danh sách tự lấp chiều cao của nó. Thanh trên không mang tiêu đề trang.
+ * Giữ ở đây: menu theo quyền từ máy chủ, đăng xuất (kể cả khi hỏng), đổi theme, ghi nhớ thu gọn theo máy.
+ * Mục "Ngôn ngữ" của thanh trên chưa nối: v1 chỉ một ngôn ngữ (Screens/00 *Cần chốt* 2).
  */
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, TranslatePipe, FooterComponent, SidebarComponent, TopbarComponent],
+  imports: [
+    RouterLink,
+    RouterOutlet,
+    TranslatePipe,
+    CoreAppShell,
+    CoreBrand,
+    CoreSidenav,
+    CoreTopbar,
+    CoreAlert,
+    CoreButton,
+    CoreSkeleton,
+    ThanhTaiKhoanComponent,
+    CoreFooter,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
@@ -39,36 +71,55 @@ export class ShellComponent {
   protected readonly menu = inject(MenuStore);
   protected readonly branding = inject(CORE_BRANDING);
   private readonly router = inject(Router);
-  private readonly routes = inject(CORE_ROUTES);
+  protected readonly routes = inject(CORE_ROUTES);
   private readonly translate = inject(TranslateService);
   private readonly unsavedChanges = inject(UnsavedChangesService);
   private readonly themeService = inject(ThemeService);
 
-  /** Giá trị đang áp — Topbar chỉ nhận qua input, không tự đọc service (Topbar.md §API). */
+  /** Giá trị đang áp — thanh trên chỉ nhận qua input, không tự đọc service (AppShell.md §`CoreTopbar`). */
   protected readonly theme = this.themeService.preference;
 
-  /** Câu đọc lên qua vùng `aria-live` sau khi đổi giao diện (Topbar.md §Nút theme, Trợ năng). */
-  protected readonly thongBaoTheme = signal('');
+  /**
+   * Câu đọc lên qua vùng `aria-live` dùng chung của khung: đổi giao diện (AppShell.md §Accessibility, menu theme),
+   * vào và thoát đơn vị làm việc (Screens/00 bảng *Câu chữ*).
+   */
+  protected readonly thongBao = signal('');
 
   protected readonly nguoiDung = computed(() => this.auth.nguoiDung());
+
+  /** Đơn vị đang làm việc của tài khoản vận hành (`workingTenant`) — `null` thì không có dải. */
+  protected readonly lamViec = computed(() => {
+    const nd = this.nguoiDung();
+    return nd?.workingTenant ? { ten: nd.tenantName, ma: nd.tenantCode } : null;
+  });
+  protected readonly dangThoatDonVi = signal(false);
   protected readonly namHienTai = new Date().getFullYear();
   /** 7 ký tự đầu mã commit lúc build; `null` → `Footer` ẩn phần phiên bản (Footer.md §Phiên bản hiển thị). */
   protected readonly maCommit = maCommitNgan();
 
-  /** Cập nhật đúng lúc điều hướng xong — cùng nhịp với tiêu đề tuyến (CoreTitleStrategy). */
+  /** Năm dòng giữ chỗ của dải khi menu đang tải; hiện sau ngưỡng chờ như khung giữ chỗ khác (Skeleton.md). */
+  protected readonly dongGiuCho = [0, 1, 2, 3, 4] as const;
+  protected readonly hienKhungChoMenu = coreDeferredLoading(
+    computed(() => this.menu.state() === 'loading'),
+  );
+
+  /**
+   * Tuyến hiện tại cho khung và dải điều hướng (AppShell.md hành vi 3, 8): khung dumb không tự nghe `Router`, tầng
+   * smart đọc rồi truyền xuống; đổi giá trị thì dải phủ ở khổ hẹp đóng.
+   */
   protected readonly activeRoute = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map(() => this.router.url),
+      map((e) => e.urlAfterRedirects),
     ),
     { initialValue: this.router.url },
   );
 
-  /** `main` đã cuộn khỏi đỉnh → Topbar vẽ bóng (Topbar.md §Kích thước). Đọc từ vùng cuộn thật. */
-  protected readonly daCuon = signal(false);
+  /** Dải icon — ghi nhớ theo máy (`thu-gon-dai.ts`); đọc một lần lúc dựng khung. */
+  protected readonly thuGon = signal(docThuGon());
 
-  /** `Sidebar` nhận cây menu đã dịch — Sidebar.md §API: "label là chuỗi ĐÃ dịch". */
-  protected readonly navItems = computed<readonly NavItem[]>(() =>
+  /** `core-sidenav` nhận cây menu đã dịch — AppShell.md §`CoreNavItem`: "label là chuỗi ĐÃ dịch". */
+  protected readonly navItems = computed<CoreNavItem[]>(() =>
     this.menu.items().map((muc) => this.sangNavItem(muc)),
   );
 
@@ -78,17 +129,16 @@ export class ShellComponent {
   });
 
   /**
-   * Ngôn ngữ ưa thích v1 chỉ một mục — mục "Ngôn ngữ" của Topbar không cần ở đây (Topbar.md §API).
-   * `computed`, không phải mảng dựng một lần: khởi động không chờ tệp dịch (fe-routing-guard.md
-   * §3.6), nên dịch lúc dựng khung có thể ra khoá thô; `instant` đọc signal nên computed tính lại
-   * khi bảng dịch về.
+   * `computed`, không phải mảng dựng một lần: khởi động không chờ tệp dịch (fe-routing-guard.md §3.6), nên dịch
+   * lúc dựng khung có thể ra khoá thô; `instant` đọc signal nên computed tính lại khi bảng dịch về. Mục "Ngôn
+   * ngữ" do `core-topbar` tự thêm khi được truyền từ hai ngôn ngữ (v1 chưa truyền); khung không khai cứng nó.
    */
-  protected readonly taiKhoanMenuItems = computed<readonly UiMenuItem[]>(() => [
-    { key: 'ho-so', label: this.translate.instant('hoSo.tieuDe'), icon: 'user' },
+  protected readonly taiKhoanMenuItems = computed<readonly AccountMenuItem[]>(() => [
+    { key: 'ho-so', label: this.translate.instant('hoSo.tieuDe'), icon: 'account' },
     {
       key: 'dang-xuat',
       label: this.translate.instant('xacThuc.dangXuat'),
-      icon: 'sign-out',
+      icon: 'log',
       danger: true,
     },
   ]);
@@ -100,6 +150,7 @@ export class ShellComponent {
     if (id) {
       this.menu.lamMoi(id);
     }
+    this.docKhiDoiCheDoLamViec();
   }
 
   protected khiChonMucTaiKhoan(key: string): void {
@@ -112,7 +163,7 @@ export class ShellComponent {
     }
   }
 
-  /** Áp + lưu là việc của ; xong mới đọc câu thông báo (Topbar.md §Nút theme). */
+  /** Áp + lưu là việc của `ThemeService`; xong mới đọc câu thông báo (AppShell.md §Accessibility). */
   protected khiDoiTheme(theme: ThemePreference): void {
     this.themeService.setPreference(theme);
     const khoa = {
@@ -120,11 +171,12 @@ export class ShellComponent {
       dark: 'khung.theme.daChuyenToi',
       system: 'khung.theme.daChuyenTheoHeThong',
     }[theme];
-    this.thongBaoTheme.set(this.translate.instant(khoa));
+    this.thongBao.set(this.translate.instant(khoa));
   }
 
-  protected khiCuon(evt: Event): void {
-    this.daCuon.set((evt.target as HTMLElement).scrollTop > 0);
+  protected datThuGon(thuGon: boolean): void {
+    this.thuGon.set(thuGon);
+    ghiThuGon(thuGon);
   }
 
   protected thuLaiTaiMenu(): void {
@@ -140,9 +192,8 @@ export class ShellComponent {
    * qua ĐÚNG một hộp hỏi dùng chung, hỏi TRƯỚC khi gửi request (fe-routing-guard.md §4.1). "Rời đi"
    * không gỡ đăng ký thay đổi chưa lưu: đăng xuất thành công thì `dangXuat()` đã dọn phiên trước khi
    * điều hướng nên `unsavedChangesGuard` cho rời mà không hỏi lại; đăng xuất hỏng thì màn ở lại với
-   * lớp bảo vệ còn nguyên (D6 §4). Đổi
-   * ngôn ngữ (F3 — `Topbar.languageChangeRequested` chưa render ở F2, xem Design/Screens/00)
-   * phải gọi qua cùng `xinRoiTrang()` này khi được dựng, không mở đường riêng.
+   * lớp bảo vệ còn nguyên (D6 §4). Đổi ngôn ngữ (`core-topbar` `languageChangeRequested`, chưa nối ở v1 — xem
+   * Design/Screens/00) phải gọi qua cùng `xinRoiTrang()` này khi được dựng, không mở đường riêng.
    */
   private async dangXuat(): Promise<void> {
     const roiDuoc = await this.unsavedChanges.xinRoiTrang();
@@ -151,28 +202,73 @@ export class ShellComponent {
     }
     this.auth.dangXuat().subscribe({
       next: () => void this.router.navigate([this.routes.dangNhap]),
-      error: () => undefined, // interceptor đã toast; ở lại màn, thử lại được (D6 §4)
+      error: () => undefined, // interceptor đã hiện hộp lỗi; ở lại màn, thử lại được (D6 §4)
     });
   }
 
-  private sangNavItem(muc: MenuNode): NavItem {
+  /**
+   * "Thoát" ở dải làm việc (Screens/00 bảng *Quyết định bố cục*, hàng "Vào, ra chế độ làm việc"): hỏi trước nếu màn con
+   * còn thay đổi chưa lưu — cùng hộp với đăng xuất — rồi `leave`; xong thì `AuthService` đã nạp lại `me` và menu, ở đây
+   * về trang đầu sau đăng nhập, không giữ tuyến đang mở (dữ liệu của nó thuộc đơn vị khác). "Rời đi" đã là câu trả lời
+   * cho lần điều hướng này: đánh dấu để guard không hỏi lần hai. `leave` hỏng thì interceptor hiện hộp lỗi, dải ở lại.
+   */
+  protected async thoatDonVi(): Promise<void> {
+    if (this.dangThoatDonVi()) {
+      return;
+    }
+    const roiDuoc = await this.unsavedChanges.xinRoiTrang();
+    if (!roiDuoc) {
+      return;
+    }
+    this.dangThoatDonVi.set(true);
+    this.auth
+      .thoatDonVi()
+      .pipe(finalize(() => this.dangThoatDonVi.set(false)))
+      .subscribe({
+        next: () => {
+          this.unsavedChanges.danhDauDongYRoi();
+          void this.router
+            .navigateByUrl(this.routes.sauDangNhap, { onSameUrlNavigation: 'reload' })
+            .finally(() => this.unsavedChanges.huyDongYRoi());
+        },
+        error: () => undefined, // interceptor đã hiện hộp lỗi; dải ở lại, bấm lại được
+      });
+  }
+
+  /**
+   * Đọc lên qua vùng `aria-live` khi chế độ làm việc đổi: không đọc ở lần đầu (khung vừa dựng), không đọc khi phiên
+   * kết thúc. Vào hay chuyển sang đơn vị khác → `daVao`; thoát → `daThoat` kèm tên đơn vị vừa rời. Đổi nhìn từ phiên nên
+   * phủ cả vào từ màn Đơn vị lẫn thoát ở dải — hai nơi gọi không phải nhớ đọc.
+   */
+  private docKhiDoiCheDoLamViec(): void {
+    let truoc: { readonly ten: string } | null | undefined;
+    effect(() => {
+      const lv = this.lamViec();
+      const coPhien = this.nguoiDung() !== null;
+      untracked(() => {
+        const daCo = truoc;
+        truoc = lv;
+        if (daCo === undefined || !coPhien) {
+          return;
+        }
+        if (lv && lv.ten !== daCo?.ten) {
+          this.thongBao.set(this.translate.instant('khung.lamViec.daVao', { tenDonVi: lv.ten }));
+        } else if (!lv && daCo) {
+          this.thongBao.set(
+            this.translate.instant('khung.lamViec.daThoat', { tenDonVi: daCo.ten }),
+          );
+        }
+      });
+    });
+  }
+
+  private sangNavItem(muc: MenuNode): CoreNavItem {
     return {
-      id: muc.id,
       label: this.translate.instant(muc.labelKey),
-      icon: tenIconTran(muc.icon),
-      route: muc.route ?? undefined,
+      icon: toMenuIconName(muc.icon) ?? undefined,
+      link: muc.route ?? undefined,
       children:
         muc.children.length > 0 ? muc.children.map((con) => this.sangNavItem(con)) : undefined,
     };
   }
-}
-
-/**
- * Máy chủ trả icon mang sẵn tiền tố `pi-` (contracts/meta-menu.md §1.3); input `icon` của mọi
- * component nhận TÊN TRẦN (Design/Icons.md §5) — shell là chỗ cắt để Sidebar ghép lớp như các
- * component khác. Nhận cả hai dạng nên đổi hợp đồng sau này không vỡ.
- */
-export function tenIconTran(icon: string | null | undefined): string | undefined {
-  const ten = icon?.trim().replace(/^(pi\s+)?pi-/, '');
-  return ten ? ten : undefined;
 }

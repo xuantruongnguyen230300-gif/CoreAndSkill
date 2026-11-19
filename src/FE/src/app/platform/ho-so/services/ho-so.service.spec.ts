@@ -42,7 +42,7 @@ describe('HoSoService', () => {
       .expectOne('/core/profile')
       .flush({ success: true, data: DTO, error: null, traceId: 't' });
 
-    expect(ketQua).toEqual({
+    expect(ketQua).toStrictEqual({
       userName: 'an.nv',
       email: 'an.nv@vd.vn',
       hoTen: 'Nguyễn Văn An',
@@ -60,7 +60,7 @@ describe('HoSoService', () => {
 
     const req = httpMock.expectOne('/core/profile');
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({
+    expect(req.request.body).toStrictEqual({
       fullName: 'A',
       phoneNumber: null,
       preferredLanguage: null,

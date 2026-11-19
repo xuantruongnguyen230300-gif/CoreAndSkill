@@ -1,12 +1,22 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # FormRow
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`, hiện thực **một** trong ba biến thể bố cục. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Component `FormRow` gộp vào [`FormField.md`](./FormField.md): nhãn, thông điệp lỗi, hướng dẫn nay do `core-form-field` vẽ quanh ô. Mã cũ của component còn ở `src/FE` tới khi lượt thay của lô gỡ PrimeNG xoá nó; spec thì rút ngay vì bản mới đã viết. Rút vì component được gộp và thay, không phải vì spec sai. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10, 12.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp và bảng *Đã có → còn thiếu* của `app-form-row` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Lỗi thay chỗ gợi ý; khuôn `id` `<controlId>-error`, `<controlId>-hint`; input `layout`, `span`, `disabled`, `controlId` | Hướng dẫn ở lại khi có thông điệp; `id` sinh tự động, `aria-describedby` tự nối; không `layout`, `span`, `disabled` — [`FormField.md`](./FormField.md) mục *Danh sách hành vi*, hàng 10, 11, 27, 28 |
+> | Giá trị của lớp tiện ích `form-grid` ở mục *Responsive* | Chuyển sang [`FormField.md`](./FormField.md) mục *Responsive*, đoạn *Lưới form* |
+>
+> Nguồn sống: [`FormField.md`](./FormField.md) và hàng `form-field` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** tự dựng. Theo tiêu chí ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 đây là component thuần trình bày — nó không có hành vi khó, chỉ có **luật hiển thị lỗi**, và luật đó là thứ phải tự quyết chứ không nhận từ thư viện.
 
@@ -18,7 +28,7 @@ Component: `src/FE/src/app/shared/components/form-row/form-row.component.ts` —
 | --- | --- | --- |
 | API | Có `label` (`input.required`), `layout`, `required`, `hint`, `error`, `disabled`, `controlId` (tự sinh) | **`span` chưa có.** §API dự kiến khai `span: 1 \| 2` để `FormRow` chiếm hai cột trong lưới `form-grid`; không có input nào tương ứng |
 | Chuỗi rỗng coi là không lỗi | Có, đúng luật spec: `coLoi` tính `(this.error() ?? '').length > 0` | — |
-| Khuôn id dòng phụ | Có, đúng `<controlId>-error` và `<controlId>-hint` — khớp hợp đồng mà [`Input.md`](./Input.md) và [`Check.md`](./Check.md) trông vào | — |
+| Khuôn id dòng phụ | Có, đúng `<controlId>-error` và `<controlId>-hint` — khớp hợp đồng mà [`Input.md`](./Input.md) và [`Checkbox.md`](./Checkbox.md) trông vào | — |
 | `<label for>` thật | Có, `[for]="controlId()"` | — |
 | Dấu bắt buộc mang `aria-hidden` | Có, `<span aria-hidden="true">*</span>`, màu `--color-danger` | Câu "Trường có dấu * là bắt buộc" ở đầu form là việc của trang, chưa soát trang nào |
 | Lỗi thay chỗ gợi ý | Có, đúng spec: `@if (coLoi())` … `@else if (hint())` — hai dòng không bao giờ cùng hiện | — |

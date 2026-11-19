@@ -32,6 +32,8 @@ phải chờ nhau.
 | [`exports.md`](exports.md) | **Khuôn** xuất và nhập dữ liệu — mỗi tài nguyên theo khuôn này |
 | [`jobs.md`](jobs.md) | Theo dõi một việc chạy nền: trạng thái, kết quả |
 | [`notifications.md`](notifications.md) | Thông báo trong ứng dụng: danh sách, số chưa đọc, đánh dấu đã đọc |
+| [`list-views.md`](list-views.md) | Chế độ xem đã lưu và bố cục cột của một danh sách, theo từng người dùng |
+| [`audit-logs.md`](audit-logs.md) | Nhật ký hoạt động: danh sách lọc theo khoảng thời gian, người làm, thao tác; chi tiết một dòng |
 
 **Không thuộc khu này — đây là file chủ ở nơi khác, card chỉ được trỏ tới:**
 
@@ -54,7 +56,7 @@ Mỗi card có đúng các mục sau, theo đúng thứ tự:
 ## `POST /api/v1/core/…`
 
 **Status:** DRAFT
-**Quyền:** `core.user.write`
+**Quyền:** `core.user.create`
 
 Mô tả một câu: endpoint này làm gì.
 
@@ -184,12 +186,17 @@ Bảng dưới là tên **trên dây**, camelCase, cho mọi danh sách. Query r
 
 Bộ lọc là **field rời** trên query record (`roleId`, `status`), không phải một chuỗi biểu thức.
 
-**Lựa chọn số dòng mỗi trang trên giao diện** — `pageSizeOptions` của dải phân trang
-([`../Design/Components/Pagination.md`](../Design/Components/Pagination.md)): **`10`, `20`, `50`, `100`**.
-Mặc định `20` của `pageSize` là một phần tử của danh sách này. Trần `200` là giới hạn API áp cho
-**mọi** người gọi, không phải một lựa chọn trên giao diện: người dùng chỉ chọn được bốn giá trị
-trên, còn API vẫn nhận mọi giá trị trong `1..200`. Danh sách khai **một lần** ở đây; component và
-màn hình truyền từ nguồn này, không giữ mặc định riêng.
+**Cỡ trang trên giao diện** — hợp đồng dây không đổi: `pageSize` nhận mọi giá trị trong `1..200`, mặc định `20`. Trần `200` là
+giới hạn API áp cho **mọi** người gọi, không phải một lựa chọn trên giao diện. Giao diện phân trang số phía máy chủ và chọn cỡ
+trang trong một tập con của khoảng đó — [`../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md`](../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md)
+quyết định 3; hành vi và hình thức do spec ở `docs/Design/` giữ, không khai lại ở đây. `pageSize` trong một chế độ xem đã lưu:
+[`list-views.md`](list-views.md).
+
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** ([`../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md`](../adr/0145-mot-datagrid-phan-trang-so-phia-may-chu-toolbar-cau-hinh-khai-bao-chon-theo-id-qua-trang-thay-table-data-table-va-tai-them.md) quyết định 3–5):
+>
+> | Có thật hôm nay | Sẽ thành |
+> | --- | --- |
+> | ✅ Store gửi `page`, `pageSize` đọc từ URL, cỡ trang chọn trong `20`, `50`, `100` (đối chiếu 2026-11-16) — `src/FE/src/app/core/list/list-state.store.ts`, chuỗi `setPaging(change: ListPagingChange): void {`; `src/FE/src/app/core/list/list-paging.ts`, chuỗi `export const CO_TRANG_CHO_PHEP = [20, 50, 100] as const;`; `loadMore` đã rời store. Ba màn danh sách hiện thanh phân trang số trên `DataGrid`, nối `page`, `pageSize` của store (đối chiếu 2026-11-16): `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.html`, chuỗi `<core-data-grid` và `[page]="list.page()"` — cùng hai chuỗi ở `danh-sach-vai-tro.page.html`, `danh-sach-don-vi.page.html`; `src/FE/src/app/shared/components/data-grid/data-grid.component.html`, chuỗi `<core-pagination` | — |
 
 Card của từng endpoint danh sách **không** khai lại bảng trên. Card chỉ khai phần riêng: allowlist
 `sortBy` và giá trị mặc định của nó, phạm vi của `searchText`, và bộ lọc riêng.

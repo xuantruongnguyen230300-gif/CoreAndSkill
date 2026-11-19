@@ -6,9 +6,11 @@ verified: chua-doi-chieu
 
 # ADR-0124 — App không khai provider hoạt ảnh nào của Angular: gỡ nửa provider của ADR-0080; giảm chuyển động của component PrimeNG dựa vào khối CSS toàn cục và tuỳ chọn `safe` của thư viện; F39 hết áp dụng
 
-> **Trạng thái:** Đã chấp nhận (2026-11-06) · Sửa một phần bởi [ADR-0128](0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md) (2026-11-07)
+> **Trạng thái:** Đã chấp nhận (2026-11-06) · Sửa một phần bởi [ADR-0128](0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md) (2026-11-07) · Sửa một phần bởi [ADR-0131](0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) (2026-11-09)
 >
 > ADR-0128: gói `@angular/animations` còn trong lock, dưới dạng phụ thuộc ngang hàng tuỳ chọn của `@angular/platform-browser`, nên câu *"thủ tục thay cho cổng F39"* ở quyết định 4 không còn là rào. Phần nào còn hiệu lực: bảng *ADR cũ — phần nào còn hiệu lực* của ADR đó.
+>
+> ADR-0131: không provider hoạt ảnh và khối giảm chuyển động toàn cục còn hiệu lực; vế `safe` của thư viện hết cùng lô gỡ PrimeNG ngày 2026-11-10.
 
 ## Bối cảnh
 

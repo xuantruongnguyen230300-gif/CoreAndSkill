@@ -1,0 +1,94 @@
+<app-trung-bay-muc
+  ma="date-picker"
+  tieuDe="DatePicker và DateRangePicker"
+  moTa="Ô nhập ngày dd/mm/yyyy cùng panel lịch; ô khoảng ngày chọn một khoảng gồm cả ngày cuối. Panel mở khi bấm nút lịch — lịch ở mọi trạng thái nằm ở mục Calendar."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Một ngày">
+    <app-trung-bay-mau nhan="Mặc định" rong>
+      <core-form-field label="Ngày hiệu lực">
+        <core-date-picker [today]="homNay" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Có giá trị" rong>
+      <core-form-field label="Ngày hiệu lực">
+        <core-date-picker [today]="homNay" [(value)]="ngay" todayButton />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="min · max" rong>
+      <core-form-field label="Ngày hiệu lực" hint="Chỉ chọn được ngày trong tháng 11/2026.">
+        <core-date-picker [today]="homNay" [min]="toiThieu" [max]="toiDa" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="specialDays · nonWorkingWeekdays" rong>
+      <core-form-field label="Ngày hiệu lực">
+        <core-date-picker
+          [today]="homNay"
+          [specialDays]="ngayDacBiet"
+          [nonWorkingWeekdays]="[6, 7]"
+        />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="size=sm" rong>
+      <core-form-field label="Ngày hiệu lực" size="sm">
+        <core-date-picker [today]="homNay" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Đứng một mình (label)" rong>
+      <core-date-picker [today]="homNay" label="Ngày hiệu lực" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="disabled" rong>
+      <core-form-field label="Ngày hiệu lực">
+        <core-date-picker [today]="homNay" disabled [value]="'2026-11-06'" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly" rong>
+      <core-form-field label="Ngày hiệu lực" readonly>
+        <core-date-picker [today]="homNay" [value]="'2026-11-06'" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="error" rong>
+      <core-form-field label="Ngày hiệu lực" required error="Nhập ngày theo dạng dd/mm/yyyy.">
+        <core-date-picker [today]="homNay" />
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Khoảng ngày">
+    <app-trung-bay-mau nhan="Mặc định" rong>
+      <core-form-field label="Kỳ nghỉ phép">
+        <core-date-range-picker [today]="homNay" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Có giá trị" rong>
+      <core-form-field label="Kỳ nghỉ phép">
+        <core-date-range-picker [today]="homNay" [(value)]="khoang" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled" rong>
+      <core-form-field label="Kỳ nghỉ phép">
+        <core-date-range-picker
+          [today]="homNay"
+          disabled
+          [value]="{ start: '2026-11-02', end: '2026-11-06' }"
+        />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly" rong>
+      <core-form-field label="Kỳ nghỉ phép" readonly>
+        <core-date-range-picker
+          [today]="homNay"
+          [value]="{ start: '2026-11-02', end: '2026-11-06' }"
+        />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="error" rong>
+      <core-form-field label="Kỳ nghỉ phép" error="Ngày bắt đầu phải trước ngày kết thúc.">
+        <core-date-range-picker [today]="homNay" />
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

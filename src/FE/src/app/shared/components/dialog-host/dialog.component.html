@@ -1,0 +1,12 @@
+<ng-template #noiDung>
+  <core-dialog-layout
+    [title]="title()"
+    [description]="description() ?? undefined"
+    [closable]="closable()"
+  >
+    <ng-content />
+    <ng-container ngProjectAs="[coreDialogFooter]">
+      <ng-content select="[coreDialogFooter], [coreDialogStart]" />
+    </ng-container>
+  </core-dialog-layout>
+</ng-template>

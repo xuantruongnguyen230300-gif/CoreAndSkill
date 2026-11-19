@@ -15,6 +15,8 @@ export interface NguoiDungDto {
   readonly lockoutEnd: string | null;
   readonly lockedByAdmin: boolean;
   readonly mustChangePassword: boolean;
+  /** Cờ `has_permission_bypass` — quản trị đơn vị, toàn quyền trong đơn vị (users.md §3). */
+  readonly hasPermissionBypass: boolean;
   readonly createdAt: string | null;
   readonly version: string;
 }
@@ -28,15 +30,14 @@ export interface TaoNguoiDungPayload {
   readonly roleIds: readonly string[];
 }
 
-/** contracts/users.md §6 — KHÔNG có `userName`, KHÔNG đụng vai trò. */
+/**
+ * contracts/users.md §6, §7 — sửa hồ sơ VÀ tập vai trò trong một lần ghi. KHÔNG có `userName`. `roleIds` là TOÀN BỘ tập
+ * đích (THAY THẾ); người thiếu quyền gán vai trò gửi lại đúng tập hiện có; đích mang cờ gửi lại tập hiện có, rỗng được.
+ * `version` là token của TÀI KHOẢN ĐÍCH (ADR-0082).
+ */
 export interface CapNhatNguoiDungPayload {
   readonly email: string;
   readonly fullName: string;
-  readonly version: string;
-}
-
-/** contracts/users.md §7 — THAY THẾ toàn bộ tập vai trò. `version` là token của TÀI KHOẢN ĐÍCH (ADR-0082). */
-export interface GanVaiTroPayload {
   readonly roleIds: readonly string[];
   readonly version: string;
 }

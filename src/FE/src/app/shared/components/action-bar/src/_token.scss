@@ -1,0 +1,36 @@
+// Mặc định của token tầng component `action-bar` (fe-ui-conventions.md §3.7; Design/Components/ActionBar.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS.
+
+// Thanh
+$bg: var(--core-action-bar-bg, var(--core-color-bg-surface));
+$border: var(--core-action-bar-border, var(--core-color-border-default));
+$status-text: var(--core-action-bar-status-text, var(--core-color-text-subtle));
+
+// Nút thông báo theo loại nặng nhất
+$message-error-bg: var(--core-action-bar-message-error-bg, var(--core-color-bg-danger-subtle));
+$message-error-text: var(--core-action-bar-message-error-text, var(--core-color-text-danger));
+$message-error-border: var(--core-action-bar-message-error-border, var(--core-color-border-danger));
+$message-warning-bg: var(--core-action-bar-message-warning-bg, var(--core-color-bg-warning-subtle));
+$message-warning-text: var(--core-action-bar-message-warning-text, var(--core-color-text-warning));
+$message-warning-border: var(
+  --core-action-bar-message-warning-border,
+  var(--core-color-border-warning)
+);
+$message-info-bg: var(--core-action-bar-message-info-bg, var(--core-color-bg-info-subtle));
+$message-info-text: var(--core-action-bar-message-info-text, var(--core-color-text-info));
+$message-info-border: var(--core-action-bar-message-info-border, var(--core-color-border-info));
+$message-success-bg: var(--core-action-bar-message-success-bg, var(--core-color-bg-success-subtle));
+$message-success-text: var(--core-action-bar-message-success-text, var(--core-color-text-success));
+$message-success-border: var(
+  --core-action-bar-message-success-border,
+  var(--core-color-border-success)
+);
+
+// Danh sách
+$item-text: var(--core-action-bar-item-text, var(--core-color-text-default));
+$item-description: var(--core-action-bar-item-description, var(--core-color-text-subtle));
+$item-bg-hover: var(--core-action-bar-item-bg-hover, var(--core-color-bg-surface-hover));
+$item-icon-error: var(--core-action-bar-item-icon-error, var(--core-color-icon-danger));
+$item-icon-warning: var(--core-action-bar-item-icon-warning, var(--core-color-icon-warning));
+$item-icon-info: var(--core-action-bar-item-icon-info, var(--core-color-icon-info));
+$item-icon-success: var(--core-action-bar-item-icon-success, var(--core-color-icon-success));

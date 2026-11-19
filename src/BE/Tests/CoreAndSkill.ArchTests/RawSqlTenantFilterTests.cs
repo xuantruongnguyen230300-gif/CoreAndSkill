@@ -17,19 +17,34 @@ public class RawSqlTenantFilterTests
     // 🛑 KHÔNG có chốt "allowlist khác rỗng" — khác hẳn T11. Ở T11 tệp dùng chung PHẢI luôn được miễn trừ; ở đây
     // RỖNG LÀ TRẠNG THÁI ĐÍCH (ADR-0071 quyết định 5). Thêm một chốt như vậy là biến đích thành vi phạm.
     //
-    // RỖNG HÔM NAY, và rỗng vì một lý do đã đạt chứ không vì chưa ai điền. ADR-0071 khai đúng một mục —
-    // `JobRecoveryHostedService.CandidateSql` — kèm ĐIỀU KIỆN GỠ là phương án C của chính ADR đó (viết lại câu SQL
-    // thô thành LINQ kèm `IgnoreQueryFilters([CoreQueryFilters.TenantKey])`). Phương án C đã về: `Candidates(db)`
-    // trong `JobRecoveryHostedService` là LINQ, không còn hằng `CandidateSql` nào. Mục vì thế thành mục ruỗng và
-    // được gỡ — đúng lối mà chốt EveryAllowlistEntry_PointsAtACallThatWouldOtherwiseViolate đòi.
+    // Mục cũ của ADR-0071 — `JobRecoveryHostedService.CandidateSql` — đã gỡ khi điều kiện gỡ của nó (phương án C:
+    // `Candidates(db)` viết bằng LINQ kèm `IgnoreQueryFilters([CoreQueryFilters.TenantKey])`) về.
     //
-    // Mỗi mục thêm vào sau này phải nêu CÁI GÌ LẬP LẠI PHẠM VI ĐƠN VỊ (quyết định 4). Lý do kiểu "job nền thì phải
-    // quét toàn hệ" chưa đủ: nó nói vì sao ĐỌC rộng, không nói vì sao GHI không rộng theo.
+    // CA BACKFILL TOÀN HỆ ĐẦU TIÊN (2026-11-18, docs/adr/nhat-ky-quyet-dinh.md dòng 2026-11-18 về luật M6): migration
+    // dữ liệu của ADR-0159 quyết định 9 — ngoại lệ có tên ở docs/database/migration-policy.md §4.1. Hai mục vì allowlist
+    // khoá theo (tệp, tên phương thức bao quanh): `Up` và `Down` của cùng tệp. Một migration thứ hai xin vào đây là dấu
+    // hiệu phải xét bằng ADR (miễn trừ có tên, hay khoá theo từng câu), không thêm mục theo phản xạ.
     //
-    // ⚠️ Allowlist rỗng nghĩa là hai chốt hygiene dưới đây xét 0 mục — chúng đúng nhưng KHÔNG chứng minh được gì về
-    // bộ máy allowlist. Chỗ đó đi bằng canary, không đi bằng chốt đếm: nhóm Detector_M6_Allowlist_* dựng một
-    // allowlist giả và chứng minh cả ba hành vi (miễn trừ đúng chỗ · không miễn trừ sai chỗ · bắt mục ruỗng).
-    private static readonly AllowlistEntry[] Allowlist = [];
+    // Mỗi mục phải nêu CÁI GÌ LẬP LẠI PHẠM VI ĐƠN VỊ (quyết định 4). Lý do kiểu "job nền thì phải quét toàn hệ" chưa
+    // đủ: nó nói vì sao ĐỌC rộng, không nói vì sao GHI không rộng theo.
+    //
+    // Bộ máy allowlist còn được canary riêng chứng minh: nhóm Detector_M6_Allowlist_* dựng một allowlist giả và chứng
+    // minh cả ba hành vi (miễn trừ đúng chỗ · không miễn trừ sai chỗ · bắt mục ruỗng).
+    private static readonly AllowlistEntry[] Allowlist =
+    [
+        new(
+            "Core/CoreAndSkill.Core.Infrastructure/Persistence/Migrations/20261118033500_DichQuyenSangManHinhVaThaoTac.cs",
+            "Up",
+            "backfill toàn hệ có chủ đích — migration dữ liệu ADR-0159 quyết định 9, ngoại lệ có tên ở migration-policy.md §4.1: "
+            + "dịch dòng cấp và mục menu của mọi đơn vị theo mã quyền, mã mục; mỗi câu sửa dòng tại chỗ, không đổi tenant_id, "
+            + "dòng cấp mới mang tenant_id của dòng nguồn. Chạy một lần khi áp migration, ngoài request; migration đã phát hành "
+            + "không nhận câu mới."),
+        new(
+            "Core/CoreAndSkill.Core.Infrastructure/Persistence/Migrations/20261118033500_DichQuyenSangManHinhVaThaoTac.cs",
+            "Down",
+            "backfill toàn hệ có chủ đích — đảo của Up cùng tệp, chỉ để máy dev dựng lại (migration-policy.md §6): bỏ xoá mềm, "
+            + "gỡ khoá mục menu, xoá dòng cấp của khoá mới theo id khoá; không đổi tenant_id dòng nào."),
+    ];
 
     internal sealed record AllowlistEntry(string RelativePath, string Symbol, string Reason);
 

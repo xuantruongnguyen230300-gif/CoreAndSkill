@@ -1,12 +1,22 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # AuthField
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Component `AuthField` thay bằng [`FormField.md`](./FormField.md): màn xác thực dùng `core-form-field` như mọi form, icon dẫn đặt bằng `[corePrefix]`. Mã cũ của component còn ở `src/FE` tới khi lượt thay của lô gỡ PrimeNG xoá nó; spec thì rút ngay vì bản mới đã viết. Rút vì component được gộp và thay, không phải vì spec sai. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10, 12.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp và bảng *Đã có → còn thiếu* của `app-auth-field` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Bốn biến thể `identifier`, `password`, `code`, `tenantCode`; cỡ `lg`; `focus()`, `focusLai()` | Icon dẫn do nơi dùng đặt; không biến thể `code`; cỡ `sm` và `md`; `focus()`, `focusLai()` chuyển sang `coreInput` — [`FormField.md`](./FormField.md) mục *Danh sách hành vi*, hàng 2, 20, 21, 22 |
+> | Nút hiện/ẩn mật khẩu có hợp đồng ở mục *Accessibility* của file này | Hợp đồng nằm ở [`FormField.md`](./FormField.md) mục *Accessibility*, hàng *Nút hiện/ẩn mật khẩu* |
+>
+> Nguồn sống: [`FormField.md`](./FormField.md) và hàng `form-field` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** tự dựng, không bọc PrimeNG — theo [`../COMPONENTS.md`](../COMPONENTS.md) §4, đây chỉ là một ô nhập gốc kèm hai phần trang trí ở hai đầu. Toàn bộ hành vi khó ở đây là hành vi **của trình duyệt** (tự điền, quản lý mật khẩu), và bọc thêm một lớp thư viện chỉ làm hành vi đó khó giữ đúng hơn.
 
@@ -60,7 +70,7 @@ Chưa đối chiếu: phần còn lại của §Accessibility (mới so thẻ `<
 | --- | --- |
 | Mọi ô nhập bên trong [`AuthCard.md`](./AuthCard.md) | 🛑 Ô nhập trong biểu mẫu nghiệp vụ sau khi đã đăng nhập → [`Input.md`](./Input.md) đặt trong [`FormRow.md`](./FormRow.md) |
 | Ô mật khẩu của màn xác thực | 🛑 Ô tìm kiếm trên một danh sách → ô tìm của [`Toolbar.md`](./Toolbar.md) |
-| Ô nhập mã xác thực một lần | 🛑 Ô chọn từ danh sách → hợp đồng chung ở [`Input.md`](./Input.md); ô ngày → [`DatePicker.md`](./DatePicker.md); 🛑 bật/tắt một tuỳ chọn → [`Check.md`](./Check.md) |
+| Ô nhập mã xác thực một lần | 🛑 Ô chọn từ danh sách → hợp đồng chung ở [`Input.md`](./Input.md); ô ngày → [`DatePicker.md`](./DatePicker.md); 🛑 bật/tắt một tuỳ chọn → [`Checkbox.md`](./Checkbox.md) |
 
 **Vì sao `AuthField` tách khỏi `Input` thay vì làm một biến thể của nó:** ba thứ chỉ đúng ở màn xác thực và chỉ sai ở mọi chỗ khác — cỡ `lg` mặc định, icon dẫn mặc định có, và `autocomplete` mang giá trị thuộc nhóm xác thực. Nhồi cả ba vào `Input` nghĩa là mọi ô nhập trong ứng dụng phải mang theo ba nhánh điều kiện mà chúng không bao giờ chạy vào. Cái giá của việc tách: hai component cùng phải theo kịp khi hợp đồng ô nhập đổi — nên `AuthField` **dựng trên** `Input`, không khai lại viền, nền hay trạng thái lỗi từ đầu.
 

@@ -51,41 +51,14 @@ internal sealed class MenuQueryService(
 
         var effectivePermissions = await permissionChecker.GetEffectivePermissionsAsync(userId, ct);
 
-        var userRoleIds = await db.UserRoles
-            .Where(ur => ur.UserId == userId)
-            .Select(ur => ur.RoleId)
-            .ToListAsync(ct);
-        var userRoleIdSet = userRoleIds.ToHashSet();
-
-        var menuItemIds = allItems.Select(m => m.Id).ToList();
-        var roleGateRows = await db.MenuItemRoles
-            .Where(mir => menuItemIds.Contains(mir.MenuItemId))
-            .Select(mir => new { mir.MenuItemId, mir.RoleId })
-            .ToListAsync(ct);
-        var roleGatesByMenuItem = roleGateRows
-            .GroupBy(r => r.MenuItemId)
-            .ToDictionary(g => g.Key, g => g.Select(r => r.RoleId).ToHashSet());
-
         var shownIds = new HashSet<Guid>();
 
         foreach (var item in allItems)
         {
-            bool shown;
-
-            if (item.RequiredPermissionId is { } requiredPermissionId)
-            {
-                // Bước 1 — thắng tuyệt đối, bỏ qua hoàn toàn menu_item_role — docs/database/schema-core.md §6.3.
-                shown = permissionCodeById.TryGetValue(requiredPermissionId, out var code)
-                    && effectivePermissions.Contains(code);
-            }
-            else if (roleGatesByMenuItem.TryGetValue(item.Id, out var gatedRoles) && gatedRoles.Count > 0)
-            {
-                shown = gatedRoles.Overlaps(userRoleIdSet);
-            }
-            else
-            {
-                shown = true; // mọi người dùng đã đăng nhập
-            }
+            // Hai bước (ADR-0159 quyết định 8): mục có khoá hiện ⇔ người dùng có khoá đó; mục không khoá hiện cho mọi người đã đăng
+            // nhập. Một chuỗi khoá `<màn>.read` nối menu, tuyến FE và endpoint đọc — không còn đường hiện menu theo vai trò nào khác.
+            var shown = item.RequiredPermissionId is not { } requiredPermissionId
+                || (permissionCodeById.TryGetValue(requiredPermissionId, out var code) && effectivePermissions.Contains(code));
 
             if (shown)
                 shownIds.Add(item.Id);

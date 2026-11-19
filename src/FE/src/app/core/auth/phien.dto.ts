@@ -15,6 +15,11 @@ export interface PhienDto {
   readonly preferredLanguage: string | null;
   readonly tenantCode: string;
   readonly tenantName: string;
+  /**
+   * `true` ⇒ tài khoản vận hành đang làm việc trong một đơn vị nghiệp vụ; `tenantCode`, `tenantName` là của đơn vị
+   * đó (contracts/auth.md §5, tenants.md §7).
+   */
+  readonly workingTenant: boolean;
 }
 
 /** Request của `POST /api/v1/core/auth/login` — contracts/auth.md §3. */

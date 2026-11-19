@@ -108,19 +108,19 @@ Vì sao `-v ON_ERROR_STOP=1` là bắt buộc: mặc định `psql` **chạy ti�
 lỗi và thoát với mã 0. Không có cờ này, một script hỏng giữa chừng vẫn kết thúc như thành
 công, và database còn lại một nửa. Đây là mặc định gây bất ngờ nhất của `psql`. Cùng lý do, trong DBeaver/pgAdmin `Ctrl+Enter` chỉ chạy một câu lệnh dưới con trỏ, và người chạy sẽ tưởng cả file đã chạy.
 
-Vì sao dựng lại từ đầu khi một vòng in `DUNG`: database còn trống nên dựng lại là thao tác rẻ nhất.
+Vì sao xoá database rồi chạy lại khi lệnh cài dừng mã 1, không có chế độ chạy tiếp: database còn trống nên dựng lại là thao tác rẻ nhất, và một chế độ *áp phần còn thiếu* là đúng phương án G mà [ADR-0136](../../../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md) đã loại.
 
-Vì sao bước 1 ghim `-E UTF8 -T template0`: `createdb` mặc định chép `template1` và nhận luôn mã hoá của nó. Cụm khởi tạo với locale không phải UTF-8 thì `template1` mang mã hoá khác, và database mới lặng lẽ nhận mã hoá đó — chữ tiếng Việt bị từ chối khi ghi, hoặc lưu mà không được kiểm. Muốn mã hoá khác `template1` thì Postgres chỉ cho chép từ `template0`. Tệp máy dev `database/dev/tao-db-local.sql` đã ghim cả hai (chuỗi `ENCODING 'UTF8' TEMPLATE template0`); bước 1 của bản cài thật ghim theo để hai đường không lệch.
+Vì sao bước 1 ghim mã `UTF8` và mẫu `template0`: `CREATE DATABASE` mặc định chép `template1` và nhận luôn mã hoá của nó. Cụm khởi tạo với locale không phải UTF-8 thì `template1` mang mã hoá khác, và database mới lặng lẽ nhận mã hoá đó — chữ tiếng Việt bị từ chối khi ghi, hoặc lưu mà không được kiểm. Muốn mã hoá khác `template1` thì Postgres chỉ cho chép từ `template0`. Tệp máy dev `database/dev/tao-db-local.sql` đã ghim cả hai (chuỗi `ENCODING 'UTF8' TEMPLATE template0`); lệnh cài ghim theo — chuỗi `ENCODING 'UTF8' TEMPLATE template0` ở `database/cai-dat-db-moi.sh` — để hai đường không lệch.
 
-Vì sao câu kiểm *đang ở đâu, là ai* đứng trước vòng lặp, dù lệnh `psql` đã ghim `-U`, `-d`:
+Vì sao câu kiểm *đang ở đâu, là ai* đứng trước script đầu tiên, dù lệnh `psql` đã ghim `-U`, `-d`:
 
 - Với `psql`, `-d "$PGDATABASE"` chỉ đúng khi biến đúng — một terminal còn biến của phiên trước là đủ để chạy sang database khác (cùng lý do với §7).
 - Công cụ đồ hoạ không ghim gì. Bước 1 nối vào database `postgres` bằng `postgres`, bước 2 nối vào database ứng dụng bằng `coreandskill_owner`; chạy tiếp trên cùng kết nối là phản xạ tự nhiên, và không gì nhắc người chạy đổi kết nối.
 - Script Core đầu tiên tạo schema `core` và bảng lịch sử migration EF **trước** transaction của nó — trong `database/scripts/core/0001__core__initial.sql`, khối có `CREATE SCHEMA core;` đứng trên dòng `START TRANSACTION;` đầu tiên. Ở chế độ tự commit (mặc định của `psql`) phần đó ghi ngay, nên lỗi ở phần sau không dọn được nó.
 
-Vì sao kiểm chủ bảng sau bước 2: chạy bước 2 bằng `postgres` trên đúng database thì script chạy xong không báo gì, nhưng mọi bảng thuộc `postgres` và cột `applied_by` của lịch sử ghi `postgres`. Không có câu kiểm này thì lỗi chỉ lộ ở bước 3: Postgres chỉ cho chủ đối tượng, hoặc người được trao quyền cấp lại, `GRANT` trên nó — nên khối cấp quyền chạy bằng `coreandskill_owner` hỏng. Sửa chủ từng bảng bằng tay là đường thứ hai cho cùng việc; database còn trống nên dựng lại rẻ hơn.
+Vì sao kiểm chủ bảng sau bước 2 — phép `[B2-chu-bang]` của `database/van-hanh/nghiem-thu.sql`: chạy bước 2 bằng `postgres` trên đúng database thì script chạy xong không báo gì, nhưng mọi bảng thuộc `postgres` và cột `applied_by` của lịch sử ghi `postgres`. Không có câu kiểm này thì lỗi chỉ lộ ở bước 3: Postgres chỉ cho chủ đối tượng, hoặc người được trao quyền cấp lại, `GRANT` trên nó — nên khối cấp quyền chạy bằng `coreandskill_owner` hỏng. Sửa chủ từng bảng bằng tay là đường thứ hai cho cùng việc; database còn trống nên dựng lại rẻ hơn.
 
-Vì sao vòng module phải bỏ khi module chưa có thư mục script: bash không bật `nullglob` thì glob không khớp giữ nguyên chữ, `psql -f` nhận một đường dẫn không tồn tại, vòng in `DUNG` — và quy tắc *in `DUNG` thì không sang bước kế* dừng người chạy oan.
+Vì sao chưa có thư mục module nào không phải lỗi của lệnh cài: bash không bật `nullglob` thì glob không khớp giữ nguyên chữ, và `psql -f` nhận một đường dẫn không tồn tại — dừng người chạy oan. Hàm `vh_liet_ke_script` ở `database/van-hanh/ham-chung.sh` bỏ mọi đường dẫn không phải tệp. Thư mục `core/` rỗng thì ngược lại là lỗi: clone hỏng hay sai thư mục.
 
 Lý do của bốn tính chất lệnh bootstrap:
 
@@ -152,6 +152,8 @@ nhau, mà tên file thì vẫn khớp nên không gì nghi ngờ.
 **Vì sao ứng dụng không chạy bằng tài khoản chủ.** Chủ bảng tự cấp lại được mọi quyền mà nó đã tự
 thu hồi. Ứng dụng chạy bằng tài khoản chủ thì hai dòng đầu của bảng quyền chỉ còn là lời hứa.
 
+Vì sao tệp cấp quyền phủ schema bằng một vòng trên catalog, không nêu tên schema: dòng *lặp lại cho mỗi schema module* của khối chép tay cũ là thứ để quên, và quên thì module mới không có quyền nào — [ADR-0136](../../../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md) quyết định 6. Vì sao câu nghiệm thu ném lỗi thay vì trả dòng: câu trả dòng cho người đọc không dừng được lệnh cài.
+
 Vì sao `GRANT` và `REVOKE` nằm trong **một** transaction: không có khoảnh khắc nào tài khoản ứng dụng cầm
 `UPDATE` trên `core.audit_log`.
 
@@ -164,9 +166,13 @@ Vì sao câu nghiệm thu dùng `has_table_privilege`: nó tính cả quyền th
 `coreandskill_app` bị gán làm thành viên của `coreandskill_owner` hay được nâng lên superuser — không
 riêng ca quên `REVOKE`.
 
-Phần (b) tìm bảng lịch sử theo **khuôn tên chung**, nên schema module mới lắp vào được kiểm mà không
-phải sửa câu này. Phần (c) canh ca ngược: khuôn tên bị đổi ở một `DbContext` làm (b) khớp 0 bảng mà cả
-câu vẫn trả 0 dòng — luật T6 ([`RULES.md`](../../../RULES.md) §8). Chốt (c) chỉ bắt được ca **mọi** bảng
+Phép `[B1-app-khong-thua-dac-quyen]` đi theo `pg_auth_members` thay vì `pg_has_role`: `pg_has_role(..., 'MEMBER')` cho biết *có là thành viên*
+chứ không cho biết role nào trong chuỗi mang cờ đặc quyền, mà thông điệp lệch cần nêu đúng role đó. Chuỗi tính cả quan hệ `NOINHERIT`, vì
+thành viên vẫn `SET ROLE` sang role cha được. Chính `coreandskill_app` cũng được xét, vì `[B1-vai-tro]` chỉ xét ba cờ.
+
+Phép `[M13-b]` tìm bảng lịch sử theo **khuôn tên chung**, nên schema module mới lắp vào được kiểm mà không
+phải sửa tệp. Phép `[M13-c]` canh ca ngược: khuôn tên bị đổi ở một `DbContext` làm `[M13-b]` khớp 0 bảng mà
+phép đó vẫn không thấy gì để chê — luật T6 ([`RULES.md`](../../../RULES.md) §8). Chốt (c) chỉ bắt được ca **mọi** bảng
 lịch sử lệch khuôn; một schema module lệch khuôn một mình thì lọt — nên khuôn tên là luật ở
 [`migration-policy.md`](../../../database/migration-policy.md) §1, không phải một thói quen.
 
@@ -270,7 +276,7 @@ khởi động" vô hiệu hoá toàn bộ cơ chế — và sẽ có người b
 
 ## 6. Môi trường dev — cùng đường với §3.3
 
-Vì sao máy dev chạy bước 2, 3, 5 của §3.3 bằng đúng lệnh của bản cài thật: nhờ vậy đường cài đặt
+Vì sao máy dev chạy bước 2, 3, 5 của §3.3 bằng đúng lệnh của bản cài thật — `scripts/dev/ap-db-dev.sh` gọi chính `database/cai-dat-db-moi.sh`: nhờ vậy đường cài đặt
 thật được chạy mỗi ngày trên máy dev, thay vì chỉ chạy một lần vào lúc căng nhất (§0).
 
 Vì sao bước 1 của máy dev là một tệp riêng với mật khẩu công khai, còn BE vẫn chạy bằng

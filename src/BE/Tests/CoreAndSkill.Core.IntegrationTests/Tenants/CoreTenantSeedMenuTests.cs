@@ -1,5 +1,6 @@
 using CoreAndSkill.Core.Application.Permissions;
 using CoreAndSkill.Core.Application.Tenants;
+using CoreAndSkill.Core.Infrastructure.Permissions;
 using CoreAndSkill.Core.Infrastructure.Tenants;
 using Shouldly;
 using Xunit;
@@ -36,14 +37,17 @@ public sealed class CoreTenantSeedMenuTests
         // rồi displayOrder, rồi code — cùng ba tiêu chí mà MenuQueryService áp lúc trả response.
         actual.ShouldBe(
         [
-            ("trang-chu", "menu.trang-chu", "pi-home", "/trang-chu", null, 10, null),
-            ("quan-tri", "menu.quan-tri", "pi-cog", null, null, 90, null),
-            ("quan-tri-nguoi-dung", "menu.quan-tri-nguoi-dung", "pi-users", "/quan-tri/nguoi-dung",
+            ("trang-chu", "menu.trang-chu", "home", "/trang-chu", null, 10, null),
+            ("quan-tri", "menu.quan-tri", "settings", null, null, 90, null),
+            // Mục khu Đơn vị nằm ở danh sách CHUNG, gác bằng khoá đặc quyền (ADR-0159 quyết định 8); màn Phân quyền chung đã bỏ.
+            ("he-thong-don-vi", "menu.he-thong-don-vi", "building", "/he-thong/don-vi", null, 100, CorePermissions.TenantManage),
+            ("quan-tri-nguoi-dung", "menu.quan-tri-nguoi-dung", "group", "/quan-tri/nguoi-dung",
                 "quan-tri", 10, CorePermissions.UserRead),
-            ("quan-tri-vai-tro", "menu.quan-tri-vai-tro", "pi-shield", "/quan-tri/vai-tro",
+            ("quan-tri-vai-tro", "menu.quan-tri-vai-tro", "role", "/quan-tri/vai-tro",
                 "quan-tri", 20, CorePermissions.RoleRead),
-            ("quan-tri-phan-quyen", "menu.quan-tri-phan-quyen", "pi-key", "/quan-tri/phan-quyen",
-                "quan-tri", 30, CorePermissions.PermissionRead),
+            // Màn Nhật ký hoạt động — ADR-0161 quyết định 7; icon `history`, khoá `core.audit.read`.
+            ("quan-tri-nhat-ky-hoat-dong", "menu.quan-tri-nhat-ky-hoat-dong", "history", "/quan-tri/nhat-ky-hoat-dong",
+                "quan-tri", 30, CorePermissions.AuditRead),
         ],
         "Tập mục menu Core seed đã lệch khỏi docs/contracts/meta-menu.md §1. Thêm/bớt một mục là đổi "
       + "lối điều hướng của MỌI đơn vị — sửa hợp đồng và spec màn trước, test này sau.");
@@ -67,46 +71,99 @@ public sealed class CoreTenantSeedMenuTests
           + "MỌI người dùng đã đăng nhập (schema-core.md §6.3 bước 3).");
     }
 
-    // Khu /he-thong gác bằng CỜ is_system_operator, không bằng ma trận quyền
-    // (docs/adr/0017-khu-quan-tri-he-thong.md, docs/quy-uoc/fe-routing-guard.md §3.5). Ba bước lọc
-    // menu ở docs/database/schema-core.md §6.3 chỉ biết quyền, vai trò, hoặc "mọi người" — KHÔNG có
-    // bước nào đọc cờ đó. Nên nguồn seed DÙNG CHUNG của Core (mọi đơn vị nhận) không được có mục nào trỏ vào
-    // khu hệ thống: không gắn quyền ⇒ hiện cho mọi người dùng của MỌI đơn vị; gắn một quyền ⇒ dựng đúng đường
-    // phân quyền thứ hai mà ADR-0017 cơ chế 2 và luật M9 tồn tại để chặn.
-    //
-    // Luật M17 (ADR-0122 điểm 4) — HAI vế. Vế 1 (test dưới): nguồn dùng chung không có mục /he-thong. Vế 2 (hai test
-    // sau, và SystemTenantMenuDatabaseTests trên PostgreSQL thật): danh sách RIÊNG của đơn vị hệ thống có đúng một mục
-    // mang đúng giá trị ADR chốt. Gỡ hay nới một vế để một mục lọt qua là vi phạm — ADR-0079 quyết định 3.
+    // Luật M17 (ADR-0159 quyết định 8, sửa ADR-0122): mục trỏ vào khu /he-thong gác bằng KHOÁ ĐẶC QUYỀN core.tenant.manage — không
+    // để trống (trống là hiện cho mọi người dùng của mọi đơn vị) và không gác bằng khoá cấp được qua vai trò (quản trị đơn vị tick một
+    // ô là cho một nhân viên thấy khu quyền xuyên đơn vị; phương án J). Khoá đặc quyền không cấp được qua vai trò (S33) nên mọi đơn vị
+    // nhận mục này mà chỉ tài khoản vận hành thấy nó.
     [Fact]
-    public void CoreSeedMenu_HasNoItemPointingIntoTheSystemOperatorArea()
+    public void CoreSeedMenu_EveryItemPointingIntoTheSystemOperatorArea_IsGatedByThePrivilegedKey()
     {
-        var leaking = CoreMenu()
+        var area = CoreMenu()
             .Where(m => m.Route is not null && m.Route.StartsWith("/he-thong", StringComparison.Ordinal))
+            .ToList();
+
+        area.ShouldNotBeEmpty("Mất mục khu Đơn vị khỏi nguồn dùng chung — người vận hành không còn lối vào màn Đơn vị.");
+        area.Where(m => m.RequiredPermissionCode != CorePermissions.TenantManage).Select(m => m.Code).ShouldBeEmpty(
+            "Mục menu trỏ vào khu /he-thong mà không gác bằng khoá đặc quyền core.tenant.manage (luật M17).");
+        PrivilegedPermissions.IsPrivileged(CorePermissions.TenantManage).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void TenantAreaMenuItem_IsExactlyOne_WithTheValuesTheAdrFixed()
+    {
+        var item = CoreMenu().Where(m => m.Code == "he-thong-don-vi").ShouldHaveSingleItem();
+
+        (item.Code, item.LabelKey, item.Icon, item.Route, item.ParentCode, item.RequiredPermissionCode, item.ModuleKey)
+            .ShouldBe(("he-thong-don-vi", "menu.he-thong-don-vi", "building", "/he-thong/don-vi", null,
+                CorePermissions.TenantManage, null));
+    }
+
+    [Fact]
+    public void TenantAreaMenuItem_StandsAfterEveryOtherRootItem()
+    {
+        // Thiết kế chốt: đứng CUỐI cây (docs/Design/Screens/00-khung-ung-dung.md, bảng Quyết định bố cục).
+        var item = CoreMenu().Single(m => m.Code == "he-thong-don-vi");
+        var highestOther = CoreMenu().Where(m => m.ParentCode is null && m.Code != item.Code).Max(m => m.DisplayOrder);
+
+        item.DisplayOrder.ShouldBeGreaterThan(highestOther);
+    }
+
+    // Luật B39 (ADR-0159 quyết định 5): mục có route và có khoá thì khoá là khoá `read` của màn, hoặc khoá đặc quyền. Một chuỗi khoá
+    // `<màn>.read` nối menu, tuyến FE và endpoint đọc.
+    [Fact]
+    public void CoreSeedMenu_EveryRoutedItemWithAKey_CarriesTheReadKeyOrAPrivilegedKey()
+    {
+        var actions = new CorePermissionCatalogSource().GetPermissions().ToDictionary(p => p.Code, p => p.Action);
+
+        var violations = CoreMenu()
+            .Where(m => m.Route is not null && m.RequiredPermissionCode is not null)
+            .Where(m => !PrivilegedPermissions.IsPrivileged(m.RequiredPermissionCode!)
+                     && actions[m.RequiredPermissionCode!] != StandardPermissionActions.Read)
             .Select(m => m.Code)
             .ToList();
 
-        leaking.ShouldBeEmpty(
-            "Mục menu trỏ vào khu quản trị hệ thống nằm trong nguồn seed DÙNG CHUNG — nó vào MỌI đơn vị. Mô hình lọc "
-          + "menu (schema-core.md §6.3) không đọc được cờ is_system_operator. Mục của khu hệ thống chỉ được đi trong "
-          + "CoreTenantSeedSource.SystemTenantMenuItems (ADR-0122).");
+        violations.ShouldBeEmpty();
     }
 
     [Fact]
-    public void SystemTenantMenu_IsExactlyOneItem_WithTheValuesTheAdrFixed()
+    public void Validator_RejectsARoutedItem_WhoseKeyIsNeitherReadNorPrivileged()
     {
-        var item = CoreTenantSeedSource.SystemTenantMenuItems.ShouldHaveSingleItem();
+        var source = new SingleItemSeedSource(
+            new SeedMenuItem("bao-cao", "menu.bao-cao", null, "/bao-cao", null, 10, CorePermissions.UserCreate, null));
 
-        (item.Code, item.LabelKey, item.Icon, item.Route, item.ParentCode, item.RequiredPermissionCode, item.ModuleKey)
-            .ShouldBe(("he-thong-don-vi", "menu.he-thong-don-vi", "pi-building", "/he-thong/don-vi", null, null, null));
+        var thrown = Should.Throw<TenantSeedException>(
+            () => TenantSeedValidator.Validate([source], [new CorePermissionCatalogSource()]));
+
+        thrown.Message.ShouldContain("B39");
     }
 
     [Fact]
-    public void SystemTenantMenu_StandsAfterEveryRootItemOfTheSharedSource()
+    public void Validator_AcceptsARoutedItem_WithTheReadKey_AndWithThePrivilegedKey()
     {
-        // Thiết kế chốt: đứng CUỐI cây (docs/Design/Screens/00-khung-ung-dung.md, bảng Quyết định bố cục).
-        var item = CoreTenantSeedSource.SystemTenantMenuItems.ShouldHaveSingleItem();
-        var highestShared = CoreMenu().Where(m => m.ParentCode is null).Max(m => m.DisplayOrder);
+        TenantSeedValidator.Validate(
+            [new SingleItemSeedSource(new SeedMenuItem("ds", "menu.ds", null, "/ds", null, 10, CorePermissions.UserRead, null))],
+            [new CorePermissionCatalogSource()]);
 
-        item.DisplayOrder.ShouldBeGreaterThan(highestShared);
+        TenantSeedValidator.Validate(
+            [new SingleItemSeedSource(new SeedMenuItem("dv", "menu.dv", null, "/he-thong/dv", null, 10, CorePermissions.TenantManage, null))],
+            [new CorePermissionCatalogSource()]);
+    }
+
+    // Mục CHA (route rỗng) có thể mang khoá không phải `read` — B39 chỉ áp cho mục có route.
+    [Fact]
+    public void Validator_DoesNotApplyB39_ToAParentWithoutRoute()
+    {
+        TenantSeedValidator.Validate(
+            [new SingleItemSeedSource(new SeedMenuItem("nhom", "menu.nhom", null, null, null, 10, CorePermissions.UserCreate, null))],
+            [new CorePermissionCatalogSource()]);
+    }
+
+    private sealed class SingleItemSeedSource(SeedMenuItem item) : ITenantSeedSource
+    {
+        public IReadOnlyCollection<SeedRole> GetRoles() => [];
+
+        public IReadOnlyCollection<SeedRolePermission> GetRolePermissions() => [];
+
+        public IReadOnlyCollection<SeedMenuItem> GetMenuItems() => [item];
     }
 }

@@ -1,24 +1,25 @@
-<main class="auth-card-vung">
-  <div class="auth-card">
-    @if (brandName()) {
-      <p class="auth-card__thuong-hieu">{{ brandName() }}</p>
-    }
-
+<div class="auth-card">
+  <div class="auth-card__dau">
     <h1 class="auth-card__tieu-de">{{ title() }}</h1>
 
     @if (description()) {
       <p class="auth-card__mo-ta">{{ description() }}</p>
     }
-
-    @if (errorMessage()) {
-      <app-notice-banner
-        class="auth-card__khu-loi"
-        severity="danger"
-        [heading]="'chung.thongBao.loi' | translate"
-        >{{ errorMessage() }}</app-notice-banner
-      >
-    }
-
-    <ng-content></ng-content>
   </div>
-</main>
+
+  <div class="auth-card__cho-loi">
+    <div class="auth-card__vung-loi" coreLiveRegion="assertive">
+      @if (errorMessage()) {
+        <!-- Chữ "Lỗi" chỉ cho trình đọc màn hình (khu lỗi chỉ cao một dòng — khe gọn); đứng cạnh Alert, trong cùng
+             vùng đọc-lên. Câu nhiều dòng (mỗi mã một dòng) giữ ngắt dòng: phần tử mang chữ là của khối form, không
+             của Alert — Alert không giữ ngắt dòng. -->
+        <span class="sr-only">{{ 'chung.thongBao.loi' | translate }}: </span>
+        <core-alert tone="danger"
+          ><span class="auth-card__loi">{{ errorMessage() }}</span></core-alert
+        >
+      }
+    </div>
+  </div>
+
+  <ng-content></ng-content>
+</div>

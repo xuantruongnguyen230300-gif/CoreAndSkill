@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { mustChangePasswordGuard } from './core/guards/must-change-password.guard';
+import { SAMPLE_CATALOG_ROUTES } from './sample-catalog.assembly';
+import { TRUNG_BAY_ROUTES } from './trung-bay.routes';
 
 /**
  * quy-uoc/fe-routing-guard.md §2.1. Chuyển hướng URL gốc `/` là phần tử ĐẦU; nhánh xác thực khai
@@ -17,6 +19,9 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./platform/xac-thuc/xac-thuc.routes').then((m) => m.XAC_THUC_ROUTES),
   },
+  // Trang trưng bày — NGOÀI khung ứng dụng và NGOÀI authGuard (ADR-0131 quyết định 15, luật F68). Mảng rỗng
+  // ở build production. Khai TRƯỚC nhánh khung để '**' của khung không nuốt 'trung-bay'.
+  ...TRUNG_BAY_ROUTES,
   {
     path: '',
     canActivate: [authGuard, mustChangePasswordGuard],
@@ -49,8 +54,9 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./platform/he-thong/he-thong.routes').then((m) => m.HE_THONG_ROUTES),
       },
-      // Route nghiệp vụ — mỗi module một dòng, không import component trực tiếp. F2 chưa có
-      // module nghiệp vụ nào (modules/ ra đời cùng module đầu tiên — fe-architecture.md §2.4).
+      // Route nghiệp vụ — mỗi module một dòng, không import component trực tiếp (fe-architecture.md §2.4).
+      // Module ví dụ: tuyến từ tệp lắp ráp; bản production, e2e thay tệp đó bằng mảng rỗng (ADR-0155, luật F68).
+      ...SAMPLE_CATALOG_ROUTES,
 
       // Trang lỗi nằm TRONG khung (§1). '**' là dòng cuối.
       {

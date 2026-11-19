@@ -87,6 +87,64 @@ public class XlsxTabularTests
             ["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/worksheets/sheet1.xml"]);
     }
 
+    // ---- Định dạng cột (ADR-0158 quyết định 6) --------------------------------------------------
+
+    private static async Task<byte[]> WriteFormattedAsync(string[] headers, TabularColumnFormat[] formats, params string?[][] rows)
+    {
+        using var output = new MemoryStream();
+        await using (var writer = await new TabularWriterFactory().CreateAsync(TabularFormat.Xlsx, output, headers, formats, default))
+        {
+            foreach (var row in rows)
+                await writer.WriteRowAsync(row, default);
+
+            await writer.CompleteAsync(default);
+        }
+
+        return output.ToArray();
+    }
+
+    [Fact]
+    public async Task Write_TextColumns_GetTheTextStyleAsTheColumnDefault_ViaAStylesPartAndACols()
+    {
+        var bytes = await WriteFormattedAsync(
+            ["code", "qty", "name"], [TabularColumnFormat.Text, TabularColumnFormat.General, TabularColumnFormat.Text]);
+
+        using var zip = new ZipArchive(new MemoryStream(bytes));
+        zip.Entries.Select(e => e.FullName).ShouldBe(
+            ["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml", "xl/worksheets/sheet1.xml"]);
+
+        using var styles = new StreamReader(zip.GetEntry("xl/styles.xml")!.Open());
+        (await styles.ReadToEndAsync()).ShouldContain("numFmtId=\"49\"", Case.Sensitive, "kiểu số 49 là `@` — văn bản");
+
+        using var sheet = new StreamReader(zip.GetEntry("xl/worksheets/sheet1.xml")!.Open());
+        var xml = await sheet.ReadToEndAsync();
+        xml.ShouldContain("<col min=\"1\" max=\"1\"");
+        xml.ShouldContain("<col min=\"3\" max=\"3\"");
+        xml.ShouldNotContain("<col min=\"2\"", Case.Sensitive, "cột General không mang kiểu riêng");
+        xml.IndexOf("<cols>", StringComparison.Ordinal).ShouldBeLessThan(xml.IndexOf("<sheetData>", StringComparison.Ordinal), "<cols> đứng trước <sheetData>");
+    }
+
+    [Fact]
+    public async Task Write_WithoutAnyTextColumn_KeepsThePartsOfAnExportFile()
+    {
+        var bytes = await WriteFormattedAsync(["a"], [TabularColumnFormat.General], ["1"]);
+
+        using var zip = new ZipArchive(new MemoryStream(bytes));
+        zip.Entries.Select(e => e.FullName).ShouldNotContain("xl/styles.xml");
+    }
+
+    [Fact]
+    public async Task ATemplate_ReadBackByTheSameReader_GivesTheHeadersAndNoDataRow()
+    {
+        var bytes = await WriteFormattedAsync(
+            ["code", "qty"], [TabularColumnFormat.Text, TabularColumnFormat.General]);
+
+        var (headers, rows) = await ReadAsync(bytes);
+
+        headers.ShouldBe(["code", "qty"]);
+        rows.ShouldBeEmpty("tệp mẫu có đúng một dòng tiêu đề, không dòng ví dụ");
+    }
+
     [Fact]
     public async Task RoundTrip_ValuesAndRowNumbers_ComeBackIdentical()
     {

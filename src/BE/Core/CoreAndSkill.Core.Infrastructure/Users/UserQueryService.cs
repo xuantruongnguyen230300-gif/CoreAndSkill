@@ -92,6 +92,11 @@ internal sealed class UserQueryService(CoreDbContext db) : IUserQueryService
     {
         var users = db.Users.AsQueryable();
 
+        // Xuất theo dòng đã chọn — ADR-0154 quyết định 10. Qua db.Users nên vẫn mang bộ lọc đơn vị và xoá mềm: id của tài khoản
+        // đã xoá hay của đơn vị khác cho cùng kết quả với id không có (không lộ gì). Thứ tự theo sortBy bên dưới, không theo ids.
+        if (criteria.Ids is { Count: > 0 } ids)
+            users = users.Where(u => ids.Contains(u.Id));
+
         if (!string.IsNullOrWhiteSpace(criteria.SearchText))
         {
             var pattern = LikePattern.Contains(criteria.SearchText.Trim());
@@ -149,6 +154,7 @@ internal sealed class UserQueryService(CoreDbContext db) : IUserQueryService
                 u.MustChangePassword,
                 u.CreatedAt,
                 Version = u.ConcurrencyStamp,
+                u.HasPermissionBypass,
             })
             .ToListAsync(ct);
 
@@ -176,6 +182,7 @@ internal sealed class UserQueryService(CoreDbContext db) : IUserQueryService
             u.LockedByAdmin,
             u.MustChangePassword,
             u.CreatedAt,
-            u.Version ?? string.Empty)).ToList();
+            u.Version ?? string.Empty,
+            u.HasPermissionBypass)).ToList();
     }
 }

@@ -40,7 +40,7 @@ public static class DependencyInjection
         // (không interface, không hiện thực ở tầng khác).
         services.AddScoped<SessionDtoFactory>();
 
-        // Năm luật bảo vệ tài khoản quản trị, ĐÚNG MỘT CHỖ — docs/contracts/users.md §2.
+        // Sáu luật bảo vệ tài khoản quản trị, ĐÚNG MỘT CHỖ — docs/contracts/users.md §2.
         services.AddScoped<UserPrivilegeGuard>();
 
         services.AddCoreB4Application();

@@ -26,11 +26,15 @@ import {
 import { fieldErrorText } from '../../../../shared/forms/field-error-text';
 import { phanTuDangFocus, traFocus } from '../../../../shared/forms/tra-focus-sau-khi-mo-form';
 import { nhapLaiPhaiKhop } from '../../../../shared/forms/nhap-lai-phai-khop';
-import { AuthCardComponent } from '../../../../shared/components/auth-card/auth-card.component';
-import { AuthPageComponent } from '../../../../shared/components/auth-page/auth-page.component';
-import { AuthFieldComponent } from '../../../../shared/components/auth-field/auth-field.component';
-import { FooterComponent } from '../../../../shared/components/footer/footer.component';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { CoreAuthCard } from '../../../../shared/components/auth-card/auth-card.component';
+import { CoreAuthPage } from '../../../../shared/components/auth-page/auth-page.component';
+import { CoreFooter } from '../../../../shared/components/footer/footer.component';
+import { CoreButton } from '../../../../shared/components/button/public-api';
+import { CoreFormField } from '../../../../shared/components/form-field/public-api';
+import { datFocusLucMo } from '../../../../shared/forms/focus-luc-mo';
+import { CoreInput } from '../../../../shared/components/form-field/public-api';
+import { CoreIcon } from '../../../../shared/components/icon/public-api';
+import { CorePasswordReveal } from '../../../../shared/components/password-reveal/password-reveal.component';
 import { cauLoiKhongPhaiApi } from '../../../../core/http/dich-loi';
 
 type TenTruong = 'currentPassword' | 'newPassword' | 'confirmNewPassword';
@@ -44,16 +48,20 @@ type TenTruong = 'currentPassword' | 'newPassword' | 'confirmNewPassword';
   selector: 'app-doi-mat-khau-bat-buoc',
   standalone: true,
   imports: [
+    CorePasswordReveal,
     ReactiveFormsModule,
     TranslatePipe,
-    AuthPageComponent,
-    AuthCardComponent,
-    AuthFieldComponent,
-    FooterComponent,
-    ButtonComponent,
+    CoreAuthPage,
+    CoreAuthCard,
+    CoreFormField,
+    CoreInput,
+    CoreIcon,
+    CoreFooter,
+    CoreButton,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './doi-mat-khau-bat-buoc.page.html',
+  styleUrl: './doi-mat-khau-bat-buoc.page.scss',
 })
 export class DoiMatKhauBatBuocPage {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -69,7 +77,7 @@ export class DoiMatKhauBatBuocPage {
   /** Phần tử giữ focus lúc khoá form — trả lại sau khi mở khoá vì gửi hỏng (AuthCard.md §Accessibility). */
   private phanTuGiuFocus: HTMLElement | null = null;
 
-  private readonly oMatKhauHienTai = viewChild<AuthFieldComponent>('oMatKhauHienTai');
+  private readonly oMatKhauHienTai = viewChild<ElementRef<HTMLInputElement>>('oMatKhauHienTai');
 
   protected readonly tenDangNhap = this.auth.nguoiDung()?.userName ?? '';
   protected readonly namHienTai = new Date().getFullYear();
@@ -96,7 +104,10 @@ export class DoiMatKhauBatBuocPage {
 
   constructor() {
     focusOSaiKhiGuiSai(this.lanGuiSai, () => this.host.nativeElement);
-    afterNextRender(() => this.oMatKhauHienTai()?.focus());
+    afterNextRender(() => {
+      const o = this.oMatKhauHienTai();
+      if (o) datFocusLucMo(o.nativeElement);
+    });
   }
 
   protected loiCua(ten: TenTruong): string | null {
@@ -141,7 +152,8 @@ export class DoiMatKhauBatBuocPage {
     afterNextRender(
       () =>
         traFocus(truoc, () => {
-          if (!focusOSaiDauTien(this.host.nativeElement)) this.oMatKhauHienTai()?.focusLai();
+          if (!focusOSaiDauTien(this.host.nativeElement))
+            this.oMatKhauHienTai()?.nativeElement.focus();
         }),
       { injector: this.injector },
     );
@@ -168,7 +180,7 @@ export class DoiMatKhauBatBuocPage {
   protected dangXuat(): void {
     this.auth.dangXuat().subscribe({
       next: () => void this.router.navigate([this.routes.dangNhap]),
-      error: () => undefined, // interceptor đã toast; ở lại màn, thử lại được
+      error: () => undefined, // interceptor đã hiện hộp lỗi; ở lại màn, thử lại được
     });
   }
 

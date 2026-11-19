@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CoreAndSkill.Core.IntegrationTests.Roles;
 
-// RoleAdminService.RenameAsync trên RoleManager + RoleStore THẬT, ChangeTracker THẬT, không database
+// RoleAdminService.UpdateAsync trên RoleManager + RoleStore THẬT, ChangeTracker THẬT, không database
 // (OfflineCoreDbContext). docs/wiki-core/be/06-concurrency-control.md §6.3 luật 3. RoleRowEmulator đứng thay PostgreSQL
 // ở phép so của câu UPDATE — WHERE concurrency_stamp = <OriginalValue lúc SaveChanges>, 0 dòng ⇒
 // DbUpdateConcurrencyException — và giữ "dòng trong DB".
@@ -51,7 +51,7 @@ public sealed class RoleRenameConcurrencyTests
         await using var _ = db;
         var stampBefore = row.Stamp;
 
-        var result = await service.RenameAsync(role.Id, NewName, "stamp-cu-cua-lan-doc-truoc", CancellationToken.None);
+        var result = await service.UpdateAsync(role.Id, NewName, null, "stamp-cu-cua-lan-doc-truoc", CancellationToken.None);
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe(CommonErrors.ConcurrencyConflict.Code);
@@ -67,7 +67,7 @@ public sealed class RoleRenameConcurrencyTests
         var (service, row, role, db) = Build();
         await using var _ = db;
 
-        var result = await service.RenameAsync(role.Id, NewName, null, CancellationToken.None);
+        var result = await service.UpdateAsync(role.Id, NewName, null, null, CancellationToken.None);
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe(CommonErrors.ConcurrencyConflict.Code);
@@ -82,7 +82,7 @@ public sealed class RoleRenameConcurrencyTests
         await using var _ = db;
         var current = row.Stamp;
 
-        var result = await service.RenameAsync(role.Id, NewName, current, CancellationToken.None);
+        var result = await service.UpdateAsync(role.Id, NewName, null, current, CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
         row.Writes.ShouldBe(1);
@@ -100,7 +100,7 @@ public sealed class RoleRenameConcurrencyTests
         var readStamp = row.Stamp;
         row.CommitElsewhere("Tên của người khác");
 
-        var result = await service.RenameAsync(role.Id, NewName, readStamp, CancellationToken.None);
+        var result = await service.UpdateAsync(role.Id, NewName, null, readStamp, CancellationToken.None);
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe(CommonErrors.ConcurrencyConflict.Code);

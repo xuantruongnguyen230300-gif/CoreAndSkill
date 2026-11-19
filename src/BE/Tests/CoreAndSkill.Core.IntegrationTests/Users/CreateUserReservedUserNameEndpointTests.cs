@@ -4,6 +4,7 @@ using System.Text.Json;
 using CoreAndSkill.Core.Application.Common;
 using CoreAndSkill.Core.Application.Identity;
 using CoreAndSkill.Core.Application.Permissions;
+using CoreAndSkill.Core.Application.Roles;
 using CoreAndSkill.Core.Application.Users;
 using CoreAndSkill.Core.Domain.Common;
 using CoreAndSkill.Core.IntegrationTests.Support;
@@ -29,17 +30,26 @@ public sealed class CreateUserReservedUserNameEndpointTests : IAsyncLifetime
     public CreateUserReservedUserNameEndpointTests()
     {
         _userAdmin.CreateAsync(Arg.Any<CreateUserInput>(), Arg.Any<CancellationToken>()).Returns(Result.Success(Guid.NewGuid()));
+        _userAdmin.GrantInitialRolesAsync(Arg.Any<Guid>(), Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success());
+
+        // roleIds bắt buộc (luật S34): ca đối chứng đi tới tận bước tạo nên cần một vai trò tồn tại.
+        var roles = Substitute.For<IRoleQueryService>();
+        roles.FindExistingIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(ci => (IReadOnlySet<Guid>)ci.ArgAt<IReadOnlyCollection<Guid>>(0).ToHashSet());
 
         _host = new InMemoryCoreHost(configure: services =>
         {
             services.AddSingleton(Substitute.For<IUserLookupService>());
+            services.AddSingleton(roles);
             services.AddSingleton(_userAdmin);
         });
     }
 
     public Task InitializeAsync()
     {
-        _host.Permissions.Grant(_callerId, CorePermissions.UserWrite);
+        _host.Permissions.Grant(_callerId, CorePermissions.UserCreate);
+        _host.Permissions.Grant(_callerId, CorePermissions.UserAssignRole);
         return Task.CompletedTask;
     }
 
@@ -85,7 +95,7 @@ public sealed class CreateUserReservedUserNameEndpointTests : IAsyncLifetime
         email = "binh@vd.vn",
         fullName = "Trần Văn Bình",
         tempPassword = "MatKhauTam!2026",
-        roleIds = Array.Empty<Guid>(),
+        roleIds = new[] { Guid.NewGuid() },
     };
 
     private static async Task<ApiEnvelope<JsonElement>> ReadEnvelope(HttpResponseMessage response)

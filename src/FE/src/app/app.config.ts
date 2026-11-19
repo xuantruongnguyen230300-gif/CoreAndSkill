@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { provideRouter, TitleStrategy } from '@angular/router';
 import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
-import { providePrimeNG } from 'primeng/config';
 import { catchError, forkJoin, of } from 'rxjs';
 
 import { routes } from './app.routes';
@@ -19,6 +18,7 @@ import { provideCoreBranding } from './core/config/core-branding';
 import { CoreI18n, provideCoreI18n } from './core/config/core-i18n';
 import { provideCoreRoutes } from './core/config/core-routes';
 import { API_BASE_URL } from './core/http/api-base-url';
+import { BEN_HIEN_LOI } from './core/hien-loi/ben-hien-loi';
 import { CoreTitleStrategy } from './core/i18n/core-title.strategy';
 import { provideDongBoNgonNgu } from './core/i18n/dong-bo-ngon-ngu';
 import { MultiSourceTranslateLoader } from './core/i18n/multi-source-translate-loader';
@@ -29,9 +29,8 @@ import { LoiTaiPhanMaService } from './core/navigation/loi-tai-phan-ma';
 import { provideClientErrorOutput } from './core/observability/client-error-output';
 import { HttpClientErrorOutput } from './core/observability/http-client-error-output';
 import { provideCoreObservability } from './core/observability/provide-core-observability';
-import { CORE_PRIME_PRESET } from './core/theme/prime-preset';
-import { CORE_PRIME_Z_INDEX } from './core/theme/prime-z-index';
-import { TENANT_CODE } from './core/config/tenant-code';
+import { HienLoiBangHopService } from './platform/shell/hien-loi/hien-loi-bang-hop.service';
+import { SAMPLE_CATALOG_I18N_SOURCES, SAMPLE_CATALOG_PROVIDERS } from './sample-catalog.assembly';
 import { environment } from '../environments/environment';
 
 /**
@@ -49,7 +48,8 @@ export const APP_I18N: CoreI18n = {
     },
   ],
   defaultLanguage: 'vi',
-  sources: ['/i18n/'],
+  // Tầng Core, rồi nguồn chỉ-dev của module ví dụ (rỗng ở production, e2e — ADR-0155 quyết định 8, 11).
+  sources: ['/i18n/', ...SAMPLE_CATALOG_I18N_SOURCES],
 };
 
 /**
@@ -71,6 +71,8 @@ export const appConfig: ApplicationConfig = {
     ...provideDauRaLoiTheoMoiTruong(environment.production),
     provideZonelessChangeDetection(),
     provideRouter(routes),
+    // Module ví dụ: menu bản dev thêm Danh mục › Học sinh; rỗng ở production, e2e (ADR-0155 quyết định 9).
+    ...SAMPLE_CATALOG_PROVIDERS,
     // Nghe Router.events từ lúc khởi động để bắt lần điều hướng hỏng vì không tải được phần mã
     // (quy-uoc/fe-routing-guard.md §8.1). Phải sống TRƯỚC lần điều hướng đầu tiên.
     provideAppInitializer(() => {
@@ -79,8 +81,9 @@ export const appConfig: ApplicationConfig = {
 
     // Chuỗi interceptor FE — định nghĩa gốc: fe-api-client.md §2. Đúng thứ tự này, không thêm cái thứ tư.
     provideHttpClient(withInterceptors([authInterceptor, loadingInterceptor, errorInterceptor])),
+    // Lỗi do tầng core/ tự hiện (interceptor, tải phần mã hỏng) → hộp thông báo lỗi (ADR-0142 quyết định 3).
+    { provide: BEN_HIEN_LOI, useExisting: HienLoiBangHopService },
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
-    { provide: TENANT_CODE, useValue: environment.tenantCode },
 
     // Seam — đường dẫn thật của dự án này (guard thật từ F2, quy-uoc/fe-routing-guard.md §6).
     provideCoreRoutes({
@@ -102,7 +105,7 @@ export const appConfig: ApplicationConfig = {
     provideCoreI18n(APP_I18N),
     // Không khai `lang`/`fallbackLang` ở đây: ngôn ngữ ban đầu và dự phòng đến từ
     // `CORE_I18N.defaultLanguage` ngay trên, do `provideDongBoNgonNgu` đặt — cùng chỗ gán `<html lang>`
-    // và nạp bộ chuỗi của PrimeNG (wiki-core/fe/08-i18n.md §7, §8).
+    // (wiki-core/fe/08-i18n.md §7, §8).
     provideTranslateService({ loader: provideTranslateLoader(MultiSourceTranslateLoader) }),
     provideDongBoNgonNgu(),
 
@@ -116,21 +119,6 @@ export const appConfig: ApplicationConfig = {
         xsrf.lamMoi().pipe(catchError(() => of(null))),
         auth.napPhienKhoiDong().pipe(catchError(() => of(null))),
       ]);
-    }),
-
-    // PrimeNG — preset của Core (core/theme/prime-preset.ts) trỏ toàn bộ tầng semantic vào
-    // var(--color-*), không giữ mã màu nào (F1, wiki-core/fe/04-design-token-system.md §7).
-    providePrimeNG({
-      theme: {
-        preset: CORE_PRIME_PRESET,
-        // darkModeSelector: false — biến --color-* đã đổi theo data-theme; PrimeNG không cần
-        // cơ chế tối thứ hai. cssLayer: true — style của thư viện vào lớp 'primeng'; CSS của app
-        // KHÔNG khai lớp nào nên luôn thắng, không cần !important (xác nhận từ tài liệu PrimeNG
-        // chính thức lúc thi công — 04-design-token-system.md §7 cảnh báo cú pháp chưa xác minh).
-        options: { darkModeSelector: false, cssLayer: true },
-      },
-      // Thang lớp chồng duy nhất là `--z-*`; thư viện chỉ nhận số — xem core/theme/prime-z-index.ts.
-      zIndex: CORE_PRIME_Z_INDEX,
     }),
   ],
 };

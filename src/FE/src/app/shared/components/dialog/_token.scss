@@ -1,0 +1,14 @@
+// Mặc định của token tầng component `dialog` (fe-ui-conventions.md §3.7; Design/Components/Dialog.md mục *Token dùng*;
+// số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này
+// `@use '../token' as tp;`.
+
+$bg: var(--core-dialog-bg, var(--core-color-bg-surface-raised));
+$radius: var(--core-dialog-radius, var(--core-radius-dialog));
+$backdrop: var(--core-dialog-backdrop, var(--core-color-bg-overlay));
+$width-sm: var(--core-dialog-width-sm, var(--core-size-dialog-sm));
+$width-md: var(--core-dialog-width-md, var(--core-size-dialog-md));
+$width-lg: var(--core-dialog-width-lg, var(--core-size-dialog-lg));
+$gap: var(--core-dialog-gap, 1.125rem);
+$icon-size: var(--core-dialog-icon-size, 2.75rem);
+// Hộp luôn là lớp nổi: nền vùng chi tiết đọc bậc `-raised` (ở theme tối `bg-subtle` trùng nền hộp).
+$details-bg: var(--core-dialog-details-bg, var(--core-color-bg-subtle-raised));

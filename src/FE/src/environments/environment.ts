@@ -4,5 +4,4 @@
 export const environment = {
   production: true,
   apiBaseUrl: 'https://api.core-and-skill.invalid/api/v1',
-  tenantCode: 'PLACEHOLDER-KHONG-DUNG-CHO-SAN-XUAT',
 };

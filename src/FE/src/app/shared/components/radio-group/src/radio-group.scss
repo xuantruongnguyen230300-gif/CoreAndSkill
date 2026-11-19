@@ -1,0 +1,182 @@
+// RadioGroup — nút tròn tự vẽ trên `<input type="radio">` gốc (Design/Components/RadioGroup.md, ADR-0143).
+@use './token' as tp;
+
+@layer core.components {
+  .core-radio-group {
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .core-radio-group__fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  // Legend nổi để thành một phần tử flex thường (không vẽ vào viền fieldset); vẫn đặt tên cho nhóm.
+  .core-radio-group__label {
+    float: inline-start;
+    padding: 0;
+    color: tp.$label-text;
+    font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-radio-group__required {
+    margin-inline-start: var(--core-space-gap-xs);
+    color: tp.$required-text;
+  }
+
+  .core-radio-group__hint,
+  .core-radio-group__error,
+  .core-radio__hint {
+    margin: 0;
+    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-radio-group__hint,
+  .core-radio__hint {
+    color: tp.$hint-text;
+  }
+
+  // Lỗi giữ chỗ một dòng khi nơi dùng nối `error` (rỗng khi không có lỗi): lỗi hiện ra không đẩy phần tử bên dưới.
+  // Lỗi dài cắt bằng "…"; toàn văn ở `aria-describedby` và Tooltip.
+  .core-radio-group__error {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    min-block-size: 1lh;
+    color: tp.$error-text;
+  }
+
+  .core-radio-group__error > .core-icon {
+    flex: none;
+  }
+
+  .core-radio-group__error-text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-radio-group__options {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--core-space-gap-xs);
+  }
+
+  // Ngang thì xuống dòng thay vì tràn; xuống dòng là dấu hiệu nên về dọc.
+  .core-radio-group[data-orientation='horizontal'] .core-radio-group__options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: var(--core-space-gap-lg);
+  }
+
+  // ---------- Phương án ----------
+  .core-radio {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .core-radio__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    min-block-size: var(--core-size-control-sm);
+    color: tp.$option-text;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    cursor: pointer;
+  }
+
+  .core-radio__input {
+    appearance: none;
+    display: grid;
+    flex: none;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: tp.$size;
+    block-size: tp.$size;
+    margin: 0;
+    border: var(--core-border-width-control) solid tp.$border;
+    border-radius: var(--core-radius-pill);
+    background-color: var(--core-color-bg-surface);
+    color: var(--core-color-text-on-primary);
+    cursor: inherit;
+  }
+
+  // Chấm giữa khi đã chọn.
+  .core-radio__input::before {
+    content: '';
+    inline-size: calc(#{tp.$size} * 0.38);
+    block-size: calc(#{tp.$size} * 0.38);
+    border-radius: var(--core-radius-pill);
+    background-color: currentcolor;
+    transform: scale(0);
+  }
+
+  .core-radio__input:checked {
+    border-color: tp.$accent;
+    background-color: tp.$accent;
+  }
+
+  .core-radio__input:checked::before {
+    transform: scale(1);
+  }
+
+  // Vòng focus là bóng quanh nút.
+  .core-radio__input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  // Viền lỗi trên từng nút là kênh phụ; kênh chính là dòng chữ kèm icon dưới nhóm.
+  .core-radio-group[data-invalid] .core-radio__input:not(:checked) {
+    border-color: tp.$border-invalid;
+  }
+
+  // Chỉ đọc: nút đã chọn trung tính, con trỏ mặc định; vẫn nhận focus.
+  .core-radio-group[data-readonly] .core-radio__label {
+    cursor: default;
+  }
+
+  .core-radio-group[data-readonly] .core-radio__input:checked {
+    border-color: tp.$accent-readonly;
+    background-color: tp.$accent-readonly;
+  }
+
+  // Vô hiệu: cả control mờ.
+  .core-radio__label:has(:disabled) {
+    opacity: var(--core-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  // Thụt thẳng hàng chữ nhãn, không thẳng hàng nút.
+  .core-radio__hint {
+    padding-inline-start: calc(#{tp.$size} + var(--core-space-gap-sm));
+  }
+
+  @media (forced-colors: active) {
+    .core-radio__input {
+      border-color: ButtonText;
+    }
+
+    .core-radio__input:checked {
+      background-color: Highlight;
+    }
+
+    .core-radio__input:focus-visible {
+      outline: var(--core-focus-ring-width) solid Highlight;
+    }
+  }
+}

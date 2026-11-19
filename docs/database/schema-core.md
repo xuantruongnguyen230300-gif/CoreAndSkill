@@ -12,7 +12,7 @@ verified: chua-doi-chieu
 > | Có thật hôm nay | Sẽ thành |
 > | --- | --- |
 > | Schema đã có hai hiện thực trên đĩa: script DDL ở `database/scripts/core/` và model EF ở `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/Migrations/CoreDbContextModelSnapshot.cs`. Nhiều file trong `src/BE` trích file này làm chuẩn — đếm bằng `grep -rln schema-core src/BE --include=*.cs` | Từng mục lật sang nhãn đã đối chiếu, **riêng lẻ**, khi có người mở source ra so |
-> | 🛑 **Script ở `database/scripts/core/` mới chỉ được áp lên container test**: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/PostgresFixture.cs` áp từng tệp bằng `psql` với `ON_ERROR_STOP=1`, tài khoản `postgres` — chuỗi `SuperUser = "postgres"`. Cả nhóm `RequiresDocker` xanh: `dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18` — luật **T2** ở [`../RULES-BE.md`](../RULES-BE.md) §8. CI chưa chạy với bản này; job CI backend đã chạy bước nào, kết quả ra sao: [`../README.md`](../README.md) mục *Trạng thái repo* | Áp lần đầu lên database ngoài container test theo [`script-runbook.md`](script-runbook.md). Postgres nhận script **không** chứng minh mô tả ở file này khớp script — từng mục vẫn chờ đối chiếu như hàng trên; quyền của tài khoản ứng dụng chưa database nào kiểm, vì test áp bằng `postgres` |
+> | 🛑 **Script ở `database/scripts/core/` mới chỉ được áp lên container test**: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/PostgresFixture.cs` áp từng tệp bằng `psql` với `ON_ERROR_STOP=1`, tài khoản `postgres` — chuỗi `SuperUser = "postgres"`. Cả nhóm `RequiresDocker` xanh: `dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18` — luật **T2** ở [`../RULES-BE.md`](../RULES-BE.md) §8. CI chưa chạy với bản này; job CI backend đã chạy bước nào, kết quả ra sao: [`../README.md`](../README.md) mục *Trạng thái repo*. Đường cài thật cũng chạy trên container test: lệnh cài database trống áp script dưới vai `coreandskill_owner`, cấp quyền, rồi chạy tệp nghiệm thu ở §11 — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsInstallScriptTests.cs`, chuỗi `AllTablesOwnedByOwner`; phiên chính báo xanh 2026-11-11 | Áp lần đầu lên database ngoài container test theo [`script-runbook.md`](script-runbook.md). Postgres nhận script **không** chứng minh mô tả ở file này khớp script — từng mục vẫn chờ đối chiếu như hàng trên |
 >
 > **File chủ về schema `core`.** Ai sở hữu migration nào: [`migration-policy.md`](migration-policy.md).
 > Chạy script lên database thế nào: [`script-runbook.md`](script-runbook.md).
@@ -59,8 +59,9 @@ Luật E5 ở [`../RULES.md`](../RULES.md) §4 ép điều này bằng ArchTest
 
 ### 1.2 Người dùng không bị xoá cứng
 
-`core.app_user` không có `is_deleted` và cũng không được `DELETE`. Vô hiệu hoá một tài khoản đi
-qua `lockout_end` của Identity — chi tiết ở §4.1.
+`core.app_user` không được `DELETE`: xoá người dùng là **xoá mềm** qua cột `is_deleted`
+([ADR-0154](../adr/0154-ngung-hoat-dong-la-khoa-do-quan-tri-xoa-nguoi-dung-la-xoa-mem-giu-ten-dang-nhap-mo-hang-loat-man-nguoi-dung.md)
+quyết định 2); khoá tài khoản đi qua `lockout_end` của Identity — chi tiết ở §4.1.
 
 ### 1.3 Ranh giới tenant — `core.tenant` và danh sách miễn trừ
 
@@ -129,7 +130,7 @@ Không khai `ITenantScoped` nghĩa là **không có bộ lọc truy vấn toàn 
 | --- | --- |
 | `core.audit_log` (§9.4) | `tenant_id` của **từng dòng** do người ghi quyết định tường minh, không theo phạm vi đơn vị đang mở: thao tác xuyên đơn vị ghi hai dòng ở hai đơn vị trong **cùng** một lần lưu (§9.4 điểm 4). Khai `ITenantScoped` thì interceptor gán cả hai dòng về đơn vị đang mở. Neo: `src/BE/Core/CoreAndSkill.Core.Domain/Audit/AuditLog.cs` — `public sealed class AuditLog`, không kế thừa gì; factory `Record(` nhận `tenantId` bắt buộc |
 
-Miễn trừ này kéo theo một nghĩa vụ, và nó là thứ duy nhất đứng giữa bảng này với một lần rò dữ liệu: **mọi đường đọc `core.audit_log` tự lọc `tenant_id` tường minh.** Không bộ lọc nào làm hộ. Hôm nay chưa có đường đọc nào; cổng của nó: dòng **B12** ở [`../RULES-BE.md`](../RULES-BE.md).
+Miễn trừ này kéo theo một nghĩa vụ, và nó là thứ duy nhất đứng giữa bảng này với một lần rò dữ liệu: **mọi đường đọc `core.audit_log` tự lọc `tenant_id` tường minh.** Không bộ lọc nào làm hộ. Đường đọc đầu tiên — [`../contracts/audit-logs.md`](../contracts/audit-logs.md) — có mã, **test chưa chạy** (đối chiếu 2026-11-18): `src/BE/Core/CoreAndSkill.Core.Infrastructure/Audit/AuditLogQueryService.cs`; cổng của nó: dòng **B12** ở [`../RULES-BE.md`](../RULES-BE.md).
 
 > 🛑 **Danh sách này phải NGẮN.** Thêm một dòng vào bảng trên là một quyết định kiến trúc: nó phải nêu lý do **dữ liệu này có ý nghĩa như nhau với mọi đơn vị**.
 
@@ -517,6 +518,9 @@ thêm cột vào đây, tuyệt đối không dựng một bảng `user_profile`
 | `created_by` | `varchar(100)` | NULL | — | **Ta thêm** |
 | `updated_at` | `timestamptz` | NULL | — | **Ta thêm** |
 | `updated_by` | `varchar(100)` | NULL | — | **Ta thêm** |
+| `is_deleted` | `boolean` | NOT NULL | `false` | **Ta thêm.** Xoá mềm tài khoản ([ADR-0154](../adr/0154-ngung-hoat-dong-la-khoa-do-quan-tri-xoa-nguoi-dung-la-xoa-mem-giu-ten-dang-nhap-mo-hang-loat-man-nguoi-dung.md) quyết định 2). `AppUser` không kế thừa `BaseEntity` mà vẫn chịu bộ lọc xoá mềm — [`../quy-uoc/be-entity-domain.md`](../quy-uoc/be-entity-domain.md) §1.4 |
+
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-17): cột `is_deleted` — `database/scripts/core/0011__core__add-app-user-is-deleted.sql`, chuỗi `ALTER TABLE core.app_user ADD is_deleted boolean NOT NULL DEFAULT FALSE;` (migration `20261117045213_ThemCotIsDeletedAppUser`); xoá gỡ vai trò, đặt cờ, đổi stamp rồi đặt email về `NULL` — `src/BE/Core/CoreAndSkill.Core.Infrastructure/Identity/UserAdminService.cs`, hàm `DeleteAsync(`, chuỗi `user.NormalizedEmail = null;`. Script **chưa áp lên database ngoài container test**.
 
 > Năm cột Identity `NOT NULL` — `email_confirmed`, `phone_number_confirmed`, `two_factor_enabled`, `lockout_enabled`, `access_failed_count` — **không có `DEFAULT`** ở DDL — ✅ CÓ THẬT (đối chiếu 2026-10-06): `database/scripts/core/0001__core__initial.sql`, chuỗi `access_failed_count integer NOT NULL,`; không script sau nào đổi chúng. Identity luôn ghi chúng, và không câu `INSERT` tay nào tạo được tài khoản hợp lệ (cảnh báo về mật khẩu bên dưới), nên không thêm `DEFAULT` — người dùng chốt 2026-10-06, [`../adr/0119-cot-ten-dung-collation-icu-core-vi-vn-tim-khong-dau-qua-unaccent-is-deleted-co-default-false.md`](../adr/0119-cot-ten-dung-collation-icu-core-vi-vn-tim-khong-dau-qua-unaccent-is-deleted-co-default-false.md).
 
@@ -524,7 +528,11 @@ thêm cột vào đây, tuyệt đối không dựng một bảng `user_profile`
 - **FK:** `fk_app_user_tenant_id → core.tenant (id) ON DELETE RESTRICT`
 - **Index:** `UserNameIndex` UNIQUE (`tenant_id`, `normalized_user_name`) ·
   `EmailIndex` UNIQUE (`tenant_id`, `normalized_email`)
-- **Không có `is_deleted`** — xem ghi chú dưới đây.
+- **`UserNameIndex`, `EmailIndex` không lọc `is_deleted`** — hai ngoại lệ có tên của §3.3 (ADR-0154 quyết định 3).
+  `UserNameIndex` giữ đủ dòng để tên đăng nhập của tài khoản đã xoá **không dùng lại được**: `created_by`, `updated_by` và
+  ngoại lệ (2) của luật S10 dựa vào tên đăng nhập; phép kiểm trùng tên ở đường tạo bỏ riêng lọc xoá mềm —
+  [`../wiki-core/be/17-multi-tenant.md`](../wiki-core/be/17-multi-tenant.md) §7. `EmailIndex` không đổi: xoá đặt email về
+  `NULL`, nên dòng đã xoá không giữ email.
 
 > 🛑 **Tên đăng nhập và email KHÔNG còn duy nhất toàn hệ.** Duy nhất tính theo **cặp** với `tenant_id`, nên luồng đăng nhập phải nạp tenant **trước** khi gọi Identity ([`../wiki-core/be/17-multi-tenant.md`](../wiki-core/be/17-multi-tenant.md) §11). `EmailIndex` UNIQUE chỉ đúng khi tuỳ chọn *"email phải duy nhất"* của Identity đang được dùng; nếu tắt nó thì bỏ `UNIQUE` và giữ nguyên hai cột.
 
@@ -580,8 +588,8 @@ này bằng SQL tay** — thao tác khoá còn phải đổi `security_stamp` t�
 
 Vai trò thuộc về một đơn vị; thứ dùng chung toàn hệ là **danh mục quyền** (§5.1, §5.2), không phải vai trò.
 
-> Một vai trò `is_system = true` không xoá được, không đổi tên được, và không bị thu hồi quyền
-> `core.permission.write` (§5.3). Luật S2 vẫn nguyên: phân quyền kiểm bằng **permission**, không bằng `name` của vai trò —
+> Một vai trò `is_system = true` không xoá được, không đổi tên được, và không bị thu hồi khoá gốc
+> Phân quyền (§5.3) — `core.permission.write` hôm nay, `core.role.grant` sau lô BE 1 của [ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md). Mô tả (`description`) của nó đổi được. Luật S2 vẫn nguyên: phân quyền kiểm bằng **permission**, không bằng `name` của vai trò —
 > `is_system` chỉ bảo vệ **vòng đời** của chính dòng đó, không bao giờ được dùng làm điều kiện
 > cho phép đi qua một endpoint.
 
@@ -619,6 +627,8 @@ Mô hình: **người dùng → vai trò → quyền**. Kiểm tra luôn kết t
 ```text
 app_user ──< app_user_role >── app_role ──< role_permission >── permission ──> permission_resource
 ```
+
+**Màn hình × thao tác** ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md)): một dòng `permission_resource` là **một màn** — một hàng của bảng quyền trên trang chi tiết vai trò —, một dòng `permission` là **một thao tác** của màn đó. Không bảng, không cột riêng cho màn: nhãn là `name_key`, thứ tự là `display_order`, nhóm theo `module_key`. Hợp đồng đọc, ghi: [`../contracts/permissions.md`](../contracts/permissions.md).
 
 Hai bảng danh mục (§5.1, §5.2) vào database **chỉ** bằng migration
 ([`migration-policy.md`](migration-policy.md) §4.1); tiến trình ứng dụng chỉ đọc chúng — luật M13,
@@ -681,31 +691,44 @@ trong `Core.Application` và mọi `[RequirePermission("…")]` phải khớp **
 `code`. File khác chỉ được nhắc **một** khoá của đúng ca đang nói tới; chép lại cả danh sách
 là vi phạm [`../OWNERSHIP.md`](../OWNERSHIP.md) §2.
 
-| `code` | `resource_key` | `action` | Cho phép |
-| --- | --- | --- | --- |
-| `core.user.read` | `core.user` | `read` | Xem danh sách và chi tiết người dùng |
-| `core.user.write` | `core.user` | `write` | Tạo, sửa thông tin người dùng |
-| `core.user.lock` | `core.user` | `lock` | Khoá / mở khoá tài khoản |
-| `core.user.reset-password` | `core.user` | `reset-password` | Đặt lại mật khẩu cho người khác |
-| `core.user.export` | `core.user` | `export` | Xuất danh sách người dùng ra tệp |
-| `core.user.role.assign` | `core.user.role` | `assign` | Gán / gỡ vai trò của một người dùng |
-| `core.role.read` | `core.role` | `read` | Xem danh sách và chi tiết vai trò |
-| `core.role.write` | `core.role` | `write` | Tạo, sửa, xoá vai trò từ màn quản trị |
-| `core.permission.read` | `core.permission` | `read` | Xem ma trận và danh mục quyền |
-| `core.permission.write` | `core.permission` | `write` | Ghi ma trận phân quyền |
-| `core.menu.read` | `core.menu` | `read` | Xem cấu hình menu |
-| `core.menu.write` | `core.menu` | `write` | Sửa cấu hình menu |
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG** ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 3). Lô BE 1 đã đổi mã, migration và script cùng lượt với bảng này — đối chiếu 2026-11-18 bằng đọc mã, **chưa chạy test**: `src/BE/Core/CoreAndSkill.Core.Infrastructure/Permissions/CorePermissionCatalogSource.cs`, chuỗi `new(CorePermissions.TenantManage, CoreResourceKeys.Tenant, "manage"`; migration `20261118033500_DichQuyenSangManHinhVaThaoTac`; script `database/scripts/core/0013__core__dich-quyen-sang-man-hinh-va-thao-tac.sql` — **chưa áp lên database ngoài container test**.
+>
+> Ràng buộc 1 được nới **một lần**, cho đúng các khoá đổi dưới đây: migration dịch dòng cấp của khoá cũ sang khoá mới theo mã, rồi xoá mềm khoá cũ — ADR-0159 quyết định 9.
+
+| `code` | `resource_key` | `action` | Màn · cột | Cho phép |
+| --- | --- | --- | --- | --- |
+| `core.user.read` | `core.user` | `read` | Người dùng · Xem | Xem danh sách và chi tiết người dùng |
+| `core.user.create` | `core.user` | `create` | Người dùng · Thêm | Tạo người dùng — kèm `core.user.assign-role`, vì vai trò bắt buộc |
+| `core.user.update` | `core.user` | `update` | Người dùng · Sửa | Sửa thông tin người dùng |
+| `core.user.delete` | `core.user` | `delete` | Người dùng · Xoá | Xoá tài khoản (xoá mềm, [ADR-0154](../adr/0154-ngung-hoat-dong-la-khoa-do-quan-tri-xoa-nguoi-dung-la-xoa-mem-giu-ten-dang-nhap-mo-hang-loat-man-nguoi-dung.md) quyết định 4) |
+| `core.user.export` | `core.user` | `export` | Người dùng · Xuất | Xuất danh sách người dùng ra tệp |
+| `core.user.lock` | `core.user` | `lock` | Người dùng · riêng | Khoá / mở khoá tài khoản |
+| `core.user.reset-password` | `core.user` | `reset-password` | Người dùng · riêng | Đặt lại mật khẩu cho người khác |
+| `core.user.assign-role` | `core.user` | `assign-role` | Người dùng · riêng | Gán / gỡ vai trò của một người dùng |
+| `core.role.read` | `core.role` | `read` | Vai trò · Xem | Xem danh sách, chi tiết vai trò và bảng quyền của nó |
+| `core.role.create` | `core.role` | `create` | Vai trò · Thêm | Tạo vai trò |
+| `core.role.update` | `core.role` | `update` | Vai trò · Sửa | Sửa tên, mô tả vai trò |
+| `core.role.delete` | `core.role` | `delete` | Vai trò · Xoá | Xoá vai trò |
+| `core.role.grant` | `core.role` | `grant` | Vai trò · riêng | Ghi bảng quyền của vai trò — khoá gốc của đơn vị ([`../adr/0051-permission-write-la-khoa-goc-cua-don-vi.md`](../adr/0051-permission-write-la-khoa-goc-cua-don-vi.md)) |
+| `core.audit.read` | `core.audit` | `read` | Nhật ký hoạt động · Xem | Xem nhật ký hoạt động của đơn vị |
+| `core.tenant.manage` | `core.tenant` | `manage` | — **khoá đặc quyền** | Khu Đơn vị: danh sách, tạo, ngưng, bật lại, khôi phục quản trị, thêm quản trị |
+
+Đã bỏ: `core.user.write`, `core.user.role.assign`, `core.role.write`, `core.permission.read`, `core.permission.write`, `core.menu.read`, `core.menu.write`, cùng ba tài nguyên `core.user.role`, `core.permission`, `core.menu` — xoá mềm bởi migration ở trên.
 
 Ba ràng buộc khi thêm dòng:
 
-1. **Một khoá đã phát hành thì không đổi tên.**
+1. **Một khoá đã phát hành thì không đổi tên** — trừ bảng dịch một lần của ADR-0159 quyết định 3.
 2. **Không tách khoá theo tên vai trò.**
-3. **Tách khoá theo sức phá hoại, không theo màn hình** — `lock`, `reset-password`, `role.assign` tách khỏi `write`.
+3. **Tách khoá theo sức phá hoại, không theo màn hình** — `lock`, `reset-password`, `assign-role`, `grant` là cột riêng, tách khỏi `create`, `update`.
+
+- **Thao tác chuẩn**, thao tác riêng: [`../contracts/permissions.md`](../contracts/permissions.md) §1. Mỗi tài nguyên cấp được qua vai trò có **đúng một** khoá `read` (luật B38).
+- Khoá đặc quyền `core.tenant.manage` — không cấp được qua vai trò: [`../contracts/permissions.md`](../contracts/permissions.md) §5, luật S33.
+- **Khoá của module ví dụ** `sample-catalog.students.*` — sáu thao tác chuẩn — vào database bằng script `database/scripts/modules/sample-catalog/0001__sample-catalog__seed-student-permissions.sql` ở vùng dự án, không nằm trong danh mục Core (ADR-0159 quyết định 7).
 
 Module khai khoá của mình theo cùng khuôn, với `resource_key` mang tiền tố của module — Core
 không biết chúng tồn tại.
 
-> 🪤 **FK trỏ vào `permission_resource.key`, không vào `id` — và điều đó buộc một ngoại lệ.** Postgres không nhận index **một phần** làm đích của foreign key, nên **chốt:** `uq_permission_resource_key UNIQUE (key)` — unique **đầy đủ**; tài nguyên đã xoá mềm vẫn giữ khoá. Đây là ngoại lệ **có chủ đích duy nhất** của §3.3 trong schema `core`; câu kiểm (3) ở §11 sẽ báo đúng dòng này.
+> 🪤 **FK trỏ vào `permission_resource.key`, không vào `id` — và điều đó buộc một ngoại lệ.** Postgres không nhận index **một phần** làm đích của foreign key, nên **chốt:** `uq_permission_resource_key UNIQUE (key)` — unique **đầy đủ**; tài nguyên đã xoá mềm vẫn giữ khoá. Đây là một ngoại lệ có chủ đích của §3.3; danh sách đủ ở phép (3) của §11.
 >
 > Muốn xoá rồi tạo lại cùng `key`: xoá **cứng** dòng cũ sau khi đã dời hết `permission` con sang
 > tài nguyên khác — thao tác hiếm, làm tay có kiểm soát.
@@ -731,7 +754,7 @@ không biết chúng tồn tại.
 - **Unique:** `ux_role_permission_tenant_role_perm_active (tenant_id, role_id, permission_id) WHERE is_deleted = false`
 - **Index:** `ix_role_permission_tenant_perm_role (tenant_id, permission_id, role_id)` — **bắt buộc**, phục vụ truy vấn kiểm quyền trên mọi request có `[RequirePermission]`; đừng gỡ vì `EXPLAIN` trên dữ liệu seed không dùng tới nó. Quy tắc thứ tự cột: [`../quy-uoc/be-performance.md`](../quy-uoc/be-performance.md)
 
-**Bất biến chống tự khoá cửa:** không được thu hồi quyền `core.permission.write` khỏi một vai trò
+**Bất biến chống tự khoá cửa:** không được thu hồi khoá gốc Phân quyền — `core.permission.write` hôm nay, `core.role.grant` sau lô BE 1 của ADR-0159 — khỏi một vai trò
 `is_system = true`. Kiểm bằng một truy vấn trên **đúng các dòng đang ghi**, không đếm toàn bảng.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`schema-core.md`](../wiki-core/be/ly-do/schema-core.md) §5.3
@@ -801,6 +824,8 @@ nên seed là đường ghi duy nhất. 📐 Ngày có endpoint quản trị, ha
 
 ### 6.2 `core.menu_item_role`
 
+> 🚧 **ĐÃ CHỐT — GỠ** ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 8). Có thật hôm nay: bảng có trong lược đồ, `MenuQueryService` đọc nó ở bước 2 của §6.3, **không đường nào ghi**. Sẽ thành: một migration riêng gỡ bảng; §6.3 còn hai bước.
+
 **Mục đích:** ghim một mục menu cho danh sách vai trò cụ thể. Dùng cho mục **không** gắn với
 permission nào — mục chỉ điều hướng, không gọi API nào có thể từ chối.
 
@@ -828,6 +853,8 @@ permission nào — mục chỉ điều hướng, không gọi API nào có th�
 | 1 | `required_permission_id IS NOT NULL` | Hiện ⇔ người dùng có quyền đó. **Bỏ qua hoàn toàn `menu_item_role`** |
 | 2 | Có ít nhất một dòng `menu_item_role` chưa xoá | Hiện ⇔ người dùng thuộc một trong các vai trò đó |
 | 3 | Không thoả 1 lẫn 2 | Hiện cho **mọi** người dùng đã đăng nhập |
+
+> 🚧 Sau lô BE 1 của ADR-0159: bước 2 gỡ cùng bảng §6.2. Mục của một màn mang khoá `read` của màn đó; mục khu đơn vị mang khoá đặc quyền `core.tenant.manage` (luật B39).
 
 **Bước 1 thắng tuyệt đối.** **Mục cha luôn được kéo vào khi có bất kỳ con nào hiện** — kể cả khi bản thân mục cha bị quy tắc
 trên loại. Hợp đồng cụ thể: [`../contracts/meta-menu.md`](../contracts/meta-menu.md).
@@ -1023,8 +1050,9 @@ Key ring của ASP.NET Core Data Protection lưu vào DB (`PersistKeysToDbContex
 ### 9.4 `core.audit_log` — Bảng nhật ký kiểm toán — định nghĩa gốc
 
 > **Bảng này thuộc v1**, khác với hai bảng ở §7 và §8. Đường **ghi** nhật ký là yêu cầu của
-> [`../wiki-core/be/10-data-retention.md`](../wiki-core/be/10-data-retention.md) §5. Thứ thuộc Nhóm B
-> là **màn hình đọc** nhật ký, không phải bảng.
+> [`../wiki-core/be/10-data-retention.md`](../wiki-core/be/10-data-retention.md) §5. Màn hình **đọc** nhật ký
+> cũng vào Core — người dùng chọn ngày 2026-11-18 ([ADR-0161](../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md)); hợp đồng ở
+> [`../contracts/audit-logs.md`](../contracts/audit-logs.md).
 
 **Mục đích:** trả lời *"ai đã làm gì, lúc nào, trên cái gì"* — yêu cầu ở
 [`../wiki-core/be/10-data-retention.md`](../wiki-core/be/10-data-retention.md) §5. Mục này là
@@ -1164,6 +1192,25 @@ Quyền đọc tệp là quyền đọc **bản ghi chủ** ([`../contracts/file
 
 Việc nền chạy ngoài request: đơn vị và người kích hoạt đi theo dòng outbox (§8) — [`../quy-uoc/be-architecture.md`](../quy-uoc/be-architecture.md) §1.1.
 
+### 9.9 `core.user_list_view` — chế độ xem đã lưu của một danh sách
+
+> ✅ **CÓ THẬT** (đọc mã 2026-11-10). Quyết định: [`../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md`](../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md); tạo ở pha 5 của đợt NXT. Hợp đồng: [`../contracts/list-views.md`](../contracts/list-views.md). Entity `src/BE/Core/CoreAndSkill.Core.Domain/ListViews/UserListView.cs`; cấu hình `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/Configurations/UserListViewConfiguration.cs`, chuỗi `.HasDatabaseName("ux_user_list_view_tenant_user_list_key_active")`; migration `20261110093939_ThemBangUserListView` dưới `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/Migrations/`; script `database/scripts/core/0010__core__add-user-list-view.sql`, chuỗi `CREATE TABLE core.user_list_view (`. Hai endpoint đọc ghi bảng: `src/BE/Core/CoreAndSkill.Core.Web/Controllers/ListViewsController.cs`; test trên PostgreSQL thật `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/ListViews/ListViewsEndpointDatabaseTests.cs` (`RequiresDocker`).
+
+| Cột | Kiểu | Null | Ghi chú |
+| --- | --- | --- | --- |
+| `id` | `uuid` | NOT NULL | §3.1 |
+| `tenant_id` | `uuid` | NOT NULL | §3.7 |
+| `user_id` | `uuid` | NOT NULL | Chủ của tài liệu, lấy từ phiên — id trần, **không** FK, như `core.job.created_by_user_id`; người dùng không bị xoá cứng (§1.2) |
+| `list_key` | `varchar(100)` | NOT NULL | Khoá danh sách do FE đặt; khuôn ở card §1 |
+| `document` | `jsonb` | NOT NULL | Giá trị JSON của tài liệu; `jsonb` chuẩn hoá văn bản — thứ tự khoá đối tượng, khoảng trắng, khoá lặp — nên đọc ra tương đương chứ không nguyên văn từng byte (card §1). BE không đọc bên trong |
+| Năm cột audit | | | §3.2 — kế thừa `BaseEntity` |
+
+- **PK:** `pk_user_list_view (id)`
+- **FK:** `fk_user_list_view_tenant_id → core.tenant (id) ON DELETE RESTRICT`
+- **Unique:** `ux_user_list_view_tenant_user_list_key_active (tenant_id, user_id, list_key) WHERE is_deleted = false` — gồm `tenant_id` theo luật M3, mệnh đề xoá mềm theo §3.3. Index này cũng phục vụ phép đếm số khoá của một người (trần ở card §2)
+
+Không ghi nhật ký kiểm toán, không có endpoint xoá; quyền của `coreandskill_app` theo hàng *Mọi bảng khác* ở [`script-runbook.md`](script-runbook.md) §3.6.
+
 ---
 
 ## 10. Thêm bảng mới — vào schema nào
@@ -1188,117 +1235,35 @@ Luật E4 ép điều này bằng ArchTest `EveryMappedEntity_LivesInTheSchemaOf
 
 ## 11. Kiểm sau khi áp schema
 
-Các truy vấn dưới là phép nghiệm thu, chạy sau **mỗi** lần dựng lại database. Chúng kiểm đúng
-những thứ hay sai nhất, và mỗi câu có "mong đợi" cụ thể để đối chiếu.
+Các phép dưới là phép nghiệm thu, chạy sau **mỗi** lần dựng lại database và sau mỗi lần áp script. Chúng kiểm đúng những thứ hay
+sai nhất. Câu SQL của chúng nằm ở **một** chỗ: tệp `database/van-hanh/nghiem-thu.sql`
+([ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)
+quyết định 6). Lệnh cài database trống tự chạy tệp; trên database đang có, chạy tay — lệnh ở
+[`script-runbook.md`](script-runbook.md) §3.6. Tệp chỉ đọc. Phép nào lệch thì nó ném lỗi `NGHIEM THU LECH [<mã phép>]` kèm đối tượng
+lệch, nên `psql` thoát khác 0. Mục này giữ *kiểm cái gì, vì sao*; không chép câu SQL — một câu trả về dòng cho người đọc không
+dừng được lệnh cài, còn hai bản của cùng một câu thì lệch nhau.
 
-```sql
--- (1) public phải RỖNG.  Mong đợi: 0 dòng.
-SELECT tablename FROM pg_tables WHERE schemaname = 'public';
+| Phép | Mã trong tệp | Kiểm |
+| --- | --- | --- |
+| (1) | `S11-1-public-rong` | Schema `public` không có bảng nào — §1 |
+| (2) | `S11-2-cot-audit` | Mọi bảng `core` kế thừa `BaseEntity` đủ năm cột audit. Danh sách bảng nằm trong tệp: bảng tạo ở pha sau thêm vào tệp **cùng lượt** với script tạo nó — thêm sớm thì phép đỏ oan. `core.outbox_message` không có trong danh sách: nó không mang khối audit (§8) |
+| (3) | `S11-3-unique-loc-is-deleted` | Mọi unique index trên bảng có `is_deleted` lọc theo `is_deleted`, trừ ba ngoại lệ có tên: `uq_permission_resource_key` (§5.2); `UserNameIndex` — đủ dòng, tên đăng nhập của tài khoản đã xoá không dùng lại được — và `EmailIndex` — không đổi, xoá đặt email về `NULL` — của `core.app_user` (§4.1, ADR-0154 quyết định 3). Hai ngoại lệ của `app_user` khớp theo cặp bảng–tên, nên unique index thứ ba không lọc trên bảng đó vẫn đỏ: canary `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi `canary_app_user_phone`. Lọc theo **thuộc tính** — unique, bảng có cột `is_deleted` —, không theo tên: lọc theo tên thì index đặt tên lệch quy ước vô hình với phép kiểm. Khoá chính bị loại bằng `pg_index.indisprimary` |
+| (4) | `S11-4-fk-vuot-schema` | Không foreign key nào vượt ranh giới schema — luật E5 |
+| (5) | `S11-5-tenant-id` | Mọi bảng `core` có `tenant_id`, trừ danh sách miễn trừ ở §1.3. Lệch là một bảng dữ liệu đơn vị chưa được cách ly |
+| (6) | `S11-6-unique-gom-tenant-id` | Mọi index duy nhất trên bảng có `tenant_id` gồm `tenant_id` — luật M3. Khoá chính bị loại như phép (3) |
 
--- (2) Mọi bảng core kế thừa BaseEntity phải đủ 5 cột audit.
---     Mong đợi: cột "thieu" đều là {} (mảng rỗng).
---     Danh sách gồm bảng của các script đã có: hai dòng đầu của VALUES từ script schema
---     đầu tiên, dòng cuối (file, job, notification, notification_recipient) từ script B4
---     (0005, 0007). Bảng tạo ở pha sau thêm vào đây CÙNG LƯỢT với script tạo nó — thêm
---     sớm thì câu này đỏ oan. core.outbox_message KHÔNG có ở đây: nó không mang khối audit (§8).
-SELECT t.tbl AS "bang",
-       ARRAY(SELECT c FROM unnest(ARRAY['created_at','created_by','updated_at','updated_by','is_deleted']) c
-             WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns
-                               WHERE table_schema = 'core'
-                                 AND table_name  = t.tbl
-                                 AND column_name = c)) AS "thieu"
-FROM (VALUES ('permission'), ('permission_resource'), ('role_permission'),
-             ('menu_item'), ('menu_item_role'),
-             ('file'), ('job'), ('notification'), ('notification_recipient')) AS t(tbl)
-ORDER BY 1;
+Phép (3) và (6) có nhánh **chốt tập đầu vào**: bộ lọc khớp 0 index thì tệp đỏ với `KHONG CO UNIQUE INDEX NAO…` — không phải xanh.
 
--- (3) Mọi unique index trên bảng có is_deleted phải LỌC theo is_deleted.
---     Mong đợi: "co_loc" = true ở mọi dòng, TRỪ đúng một ngoại lệ đã khai:
---     uq_permission_resource_key (§5.2) — nó không lọc, có chủ đích.
---
---     Lọc theo THUỘC TÍNH (unique + bảng có cột is_deleted), KHÔNG theo tên: lọc theo
---     tên thì mọi index đặt tên lệch quy ước vô hình với câu kiểm — câu kiểm tin vào
---     chính quy ước mà nó phải kiểm.
---
---     Khoá chính bị loại bằng pg_index.indisprimary: PK là index UNIQUE nhưng không bao
---     giờ mang vị từ, nên không loại thì mọi pk_* hiện "co_loc" = false.
-WITH ung_vien AS (
-    SELECT i.indexname,
-           (i.indexdef LIKE '%is_deleted%') AS co_loc
-    FROM pg_indexes i
-    WHERE i.schemaname = 'core'
-      AND i.indexdef LIKE '%UNIQUE%'
-      AND NOT EXISTS (
-            SELECT 1 FROM pg_index x
-            WHERE x.indexrelid = format('%I.%I', i.schemaname, i.indexname)::regclass
-              AND x.indisprimary)
-      AND EXISTS (
-            SELECT 1 FROM information_schema.columns c
-            WHERE c.table_schema = i.schemaname
-              AND c.table_name   = i.tablename
-              AND c.column_name  = 'is_deleted')
-)
-SELECT indexname, co_loc FROM ung_vien
-UNION ALL
--- Chốt tập đầu vào: bộ lọc trên khớp 0 index thì câu này đang không kiểm gì, mà
--- màn hình vẫn "sạch". Dòng sau là thứ duy nhất phân biệt hai trạng thái đó.
-SELECT 'KHONG CO UNIQUE INDEX NAO TREN BANG CO is_deleted', NULL
-WHERE NOT EXISTS (SELECT 1 FROM ung_vien)
-ORDER BY 2, 1;
+Danh sách miễn trừ của phép (5) là bản sao của bảng ở §1.3, nằm trong tệp nghiệm thu — **thêm một bảng vào một chỗ thì phải thêm
+vào chỗ kia cùng lượt**. Đây là chỗ duy nhất danh sách đó xuất hiện hai lần.
 
--- (4) KHÔNG có foreign key nào vượt ranh giới schema (luật E5).  Mong đợi: 0 dòng.
-SELECT con.conname, ns_src.nspname AS tu_schema, ns_dst.nspname AS toi_schema
-FROM pg_constraint con
-JOIN pg_class     c_src  ON c_src.oid  = con.conrelid
-JOIN pg_namespace ns_src ON ns_src.oid = c_src.relnamespace
-JOIN pg_class     c_dst  ON c_dst.oid  = con.confrelid
-JOIN pg_namespace ns_dst ON ns_dst.oid = c_dst.relnamespace
-WHERE con.contype = 'f'
-  AND ns_src.nspname <> ns_dst.nspname;
+Cùng tệp mang các phép của luật M13 và của bước 1–2 ở bảng nghiệm thu của [`script-runbook.md`](script-runbook.md) §3.3; chủ của
+chúng ở runbook §3.3, §3.6.
 
--- (5) Mọi bảng core phải có tenant_id, TRỪ danh sách miễn trừ ở §1.3.
---     Mong đợi: 0 dòng. Một dòng lạ ở đây là một bảng dữ liệu tenant chưa được cách ly.
-SELECT t.table_name
-FROM   information_schema.tables t
-WHERE  t.table_schema = 'core'
-  AND  t.table_type   = 'BASE TABLE'
-  AND  t.table_name NOT IN ('tenant', 'permission', 'permission_resource',
-                            'schema_script_history', '__ef_migrations_history',
-                            'data_protection_key')
-  AND  NOT EXISTS (SELECT 1 FROM information_schema.columns c
-                   WHERE c.table_schema = 'core'
-                     AND c.table_name   = t.table_name
-                     AND c.column_name  = 'tenant_id');
-
--- (6) Mọi index DUY NHẤT trên bảng có tenant_id phải GỒM tenant_id (luật M3).
---     Mong đợi: "co_tenant" = true ở mọi dòng.
---     Khoá chính bị loại bằng pg_index.indisprimary — cùng lý do câu (3): pk_* là khoá
---     thay thế trên id, không phải khoá nghiệp vụ.
-WITH ung_vien AS (
-    SELECT i.indexname, (i.indexdef LIKE '%tenant_id%') AS co_tenant
-    FROM   pg_indexes i
-    WHERE  i.schemaname = 'core'
-      AND  i.indexdef LIKE '%UNIQUE%'
-      AND  NOT EXISTS (
-             SELECT 1 FROM pg_index x
-             WHERE x.indexrelid = format('%I.%I', i.schemaname, i.indexname)::regclass
-               AND x.indisprimary)
-      AND  EXISTS (SELECT 1 FROM information_schema.columns c
-                   WHERE c.table_schema = 'core'
-                     AND c.table_name   = i.tablename
-                     AND c.column_name  = 'tenant_id')
-)
-SELECT indexname, co_tenant FROM ung_vien
-UNION ALL
--- Chốt tập đầu vào: cùng lý do câu (3).
-SELECT 'KHONG CO UNIQUE INDEX NAO TREN BANG CO tenant_id', NULL
-WHERE NOT EXISTS (SELECT 1 FROM ung_vien)
-ORDER BY 1;
-```
-
-Câu (3) và (6) có nhánh **chốt tập đầu vào**: thấy dòng `KHONG CO UNIQUE INDEX NAO…` là **đỏ**, không phải xanh.
-
-Danh sách miễn trừ trong câu (5) là bản sao của bảng ở §1.3 — **thêm một bảng vào một chỗ thì phải
-thêm vào chỗ kia cùng lượt**. Đây là chỗ duy nhất trong file này danh sách đó xuất hiện hai lần.
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-11): `database/van-hanh/nghiem-thu.sql` có đủ sáu mã ở bảng trên — chuỗi `[S11-1-public-rong]`
+> tới `[S11-6-unique-gom-tenant-id]`. Canary phá database từng kiểu và thấy tệp đỏ đúng mã —
+> `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi
+> `VerifyScript_AfterDeliberateBreakage_FailsNamingThePhaseAndTheObject` — phủ đủ sáu phép, phép (4) cả hai chiều vượt schema; ca đối chứng giữ xanh khi unique index có gom `tenant_id` và khi foreign key nằm trong một schema.
+> Phiên chính báo xanh 2026-11-11.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`schema-core.md`](../wiki-core/be/ly-do/schema-core.md) §11

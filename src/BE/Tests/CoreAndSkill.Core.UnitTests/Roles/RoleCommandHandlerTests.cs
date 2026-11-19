@@ -16,10 +16,10 @@ public class RoleCommandHandlerTests
     public async Task CreateRoleCommandHandler_DelegatesToRoleAdminService()
     {
         var newId = Guid.NewGuid();
-        _roleAdmin.CreateAsync("Kế toán", Arg.Any<CancellationToken>()).Returns(Result.Success(newId));
+        _roleAdmin.CreateAsync("Kế toán", "Duyệt chứng từ", Arg.Any<CancellationToken>()).Returns(Result.Success(newId));
         var handler = new CreateRoleCommandHandler(_roleAdmin);
 
-        var result = await handler.Handle(new CreateRoleCommand("Kế toán"), CancellationToken.None);
+        var result = await handler.Handle(new CreateRoleCommand("Kế toán", "Duyệt chứng từ"), CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.Id.ShouldBe(newId);
@@ -29,16 +29,16 @@ public class RoleCommandHandlerTests
     public async Task UpdateRoleCommandHandler_PassesVersion_AndReturnsRoleWithNewVersion()
     {
         var id = Guid.NewGuid();
-        var renamed = new RoleSummaryDto(id, "Kế toán trưởng", false, 0, null, "stamp-moi");
-        _roleAdmin.RenameAsync(id, "Kế toán trưởng", "stamp-cu", Arg.Any<CancellationToken>()).Returns(Result.Success());
+        var renamed = new RoleSummaryDto(id, "Kế toán trưởng", "Duyệt", false, 0, null, "stamp-moi");
+        _roleAdmin.UpdateAsync(id, "Kế toán trưởng", "Duyệt", "stamp-cu", Arg.Any<CancellationToken>()).Returns(Result.Success());
         _roleQuery.FindByIdAsync(id, Arg.Any<CancellationToken>()).Returns(renamed);
         var handler = new UpdateRoleCommandHandler(_roleAdmin, _roleQuery);
 
-        var result = await handler.Handle(new UpdateRoleCommand(id, "Kế toán trưởng", "stamp-cu"), CancellationToken.None);
+        var result = await handler.Handle(new UpdateRoleCommand(id, "Kế toán trưởng", "Duyệt", "stamp-cu"), CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.ShouldBe(renamed);
-        await _roleAdmin.Received(1).RenameAsync(id, "Kế toán trưởng", "stamp-cu", Arg.Any<CancellationToken>());
+        await _roleAdmin.Received(1).UpdateAsync(id, "Kế toán trưởng", "Duyệt", "stamp-cu", Arg.Any<CancellationToken>());
     }
 
     // Xung đột đi thẳng ra ngoài; không đọc lại bản ghi — không có gì mới để trả.
@@ -46,11 +46,11 @@ public class RoleCommandHandlerTests
     public async Task UpdateRoleCommandHandler_ConcurrencyConflict_Propagates_WithoutReadingBack()
     {
         var id = Guid.NewGuid();
-        _roleAdmin.RenameAsync(id, "Kế toán trưởng", "stamp-cu", Arg.Any<CancellationToken>())
+        _roleAdmin.UpdateAsync(id, "Kế toán trưởng", "Duyệt", "stamp-cu", Arg.Any<CancellationToken>())
             .Returns(Result.Failure(CommonErrors.ConcurrencyConflict));
         var handler = new UpdateRoleCommandHandler(_roleAdmin, _roleQuery);
 
-        var result = await handler.Handle(new UpdateRoleCommand(id, "Kế toán trưởng", "stamp-cu"), CancellationToken.None);
+        var result = await handler.Handle(new UpdateRoleCommand(id, "Kế toán trưởng", "Duyệt", "stamp-cu"), CancellationToken.None);
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe(CommonErrors.ConcurrencyConflict.Code);

@@ -1,0 +1,12 @@
+// Mặc định của token tầng component `pagination` (fe-ui-conventions.md §3.7; Design/Components/Pagination.md mục
+// *Token dùng*; số đo cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS.
+
+$height: var(--core-pagination-height, 2.625rem);
+$item-size: var(--core-pagination-item-size, var(--core-size-control-sm));
+$item-width: var(--core-pagination-item-width, var(--core-size-control-md));
+$gap: var(--core-pagination-gap, var(--core-space-gap-sm));
+$current-bg: var(--core-pagination-current-bg, var(--core-color-bg-primary));
+$current-text: var(--core-pagination-current-text, var(--core-color-text-on-primary));
+// Ô *Tới trang*: bề rộng riêng, vì nút số trang đã hẹp về cỡ control (32px) mà ô nhập số trang bốn chữ số cần chỗ hơn
+// (Pagination.md *Cần chốt* 1). Tên token chờ bảng §12.4 của DESIGN.md (design-expert).
+$jump-width: var(--core-pagination-jump-width, 2.75rem);

@@ -175,7 +175,7 @@ Mỗi dòng dưới đây kèm **ngưỡng kích hoạt**: sự kiện quan sát
 | Thành phần | Giải quyết gì | Ngưỡng kích hoạt |
 | --- | --- | --- |
 | **Thư viện lập lịch job nền** | Lịch cron do người dùng cấu hình. *Job định kỳ chạy bằng `BackgroundService` của .NET thuộc v1 — [`18-trien-khai-va-van-hanh.md`](18-trien-khai-va-van-hanh.md) §7* | Cần lịch cron do người dùng cấu hình |
-| **Màn hình ĐỌC nhật ký kiểm toán** | Tra cứu ai đã đổi gì, lúc nào. *Bảng `core.audit_log` và đường **ghi** vào nó thuộc v1 — [`10-data-retention.md`](10-data-retention.md) §5* | Có yêu cầu tuân thủ, hoặc có tranh chấp dữ liệu thật đã xảy ra |
+| **Màn hình ĐỌC nhật ký kiểm toán** | Tra cứu ai đã đổi gì, lúc nào. *Bảng `core.audit_log` và đường **ghi** vào nó thuộc v1 — [`10-data-retention.md`](10-data-retention.md) §5* | Có yêu cầu tuân thủ, hoặc có tranh chấp dữ liệu thật đã xảy ra. **Đã kích hoạt 2026-11-18** bằng lựa chọn của người dùng, không bằng ngưỡng này — [ADR-0161](../../adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md) |
 | **Feature flag** | Bật/tắt tính năng không cần triển khai lại | Có nhu cầu bật dần theo nhóm người dùng |
 | **Metadata cột lưới / form** | Cấu hình hiển thị không cần sửa code | Từ ba màn hình lưới trở lên có cùng nhu cầu tuỳ biến cột |
 | **Cache phân tán** | Giảm tải DB, chia sẻ state giữa nhiều instance | Đã **đo** được điểm nghẽn, hoặc đã chạy nhiều instance |

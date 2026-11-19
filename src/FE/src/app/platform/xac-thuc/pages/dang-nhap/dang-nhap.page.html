@@ -1,70 +1,82 @@
-<app-auth-page>
-  <app-auth-card
-    [brandName]="tenHeThong"
-    [title]="'xacThuc.dangNhap.tieuDe' | translate"
-    [description]="cheDoVanHanh() ? ('xacThuc.dangNhap.moTaCheDoVanHanh' | translate) : null"
-    [errorMessage]="loiChung()"
-  >
-    <form [formGroup]="form" (ngSubmit)="gui()" [attr.aria-busy]="dangGui() ? 'true' : null">
-      @if (cheDoVanHanh()) {
-        <app-auth-field
-          #oMaDonVi
-          variant="tenantCode"
-          controlId="dang-nhap-ma-don-vi"
-          [label]="'xacThuc.dangNhap.maDonVi' | translate"
-          autocomplete="organization"
-          [formControl]="form.controls.tenantCode"
-          [errorMessage]="loiCua('tenantCode')"
-        />
+<core-auth-page [brandName]="tenHeThong">
+  <core-auth-card [title]="'xacThuc.dangNhap.tieuDe' | translate" [errorMessage]="khuLoi()">
+    <!-- Screens/01 §Sơ đồ bố cục: một form. Ô Đơn vị có trong DOM trừ khi danh sách về đúng một mục — giữ chỗ cả khi
+         đang tải, tải hỏng, rỗng. `aria-busy` đặt ngay từ đầu; BusyIndicator phủ form khi chờ quá khoảng trễ LW14. -->
+    <form
+      [formGroup]="form"
+      (ngSubmit)="gui()"
+      [attr.aria-busy]="dangGui() || donVi.trangThai() === 'dang-tai' ? 'true' : null"
+    >
+      <core-busy-indicator [busy]="donVi.trangThai() === 'dang-tai'" />
+
+      @if (!donVi.motMuc()) {
+        <core-form-field
+          required
+          [label]="'xacThuc.dangNhap.donVi' | translate"
+          [error]="loiCua('tenantCode')"
+        >
+          <core-icon corePrefix name="building" />
+          <core-combobox
+            searchMode="local"
+            [formControl]="form.controls.tenantCode"
+            [options]="donVi.tuyChon()"
+            [placeholder]="'xacThuc.dangNhap.donViGoiY' | translate"
+          />
+        </core-form-field>
       }
 
-      <app-auth-field
-        #oTenDangNhap
-        variant="identifier"
-        controlId="dang-nhap-ten-dang-nhap"
+      <core-form-field
         [label]="'xacThuc.dangNhap.tenDangNhap' | translate"
-        autocomplete="username"
-        [formControl]="form.controls.userName"
-        [errorMessage]="loiCua('userName')"
-      />
+        [error]="loiCua('userName')"
+      >
+        <core-icon corePrefix name="account" />
+        <input
+          coreInput
+          #oTenDangNhap
+          id="dang-nhap-ten-dang-nhap"
+          type="text"
+          autocomplete="username"
+          [formControl]="form.controls.userName"
+        />
+      </core-form-field>
 
-      <app-auth-field
-        #oMatKhau
-        variant="password"
-        controlId="dang-nhap-mat-khau"
+      <core-form-field
         [label]="'xacThuc.dangNhap.matKhau' | translate"
-        autocomplete="current-password"
-        [formControl]="form.controls.password"
-        [errorMessage]="loiCua('password')"
-      />
+        [error]="loiCua('password')"
+      >
+        <core-icon corePrefix name="key" />
+        <input
+          coreInput
+          #oMatKhau
+          id="dang-nhap-mat-khau"
+          type="password"
+          autocomplete="current-password"
+          [formControl]="form.controls.password"
+        />
+        <core-password-reveal coreSuffix [for]="oMatKhau" />
+      </core-form-field>
 
-      <app-button variant="primary" size="lg" [block]="true" type="submit" [loading]="dangGui()">
-        {{ 'xacThuc.dangNhap.nutGui' | translate }}
-      </app-button>
+      <!-- Tải danh sách hỏng: nút "Thử lại" đứng ĐÚNG chỗ nút Đăng nhập, không thêm hàng — khung không đổi kích thước. -->
+      @if (donVi.trangThai() === 'loi') {
+        <button coreButton #nutThuLai variant="primary" type="button" (click)="taiDonVi()">
+          {{ 'chung.thuLai' | translate }}
+        </button>
+      } @else {
+        <button
+          coreButton
+          variant="primary"
+          type="submit"
+          [loading]="dangGui()"
+          [disabled]="!donVi.dungDuoc()"
+        >
+          {{ 'xacThuc.dangNhap.nutGui' | translate }}
+        </button>
+      }
     </form>
+  </core-auth-card>
 
-    <!-- Điều hướng thật trên cùng tuyến (ADR-0116 QC2): <a app-button>, không <app-button>
-         (Button.md §Liên kết mang hình thức nút). Đang gửi thì không có href, aria-disabled, bấm
-         không đổi URL. -->
-    <a
-      app-button
-      variant="ghost"
-      size="md"
-      [routerLink]="dangGui() ? null : []"
-      [queryParams]="thamSoChuyenCheDo()"
-      queryParamsHandling="merge"
-      [disabled]="dangGui()"
-    >
-      {{
-        (cheDoVanHanh()
-          ? 'xacThuc.dangNhap.lienKetCheDoThuong'
-          : 'xacThuc.dangNhap.lienKetCheDoVanHanh'
-        ) | translate
-      }}
-    </a>
-  </app-auth-card>
-
-  <app-footer
+  <core-footer
+    coreAuthFooter
     variant="auth"
     size="sm"
     [showDivider]="false"
@@ -73,4 +85,4 @@
     "
     [version]="maCommit ? ('chung.chanTrang.phienBan' | translate: { ma: maCommit }) : null"
   />
-</app-auth-page>
+</core-auth-page>

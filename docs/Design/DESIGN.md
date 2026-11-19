@@ -6,874 +6,933 @@ verified: chua-doi-chieu
 
 # DESIGN.md — hệ thống thiết kế nền của Core
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Giá trị token của file này đã được áp vào các stylesheet dưới `src/FE/src/styles/`; bảng dưới khai những mục đã mở source ra so ngày 2026-09-22, chỉ bằng đọc mã — dòng nào mang ngày khác, hoặc dựa vào một phép đo trên trình duyệt, thì tự ghi rõ trong ô của nó. Luật **dùng** token theo từng component chưa ai đối chiếu, nên `verified:` giữ `chua-doi-chieu`. Chiều cập nhật (`Design/` quyết, code áp) ở [`CLAUDE.md`](./CLAUDE.md) §5.
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Nguồn nguyên tắc hình thức của Core là Apple Human Interface Guidelines, phần Components, dịch sang web — phần chung và mục macOS của mỗi trang; luật web giữ trên HIG và bảng dịch HIG → web ở §1 ([ADR-0153](../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md)). Hiện thực tự dựng bằng CSS thuần trên token ba tầng và Angular CDK; không thư viện UI; không vật liệu kính; Fiori và NXT không là nguồn ([ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) phần còn hiệu lực, [ADR-0144](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md), [ADR-0146](../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md)). HIG không cấp giá trị: giá trị khởi đầu lấy từ bản xem trước đã duyệt bằng mắt 2026-11-13, không lưu trong git. **Bảng token máy đọc ở §12 là nguồn giá trị duy nhất.** `verified:` giữ `chua-doi-chieu` — chưa ai đối chiếu trọn tệp này với mã.
 
-| Mục | Có thật hôm nay (neo bằng chuỗi trong `src/FE/src`) | Sẽ thành |
-| --- | --- | --- |
-| §2.1–§2.6 và §2.8 — mọi dòng token màu, cả cột sáng lẫn cột tối, gồm hai bảng bốn vai trạng thái | So từng giá trị, không lệch: `styles/_tokens.scss` § `:root` (giá trị sáng) và § `@mixin dark-tokens` (giá trị tối). Token vắng khỏi khối tối thì giữ giá trị sáng — đúng với `--chart-6`, token duy nhất bảng §2.8 khai trùng giá trị hai theme | Giữ nguyên |
-| §3 Chữ — họ font, thang cỡ, cân nặng, chiều cao dòng, giãn chữ | Khớp: `styles/_typography.scss` § `--font-sans`, § `--fs-3xl`, § `--fw-bold`, § `--lh-loose`, § `--ls-wide`. Font tự phục vụ, đúng bốn nét: § `@font-face` trỏ `/fonts/be-vietnam-pro-700-vietnamese.woff2` và các tệp cùng họ dưới `src/FE/public/fonts/` | Giữ nguyên |
-| §4 Khoảng cách; §6.1 khung; §6.2 chiều cao control và cỡ icon; §6.5 token tầng 3 | Khớp — so lại cả bốn bảng với mã ngày 2026-10-08, sau thay đổi chốt cùng ngày; bí danh giữ đúng dạng `var(...)` như bảng khai: `styles/_spacing.scss` § `--sp-12`, § `--layout-popover-h-max`, § `--size-control-lg`, § `--icon-circle-lg`, § `--timeline-line-w`, § `--data-table-scroll-h-min: 280px`, § `--toolbar-search-w-max: 360px`. Trần `main` đã gỡ: không tệp nào dưới `src/FE/src` còn chuỗi `--layout-container-max`, `platform/shell/shell.component.scss` không còn `max-width`. Hai token mới có nơi đọc: `app/shared/components/toolbar/toolbar.component.scss` § `max-width: var(--toolbar-search-w-max)`; `--data-table-scroll-h-min` đi qua biến trung gian `--data-table-scroll-h-floor` mà `_spacing.scss` § `@mixin man-danh-sach` đặt trên host của màn, `app/shared/ui/data-table/data-table.component.scss` đọc § `min-height: var(--data-table-scroll-h-floor, auto)`. Biến trung gian này có dòng riêng ở §6.5 (khai 2026-10-09); đọc lại mã cùng ngày: ngoài tệp kiểm `data-table.khung.spec.ts`, chỉ mixin đó đặt nó — kiểm bằng `grep -rln -- '--data-table-scroll-h-floor' src/FE/src`, PASS khi chỉ in ba tệp: `styles/_spacing.scss`, `data-table.component.scss`, `data-table.khung.spec.ts` | Giữ nguyên |
-| §6.5 — ba token đệm `AuthField` / `Input` (khai 2026-10-08) | **Khớp** (đọc mã 2026-10-08): `styles/_spacing.scss` § `--auth-field-pad-icon:`, § `--auth-field-pad-reveal:`, § `--input-pad-reveal: var(--auth-field-pad-reveal)` — đúng phép cộng và bí danh của bảng §6.5. Mỗi component đọc tên token của chính mình: `app/shared/components/auth-field/auth-field.component.scss` § `padding-left: var(--auth-field-pad-icon)`, § `padding-right: var(--auth-field-pad-reveal)`; `app/shared/components/input/input.component.scss` § `.input--co-nut` với `padding-right: var(--input-pad-reveal)` | Giữ nguyên. Hình thức sau khi đổi sang tên token chưa đo lại trên trình duyệt |
-| §6.3 Điểm ngắt là biến SCSS | Khớp (đọc mã 2026-10-08): `styles/_spacing.scss` § `$bp-xl`, dùng qua § `@mixin tu-man-hinh` và § `@mixin duoi-man-hinh` (phép trừ `0.02px` khai một lần). Ngoại lệ TypeScript đã vào code: `app/core/theme/diem-ngat.ts` § `TRUY_VAN_DUOI_BP_XS`, § `TRUY_VAN_DUOI_BP_SM`, mỗi hằng nêu đích danh `$bp-*` nó phản chiếu; ba component TypeScript import từ đó — `shared/components/topbar/topbar.component.ts`, `shared/ui/data-table/data-table.component.ts`, `shared/ui/drawer/drawer.component.ts` (chuỗi `core/theme/diem-ngat`). Cổng F58 của `scripts/fe-gate.sh` chạy 2026-10-08: OK | Giữ nguyên |
-| §5 Bo góc, bóng, độ dày viền; §6.4 lớp xếp chồng; §7 thời lượng và đường cong | Khớp: `styles/_tokens.scss` § `--radius-full`, § `--shadow-4`, § `--border-w-accent`, § `--z-toast`, § `--ease-accelerate` | Giữ nguyên |
-| §7 giảm chuyển động — khối CSS toàn cục, lớp chính (loại 1) | Có, đúng bốn thuộc tính và `0.01ms`, cả bốn mang `!important`: `styles/styles.scss` § `@media (prefers-reduced-motion: reduce)`. Phạm vi chỉ là loại 1: đo trên trình duyệt ngày 2026-09-24, khối này không chạm hoạt ảnh Angular — cách đo ở §7 | Giữ nguyên, kể cả `!important` — luật F63 ở [`../RULES-FE.md`](../RULES-FE.md) |
-| §7 giảm chuyển động — lớp phụ `safe` của thư viện | App không đặt `safe` ở đâu (đọc mã 2026-11-07): `grep -rnwE 'safe\|pMotionSafe\|motionOptions\|overlayOptions' src/FE/src/app --exclude='*.spec.ts'` không in dòng nào — bỏ cờ loại trừ thì chỉ thêm dòng chú thích của bốn tệp spec chuyển động, không dòng mã nào. Ba chỗ truyền `[pt]` — `shared/ui/check/`, `shared/ui/data-table/`, `shared/ui/toast/` — không mang `safe`; chú thích của khối pass-through ở toast khai thẳng § `Cố ý KHÔNG khai khoá`. Mặc định của thư viện chỉ đọc tĩnh: [ADR-0124](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md) bảng Bối cảnh, dòng *Lớp `safe` của thư viện* | Giữ nguyên — F63. Chưa đo trên trình duyệt với cờ bật. Lỗi lớp nổi neo đóng ngay dưới cờ bật (báo 2026-11-07) có nguyên nhân ở nơi gắn lớp nổi, không ở `safe`, và đã sửa ở lớp bọc — [`Components/Menu.md`](./Components/Menu.md), dòng *Lớp nổi gắn vào `body`*. Lượt sửa đó không đo `safe`: đừng đọc dòng này là lớp phụ đã được đo trên màn hình |
-| §7 giảm chuyển động — provider hoạt ảnh của Angular | **Đã gỡ** (đọc mã 2026-11-07): `app/core/theme/` không còn tệp `core-animations.ts`; `grep -rnE 'provideCoreAnimations\|provideNoopAnimations\|@angular/animations' src/FE/src src/FE/e2e src/FE/package.json` không in dòng nào — tiêu chí PASS của ADR-0124 quyết định 1, 3, 4. `src/FE/package-lock.json` không còn mục cài của gói đó (đối chiếu 2026-11-07: `grep -c '"node_modules/@angular/animations"' src/FE/package-lock.json` in `0`); trạng thái sống của rào ở ô *Ép bằng gì* của F64 | Giữ nguyên. Đưa bộ chạy hoạt ảnh của Angular trở lại là thêm phụ thuộc ngoài, phải có ADR; luật cấm import nó là **F64** ở [`../RULES-FE.md`](../RULES-FE.md), vì sao và cách đóng: [ADR-0128](../adr/0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md) — spec này không khẳng định cơ chế canh. Dòng này giữ trong bảng thay vì rời bảng, vì §7 *Giảm chuyển động* trỏ về đây làm neo cho câu *app không khai provider hoạt ảnh nào* |
-| §8 khuôn theme — `:root` trần đủ token, khối tối tách khỏi media query, `color-scheme` | Có: `styles/_tokens.scss` § `:root[data-theme='dark']`, § `:root:not([data-theme='light'])`, § `color-scheme: light dark`. Khối tối viết một lần trong mixin rồi `@include` hai lần | Giữ nguyên |
-| §8 mặc định `light`, áp trước khi trang vẽ | Có: script nội tuyến trong `index.html` § `localStorage.getItem('theme')` — vắng hoặc giá trị lạ thì đặt `light`, `system` thì bỏ thuộc tính | Giữ nguyên |
-| §1 Preset thư viện không giữ bảng màu thứ hai | `app/core/theme/prime-preset.ts` không chứa mã hex hay `rgb(` literal nào; màu trỏ `var(--color-*)` | Giữ nguyên |
-| §2.6 *Ô nhập chữ* (chốt 2026-10-05) — ô của `AuthField` | **Có — đo trên trình duyệt 2026-10-06** ở `/dang-nhap`, hai chế độ (Chromium do Playwright điều khiển, `ng serve`, bề rộng 1280/768/390, sáng và tối): ô hợp lệ có focus — viền `--border-w` màu `--color-text` cộng bóng `inset` thành `--border-w-strong`, không `outline`; ô lỗi nghỉ `--border-w-strong` · `--color-danger-border`; ô lỗi có focus `--border-w-accent`, giữ màu lỗi; hover không đổi viền; ép `:autofill` qua giao thức DevTools thì nền ô giữ `--color-surface`, chữ `--color-text`. Neo: `app/shared/components/auth-field/auth-field.component.scss` § `&:focus-visible`, § `.auth-field__khung--loi .auth-field__input`, § `&:-webkit-autofill`. Lượt đo chạy trước một lượt sửa cùng ngày của tệp đó (đệm phải, nút hiện/ẩn); bằng chứng sau sửa là phép đo A5, A7 của lưới `src/FE/e2e/` (`e2e/ha-tang/lop-a/a5-o-nhap.ts`, `a7-tu-dien.ts`) — phiên chính báo xanh, kết quả không lưu trong repo. Chi tiết: [`Components/AuthField.md`](./Components/AuthField.md), bảng đầu | Giữ nguyên. Tự điền **thật** của trình duyệt còn phải kiểm tay một lần |
-| §2.6 *Ô nhập chữ* — `Input`, ô tìm của `Toolbar`, ô của các lớp bọc PrimeNG | **Đã đổi trong mã, chưa đo** (đọc mã 2026-10-06): `app/shared/components/input/input.component.scss` § `&:focus-visible` và § `.input--error`; `app/shared/components/toolbar/toolbar.component.scss` § `.toolbar__tim-input`; `app/core/theme/prime-preset.ts` § `focusBorderColor: 'var(--color-text)'`, `focusRing` của ô chỉ còn bóng `inset`. Nền tự điền khai ở hai tệp SCSS (§ `&:-webkit-autofill`); lớp bọc PrimeNG không có quy tắc tự điền nào. Ô lỗi có focus của lớp bọc PrimeNG chưa so. Không màn nào trong lưới Playwright đợt 2026-10-06 dùng ba loại ô này | Lật khi đo trên trình duyệt — mỗi loại ô một lần |
-| Cột "Dùng ở đâu" của mọi bảng; luật §1 *component chỉ đọc token tầng 2 và tầng 3 của chính nó*; §2.7; §9; dòng `hover` của §2.6 *Ô nhập chữ* và luật *phần tử nào dùng họ nào* ở §3.1 (cả hai chốt 2026-10-06) | **Chưa đối chiếu.** Đây là luật áp lên từng component — đối chiếu theo từng spec ở [`Components/`](./Components/) | Đối chiếu hết thì lật `verified:` và nhãn của file này |
-| Các cột tỉ lệ tương phản | Không đối chiếu với code: số tính từ giá trị màu, không phải thứ code hiện thực | — |
+| Khoản | Có thật hôm nay (neo bằng chuỗi trong tệp) | Sẽ thành | Ai |
+| --- | --- | --- | --- |
+| Bảng token §12 | ✅ Đối chiếu bằng script với tệp style.css của bản xem trước ngày 2026-11-13: mọi hàng `đã duyệt` khớp giá trị gốc | Bộ sinh CSS đọc bảng (ADR-0144 quyết định 2) — chưa viết | `frontend-expert` |
+| Phông | 📐 Còn Plus Jakarta Sans: `src/FE/src/styles/_font.scss`, chuỗi `font-family: 'Plus Jakarta Sans Variable'` | Inter tự phục vụ, chữ nền 13px (§3) | `frontend-expert` |
+| Theme | ✅ Hợp đồng giữ: `src/FE/src/index.html`, chuỗi `data-core-color` | — | — |
+| Giảm chuyển động | ✅ `src/FE/src/styles/styles.scss`, chuỗi `data-core-loop` | — | — |
+| Tương phản — §12.6 | ✅ Tính 2026-11-13, tính lại 2026-11-16 bằng bộ giải bí danh và nền chồng trên giá trị của §12, thêm cặp lớp nổi, ô chỉ đọc, nhãn trường 2026-11-17: mọi cặp có chữ ≥ 4.5; vòng focus ≥ 3 (theme tối chỉnh 2026-11-17); các cặp không phải chữ dưới 3 là ngoại lệ có chủ ý (§12.7) | — | — |
+| Bảng dịch HIG → web — §1.2 | 🚧 Viết 2026-11-16 từ trang HIG đọc cùng ngày; chưa spec component nào đổi theo một hàng `dịch`, và dòng *Mốc nguồn* của spec sống chưa trỏ trang HIG — lệnh P1 của ADR-0153 in từng tệp | Spec từng component theo hàng của nó, dòng *Mốc nguồn* trỏ trang HIG kèm ngày đọc ([`CLAUDE.md`](./CLAUDE.md) §6); mã theo spec | `design-expert`, rồi `frontend-expert` |
 
-> Đây là **nơi duy nhất** trong repo chứa mã màu, số px và số rem thật. Mọi file khác — spec component, screen spec, quy ước FE — chỉ được nhắc **tên token**.
->
-> Cơ chế đằng sau hệ token (vì sao ba tầng, vì sao CSS custom property, theme chuyển thế nào) nằm ở [`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md). File này khai **giá trị**; file kia giải thích **cách hoạt động**. Đừng trộn.
+> Cơ chế hệ token: [`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md). Tệp này khai **giá trị và vai**; tệp kia giải thích **cách hoạt động**. Mọi tệp khác chỉ nhắc **tên token**.
 
 ---
 
-## 1. Ba tầng token, và tầng nào được dùng ở đâu
+## 1. Nguồn, luật web, bảng dịch HIG → web, ba tầng token
 
-| Tầng | Ví dụ | Ai được dùng |
-| --- | --- | --- |
-| **Nguyên thuỷ** *(primitive)* | mã màu thô, bậc thang px | 🛑 Không ai. Chỉ tồn tại làm nguyên liệu cho tầng 2, và chỉ trong file khai token |
-| **Ngữ nghĩa** *(semantic)* | `--color-text`, `--color-danger`, `--sp-4` | ✅ Mọi component. Đây là bề mặt công khai |
-| **Riêng component** *(component-scoped)* | `--btn-height`, `--sidebar-w` | ✅ Chỉ component sở hữu nó. Khai trong `:root` để theme còn ghi đè được |
+Thứ bậc ([ADR-0153](../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md) quyết định 9; bảng đủ ở [`CLAUDE.md`](./CLAUDE.md) §5): nghiệp vụ hiện có → `docs/Design/` → Apple HIG, trang Components, phần chung và mục macOS, theo ngày đọc → bản xem trước đã duyệt 2026-11-13 (đầu vào một lần, đã dùng xong). HIG cấp **nguyên tắc**, không cấp số: mọi giá trị ở §12. Một quyết định đã chốt trước khi HIG làm nguồn không tự lật vì HIG nói khác — điểm va thành một hàng `luật web` ở §1.2 hay một câu hỏi ở §10, người dùng chốt từng điểm.
 
-**Luật cứng:** một component chỉ đọc token tầng 2 và tầng 3 của chính nó. Đọc token tầng 3 của component khác là ghép cứng hai component vào nhau.
+### 1.1 Luật web giữ trên HIG — bản sống
 
-### Quy tắc màu — không có ngoại lệ
+Lý do, phương án đã loại: ADR-0153 quyết định 6. Luật trong bảng thắng HIG khi hai bên khác; chỗ khác ghi **một lần** ở bảng dịch §1.2, spec không lặp lại. Người dùng duyệt danh sách 2026-11-16. Thêm một luật là một hàng ở đây, một hàng `luật web` ở §1.2 và một dòng ở [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md) (ADR-0153 mục *Rút lui nếu sai*), người dùng duyệt.
 
-- 🛑 **Cấm hex literal** trong SCSS của component. Ép bằng cổng FE — xem [`../RULES.md`](../RULES.md) §7 F6.
-- 🛑 **Cấm `rgb()` / `rgba()` literal**, trừ đúng một dạng: `rgb(var(--x) / a)`. Ép bằng [`../RULES.md`](../RULES.md) §7 F7.
-- ✅ Token nào cần dùng kèm alpha thì khai **thêm** một biến kênh (`--color-overlay-rgb: 17 24 39`) rồi ghép: `rgb(var(--color-overlay-rgb) / 0.55)`.
-
-**Vì sao phải khai biến kênh riêng:** `rgba(var(--color-x), .5)` **không chạy** — `var()` trả về chuỗi `#111827`, còn `rgba()` cần ba số. Đây là bẫy khiến người ta quay lại viết `rgba(17,24,39,.55)` và phá luật F7. Khai sẵn biến kênh là cách duy nhất giữ được cả alpha lẫn token.
-
-Chỉ những token thật sự cần alpha mới có biến kênh đi kèm — xem §2.6. Không nhân đôi cả bảng màu.
-
-**Thư viện UI không giữ bảng màu thứ hai.** Preset PrimeNG chỉ trỏ tầng semantic của thư viện vào `var(--color-*)`, không khai mã màu nào. Giá trị màu quyết ở §2; nơi áp trong code là file token SCSS — [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md). Cơ chế preset ở [`../wiki-core/fe/04-design-token-system.md`](../wiki-core/fe/04-design-token-system.md).
-
----
-
-## 2. Token màu
-
-Bảng dưới là **toàn bộ** màu của Core. Cột tỉ lệ là **tương phản đã tính** theo công thức WCAG 2.2 (relative luminance), không phải ước lượng bằng mắt.
-
-### Mục tiêu tương phản — con số phải đạt
-
-| Loại nội dung | Chuẩn | Ngưỡng |
-| --- | --- | --- |
-| Chữ thường (< 18.66px thường / < 14px đậm) | WCAG 2.2 SC 1.4.3 AA | **≥ 4.5:1** |
-| Chữ lớn (≥ 18.66px thường / ≥ 14px đậm) | SC 1.4.3 AA | ≥ 3:1 |
-| Ranh giới component, biểu tượng mang nghĩa, vòng focus | SC 1.4.11 | **≥ 3:1** |
-| Chữ bị `disabled` | — miễn trừ | không đặt ngưỡng, nhưng vẫn ghi số thật |
-
-Core đặt mục tiêu **AA cho mọi chữ ở cả hai theme**, và ghi số đo cho từng cặp. Không nhắm AAA: đạt 7:1 cho mọi chữ phụ sẽ đẩy `--color-text-muted` gần bằng `--color-text` và giết mất phân cấp chữ — đánh đổi đã cân nhắc và chọn.
-
-### 2.1 Nền và bề mặt
-
-| Token | Sáng | Tối | Dùng ở đâu |
-| --- | --- | --- | --- |
-| `--color-bg` | `#f4f6fa` | `#0d1117` | Nền trang. Nền vùng cuộn ngoài cùng |
-| `--color-surface` | `#ffffff` | `#161b22` | `Card`, `Dialog`, `Toast`, nền `Input`, thân bảng, `Sidebar`, `Topbar` |
-| `--color-surface-2` | `#eef1f6` | `#1f2630` | Nền hover của hàng bảng và mục nav; nền `th`; vạch zebra; nền `Badge` trung tính |
-| `--color-surface-3` | `#e2e8f0` | `#2a323e` | Máng `ProgressBar`; nền `Input` khi `disabled`; nền `SkeletonLoader` |
-
-Tương phản bề mặt (không phải yêu cầu accessibility, nhưng là số cần biết để không dựng bề mặt vô hình):
-
-| Cặp | Sáng | Tối |
-| --- | --- | --- |
-| `surface` trên `bg` | 1.08:1 | 1.09:1 |
-| `surface-2` trên `surface` | 1.13:1 | 1.14:1 |
-| `surface-3` trên `surface` | 1.23:1 | 1.34:1 |
-
-**Card không được chỉ dựa vào chênh lệch nền để hiện ranh giới.** 1.08:1 là chênh lệch của một cái bóng nhẹ, không phải của một đường biên. Ranh giới của `Card` do `--color-border` (≥ 3:1) và `--shadow-1` gánh — bỏ border đi là hồi quy accessibility, không phải lựa chọn thẩm mỹ.
-
-### 2.2 Chữ
-
-| Token | Sáng | Tối | Dùng ở đâu | Tương phản trên `surface` |
+| Mã | Luật web | HIG nói gì — trang | CoreAndSkill | Chốt từ trước |
 | --- | --- | --- | --- | --- |
-| `--color-text` | `#111827` | `#e6edf3` | Chữ chính, tiêu đề, giá trị ô bảng; đường biên ô nhập chữ hợp lệ khi có focus (§2.6 *Ô nhập chữ*) | **17.74:1** / **14.64:1** |
-| `--color-text-muted` | `#4b5563` | `#9aa7b8` | Nhãn phụ, mô tả, chú thích, placeholder | **7.56:1** / **7.08:1** |
-| `--color-text-disabled` | `#6b7280` | `#6e7d90` | Chữ của control `disabled` | 4.83:1 / 4.12:1 |
-| `--color-text-on-brand` | `#ffffff` | `#0d1117` | Chữ và icon trên nền `--color-brand` | **6.85:1** / **7.19:1** |
+| LW1 | Focus thấy được, dùng trọn bằng bàn phím — WCAG 2.2 SC 2.4.7, 2.1.1; mẫu tương tác WAI-ARIA APG | `focus-and-selection`, `accessibility`: cùng đòi; `alerts`: Huỷ không là nút mặc định | Vòng `--core-focus-ring-*` trên mọi control; hộp xác nhận đặt focus vào Huỷ lúc mở | ADR-0143 quyết định 7 |
+| LW2 | Nội dung hiện khi rê chuột hay khi focus: đóng được, rê vào được, không tự tắt — SC 1.4.13 | `buttons`, `offering-help` — macOS: tooltip khi rê chuột | Tooltip hiện cả khi focus bằng phím ([`Components/Tooltip.md`](./Components/Tooltip.md)) | ADR-0143 quyết định 6 |
+| LW3 | Tương phản WCAG 2.2 AA cho chữ, thành phần giao diện, vòng focus — SC 1.4.3, 1.4.11 | `accessibility`: ngưỡng WCAG, chỉ nêu bảng cho chữ | Tính ở §12.6, cả hai theme. Ngoại lệ có tên của chính luật này: các cặp không phải chữ ở §12.7; vòng focus không có ngoại lệ | Người dùng 2026-11-13, 2026-11-16, 2026-11-17 |
+| LW4 | Giảm chuyển động theo `prefers-reduced-motion` — SC 2.3.3 | `motion`, `accessibility`: cùng đòi | §7 *Giảm chuyển động* | ADR-0139 quyết định 11, giữ ở ADR-0143 |
+| LW5 | Theme sáng, tối chọn trong ứng dụng: `data-core-color` `light`, `dark`, `auto`, mặc định `light` | `dark-mode`: tránh bộ chọn giao diện riêng của ứng dụng | §8 — ứng dụng chạy trên trình duyệt, máy dùng chung | ADR-0018; ADR-0143 quyết định 3 |
+| LW6 | Bố cục đáp ứng theo điểm ngắt có tên và truy vấn vùng chứa — F58 | `layout`: theo size class, không theo thiết bị | §6.3 | Người dùng 2026-11-13 |
+| LW7 | Bố cục không dịch chuyển khi tương tác — CLS bằng 0 | Không nêu | §9.1 | ADR-0146 quyết định 6 |
+| LW8 | Mật độ gọn thay vùng bấm 44 pt; vùng bấm tối thiểu theo §5.2 — SC 2.5.8 | `buttons`: 44×44 pt như luật chung; `accessibility`: dòng macOS nhỏ hơn | `--core-size-control-md`, `-sm`; `--core-size-row-md`; `--core-layout-header-height`; `--core-layout-sidebar-width`, `-collapsed`; `--core-typography-body-md-size` (§5.1) | ADR-0143 quyết định 5, 6 |
+| LW9 | Phần tử HTML có ngữ nghĩa trước; control tự dựng mang vai, thuộc tính ARIA theo APG | HIG viết cho control của hệ thống | [`../wiki-core/fe/15-accessibility.md`](../wiki-core/fe/15-accessibility.md) | Chuẩn đang có của repo |
+| LW10 | Chuỗi qua khoá dịch; tiếng Việt viết hoa chữ đầu câu, dài hơn bản tiếng Anh, có dấu chồng | `buttons`, `menus`, `tab-views`, `segmented-controls`, `lists-and-tables`: viết hoa kiểu tiêu đề tiếng Anh | Không viết hoa kiểu tiêu đề; nhãn không cắt chữ tiếng Việt | Khoá dịch: chuẩn của repo; vế viết hoa: ADR-0153 |
+| LW11 | Ngân sách hiệu năng — ADR-0146, ADR-0151: không `backdrop-filter`, không `mix-blend-mode`, bóng tối đa hai lớp, chuyển động chỉ `transform`, `opacity` | `materials`: Liquid Glass, làm mờ, *vibrancy* | §5.1, §7, §9.2 — không vật liệu kính (ADR-0153 quyết định 7) | ADR-0146 quyết định 7–9 |
+| LW12 | Tài sản có giấy phép dùng được trên web, tự phục vụ: Inter (OFL-1.1), Lucide (ISC) | `typography`, `buttons`, `sidebars`: phông SF, SF Symbols | §3, [`Icons.md`](./Icons.md) — không tài sản Apple (ADR-0153 quyết định 8) | ADR-0144 quyết định 6, 7 |
+| LW13 | Màn danh sách theo quy ước web: ô tìm lọc đứng đầu thanh công cụ của lưới; phân trang ở đáy khung lưới; vào màn thì focus vào ô tìm | `search-fields` — macOS: ô tìm ở mép cuối thanh công cụ; `layout` — macOS: tránh control ở đáy cửa sổ; `focus-and-selection`: không đổi focus khi người dùng chưa thao tác | [`Templates/ListScreen.md`](./Templates/ListScreen.md) §2, §4 | Người dùng giữ cả ba điểm 2026-11-16 |
+| LW14 | Tránh nhấp nháy khi tải nhanh: chỉ báo đang tải của lần tải đầu — khung giữ chỗ, vòng quay — chỉ hiện khi việc tải kéo dài quá một khoảng trễ, và đã hiện thì giữ tối thiểu một lúc; tải nhanh hơn thì không hiện gì | `loading` — Best practices: hiện thứ gì đó càng sớm càng tốt, nói rõ đang tải | Trễ hiện khoảng một giây, giữ tối thiểu nửa giây — `deferredLoading()`, giá trị và luật ở [`Components/Skeleton.md`](./Components/Skeleton.md) mục *Thời gian*; cùng luật cho [`Components/BusyIndicator.md`](./Components/BusyIndicator.md), hàng giữ chỗ của bảng, thẻ | Người dùng 2026-11-11 (`Skeleton.md` *Cần chốt* 1, 4); giữ 2026-11-16 |
 
-Kiểm cả trên các bề mặt khác — mọi số đều qua AA:
+### 1.2 Bảng dịch HIG → web — định nghĩa gốc
 
-| Cặp | Sáng | Tối |
-| --- | --- | --- |
-| `text` trên `bg` | 16.40:1 | 16.02:1 |
-| `text` trên `surface-2` | 15.67:1 | 12.90:1 |
-| `text` trên `surface-3` | 14.39:1 | 10.94:1 |
-| `text-muted` trên `bg` | 6.98:1 | 7.74:1 |
-| `text-muted` trên `surface-2` | 6.68:1 | 6.24:1 |
+Mỗi hàng là một nguyên tắc HIG diễn lại bằng tiếng Việt — không chép nguyên văn, không ảnh (ADR-0153 quyết định 4) — cùng quy tắc web CoreAndSkill áp. Cột *Trang HIG* là đoạn cuối URL `https://developer.apple.com/design/human-interface-guidelines/<trang>` kèm tên mục của trang; chỉ phần chung và mục macOS là chuẩn. Cột *Loại* mang đúng một trong ba giá trị: `dịch` — HIG nói, web theo sau khi đổi đơn vị hay cơ chế; `suy diễn` — HIG không nói, cột trang ghi `—`; `luật web LW<n>` — HIG nói khác, luật ở §1.1 thắng. Giá trị chỉ ở dạng tên token. Cột *Chủ đề* nêu component Core chịu hàng đó.
 
-`--color-text-disabled` **cố ý không đạt 4.5:1 ở theme tối** (4.12:1). WCAG miễn trừ control vô hiệu hoá, và kéo nó lên AA sẽ khiến một nút disabled trông như một nút bấm được — trạng thái disabled sẽ mất tín hiệu. Đánh đổi này chỉ hợp lệ vì `disabled` **không bao giờ là kênh thông tin duy nhất**: xem §2.7.
+- Thứ tự cột cố định — lệnh dưới đọc theo vị trí. Số hàng không đánh lại; hàng mới thêm cuối bảng.
+- Đọc lại HIG là một lượt có chủ đích của `design-expert`; hàng nào đã đối chiếu lại thì đổi cột *Ngày đọc* của hàng đó.
+- Một hàng `dịch` khác spec đang có thì spec đổi theo ở lượt của component đó; mã đổi sau spec.
 
-### 2.3 Viền
+Kiểm (lệnh P2 của ADR-0153, ở gốc repo, chỉ đọc). PASS: lệnh đầu không in dòng nào, lệnh hai in số lớn hơn 0; lệnh ba đếm theo *Loại* — số `suy diễn` vượt số `dịch` là dấu hiệu ADR-0153 bắt đầu sai. Dấu mốc neo đầu dòng (`^`) để lệnh không bắt chính các dòng lệnh này; khối lệnh đứng **trên** bảng — đặt dưới thì bản không neo của ADR đọc tràn sang các bảng sau:
 
-Ba bậc viền, mỗi bậc một vai. Nhầm bậc là phá đúng tín hiệu mà bậc đó mang.
-
-| Token | Sáng | Tối | Vai | Trên `surface` |
-| --- | --- | --- | --- | --- |
-| `--color-border-subtle` | `#e4e9f0` | `#2c3441` | Vạch **bên trong** một bề mặt: giữa hai hàng bảng, giữa hai mục danh sách | 1.22:1 / 1.38:1 |
-| `--color-border` | `#7f8da3` | `#5a6879` | **Ranh giới một component**: `Card`, `Toolbar`, `NoticeBanner`, khung bảng | **3.36:1** / **3.04:1** |
-| `--color-border-strong` | `#5f6d80` | `#7b8a9d` | *"Chỗ này gõ được"* — chỉ `Input`, `Select`, `Textarea`, ô có thể sửa | **5.27:1** / **4.91:1** |
-
-`--color-border-subtle` **cố ý dưới 3:1**. Nó không phải ranh giới của một UI component — SC 1.4.11 không áp cho vạch trang trí bên trong một bề mặt đã có ranh giới riêng. Dùng nó làm viền `Card` là vi phạm; đó là lý do có ba bậc chứ không phải hai.
-
-Một số phải biết trước khi đặt component lên nền xám:
-
-| Cặp | Sáng | Tối |
-| --- | --- | --- |
-| `border` trên `bg` | 3.11:1 ✅ | 3.33:1 ✅ |
-| `border` trên `surface-2` | **2.97:1 ❌** | **2.68:1 ❌** |
-| `border-strong` trên `surface-2` | 4.65:1 ✅ | 4.33:1 ✅ |
-
-**`border` trên `bg` là ngưỡng chặn của cả thang trung tính sáng, không phải `border` trên `surface`.** Nền trang tối hơn bề mặt, nên mọi lần làm nhạt nền trang đều kéo con số này xuống trước tiên — và `Card` thì nằm thẳng trên nền trang. 3.11:1 là phần dư còn lại sau khi đã nhạt hết mức: nhạt thêm một bậc nữa thì viền `Card` tụt xuống 2.99:1 và vi phạm SC 1.4.11. Đây là biên do phép đo đặt ra, không phải một lựa chọn thẩm mỹ còn co giãn được.
-
-🛑 **Component có viền đặt trên `--color-surface-2` phải dùng `--color-border-strong`**, không dùng `--color-border`. Đây là ca duy nhất trong hệ mà bậc viền đổi theo nền, và nó có thật: một `Badge` viền nằm trong ô `th`.
-
-### 2.4 Thương hiệu
-
-| Token | Sáng | Tối | Dùng ở đâu | Tương phản |
-| --- | --- | --- | --- | --- |
-| `--color-brand` | `#1a56b8` | `#6ba1f0` | Nền nút primary, link, mục nav đang chọn, vòng focus | 6.85:1 / 6.57:1 trên `surface` |
-| `--color-brand-hover` | `#154497` | `#8fb9f5` | Nền nút primary khi hover | 9.11:1 / 9.40:1 với `text-on-brand` |
-| `--color-brand-active` | `#103a80` | `#a9c9f8` | Nền nút primary khi đang nhấn | 10.83:1 / 11.17:1 với `text-on-brand` |
-| `--color-brand-subtle` | `#dbe7fb` | `#16325c` | Nền của mục nav đang chọn, chip đang chọn, `Tabs` tab hiện hành | 1.25:1 / 1.35:1 trên `surface` |
-| `--color-brand-on-subtle` | `#144393` | `#b9d3f8` | Chữ/icon **trên** `--color-brand-subtle` | **7.47:1** / **8.35:1** |
-
-**`--color-brand-subtle` chênh với `surface` chỉ 1.25:1 — nó KHÔNG được là tín hiệu duy nhất** của trạng thái "đang chọn". Mục nav đang chọn phải kèm một dấu hiệu đạt 3:1: một dải `--color-brand` 3px ở cạnh trái, hoặc chữ đổi sang `--color-brand-on-subtle` (7.47:1). Xem [`Components/Sidebar.md`](./Components/Sidebar.md).
-
-Ở theme tối, `--color-brand` **sáng lên** thay vì tối đi, và `--color-text-on-brand` lật thành màu nền tối. Đây là lần lật vai duy nhất trong hệ — xem §8.
-
-### 2.5 Trạng thái
-
-Bốn vai: thành công, cảnh báo, lỗi, thông tin. Mỗi vai ba token: chữ/icon, nền nhạt, viền.
-
-**Theme sáng**
-
-| Vai | `*-fg` | `*-bg` | `*-border` | fg trên surface | fg trên bg riêng | border trên surface |
-| --- | --- | --- | --- | --- | --- | --- |
-| Thành công | `#0f6b46` | `#d7f0e4` | `#3f8f6b` | **6.54:1** | **5.44:1** | **3.92:1** |
-| Cảnh báo | `#8a5300` | `#fbeccd` | `#9c7020` | **6.33:1** | **5.42:1** | **4.42:1** |
-| Lỗi | `#b02318` | `#fbdfdc` | `#bd6156` | **6.78:1** | **5.38:1** | **4.19:1** |
-| Thông tin | `#0e5ba6` | `#dcebfa` | `#5589bf` | **6.85:1** | **5.65:1** | **3.67:1** |
-
-**Theme tối**
-
-| Vai | `*-fg` | `*-bg` | `*-border` | fg trên surface | fg trên bg riêng | border trên surface |
-| --- | --- | --- | --- | --- | --- | --- |
-| Thành công | `#54c79b` | `#10301f` | `#3d8a67` | **8.25:1** | **6.84:1** | **4.14:1** |
-| Cảnh báo | `#e3ad4a` | `#3a2a0c` | `#8f6c24` | **8.52:1** | **6.82:1** | **3.57:1** |
-| Lỗi | `#f08a80` | `#3d1a17` | `#b45a4f` | **7.13:1** | **6.37:1** | **3.72:1** |
-| Thông tin | `#75b0ee` | `#12304f` | `#3d6f9f` | **7.58:1** | **5.89:1** | **3.27:1** |
-
-Tên token đầy đủ — khai hết ra chứ không viết tắt bằng dấu sao, để mọi spec trích dẫn được một cái tên có thật:
-
-| Vai | Chữ/icon | Nền nhạt | Viền |
-| --- | --- | --- | --- |
-| Thành công | `--color-success` | `--color-success-bg` | `--color-success-border` |
-| Cảnh báo | `--color-warning` | `--color-warning-bg` | `--color-warning-border` |
-| Lỗi | `--color-danger` | `--color-danger-bg` | `--color-danger-border` |
-| Thông tin | `--color-info` | `--color-info-bg` | `--color-info-border` |
-
-Khi cần **nền đặc** (nút danger, badge đặc), chữ dùng `--color-text-on-brand`:
-
-| Nền đặc | Sáng | Tối |
-| --- | --- | --- |
-| trên `--color-danger` | 6.78:1 | 7.80:1 |
-| trên `--color-success` | 6.54:1 | 9.03:1 |
-| trên `--color-warning` | 6.33:1 | 9.32:1 |
-
-Chữ `--color-text` đặt trên các nền nhạt `*-bg` cũng luôn qua AA (thấp nhất 14.10:1 ở sáng, 11.38:1 ở tối), nên một `NoticeBanner` được phép để phần thân dùng `--color-text` và chỉ tiêu đề dùng màu vai.
-
-#### Bậc hover và active của `danger`
-
-`--color-brand` có ba bậc (`hover`, `active`); `--color-danger` cho tới nay chỉ có một. Nhưng [`Components/Button.md`](./Components/Button.md) và [`Components/IconButton.md`](./Components/IconButton.md) đều khai trạng thái `hover` và `active` cho biến thể `danger` — tức có hai spec trỏ vào những token chưa tồn tại. Khai ra ở đây:
-
-| Token | Sáng | Tối | Dùng ở đâu | Tương phản với `--color-text-on-brand` |
-| --- | --- | --- | --- | --- |
-| `--color-danger-hover` | `#961e14` | `#f4a49c` | Nền nút `danger` khi hover | **8.42:1** / **9.59:1** |
-| `--color-danger-active` | `#7d1910` | `#f8bdb6` | Nền nút `danger` khi đang nhấn | **10.40:1** / **11.67:1** |
-
-Hai bậc này đi **cùng chiều** với thang `brand`: ở theme sáng thì tối dần, ở theme tối thì sáng dần. Đây là hệ quả trực tiếp của lần lật vai đã ghi ở §8 — không phải một quy ước riêng cho `danger`.
-
-🛑 **Ba vai trạng thái còn lại — `success`, `warning`, `info` — cố ý KHÔNG có bậc hover.** Chúng không bao giờ làm nền cho một nút bấm được: `Badge` không tương tác, `NoticeBanner` và `Toast` chỉ dùng chúng làm nền tĩnh. Thêm bậc hover cho chúng là mở đường cho một cái nút màu xanh lá, và từ đó màu trạng thái mất nghĩa.
-
-### 2.6 Lớp phủ và focus
-
-| Token | Sáng | Tối | Dùng ở đâu |
-| --- | --- | --- | --- |
-| `--color-overlay-rgb` | `17 24 39` | `2 6 12` | Biến kênh — chỉ để ghép alpha, không dùng trực tiếp |
-| `--color-overlay` | `rgb(var(--color-overlay-rgb) / 0.55)` | `rgb(var(--color-overlay-rgb) / 0.70)` | Backdrop của `Dialog`, `ConfirmDialog`, drawer `Sidebar` |
-| `--color-focus` | `#1a56b8` | `#8fb9f5` | Vòng focus của **mọi** control, trừ ô nhập chữ (§2.6 *Ô nhập chữ*) |
-| `--color-scrim` | `rgb(var(--color-overlay-rgb) / 0.08)` | `rgb(var(--color-overlay-rgb) / 0.24)` | Lớp mờ phủ nội dung khi đang `loading` |
-
-Alpha ở theme tối cao hơn (0.70 so với 0.55) vì backdrop tối trên nền vốn đã tối cần đậm hơn mới tách được lớp dialog.
-
-**Vòng focus và cái bẫy của nó.** `--color-focus` ở theme sáng **trùng giá trị** với `--color-brand` — nghĩa là vòng focus vẽ sát nền một nút primary sẽ có tương phản **1.00:1**, tức vô hình. Đây là lỗi thường gặp và hệ này chặn nó bằng hình học, không bằng màu:
-
-```text
-outline: 2px solid var(--color-focus);
-outline-offset: 2px;
+```bash
+sed -n '/^<!-- hig-web:bat-dau -->/,/^<!-- hig-web:ket-thuc -->/p' docs/Design/DESIGN.md | grep '^| ' | tail -n +3 | LC_ALL=C awk -F'|' '$7 !~ /dịch|suy diễn|luật web LW[0-9]+/ || ($4 !~ /`[a-z][a-z0-9-]*`/ && $7 !~ /suy diễn/)'
+sed -n '/^<!-- hig-web:bat-dau -->/,/^<!-- hig-web:ket-thuc -->/p' docs/Design/DESIGN.md | grep '^| ' | tail -n +3 | wc -l
+sed -n '/^<!-- hig-web:bat-dau -->/,/^<!-- hig-web:ket-thuc -->/p' docs/Design/DESIGN.md | grep '^| ' | tail -n +3 | awk -F'|' '{ sub(/^ +/, "", $7); sub(/ +$/, "", $7); print $7 }' | sort | uniq -c
 ```
 
-`outline-offset: 2px` đẩy vòng ra khỏi mép nút, nên nó luôn nằm trên `--color-surface` hoặc `--color-bg` — nơi tương phản là **6.85:1** (sáng) và **8.59:1** (tối). Khoảng hở 2px chính là thứ làm vòng focus hợp lệ. Control nằm trong `NoticeBanner` có vòng focus rơi lên nền `*-bg` của vai: thấp nhất **5.44:1** (sáng, `--color-danger-bg`) và **6.68:1** (tối, `--color-info-bg`) — đều qua 3:1, không cần ngoại lệ.
+<!-- hig-web:bat-dau -->
+| # | Chủ đề | Trang HIG — mục | HIG nói (diễn lại) | Quy tắc web của CoreAndSkill | Loại | Ngày đọc |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Đơn vị đo | — | Không nói gì về CSS; mọi cỡ tính bằng pt | Đọc 1 pt của HIG là 1px CSS ở độ phóng 100% — quy đổi chỉ dùng khi so một cỡ HIG với bảng token (ADR-0153 quyết định 2) | suy diễn | 2026-11-16 |
+| 2 | Cỡ control · `Button`, `FormField`, `Search`, `Combobox`, `DatePicker`, `Segmented` | `accessibility` — Mobility | Bảng cỡ control theo nền tảng; dòng macOS: mặc định 28×28 pt, tối thiểu 20×20 pt | Hai cỡ `--core-size-control-md` (mặc định), `--core-size-control-sm` (mật độ cao), không cỡ nào dưới mức mặc định của dòng macOS; không cỡ thứ ba (`COMPONENTS.md` §2.2) | dịch | 2026-11-16 |
+| 3 | Vùng bấm · mọi control, nút chỉ icon | `buttons` — Best practices | Vùng bấm tối thiểu 44×44 pt như luật chung, cho mọi cách nhập kể cả con trỏ | Không áp 44 pt — mật độ gọn theo dòng macOS của `accessibility`; vùng bấm tối thiểu theo §5.2, control thấp hơn nới bằng `padding` | luật web LW8 | 2026-11-16 |
+| 4 | Khoảng giữa control · mọi component | `accessibility` — Mobility | Khoảng giữa control quan trọng như cỡ; gợi ý đệm rộng quanh phần tử có viền, rộng hơn nữa quanh phần tử không viền | Khe theo thang của mật độ gọn: cùng nhóm `--core-space-gap-*`, khác vùng `--core-space-section-*` (§4), không lấy đệm HIG gợi ý; vùng bấm của hai control không chồng nhau | luật web LW8 | 2026-11-16 |
+| 5 | Chữ nền, chữ nhỏ nhất · mọi component | `typography` — Ensuring legibility; `accessibility` — Vision | Cỡ chữ mặc định, tối thiểu theo nền tảng; dòng macOS: 13 pt, 10 pt | Chữ nền `--core-typography-body-md-size`; bậc nhỏ nhất `--core-font-size-11` không dưới mức tối thiểu macOS; không cỡ ngoài thang (§3) | dịch | 2026-11-16 |
+| 6 | Độ đậm · mọi component | `typography` — Ensuring legibility | Tránh độ đậm mảnh: Ultralight, Thin, Light | Chỉ `--core-font-weight-regular`, `-medium`, `-semibold` (§3) | dịch | 2026-11-16 |
+| 7 | Họ chữ, thứ bậc chữ · mọi component | `typography` — Conveying hierarchy | Dùng ít kiểu chữ; thứ bậc bằng độ đậm, cỡ, màu | `--core-font-family-sans` cho giao diện, `--core-font-family-mono` cho mã; thứ bậc qua các vai `--core-typography-*` (§3) | dịch | 2026-11-16 |
+| 8 | Phông, ký hiệu · `Icon` | `typography` — Using system fonts; `sidebars` — Best practices | Dựa trên phông hệ thống SF và bộ ký hiệu SF Symbols | Inter tự phục vụ (§3), icon Lucide (`Icons.md`); không tài sản Apple trong repo | luật web LW12 | 2026-11-16 |
+| 9 | Tương phản chữ · mọi component | `accessibility` — Vision | Tương phản tối thiểu theo WCAG: 4.5:1 cho chữ tới 17 pt, 3:1 cho chữ từ 18 pt hay chữ đậm; kiểm cả giao diện sáng và tối | Mọi cặp có chữ đạt ngưỡng chữ thường của §12.6 ở cả hai theme, kể cả chữ lớn | dịch | 2026-11-16 |
+| 10 | Tương phản không phải chữ · `FormField`, `Checkbox`, `Switch`, `Segmented`, `Tabs`, `Button` | `accessibility` — Vision | Bảng ngưỡng chỉ có cho chữ; câu dẫn nhắc chữ và icon trên nền | Ranh giới control và vòng focus theo ngưỡng không phải chữ của §12.6 (SC 1.4.11), số HIG không nêu. Ngoại lệ có tên của chính luật này: các cặp ở §12.7 — sáu cặp người dùng duyệt giữ 2026-11-16, vế lớp nổi và viền ô chỉ đọc thêm theo quyết định 2026-11-17 — kênh thứ hai ghi ở từng cặp | luật web LW3 | 2026-11-16 |
+| 11 | Không chỉ bằng màu · `Tag`, `Checkbox`, `Switch`, `FormField` | `accessibility` — Vision; `color` — Inclusive color; `toggles` — Best practices | Truyền thông tin bằng hơn màu: hình, icon, chi tiết bên trong control | Trạng thái luôn có kênh thứ hai — chữ, icon, dấu tick, vị trí núm (§2, SC 1.4.1) | dịch | 2026-11-16 |
+| 12 | Một màu một nghĩa · mọi component | `color` — Best practices | Tránh dùng một màu cho hai nghĩa khác nhau | Màu nguy hiểm, thành công, cảnh báo là nhóm token riêng, không đi theo màu chủ đạo (§2). Màu `info` suy ra từ màu chủ đạo là điểm va chưa chốt — §10 câu 5 | dịch | 2026-11-16 |
+| 13 | Màu chữ theo mức quan trọng · mọi component | `labels` — Best practices; `dark-mode` — Text | Dùng màu nhãn của hệ thống để nói mức quan trọng | Chữ chính `--core-color-text-default`, phụ `--core-color-text-subtle`, vô hiệu `--core-color-text-disabled` | dịch | 2026-11-16 |
+| 14 | Hai giao diện · mọi component | `dark-mode` — Best practices, Dark Mode colors | Trông tốt, đọc rõ ở cả hai giao diện; màu thích ứng theo giao diện; đủ tương phản ở mọi giao diện | Token màu, bóng có cột sáng và tối (§8, §12.3); đổi màu chỉ xong khi cả hai theme qua §12.6 | dịch | 2026-11-16 |
+| 15 | Bộ chọn giao diện · `AppShell` | `dark-mode` — Best practices | Tránh bộ chọn giao diện sáng, tối riêng của ứng dụng — người dùng chọn ở cài đặt hệ thống | Giữ nút theme ở thanh trên và `data-core-color` `light`, `dark`, `auto`, mặc định `light` (§8): ứng dụng chạy trên trình duyệt, máy dùng chung. Người dùng giữ 2026-11-16 | luật web LW5 | 2026-11-16 |
+| 16 | Vật liệu, nền lớp điều khiển · `AppShell`, `Toolbar`, `Dialog`, `Menu`, `Popover` | `materials` — Liquid Glass, Standard materials; `dark-mode` — macOS | Lớp điều khiển và điều hướng dùng Liquid Glass; vật liệu chuẩn làm mờ, *vibrancy*; nền component tự dựng cân nhắc chút trong suốt | Nền đặc; tách lớp bằng bóng tối đa hai lớp hay viền mảnh (§5.1); không `backdrop-filter`, không `mix-blend-mode` (§9.2) | luật web LW11 | 2026-11-16 |
+| 17 | Bố cục đáp ứng · `AppShell`, `Toolbar`, `Pagination` | `layout` — Size classes | Bố cục theo không gian có thật, không theo loại thiết bị hay hướng màn | Điểm ngắt có tên `$bp-*` và truy vấn vùng chứa của component, theo bề rộng có thật (§6.3, LW6) | dịch | 2026-11-16 |
+| 18 | Thứ bậc, căn thẳng · `DataGrid`, `AppShell` | `layout` — Visual hierarchy | Xếp theo mức quan trọng, đọc từ trên xuống, từ đầu dòng; căn thẳng để dễ quét; thụt lề báo cấp; nhóm phần liên quan | Mép chữ tiêu đề cột thẳng mép chữ ô thân (`DataGrid.md`); mục con của menu bên thụt `--core-sidenav-child-indent`; nhóm cách nhau `--core-space-section-*` | dịch | 2026-11-16 |
+| 19 | Tiêu đề trang · `PageHeader` | `toolbars` — Titles | Mỗi cửa sổ một tiêu đề hữu ích, ngắn; không lấy tên ứng dụng làm tiêu đề | Tiêu đề trang nói trang chứa gì — màn danh sách nói danh sách của cái gì (`Templates/ListScreen.md` §2); không lấy tên ứng dụng | dịch | 2026-11-16 |
+| 20 | Đáy khung · `AppShell`, `Toast` | `layout` — macOS; `sidebars` — macOS | Tránh đặt control hay thông tin quan trọng ở đáy cửa sổ, đáy dải bên — người dùng hay kéo cửa sổ lấp mép dưới | Chân menu bên chỉ mang thông tin phụ: bản quyền, phiên bản; `Toast` ở **góc phải dưới** khung nhìn (từ 2026-11-18, mang cả lỗi, cảnh báo thường) — chỗ khác nguyên tắc này, ngoại lệ `nghiep-vu` ở `Toast.md` (bảng *Ngoại lệ*, hàng 2). `ActionBar` dính đáy là điểm va chưa chốt — §10 câu 4 | dịch | 2026-11-16 |
+| 21 | Phân trang · `Pagination`, `DataGrid` | `layout` — macOS | Tránh đặt control ở đáy cửa sổ | Giữ `Pagination` ở đáy khung `DataGrid`: người dùng tìm điều khiển trang sau các dòng; khung lưới lấp đúng chiều cao `main` nên đáy khung nằm trong khung nhìn (`Templates/ListScreen.md` §4). Người dùng giữ 2026-11-16 | luật web LW13 | 2026-11-16 |
+| 22 | Ổn định bố cục · mọi component | — | Không nêu thành luật | Trạng thái không đổi cỡ hay vị trí của component liền kề — CLS bằng 0 (§9.1, LW7) | suy diễn | 2026-11-16 |
+| 23 | Chuyển động · mọi component | `motion` — Best practices, Providing feedback | Chuyển động có mục đích, ngắn, chính xác; tránh chuyển động ở tương tác lặp thường xuyên; không bắt người dùng chờ hoạt cảnh xong | Rê chuột, đổi nền hàng: tức thì; chỉ `transform`, `opacity` trong `--core-motion-duration-fast`, `--core-motion-duration-normal`; lớp nổi neo bung, thu tức thì (§7) | dịch | 2026-11-16 |
+| 24 | Giảm chuyển động · `BusyIndicator`, `Skeleton` | `motion` — Best practices; `accessibility` — Cognitive; `progress-indicators` — Best practices | Chuyển động là tuỳ chọn, không là kênh duy nhất; tôn trọng Reduce Motion; giữ chỉ báo tiến trình chuyển động để không trông như treo | `prefers-reduced-motion: reduce`: mọi thời lượng về 0, riêng chỉ báo bận chậm lại theo `--core-motion-loop-duration-reduced`, không đứng yên (§7, LW4) | dịch | 2026-11-16 |
+| 25 | Đổi cỡ lớp nổi · `Popover`, `Filter` | `popovers` — Best practices | Popover đổi cỡ thì chuyển tiếp mượt | Không hoạt cảnh `width`, `height`; lớp nổi đổi cỡ tức thì (§7, §9.2) | luật web LW11 | 2026-11-16 |
+| 26 | Rê chuột · mọi control bấm được | — | Mục macOS không nêu hiệu ứng rê cho control tự dựng; `pointing-devices` chỉ nêu dạng con trỏ chuẩn | Control bấm được đổi nền một bậc `-hover` khi rê, tức thì, bọc `@media (hover: hover)` (`COMPONENTS.md` §2.1) | suy diễn | 2026-11-16 |
+| 27 | Trạng thái nhấn · `Button` | `buttons` — Best practices | Nút tự dựng luôn có trạng thái nhấn | `:active` thu `--core-motion-scale-pressed`, mờ `--core-opacity-pressed` trong `--core-motion-duration-fast` (§7) | dịch | 2026-11-16 |
+| 28 | Focus, bàn phím · mọi control | `focus-and-selection` — Best practices; `accessibility` — Speech | Dùng hiệu ứng focus của hệ thống; dùng được trọn bằng bàn phím | Trình duyệt không có hiệu ứng focus chung đủ tương phản: vòng `--core-focus-ring-width` (2px) màu `--core-focus-ring-color` trên `:focus-visible` của mọi control **không phải ô nhập** — bấm bằng chuột không hiện vòng, đi bằng bàn phím hiện vòng rõ (giống macOS: control chỉ hiện focus khi dùng full keyboard access); mọi thao tác tới được bằng `Tab` và phím theo mẫu APG (LW1) | dịch | 2026-11-17 |
+| 29 | Vòng focus hay tô sáng · `FormField`, `Search`, `DataGrid` | `focus-and-selection` — Best practices | Ô nhập, ô tìm dùng vòng focus; danh sách, bộ sưu tập tô sáng cả hàng | Ô nhập, ô tìm (cả `Combobox`, `DatePicker`, `ValueHelp`): khung đổi viền `--core-color-border-input-focus` 1px và nền `-bg-input-focus`, thêm quầng `--core-focus-halo-width` màu `--core-color-border-input-focus-halo` (nhạt, mỏng) khi focus bằng chuột hay phím, khung không đổi cỡ; nút và control còn lại: vòng 2px chỉ khi bàn phím; lưới không đưa focus vào hàng (ADR-0145 quyết định 14) — control trong ô mang chỉ báo focus của nó; hàng đang chọn tô `--core-color-bg-selected` | dịch | 2026-11-17 |
+| 30 | Không tự đổi focus · mọi component | `focus-and-selection` — Best practices | Tránh đổi focus khi người dùng chưa thao tác | Component không tự lấy focus; hộp thoại, lớp nổi mở theo thao tác của người dùng thì đưa focus vào trong và trả về khi đóng (`Dialog.md`) | dịch | 2026-11-16 |
+| 31 | Focus lúc vào màn danh sách · `Search`, `DataGrid` | `focus-and-selection` — Best practices; `search-fields` — iPadOS, macOS | Tránh đổi focus khi chưa thao tác; riêng ô tìm ở khu dành cho việc tìm thì cân nhắc focus ngay khi người dùng tới | Giữ: vào màn danh sách thì focus vào ô tìm; mở từ liên kết mang sẵn điều kiện thì focus vùng cuộn của lưới (`Templates/ListScreen.md` §4) — đổi tuyến trong ứng dụng một trang không tự đưa focus đi đâu, màn phải chọn điểm đến. Người dùng giữ 2026-11-16 | luật web LW13 | 2026-11-16 |
+| 32 | Vị trí ô tìm · `Toolbar`, `Search` | `search-fields` — iPadOS, macOS | Ô tìm đặt ở mép cuối thanh công cụ cho phần lớn ca dùng | Giữ ô tìm đứng đầu thanh công cụ của lưới, không ẩn khi hẹp (`Templates/ListScreen.md` §2): nó lọc chính danh sách bên dưới. Người dùng giữ 2026-11-16 | luật web LW13 | 2026-11-16 |
+| 33 | Ô tìm — hành vi · `Search` | `search-fields` — Best practices | Gợi ý trong ô nói tìm được gì; tìm ngay khi người dùng gõ | Gợi ý nói tìm theo trường nào, qua khoá dịch; kết quả cập nhật khi gõ, nhịp chờ ở tầng trạng thái danh sách (`Templates/ListScreen.md` §3) | dịch | 2026-11-16 |
+| 34 | Hộp xác nhận — khi nào · `Dialog` | `alerts` — Best practices; `pull-down-buttons` — Best practices | Dùng hộp cảnh báo dè xẻn; không cho thao tác thường gặp hoàn tác được; không chỉ để báo tin; mục menu phá huỷ thì hỏi xác nhận | Hộp xác nhận chỉ cho thao tác không lấy lại được hay ảnh hưởng nhiều bản ghi; thao tác lấy lại được làm ngay rồi báo `Toast`; hộp thông báo chỉ cho lỗi nặng và tin phải đọc — lỗi, cảnh báo thường đi `Toast` (`Dialog.md`, `Toast.md`; ranh giới ở `docs/quy-uoc/fe-api-client.md` §2.2, đoạn *Kênh hiện lỗi*) | dịch | 2026-11-16 |
+| 35 | Hộp xác nhận — thứ tự nút · `Dialog` | `alerts` — Buttons | Nút mặc định ở mép cuối hàng nút, Huỷ ở mép đầu; có thao tác phá huỷ thì luôn có Huỷ; phím Esc huỷ | Chân hộp dồn phải: Huỷ trước, nút xác nhận sau, ngoài cùng; luôn có Huỷ; `Esc` ra `cancel` (`Dialog.md`, ADR-0143 quyết định 7) | dịch | 2026-11-16 |
+| 36 | Hộp xác nhận — focus lúc mở · `Dialog` | `alerts` — Buttons | Huỷ không là nút mặc định — nút mặc định là nút nhận Return | Focus lúc mở vào nút Huỷ theo mẫu hộp thoại cảnh báo của APG; trên web nút đang giữ focus nhận Enter, nên Enter lúc mở là Huỷ (`Dialog.md`) | luật web LW1 | 2026-11-16 |
+| 37 | Hộp xác nhận — nút phá huỷ · `Dialog`, `Button` | `alerts` — Buttons; `buttons` — Role | Kiểu *destructive* chỉ cho thao tác phá huỷ người dùng không chủ ý chọn — thao tác vừa chủ ý chọn giữ kiểu thường để Return xác nhận nhanh; không giao vai chính cho nút phá huỷ | Giữ nút `danger` thay nút `primary` khi xác nhận thao tác phá huỷ không lấy lại được, kể cả khi người dùng vừa chủ ý chọn nó (`Dialog.md`): focus lúc mở ở Huỷ (hàng 36) nên lý do *Return xác nhận nhanh* không áp; màu đỏ là kênh thứ hai. Người dùng giữ 2026-11-16 | luật web LW1 | 2026-11-16 |
+| 38 | Hộp xác nhận — câu chữ · `Dialog` | `alerts` — Content, Buttons | Tiêu đề nói rõ chuyện gì; nhãn nút ngắn, nói kết quả, ưu tiên động từ; tránh OK trừ hộp chỉ báo tin; nút huỷ luôn mang tên Huỷ | Nhãn nút xác nhận là động từ của thao tác, không "Đồng ý", "OK" (`Dialog.md`); câu chữ qua khoá dịch | dịch | 2026-11-16 |
+| 39 | Nút nổi bật · `Button`, `Toolbar` | `buttons` — Style; `toolbars` — Actions | Kiểu nổi bật cho hành động khả năng cao nhất, một tới hai nút mỗi view; thanh công cụ chỉ một hành động chính, ở mép cuối | Tối đa một nút `primary` mỗi vùng; trên `Toolbar` nút chính đứng cuối ở đầu phải, sau vạch ngăn (`Templates/ListScreen.md` §2) | dịch | 2026-11-16 |
+| 40 | Phân biệt bằng kiểu · `Button` | `buttons` — Style | Phân biệt lựa chọn ưu tiên bằng kiểu, không bằng cỡ | Nút cạnh nhau cùng một cỡ `--core-size-control-*`; ưu tiên nói bằng biến thể (`Button.md`) | dịch | 2026-11-16 |
+| 41 | Vai của nút · `Button` | `buttons` — Role | Bốn vai: thường, chính, huỷ, phá huỷ; nút chính mang màu nhấn, nút phá huỷ mang đỏ | Biến thể theo vai (`COMPONENTS.md` §2.3): chính → `primary` nền `--core-color-bg-primary`; huỷ → `secondary`; phá huỷ → `danger` | dịch | 2026-11-16 |
+| 42 | Nhãn mở thêm bước · `Button`, `Menu`, `Toolbar` | `buttons` — macOS; `menus` — Labels | Nút mở cửa sổ hay view khác thêm dấu ba chấm sau nhãn; mục menu cần thêm thông tin trước khi chạy cũng thêm ba chấm | Nhãn nút, mục menu mở hộp thoại hay cần người dùng nhập thêm trước khi thao tác chạy kết thúc bằng `…` ngay trong giá trị khoá dịch. Người dùng chốt 2026-11-16. **Ngoại lệ có tên (người dùng chốt 2026-11-17):** nút chính của thanh công cụ danh sách ở mọi màn mang nhãn "Thêm mới" — **không `…`** — một nhãn một nghĩa chung cho mọi màn, hộp thoại nó mở nói rõ đối tượng ở tiêu đề; các mục khác (Sửa…, Gán vai trò…, Nhập…) giữ `…` | dịch | 2026-11-16 |
+| 43 | Nút chỉ icon, tooltip · `Button`, `Tooltip` | `buttons` — Content; `offering-help` — macOS, visionOS | Icon quen cho hành động quen; macOS hiện tooltip khi rê chuột lên nút; nút có chữ không cần tooltip; tooltip ngắn, tả hành động | Nút chỉ icon mang tên truy cập và `Tooltip`; tooltip hiện cả khi rê chuột lẫn khi focus bằng phím, đóng bằng `Esc`, rê vào được, không tự tắt (`Tooltip.md`) | luật web LW2 | 2026-11-16 |
+| 44 | Thanh công cụ — chật · `Toolbar` | `toolbars` — Best practices | Chọn mục có chủ đích, tránh chật; định trước mục nào vào menu tràn khi thanh hẹp; menu More cho hành động phụ | Thanh hẹp: Nhập, Xuất, hàng loạt dồn vào menu `…` theo truy vấn vùng chứa; nút `…` giữ một chỗ ở mọi bề rộng (`Toolbar.md`, §6.3) | dịch | 2026-11-16 |
+| 45 | Thanh công cụ — nhóm, nền · `Toolbar` | `toolbars` — Item groupings, Best practices | Nhóm theo chức năng, ít nhóm; tách nút chữ với nút icon; bớt nền riêng, bớt tô màu control trên thanh | Nhóm trái tìm, lọc; nhóm phải hành động; vạch ngăn trước nút chính; thanh nằm trên bề mặt khung `DataGrid`, không nền riêng; chỉ nút chính tô màu (`Toolbar.md`) | dịch | 2026-11-16 |
+| 46 | Ô nhập · `FormField` | `text-fields` — Best practices | Gợi ý trong ô nói mục đích; cỡ ô theo lượng chữ dự kiến; các ô cách đều; Tab đi theo thứ tự người dùng chờ | Nhãn ngoài ô; placeholder `--core-color-text-subtle` không thay nhãn (`FormField.md`, `Templates/ListScreen.md` §3); bề rộng ô theo lượng chữ; thứ tự Tab theo thứ tự đọc | dịch | 2026-11-16 |
+| 47 | Ô mật khẩu · `FormField` | `text-fields` — Best practices | Dữ liệu riêng tư nhập ở ô che chữ | Ô mật khẩu che chữ, nút hiện, ẩn ở khe hậu tố (`FormField.md`) | dịch | 2026-11-16 |
+| 48 | Chữ bị cắt · `DataGrid`, `Tooltip` | `lists-and-tables` — Content; `text-fields` — Best practices | Giữ chữ đọc được khi bị cắt; tooltip mở rộng hiện bản đầy đủ của chữ bị cắt | Ô lưới một dòng, cắt bằng `…`; chữ đủ hiện ở một `Tooltip` dùng chung khi chữ thật sự bị cắt (`DataGrid.md`) | dịch | 2026-11-16 |
+| 49 | Bảng — sắp xếp · `DataGrid` | `lists-and-tables` — macOS | Bấm tiêu đề cột để sắp xếp; bấm lại thì đảo chiều | Nút sắp xếp trong ô tiêu đề, `aria-sort` (`DataGrid.md`) | dịch | 2026-11-16 |
+| 50 | Bảng — đổi cỡ cột · `DataGrid` | `lists-and-tables` — macOS | Cho người dùng đổi cỡ cột | Tay cầm ở mép ô tiêu đề, kéo hay phím, kẹp trong `--core-data-grid-col-min-width`, `--core-data-grid-col-max-width` (`DataGrid.md`, ADR-0150) | dịch | 2026-11-16 |
+| 51 | Bảng — tiêu đề cột · `DataGrid` | `lists-and-tables` — Content | Tiêu đề cột là danh từ hay cụm danh từ ngắn, không dấu chấm cuối | Tiêu đề cột qua khoá dịch, danh từ ngắn, không dấu chấm cuối; không chữ hoa toàn bộ (§2) | dịch | 2026-11-16 |
+| 52 | Bảng — phản hồi khi chọn · `DataGrid`, `Checkbox` | `lists-and-tables` — Best practices | Phản hồi rõ khi người dùng chọn một mục | Hàng chọn tô `--core-color-bg-selected` kèm ô tick đã chọn; lựa chọn giữ qua trang (`DataGrid.md`) | dịch | 2026-11-16 |
+| 53 | Bật, tắt rõ · `Switch`, `Checkbox` | `toggles` — Best practices | Nói rõ thứ control bật tắt; khác biệt giữa hai trạng thái phải rõ, không chỉ bằng màu | Luôn có nhãn; `Switch` khác bằng nền và vị trí núm, `Checkbox` bằng dấu tick (`Switch.md`, `Checkbox.md`) | dịch | 2026-11-16 |
+| 54 | Ô tick, nút chọn · `Checkbox`, `RadioGroup` | `toggles` — macOS | Không thay ô tick bằng công tắc; ô tick cho thiết lập phân cấp, có trạng thái hỗn hợp; nhiều phương án loại trừ thì dùng nút chọn, quá nhiều thì dùng ô chọn | `Checkbox` có trạng thái hỗn hợp ở ô cha; chọn một trong vài phương án thấy hết dùng `RadioGroup`; danh sách dài dùng `Combobox` (`Checkbox.md`, `RadioGroup.md`) | dịch | 2026-11-16 |
+| 55 | Công tắc dùng khi nào · `Switch` | — | Mục macOS chỉ nói công tắc cho thiết lập muốn nhấn mạnh; không nói gì về lúc thiết lập có hiệu lực | `Switch` chỉ cho thiết lập có hiệu lực ngay, không chờ Lưu; lựa chọn trong form chờ Lưu dùng `Checkbox` (`Switch.md`) | suy diễn | 2026-11-16 |
+| 56 | Segmented · `Segmented` | `segmented-controls` — Best practices, Content | Ít đoạn, cùng cỡ; chữ hoặc hình, không trộn; không trộn đoạn hành động với đoạn trạng thái; nhãn là danh từ | Hai tới năm lựa chọn loại trừ (`Segmented.md`); nhãn danh từ ngắn cùng loại; chỉ chữ hay chỉ icon trong một control | dịch | 2026-11-16 |
+| 57 | Segmented hay Tabs · `Segmented`, `Tabs` | `segmented-controls` — macOS; `tab-views` — Best practices | macOS: chuyển view ở vùng chính dùng tab view, không dùng segmented; tab view trông như một hộp có segmented ở mép trên | Chuyển giữa các phần nội dung khác nhau dùng `Tabs` (`tablist`); đổi cách hiện cùng một khối dùng `Segmented`; `Tabs` vẽ đường trượt và núm như `Segmented` (§11, người dùng chốt 2026-11-16) | dịch | 2026-11-16 |
+| 58 | Tabs · `Tabs` | `tab-views` — Best practices | Tab cho các vùng nội dung liên quan; control trong một ô chỉ tác động ô đó; nhãn tab là danh từ tả nội dung; không dùng nút bật danh sách để chuyển tab | Nhãn tab danh từ qua khoá dịch; mỗi panel tự đủ. Số tab tối đa là điểm va chưa chốt — §10 câu 6 | dịch | 2026-11-16 |
+| 59 | Menu — mục không dùng được · `Menu` | `menus` — Labels | Cho thấy mục không dùng được — thường làm mờ, không ẩn | Mục khoá vì trạng thái vẫn hiện, mờ `--core-opacity-disabled`, vẫn nhận focus (`Menu.md`) | dịch | 2026-11-16 |
+| 60 | Mục thiếu quyền · `Menu`, `Toolbar` | — | Không nói về quyền của người dùng | Mục người dùng không có quyền thì ẩn — nơi dùng tính quyền rồi truyền vào cấu hình (`Templates/ListScreen.md` §2) | suy diễn | 2026-11-16 |
+| 61 | Menu — tổ chức · `Menu` | `menus` — Organization, Submenus, Icons; `pull-down-buttons` — Best practices | Mục quan trọng trước; nhóm mục liên quan bằng vạch; menu con dè xẻn, nông; icon dè xẻn, đồng nhất; báo rõ mục phá huỷ | Nhóm bằng vạch ngăn; mục phá huỷ dồn cuối sau vạch, chữ `--core-color-text-danger`; không menu nhiều cấp (`Menu.md`) | dịch | 2026-11-16 |
+| 62 | Menu bên — cấu trúc · `AppShell` | `sidebars` — Best practices | Tối đa hai cấp; nhóm bằng control mở rộng; ký hiệu quen; cho người dùng ẩn dải | Mục cấp một và mục con; nhóm mở bằng mũi tên; icon Lucide; nút ☰ thu hẹp dải (`AppShell.md`) | dịch | 2026-11-16 |
+| 63 | Menu bên — tự thu hẹp · `AppShell` | `sidebars` — macOS | Cân nhắc tự ẩn, hiện dải khi cửa sổ đổi cỡ | Menu bên tự thu hẹp dưới `$bp-nav`, không ghi vào lựa chọn đã lưu (§6.3) | dịch | 2026-11-16 |
+| 64 | Menu bên — màu icon · `AppShell` | `sidebars` — Best practices; `color` — macOS | Mặc định icon dải bên mang màu nhấn của ứng dụng; màu cố định chỉ khi có mục đích rõ | Icon của mục đang chọn mang màu nhấn `--core-color-icon-primary` (người dùng chốt 2026-11-16); icon mục không chọn màu cố định xám `--core-color-icon-subtle` — mục đích rõ: màu nhấn chỉ nói *đang chọn*, một màu một nghĩa (hàng 12). Người dùng chốt 2026-11-17 | dịch | 2026-11-16 |
+| 65 | Popover · `Popover`, `Filter` | `popovers` — Best practices | Ít nội dung; một popover một lúc, không chồng; không dùng để cảnh báo | Một lớp nổi neo mở một lúc, không lớp nổi cùng loại chồng nhau (`COMPONENTS.md` §2.4); cảnh báo đi `Dialog` hay `Alert` | dịch | 2026-11-16 |
+| 66 | Hộp thoại · `Dialog` | `sheets` — Best practices, macOS | Một sheet một lúc; có lối thoát ngoài nút Xong; cỡ mặc định hợp lý; không trồi từ đáy cửa sổ; việc dài, phức tạp thì dùng cách khác | `Dialog` giữa màn, ba cỡ `--core-size-dialog-sm`, `-md`, `-lg`; `Esc` và Huỷ đóng; không hộp trong hộp trừ ca có tên; form dài sang trang riêng, không ngăn kéo (`Dialog.md`) | dịch | 2026-11-16 |
+| 67 | Tin tạm thời · `Toast` | `accessibility` — Cognitive | Hạn chế phần tử tự biến mất theo giờ; ưu tiên đóng bằng thao tác rõ | `Toast` tự tắt mang thành công, thông tin, và từ 2026-11-18 cả lỗi, cảnh báo **thường** (4 s, 8 s, 10 s khi có nút; không nút đóng; dừng đếm khi rê hay focus) — chỗ khác nguyên tắc này, ngoại lệ `nghiep-vu` ở `Toast.md` (bảng *Ngoại lệ*, hàng 1); lỗi nặng đi hộp thông báo, tin ở lại đi `Alert` (`Toast.md`, `Dialog.md`) | dịch | 2026-11-16 |
+| 68 | Lệnh không làm được · `Button`, `Toolbar` | `feedback` — Best practices | Cho thấy khi lệnh không làm được và vì sao | Hành động khoá vì trạng thái mang lý do người dùng đọc được, ví dụ *Chọn ít nhất một dòng* (`Templates/ListScreen.md` §2) | dịch | 2026-11-16 |
+| 69 | Tiến trình · `Progress`, `BusyIndicator` | `progress-indicators` — Best practices, macOS | Ưu tiên chỉ báo xác định; vòng quay cho việc nền hay chỗ chật, không gắn nhãn thấy được | `Progress` khi biết tổng; `BusyIndicator` khi không biết: không gắn chữ thấy được, tên cho trình đọc màn hình qua `aria-label` (`BusyIndicator.md`) | dịch | 2026-11-16 |
+| 70 | Tải · `Skeleton`, `DataGrid` | `loading` — Best practices | Hiện thứ gì đó càng sớm càng tốt; nói rõ đang tải | Lần tải đầu hiện `Skeleton` đúng hình nội dung; tải lại giữ dòng cũ mờ `--core-opacity-busy` (`DataGrid.md`, §7); trễ hiện chỉ báo: hàng 75 | dịch | 2026-11-16 |
+| 71 | Chữ chọn được · mọi component hiện dữ liệu | `labels` — Best practices | Cho chọn chữ khi chữ hữu ích để chép | Chữ dữ liệu không đặt `user-select: none` | dịch | 2026-11-16 |
+| 72 | Ô chọn · `Combobox`, `Pagination` | `pop-up-buttons` — Best practices; `combo-boxes` — Best practices | Danh sách phẳng phương án loại trừ, có mặc định hữu ích; đoán được phương án khi chưa mở; nhãn dẫn cho ô kết hợp | Ô chọn hiện giá trị đang chọn và một hình mũi tên mở chung cho mọi ô chọn, kể cả ô chọn cỡ trang của `Pagination`; có mặc định; có nhãn | dịch | 2026-11-16 |
+| 73 | Viết hoa · `Button`, `Menu`, `Tabs`, `Segmented`, `DataGrid` | `buttons` — Content; `menus` — Labels; `tab-views` — Best practices; `segmented-controls` — Content; `lists-and-tables` — Content | Nhãn nút, mục menu, nhãn tab, đoạn segmented, tiêu đề cột viết hoa kiểu tiêu đề tiếng Anh; riêng `alerts` dùng kiểu câu cho nhãn nút | Viết hoa chữ đầu câu, không viết hoa kiểu tiêu đề; mọi chuỗi qua khoá dịch; nhãn không cắt chữ tiếng Việt | luật web LW10 | 2026-11-16 |
+| 74 | Ngữ nghĩa cho công nghệ hỗ trợ · mọi component | `accessibility` — Vision | Mô tả giao diện và nội dung cho trình đọc màn hình | Phần tử HTML có ngữ nghĩa trước; control tự dựng mang vai, thuộc tính ARIA theo APG (`../wiki-core/fe/15-accessibility.md`, LW9) | dịch | 2026-11-16 |
+| 75 | Trễ hiện chỉ báo tải · `Skeleton`, `BusyIndicator`, `DataGrid`, `Card` | `loading` — Best practices | Hiện thứ gì đó càng sớm càng tốt; nói rõ đang tải | Chỉ báo đang tải của lần tải đầu hiện sau một khoảng trễ khoảng một giây và, đã hiện, giữ tối thiểu một lúc; tải nhanh hơn thì không hiện gì, để không nhấp nháy: `deferredLoading()` (`Skeleton.md` mục *Thời gian*, `BusyIndicator.md`). Người dùng giữ 2026-11-16 | luật web LW14 | 2026-11-16 |
+| 76 | Vị trí công tắc, ô tick, nút chọn · `Switch`, `Checkbox`, `RadioGroup`, `Toolbar` | `toggles` — macOS | Công tắc, ô tick, nút chọn đặt ở thân cửa sổ; không đặt trong thanh công cụ hay thanh trạng thái | Ba control này đặt ở thân trang, form, hộp thoại; không đặt trong `Toolbar` hay dải trạng thái — thanh công cụ dành cho nút lệnh, ô tìm, bộ lọc (`Switch.md`, `Checkbox.md`, `RadioGroup.md`) | dịch | 2026-11-16 |
+| 77 | Màu hàng xen kẽ · `DataGrid` | `lists-and-tables` — macOS | Bảng nhiều cột thì cân nhắc tô hàng xen kẽ để dõi hàng | Không dùng: hàng cao `--core-size-row-md` đã có vạch ngang để dõi hàng, và hàng đang chọn `--core-color-bg-selected` dễ lẫn với dải xen kẽ. Đã xét; mặc định theo đề xuất, người dùng chưa duyệt riêng — §10 câu 8 | dịch | 2026-11-16 |
+| 78 | Thanh menu của ứng dụng · `Toolbar` | — | Mục macOS của `toolbars` giả định thanh menu: người dùng có thể ẩn hay tuỳ biến thanh công cụ nên mọi mục của thanh có lệnh tương ứng ở thanh menu | Không áp trên web: trình duyệt không có thanh menu của ứng dụng, thanh công cụ của lưới không ẩn được; hành động không có bản thứ hai ở chỗ khác, tới được bằng `Tab`, và gộp vào menu `…` khi thanh hẹp (hàng 44) | suy diễn | 2026-11-16 |
+| 79 | Chấm trang · `Pagination` | — | `page-controls` là dải chấm cho chuỗi trang tuần tự, không hỗ trợ macOS | Không là chuẩn (mục macOS không có); phân trang danh sách dùng thanh số trang `Pagination`, ô chọn cỡ trang theo hàng 72 | suy diễn | 2026-11-16 |
+| 80 | Menu lẫn lựa chọn và lệnh · `ViewManager`, `Menu` | — | HIG tách ô chọn một giá trị (`pop-up-buttons`) khỏi menu lệnh (`pull-down-buttons`); không nêu chuẩn cho menu mang cả hai | Menu của `ViewManager` mang cả chế độ xem (phương án loại trừ) lẫn lệnh Lưu, Lưu thành…, Quản lý… — chế độ xem đứng trước, lệnh sau vạch ngăn (`ViewManager.md`); không có chuẩn HIG để đo, người dùng chưa duyệt riêng | suy diễn | 2026-11-16 |
+<!-- hig-web:ket-thuc -->
 
-🛑 **Cấm `outline: none` mà không thay bằng dấu hiệu focus khác.** Đây là lỗi accessibility bị bắt nhiều nhất trong mọi audit; nếu cần vòng bám sát hình dạng bo góc, dùng `box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus)` — vẫn có khoảng hở, vẫn đạt tỉ lệ.
+Điểm HIG va một quyết định đã chốt mà người dùng chưa trả lời riêng: §10 câu 4 tới câu 8 — mặc định theo đề xuất ghi ở từng hàng (ADR-0153 quyết định 9: người dùng chốt từng điểm va). Câu 3 người dùng trả lời 2026-11-17 (hàng 64).
 
-Focus chỉ vẽ ở `:focus-visible`, không ở `:focus`. Chuột bấm thì không hiện vòng; bàn phím thì hiện — **trừ ô nhập chữ**, xem mục dưới.
+### 1.3 Ba tầng token
 
-#### Ô nhập chữ — một dấu hiệu, nằm đúng chỗ viền
-
-Khoảng hở 2px ở trên sinh ra cho control **nền đặc**: nút primary có nền trùng màu vòng focus. Ô nhập chữ — `Input`, `AuthField`, phần ô gõ của `DatePicker`, `Autocomplete`, `TreeSelect`, ô tìm của `Toolbar` — không có cái bẫy đó. Vòng tách khỏi ô chỉ đẻ ra **hai đường song song** quanh một ô: viền của ô, rồi một vòng nữa cách ra 2px; ở ô đang lỗi, hai đường đó là một đỏ một xanh.
-
-Giả định "vòng chỉ hiện khi dùng bàn phím" **sai với ô nhập chữ**. Đặc tả Selectors Level 4, mục `:focus-visible`, gợi ý trình duyệt luôn khớp `:focus-visible` cho phần tử nhận gõ phím, dù focus đến bằng chuột hay bằng script — và trình duyệt làm đúng như vậy: đo 2026-10-05, ô mã đơn vị nhận focus do trang đặt lúc mở màn đã hiện vòng. Nên mọi người dùng đều thấy mọi dấu hiệu focus mà ô nhập vẽ, cùng một lúc.
-
-**Luật.** Ô nhập chữ có **đúng một đường biên** ở mọi thời điểm, nằm đúng chỗ viền: không vòng ngoài, không khoảng hở, không dùng `--color-focus`. Đường biên đọc theo hai trục — **màu nói ô hợp lệ hay lỗi, độ dày nói ô có focus hay không**:
-
-| Ô | Không focus | `focus-visible` |
-| --- | --- | --- |
-| Hợp lệ | `--border-w` · `--color-border-strong` | `--border-w-strong` · `--color-text` — viền tối lên và dày lên |
-| Lỗi | `--border-w-strong` · `--color-danger-border` | `--border-w-accent` · `--color-danger-border` — **giữ màu lỗi**, chỉ dày lên |
-
-| Khoản | Luật |
-| --- | --- |
-| Kích thước | Phần dày thêm vẽ vào **phía trong** viền. Kích thước ô và vị trí chữ không đổi giữa bốn ô của bảng trên |
-| `disabled` | Thắng mọi trạng thái — ô `disabled` không nhận focus. Hình thức ở spec component |
-| `hover` | Chỉ áp khi ô **không** có focus — ô đang có focus giữ đúng đường biên cột `focus-visible` của bảng trên. Ô hợp lệ: chỉ đổi con trỏ sang `text`; viền giữ `--border-w` · `--color-border-strong` như lúc nghỉ, không đậm thêm bậc nào. Ô đang lỗi: hover không đổi gì — giữ `--border-w-strong` · `--color-danger-border` |
-| Ô đang lỗi | Màu lỗi ở lại suốt lúc gõ. Icon, dòng lỗi dưới ô và `aria-invalid` vẫn là ba kênh mà §2.7 bắt buộc |
-| Trình duyệt tự điền | Ô giữ nền `--color-surface` và chữ `--color-text` của trạng thái nghỉ, ở cả hai theme; đường biên theo bảng trên. Không có dấu hiệu "đã tự điền" riêng. `disabled` vẫn thắng: ô đã tự điền rồi bị khoá khi form đang gửi thì mang nền và chữ `disabled` |
-| Phạm vi | **Chỉ ô nhập chữ.** Nút, liên kết, ô đánh dấu, nút hiện/ẩn mật khẩu nằm trong ô, và mọi control khác giữ vòng `--color-focus` có khoảng hở ở trên |
-
-**Vì sao `--color-text`, không thêm token.** Thang trung tính không có bậc viền nào đậm hơn `--color-border-strong`; bậc đậm kế tiếp là chính màu chữ chính. Ở theme tối `--color-text` lật thành gần trắng, nên "viền tối lên" ở theme sáng là "viền sáng lên" ở theme tối — cùng một nghĩa: đường biên tiến về phía chữ, xa khỏi nền. Một token riêng chỉ để trỏ về `--color-text` thì không quyết thêm điều gì.
-
-Tương phản — cùng công thức với §2. Dấu hiệu focus là phần điểm ảnh **đổi** khi ô nhận focus:
-
-| Ô | Cặp | Sáng | Tối | Nghĩa |
-| --- | --- | --- | --- | --- |
-| Hợp lệ | Dải `--color-text` trên `--color-surface` | **17.74:1** | **14.64:1** | So với nền ô và khung quanh ô — SC 1.4.11 ≥ 3:1 ✅ |
-| Hợp lệ | Dải `--color-text` trên `--color-bg` | **16.40:1** | **16.02:1** | Ô đặt thẳng trên nền trang ✅ |
-| Hợp lệ | Hàng trong của dải: nền ô → `--color-text` | **17.74:1** | **14.64:1** | Đổi so với lúc chưa focus ✅ |
-| Hợp lệ | Hàng ngoài của dải: `--color-border-strong` → `--color-text` | **3.37:1** | 2.98:1 | Đổi so với lúc chưa focus — theme tối thiếu 0.02 |
-| Lỗi | Dải `--color-danger-border` trên `--color-surface` | **4.19:1** | **3.72:1** | SC 1.4.11 ✅ |
-| Lỗi | Dải `--color-danger-border` trên `--color-bg` | **3.88:1** | **4.07:1** | ✅ |
-| Lỗi | Hàng thêm vào: nền ô → `--color-danger-border` | **4.19:1** | **3.72:1** | Đổi so với lúc chưa focus ✅. Hai hàng cũ giữ màu, chỉ đổi độ dày |
-
-**Mức đạt, nói thẳng.** SC 2.4.7 Focus Visible và SC 1.4.11 Non-text Contrast, hai tiêu chí mức AA, đúng mục tiêu của Core ở §2: đạt ở cả bốn ô, cả hai theme — dải luôn ≥ 3:1 với nền, và lúc nhận focus luôn có ít nhất một hàng điểm ảnh dày 1px đổi ≥ 3:1. SC 2.4.13 Focus Appearance (mức AAA) đòi vùng đổi ≥ 3:1 dày bằng chu vi 2px: ô hợp lệ đạt ở theme sáng (cả hai hàng ≥ 3:1), thiếu ở theme tối vì hàng ngoài 2.98:1; ô lỗi không đạt ở theme nào vì chỉ dày thêm 1px. Muốn ô lỗi đạt AAA thì phần dày thêm phải bằng 2px — cần một bậc độ dày chưa có ở §5.3, tức một quyết định riêng. Dải nằm trong khung ô nên khung cha có `overflow: hidden` không cắt được nó — cùng lý do `DataTable`, `Sidebar` dùng vòng nằm trong.
-
-**Vì sao trình duyệt tự điền không được đổi nền.** Trình duyệt tô nền riêng cho ô nó vừa điền — Chrome dùng một nền xanh nhạt khai bằng `!important` trong stylesheet của chính trình duyệt, nên một khai báo nền thông thường không thắng được. Màu đó không đến từ bảng §2, ở theme tối do trình duyệt tự chọn, và trong hệ này một nền xanh nhạt mang nghĩa *đang chọn* (`--color-brand-subtle`, §2.4) — để nguyên là phát một tín hiệu sai nghĩa. Giá trị đã hiện trong ô là đủ phản hồi rằng trình duyệt vừa điền.
-
-#### Bề mặt đảo — chỉ cho `Tooltip`
-
-| Token | Sáng | Tối | Dùng ở đâu |
+| Tầng | Tên | Giá trị | Ai đọc |
 | --- | --- | --- | --- |
-| `--color-inverse-surface` | `#1f2937` | `#e6edf3` | Nền [`Components/Tooltip.md`](./Components/Tooltip.md) |
-| `--color-inverse-text` | `#f9fafb` | `#0d1117` | Chữ trên nền đó |
+| **Nguyên thuỷ** | `--core-<nhóm>-<bậc>` | Literal, §12.2 — chỉ tầng này mang literal | 🛑 Chỉ bộ sinh và tầng ngữ nghĩa |
+| **Ngữ nghĩa** | `--core-<nhóm>-<vai>` | Tên một token nguyên thuỷ; riêng token màu có thể là bí danh hay `mix(…)` suy ra từ ba token công khai, §12.3 | ✅ Mọi CSS component |
+| **Component** | `--core-<component>-<thuộc tính>` | Đọc kèm mặc định tại partial `_token.scss` của component; không do bộ sinh phát | ✅ Chỉ CSS của component đó |
 
-Tương phản chữ trên nền đảo: **14.05:1** sáng / **16.02:1** tối. Bản thân nền đảo tách khỏi `--color-surface` ở mức **14.68:1** / **14.64:1**, nên tooltip không cần viền.
+- Cấm màu literal trong style của mã riêng ([`../RULES-FE.md`](../RULES-FE.md) F71). Dạng được tha: `rgb(var(--x) / a)` ([`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §3.2).
+- CSS component đọc token ngữ nghĩa và token tầng component của chính nó; không đọc nguyên thuỷ, không đọc token tầng component của component khác ([ADR-0133](../adr/0133-css-component-doc-moi-token-ngu-nghia-khong-doc-nguyen-thuy-khong-doc-token-component-khac.md)). Component cha chỉ **gán** `--core-icon-size` trên phần tử của mình.
+- Token tầng component không khai ở `:root` hay `:host`; mặc định nằm ở chỗ đọc ([ADR-0138](../adr/0138-token-tang-component-doc-kem-mac-dinh-tu-partial-canh-component-core-khong-gan-o-root-hay-host-siet-ngan-sach-initial.md) quyết định 1).
+- Nhóm đứng ngay sau `--core-` là danh sách đóng — nguyên thuỷ: `color`, `space`, `size`, `radius`, `border-width`, `shadow`, `font-size`, `font-weight`, `font-stack`, `leading`, `tracking`, `stroke`, `opacity`, `scale`, `duration`, `ease`, `z`; ngữ nghĩa: `color`, `elevation`, `focus`, `space`, `size`, `radius`, `border-width`, `typography`, `font-family`, `motion`, `z`, `layout`, `opacity`. Nhóm mới thêm vào đây trước. Viết và tìm token kèm hai gạch đầu (`--core-…`).
+- Dự án hạ nguồn ghi đè token **công khai** bằng tệp ngoài vùng Core ([ADR-0144](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 5); danh sách công khai ở cuối §12.3.
 
-**Vì sao tooltip đảo màu thay vì dùng `--color-surface` như mọi lớp nổi khác:** `Menu` và `Dialog` là bề mặt người dùng **thao tác trên đó**, nên chúng phải trông như một mặt giấy mới đặt lên. Tooltip thì không bấm được và biến mất ngay — nó là một lời chú, và đảo màu là cách nói điều đó mà không cần thêm một đường viền nữa vào màn hình. Đây là **bề mặt duy nhất** trong hệ được phép đảo; đừng dùng cặp token này cho thứ gì khác.
+```bash
+# Ở gốc repo — PASS: không in gì. Mã riêng đọc token nguyên thuỷ
+grep -rnoE 'var\(--core-(color-(neutral|blue|red|green|amber|ink|graphite|palette)-|space-[0-9]|size-[0-9]|radius-(xs|sm|md|lg|xl|2xl|full)\b|border-width-[0-9]|shadow-|duration-|ease-|font-size-|font-weight-|font-stack-|opacity-[0-9]|z-[0-9]))' src/FE/src/app/shared/components
+```
 
-### 2.7 Màu không bao giờ là kênh thông tin duy nhất
+---
 
-WCAG 2.2 SC 1.4.1. Áp cho toàn Core, không có ngoại lệ:
+## 2. Màu
 
-| Chỗ | Kênh thứ hai bắt buộc |
-| --- | --- |
-| `Badge` trạng thái | Chữ nhãn ("Hoạt động" / "Khoá"), không chỉ chấm màu |
-| Trường form lỗi | Icon + dòng thông báo lỗi dưới trường, không chỉ viền đỏ |
-| `NoticeBanner`, `Toast` | Icon theo vai + tiền tố chữ |
-| Hàng bảng bị nhấn mạnh | Icon hoặc `Badge` trong ô, không chỉ nền màu |
-| Control `disabled` | `aria-disabled` hoặc `disabled` thật + con trỏ `not-allowed` |
+Giá trị ở §12.3; mục này giữ **vai** và **luật dùng**. Đổi màu chủ đạo là đổi đúng ba token vai — `--core-color-bg-primary`, `--core-color-text-on-primary`, `--core-focus-ring-color`; mọi màu liên quan **suy ra** từ `--core-color-bg-primary` bằng bí danh hay `mix(…)` (danh sách ở §12.3). Màu nguy hiểm là token riêng, không đi theo màu chủ đạo.
 
-### 2.8 Bảng màu biểu đồ
-
-Biểu đồ **có** bảng màu riêng, và đây là bảng đó. Mọi giá trị dưới đây chạy qua phép kiểm bằng máy ở cả hai theme — số đo ghi kèm, không ước lượng bằng mắt.
-
-**Tám màu, thứ tự cố định, gán lần lượt và không bao giờ quay vòng.** Thứ tự chính là cơ chế an toàn cho người mù màu: các cặp **kề nhau** trong thứ tự này là các cặp thật sự chạm nhau trên biểu đồ, và chúng đã được đo. Đổi thứ tự là phá cơ chế đó.
-
-| Slot | Vai | Sáng | Tối |
-| --- | --- | --- | --- |
-| 1 | Xanh thương hiệu | `#1a56b8` | `#3987e5` |
-| 2 | Cam | `#eb6834` | `#d95926` |
-| 3 | Ngọc | `#1baf7a` | `#199e70` |
-| 4 | Vàng | `#eda100` | `#c98500` |
-| 5 | Hồng sen | `#e87ba4` | `#d55181` |
-| 6 | Lục | `#008300` | `#008300` |
-| 7 | Tím | `#4a3aa7` | `#9085e9` |
-| 8 | Đỏ | `#e34948` | `#e66767` |
-
-Tên token: `--chart-1` … `--chart-8`.
-
-Số đo, đo trên `--color-surface` của từng theme:
-
-| Phép kiểm | Sáng | Tối |
+| Vai | Token | Ghi chú đã duyệt |
 | --- | --- | --- |
-| Dải độ sáng, sàn độ bão hoà | 8/8 đạt | 8/8 đạt |
-| Tách màu cho người mù màu, cặp kề nhau *(ngưỡng ≥ 8)* | **9.1** — vàng ↔ ngọc | **8.4** — vàng ↔ ngọc |
-| Sàn thị lực thường, cặp kề nhau *(ngưỡng cứng ≥ 15)* | **19.6** — hồng ↔ vàng | **19.3** — hồng ↔ vàng |
-| Tương phản với bề mặt | ngọc 2.82 · vàng 2.17 · hồng 2.69 — **dưới 3:1** | 8/8 đạt ≥ 3:1 |
+| Nền trang · bề mặt · lớp nổi | `--core-color-bg-canvas` · `-bg-surface` · `-bg-surface-raised` | Thẻ nổi trắng trên nền xám; lớp nổi tách bằng bóng |
+| Lớp thứ hai (nút xám, ô nhập, skeleton) | `--core-color-bg-subtle`, `-bg-subtle-hover` | Ô nhập không viền, nền xám nhạt |
+| Control, ô nhập, khối giữ chỗ, mục rê **trên lớp nổi** (hộp thoại, popover, menu, danh sách thả, panel lịch) | `--core-color-bg-subtle-raised`, `-bg-subtle-raised-hover`, `-bg-input-raised`, `-bg-placeholder-raised`, `-bg-surface-raised-hover` | Theme tối: sáng hơn nền lớp nổi một bậc — nền lớp nổi đã sáng hơn bề mặt nên bậc thường trùng hay tối hơn nó; theme sáng: cùng giá trị bậc thường. Người dùng chốt 2026-11-17, chưa duyệt bằng mắt. Hai nền `-input-raised`, `-surface-raised-hover` không mang chữ liên kết |
+| Ô chỉ đọc | `--core-color-bg-input-readonly` (trong suốt), `--core-color-border-input-readonly` | Viền `--core-border-width-default` **nét đứt** thay nền xám — khác hẳn ô sửa được. Kiểu nét `dashed` là từ khoá CSS ở component, như `solid`: bảng không có nhóm kiểu viền. Người dùng chốt 2026-11-17, chưa duyệt bằng mắt |
+| Nhãn trường | `--core-color-text-label` | Một màu cho mọi nhãn trường, trỏ `-text-subtle` — mặc định theo đề xuất, §10 câu 9 |
+| Hàng rê chuột · đang chọn | `--core-color-bg-surface-hover`, `-bg-selected` | Nền đặc, không alpha |
+| Chữ chính · phụ · trên nền chủ đạo | `--core-color-text-default`, `-text-subtle`, `-text-on-primary` | Tiêu đề bảng không chữ hoa |
+| Nền chủ đạo · nhạt xanh | `--core-color-bg-primary`, `-bg-primary-hover`, `-bg-primary-subtle` | Mục menu đang chọn dùng nền nhạt xanh + chữ `-text-on-primary-subtle` |
+| Nguy hiểm | `--core-color-bg-danger` (đặc, nút xác nhận), `-bg-danger-subtle` (nút danger thường), `-text-danger` | |
+| Trạng thái | `--core-color-bg-{success,warning,info}-subtle`, `-text-{success,warning,info}` | Nhãn viên thuốc nền nhạt; thêm chữ, không chỉ màu |
+| Viền | `--core-color-border-default` (hairline 1px), `-border-input`, `-border-strong` | Bảng chỉ kẻ ngang, không kẻ dọc |
+| Bề mặt đảo | `--core-color-bg-inverse`, `-text-inverse` | Chỉ tooltip (toast hết dùng từ 2026-11-18: nền nhạt theo tone trên `--core-color-bg-surface-raised`) |
+| Lớp che hộp thoại | `--core-color-bg-overlay` | Nền đặc, **không** làm mờ |
+| Focus | `--core-focus-ring-color`, `--core-focus-ring-width`; ô nhập: `-border-input-focus`, `-border-input-focus-halo`, `--core-focus-halo-width` | Kiểu macOS (người dùng chốt 2026-11-17): control bấm được — vòng đặc 2px quanh phần tử, **chỉ khi dùng bàn phím** (`:focus-visible`); ô nhập — viền 1px màu nhấn + quầng nhạt mỏng bên ngoài, khi focus bằng chuột hay phím, khung không đổi cỡ |
 
-Ba ràng buộc cứng đi kèm bảng này:
-
-1. 🛑 **Màu thương hiệu ở theme tối KHÔNG dùng làm màu chuỗi được.** `--color-brand` tối là `#6ba1f0`, có độ sáng 0,705 — vượt khỏi dải cho phép của một mark trên nền tối (0,48–0,67), tức quá nhạt để đứng làm một chuỗi dữ liệu. Vì vậy `--chart-1` ở theme tối là `#3987e5`, **hạ một bậc** so với màu thương hiệu. Hai token này cố ý khác nhau; đừng "sửa" cho chúng bằng nhau.
-2. 🛑 **Ba màu ở theme sáng dưới ngưỡng 3:1 thì bắt buộc có kênh bù.** Biểu đồ nào dùng ngọc, vàng hoặc hồng phải kèm **nhãn số hiện rõ** hoặc **bảng số liệu xem được**. Đây là ràng buộc, không phải khuyến nghị.
-3. 🛑 **Biểu đồ dạng phân tán chỉ được dùng ba slot đầu.** Ở biểu đồ mà hai điểm bất kỳ có thể nằm cạnh nhau — phân tán, bong bóng, bản đồ — cả tám màu không thể cùng phân biệt được. Ba slot đầu đã kiểm ở chế độ khó nhất và đạt (9.2 sáng / 9.4 tối). Quá ba thì gom phần còn lại thành *"Khác"* hoặc tách thành nhiều biểu đồ nhỏ — **không phải đổi bảng màu**.
-
-#### Dải mức độ và dải hai chiều
-
-**Mức độ** *(một đại lượng, ít → nhiều)*: một màu duy nhất đậm dần, token `--chart-seq-1` … `--chart-seq-5`.
-
-| Bậc | Sáng | Tối |
-| --- | --- | --- |
-| 1 *(ít nhất)* | `#cde2fb` | `#104281` |
-| 2 | `#9ec5f4` | `#1c5cab` |
-| 3 | `#5598e7` | `#2a78d6` |
-| 4 | `#2a78d6` | `#5598e7` |
-| 5 *(nhiều nhất)* | `#184f95` | `#9ec5f4` |
-
-Ở theme tối dải **đảo chiều**: bậc nhạt nhất là bậc tối nhất. Lý do đơn giản — "gần nền" mới là "gần bằng không", và nền ở theme tối là màu tối.
-
-**Hai chiều** *(chênh lệch quanh một mốc)*: hai màu đối nhau, điểm giữa trung tính.
-
-| Token | Sáng | Tối | Nghĩa |
-| --- | --- | --- | --- |
-| `--chart-div-neg` | `#1a56b8` | `#3987e5` | Dưới mốc |
-| `--chart-div-mid` | `#dbe1ea` | `#2c3441` | Đúng mốc |
-| `--chart-div-pos` | `#e34948` | `#e66767` | Vượt mốc |
-
-🛑 **Không bao giờ dùng dải cầu vồng cho mức độ, và không bao giờ đặt một màu rực ở điểm giữa của dải hai chiều.** Mắt đọc ranh giới màu thành ranh giới dữ liệu ở những chỗ không có ranh giới nào.
-
-#### Màu trạng thái không được dùng làm màu chuỗi
-
-Bốn vai ở §2.5 là màu **dành riêng**. Một biểu đồ có chuỗi là *trạng thái* (đã duyệt / chờ duyệt / trả lại) thì dùng bảng trạng thái; một biểu đồ có chuỗi là *định danh* (phòng ban, khoản mục) thì dùng bảng này. Trộn hai bảng là cách làm màu xanh lá có lúc nghĩa là "đạt" và có lúc chỉ nghĩa là "Phòng Kế toán" — và từ đó người đọc mất khả năng suy từ màu.
-
-> 📖 Cách vẽ, quy cách mark, luật nhãn và chú giải: [`Components/Chart.md`](./Components/Chart.md). File này chỉ khai **giá trị**.
+- **Mục tiêu:** chữ thường ≥ 4.5:1, chữ lớn ≥ 3:1, ranh giới control và vòng focus ≥ 3:1 (WCAG 2.2 SC 1.4.3, 1.4.11). Tỉ lệ từng cặp và các giá trị đã chỉnh để đạt: §12.6; các cặp không phải chữ giữ dưới 3:1 là ngoại lệ có chủ ý: §12.7.
+- **Vô hiệu** = cả control mờ `--core-opacity-disabled` (0.45, kể cả nút trang), kèm `disabled` hay `aria-disabled` thật, con trỏ `not-allowed`.
+- **Màu không là kênh thông tin duy nhất** (SC 1.4.1): nhãn trạng thái có chữ; trường lỗi có icon và dòng thông điệp; hàng nhấn mạnh có icon hay nhãn trong ô.
+- **Màu dữ liệu** `--core-color-data-1` … `-8`: không có trong bản xem trước, **giữ giá trị cũ** (người dùng chốt 2026-11-13), chưa duyệt bằng mắt. Màu trạng thái không làm màu chuỗi dữ liệu.
 
 ---
 
 ## 3. Chữ
 
-### 3.1 Họ font
-
-| Token | Giá trị |
-| --- | --- |
-| `--font-sans` | `'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif` |
-| `--font-mono` | `'JetBrains Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace` |
-
-**Phần tử nào dùng họ nào.** Mọi phần tử hiển thị chữ dùng `--font-sans` — kể cả `button`, `input`, `select`, `textarea`. Bốn phần tử này **không kế thừa** họ font của trang: stylesheet mặc định của trình duyệt gán cho chúng font hệ thống, nên họ font phải khai tường minh cho chúng; trông vào kế thừa thì nhãn nút rơi về font hệ thống trong khi cả màn là `Be Vietnam Pro`. `--font-mono` chỉ dùng cho chữ đơn cách.
-
-**Vì sao `Be Vietnam Pro`:** giao diện của Core hiển thị tiếng Việt, và dấu tiếng Việt là chỗ nhiều font phương Tây gãy — dấu bị cắt, dấu chồng lên chữ hoa, dấu ngã và dấu hỏi khó phân biệt ở cỡ nhỏ. `Be Vietnam Pro` được thiết kế cho tiếng Việt và có đủ các nét 400/500/600/700.
-
-**Font dự phòng:** `Segoe UI` (Windows) và `Roboto` (Android/ChromeOS) là hai font hệ thống có dấu tiếng Việt đầy đủ. `Arial` là chốt chặn cuối. Không để `sans-serif` đứng một mình ở vị trí thứ hai — trên vài môi trường nó rơi vào một font không có dấu.
-
-**Chỉ nạp bốn nét: 400, 500, 600, 700.** Mọi khai báo `font-weight` phải là một trong bốn số này. Viết `750` hay `850` trên một font tĩnh sẽ bị trình duyệt làm tròn lên nét gần nhất — hai chỗ tưởng khác nhau sẽ render **giống hệt nhau**, và không có cảnh báo nào. Đây là bẫy đã xảy ra thật ở dự án tiền nhiệm.
-
-Font **tự phục vụ** (self-host), không lấy từ CDN ngoài: lý do là quyền riêng tư và độ ổn định khi mạng nội bộ chặn ngoài. Đường dẫn file font là quyết định thi công, thuộc [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §3.5.
-
-### 3.2 Thang cỡ chữ
-
-Gốc `html` là 16px. Token khai bằng `rem` để người dùng phóng chữ hệ thống vẫn có tác dụng — khai bằng `px` là chặn đứng một tính năng accessibility của trình duyệt.
-
-| Token | rem | ≈ px | Dùng ở đâu |
-| --- | --- | --- | --- |
-| `--fs-2xs` | `0.6875rem` | 11px | Nhãn `Badge`, chú thích chân bảng, `Footer` |
-| `--fs-xs` | `0.75rem` | 12px | Nhãn cột `th`, chữ phụ, `helper text` |
-| `--fs-sm` | `0.8125rem` | 13px | Ô bảng, nhãn nút, nhãn trường form |
-| `--fs-md` | `0.875rem` | 14px | **Chữ thân mặc định.** Đặt trên `body` |
-| `--fs-lg` | `1rem` | 16px | Tiêu đề `Card`, tiêu đề `Dialog` |
-| `--fs-xl` | `1.125rem` | 18px | Tiêu đề màn hình (`PageHeader`) |
-| `--fs-2xl` | `1.375rem` | 22px | Tiêu đề `AuthCard` |
-| `--fs-3xl` | `1.75rem` | 28px | Số liệu lớn, trang lỗi 403/404 |
-
-Thang này **cố ý đặc** ở khoảng 11–16px: Core là bộ khung cho ứng dụng quản trị, nơi một màn hình phải chứa nhiều dữ liệu. Cái giá phải trả: 11px là nhỏ, nên `--fs-2xs` **chỉ dùng cho nhãn ngắn**, không bao giờ cho một câu.
-
-🛑 **Không có cỡ chữ nào ngoài thang.** Cần một cỡ mới → thêm một bậc vào đây trước, kèm lý do.
-
-### 3.3 Cân nặng, chiều cao dòng, giãn chữ
-
-| Token | Giá trị | Dùng ở đâu |
-| --- | --- | --- |
-| `--fw-regular` | `400` | Chữ thân, ô bảng, mô tả |
-| `--fw-medium` | `500` | Nhãn trường form, mục nav |
-| `--fw-semibold` | `600` | Nhãn nút, `th`, tiêu đề `Card` |
-| `--fw-bold` | `700` | Tiêu đề màn hình, tiêu đề `Dialog`, `Badge` |
-
-| Token | Giá trị | Dùng ở đâu |
-| --- | --- | --- |
-| `--lh-tight` | `1.25` | Tiêu đề, số liệu lớn |
-| `--lh-snug` | `1.4` | Nhãn nút, ô bảng, mục nav — chỗ chữ chỉ một dòng |
-| `--lh-normal` | `1.55` | Chữ thân, mô tả, nội dung đọc |
-| `--lh-loose` | `1.75` | Đoạn văn dài trong `Dialog`, trang trợ giúp |
-
-| Token | Giá trị | Dùng ở đâu |
-| --- | --- | --- |
-| `--ls-tight` | `-0.01em` | Tiêu đề từ `--fs-xl` trở lên |
-| `--ls-normal` | `0` | Mặc định |
-| `--ls-wide` | `0.04em` | Nhãn `Badge` và nhãn cột viết hoa toàn phần |
-
-**Chiều cao dòng của chữ thân là 1.55, không phải 1.2.** WCAG 2.2 SC 1.4.12 yêu cầu giao diện không vỡ khi người dùng đẩy line-height lên 1.5 — bắt đầu từ 1.55 nghĩa là đã ở phía an toàn sẵn, và văn bản tiếng Việt có dấu cần khoảng thở dọc hơn tiếng Anh.
+- **Họ chữ:** `--core-font-family-sans` = Inter; `--core-font-family-mono` = chồng chữ đơn cách của §12.2. Mọi phần tử hiển thị chữ dùng họ này, kể cả `button`, `input`, `select`, `textarea` (reset `font: inherit`). 📐 **Inter chưa vào repo và chưa được nạp trong bản xem trước** (hiển thị bằng Segoe UI): bản biến thiên trục `wght`, hai dải `latin` và `vietnamese`, `.woff2` ở `src/FE/public/fonts/`, `@font-face` ở `_font.scss`, OFL-1.1 cạnh tệp; trước khi vào repo kiến trúc sư đọc bảng `name` của tệp phông (F77, [ADR-0144](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 7). Không CDN ngoài.
+- **Chữ nền 13px.** Thang cỡ chỉ gồm các bậc `--core-typography-<vai>-size` ở §12.3; 🛑 không cỡ ngoài thang. Mỗi vai là cặp `-size` + `-weight`; chiều cao dòng `--core-typography-leading`; tiêu đề trang thêm `--core-typography-tracking-title`. Dùng: `font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size)/var(--core-typography-leading) var(--core-font-family-sans)`.
+- **Độ đậm:** chỉ ba bậc 400, 500, 600 (`--core-font-weight-*` ở §12.2). Phông biến thiên hiện đúng số bất kỳ — cấm số ngoài bậc.
+- Cột số: `font-variant-numeric: tabular-nums`. Cỡ theo `rem`: cài đặt cỡ chữ của trình duyệt có tác dụng.
+- **Dấu chồng tiếng Việt với Inter 13px, mật độ gọn — chưa đo.** `test-engineer` đo một lần theo [ADR-0132](../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 13, ghi kết quả vào đây.
 
 ---
 
 ## 4. Khoảng cách
 
-Thang bội số **4px**, khai bằng `rem`.
+Ba vai: `--core-space-gap-*` (khe giữa phần tử cùng nhóm), `--core-space-inset-*` (đệm trong), `--core-space-section-*` (khe giữa hai vùng). Giá trị ở §12.3, nối từ lưới 4px của §12.2. 📐 Số đo có trong bản xem trước nhưng **cách gán bậc là suy ra**, chưa duyệt bằng mắt.
 
-| Token | rem | ≈ px | Dùng ở đâu |
-| --- | --- | --- | --- |
-| `--sp-0` | `0` | 0 | Xoá khoảng cách kế thừa |
-| `--sp-1` | `0.125rem` | 2px | Khe giữa icon và chữ trong `Badge` |
-| `--sp-2` | `0.25rem` | 4px | Khe nhỏ nhất giữa hai phần tử cùng nhóm |
-| `--sp-3` | `0.375rem` | 6px | Đệm dọc của nút và ô bảng |
-| `--sp-4` | `0.5rem` | 8px | Khe nhãn → ô nhập, ở mọi form; đệm ngang của nút; khe giữa các control trong `Toolbar` |
-| `--sp-5` | `0.75rem` | 12px | Đệm của `Toolbar` |
-| `--sp-6` | `1rem` | 16px | **Đệm mặc định của `Card` và `Dialog`**; khe giữa hai trường form |
-| `--sp-7` | `1.25rem` | 20px | Khe giữa hai nhóm trong một form |
-| `--sp-8` | `1.5rem` | 24px | Khe giữa hai `Card`; đệm của `main` |
-| `--sp-9` | `2rem` | 32px | Khe giữa hai vùng lớn của trang |
-| `--sp-10` | `2.5rem` | 40px | Đệm dọc của `EmptyState` |
-| `--sp-11` | `3rem` | 48px | Đệm của `AuthCard` |
-| `--sp-12` | `4rem` | 64px | Khe trên/dưới trang lỗi toàn màn hình |
-
-Quy tắc dùng:
-
-1. **Mọi `margin`, `padding`, `gap` lấy từ thang.** Không có `padding: 7px`. Cần một giá trị không có trong thang → gần như luôn là dấu hiệu bố cục đang sai, không phải dấu hiệu thang thiếu bậc.
-2. **Khoảng cách theo nhóm, không theo cặp.** Hai thứ cùng nhóm cách nhau `--sp-2` … `--sp-4` — nhãn cách ô của nó `--sp-4`; hai nhóm khác nhau cách nhau `--sp-6` trở lên. Khoảng cách chính là thứ tạo ra cảm giác "cùng một nhóm".
-3. **Ưu tiên `gap` của flex/grid hơn `margin`.** `margin` gộp (collapse) và tràn ra ngoài container; `gap` thì không.
-4. **Chiều dọc dùng bậc chẵn hơn.** Nhịp dọc của một trang nên đi theo `--sp-6` / `--sp-8`; các bậc nhỏ dành cho bên trong một control.
+1. Mọi `margin`, `padding`, `gap` lấy từ token; cần giá trị ngoài thang gần như luôn là dấu hiệu bố cục sai. Số đo cục bộ của một component đi vào token tầng component (§12.4), không thêm bậc.
+2. Cùng nhóm cách nhau bậc `gap`; khác nhóm cách nhau bậc `section` trở lên.
+3. Ưu tiên `gap` của flex, grid hơn `margin`.
 
 ---
 
-## 5. Bo góc, đổ bóng, viền
+## 5. Hình khối: bo góc, bóng, viền
 
-### 5.1 Bo góc
+### 5.1 Bảng quy tắc hình khối
 
-| Token | Giá trị | Dùng ở đâu |
-| --- | --- | --- |
-| `--radius-0` | `0` | Cạnh dính mép màn hình của `Drawer` — cùng vai với `--sp-0` và `--shadow-0`: giá trị 0 vẫn đi qua token |
-| `--radius-xs` | `4px` | `Check`, ô màu nhỏ, chấm trạng thái vuông |
-| `--radius-sm` | `6px` | `Button`, `IconButton`, `Input`, `SegmentedControl`, `Badge` chữ nhật |
-| `--radius-md` | `8px` | `Toolbar`, `NoticeBanner`, `Toast`, mục nav `Sidebar` |
-| `--radius-lg` | `12px` | `Card`, khung bảng, `Dialog` |
-| `--radius-xl` | `16px` | `AuthCard`, `EmptyState` |
-| `--radius-pill` | `999px` | `Badge` dạng viên, `Avatar` tròn, chip lọc |
-| `--radius-full` | `50%` | Chỉ hình tròn thật: `Avatar`, chấm trạng thái |
+Giá trị ở §12.3; nhãn nguồn: **duyệt** = đã duyệt bằng mắt 2026-11-13, **suy** = suy ra từ token đã duyệt.
 
-Bo góc dùng `px` chứ không `rem` — có chủ đích. Bo góc là đặc tính hình học của khung, không phải của chữ; scale nó theo cỡ chữ hệ thống làm nút to lên thì góc bo cũng phình, trông sai.
-
-### 5.2 Đổ bóng
-
-Bóng ở theme tối **yếu hơn nhiều** và được bù bằng bề mặt sáng dần — trên nền tối, bóng đen gần như không nhìn thấy.
-
-| Token | Sáng | Tối | Dùng ở đâu |
+| Yếu tố | Quy tắc | Token | Nguồn |
 | --- | --- | --- | --- |
-| `--shadow-0` | `none` | `none` | Mặc định. Phần lớn bề mặt không cần bóng |
-| `--shadow-1` | `0 1px 2px rgb(var(--color-overlay-rgb) / 0.06)` | `0 1px 2px rgb(var(--color-overlay-rgb) / 0.40)` | `Card`, `Toolbar` |
-| `--shadow-2` | `0 2px 8px rgb(var(--color-overlay-rgb) / 0.10)` | `0 2px 8px rgb(var(--color-overlay-rgb) / 0.50)` | Nút khi hover, `Topbar` khi trang đã cuộn, `AuthCard` |
-| `--shadow-3` | `0 8px 24px rgb(var(--color-overlay-rgb) / 0.14)` | `0 8px 24px rgb(var(--color-overlay-rgb) / 0.60)` | Menu thả xuống, popover, `Sidebar` dạng drawer |
-| `--shadow-4` | `0 16px 48px rgb(var(--color-overlay-rgb) / 0.20)` | `0 16px 48px rgb(var(--color-overlay-rgb) / 0.70)` | `Dialog`, `Toast` |
+| Bo góc control (nút, ô nhập, select) | 10 | `--core-radius-control` | duyệt |
+| Bo góc thẻ, khung bảng, panel | 14 | `--core-radius-container` | duyệt |
+| Bo góc hộp thoại | 16 | `--core-radius-dialog` | duyệt |
+| Bo góc menu, popover, flyout, toast | 12 | `--core-radius-overlay` | duyệt |
+| Bo góc đường trượt segmented · núm và mục menu · ô tick · tooltip | 10 · 8 · 6 · 8 | `--core-radius-segment`, `-segment-thumb`, `-check`, `-tooltip` | duyệt |
+| Nhãn, công tắc, chip | tròn tối đa | `--core-radius-pill` | duyệt |
+| Bóng | **Tối đa 2 lớp** mỗi khai báo; thẻ `--core-elevation-card`, lớp nổi `--core-elevation-pop`, núm `--core-elevation-xs`; **không bóng trên từng hàng**; theme tối thay bóng bằng viền sáng mảnh | `--core-elevation-*` | duyệt |
+| Viền | Hairline 1px `--core-color-border-default`; ô tick 1.5px | `--core-border-width-default`, `-control` | duyệt |
+| Nền | Phẳng, đặc; không `backdrop-filter` | — | duyệt ([ADR-0146](../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md)) |
+| Chiều cao control | 32 mặc định, 28 nhỏ | `--core-size-control-md`, `-sm` | duyệt |
+| Hàng bảng · đầu bảng | 32 · 32 | `--core-size-row-md`, `-row-header` | duyệt |
+| Thanh trên · thanh công cụ lưới | 42 · 44, cố định | `--core-layout-header-height`, `-toolbar-height` | duyệt |
+| Menu bên mở · thu hẹp (chỉ icon) | 212 · 56 | `--core-layout-sidebar-width`, `-collapsed` | duyệt |
+| Chữ nền | 13 | `--core-typography-body-md-size` | duyệt |
+| Mật độ | **Một mật độ gọn.** Không bộ chọn mật độ; mật độ *thoải mái* (hàng 40) không vào Core ([ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 5) | — | duyệt |
 
-🛑 **Bóng không bao giờ là ranh giới.** Một `Card` phải có `--color-border`; bóng chỉ thêm chiều sâu. Người dùng chế độ tương phản cao và nhiều màn hình rẻ sẽ không thấy bóng nào cả.
+### 5.2 Vùng chạm
 
-### 5.3 Độ dày viền
-
-| Token | Giá trị | Dùng ở đâu |
-| --- | --- | --- |
-| `--border-w` | `1px` | Mặc định cho mọi viền |
-| `--border-w-strong` | `2px` | Viền ô nhập chữ khi lỗi, và khi hợp lệ có focus (§2.6 *Ô nhập chữ*); dải cạnh trái của `NoticeBanner`; vòng focus |
-| `--border-w-accent` | `3px` | Dải cạnh trái của mục nav đang chọn; viền ô nhập chữ đang lỗi khi có focus (§2.6 *Ô nhập chữ*) |
+Vùng chạm tối thiểu 24×24px (WCAG 2.2 SC 2.5.8): control thấp hơn phải nới vùng bấm bằng `padding`, không bằng `margin`. Control nhỏ nhất của Core cao 28px.
 
 ---
 
-## 6. Lưới và điểm ngắt
+## 6. Lưới, mật độ và điểm ngắt
 
 ### 6.1 Kích thước khung
 
-| Token | Giá trị | Ý nghĩa |
-| --- | --- | --- |
-| `--layout-sidebar-w` | `240px` | Bề rộng `Sidebar` mở |
-| `--layout-sidebar-w-collapsed` | `64px` | Bề rộng `Sidebar` thu gọn (chỉ icon) |
-| `--layout-topbar-h` | `56px` | Chiều cao `Topbar` |
-| `--layout-page-pad` | `var(--sp-8)` | Đệm quanh `main` ở desktop |
-| `--layout-page-pad-sm` | `var(--sp-5)` | Đệm quanh `main` dưới `$bp-md` |
-| `--layout-dialog-w-sm` | `420px` | Bề rộng tối đa `Dialog` cỡ `sm` |
-| `--layout-dialog-w-md` | `640px` | Bề rộng tối đa `Dialog` cỡ `md` |
-| `--layout-dialog-w-lg` | `880px` | Bề rộng tối đa `Dialog` cỡ `lg` |
-| `--layout-auth-w` | `var(--layout-dialog-w-sm)` | Bề rộng cố định `AuthCard` cỡ `md` |
-| `--layout-auth-w-wide` | `var(--layout-dialog-w-md)` | Bề rộng cố định `AuthCard` cỡ `lg` (biến thể `wide`) |
-| `--layout-form-w` | `var(--layout-dialog-w-md)` | Bề rộng tối đa của khối form trong trang, ở khung ứng dụng |
-| `--layout-drawer-w-sm` | `var(--layout-dialog-w-sm)` | Bề rộng `Drawer` cỡ `sm` |
-| `--layout-drawer-w-md` | `var(--layout-dialog-w-md)` | Bề rộng `Drawer` cỡ `md` |
-| `--layout-drawer-w-lg` | `var(--layout-dialog-w-lg)` | Bề rộng `Drawer` cỡ `lg` |
-| `--layout-toast-w` | `var(--layout-dialog-w-sm)` | Bề rộng **cố định** của `Toast` |
-| `--layout-tooltip-w-max` | `240px` | Trần bề rộng `Tooltip`, mọi điểm ngắt. **Giá trị riêng**, không bí danh `--layout-sidebar-w` dù trùng số — đổi bề rộng sidebar không được kéo trần tooltip theo |
-| `--layout-popover-h-max` | `420px` | Trần chiều cao lớp nổi thả xuống của `TreeSelect`, `Autocomplete`. **Giá trị riêng**, không bí danh `--layout-dialog-w-sm` dù trùng số — chiều cao một danh sách không có lý do gì đi theo bề rộng hộp thoại |
-| `--tree-indent` | `20px` | Thụt lề **một cấp** trong lưới cha–con và trong ô chọn dạng cây |
+Token `--core-layout-*` ở §12.3. `main` không có trần bề rộng; cuộn dọc nằm **trong thẻ** của bảng, không cuộn cả trang. Bố cục khung: [`Components/AppShell.md`](./Components/AppShell.md).
 
-**`main` không có trần bề rộng** (chốt 2026-10-08, §11): nó ăn hết bề rộng còn lại sau `Sidebar`, trừ đệm `--layout-page-pad`. Thứ cần trần vì lý do đọc — khối form, mô tả của `PageHeader` — mang trần riêng `--layout-form-w` ngay trong chính nó.
+### 6.2 Cỡ icon — định nghĩa gốc
 
-**Khung căn giữa và khối form trong trang dùng chung thang bề rộng của `Dialog`.** `--layout-auth-w`, `--layout-auth-w-wide` và `--layout-form-w` là bí danh của các bậc `Dialog`, không mang giá trị riêng: đổi một bậc `Dialog` là đổi luôn mọi chỗ dùng bí danh của bậc đó. Một khung xác thực hay một khối form rộng lệch vài pixel so với hộp thoại cùng cỡ là một bậc thứ tư không ai chủ ý tạo ra. `--layout-form-w` trỏ bậc `md` vì đó là bậc "form thông thường" của `Dialog` — form trong trang và form trong hộp thoại đọc cùng một bề rộng dòng. Dùng ở [`Components/Dialog.md`](./Components/Dialog.md), [`Components/AuthCard.md`](./Components/AuthCard.md) và spec màn có form một cột trong khung ứng dụng.
+| Token | Vai |
+| --- | --- |
+| `--core-size-icon-xs` | Nút gỡ chip |
+| `--core-size-icon-sm` | Icon phân trang, mũi tên select |
+| `--core-size-icon-md` | **Mặc định** — icon trong nút, menu, ô tìm |
+| `--core-size-icon-lg` | Icon mở đầu hộp thoại |
+| `--core-size-icon-stroke` | Độ dày nét (hệ toạ độ `viewBox` 24) — **số không đơn vị**, đọc thẳng vào `stroke-width` của SVG. Component vẽ nét bằng viền CSS — dấu tick của `Checkbox`, ô chọn hàng của `DataGrid`, vòng `BusyIndicator` — đổi sang độ dài bằng `calc(1px * var(--core-size-icon-stroke))`; `var()` trần trong `border-*` là khai báo hỏng lúc tính, độ dày về 0. Không token thứ hai mang cùng số (§11) |
 
-Bốn bí danh lớp nổi đi cùng luật đó, mỗi cái một lý do: `Drawer` mượn đúng ba bậc `Dialog` vì cùng họ lớp nổi có đầu–thân–chân; `Toast` cố định ở bậc `sm` để ngăn xếp thẳng mép. Hai trần `--layout-tooltip-w-max` và `--layout-popover-h-max` **cố ý không là bí danh**: bí danh chỉ đúng khi hai chỗ phải đổi cùng nhau, còn trùng số mà khác lý do thì bí danh là một phụ thuộc ngầm — đổi sidebar, tooltip đổi theo mà không ai chủ ý.
-
-`--tree-indent` khai bằng `px` chứ không `rem`, cùng lý do với bo góc ở §5.1: nó là hình học của khung, không phải của chữ. Giá trị 20px là kết quả của một biên hai đầu — dưới 16px thì cấp bậc không nhìn ra, trên 24px thì tới cấp bốn là nhãn hết chỗ trong cột. Dùng ở [`Components/DataTable.md`](./Components/DataTable.md) biến thể `tree` và [`Components/TreeSelect.md`](./Components/TreeSelect.md).
-
-### 6.2 Chiều cao control
-
-Ba cỡ, dùng thống nhất cho `Button`, `Input`, `SegmentedControl`, ô chọn.
-
-| Token | Giá trị | Khi nào dùng |
-| --- | --- | --- |
-| `--size-control-sm` | `28px` | Nút trong hàng bảng, chip lọc |
-| `--size-control-md` | `34px` | **Mặc định** — form, toolbar, dialog |
-| `--size-control-lg` | `42px` | Nút submit toàn chiều rộng, ô nhập trên `AuthCard` |
-
-**Vùng chạm tối thiểu là 24×24px** (WCAG 2.2 SC 2.5.8, mức AA). `--size-control-sm` = 28px nên đã qua. Với `IconButton` cỡ `sm`, phần **có thể bấm** phải đủ 28×28px kể cả khi icon chỉ 16px — nới bằng `padding`, không bằng `margin`.
-
-#### Cỡ icon — định nghĩa gốc
-
-| Token | Giá trị | Dùng ở đâu |
-| --- | --- | --- |
-| `--icon-sm` | `14px` | Icon trong `Badge`, trong chip, trong nút cỡ `sm` |
-| `--icon-md` | `16px` | **Mặc định** — trong nút, trong ô nhập, mục nav, ô bảng |
-| `--icon-lg` | `20px` | `Topbar`, tiêu đề `Card`, icon vai của `NoticeBanner` và `Toast` |
-| `--icon-xl` | `24px` | Icon mở đầu `Dialog`, icon của `EmptyState` |
-| `--icon-circle-sm` | `var(--sp-10)` | Vòng tròn nền icon của `EmptyState` cỡ `compact` |
-| `--icon-circle-md` | `var(--sp-11)` | Vòng tròn nền icon của `EmptyState` cỡ `default` |
-| `--icon-circle-lg` | `var(--sp-12)` | Vòng tròn nền icon của `EmptyState` cỡ `page` |
-
-Icon dùng `px`, không dùng `rem` — nó là hình, không phải chữ. Cho nó phóng theo cỡ chữ hệ thống là làm nó vỡ khỏi khung nút. Ba vòng tròn nền là bí danh mượn ba bậc liền nhau của thang `--sp-*` — `--sp-10` vốn là đệm dọc của `EmptyState`, nên vòng tròn nhỏ nhất đi đúng nhịp đó; vòng tròn không nằm trong nút nên phóng theo chữ là được phép.
-
-> Bốn giá trị này sống **ở đây**, vì file bạn đang đọc là nơi duy nhất chứa số px thật; [`Icons.md`](./Icons.md) §3 trỏ về. Quy tắc *chọn icon nào cho việc gì* và *icon hành xử ra sao với trình đọc màn hình* thuộc `Icons.md`; con số thì không.
+Chọn icon nào, tên icon đi qua API ra sao, accessibility của icon: [`Icons.md`](./Icons.md).
 
 ### 6.3 Điểm ngắt
 
-Điểm ngắt là **biến SCSS** (`$bp-*`), **không** phải CSS custom property: `var()` không dùng được trong điều kiện của `@media`, nên một biến khai ở `:root` không có media query nào đọc được. Giá trị **quyết** ở bảng dưới; nơi **áp** trong code là `_spacing.scss`, dùng qua mixin — [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §7. Không file nào khác khai lại con số, trừ một ngoại lệ có tên: TypeScript đọc điểm ngắt từ `src/FE/src/app/core/theme/diem-ngat.ts`, mỗi hằng nêu đích danh `$bp-*` nó phản chiếu, và cổng F58 so với `_spacing.scss` ([`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §7.1).
-
-| Biến SCSS | Giá trị | Thiết bị điển hình |
-| --- | --- | --- |
-| `$bp-xs` | `480px` | Điện thoại dọc |
-| `$bp-sm` | `640px` | Điện thoại ngang |
-| `$bp-md` | `900px` | Máy tính bảng |
-| `$bp-lg` | `1200px` | Laptop |
-| `$bp-xl` | `1600px` | Màn hình rộng |
-
-Ba mốc quyết định hình dạng khung:
-
-| Ngưỡng | Điều gì xảy ra |
-| --- | --- |
-| ≥ `$bp-lg` | `Sidebar` cố định bên trái, `main` lệch một khoảng bằng bề rộng sidebar |
-| `$bp-md` … `$bp-lg` | `Sidebar` mặc định thu gọn còn dải icon; hiện nhãn khi hover |
-| < `$bp-md` | `Sidebar` thành drawer trượt trên backdrop; `Topbar` mọc nút hamburger; lưới form về một cột; `Toolbar` xuống dòng |
-| < `$bp-xs` | Nút trong `Toolbar` giãn full width; bảng chuyển sang dạng thẻ. `DataTable` còn một lựa chọn thứ hai là cuộn ngang có cột đầu ghim; `Table` thì không — nó không có cột ghim ([`Components/Table.md`](./Components/Table.md) §Responsive) |
-
-**Viết media query theo hướng mobile-first** — `min-width` là mặc định. Dùng `max-width` chỉ khi thật sự cần gỡ một hành vi chỉ có ở desktop.
+- **Truy vấn vùng chứa** (hằng của component, không phải token) — thanh công cụ: ≤ 980px nhập/xuất/hàng loạt gộp vào menu `…`; ≤ 700px nút chính chỉ icon, ô tìm co lại; phân trang: ≤ 820px chỉ Trước/Sau và "Trang X", ≤ 520px bỏ cỡ trang. ✅ đã duyệt bằng mắt.
+- **Menu bên tự thu hẹp** dưới 1100px, không ghi vào lựa chọn đã lưu ([ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 6) — biến SCSS `$bp-nav` = 1100px ở `src/FE/src/styles/_spacing.scss` (F58).
+- **Điểm ngắt viewport** `$bp-xs` … `$bp-xl` ở `src/FE/src/styles/_spacing.scss` (chuỗi `$bp-md: 768px`): **giữ giá trị đang có** (người dùng chốt 2026-11-13). Viết media query mobile-first.
 
 ### 6.4 Lớp xếp chồng
 
-Khai một chỗ. Số rời rạc trong component là cách một hệ có `z-index: 99999`.
+Giữ nguyên thang `--core-z-*` (hành vi, không phải hình; bản xem trước chỉ dùng số rời trong ngữ cảnh riêng của nó). Giá trị ở §12.3.
 
-| Token | Giá trị | Cho ai |
-| --- | --- | --- |
-| `--z-base` | `0` | Nội dung thường |
-| `--z-sticky` | `100` | `th` ghim, cột ghim của bảng |
-| `--z-topbar` | `200` | `Topbar` |
-| `--z-sidebar` | `300` | `Sidebar` |
-| `--z-backdrop` | `400` | `Dialog` (PrimeNG vẽ mặt nạ và hộp trong **một** phần tử nên chỉ nhận một giá trị — xem luật dưới bảng), backdrop của drawer |
-| `--z-dialog` | `500` | `ConfirmDialog` — cả backdrop lẫn hộp của nó |
-| `--z-popover` | `600` | Menu thả xuống, tooltip |
-| `--z-toast` | `700` | `Toast` — luôn trên cùng |
+**Luật thang lớp chồng — định nghĩa gốc.**
 
-**Luật thang lớp chồng — định nghĩa gốc.** ✅ **CÓ THẬT** cho các bậc đã có test (đối chiếu 2026-10-06, đọc mã + `src/FE/src/app/platform/shell/lop-chong.spec.ts` chạy xanh trong Chrome: mặt nạ `Dialog` < hộp `Dialog` < nền = hộp `ConfirmDialog` < `Toast`; tâm nút xác nhận của `ConfirmDialog` bấm được). Bậc `--z-popover` (Menu, Tooltip, lớp nổi) **chưa có test** thứ tự so với `Dialog`/`ConfirmDialog`; đo bằng mắt trên trình duyệt chạy thật **chưa ai đo** (quyết định của người dùng 2026-10-06, Q09).
-
-1. **Chỉ có MỘT thang: `--z-*` ở bảng trên.** Không component nào, kể cả lớp bọc PrimeNG, được đi theo thang `z-index` riêng của thư viện (mặc định của PrimeNG nằm quanh 1100 và vượt cả `--z-toast`).
-2. **Thứ tự bắt buộc, thấp → cao:** `Dialog` (`--z-backdrop`) < `ConfirmDialog` (`--z-dialog`, backdrop và hộp cùng giá trị; backdrop đứng trước hộp trong DOM) < Menu thả xuống, `Tooltip`, các lớp nổi PrimeNG khác (`--z-popover`) < `Toast` (`--z-toast`). Hệ quả cần có: hộp "bỏ thay đổi?" mở **trên** một `Dialog` đang mở; một `Tooltip` hay lớp nổi của ô chọn trong `Dialog` hiện trên hộp; `Toast` trên tất cả.
-3. **Cấu hình PrimeNG ghi bằng hằng số TypeScript phản chiếu token** — thư viện cộng số học lên giá trị nên không nhận `var()` (bản đang cài vẫn vậy, đọc mã 2026-11-06: tệp `primeng-dialog.mjs` trong gói `primeng` đã cài, chuỗi `this.baseZIndex + this.config.zIndex.modal`): ở `providePrimeNG` khai `zIndex.modal` = giá trị của `--z-backdrop`; `zIndex.overlay`, `zIndex.menu`, `zIndex.tooltip` = giá trị của `--z-popover`. Mỗi hằng kèm chú thích nêu đích danh token. Hai bên được so bằng spec chạy trên trình duyệt thật — `src/FE/src/app/core/theme/prime-z-index.spec.ts`, ca `modal = --z-backdrop` và `overlay, menu, tooltip = --z-popover` — không bằng luật cổng nào. Riêng `Tooltip` đã đi đường khác: `tooltipZIndex: 'var(--z-popover)'` ở `Tooltip.md`. Đổi một giá trị `--z-*` thì phải rà hằng số này — hai nơi, truy được về nhau, không phải một nơi.
-4. **`ConfirmDialog` tự dựng giữ nguyên tới khi dựng lại trên `Dialog`** ([`Components/ConfirmDialog.md`](./Components/ConfirmDialog.md)). Tới lúc đó nó tự đặt `--z-dialog` cho cả backdrop lẫn hộp (đã đúng hôm nay, bảng dưới). Khi dựng lại trên `Dialog` thì luật 2 phải được giữ bằng cách khác, không được bỏ.
-5. **Thư viện tự cộng thêm một bước nhỏ cho mỗi lớp mở chồng** (hành vi của PrimeNG, chưa kiểm trên trình duyệt). Khoảng cách 100 giữa các bậc `--z-*` là chỗ để việc đó không làm lớp này nhảy qua bậc kế; `lop-chong.spec.ts` đo `z-index` tính ra trong Chrome cho các bậc nêu ở đầu mục; kịch bản mở chồng nhiều lớp ngoài test đó chưa đo.
-
-| Có thật (đối chiếu 2026-10-06, neo bằng chuỗi) | Ghi chú |
-| --- | --- |
-| `src/FE/src/app/shared/components/confirm-dialog/confirm-dialog.component.scss` § `z-index: var(--z-dialog)` ở `.confirm-dialog__backdrop` và ở `.confirm-dialog` | Khớp luật 2, 4 |
-| `src/FE/src/app/core/theme/prime-z-index.ts` § `CORE_PRIME_Z_INDEX`; `src/FE/src/app/app.config.ts` chuỗi `zIndex: CORE_PRIME_Z_INDEX` | Khớp luật 3 |
-| `src/FE/src/app/shared/ui/toast/toast.component.scss` § `z-index: var(--z-toast)`; `toast.component.html` chuỗi `[autoZIndex]="false"` | `Toast` cao nhất |
+1. Lớp nổi đi qua CDK, ở top layer khi trình duyệt hỗ trợ popover; trong top layer `z-index` không có tác dụng.
+2. Thông báo nổi luôn trên cùng, kể cả trên hộp thoại mở sau nó — [`Components/Toast.md`](./Components/Toast.md).
+3. Thang chỉ quyết lớp trong luồng trang (`--core-z-sticky`: hàng tiêu đề, cột ghim) và quy tắc dự phòng.
+4. Không component nào ghi `z-index` bằng số. Kiểm: `grep -rn 'z-index' src/FE/src/app --include=*.scss` — PASS khi mọi dòng không phải chú thích đều đọc `var(--core-z-`.
 
 ### 6.5 Token tầng 3 theo component — định nghĩa gốc
 
-Giá trị px riêng của một component (tầng 3, §1) sống **ở đây**; spec component chỉ trỏ tên. Tên theo khuôn `--<component>-<thuộc tính>`.
-
-| Token | Giá trị | Component · thuộc tính |
-| --- | --- | --- |
-| `--auth-field-pad-icon` | `calc(var(--sp-5) + var(--icon-md) + var(--sp-4))` | `AuthField` — đệm trái của ô có icon dẫn: icon cách mép `--sp-5`, rộng `--icon-md`, chữ bắt đầu cách icon `--sp-4` |
-| `--auth-field-pad-reveal` | `calc(var(--sp-4) + var(--size-control-sm) + var(--sp-4))` | `AuthField` — đệm phải của biến thể `password`: nút hiện/ẩn cách mép `--sp-4`, vùng bấm `--size-control-sm`, chữ dừng cách nút `--sp-4` |
-| `--chart-h-sm` | `120px` | `Chart` — chiều cao vùng vẽ cỡ `sm` |
-| `--chart-h-md` | `200px` | `Chart` — chiều cao vùng vẽ cỡ `md` |
-| `--chart-h-lg` | `320px` | `Chart` — chiều cao vùng vẽ cỡ `lg` |
-| `--data-table-scroll-h-floor` | `var(--data-table-scroll-h-min)` — **không khai ở `:root`**; chỉ mixin `man-danh-sach` đặt, trên host của màn | `DataTable` — công tắc bật sàn vùng cuộn. Có biến thì vùng cuộn không thấp hơn `--data-table-scroll-h-min`; vắng thì không có sàn, khung cao theo nội dung — bảng con trong một màn cuộn. 🛑 Màn không tự đặt biến này và không đặt giá trị nào khác; muốn có sàn thì gọi mixin ([`Templates/ListScreen.md`](./Templates/ListScreen.md) §4) |
-| `--data-table-scroll-h-min` | `280px` | `DataTable` — chiều cao tối thiểu của vùng cuộn (hàng tiêu đề cột + thân bảng) khi khối danh sách lấp chiều cao còn lại của `main` |
-| `--file-upload-dropzone-h` | `140px` | `FileUpload` — chiều cao tối thiểu dropzone |
-| `--input-pad-reveal` | `var(--auth-field-pad-reveal)` | `Input` — đệm phải của biến thể `password`. Bí danh: nút hiện/ẩn của hai component dùng chung một hợp đồng ([`Components/AuthField.md`](./Components/AuthField.md) §Accessibility), đổi cùng nhau |
-| `--progress-bar-h-sm` | `4px` | `ProgressBar` — chiều cao máng cỡ `sm` |
-| `--progress-bar-h-md` | `8px` | `ProgressBar` — chiều cao máng cỡ `md` |
-| `--progress-bar-h-lg` | `14px` | `ProgressBar` — chiều cao máng cỡ `lg` |
-| `--stepper-dot` | `24px` | `Stepper` — đường kính chấm bước |
-| `--stepper-line-w` | `2px` | `Stepper` — độ dày vạch nối |
-| `--timeline-dot` | `var(--stepper-dot)` | `Timeline` — đường kính chấm từ `$bp-sm`. Bí danh: chấm–vạch của hai component là cùng một ngôn ngữ tiến trình, đổi cùng nhau |
-| `--timeline-dot-sm` | `16px` | `Timeline` — đường kính chấm dưới `$bp-sm` |
-| `--timeline-line-w` | `var(--stepper-line-w)` | `Timeline` — độ dày vạch nối, bí danh cùng lý do |
-| `--toolbar-search-w-max` | `360px` | `Toolbar` — trần bề rộng ô tìm từ `$bp-md` trở lên; dưới ngưỡng đó ô tìm trải hết hàng |
-
-**Hai giá trị khai 2026-10-08, cả hai là số riêng chứ không bí danh** — trùng số với một bậc nào đó thì cũng không có lý do đổi cùng nhau (§6.1):
-
-- `--data-table-scroll-h-min` = `280px` vì hai điều kiện cùng phải đạt: (1) hàng tiêu đề cột cộng **năm** dòng dữ liệu cỡ `md` — ít hơn thì người dùng không còn so được dòng đang đọc với vài dòng quanh nó; (2) [`Components/EmptyState.md`](./Components/EmptyState.md) cỡ `compact` nằm trọn dưới hàng tiêu đề cột mà không phải cuộn bên trong khung — một khối trống bị cắt đôi trông như lỗi. Số chọn là bội của 4px vừa vượt cả hai. Đây là **sàn**, không phải chiều cao mặc định: bình thường vùng cuộn cao bằng phần còn lại của màn; chỉ khi màn thấp hơn mức đó thì `main` mới cuộn (đường lui ở [`Templates/ListScreen.md`](./Templates/ListScreen.md) §4).
-- `--toolbar-search-w-max` = `360px` vì: (1) đủ hiện trọn câu gợi ý dài nhất của ô tìm ở ba màn danh sách Core, ở `--fs-sm`, cộng icon tìm và chỗ cho spinner; (2) ô tìm, nút lọc và nút chính vẫn nằm **một hàng** ở `$bp-md` khi `Sidebar` thu gọn. Cả hai là ước lượng từ cỡ chữ, **chưa đo trên trình duyệt**.
-
-**Ba token đệm khai 2026-10-08 — `--auth-field-pad-icon`, `--auth-field-pad-reveal`, `--input-pad-reveal` — không mang số mới**: chúng là phép cộng các bậc đã có, nên tự đúng khi bậc đổi. `--auth-field-pad-icon` trước đó khai ngay trong [`Components/AuthField.md`](./Components/AuthField.md) §Kích thước, nay về đây; hai token phía phải là quyết định của người dùng ngày 2026-10-08 (phương án bằng đúng hình thức đang chạy).
+Token riêng của component là `--core-<component>-<thuộc tính>`; tên thư mục component dưới `src/FE/src/app/shared/components/` đọc bằng `ls`. Mặc định nằm ở partial `_token.scss` của component ([`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §3.7); giá trị là `var()` tới token ngữ nghĩa, trừ số đo cục bộ ở §12.4. Điểm gộp theo truy vấn vùng chứa (§6.3) là hằng của component.
 
 ---
 
 ## 7. Chuyển động
 
-| Token | Giá trị | Dùng ở đâu |
-| --- | --- | --- |
-| `--dur-instant` | `0ms` | Thay đổi phải tức thì |
-| `--dur-fast` | `120ms` | Đổi màu khi hover/focus |
-| `--dur-base` | `200ms` | Mở/đóng `Dialog`, trượt drawer, chuyển tab; bung và thu mọi lớp nổi neo vào phần tử đã gọi nó — mục *Lớp nổi neo* ngay dưới |
-| `--dur-slow` | `320ms` | `Toast` bay vào, `Sidebar` thu/mở |
-| `--dur-loop` | `1600ms` | Một vòng của chỉ báo loading lặp — dải sáng `SkeletonLoader`, dải chạy `indeterminate` của `ProgressBar`. Bằng 5 × `--dur-slow`: bội của thang, và đủ chậm để một vòng lặp không nhấp nháy |
-| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Mặc định cho mọi chuyển tiếp |
-| `--ease-decelerate` | `cubic-bezier(0, 0, 0, 1)` | Phần tử **đi vào** màn hình — kể cả chiều bung của mọi lớp nổi neo |
-| `--ease-accelerate` | `cubic-bezier(0.3, 0, 1, 1)` | Phần tử **rời khỏi** màn hình — kể cả chiều thu của mọi lớp nổi neo |
+**Chỉ animate `transform` và `opacity`, 120–150ms** — ngoại lệ có tên duy nhất: `color`, `background-color`, `border-color` tối đa 150ms trên **một** control tương tác ngoài hàng và ô của lưới ([ADR-0146](../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md) quyết định 9); hôm nay bản xem trước không dùng ngoại lệ này. Không `transition: all`; không animate `width`, `height`, `top`, `left`; hàng và ô lưới đổi nền **không** chuyển tiếp. Bản xem trước không mang `backdrop-filter`.
 
-**Bậc chia theo THỨ ĐANG ĐỔI, không theo con số nào đang trông giống.** `--dur-fast` giữ đúng một vai và vai đó thuần sơn màu: `background`, `color`, `border-color`, `outline-color`, `box-shadow`. Chuyển động hình học — `transform` và `opacity` của một hộp, một tấm, một lớp nổi — bắt đầu ở `--dur-base`, và chỉ lên `--dur-slow` khi phần tử đi vào từ rìa tầm nhìn nên mắt cần thêm thời gian để bắt được nó. Một khoản mới tra bậc bằng câu hỏi *nó đổi thuộc tính nào*, không bằng câu hỏi *bậc nào đang trùng số với thứ thư viện đặt sẵn*.
+| Chỗ | Chuyển động | Token | Nguồn |
+| --- | --- | --- | --- |
+| Nhấn nút, nút trang | `scale` + `opacity` | `--core-motion-scale-pressed`, `--core-opacity-pressed`, `--core-motion-duration-fast` | duyệt |
+| Rê chuột nút, hàng, mục menu | **Tức thì** (đổi nền, không chuyển tiếp) | — | duyệt |
+| Công tắc | `transform` của núm | `--core-motion-duration-normal` | duyệt |
+| Nền che hộp thoại | `opacity` | `--core-motion-duration-fast` | duyệt |
+| Tooltip | `opacity`, chờ `--core-motion-delay-tooltip` | `--core-motion-duration-fast` | duyệt |
+| Toast | `opacity` | `--core-motion-duration-normal` | duyệt |
+| Mũi tên mở nhóm menu | `transform` | `--core-motion-duration-fast` | duyệt |
+| Thân bảng khi tải trang kế | `opacity` | `--core-opacity-busy`, `--core-motion-duration-normal` | duyệt |
+| Vòng quay tải · skeleton | quay tuyến tính · nhịp `opacity` | `--core-motion-duration-loop`, `--core-motion-duration-pulse` | duyệt |
+| Menu bên thu hẹp, đổi bề rộng | **Tức thì** — không hoạt cảnh | — | duyệt |
+| Hộp thoại, tab, stepper, calendar, timeline, chart… | Theo cùng quy tắc: chỉ `transform`/`opacity` ≤ 150ms | — | 📐 chưa duyệt bằng mắt, suy ra từ token đã duyệt |
 
-Hệ quả: khi không bậc nào vừa ý, câu trả lời **không** phải thêm một bậc. Lấy bậc gần nhất **theo vai** và chấp nhận nhịp đổi; một giá trị nằm ngoài thang là câu hỏi cho chính mục này, tức một quyết định của hệ thiết kế, chứ không phải một lựa chọn của component đang cần nó. Căn cứ và cái giá đã trả: [`../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md`](../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md).
+### Lớp nổi neo — định nghĩa gốc
 
-### Lớp nổi neo — một bộ chuyển động cho mọi lớp nổi neo vào phần tử đã gọi nó
-
-**Lớp nổi neo — định nghĩa gốc.** Mục này là **nơi duy nhất quyết** nhịp bung và thu của một lớp nổi neo: hộp của `Menu`, bảng gợi ý của `Autocomplete`, panel lịch của `DatePicker`, lớp nổi của ô chọn số dòng trong `Pagination`, và mọi lớp nổi neo dựng sau. Spec component trỏ về đây, không đặt số riêng (chốt 2026-11-06, người dùng).
-
-| Khoản | Chiều bung | Chiều thu |
-| --- | --- | --- |
-| Thời lượng | `--dur-base` | `--dur-base` |
-| Đường cong | `--ease-decelerate` | `--ease-accelerate` |
-| Hình dạng | Mờ dần hiện ra, kèm phóng nhẹ tới cỡ thật | Mờ dần, kèm thu nhẹ |
-
-Tắt khi `prefers-reduced-motion: reduce` — chuyển động loại 1 ở mục *Giảm chuyển động*, không cần nhánh riêng.
-
-**Vì sao một thời lượng mà hai đường cong.** Bung và thu là chuyển động `transform` và `opacity` của một lớp nổi, tức vai của `--dur-base`, không phải `--dur-fast` dù con số mặc định của thư viện từng trùng bậc đó ([ADR-0075](../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md) quyết định 2). Thang không có vai nào cho một thời lượng riêng chiều thu, nên thời lượng không tách; hai vai hướng thì bảng token trên khai đích danh, nên đường cong tách (cùng ADR, quyết định 3).
-
-**Vì sao một nguồn.** Thư viện dựng mọi lớp nổi neo trên **một** lớp pha chung, và bộ trên áp bằng **một** khối đè trên lớp đó ở `src/FE/src/styles/_thu-vien.scss` — không theo lớp bọc, không bằng TypeScript (luật **F62** ở [`../RULES-FE.md`](../RULES-FE.md); [ADR-0123](../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md) quyết định 4). Một chỗ áp mà nhiều spec cùng quyết là nhiều nguồn phải đồng bộ cho một giá trị. Muốn một lớp nổi neo chạy nhịp khác thì đó là câu hỏi cho mục này — một vai mới — không phải sửa riêng một spec. Hình dạng là keyframes của thư viện, giữ nguyên (ADR-0123 quyết định 1); bảng trên tả chúng bằng lời. Nhịp này nặng hay vừa tay: §10 câu 5.
+Nhịp bung và thu của mọi lớp nổi neo vào phần tử đã gọi nó — `menu`, popover bộ lọc, flyout, bảng của combobox, bảng chọn ngày — **một chỗ ở đây**, spec component trỏ về, không đặt số riêng ([ADR-0127](../adr/0127-nhip-lop-noi-neo-mot-chu-o-design-spec-component-thoi-dat-so.md)): **bung tức thì, thu tức thì** (bản xem trước đổi `display`, không chuyển động) ✅ duyệt. Tooltip theo hàng riêng ở bảng trên.
 
 ### Khi nào KHÔNG animate
 
-| Tình huống | Vì sao không |
-| --- | --- |
-| Người dùng khai `prefers-reduced-motion: reduce` | Bắt buộc — WCAG 2.2 SC 2.3.3. Thi hành ra sao, và loại chuyển động nào nằm ngoài cách thi hành chung: mục *Giảm chuyển động* ngay dưới |
-| Nội dung bảng đổi sau khi lọc/sắp xếp | Hàng nhấp nháy làm mắt mất chỗ đang đọc. Đổi ngay, không transition |
-| Thông báo lỗi xuất hiện | Lỗi phải thấy ngay. Fade 300ms là 300ms người dùng không biết mình vừa sai |
-| Con số đang cập nhật liên tục | Đếm dần trông đẹp nhưng khiến giá trị không đọc được lúc đang chạy |
-| Bất cứ thứ gì lặp vô hạn ngoài chỉ báo loading | Chuyển động lặp là tác nhân gây khó chịu và mất tập trung. Chỉ báo loading là ngoại lệ duy nhất, và chỉ nó được dùng `--dur-loop` |
+`prefers-reduced-motion: reduce` (bắt buộc, SC 2.3.3); nội dung bảng đổi sau lọc, sắp xếp; thông điệp lỗi xuất hiện; con số cập nhật liên tục; mọi thứ lặp vô hạn ngoài chỉ báo bận.
 
-Chỉ animate `transform` và `opacity`. Animate `width`, `height`, `top`, `left` bắt trình duyệt tính lại bố cục mỗi khung hình.
+### Giảm chuyển động
 
-**Một ngoại lệ có tên, không hơn: pha ra của `Toast`.** Spec của nó đòi toast rời đi gập chiều cao để những cái còn lại trượt lên; hai thuộc tính trên không làm được việc đó nếu không đo vị trí bằng JavaScript — loại 3 ở dưới, thứ không lớp giảm chuyển động nào với tới. Keyframes ra của thư viện gập bằng thuộc tính bố cục, và spec nhận chúng. Biên của ngoại lệ — thuộc tính nào, pha nào, vì sao cái giá chấp nhận được: [`Components/Toast.md`](./Components/Toast.md) §Trạng thái. Component khác cần một ngoại lệ thì đó là câu hỏi cho mục này, không phải lựa chọn của spec đang cần nó.
-
-### Giảm chuyển động — một khối CSS toàn cục, ba loại chuyển động
-
-Cờ `prefers-reduced-motion: reduce` được thi hành bằng **một khối CSS toàn cục** — lớp chính — cộng một **lớp phụ** của thư viện cho component PrimeNG. Cả hai chỉ với tới chuyển động chạy bằng CSS; app không khai provider hoạt ảnh nào của Angular ([ADR-0124](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md) quyết định 1; hiện trạng và lệnh kiểm ở bảng đầu tệp). Phân loại theo **thứ đang chạy chuyển động**:
-
-| Loại | Thứ đang chạy chuyển động — nhận ra bằng gì | Lớp nào phủ | Spec component có phải tự khai nhánh giảm chuyển động? |
-| --- | --- | --- | --- |
-| 1 | **Trình duyệt, từ khai báo CSS** — `transition`, hoặc `animation` kèm `@keyframes`. CSS của app hay CSS do thư viện nạp đều tính, và lớp CSS mà `animate.enter` / `animate.leave` của Angular gắn lên phần tử cũng tính. Chuyển động vào/ra của component PrimeNG bản đang cài thuộc loại này: thư viện gắn rồi gỡ lớp CSS theo pha ([ADR-0123](../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md), bảng Bối cảnh) | Khối CSS toàn cục. Component PrimeNG có thêm lớp phụ `safe` — dưới đây | Không. Một câu trỏ về mục này là đủ |
-| 2 | **Bộ chạy hoạt ảnh của Angular** — mã gọi `trigger()` của `@angular/animations`, trực tiếp hay qua một thư viện. Hôm nay không chuyển động nào trong app thuộc loại này (đọc mã 2026-11-07): không tệp nào trong `primeng/fesm2022` của gói đang cài import `@angular/animations`, không tệp `.ts` nào dưới `src/FE/src` gọi `trigger(`, và app không còn khai gói đó (bảng đầu tệp) | **Không lớp nào** | **Không được đặt.** Đưa bộ chạy trở lại là thêm phụ thuộc ngoài, phải có ADR (ADR-0124 quyết định 4); luật cấm import nó là **F64** ở [`../RULES-FE.md`](../RULES-FE.md), chốt ở [ADR-0128](../adr/0128-tai-nhap-bo-chay-hoat-anh-khong-bi-lock-chan-luat-f64-review-canh-chua-dung-cong.md) — mục này không khẳng định cơ chế canh luật đó; chuyển động mới viết bằng CSS hoặc `animate.enter` / `animate.leave` — tức loại 1 (ADR-0124, *Điều kiện xét lại* 3) |
-| 3 | **Mã tự chạy chuyển động** — JS ghi `style` nội tuyến theo từng khung hình, gọi thẳng `element.animate()`, vẽ lên `<canvas>` | **Không lớp nào** | **Có, bắt buộc** — kèm cách kiểm |
-
-Một component mang được nhiều loại cùng lúc. Nên phân loại **từng chuyển động**, không phân loại cả component.
-
-**Lớp chính — khối toàn cục ở stylesheet gốc:**
-
-```text
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-```
-
-Dùng `0.01ms` chứ không `0s` là có lý do: nhiều component dựa vào sự kiện `transitionend`/`animationend` để dọn dẹp trạng thái. `0s` khiến sự kiện không bao giờ bắn và component kẹt; `0.01ms` vẫn bắn, vẫn là tức thì với mắt người.
-
-Khối này chỉ ép thuộc tính CSS, nên phạm vi của nó dừng ở loại 1. Bộ chạy hoạt ảnh của Angular đi qua Web Animations API: thời lượng là tham số truyền bằng mã, không đọc từ `animation-duration` hay `transition-duration` — phép đo xác nhận điều này (Chrome Headless, `playState` vẫn `running` giữa chừng một hoạt ảnh) nằm ở [ADR-0080](../adr/0080-nua-provider-giam-chuyen-dong-nap-luoi-va-song-o-core.md) mục Bối cảnh. Đó là lý do loại 2 ở bảng trên không lớp nào phủ.
-
-🛑 **`!important` của khối là điều kiện để nó thắng, không phải thói quen.** CSS của thư viện nằm trong một cascade layer riêng, và khối đè thời lượng ở `_thu-vien.scss` (luật F62) là khai báo thường; khai báo `!important` thắng mọi khai báo thường, có layer hay không ([ADR-0124](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md), bảng Bối cảnh, dòng *Lớp CSS*). Gỡ dấu đó thì khối này không còn chắc thắng CSS thư viện hay khối đè — luật **F63** ở [`../RULES-FE.md`](../RULES-FE.md).
-
-**Lớp phụ — tuỳ chọn `safe` của bộ chuyển động PrimeNG.** Bộ chuyển động mà thư viện dùng để gắn rồi gỡ lớp pha (gói `@primeuix/motion`) có tuỳ chọn `safe`, mặc định bật: khi cờ khớp **lúc tạo** bộ chuyển động, nó bỏ qua cả pha và gọi thẳng các hook ([ADR-0124](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md) quyết định 2, bảng Bối cảnh). App không đặt `safe` ở đâu cả — không `pMotionSafe`, không `motionOptions.safe`, không qua `overlayOptions` hay `pt` (luật F63; hiện trạng ở bảng đầu tệp). Lớp này chỉ là lớp phụ: khối CSS tự đứng không cần nó. Ba giới hạn:
-
-| Giới hạn | Nghĩa là |
-| --- | --- |
-| Mặc định của bên thứ ba, ở phiên bản 0.0.x | Một lượt nâng đổi mặc định thì lớp này tắt lặng lẽ. Khối CSS vẫn đứng |
-| Đọc cờ một lần, lúc tạo bộ chuyển động | Tắt cờ giữa phiên thì component đã dựng khi cờ còn bật vẫn không chuyển động, cho tới khi được dựng lại — thiếu chuyển động, không thừa |
-| Vắng `matchMedia` thì coi như không giảm | Mọi trình duyệt app nhắm tới đều có `matchMedia`, và app không chạy SSR |
-
-⚠️ **Đổi cờ giữa phiên.** Khối CSS là một media query, trình duyệt đánh giá lại ngay khi cờ đổi, nên với loại 1 bật hay tắt cờ giữa phiên đều có hiệu lực ngay. Chỉ lớp `safe` chậm một nhịp — giới hạn thứ hai ở trên. Hệ quả cho mọi mục kiểm: bật cờ — hoặc giả lập cờ trong công cụ của trình duyệt — **rồi tải lại trang**, để cả hai lớp cùng đọc cờ từ đầu.
-
-**Loại 3 — không lớp nào với tới.** Một chuyển động do JavaScript ghi thẳng vào thuộc tính `style` của phần tử — chẳng hạn một vòng `requestAnimationFrame` nhích dần `opacity` — không đi qua thuộc tính CSS nào mà khối toàn cục ép, cũng không đi qua bộ chuyển động mà `safe` điều khiển. Khai báo nội tuyến thì không độ ưu tiên chọn lọc nào đè được; chỉ `!important` đè được. Cả hai lớp đi qua nó mà không đổi gì, và không có dấu hiệu nào báo rằng chúng vừa không làm gì cả. Mã gọi thẳng `element.animate()` cũng rơi vào loại này: nó là Web Animations, thời lượng truyền bằng mã như bộ chạy của Angular ở loại 2, nên khối CSS không với tới.
-
-Ca đã chứng minh trong repo, kèm cách xử duy nhất còn lại (đối chiếu 2026-09-24): `src/FE/src/styles/_thu-vien.scss` mở một khối `@media (prefers-reduced-motion: reduce)` riêng cho `.app-tooltip` và đè bằng `opacity: 1 !important`; chú thích ngay trên khối đó (§ `NỘI TUYẾN`) khai thẳng vì sao phải làm vậy. Phần thuộc về component nằm ở [`Components/Tooltip.md`](./Components/Tooltip.md) §Accessibility.
-
-**Hệ quả khi viết spec và khi dựng.** Câu hỏi đặt trước là *chuyển động này do cái gì chạy*, rồi tra bảng đầu mục. Loại 1: spec chỉ cần một câu *tắt khi `prefers-reduced-motion: reduce`* trỏ về mục này, người dựng không thêm gì. Loại 2: không đặt — viết lại thành loại 1. Loại 3: spec phải tự khai nhánh giảm chuyển động của riêng nó — tắt hẳn, hay thay bằng trạng thái tĩnh — kèm cách kiểm, và người dựng phải hiện thực nhánh đó. Không xác định được loại thì coi như loại 3 cho tới khi đã kiểm bằng trình duyệt với cờ bật và trang đã tải lại.
+Theo **cài đặt hệ điều hành**. Mọi bậc thời lượng về 0, riêng chỉ báo bận (`--core-motion-duration-loop`) **chậm lại, không đứng yên**: giá trị chậm là `--core-motion-loop-duration-reduced` (§12.3). ✅ Bộ sinh phát giá trị đó vào khối giảm chuyển động: `src/FE/src/styles/sinh-chuyen-dong.css`, chuỗi `--core-motion-duration-loop: var(--core-duration-1200);` — đo 2026-11-16, vòng quay chậm về khoảng 1,2s, không đứng yên. ✅ Khối toàn cục hôm nay: `src/FE/src/styles/styles.scss`, chuỗi `data-core-loop`. Chuyển động do mã tự chạy (JS ghi `style` theo khung hình, `element.animate()`, `<canvas>`) không được khối này phủ: spec của component đó tự khai nhánh giảm chuyển động. Bộ chạy hoạt ảnh của Angular không được đặt (F64, [`../RULES-FE.md`](../RULES-FE.md)).
 
 ---
 
 ## 8. Chế độ sáng và tối
 
-### Cơ chế
+Theme chọn bằng thuộc tính `data-core-color` trên `<html>`: `light`, `dark`, `auto` (theo hệ điều hành) ✅ hợp đồng đang chạy. Bản xem trước dùng `data-theme` chỉ vì nó là bản xem trước. 🛑 **Mặc định là `light`**, không theo hệ điều hành ([`../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md`](../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md)); lựa chọn lưu ở `localStorage`, áp trước khi trang vẽ lần đầu ([`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §3.5).
 
-Theme chọn bằng thuộc tính `data-theme` trên `<html>`, ba giá trị: `light`, `dark`, và **không có thuộc tính** (= theo hệ điều hành).
-
-🛑 **Mặc định của ứng dụng là `light`, KHÔNG phải "theo hệ điều hành".** Lần đầu một người mở ứng dụng mà chưa từng chọn gì, họ nhận theme sáng — ứng dụng **không** đọc `prefers-color-scheme` để quyết hộ.
-
-Lý do, và cái giá:
-
-- Đây là ứng dụng quản trị dùng suốt ngày làm việc trong phòng sáng, cạnh giấy tờ và màn hình khác cũng nền sáng. Nền tối ở bối cảnh đó là lựa chọn của một số người, không phải mặc định hợp lý cho mọi người.
-- Rất nhiều máy để mặc định hệ điều hành ở chế độ tối mà người dùng không chủ động chọn, nhất là máy mới. Đọc cờ đó ra rồi kết luận *"người này muốn nền tối"* là suy diễn từ một tín hiệu yếu.
-- **Cái giá phải trả, nói thẳng:** người thật sự cần nền tối — vì mắt, vì môi trường làm việc thiếu sáng — phải tự vào đổi một lần. Chấp nhận được **chỉ vì** nút đổi theme nằm ngay trên `Topbar`, không giấu trong trang cấu hình, và lựa chọn được nhớ lại ở lần sau.
-
-Giá trị "theo hệ điều hành" vẫn còn trong cơ chế và người dùng chọn được; nó chỉ không còn là điểm xuất phát.
-
-```text
-:root                             { /* toàn bộ token, giá trị SÁNG */ }
-:root[data-theme="dark"]          { /* chỉ token đổi giá trị */ }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { /* cùng khối token tối */ }
-}
-```
-
-Ba điều bắt buộc trong khuôn này:
-
-1. **Mọi token có định nghĩa đầy đủ ở `:root` trần.** Một màu chỉ được khai bên trong media query hay bên trong `[data-theme]` sẽ trống rỗng ở nhánh còn lại — lỗi âm thầm, không cảnh báo.
-2. **Khối `[data-theme="dark"]` phải tách khỏi media query**, để lựa chọn tường minh của người dùng thắng cả hai chiều: người dùng chọn sáng trên máy đang ở chế độ tối vẫn ra sáng.
-3. **`color-scheme: light dark` khai trên `:root`**, để thanh cuộn, ô chọn ngày và control mặc định của trình duyệt cũng đổi theo. Thiếu dòng này sẽ có một thanh cuộn trắng chói giữa giao diện tối.
-
-Lựa chọn của người dùng lưu ở `localStorage` và **áp trước khi trang vẽ lần đầu**, nếu không sẽ có một nháy sáng trước khi theme tối kịp áp. Cách áp là quyết định thi công — [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §3.5.
-
-### Token nào đổi, token nào không
-
-| Nhóm | Đổi theo theme? |
-| --- | --- |
-| Toàn bộ `--color-*` | ✅ Đổi |
-| `--shadow-*` | ✅ Đổi (alpha đậm hơn ở tối) |
-| `--fs-*`, `--fw-*`, `--lh-*`, `--ls-*`, `--font-*` | 🛑 Không |
-| `--sp-*` | 🛑 Không |
-| `--radius-*`, `--border-w-*` | 🛑 Không |
-| `--layout-*`, `--size-*` | 🛑 Không |
-| `$bp-*` | 🛑 Không — biến SCSS, cố định lúc build |
-| `--z-*` | 🛑 Không |
-| `--dur-*`, `--ease-*` | 🛑 Không |
-
-Nói cách khác: **theme chỉ đổi màu và bóng.** Hình học giữ nguyên. Nhờ vậy chuyển theme không làm bố cục nhảy, và một ảnh chụp màn hình ở theme này vẫn đo được kích thước cho theme kia.
-
-### Ba chỗ lật vai giữa hai theme
-
-Đây là chỗ dịch thẳng "màu sáng → màu tối" sẽ sai:
-
-1. **`--color-brand` sáng lên ở theme tối** (`#1a56b8` → `#6ba1f0`). Màu thương hiệu tối đặt trên nền tối là không đọc được. Kèm theo đó `--color-text-on-brand` lật từ trắng sang `#0d1117`.
-2. **`--color-border-strong` sáng hơn `--color-border` ở theme tối** — ở theme sáng thì ngược lại. Vai không đổi ("đậm hơn = quan trọng hơn"), nhưng chiều của "đậm" thì đảo.
-3. **`--color-*-bg` của trạng thái không phải là bản làm tối của màu sáng.** Chúng là màu riêng, chọn để chữ trạng thái đặt lên vẫn ≥ 5.38:1. Lấy màu sáng rồi giảm độ sáng sẽ ra nền xám bẩn và tụt tương phản.
-
-### Kiểm theme
-
-Một thay đổi màu chỉ được coi là xong khi cả hai theme cùng qua. Tính lại tỉ lệ chứ đừng đoán:
-
-```bash
-grep -rn -- '--color-' docs/Design/DESIGN.md | grep -c '#'
-```
-
-Bảng ở §2 phải khai đủ cả hai cột và cột tỉ lệ. Một dòng thiếu cột tối là một dòng chưa xong.
+1. Mọi token có giá trị đầy đủ ở khối sáng (`:root`); khối tối ở `:root[data-core-color='dark']` và trong `@media (prefers-color-scheme: dark)` cho `[data-core-color='auto']` ([ADR-0144](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 2).
+2. `color-scheme` đi theo theme đang áp.
+3. **Chỉ token màu và bóng đổi theo theme** (cột *tối* ở §12.3); hình học giữ nguyên, nên đổi theme không làm bố cục nhảy.
+4. Theme tối: lớp nổi và thẻ tách bằng **viền sáng mảnh** thay bóng; nền trang đen thuần; nút chủ đạo giữ chữ tối (`--core-color-text-on-primary`).
+5. Một thay đổi màu chỉ xong khi cả hai theme cùng qua §12.6 — tính, không đoán.
 
 ---
 
-## 9. Do / Don't
+## 9. Ổn định bố cục và hiệu năng giao diện
 
-- ✅ Dùng đúng ba bậc viền theo vai. `--color-border-strong` chỉ cho chỗ gõ được — đặt nó lên một `Card` là xoá mất tín hiệu duy nhất báo "chỗ này nhập liệu".
-- ✅ `Card` luôn có `--color-border` **và** `--shadow-1`. Bóng một mình không phải ranh giới.
-- ✅ Vòng focus của nút và control nền đặc có `outline-offset` ≥ 2px. Không có khoảng hở thì vòng focus trên nút primary là vô hình. Ô nhập chữ là ngoại lệ có luật riêng ở §2.6 *Ô nhập chữ*: một đường biên nằm đúng chỗ viền, tối lên và dày lên khi có focus, không khoảng hở, không `--color-focus`.
-- ❌ Không vẽ hai dấu hiệu focus chồng nhau trên một ô nhập — viền đổi màu **và** vòng ngoài. Ô nhập chữ khớp `:focus-visible` cả khi bấm chuột, nên cả hai luôn hiện cùng lúc (§2.6).
-- ✅ Đặt tên token mới theo **vai**, không theo màu: `--color-danger`, không phải `--color-red`. Ngày đổi sang cam thì tên vẫn đúng.
-- ✅ Mỗi màu mới phải kèm **cả giá trị tối lẫn tỉ lệ tương phản đã tính**, ngay trong lần thêm đầu tiên.
-- ❌ Không viết hex, không viết `rgb()` literal trong SCSS component. Cổng FE bắt — [`../RULES.md`](../RULES.md) §7 F6/F7.
-- ❌ Không đẻ cỡ chữ, bậc khoảng cách, bo góc ngoài thang. Thiếu thì thêm bậc vào file này kèm lý do.
-- ❌ Không dùng `--color-brand-subtle` làm tín hiệu duy nhất cho trạng thái "đang chọn" — 1.25:1.
-- ❌ Không animate `width`/`height`/`top`/`left`. Chỉ `transform` và `opacity` — ngoại lệ có tên duy nhất ở §7.
-- ❌ Không khai token màu chỉ ở một nhánh theme. Mọi token có mặt ở `:root` trần trước.
-- ❌ Không để khoá dịch hiện ra thành chữ trên giao diện — mọi chữ hiển thị đến từ bản dịch. Khoá thiếu bản dịch thì thư viện dịch trả về chính chuỗi khoá; cách chặn ở [`../wiki-core/fe/08-i18n.md`](../wiki-core/fe/08-i18n.md) §2.2, §9.
-- ❌ Không tự đổi giá trị ở code rồi cập nhật ngược file này. Chiều là `Design/` → code ([`CLAUDE.md`](./CLAUDE.md) §5).
+### 9.1 Quy tắc ổn định bố cục (CLS = 0) — người dùng chốt
+
+**Trạng thái của một component không được làm đổi kích thước hay vị trí của component lớn liền kề.** ([ADR-0146](../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md) quyết định 6; phép đo tất định ở lưới giao diện, chênh 0px, tổng điểm `layout-shift` 0.)
+
+1. **Chiều cao cố định:** thanh công cụ của lưới cao `--core-layout-toolbar-height` ở **cả hai chế độ**; chế độ chọn chỉ đổi nội dung trong cùng khung.
+2. **Chỗ cho phần tử có điều kiện được giữ sẵn:** "Chọn tất cả N kết quả", chip "ở trang khác" và ghi chú nằm trong khung thanh công cụ; vùng cuộn của bảng giữ chỗ thanh cuộn (`scrollbar-gutter: stable`).
+3. **Lớp nổi không chiếm chỗ:** menu, popover, flyout, hộp xác nhận, toast đều nổi (`absolute`/`fixed`/top layer).
+4. **Bề rộng cố định ở chỗ hay đổi:** ô tìm rộng cố định (`--core-layout-toolbar-search-width`); nút số trang bề rộng cố định; cột `gian` là cột **duy nhất** co giãn theo khung.
+5. **Đổi theme không đổi hình học** (§8).
+
+### 9.2 Quy tắc hiệu năng giao diện ([ADR-0146](../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md))
+
+| Quy tắc | Giá trị |
+| --- | --- |
+| `backdrop-filter` | 🛑 Cấm ở mọi nơi trong Core |
+| Bóng | Tối đa 2 lớp mỗi `box-shadow`; không bóng trên từng hàng |
+| Chuyển động | Chỉ `transform`, `opacity` (§7) |
+| Cỡ trang lưới · DOM của lưới | Tối đa 100 · tối đa 3.000 phần tử |
+| Bundle | Không thêm gói; ngân sách `initial` giữ như hôm nay |
 
 ---
 
 ## 10. Cần chốt
 
-| # | Câu hỏi để ngỏ | Ai trả lời được |
-| --- | --- | --- |
-| 1 | Có làm chế độ tương phản cao (`forced-colors`) không? Hôm nay chỉ đặt mục tiêu AA. Chế độ cưỡng bức màu của Windows sẽ ghi đè toàn bộ bảng màu và cần một lượt kiểm riêng | Sau khi có màn hình thật để kiểm |
-| 2 | ~~`--layout-container-max` = 1440px hay rộng hơn?~~ **Đã đóng 2026-10-08 (người dùng chốt):** bỏ trần bề rộng của `main` và gỡ token; khối form và mô tả `PageHeader` giữ trần riêng `--layout-form-w` — §6.1, §11 | Đã trả lời |
-| 3 | Có khai token riêng cho mật độ (compact/comfortable) không? Hôm nay chỉ có một mật độ, đặc | Khi có yêu cầu thật |
-| 4 | `--dur-fast` có làm chuyển tiếp sơn màu thành **cộc** ở chỗ nào không? Lượt rà 2026-09-23 đã bác được rủi ro *giật* bằng cấu trúc — mọi chỗ ăn khoá thời lượng chung của thư viện đều là chuyển tiếp sơn màu, và một chuyển tiếp sơn màu ngắn đi thì có ít khung hình phải vẽ hơn chứ không nhiều hơn. Phần chưa trả lời được là thẩm mỹ, và nó là một câu hỏi khác hẳn: gọn quá tay thì nhịp đổi màu mất cảm giác liên tục. 🛑 Đừng đọc chữ "đã rà" thành "đã xong cả hai" | Một lượt rà giao diện khi FE chạy được — cần mắt người trên ứng dụng thật, không lượt đọc tĩnh nào thay được |
-| 5 | Nhịp `--dur-base` áp cho lớp nổi neo (§7 *Lớp nổi neo*) có **nặng tay** không? Các lớp nổi neo trước đây chạy nhịp mặc định của bản thư viện cũ, ngắn hơn hẳn; bậc mới đến từ vai chứ không từ một lần ai đó nhìn thấy chúng bung ra. Nếu nặng thì đường sửa là xem lại vai của các bậc ở §7, **không** phải khai một khoá riêng cho từng component — [`../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md`](../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md) §Hệ quả | Cùng lượt rà giao diện với câu 4 |
+| # | Câu hỏi | Đề xuất | Ai trả lời |
+| --- | --- | --- | --- |
+| 1 | Inter: nguồn tải, phiên bản ghim, đọc bảng `name`, đo dấu chồng (§3) | Làm cùng bộ sinh | Kiến trúc sư, `test-engineer` |
+| 4 | `ActionBar` dính đáy trang sửa, mang hành động kết thúc ([`Components/ActionBar.md`](./Components/ActionBar.md)); `windows` — macOS và `layout` — macOS: tránh hành động quan trọng ở thanh đáy, đáy cửa sổ | Giữ — trên web khung nhìn là cửa sổ, thanh dính luôn thấy; giữ thì thêm một hàng `luật web`. **Trạng thái 2026-11-16: mặc định theo đề xuất (giữ; chưa thêm hàng `luật web`), người dùng chưa duyệt riêng** — chưa là quyết định cuối. Cùng `Components/ObjectPage.md` *Cần chốt* 2 | Người dùng |
+| 5 | Màu `info` suy ra từ màu chủ đạo (§12.3), nên ô nhập trạng thái `info` có viền trùng viền focus; `color`: tránh một màu cho hai nghĩa | Bỏ viền màu ở trạng thái `info` của `FormField`, giữ cách suy ra màu. **Trạng thái 2026-11-16: mặc định theo đề xuất (bỏ viền màu `info`, giữ chữ và icon), người dùng chưa duyệt riêng** — chưa là quyết định cuối. Mã còn viền `info` cùng tông viền focus; ô vừa hôm nay vừa đã chọn của `Calendar` còn mở thật (`Calendar.md` *Cần chốt* 7) | Người dùng |
+| 6 | Số tab: [`Components/Tabs.md`](./Components/Tabs.md) cho hai đến bảy phần; `tab-views`: tránh quá sáu tab | Theo HIG — `Tabs.md` hạ trần một bậc. **Trạng thái 2026-11-16: mặc định theo đề xuất (hạ trần xuống hai tới sáu phần), người dùng chưa duyệt riêng** — chưa là quyết định cuối. Mô tả ở `Tabs.md`, `ObjectPage.md` còn ghi hai tới bảy cho tới khi người dùng duyệt | Người dùng |
+| 7 | Bề rộng hẹp nhất của phân trang bỏ ô chọn cỡ trang (§6.3); `layout`: giữ chức năng khi khung đổi cỡ | Giữ — ô chọn cỡ trang hiện lại khi khung rộng ra; giữ thì thêm một hàng `luật web`. **Trạng thái 2026-11-16: mặc định theo đề xuất (giữ; chưa thêm hàng `luật web`), người dùng chưa duyệt riêng** — chưa là quyết định cuối. | Người dùng |
+| 8 | Màu hàng xen kẽ của lưới (bảng dịch hàng 77); `lists-and-tables` — macOS: cân nhắc | Không dùng — vạch ngang đủ dõi hàng, hàng chọn dễ lẫn với dải xen kẽ. **Trạng thái 2026-11-16: mặc định theo đề xuất (không dùng), người dùng chưa duyệt riêng** — chưa là quyết định cuối. Câu hỏi gốc ở `Components/DataGrid.md` *Cần chốt* 13 | Người dùng |
+| 9 | Màu nhãn trường: nhãn `FormField` dùng `--core-color-text-subtle`, nhãn của `Switch`, legend `Checkbox`, `RadioGroup`, nhãn `Segmented`, `Search` dùng `--core-color-text-default` — cùng vai khác màu (bảng dịch hàng 7, 13) | Thống nhất `--core-color-text-subtle` qua token `--core-color-text-label` (§12.3) — khớp nhãn `FormField` đã duyệt, nơi dùng nhiều nhất. **Trạng thái 2026-11-17: mặc định theo đề xuất, người dùng chưa duyệt riêng** — chưa là quyết định cuối; đổi ý chỉ là đổi giá trị của `--core-color-text-label` | Người dùng |
+| 11 | Token tối khác bằng đúng nền lớp nổi (`--core-color-neutral-800`): `--core-color-bg-track` (đường trượt `Segmented`, `Tabs`), `--core-color-bg-muted` (rãnh `Progress`, nhãn đếm) — đặt trong hộp thoại, popover theme tối thì rãnh mất hình; và `--core-color-bg-placeholder` sáng bằng `--core-color-bg-canvas` (khối giữ chỗ đặt thẳng trên nền trang vô hình) | Thêm bậc `-raised` cho hai token đầu khi có nơi dùng thật trên lớp nổi, cùng cách của §12.3 2026-11-17; khối giữ chỗ sáng: chưa có đề xuất | Người dùng, `design-expert` |
+
+---
 
 ## 11. Lịch sử quyết định
 
 | Quyết định | Nội dung |
 | --- | --- |
-| Bảng màu khởi tạo | Tính từ công thức tương phản WCAG, không chọn bằng mắt. Mọi cặp chữ/nền đạt AA ở **cả hai** theme |
-| Có theme tối ngay từ đầu | Lệch dự án tiền nhiệm (chỉ một theme sáng). Thêm theme tối sau tốn hơn nhiều lần, vì phải rà lại từng component |
-| Ba bậc viền | Lệch dự án tiền nhiệm (hai bậc). Bậc `subtle` tách ra để không phải chọn giữa "vạch bảng quá đậm" và "viền card dưới chuẩn" |
-| Bốn nét font, không hơn | Ở dự án tiền nhiệm có khai nét không nạp, hai chỗ tưởng khác nhau render giống hệt |
-| Cỡ chữ khai bằng `rem` | Lệch dự án tiền nhiệm (`px`). `px` chặn tính năng phóng chữ của trình duyệt |
-| Viền lỗi của control nhập là `--color-danger-border` | Một token cho mọi control (`Input`, `AuthField`, `DatePicker`, `Check`, `FileUpload`); `--color-danger` dành cho chữ và icon |
-| Alpha đi qua biến kênh `*-rgb` | Cách duy nhất vừa giữ được token vừa tuân luật cấm `rgba()` literal |
-| Bảng màu biểu đồ — chốt là **có** | Khai ở §2.8: tám màu thứ tự cố định, dải mức độ, dải hai chiều, đều đã chạy qua phép kiểm bằng máy ở cả hai theme. Cách vẽ khai ở [`Components/Chart.md`](./Components/Chart.md) |
-| `Chart` là component bọc PrimeNG | Dạng `line` dùng component biểu đồ của PrimeNG; bốn dạng còn lại vẽ bằng HTML/CSS trong cùng lớp bọc. Cái giá: `line` vẽ canvas, không tự kế thừa token và không để lại gì cho trình đọc màn hình — bù bằng bảng số liệu bắt buộc ở [`Components/Chart.md`](./Components/Chart.md) |
-| Bề rộng `Dialog` và `AuthCard` là token | Ba bậc `--layout-dialog-w-*` ở §6.1 lấy đúng ba bề rộng của `Dialog`. `AuthCard` không có giá trị riêng: `--layout-auth-w` là bậc `sm`, `--layout-auth-w-wide` là bậc `md` — hai khung căn giữa dùng một thang, không đẻ bậc mới |
-| Bề rộng form trong trang là bí danh | `--layout-form-w` trỏ bậc `md` của `Dialog`, bậc dành cho form thông thường. Form trong trang không có giá trị riêng — cùng thang với hộp thoại và khung xác thực, không đẻ bậc mới |
-| `--chart-1` ở theme tối **khác** `--color-brand` tối | Màu thương hiệu tối `#6ba1f0` có độ sáng 0,705, vượt dải cho phép của mark trên nền tối. Hạ một bậc thành `#3987e5`. Hai token cố ý khác nhau — xem §2.8 ràng buộc 1 |
-| Thêm bậc `hover`/`active` cho `danger` | Hai spec `Button` và `IconButton` đã khai trạng thái hover cho biến thể `danger` trong khi token chưa tồn tại. Khai ở §2.5. Ba vai trạng thái còn lại cố ý **không** có bậc hover |
-| Cặp bề mặt đảo cho `Tooltip` | Tooltip là lời chú, không phải mặt giấy để thao tác. Đảo màu thay cho thêm một đường viền nữa. Bề mặt duy nhất trong hệ được phép đảo — §2.6 |
-| Điểm ngắt là biến SCSS `$bp-*` | `var()` không đọc được trong điều kiện `@media`. Giá trị vẫn chỉ quyết ở §6.3; `_spacing.scss` là nơi áp |
-| Cỡ icon chuyển từ `Icons.md` sang đây | Bốn giá trị px sống ở hai nơi trong khi file này tự khai là nơi duy nhất giữ px thật. Nay có mốc `— định nghĩa gốc` ở §6.2 và một dòng trong [`../OWNERSHIP.md`](../OWNERSHIP.md) |
-| `--tree-indent` khai bằng `px` | Nó là hình học của khung, không phải của chữ — cùng lý do với bo góc. 20px là biên hai đầu, xem §6.1 |
-| Thang trung tính sáng nhạt đi một bậc | `bg` `#eef1f6` → `#f4f6fa`, `surface-2` `#e2e8f0` → `#eef1f6`, `surface-3` `#d5dde8` → `#e2e8f0`, `border-subtle` `#dbe1ea` → `#e4e9f0`. Thứ làm giao diện nặng là dải nền `th` và viền, không phải nền trang — nên cả thang nhấc lên cùng lúc, không chỉnh lẻ. Lý do đầy đủ và các phương án đã loại: [`../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md`](../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md) |
-| Viền chỉ nhạt được tới `#7f8da3` | `border` `#7c8ba3` → `#7f8da3`. Ngưỡng chặn là **`border` trên `bg`**, không phải trên `surface`: nhạt thêm một bậc thì viền `Card` còn 2.99:1 và vi phạm SC 1.4.11. Biên do phép đo đặt, xem §2.3 |
-| Theme mặc định là `light`, không theo hệ điều hành | Ứng dụng quản trị dùng cả ngày trong phòng sáng; cờ `prefers-color-scheme` của máy là tín hiệu yếu. Cái giá và điều kiện chấp nhận ở §8, quyết định đầy đủ ở [`../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md`](../adr/0018-thang-trung-tinh-sang-va-theme-mac-dinh.md) |
-| Kích thước lớp nổi và vòng tròn `EmptyState` là bí danh | `Drawer`, `Toast`, `Tooltip`, lớp nổi thả xuống mượn thang `--layout-*` (§6.1); vòng tròn nền icon mượn `--sp-*` (§6.2). Không bậc mới nào được đẻ — năm chỗ từng giữ số thô nay trỏ về thang có sẵn |
-| Thêm bậc `--dur-loop` | Thang §7 dừng ở `--dur-slow`, dành cho chuyển tiếp một lần; chỉ báo loading lặp cần thời lượng dài hơn hẳn. Việc thêm bậc do người dùng duyệt 2026-09-15; giá trị 5 × `--dur-slow` = `1600ms` chọn để giữ là bội của thang |
-| Bỏ "hiện/ẩn tooltip" khỏi ô *Dùng ở đâu* của `--dur-fast` | **Giá trị `120ms` không đổi**; chỉ ví dụ dùng bị gỡ. [`Components/Tooltip.md`](./Components/Tooltip.md) chốt 2026-09-23 rằng thời lượng hiện/ẩn của tooltip do thư viện quyết, không đọc CSS — nên token này không tới được chỗ đó và ví dụ cũ là một tuyên bố sai. 🛑 Các ví dụ dùng còn lại ở §7 **chưa được đối chiếu với thư viện đang cài**, đừng đọc chúng như đã kiểm |
-| `--layout-tooltip-w-max`, `--layout-popover-h-max` về giá trị riêng | `var(--layout-sidebar-w)` → `240px`, `var(--layout-dialog-w-sm)` → `420px`. Số không đổi; bỏ bí danh vì hai trần này không có lý do đổi cùng sidebar hay hộp thoại — bí danh theo số trùng là phụ thuộc ngầm (§6.1) |
-| Token tầng 3 theo component khai ở §6.5 | Số px riêng của `Chart`, `FileUpload`, `ProgressBar`, `Stepper`, `Timeline` sống một chỗ, spec chỉ trỏ tên. `Timeline` không đọc token của `Stepper` (§1 luật cứng) — nó có bí danh riêng trỏ sang, khai tại §6.5 |
-| Ô *Dùng ở đâu* của `--dur-base` nhận thêm lớp nổi neo | **Không giá trị nào đổi**; `200ms` và `120ms` giữ nguyên. Ba lớp nổi ở [`Components/Menu.md`](./Components/Menu.md), [`Components/DatePicker.md`](./Components/DatePicker.md), [`Components/Autocomplete.md`](./Components/Autocomplete.md) nối về bậc này thay vì bậc `--dur-fast` mà con số mặc định của thư viện đang trùng. Chọn theo vai giữ cho `--dur-fast` thuần sơn màu; treo ba lớp nổi lên nó là cho nó một vai `transform`/`opacity` thứ hai. Cái giá — ba component bung và thu chậm hơn hôm nay — người dùng duyệt 2026-09-23; câu hỏi thẩm mỹ còn mở ở §10 câu 5. Quyết định đầy đủ: [`../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md`](../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md) |
-| Ngoại lệ có tên của luật *chỉ animate `transform` và `opacity`*: pha ra của `Toast` | Luật §7 không đổi cho mọi chỗ khác. Pha ra của `Toast` được gập chiều cao bằng thuộc tính bố cục vì spec của nó đòi những toast còn lại trượt lên, và chỉ `transform`, `opacity` thì không làm được nếu không đo bằng JavaScript — chấp nhận một lệch về hiệu năng, giới hạn ở ngăn chứa tối đa ba toast, thay vì một chuyển động loại 3 mà không nửa giảm chuyển động nào với tới. Chọn ghi lệch thay vì đòi đè keyframes vì [ADR-0123](../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md) quyết định 1 giữ keyframes của thư viện. `design-expert` quyết 2026-11-06 khi thi công phần `docs/Design/` của ADR đó; người dùng chưa duyệt riêng |
-| `prefers-reduced-motion` thi hành bằng khối CSS toàn cục, không provider (2026-11-06, người dùng chốt) | Cũ: hai nửa — khối CSS toàn cục cộng nửa provider, bộ chạy rỗng chọn một lần lúc khởi động khi cờ bật ([ADR-0080](../adr/0080-nua-provider-giam-chuyen-dong-nap-luoi-va-song-o-core.md)); cái giá *hai nửa lệch nhau khi cờ đổi giữa phiên* người dùng đã chấp nhận khi chốt. Mới: khối CSS toàn cục là lớp chính, `safe` mặc định của thư viện là lớp phụ cho component PrimeNG; app không khai provider hoạt ảnh nào; loại 2 không lớp nào phủ và không được đặt — §7. Vì sao: từ PrimeNG 21 không component nào của thư viện chạy bằng bộ chạy của Angular, nên nửa provider không còn thay gì trên màn hình. Cái giá: giảm chuyển động không còn dòng mã nào của app chịu trách nhiệm và không máy nào canh — luật F63 mang `🕳️`; ba giới hạn của `safe` ở §7. Quyết định đầy đủ: [ADR-0124](../adr/0124-go-nua-provider-hoat-anh-giam-chuyen-dong-dua-vao-css-toan-cuc-va-safe-f39-het-ap-dung.md) |
-| Bộ chuyển động của lớp nổi neo có một chủ: §7 (2026-11-06, người dùng chốt) | **Không giá trị nào đổi.** Cũ: spec `Menu`, `Autocomplete`, `DatePicker` mỗi spec giữ quyền đặt thời lượng và đường cong bung/thu ([ADR-0075](../adr/0075-ba-component-lop-noi-vao-nhom-b-va-bac-thang-chon-theo-vai.md) quyết định 1, phần phân loại), ba spec chép cùng một bộ ba giá trị; ô chọn số dòng của `Pagination` nhận bộ đó mà không spec nào nói. Mới: §7 *Lớp nổi neo* là nơi duy nhất quyết, ô *Dùng ở đâu* của `--dur-base`, `--ease-decelerate`, `--ease-accelerate` viết theo vai; bốn spec trỏ về. Vì sao: bộ giá trị áp bằng một khối đè trên lớp pha chung của mọi lớp nổi neo ([ADR-0123](../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md) quyết định 4), nên nhiều spec cùng quyết là nhiều nguồn cho một giá trị. Câu chữ hình dạng đổi theo keyframes thư viện giữ nguyên (ADR-0123 quyết định 1): *mờ dần* thành *mờ dần kèm co giãn nhẹ* |
-| Ô nhập chữ: một đường biên thay cho vòng + viền (2026-10-05, người dùng chốt) | **Không giá trị token nào đổi, không token mới.** Cũ: ô nhập dùng vòng `--color-focus` cách ô 2px **và** viền chuyển `--color-brand` — [`Components/Input.md`](./Components/Input.md) gọi đó là "vòng cho bàn phím, viền cho chuột"; ô đang lỗi nhận focus và trạng thái tự điền không ai khai. Mới: một đường biên theo hai trục — hợp lệ có focus `--border-w-strong` `--color-text`, lỗi có focus `--border-w-accent` giữ `--color-danger-border`; không vòng ngoài, không `--color-focus`; nền tự điền giữ `--color-surface` — §2.6 *Ô nhập chữ*. Vì sao: trình duyệt khớp `:focus-visible` ở ô nhập chữ cả khi bấm chuột, nên hai dấu hiệu luôn hiện cùng lúc; người dùng phản ánh vòng đỏ lồng vòng xanh và nền xanh nhạt lạ ở màn đăng nhập, rồi chọn kiểu "viền tối, không xanh" và giữ màu lỗi khi focus. Cái giá: không đạt trọn SC 2.4.13 (mức AAA), số ở §2.6 |
-| Khe nhãn → ô nhập là `--sp-4` ở mọi form (2026-10-05, người dùng chốt) | `--sp-5` → `--sp-4` ở bảng §4; quy tắc 2 của §4 nới nhóm "cùng nhóm" tới `--sp-4`. Vì sao: bảng §4 cũ gán `--sp-5` trong khi quy tắc 2 cùng mục nói cùng nhóm chỉ tới `--sp-3`, và code đi theo cả hai phía (`FormRow` một bậc, `AuthField` một bậc khác). Với `--sp-4`, nhãn cách ô của nó 8px còn khe giữa hai trường là 16px (`--sp-6`) — gấp đôi, đủ để nhãn đọc là của ô bên dưới; 8px cũng là khoảng nhãn → ô quen thuộc ở các bộ form phổ biến |
-| `Footer` của khung xác thực nằm trong khung nhìn (2026-10-06, người dùng chốt) | **Không token nào đổi, không token mới.** Cũ: vùng `main` của [`Components/AuthCard.md`](./Components/AuthCard.md) tự cao `100dvh`, `Footer` xếp sau nó — nên `Footer` luôn nằm dưới mép khung nhìn và trang luôn cuộn thêm đúng bằng chiều cao `Footer`. Mới: một cột cao **tối thiểu** `100dvh` gồm `main` và `Footer`; `Footer` ở đáy cột, trang chỉ cuộn khi khung nhìn thấp hơn nội dung; ngưỡng cuộn tính theo nội dung, không phải một con số px — [`Components/AuthCard.md`](./Components/AuthCard.md) §Responsive. Áp cho mọi màn dùng khung xác thực. Vì sao: chân trang thấy được ngay mà không có thanh cuộn thừa — thông lệ của các trang đăng nhập phổ biến; `Footer` vẫn thuộc luồng cuộn, không `position: fixed`, đúng quyết định chung ở [`Components/Footer.md`](./Components/Footer.md) §Khi nào dùng |
-| Liên kết phụ của khung xác thực (2026-10-06) | **Không token nào đổi.** Hai luật component đổi theo màn đăng nhập hai chế độ của [ADR-0116](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md). (1) Ngoại lệ *thẻ `<a>` mượn hình thức nút* ở [`Components/Button.md`](./Components/Button.md) §Khi nào dùng nhận thêm chỗ thứ tư: liên kết phụ đứng riêng dưới form của `AuthCard`, chỉ biến thể `ghost`. Vì sao: liên kết chuyển chế độ là điều hướng nên phải là `<a>`, và khu Design không có component liên kết riêng; một liên kết chữ đứng riêng chỉ có ở chỗ này nên không đẻ component mới. (2) Thứ tự Tab ở [`Components/AuthCard.md`](./Components/AuthCard.md) §Accessibility: cũ — ô nhập → liên kết phụ → nút chính; mới — ô nhập → nút chính → liên kết phụ. Vì sao: dòng cũ ngược với thứ tự vùng của chính tệp đó (form, trong đó có nút chính, đứng trước liên kết phụ); thứ tự Tab phải theo thứ tự đọc |
-| Thẻ `<a>` mượn hình thức nút thành `a[app-button]` (2026-10-06, người dùng chốt Q62) | Thay ngoại lệ *thẻ `<a>` mượn hình thức nút* ở dòng liền trên: liên kết dùng chính `Button` qua selector `a[app-button]`, không còn lớp nút gắn tay lên `<a>`. Dòng cũ giữ nguyên làm lịch sử; chi tiết ở [`Components/Button.md`](./Components/Button.md) §Liên kết mang hình thức nút |
-| Hover của ô nhập chữ không đổi viền (2026-10-06, người dùng chốt) | **Không token nào đổi, không token mới.** Cũ: dòng `hover` của §2.6 *Ô nhập chữ* chỉ nói "chỉ áp khi ô không có focus", hình thức để spec component khai; [`Components/Input.md`](./Components/Input.md) và [`Components/AuthField.md`](./Components/AuthField.md) khai "viền đậm thêm một bậc", [`Components/TreeSelect.md`](./Components/TreeSelect.md) khai viền `--color-border-strong` "đậm thêm". Mới: ô hợp lệ hover chỉ đổi con trỏ sang `text`, viền giữ `--border-w` · `--color-border-strong`; ô đang lỗi hover không đổi gì, giữ `--border-w-strong` · `--color-danger-border`; ô có focus giữ đường biên focus — §2.6. Vì sao: thang trung tính không có bậc viền nào đậm hơn `--color-border-strong` (§2.3), nên "đậm thêm một bậc" không thi công được — code đặt lại đúng màu nghỉ; và khối hover đè viền lỗi là lỗi người dùng báo 2026-10-06, lỗi 7 ở [ADR-0117](../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md) §Bối cảnh |
-| Phần tử nào dùng họ font nào (2026-10-06, người dùng chốt) | **Không token nào đổi.** Cũ: §3.1 chỉ khai giá trị hai token, không nói phần tử nào dùng token nào. Mới: mọi phần tử hiển thị chữ dùng `--font-sans`, kể cả `button`, `input`, `select`, `textarea`; `--font-mono` chỉ cho chữ đơn cách — §3.1. Vì sao: trình duyệt không cho bốn phần tử biểu mẫu kế thừa họ font của trang; nhãn nút chính ở màn đăng nhập đã rơi về font hệ thống, lỗi 8 ở [ADR-0117](../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md) §Bối cảnh |
-| Khoá dịch không hiện ra thành chữ (2026-10-06, người dùng chốt) | **Không token nào đổi.** Thêm một dòng ❌ ở §9. Cũ: khu Design chỉ đòi mỗi câu có khoá i18n ([`Templates/Screen.md`](./Templates/Screen.md) mục *Câu chữ*), chưa dòng nào cấm khoá hiện ra thành chữ. Vì sao: làm nguồn cho nhánh *chuỗi mang hình khoá dịch* của phép đo A2 ở [ADR-0117](../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md) — phép đo chưa có dòng spec làm nguồn thì không bật |
-| Bỏ trần bề rộng `main` (2026-10-08, người dùng chốt) | `--layout-container-max` `1440px` → **gỡ token** khỏi §6.1. Vì sao: màn chính của Core là bảng dữ liệu; trần 1440px để lại hai dải trống trên màn rộng trong khi bảng nhiều cột thiếu chỗ — câu hỏi mở §10 câu 2. Thứ cần trần vì lý do đọc đã có trần riêng `--layout-form-w`; `Footer` — nơi dùng thứ hai của token — chuyển xuống đáy `Sidebar` cùng ngày. Cái giá: ở màn ≥ `$bp-xl`, bảng ít cột trải rất rộng; chấp nhận vì bảng đọc theo cột, không theo dòng văn |
-| Thêm `--toolbar-search-w-max` = `360px` (2026-10-08, người dùng chốt) | Token mới ở §6.5. Cũ: ô tìm co giãn hết phần còn lại của hàng `Toolbar`. Mới: trần `360px` từ `$bp-md`, dưới ngưỡng đó trải hết hàng. Vì sao: hàng `Toolbar` nay gánh thêm nút lọc và nút chính của màn; một ô tìm rộng vô hạn đẩy chúng ra tận mép và đọc như một thanh địa chỉ. Cách chọn số: §6.5 |
-| Thêm `--data-table-scroll-h-min` = `280px` (2026-10-08, người dùng chốt) | Token mới ở §6.5. Cũ: [`Components/DataTable.md`](./Components/DataTable.md) §Kích thước chỉ nói "tối thiểu đủ chỗ cho vài dòng", không có con số. Mới: sàn `280px` cho vùng cuộn khi khối danh sách lấp chiều cao còn lại; màn thấp hơn mức đó thì `main` cuộn. Vì sao cần sàn: chỉ thân bảng cuộn, nên trên màn thấp bảng có thể co còn một hai dòng mà không gì báo. Cách chọn số: §6.5 |
-| Khung ứng dụng và màn danh sách (2026-10-08, người dùng chốt) | **Không token màu nào đổi.** Bảy thay đổi, nguồn sống ở từng file: (1) khung cao đúng `100dvh`, `main` là vùng cuộn dọc; màn danh sách lấp đúng chiều cao nên chỉ thân bảng cuộn — [`Screens/00-khung-ung-dung.md`](./Screens/00-khung-ung-dung.md), [`Templates/ListScreen.md`](./Templates/ListScreen.md) §4; (2) `Footer` chuyển xuống đáy `Sidebar` — [`Components/Footer.md`](./Components/Footer.md), [`Components/Sidebar.md`](./Components/Sidebar.md); (3) `Topbar` bỏ tiêu đề tuyến — [`Components/Topbar.md`](./Components/Topbar.md); (4) màn danh sách: `PageHeader` chỉ còn tiêu đề và mô tả, nút chính sang đầu phải `Toolbar` — [`Components/PageHeader.md`](./Components/PageHeader.md), [`Components/Toolbar.md`](./Components/Toolbar.md); (5) `Toolbar` + `DataTable` + dải phân trang chung một khung viền `--color-border-strong`, vạch ngăn `--color-border-subtle` — [`Components/DataTable.md`](./Components/DataTable.md); (6) có từ một trường lọc thì luôn là nút lọc mở [`Components/FilterPanel.md`](./Components/FilterPanel.md) trong `Drawer` — bỏ ngưỡng "1–2 trường nằm thẳng trong dải"; (7) cột hành động dùng chung của `DataTable`, hiện khi rê chuột hoặc có focus trong dòng. Vì sao: người dùng soát giao diện màn danh sách và chọn trọn bộ đề xuất của lượt điều tra 2026-10-08 |
-| Ngoại lệ điểm ngắt cho TypeScript (2026-10-08, kiến trúc sư chốt luật F58) | **Không giá trị `$bp-*` nào đổi.** §6.3 nhận một ngoại lệ có tên cho câu "không file nào khác khai lại con số": TypeScript đọc điểm ngắt từ đúng một tệp, `diem-ngat.ts`. Vì sao: `matchMedia` cần điểm ngắt mà điều kiện `@media` của SCSS không đưa sang được TypeScript, và review FE vòng 1 thấy ba component tự khai lại mỗi chỗ một kiểu. Luật và hình dạng tệp: [`../quy-uoc/fe-ui-conventions.md`](../quy-uoc/fe-ui-conventions.md) §7.1; quyết định: [`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md), dòng 2026-10-08 "Điểm ngắt trong TypeScript" |
-| Ghi `--data-table-scroll-h-floor` vào §6.5 (2026-10-09, người dùng chốt) | **Không giá trị nào đổi, không số mới.** Biến đã chạy trong mã từ 2026-10-08 nhưng chưa có dòng nào trong file này. Nó là biến tầng 3 duy nhất mà một tệp ngoài component ghi lên, và cố ý không khai ở `:root` — khai ở đó thì mọi bảng có sàn, kể cả bảng con trong màn cuộn. Ghi ra để màn danh sách mới không tự đặt một giá trị khác và bẻ sàn vùng cuộn |
+| Nguồn hình thức (2026-11-13, người dùng chốt; [ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md)) | Fiori Horizon + NXT → ngôn ngữ iOS đơn giản tự dựng. Vì sao: người dùng xem bản xem trước và chốt; không thư viện UI |
+| Nguồn giá trị token (2026-11-13; [ADR-0144](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md)) | Bảng ánh xạ JSON của công cụ chép → bảng Markdown máy đọc ở §12. Vì sao: luật D30 — giá trị chỉ ở `DESIGN.md` |
+| Màu chủ đạo (2026-11-13, người dùng chốt) | `#0070f2` (Horizon) → `#2563eb`, chữ `#ffffff`; tối `#3b82f6`, chữ `#0a0a0a` — tính tương phản ở §12.6 |
+| Phông (2026-11-13, người dùng chốt) | Plus Jakarta Sans 14px → Inter 13px; ngoại lệ pháp lý `phong` hết |
+| Mật độ (2026-11-13, người dùng chốt) | Horizon Compact → gọn: control 32/28, hàng 32, thanh trên 42, thanh công cụ 44, menu bên 212/56; không mật độ thoải mái |
+| Cỡ icon (2026-11-13) | `sm` 16 · `md` 20 · `lg` 24 → 14 · 15 · 20, thêm `xs` 11 và nét 1.75. Vì sao: số đo trong bản xem trước |
+| Giảm chuyển động, chỉ báo bận (2026-11-16, người dùng chốt) | Thêm `--core-motion-loop-duration-reduced` (`--core-duration-1200`, dùng lại bậc có sẵn): `-loop` 700ms → 1200ms khi giảm chuyển động. Vì sao: §7 đòi chậm lại, bảng chưa có giá trị; tên ngoài tiền tố `-duration-` để bộ sinh không đưa nó về 0 |
+| Tính lại tương phản trên nền thật (2026-11-16) | axe đo nhãn thành công trên nền trang 4.28 trong khi bảng ghi 4.72: bảng chỉ tính trên bề mặt, e2e đặt trên nền trang, lớp nổi. Tính lại bằng bộ giải bí danh, `mix`, alpha chồng lớp; thêm cặp trên nền trang và lớp nổi; chỉnh `--core-color-red-700` `#d60015` → `#ba0012`, `red-400` `#ff6b6b` → `#ff9999`, `green-700` `#1f7a3a` → `#1e7638`, `amber-700` `#9a5b00` → `#955800`, `text-link` tối 90% → 87%. Không ngoại lệ mới cho cặp có chữ |
+| Tab theo bản xem trước (2026-11-16, người dùng chốt) | Tab dùng đường trượt + núm như segmented; thêm cặp `bg-thumb` / `bg-track` ở §12.6 và ngoại lệ 6 ở §12.7 (không đạt 3, giữ như các cặp không-chữ đã có) |
+| Nguồn nguyên tắc hình thức (2026-11-16, người dùng chốt; [ADR-0153](../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md)) | Ngôn ngữ iOS đơn giản tự dựng → Apple HIG phần Components, dịch sang web; thêm danh sách luật web §1.1 và bảng dịch §1.2. Vì sao: một chuẩn ngoài đọc được từng trang thay cho chuẩn tự đặt. Giá trị token không đổi |
+| Luật web và điểm va HIG (2026-11-16, người dùng chốt) | Duyệt LW1–LW12; thêm LW13. Giữ: bộ chọn theme (LW5), ô tìm đầu thanh công cụ, phân trang ở đáy lưới, focus ô tìm lúc vào màn (LW13), nút `danger` ở hộp xác nhận (LW1). Theo HIG: icon mục đang chọn của menu bên màu nhấn, dấu `…` cuối nhãn mở hộp thoại hay cần nhập thêm. Vì sao: ADR-0153 quyết định 9 — người dùng chốt từng điểm va |
+| Sáu ngoại lệ tương phản không phải chữ (2026-11-16, người dùng chốt) | Chưa mang mã lý do → ngoại lệ có tên của luật web LW3; §10 câu 2 đóng. Vì sao: ADR-0153 câu hỏi mở 2 — không thêm mã thứ năm cho bảng ngoại lệ |
+| Ba ngoại lệ `nghiep-vu` và điểm va HIG còn lại (2026-11-16, người dùng chốt) | Duyệt giữ hành vi hiện tại: `Combobox` chỉ chọn từ danh sách, ô nhập `DatePicker` cố định `dd/mm/yyyy` mọi ngôn ngữ (hiển thị ngày ở chỗ khác theo `LOCALE_ID`), `Filter` bấm ngoài hay `Esc` bỏ bản nháp. Dấu `…` chỉ cho nút **có chữ** mở hộp nhập hay chọn, không cho nút chỉ-icon và hộp xác nhận (hàng 42); nút chỉ-icon do nơi dùng tự gắn `coreTooltip` (hàng 43). Khung lưới chỉ bóng như `Card`, tay cầm đổi cỡ cột chỉ hiện khi rê hay focus — ghi ở `DataGrid.md`. Chỗ giữ lỗi hộp xác nhận cao một dòng chữ. Các điểm còn lại mặc định theo đề xuất, người dùng chưa duyệt riêng (§10 câu 4 tới 8). Vì sao: người dùng chốt từng điểm va (ADR-0153 quyết định 9) |
+| Luật web LW14 và năm hàng bảng dịch mới (2026-11-16, người dùng giữ trễ hiện một giây) | Thêm LW14 *tránh nhấp nháy khi tải nhanh* (§1.1) và hàng 75; thêm hàng 76 (vị trí công tắc, ô tick, nút chọn), 77 (màu hàng xen kẽ), 78 (thanh menu), 79 (chấm trang), 80 (menu lẫn lựa chọn và lệnh). Vì sao: trễ hiện một giây là điểm `loading` khác hiện trạng đã chốt 2026-11-11; năm hàng kia là điểm HIG mà spec nêu chưa có hàng. Một dòng ở `../adr/nhat-ky-quyet-dinh.md` cho LW14 là việc của kiến trúc sư, ngoài phạm vi `docs/Design/` |
+| Lớp nổi theme tối — bậc `-raised` (2026-11-17, người dùng chốt) | Nút xám, ô nhập, khối giữ chỗ trên lớp nổi đọc `-bg-subtle`, `-bg-input`, `-bg-placeholder` (tối `--core-color-neutral-800`, trùng nền lớp nổi, 1.00) và mục rê đọc `-bg-surface-hover` (tối `--core-color-neutral-850`, tối hơn nền lớp nổi) → thêm `--core-color-bg-subtle-raised`, `-bg-subtle-raised-hover`, `-bg-input-raised`, `-bg-placeholder-raised`, `-bg-surface-raised-hover`: tối `--core-color-neutral-700` (rê nút `-600`), sáng cùng giá trị bậc thường. Màu lớp nổi không đổi. Vì sao: kiểm HIG 2026-11-16 (`dark-mode`) — nút Huỷ, ô nhập, vòng icon `ask`, skeleton mất hình trong hộp thoại, dải rê menu "lõm". Không thêm giá trị nguyên thuỷ. Vế lớp nổi của ngoại lệ 1, 5 ở §12.7 |
+| Vòng focus theme tối (2026-11-17, theo luật người dùng chốt 2026-11-13 *sửa chữ và vòng focus, giữ nền và viền*) | `--core-focus-ring-color` tối `--core-color-blue-500-a80` (alpha 0.80) → `--core-color-blue-500` đặc; gỡ nguyên thuỷ `--core-color-blue-500-a80` không còn ai đọc. Theme sáng giữ. Vì sao: cặp vòng focus trên lớp nổi chưa từng tính — 2.92 trên nền lớp nổi, 2.47 trong mục rê của lớp nổi, 2.92 cạnh ô nhập, nút xám; sau chỉnh mọi nền tối ≥ 3.08 (§12.6). Vòng focus không có ngoại lệ (LW1, LW3) |
+| Ô chỉ đọc (2026-11-17, người dùng chốt) | `--core-color-bg-input-readonly` cùng giá trị `-bg-input` → trong suốt, ranh giới viền nét đứt `--core-color-border-input-readonly`; kiểu nét là từ khoá CSS ở component. Vì sao: ô chỉ đọc trông y hệt ô sửa được (kiểm HIG F1). Ngoại lệ 7 ở §12.7 |
+| Nút số trang (2026-11-17, người dùng chốt) | `--core-pagination-item-width` `2.5rem` → `2rem`, bằng `--core-size-control-md`. Vì sao: 40 lấy từ một khai báo bị đè của bản xem trước, nút trông rộng (kiểm HIG P3; `Components/Pagination.md` *Cần chốt* 4) |
+| Icon mục menu bên không chọn (2026-11-17, người dùng chốt) | Điểm va chưa chốt (§10 câu 3) → xám `--core-color-icon-subtle`; mục đang chọn giữ `--core-color-icon-primary`. Không thêm token: mặc định `--core-sidenav-item-icon` của mã đã là `--core-color-icon-subtle`. Vì sao: màu nhấn chỉ nói *đang chọn* (bảng dịch hàng 12, 64) |
+| Nhãn trường (2026-11-17, mặc định theo đề xuất) | Hai màu nhãn trong cùng form → thêm `--core-color-text-label` trỏ `--core-color-text-subtle`. Vì sao: kiểm HIG N1; người dùng chưa duyệt riêng — §10 câu 9 |
+| Độ dày nét icon dùng làm viền CSS (2026-11-17, `design-expert` theo lời giao) | `--core-size-icon-stroke` (`1.75`, không đơn vị) đọc trần trong `border-*` của `Checkbox`, ô chọn `DataGrid` — khai báo hỏng, dấu tick không vẽ (kiểm HIG C1) → giữ token không đơn vị, nơi vẽ nét bằng viền dùng `calc(1px * var(--core-size-icon-stroke))` như `BusyIndicator` (§6.2). Vì sao không thêm token có đơn vị: hai token cùng một số sẽ trôi nhau; bộ sinh chỉ nhận `px` cho nhóm `border-width`; `Icon` đọc số không đơn vị vào `stroke-width` và ca kiểm của nó ghim dạng đó, đổi đơn vị là đổi cả `Icon` |
+| Focus kiểu macOS (2026-11-17, người dùng chốt: *giống macOS — mỏng mờ khi click, rõ khi dùng phím*) | Vòng focus `--core-focus-ring-width` 3px → 2px, và bỏ `--core-border-width-3` (hết chỗ dùng), chỉ vẽ ở `:focus-visible` (bấm chuột không hiện vòng với nút, ô tick, công tắc, segmented, tab, mục menu, liên kết, hàng lưới); ô nhập (FormField, Search, Combobox, DatePicker, ValueHelp, ô số trang) khi focus bằng chuột hay phím: viền `--core-color-border-input-focus` 1px + quầng `--core-focus-halo-width` (2px) màu `--core-color-border-input-focus-halo` (nền chủ đạo 30% sáng / 35% tối, trong suốt phần còn lại) thay vòng đặc 3px; khung không đổi cỡ. Vì sao: người dùng phàn nàn viền xanh 3px quá dày khi click chọn ô tìm, ô nhập, nút; HIG `focus-and-selection` — macOS vẽ vòng quanh ô văn bản, ô tìm và chỉ vẽ cho control khi bật điều hướng bằng bàn phím (§1.2 hàng 28, 29). LW1 vẫn đúng: người dùng bàn phím thấy vòng 2px đặc ≥ 3:1 ở mọi control bấm được, và viền 1px ≥ 3:1 + nền sáng ở ô nhập (§12.6, §12.7 mục 8) |
+| Nhãn nút chính "Thêm mới" (2026-11-17, người dùng chốt) | Nút chính của `Toolbar` ở ba màn danh sách: "Thêm người dùng…", "Thêm vai trò…", "Tạo đơn vị…" → "Thêm mới", không `…`; hàng 42 thêm một ngoại lệ có tên (loại giữ `dịch`, không thêm luật web). Vì sao: người dùng tự kiểm màn Người dùng — ba nhãn khác nhau cho cùng một việc; hộp thoại mở ra đã nêu đối tượng ở tiêu đề. Mục khác giữ `…` |
+| Vòng focus trên bề mặt đảo (2026-11-17, người dùng chốt) | Chưa có vòng focus riêng cho bề mặt đảo → thêm `--core-focus-ring-color-inverse`, cả hai theme trỏ `--core-color-blue-500`, không thêm nguyên thuỷ. Vì sao: toast ở lại có nút trên `--core-color-bg-inverse`; `--core-focus-ring-color` sáng (`blue-600-a80`) chỉ đạt 2.55 trên nền đó, token mới đạt 4.62 sáng, 3.29 tối (§12.6). Phương án dùng `--core-color-text-inverse` làm vòng bị loại vì vòng sẽ khác màu mọi nơi khác ([`Components/Toast.md`](./Components/Toast.md) *Cần chốt* 6) |
+| Toast bốn tone, góc phải dưới (2026-11-18, người dùng chốt) | Toast bề mặt đảo `--core-color-bg-inverse`, đáy giữa, chỉ thành công, thông tin → thẻ nền nhạt `--core-color-bg-<tone>-subtle` trên `--core-color-bg-surface-raised`, viền trái `--core-color-border-<tone>`, icon `--core-color-icon-<tone>`, bốn tone, góc phải dưới, không nút ×, mọi toast tự tắt; không thêm token ngữ nghĩa; `--core-dialog-icon-size` `2.5rem` → `2.75rem` (vòng icon của hộp xác nhận, hộp thông báo, theo bản xem trước PA 2). Vì sao: người dùng chốt sau bản xem trước 2026-11-18; `--core-focus-ring-color-inverse` hết nơi dùng ở toast — `Components/Toast.md` *Cần chốt* 9 |
+| Bóng, hiệu năng (2026-11-13; [ADR-0146](../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md)) | Bóng Horizon → hai lớp nhẹ; cấm `backdrop-filter`; chỉ `transform`/`opacity` |
+
+---
+
+## 12. Bảng token
+
+### 12.1 Cách đọc bảng — khuôn cho bộ sinh
+
+Hai bảng Markdown giữa các cặp dấu mốc HTML, mỗi tầng một bảng; dòng đầu là tiêu đề, dòng hai là phân cách, mỗi dòng sau là một token. Tên và giá trị trong dấu backtick. Bộ sinh **dừng** khi: không thấy dấu mốc; bảng 0 hàng; tên trùng; giá trị ngữ nghĩa trỏ tên không có hoặc bí danh quay vòng; token `color-*`, `elevation-*`, `focus-ring-color` thiếu giá trị tối; token khác có giá trị tối; khai báo bóng quá 2 lớp; giá trị ngoài cú pháp.
+
+| Tầng | Dấu mốc | Cột | Cú pháp giá trị |
+| --- | --- | --- | --- |
+| Nguyên thuỷ | `<!-- token:nguyen-thuy:bat-dau -->` … `<!-- token:nguyen-thuy:ket-thuc -->` | tên · giá trị · ghi chú | `#rrggbb`, `rgba(r, g, b, a)`, `transparent`; `<số>rem`; `<số>px` — **ngoại lệ cú pháp** (người dùng chốt 2026-11-13) chỉ cho viền, bóng, vòng focus, nét icon, bán kính tròn tối đa; `<số>ms`; số không đơn vị; `ease` · `ease-in-out` · `linear`; bóng 1–2 lớp; chồng chữ |
+| Ngữ nghĩa | `<!-- token:ngu-nghia:bat-dau -->` … `<!-- token:ngu-nghia:ket-thuc -->` | tên · sáng · tối · vai | Tên một token nguyên thuỷ; riêng token màu còn được: **bí danh** — tên một token ngữ nghĩa khác (phát `var()`), hoặc `mix(<tên> N%, <tên nguyên thuỷ>)` (phát `color-mix(in srgb, var(<tên>) N%, var(<nguyên thuỷ>))`, phần còn lại `100 − N`%). Tối `—` khi không theo theme. Đuôi cột *vai*: `đã duyệt` (giá trị khớp bản xem trước, đã đối chiếu), `suy ra` (suy từ token đã duyệt, chưa duyệt bằng mắt), `điều chỉnh tương phản` (chỉnh khỏi bản xem trước để đạt §12.6; giá trị cũ ghi ở cột *vai* hay *ghi chú*), `giữ cũ` (bản xem trước không có; giữ giá trị bảng ánh xạ cũ) |
+
+Kích thước khai bằng `rem` = `px` của bản xem trước ÷ 16 (tên nguyên thuỷ `--core-size-N` mang số `px` tương ứng). Bậc `neutral`, `blue`… là nhãn thứ tự, không phải công thức.
+
+Đối chiếu bản xem trước: script so từng hàng `đã duyệt` với giá trị gốc ở style.css (bản sửa 2026-11-13 15:48) — không sai lệch ([ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md): bản xem trước chỉ còn là đầu vào một lần).
+
+### 12.2 Nguyên thuỷ
+
+<!-- token:nguyen-thuy:bat-dau -->
+| tên | giá trị | ghi chú |
+| --- | --- | --- |
+| `--core-color-neutral-0` | `#ffffff` | trắng |
+| `--core-color-neutral-50` | `#f7f7f9` |  |
+| `--core-color-neutral-100` | `#f5f5f7` |  |
+| `--core-color-neutral-150` | `#f2f2f7` |  |
+| `--core-color-neutral-200` | `#eeeef0` |  |
+| `--core-color-neutral-250` | `#e8e8ed` |  |
+| `--core-color-neutral-300` | `#a3a3aa` | điều chỉnh tương phản — chữ phụ tối; bản xem trước #98989f |
+| `--core-color-neutral-600` | `#636366` |  |
+| `--core-color-neutral-700` | `#3a3a3c` |  |
+| `--core-color-neutral-800` | `#2c2c2e` |  |
+| `--core-color-neutral-850` | `#242426` |  |
+| `--core-color-neutral-900` | `#1c1c1e` |  |
+| `--core-color-neutral-925` | `#141416` |  |
+| `--core-color-neutral-950` | `#111113` |  |
+| `--core-color-neutral-975` | `#0a0a0a` |  |
+| `--core-color-neutral-1000` | `#000000` | đen |
+| `--core-color-transparent` | `transparent` |  |
+| `--core-color-blue-500` | `#3b82f6` |  |
+| `--core-color-blue-600` | `#2563eb` | màu chủ đạo — theme sáng |
+| `--core-color-blue-600-a80` | `rgba(37, 99, 235, 0.80)` | vòng focus sáng — bản xem trước alpha 0.35 |
+| `--core-color-red-400` | `#ff9999` | điều chỉnh tương phản — trước `#ff6b6b` (nút nguy hiểm nền nhạt trên lớp nổi tối) |
+| `--core-color-red-700` | `#ba0012` | điều chỉnh tương phản — bản xem trước #d70015, sau đó `#d60015` (nút nguy hiểm nền nhạt rê chuột trên nền trang) |
+| `--core-color-red-400-a18` | `rgba(255, 107, 107, 0.18)` |  |
+| `--core-color-red-400-a26` | `rgba(255, 107, 107, 0.26)` |  |
+| `--core-color-red-700-a10` | `rgba(215, 0, 21, 0.10)` |  |
+| `--core-color-red-700-a16` | `rgba(215, 0, 21, 0.16)` |  |
+| `--core-color-green-300` | `#63e68a` |  |
+| `--core-color-green-700` | `#1e7638` | điều chỉnh tương phản — trước `#1f7a3a` (nhãn thành công trên nền trang) |
+| `--core-color-green-400-a20` | `rgba(48, 209, 88, 0.20)` |  |
+| `--core-color-green-500-a16` | `rgba(52, 199, 89, 0.16)` |  |
+| `--core-color-amber-300` | `#ffb340` |  |
+| `--core-color-amber-700` | `#955800` | điều chỉnh tương phản — trước `#9a5b00` (nhãn cảnh báo trên nền trang) |
+| `--core-color-amber-500-a18` | `rgba(255, 159, 10, 0.18)` |  |
+| `--core-color-amber-500-a22` | `rgba(255, 159, 10, 0.22)` |  |
+| `--core-color-ink-a14` | `rgba(60, 60, 67, 0.14)` | đường kẻ hairline — sáng |
+| `--core-color-ink-a22` | `rgba(60, 60, 67, 0.22)` |  |
+| `--core-color-ink-a32` | `rgba(60, 60, 67, 0.32)` |  |
+| `--core-color-ink-dark-a45` | `rgba(84, 84, 88, 0.45)` | đường kẻ hairline — tối |
+| `--core-color-ink-dark-a65` | `rgba(84, 84, 88, 0.65)` |  |
+| `--core-color-neutral-400-a60` | `rgba(152, 152, 159, 0.6)` |  |
+| `--core-color-graphite-a32` | `rgba(120, 120, 128, 0.32)` |  |
+| `--core-color-graphite-a50` | `rgba(120, 120, 128, 0.5)` |  |
+| `--core-color-neutral-1000-a30` | `rgba(0, 0, 0, 0.30)` |  |
+| `--core-color-neutral-1000-a55` | `rgba(0, 0, 0, 0.55)` |  |
+| `--core-color-palette-1-light` | `#168eff` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-2-light` | `#c87b00` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-3-light` | `#75980b` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-4-light` | `#df1278` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-5-light` | `#8b47d7` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-6-light` | `#049f9a` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-7-light` | `#0070f2` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-8-light` | `#cc00dc` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-1-dark` | `#3278be` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-2-dark` | `#f2a634` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-3-dark` | `#b4ce35` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-4-dark` | `#fa4f96` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-5-dark` | `#8b47d7` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-6-dark` | `#049f9a` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-7-dark` | `#0070f2` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-color-palette-8-dark` | `#f31ded` | giữ từ bảng ánh xạ cũ — chưa duyệt |
+| `--core-shadow-xs` | `0 1px 2px rgba(0, 0, 0, 0.05)` |  |
+| `--core-shadow-xs-dark` | `0 1px 2px rgba(0, 0, 0, 0.4)` |  |
+| `--core-shadow-card` | `0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.06)` |  |
+| `--core-shadow-card-dark` | `0 0 0 1px rgba(255, 255, 255, 0.08)` |  |
+| `--core-shadow-pop` | `0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06)` |  |
+| `--core-shadow-pop-dark` | `0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.5)` |  |
+| `--core-radius-xs` | `0.375rem` | 6px |
+| `--core-radius-sm` | `0.5rem` | 8px |
+| `--core-radius-md` | `0.625rem` | 10px |
+| `--core-radius-lg` | `0.75rem` | 12px |
+| `--core-radius-xl` | `0.875rem` | 14px |
+| `--core-radius-2xl` | `1rem` | 16px |
+| `--core-radius-full` | `999px` | tròn tối đa — cờ, không phải kích thước |
+| `--core-space-0-5` | `0.125rem` | 2px |
+| `--core-space-1` | `0.25rem` | 4px |
+| `--core-space-1-5` | `0.375rem` | 6px |
+| `--core-space-2` | `0.5rem` | 8px |
+| `--core-space-2-5` | `0.625rem` | 10px |
+| `--core-space-3` | `0.75rem` | 12px |
+| `--core-space-4` | `1rem` | 16px |
+| `--core-space-5` | `1.25rem` | 20px |
+| `--core-space-6` | `1.5rem` | 24px |
+| `--core-space-8` | `2rem` | 32px |
+| `--core-size-11` | `0.6875rem` | 11px |
+| `--core-size-14` | `0.875rem` | 14px |
+| `--core-size-15` | `0.9375rem` | 15px |
+| `--core-size-20` | `1.25rem` | 20px |
+| `--core-size-28` | `1.75rem` | 28px |
+| `--core-size-32` | `2rem` | 32px |
+| `--core-size-42` | `2.625rem` | 42px |
+| `--core-size-44` | `2.75rem` | 44px |
+| `--core-size-56` | `3.5rem` | 56px |
+| `--core-size-160` | `10rem` | 160px |
+| `--core-size-200` | `12.5rem` | 200px |
+| `--core-size-212` | `13.25rem` | 212px |
+| `--core-size-240` | `15rem` | 240px |
+| `--core-size-260` | `16.25rem` | 260px |
+| `--core-size-264` | `16.5rem` | 264px |
+| `--core-size-320` | `20rem` | 320px |
+| `--core-size-380` | `23.75rem` | 380px |
+| `--core-size-400` | `25rem` | 400px |
+| `--core-size-560` | `35rem` | 560px |
+| `--core-size-720` | `45rem` | 720px |
+| `--core-size-1280` | `80rem` | 1280px |
+| `--core-font-size-11` | `0.6875rem` | 11px |
+| `--core-font-size-11-5` | `0.71875rem` | 11.5px |
+| `--core-font-size-12` | `0.75rem` | 12px |
+| `--core-font-size-12-5` | `0.78125rem` | 12.5px |
+| `--core-font-size-13` | `0.8125rem` | 13px |
+| `--core-font-size-14` | `0.875rem` | 14px |
+| `--core-font-size-16` | `1rem` | 16px |
+| `--core-font-size-21` | `1.3125rem` | 21px |
+| `--core-font-weight-regular` | `400` |  |
+| `--core-font-weight-medium` | `500` |  |
+| `--core-font-weight-semibold` | `600` |  |
+| `--core-leading-normal` | `1.4` | không đơn vị |
+| `--core-tracking-tight` | `-0.01em` |  |
+| `--core-font-stack-sans` | `Inter, system-ui, "Segoe UI", sans-serif` |  |
+| `--core-font-stack-mono` | `ui-monospace, "JetBrains Mono", Consolas, monospace` |  |
+| `--core-border-width-1` | `1px` |  |
+| `--core-border-width-1-5` | `1.5px` |  |
+| `--core-border-width-2` | `2px` | vòng focus bàn phím (3px → 2px) và quầng mờ ô nhập (2026-11-17) |
+| `--core-stroke-1-75` | `1.75` | độ dày nét icon, hệ toạ độ viewBox 24 |
+| `--core-opacity-45` | `0.45` |  |
+| `--core-opacity-50` | `0.5` |  |
+| `--core-opacity-75` | `0.75` |  |
+| `--core-opacity-85` | `0.85` |  |
+| `--core-scale-98` | `0.98` |  |
+| `--core-duration-0` | `0ms` |  |
+| `--core-duration-120` | `120ms` |  |
+| `--core-duration-150` | `150ms` |  |
+| `--core-duration-350` | `350ms` |  |
+| `--core-duration-700` | `700ms` |  |
+| `--core-duration-1200` | `1200ms` |  |
+| `--core-ease-default` | `ease` |  |
+| `--core-ease-in-out` | `ease-in-out` |  |
+| `--core-ease-linear` | `linear` |  |
+| `--core-z-0` | `0` |  |
+| `--core-z-100` | `100` |  |
+| `--core-z-1000` | `1000` |  |
+| `--core-z-1100` | `1100` |  |
+| `--core-z-1200` | `1200` |  |
+| `--core-z-1300` | `1300` |  |
+| `--core-z-1400` | `1400` |  |
+<!-- token:nguyen-thuy:ket-thuc -->
+
+### 12.3 Ngữ nghĩa
+
+<!-- token:ngu-nghia:bat-dau -->
+| tên | sáng | tối | vai |
+| --- | --- | --- | --- |
+| `--core-color-bg-canvas` | `--core-color-neutral-150` | `--core-color-neutral-1000` | Nền trang · đã duyệt |
+| `--core-color-bg-surface` | `--core-color-neutral-0` | `--core-color-neutral-900` | Thẻ, khung bảng, hộp — bề mặt chính · đã duyệt |
+| `--core-color-bg-surface-raised` | `--core-color-neutral-0` | `--core-color-neutral-800` | Lớp nổi: popover, menu, hộp thoại · đã duyệt |
+| `--core-color-bg-surface-hover` | `--core-color-neutral-50` | `--core-color-neutral-850` | Hàng, mục khi rê chuột · đã duyệt |
+| `--core-color-bg-surface-raised-hover` | `--core-color-neutral-50` | `--core-color-neutral-700` | Mục, hàng **trên lớp nổi** khi rê chuột hay đang tô bằng phím: mục menu, mục danh sách của combobox, ô lịch trong panel — tối sáng hơn nền lớp nổi, sáng cùng giá trị `-bg-surface-hover`; không mang chữ liên kết (§12.6). Người dùng chốt 2026-11-17 · suy ra |
+| `--core-color-bg-selected` | `mix(--core-color-bg-primary 9%, --core-color-neutral-0)` | `mix(--core-color-bg-primary 25%, --core-color-neutral-1000)` | Hàng, thanh công cụ ở chế độ chọn — suy ra từ nền chủ đạo (bản xem trước #eaf1fe / #17253f) · suy ra |
+| `--core-color-bg-selected-hover` | `--core-color-bg-selected` | `--core-color-bg-selected` | Hàng đang chọn khi rê chuột — không đổi · suy ra |
+| `--core-color-bg-subtle` | `--core-color-neutral-150` | `--core-color-neutral-800` | Lớp thứ hai: nút xám, vùng phụ trong bề mặt · đã duyệt |
+| `--core-color-bg-subtle-hover` | `--core-color-neutral-250` | `--core-color-neutral-700` | Lớp thứ hai khi rê chuột · đã duyệt |
+| `--core-color-bg-subtle-raised` | `--core-color-neutral-150` | `--core-color-neutral-700` | Lớp thứ hai **trên lớp nổi**: nút xám, vòng icon và vùng chi tiết của hộp thoại, vùng phụ trong popover — tối sáng hơn nền lớp nổi, sáng cùng giá trị `-bg-subtle`. Người dùng chốt 2026-11-17 · suy ra |
+| `--core-color-bg-subtle-raised-hover` | `--core-color-neutral-250` | `--core-color-neutral-600` | Lớp thứ hai trên lớp nổi khi rê chuột, nút bật — sáng cùng giá trị `-bg-subtle-hover` · suy ra |
+| `--core-color-bg-muted` | `--core-color-neutral-150` | `--core-color-neutral-800` | Nền trung tính — nhãn, đếm trung tính · suy ra |
+| `--core-color-bg-placeholder` | `--core-color-neutral-150` | `--core-color-neutral-800` | Khối giữ chỗ khi tải (skeleton) · đã duyệt |
+| `--core-color-bg-placeholder-raised` | `--core-color-neutral-150` | `--core-color-neutral-700` | Khối giữ chỗ khi tải **trên lớp nổi** (menu đang tải) — tối sáng hơn nền lớp nổi, sáng cùng giá trị `-bg-placeholder`. Người dùng chốt 2026-11-17 · suy ra |
+| `--core-color-bg-track` | `--core-color-neutral-200` | `--core-color-neutral-800` | Đường trượt của segmented · đã duyệt |
+| `--core-color-bg-thumb` | `--core-color-neutral-0` | `--core-color-neutral-600` | Núm segmented đang chọn · đã duyệt |
+| `--core-color-bg-sidebar` | `--core-color-neutral-150` | `--core-color-neutral-925` | Nền menu bên (đặc, không mờ) · đã duyệt |
+| `--core-color-bg-sidebar-hover` | `--core-color-neutral-250` | `--core-color-neutral-800` | Mục menu bên khi rê chuột · đã duyệt |
+| `--core-color-bg-input` | `--core-color-neutral-150` | `--core-color-neutral-800` | Ô nhập, select — nghỉ · đã duyệt |
+| `--core-color-bg-input-raised` | `--core-color-neutral-150` | `--core-color-neutral-700` | Ô nhập, select **trên lớp nổi** — nghỉ và rê chuột; tối sáng hơn nền lớp nổi, sáng cùng giá trị `-bg-input`; focus vẫn `-bg-input-focus`; không mang chữ liên kết (§12.6). Người dùng chốt 2026-11-17 · suy ra |
+| `--core-color-bg-input-hover` | `--core-color-neutral-150` | `--core-color-neutral-800` | Ô nhập khi rê chuột — không đổi so với nghỉ · suy ra |
+| `--core-color-bg-input-focus` | `--core-color-neutral-0` | `--core-color-neutral-900` | Ô nhập khi focus · đã duyệt |
+| `--core-color-bg-input-readonly` | `--core-color-transparent` | `--core-color-transparent` | Ô nhập chỉ đọc — trong suốt; ranh giới là viền nét đứt `--core-color-border-input-readonly` (§2). Người dùng chốt hình 2026-11-17; trước cùng giá trị `-bg-input` · suy ra |
+| `--core-color-bg-primary` | `--core-color-blue-600` | `--core-color-blue-500` | Nút chính, trang hiện tại, công tắc bật — màu chủ đạo · đã duyệt |
+| `--core-color-bg-primary-hover` | `mix(--core-color-bg-primary 92%, --core-color-neutral-1000)` | `mix(--core-color-bg-primary 80%, --core-color-neutral-0)` | Nút chính khi rê chuột — suy ra từ nền chủ đạo (bản xem trước #1d4ed8 / #60a5fa) · suy ra |
+| `--core-color-bg-primary-subtle` | `mix(--core-color-bg-primary 10%, --core-color-transparent)` | `mix(--core-color-bg-primary 18%, --core-color-transparent)` | Nền nhạt xanh: mục menu đang chọn, nút neutral, avatar — suy ra từ nền chủ đạo · đã duyệt |
+| `--core-color-bg-primary-subtle-hover` | `mix(--core-color-bg-primary 16%, --core-color-transparent)` | `mix(--core-color-bg-primary 26%, --core-color-transparent)` | Nền nhạt xanh khi rê chuột — suy ra từ nền chủ đạo · đã duyệt |
+| `--core-color-bg-danger` | `--core-color-red-700` | `--core-color-red-400` | Nút xác nhận hành động nguy hiểm — nền đặc (sáng: bản xem trước #d70015) · điều chỉnh tương phản |
+| `--core-color-bg-danger-subtle` | `--core-color-red-700-a10` | `--core-color-red-400-a18` | Nền nhạt đỏ: nút danger thường · đã duyệt |
+| `--core-color-bg-danger-subtle-hover` | `--core-color-red-700-a16` | `--core-color-red-400-a26` | Nền nhạt đỏ khi rê chuột · đã duyệt |
+| `--core-color-bg-success-subtle` | `--core-color-green-500-a16` | `--core-color-green-400-a20` | Nền nhãn thành công · đã duyệt |
+| `--core-color-bg-warning-subtle` | `--core-color-amber-500-a18` | `--core-color-amber-500-a22` | Nền nhãn cảnh báo · đã duyệt |
+| `--core-color-bg-info-subtle` | `--core-color-bg-primary-subtle` | `--core-color-bg-primary-subtle` | Nền nhãn thông tin — dùng lại nền nhạt xanh · suy ra |
+| `--core-color-bg-inverse` | `--core-color-neutral-900` | `--core-color-neutral-150` | Bề mặt đảo: tooltip (toast hết dùng từ 2026-11-18) · đã duyệt |
+| `--core-color-bg-overlay` | `--core-color-neutral-1000-a30` | `--core-color-neutral-1000-a55` | Lớp che sau hộp thoại — đặc, không làm mờ nền · đã duyệt |
+| `--core-color-bg-switch-off` | `--core-color-graphite-a32` | `--core-color-graphite-a50` | Rãnh công tắc tắt · đã duyệt |
+| `--core-color-bg-switch-thumb` | `--core-color-neutral-0` | `--core-color-neutral-0` | Núm công tắc · đã duyệt |
+| `--core-color-bg-transparent` | `--core-color-transparent` | `--core-color-transparent` | Trong suốt · suy ra |
+| `--core-color-text-default` | `--core-color-neutral-950` | `--core-color-neutral-100` | Chữ chính · đã duyệt |
+| `--core-color-text-strong` | `--core-color-neutral-950` | `--core-color-neutral-100` | Tiêu đề — cùng giá trị chữ chính · suy ra |
+| `--core-color-text-subtle` | `--core-color-neutral-600` | `--core-color-neutral-300` | Chữ phụ: tiêu đề cột, mô tả, placeholder (bản xem trước #6e6e73 / #98989f) · điều chỉnh tương phản |
+| `--core-color-text-disabled` | `--core-color-neutral-600` | `--core-color-neutral-300` | Chữ vô hiệu đứng riêng — control vô hiệu dùng độ mờ · suy ra |
+| `--core-color-text-label` | `--core-color-text-subtle` | `--core-color-text-subtle` | Nhãn trường — một màu cho mọi nhãn trường: `FormField`, `Switch`, legend của `Checkbox`, `RadioGroup`, nhãn của `Segmented`, `Search`. Mặc định theo đề xuất 2026-11-17, người dùng chưa chốt — §10 câu 9 · suy ra |
+| `--core-color-text-link` | `--core-color-bg-primary` | `mix(--core-color-bg-primary 87%, --core-color-neutral-0)` | Liên kết — suy ra từ nền chủ đạo; tối nhạt hơn để đạt 4.5 trên hàng đang chọn và trên lớp nổi, ô nhập (bản xem trước #3b82f6) · điều chỉnh tương phản |
+| `--core-color-text-link-hover` | `--core-color-text-link` | `--core-color-text-link` | Liên kết khi rê chuột — gạch chân, không đổi màu · suy ra |
+| `--core-color-text-on-primary` | `--core-color-neutral-0` | `--core-color-neutral-975` | Chữ trên nền chủ đạo · đã duyệt |
+| `--core-color-text-on-primary-subtle` | `mix(--core-color-bg-primary 75%, --core-color-neutral-1000)` | `mix(--core-color-bg-primary 50%, --core-color-neutral-0)` | Chữ xanh trên nền nhạt xanh — suy ra từ nền chủ đạo (bản xem trước #1e40af / #93c5fd) · suy ra |
+| `--core-color-text-on-danger` | `--core-color-neutral-0` | `--core-color-neutral-975` | Chữ trên nền nguy hiểm đặc; tối dùng chữ tối như nút chủ đạo (bản xem trước #ffffff ở cả hai theme) · điều chỉnh tương phản |
+| `--core-color-text-danger` | `--core-color-red-700` | `--core-color-red-400` | Chữ nguy hiểm, lỗi (sáng: bản xem trước #d70015) · điều chỉnh tương phản |
+| `--core-color-text-success` | `--core-color-green-700` | `--core-color-green-300` | Chữ thành công · đã duyệt |
+| `--core-color-text-warning` | `--core-color-amber-700` | `--core-color-amber-300` | Chữ cảnh báo · đã duyệt |
+| `--core-color-text-info` | `--core-color-text-on-primary-subtle` | `--core-color-text-on-primary-subtle` | Chữ thông tin · suy ra |
+| `--core-color-text-required` | `--core-color-red-700` | `--core-color-red-400` | Dấu bắt buộc · suy ra |
+| `--core-color-text-inverse` | `--core-color-neutral-0` | `--core-color-neutral-975` | Chữ trên bề mặt đảo · đã duyệt |
+| `--core-color-border-default` | `--core-color-ink-a14` | `--core-color-ink-dark-a45` | Vạch hairline: phân cách, khung · đã duyệt |
+| `--core-color-border-subtle` | `--core-color-ink-a14` | `--core-color-ink-dark-a45` | Vạch giữa hàng bảng — cùng giá trị vạch hairline · đã duyệt |
+| `--core-color-border-input` | `--core-color-ink-a22` | `--core-color-ink-dark-a65` | Viền ô nhập khi cần viền · đã duyệt |
+| `--core-color-border-input-hover` | `--core-color-ink-a22` | `--core-color-ink-dark-a65` | Viền ô nhập khi rê chuột — không đổi · suy ra |
+| `--core-color-border-input-readonly` | `--core-color-ink-a22` | `--core-color-ink-dark-a65` | Viền ô nhập chỉ đọc — vẽ **nét đứt**, dày `--core-border-width-default` (§2) · suy ra |
+| `--core-color-border-input-focus` | `--core-color-bg-primary` | `--core-color-bg-primary` | Viền ô nhập khi focus · đã duyệt |
+| `--core-color-border-input-focus-halo` | `mix(--core-color-bg-primary 30%, --core-color-transparent)` | `mix(--core-color-bg-primary 35%, --core-color-transparent)` | Quầng mờ quanh ô nhập khi focus — màu nhấn nhạt, chỉ phụ trợ: chỉ báo focus đạt 1.4.11 là viền `-border-input-focus` ≥ 3:1 (§12.6, §12.7 mục 8) — suy ra từ nền chủ đạo; người dùng chốt 2026-11-17 · suy ra |
+| `--core-color-border-strong` | `--core-color-ink-a32` | `--core-color-neutral-400-a60` | Viền ô tick và control cần thấy rõ · đã duyệt |
+| `--core-color-border-selected` | `--core-color-bg-primary` | `--core-color-bg-primary` | Viền mục đang chọn · suy ra |
+| `--core-color-border-success` | `--core-color-green-700` | `--core-color-green-300` | Viền trạng thái thành công · suy ra |
+| `--core-color-border-warning` | `--core-color-amber-700` | `--core-color-amber-300` | Viền trạng thái cảnh báo · suy ra |
+| `--core-color-border-danger` | `--core-color-red-700` | `--core-color-red-400` | Viền trạng thái lỗi · suy ra |
+| `--core-color-border-info` | `--core-color-bg-primary` | `--core-color-bg-primary` | Viền trạng thái thông tin · suy ra |
+| `--core-color-icon-default` | `--core-color-neutral-950` | `--core-color-neutral-100` | Icon theo chữ chính · suy ra |
+| `--core-color-icon-subtle` | `--core-color-neutral-600` | `--core-color-neutral-300` | Icon phụ — lùi sau chữ · suy ra |
+| `--core-color-icon-primary` | `--core-color-bg-primary` | `--core-color-bg-primary` | Icon nhấn mạnh · suy ra |
+| `--core-color-icon-info` | `--core-color-bg-primary` | `--core-color-bg-primary` | Icon thông tin · suy ra |
+| `--core-color-icon-success` | `--core-color-green-700` | `--core-color-green-300` | Icon thành công · suy ra |
+| `--core-color-icon-warning` | `--core-color-amber-700` | `--core-color-amber-300` | Icon cảnh báo · suy ra |
+| `--core-color-icon-danger` | `--core-color-red-700` | `--core-color-red-400` | Icon lỗi · suy ra |
+| `--core-color-icon-inverse` | `--core-color-neutral-0` | `--core-color-neutral-975` | Icon trên bề mặt đảo · suy ra |
+| `--core-color-data-1` | `--core-color-palette-1-light` | `--core-color-palette-1-dark` | Màu dữ liệu thứ 1 · giữ cũ |
+| `--core-color-data-2` | `--core-color-palette-2-light` | `--core-color-palette-2-dark` | Màu dữ liệu thứ 2 · giữ cũ |
+| `--core-color-data-3` | `--core-color-palette-3-light` | `--core-color-palette-3-dark` | Màu dữ liệu thứ 3 · giữ cũ |
+| `--core-color-data-4` | `--core-color-palette-4-light` | `--core-color-palette-4-dark` | Màu dữ liệu thứ 4 · giữ cũ |
+| `--core-color-data-5` | `--core-color-palette-5-light` | `--core-color-palette-5-dark` | Màu dữ liệu thứ 5 · giữ cũ |
+| `--core-color-data-6` | `--core-color-palette-6-light` | `--core-color-palette-6-dark` | Màu dữ liệu thứ 6 · giữ cũ |
+| `--core-color-data-7` | `--core-color-palette-7-light` | `--core-color-palette-7-dark` | Màu dữ liệu thứ 7 · giữ cũ |
+| `--core-color-data-8` | `--core-color-palette-8-light` | `--core-color-palette-8-dark` | Màu dữ liệu thứ 8 · giữ cũ |
+| `--core-focus-ring-color` | `--core-color-blue-600-a80` | `--core-color-blue-500` | Vòng focus bàn phím (bóng 2px quanh phần tử, chỉ `:focus-visible`), ≥ 3:1 với nền liền kề (bản xem trước alpha 0.35 / 0.40; tối alpha 0.80 tới 2026-11-17, nay đặc để đạt trên lớp nổi) · điều chỉnh tương phản |
+| `--core-focus-ring-color-inverse` | `--core-color-blue-500` | — | Vòng focus bàn phím trên bề mặt đảo `--core-color-bg-inverse` — từng cho nút của toast ở lại; từ 2026-11-18 toast không còn nền đảo nên token chưa có nơi dùng (`Components/Toast.md` *Cần chốt* 9); cùng một giá trị ở cả hai theme nên ô tối là `—` (bộ sinh chỉ nhận giá trị tối cho nhóm theo theme, §12.1); ≥ 3:1 với nền đảo ở cả hai theme (§12.6). `--core-focus-ring-color` sáng chỉ đạt 2.55 trên nền đảo. Người dùng chốt 2026-11-17 · người dùng chốt |
+| `--core-focus-ring-width` | `--core-border-width-2` | — | Độ dày vòng focus bàn phím — 3px → 2px, người dùng chốt 2026-11-17 (§11) · người dùng chốt |
+| `--core-focus-halo-width` | `--core-border-width-2` | — | Độ dày quầng mờ quanh ô nhập khi focus (chuột hay phím); không dịch bố cục — người dùng chốt 2026-11-17 (§11) · người dùng chốt |
+| `--core-elevation-xs` | `--core-shadow-xs` | `--core-shadow-xs-dark` | Núm segmented, núm công tắc · đã duyệt |
+| `--core-elevation-card` | `--core-shadow-card` | `--core-shadow-card-dark` | Thẻ, khung bảng · đã duyệt |
+| `--core-elevation-pop` | `--core-shadow-pop` | `--core-shadow-pop-dark` | Menu, popover, hộp thoại, toast · đã duyệt |
+| `--core-radius-control` | `--core-radius-md` | — | Nút, ô nhập, select · đã duyệt |
+| `--core-radius-container` | `--core-radius-xl` | — | Thẻ, khung bảng, panel · đã duyệt |
+| `--core-radius-dialog` | `--core-radius-2xl` | — | Hộp thoại · đã duyệt |
+| `--core-radius-overlay` | `--core-radius-lg` | — | Menu, popover, flyout, toast · đã duyệt |
+| `--core-radius-segment` | `--core-radius-md` | — | Đường trượt segmented · đã duyệt |
+| `--core-radius-segment-thumb` | `--core-radius-sm` | — | Núm segmented, mục menu · đã duyệt |
+| `--core-radius-check` | `--core-radius-xs` | — | Ô tick · đã duyệt |
+| `--core-radius-tooltip` | `--core-radius-sm` | — | Tooltip · đã duyệt |
+| `--core-radius-pill` | `--core-radius-full` | — | Nhãn, công tắc, chip · đã duyệt |
+| `--core-border-width-default` | `--core-border-width-1` | — | Vạch hairline · đã duyệt |
+| `--core-border-width-control` | `--core-border-width-1-5` | — | Viền ô tick · đã duyệt |
+| `--core-font-family-sans` | `--core-font-stack-sans` | — | Họ chữ chính · đã duyệt |
+| `--core-font-family-mono` | `--core-font-stack-mono` | — | Họ chữ đơn cách · đã duyệt |
+| `--core-typography-heading-lg-size` | `--core-font-size-21` | — | Tiêu đề trang — cỡ · đã duyệt |
+| `--core-typography-heading-lg-weight` | `--core-font-weight-semibold` | — | Tiêu đề trang — độ đậm · đã duyệt |
+| `--core-typography-heading-md-size` | `--core-font-size-16` | — | Tiêu đề hộp thoại — cỡ · đã duyệt |
+| `--core-typography-heading-md-weight` | `--core-font-weight-semibold` | — | Tiêu đề hộp thoại — độ đậm · đã duyệt |
+| `--core-typography-heading-sm-size` | `--core-font-size-14` | — | Tiêu đề trạng thái rỗng, tiêu đề nhóm — cỡ · đã duyệt |
+| `--core-typography-heading-sm-weight` | `--core-font-weight-semibold` | — | Tiêu đề trạng thái rỗng, tiêu đề nhóm — độ đậm · đã duyệt |
+| `--core-typography-heading-xs-size` | `--core-font-size-13` | — | Tiêu đề panel, popover — cỡ · đã duyệt |
+| `--core-typography-heading-xs-weight` | `--core-font-weight-semibold` | — | Tiêu đề panel, popover — độ đậm · đã duyệt |
+| `--core-typography-body-md-size` | `--core-font-size-13` | — | Chữ thân — chữ nền của ứng dụng — cỡ · đã duyệt |
+| `--core-typography-body-md-weight` | `--core-font-weight-regular` | — | Chữ thân — chữ nền của ứng dụng — độ đậm · đã duyệt |
+| `--core-typography-body-sm-size` | `--core-font-size-12-5` | — | Chữ thân nhỏ: mô tả trong thanh phân trang, trạng thái rỗng — cỡ · đã duyệt |
+| `--core-typography-body-sm-weight` | `--core-font-weight-regular` | — | Chữ thân nhỏ: mô tả trong thanh phân trang, trạng thái rỗng — độ đậm · đã duyệt |
+| `--core-typography-caption-size` | `--core-font-size-12` | — | Chú thích, dải chọn — cỡ · đã duyệt |
+| `--core-typography-caption-weight` | `--core-font-weight-regular` | — | Chú thích, dải chọn — độ đậm · đã duyệt |
+| `--core-typography-caption-sm-size` | `--core-font-size-11` | — | Chú thích nhỏ: chân lưới, ghi chú dưới hàng cài đặt — cỡ · đã duyệt |
+| `--core-typography-caption-sm-weight` | `--core-font-weight-regular` | — | Chú thích nhỏ: chân lưới, ghi chú dưới hàng cài đặt — độ đậm · đã duyệt |
+| `--core-typography-label-md-size` | `--core-font-size-13` | — | Nhãn nút, mục menu — cỡ · đã duyệt |
+| `--core-typography-label-md-weight` | `--core-font-weight-medium` | — | Nhãn nút, mục menu — độ đậm · đã duyệt |
+| `--core-typography-label-sm-size` | `--core-font-size-12-5` | — | Nhãn nút nhỏ, tab, tiêu đề cột, nút trang — cỡ · đã duyệt |
+| `--core-typography-label-sm-weight` | `--core-font-weight-medium` | — | Nhãn nút nhỏ, tab, tiêu đề cột, nút trang — độ đậm · đã duyệt |
+| `--core-typography-label-xs-size` | `--core-font-size-12` | — | Nhãn trường, nhãn trạng thái, chip — cỡ · đã duyệt |
+| `--core-typography-label-xs-weight` | `--core-font-weight-medium` | — | Nhãn trường, nhãn trạng thái, chip — độ đậm · đã duyệt |
+| `--core-typography-code-size` | `--core-font-size-11-5` | — | Chữ đơn cách — cỡ · đã duyệt |
+| `--core-typography-code-weight` | `--core-font-weight-regular` | — | Chữ đơn cách — độ đậm · đã duyệt |
+| `--core-typography-leading` | `--core-leading-normal` | — | Chiều cao dòng của mọi vai chữ · đã duyệt |
+| `--core-typography-tracking-title` | `--core-tracking-tight` | — | Giãn chữ của tiêu đề trang · đã duyệt |
+| `--core-space-gap-xs` | `--core-space-0-5` | — | Khe giữa phần tử cùng nhóm — nhỏ nhất · suy ra |
+| `--core-space-gap-sm` | `--core-space-1` | — | Khe giữa phần tử cùng nhóm · suy ra |
+| `--core-space-gap-md` | `--core-space-1-5` | — | Khe mặc định giữa phần tử cùng nhóm (nút, chip) · suy ra |
+| `--core-space-gap-lg` | `--core-space-2` | — | Khe giữa phần tử cùng nhóm — rộng · suy ra |
+| `--core-space-gap-xl` | `--core-space-3` | — | Khe giữa phần tử cùng nhóm — rộng nhất · suy ra |
+| `--core-space-inset-xs` | `--core-space-1` | — | Đệm trong — nhỏ nhất · suy ra |
+| `--core-space-inset-sm` | `--core-space-1-5` | — | Đệm trong menu · suy ra |
+| `--core-space-inset-md` | `--core-space-2` | — | Đệm trong mặc định · suy ra |
+| `--core-space-inset-lg` | `--core-space-3` | — | Đệm trong popover, ô bảng, nút · suy ra |
+| `--core-space-inset-xl` | `--core-space-4` | — | Đệm trong rộng · suy ra |
+| `--core-space-section-sm` | `--core-space-2-5` | — | Khe giữa hai vùng — nhỏ · suy ra |
+| `--core-space-section-md` | `--core-space-3` | — | Khe giữa hai vùng · suy ra |
+| `--core-space-section-lg` | `--core-space-4` | — | Khe giữa hai vùng — lớn · suy ra |
+| `--core-space-section-xl` | `--core-space-5` | — | Khe giữa hai vùng — lớn nhất, đệm hộp thoại · suy ra |
+| `--core-size-control-md` | `--core-size-32` | — | Chiều cao nút, ô nhập, select — mặc định · đã duyệt |
+| `--core-size-control-sm` | `--core-size-28` | — | Chiều cao control nhỏ · đã duyệt |
+| `--core-size-icon-xs` | `--core-size-11` | — | Icon nhỏ nhất (nút gỡ chip) · đã duyệt |
+| `--core-size-icon-sm` | `--core-size-14` | — | Icon phân trang, mũi tên select · đã duyệt |
+| `--core-size-icon-md` | `--core-size-15` | — | Icon mặc định trong nút, menu, ô tìm · đã duyệt |
+| `--core-size-icon-lg` | `--core-size-20` | — | Icon mở đầu hộp thoại · đã duyệt |
+| `--core-size-icon-stroke` | `--core-stroke-1-75` | — | Độ dày nét icon · đã duyệt |
+| `--core-size-row-md` | `--core-size-32` | — | Chiều cao hàng bảng · đã duyệt |
+| `--core-size-row-header` | `--core-size-32` | — | Chiều cao hàng tiêu đề bảng · đã duyệt |
+| `--core-size-dialog-sm` | `--core-size-380` | — | Rộng hộp thoại xác nhận · đã duyệt |
+| `--core-size-dialog-md` | `--core-size-560` | — | Rộng hộp thoại cỡ vừa · giữ cũ |
+| `--core-size-dialog-lg` | `--core-size-720` | — | Rộng hộp thoại cỡ lớn · giữ cũ |
+| `--core-size-popover-sm` | `--core-size-264` | — | Rộng popover bộ lọc · đã duyệt |
+| `--core-size-popover-md` | `--core-size-400` | — | Rộng popover cỡ vừa · giữ cũ |
+| `--core-size-menu-md` | `--core-size-200` | — | Rộng menu thả xuống · đã duyệt |
+| `--core-layout-header-height` | `--core-size-42` | — | Cao thanh trên · đã duyệt |
+| `--core-layout-sidebar-width` | `--core-size-212` | — | Rộng menu bên khi mở · đã duyệt |
+| `--core-layout-sidebar-width-collapsed` | `--core-size-56` | — | Rộng menu bên khi thu hẹp (chỉ icon) · đã duyệt |
+| `--core-layout-toolbar-height` | `--core-size-44` | — | Cao thanh công cụ của lưới — cố định ở cả hai chế độ · đã duyệt |
+| `--core-layout-toolbar-search-width` | `--core-size-260` | — | Rộng ô tìm trên thanh công cụ (cố định; hẹp thì co theo container query) · đã duyệt |
+| `--core-layout-page-padding-inline` | `--core-space-4` | — | Đệm ngang của vùng nội dung · đã duyệt |
+| `--core-layout-content-default` | `--core-size-1280` | — | Trần bề rộng nội dung đọc · giữ cũ |
+| `--core-layout-content-narrow` | `--core-size-720` | — | Trần bề rộng nội dung hẹp · giữ cũ |
+| `--core-layout-gutter-sm` | `--core-space-4` | — | Lề lưới nhỏ · giữ cũ |
+| `--core-layout-gutter-md` | `--core-space-6` | — | Lề lưới vừa · giữ cũ |
+| `--core-layout-gutter-lg` | `--core-space-8` | — | Lề lưới lớn · giữ cũ |
+| `--core-layout-header-search-width` | `--core-size-560` | — | Rộng ô tìm trên thanh trên · giữ cũ |
+| `--core-layout-item-min-sm` | `--core-size-160` | — | Bề rộng tối thiểu ô lưới nhỏ · giữ cũ |
+| `--core-layout-item-min-md` | `--core-size-240` | — | Bề rộng tối thiểu ô lưới vừa · giữ cũ |
+| `--core-layout-item-min-lg` | `--core-size-320` | — | Bề rộng tối thiểu ô lưới lớn · giữ cũ |
+| `--core-layout-scroll-region-min` | `--core-size-240` | — | Chiều cao tối thiểu vùng cuộn · giữ cũ |
+| `--core-layout-column-min` | `--core-size-56` | — | Bề rộng nhỏ nhất của một cột lưới khi đổi cỡ · suy ra (ADR-0150 quyết định 2) |
+| `--core-layout-column-max` | `--core-size-320` | — | Bề rộng lớn nhất của một cột lưới khi đổi cỡ · suy ra (ADR-0150 quyết định 2) |
+| `--core-layout-column-step` | `--core-space-4` | — | Bước phím khi đổi cỡ cột lưới · suy ra (ADR-0150 quyết định 2) |
+| `--core-motion-duration-instant` | `--core-duration-0` | — | Không chuyển động (giảm chuyển động) · suy ra |
+| `--core-motion-duration-fast` | `--core-duration-120` | — | Nhấn nút, tooltip, hộp thoại, mũi tên mở nhóm · đã duyệt |
+| `--core-motion-duration-normal` | `--core-duration-150` | — | Công tắc, toast, mờ thân bảng khi tải · đã duyệt |
+| `--core-motion-duration-loop` | `--core-duration-700` | — | Vòng quay chỉ báo tải · đã duyệt |
+| `--core-motion-loop-duration-reduced` | `--core-duration-1200` | — | Thời lượng một vòng quay của chỉ báo tải khi giảm chuyển động — chậm hơn `-loop`, không đứng yên (§7) · suy ra |
+| `--core-motion-duration-pulse` | `--core-duration-1200` | — | Nhịp skeleton · đã duyệt |
+| `--core-motion-delay-tooltip` | `--core-duration-350` | — | Chờ trước khi hiện tooltip · đã duyệt |
+| `--core-motion-ease-standard` | `--core-ease-default` | — | Đường cong mặc định · đã duyệt |
+| `--core-motion-ease-in-out` | `--core-ease-in-out` | — | Nhịp skeleton · đã duyệt |
+| `--core-motion-ease-linear` | `--core-ease-linear` | — | Vòng quay · đã duyệt |
+| `--core-motion-scale-pressed` | `--core-scale-98` | — | Tỉ lệ thu nhỏ khi nhấn · đã duyệt |
+| `--core-opacity-disabled` | `--core-opacity-45` | — | Control vô hiệu — cả control mờ · đã duyệt |
+| `--core-opacity-pressed` | `--core-opacity-85` | — | Control đang nhấn · đã duyệt |
+| `--core-opacity-busy` | `--core-opacity-50` | — | Thân bảng khi đang tải trang kế · đã duyệt |
+| `--core-opacity-loading` | `--core-opacity-75` | — | Nút đang tải · đã duyệt |
+| `--core-opacity-pulse` | `--core-opacity-45` | — | Đáy nhịp skeleton · đã duyệt |
+| `--core-z-base` | `--core-z-0` | — | Lớp xếp chồng — base · giữ cũ |
+| `--core-z-sticky` | `--core-z-100` | — | Lớp xếp chồng — sticky · giữ cũ |
+| `--core-z-dropdown` | `--core-z-1000` | — | Lớp xếp chồng — dropdown · giữ cũ |
+| `--core-z-overlay` | `--core-z-1100` | — | Lớp xếp chồng — overlay · giữ cũ |
+| `--core-z-modal` | `--core-z-1200` | — | Lớp xếp chồng — modal · giữ cũ |
+| `--core-z-toast` | `--core-z-1300` | — | Lớp xếp chồng — toast · giữ cũ |
+| `--core-z-tooltip` | `--core-z-1400` | — | Lớp xếp chồng — tooltip · giữ cũ |
+<!-- token:ngu-nghia:ket-thuc -->
+
+**Công khai cho dự án** (ghi đè bằng tệp ngoài vùng Core — [ADR-0144](../adr/0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) quyết định 5): đúng ba token màu `--core-color-bg-primary`, `--core-color-text-on-primary`, `--core-focus-ring-color` (người dùng chốt 2026-11-13); thang bán kính `--core-radius-*` ngữ nghĩa; `--core-font-family-sans`, `--core-font-family-mono`. Token khác là chi tiết nội bộ.
+
+**Suy ra từ `--core-color-bg-primary`** (đổi nền chủ đạo là đổi hết): `-bg-primary-hover` (trộn đen ở sáng, trắng ở tối), `-bg-primary-subtle(-hover)` (trộn với trong suốt), `-text-on-primary-subtle`, `-text-link` (sáng: bí danh; tối: trộn trắng), `-text-link-hover`, `-bg-selected(-hover)`, `-bg-info-subtle`, `-text-info`, `-border-input-focus`, `-border-selected`, `-border-info`, `-icon-primary`, `-icon-info`. Phần trăm trộn nằm ở bảng. Giá trị suy ra lệch bản xem trước vài bậc ở: `-bg-primary-hover` (`#1d4ed8` / `#60a5fa` → `#225bd8` / `#629bf8`), `-text-on-primary-subtle` (`#1e40af` / `#93c5fd` → `#1c4ab0` / `#9dc1fb`), `-bg-selected` (`#eaf1fe` / `#17253f` → `#ebf1fd` / `#0f213e`); các nền nhạt xanh khớp đúng.
+
+### 12.4 Tầng component
+
+Quy ước ở §6.5. Số đo cục bộ đọc từ bản xem trước, chưa có bậc ngữ nghĩa — **đầu vào một lần** cho spec component và partial `_token.scss`; sau khi spec của component viết xong, spec là chủ. Các giá trị còn lại của component là `var()` tới §12.3.
+
+| Component | Token (`--core-…`) | Giá trị |
+| --- | --- | --- |
+| toolbar | `toolbar-padding-inline` | `0.625rem` |
+| pagination | `pagination-height` | `2.625rem` (tối thiểu) |
+| pagination | `pagination-item-width` | `2rem` (nút số trang) — bằng `--core-size-control-md`, partial đọc token đó làm mặc định; người dùng chốt 32px 2026-11-17, trước `2.5rem` |
+| pagination | `pagination-jump-width` | `2.75rem` (bề rộng ô *Tới trang* — riêng, không dùng chung `--core-pagination-item-width`; `Components/Pagination.md` mục *Kích thước*). Nguồn: số đo cục bộ của mã đang chạy — `pagination/_token.scss`, chuỗi `$jump-width: var(--core-pagination-jump-width, 2.75rem);` — không có trong bản xem trước, chưa duyệt bằng mắt; partial giữ số cục bộ dù thang `--core-size-*` có bậc `--core-size-44` cùng giá trị (ghi 2026-11-17) |
+| toolbar (chip) | `toolbar-chip-height` | `1.5rem` (chip *ở trang khác*) |
+| toolbar | `toolbar-search-min-width` | `6.25rem` (sàn bề rộng ô tìm khi thanh hẹp — ô tìm co từ `--core-layout-toolbar-search-width` tới sàn này, không dưới; `Components/Toolbar.md` *Responsive*). Nguồn: số đo cục bộ của mã đang chạy — `toolbar/_token.scss`, chuỗi `$search-min-width: var(--core-toolbar-search-min-width, 6.25rem);` — không có trong bản xem trước, chưa duyệt bằng mắt; thang `--core-size-*` không có bậc 100px nên giữ số cục bộ (ghi 2026-11-17) |
+| data-grid | `data-grid-pin-offset` | `2.5rem` (cột ghim thứ hai) |
+| data-grid | `data-grid-actions-width` | `4.75rem` (cột hành động) |
+| button | `button-padding-inline-sm` | `0.625rem` |
+| tag | `tag-height` | `1.25rem` |
+| filter (chip) | `filter-chip-height` | `1.5rem` |
+| switch | `switch-width` · `-height` · `-knob-size` · `-knob-offset` · `-knob-travel` | `2.125rem` · `1.25rem` · `1rem` · `0.125rem` · `0.875rem` |
+| checkbox | `checkbox-size` | `1.125rem` |
+| radio-group | `radio-group-size` | `1.125rem` (cỡ nút chọn) |
+| segmented | `segmented-item-width` · `-padding` | `2.125rem` · `0.125rem` |
+| sidenav | `sidenav-item-height` · `-item-height-child` · `-collapsed-item-width` · `-collapsed-item-height` · `-flyout-min-width` · `-child-indent` | `2rem` · `1.875rem` · `2.25rem` · `2.125rem` · `11.875rem` · `1rem` |
+| menu | `menu-item-height` | `1.875rem` |
+| dialog | `dialog-gap` · `-icon-size` | `1.125rem` · `2.75rem` |
+| tooltip | `tooltip-padding-block` · `-padding-inline` · `-offset` | `0.3125rem` · `0.625rem` · `0.375rem` |
+| skeleton | `skeleton-height` · `-radius` | `0.625rem` · `0.3125rem` |
+
+### 12.5 Tên token cũ → tên token mới
+
+Tầng tham số Horizon, lớp `core.fiori` và tầng component do công cụ chép sinh **gỡ**; component viết lại theo spec của nó (token tầng component mới ở §12.4 và spec). Tầng ngữ nghĩa: mọi tên có mặt ở §12.3 **giữ tên** — giá trị đổi theo §12.3, kể cả `--core-size-control-md` (36 → 32), `-control-sm` (24 → 28), `--core-size-icon-*`, `--core-layout-sidebar-width`, `--core-radius-*`, `--core-space-*` (đổi giá trị cùng tên), `--core-opacity-disabled`, `--core-motion-duration-*`. Tên đổi hay gỡ:
+
+| Cũ | Mới |
+| --- | --- |
+| `--core-typography-<vai>` (cả chuỗi `font`) | `--core-typography-<vai>-size` + `-weight` + `--core-typography-leading`; `body-lg`, `display` gỡ |
+| `--core-elevation-raised` · `-overlay`, `-modal` · `-input` | `--core-elevation-card` · `--core-elevation-pop` · gỡ |
+| `--core-color-bg-primary-pressed`, `-bg-danger-pressed`, `-bg-danger-hover` | gỡ — nhấn = `scale` + `opacity` (§7); nút đặc nguy hiểm khi rê giảm `opacity` ở component |
+| `--core-color-bg-busy` | `--core-opacity-busy` |
+| `--core-color-border-transparent` | gỡ — dùng `--core-color-bg-transparent` hoặc từ khoá `transparent` |
+| `--core-color-indication-*`, `--core-color-illustration-*` | **bỏ** (người dùng chốt 2026-11-13; avatar dùng nền nhạt xanh, trạng thái rỗng không minh hoạ) |
+| `--core-focus-ring-offset`, `--core-focus-ring-color-contrast` | gỡ — vòng focus là bóng quanh phần tử |
+| `--core-border-width-strong` | gỡ; thêm `--core-border-width-control` |
+| `--core-motion-duration-slow`, `--core-motion-ease-enter`, `-ease-exit` | gỡ |
+| `--core-size-control-lg`, `--core-size-row-sm`, `--core-size-row-lg` | gỡ (mật độ thoải mái không vào Core) |
+| `--core-size-drawer-sm`, `-md`, `-lg` | gỡ (không ngăn kéo — [ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 13) |
+| Nguyên thuỷ NXT cũ | Thay bằng §12.2; tên trùng (`--core-space-1`, `--core-space-2`, `--core-space-0-5`, `--core-duration-0`, `--core-duration-700`) giữ nghĩa, còn lại gỡ |
+| (mới) | `--core-color-bg-subtle-hover`, `-bg-track`, `-bg-thumb`, `-bg-sidebar`, `-bg-sidebar-hover`, `-bg-primary-subtle(-hover)`, `-bg-danger-subtle-hover`, `-bg-switch-off`, `-bg-switch-thumb`, `-text-on-primary-subtle`; `--core-elevation-xs`; `--core-radius-dialog`, `-segment`, `-segment-thumb`, `-check`, `-tooltip`; `--core-border-width-control`; `--core-size-icon-xs`, `-icon-stroke`, `-row-header`, `-popover-sm`, `-menu-md`; `--core-layout-toolbar-height`; `--core-motion-duration-pulse`, `-delay-tooltip`, `-ease-in-out`, `-scale-pressed`; `--core-opacity-pressed`, `-busy`, `-loading`, `-pulse`; `--core-typography-leading`, `-tracking-title` |
+
+### 12.6 Tương phản
+
+Tính 2026-11-13, tính lại toàn bảng 2026-11-16 (giải bí danh, `mix` và alpha chồng lớp từ chính §12.2–§12.3; thêm cặp trên nền trang và lớp nổi — nơi nhãn, nút nhạt thật sự đặt); 2026-11-17 thêm cặp của bậc `-raised`, ô chỉ đọc, nhãn trường, icon menu bên và vòng focus trên lớp nổi, cùng cách tính, trên giá trị của §12.3, theo tỉ lệ độ chói tương đối WCAG 2.2; màu có alpha trộn trên nền theo lớp (nền ghi từ dưới lên) trong không gian sRGB như trình duyệt; số làm tròn **xuống** hai chữ số. Ngưỡng: chữ ≥ 4.5, ranh giới control và vòng focus ≥ 3. Tỉ lệ một cặp màu đặc:
+
+```bash
+node -e "const L=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};const[a,b]=process.argv.slice(1).map(L);console.log((Math.floor((Math.max(a,b)+.05)/(Math.min(a,b)+.05)*100)/100).toFixed(2))" '#0a0a0a' '#3b82f6'
+```
+
+| Cặp | Token (chữ-hay-viền / nền) | Ngưỡng | Sáng | Tối |
+| --- | --- | --- | --- | --- |
+| Chữ chính trên bề mặt | `text-default` / `surface` | chữ ≥ 4.5 | 18.86 — đạt | 15.62 — đạt |  |
+| Chữ chính trên nền trang | `text-default` / `canvas` | chữ ≥ 4.5 | 16.90 — đạt | 19.28 — đạt |  |
+| Chữ chính trên hàng đang chọn | `text-default` / `selected` | chữ ≥ 4.5 | 16.65 — đạt | 14.83 — đạt |  |
+| Chữ phụ trên bề mặt (tiêu đề cột, mô tả) | `text-subtle` / `surface` | chữ ≥ 4.5 | 5.98 — đạt | 6.78 — đạt |  |
+| Chữ phụ trên nền trang (mô tả tiêu đề trang) | `text-subtle` / `canvas` | chữ ≥ 4.5 | 5.36 — đạt | 8.37 — đạt |  |
+| Chữ phụ / placeholder trên nền ô nhập | `text-subtle` / `input` | chữ ≥ 4.5 | 5.36 — đạt | 5.55 — đạt |  |
+| Chữ phụ trên nút ghost khi rê chuột | `text-subtle` / `subtle-hover` | chữ ≥ 4.5 | 4.90 — đạt | 4.52 — đạt |  |
+| Chữ phụ trên hàng rê chuột | `text-subtle` / `surface-hover` | chữ ≥ 4.5 | 5.59 — đạt | 6.18 — đạt |  |
+| Chữ phụ trên đường trượt segmented | `text-subtle` / `track` | chữ ≥ 4.5 | 5.16 — đạt | 5.55 — đạt |  |
+| Chữ phụ trên nền menu bên (chân menu) | `text-subtle` / `sidebar` | chữ ≥ 4.5 | 5.36 — đạt | 7.33 — đạt |  |
+| Chữ chính trên nền menu bên | `text-default` / `sidebar` | chữ ≥ 4.5 | 16.90 — đạt | 16.89 — đạt |  |
+| Chữ chính trên núm segmented đang chọn | `text-default` / `thumb` | chữ ≥ 4.5 | 18.86 — đạt | 5.49 — đạt |  |
+| Chữ trên nút chính | `text-on-primary` / `primary` | chữ ≥ 4.5 | 5.16 — đạt | 5.38 — đạt |  |
+| Chữ trên nút chính khi rê chuột | `text-on-primary` / `primary-hover` | chữ ≥ 4.5 | 5.89 — đạt | 7.13 — đạt |  |
+| Chữ xanh trên nền nhạt xanh (đặt trên bề mặt) | `text-on-primary-subtle` / `surface + primary-subtle` | chữ ≥ 4.5 | 6.86 — đạt | 7.36 — đạt |  |
+| Chữ xanh trên nền nhạt xanh khi rê (trên bề mặt) | `text-on-primary-subtle` / `surface + primary-subtle-hover` | chữ ≥ 4.5 | 6.29 — đạt | 6.52 — đạt |  |
+| Chữ xanh của mục menu đang chọn (trên nền menu bên) | `text-on-primary-subtle` / `sidebar + primary-subtle` | chữ ≥ 4.5 | 6.18 — đạt | 8.04 — đạt |  |
+| Chữ đỏ trên bề mặt | `text-danger` / `surface` | chữ ≥ 4.5 | 6.78 — đạt | 8.31 — đạt |  |
+| Chữ đỏ trên nền nhạt đỏ (trên bề mặt) | `text-danger` / `surface + danger-subtle` | chữ ≥ 4.5 | 5.65 — đạt | 6.32 — đạt |  |
+| Chữ đỏ trên nền nút xám (nút danger viền) | `text-danger` / `subtle` | chữ ≥ 4.5 | 6.07 — đạt | 6.81 — đạt |  |
+| Chữ trên nút xác nhận nguy hiểm đặc | `text-on-danger` / `danger` | chữ ≥ 4.5 | 6.78 — đạt | 9.68 — đạt |  |
+| Chữ nhãn thành công trên nền nhạt (trên bề mặt) | `text-success` / `surface + success-subtle` | chữ ≥ 4.5 | 4.97 — đạt | 7.21 — đạt |  |
+| Chữ nhãn cảnh báo trên nền nhạt (trên bề mặt) | `text-warning` / `surface + warning-subtle` | chữ ≥ 4.5 | 5.00 — đạt | 6.13 — đạt |  |
+| Liên kết trên bề mặt | `text-link` / `surface` | chữ ≥ 4.5 | 5.16 — đạt | 5.55 — đạt |  |
+| Liên kết trên hàng đang chọn | `text-link` / `selected` | chữ ≥ 4.5 | 4.56 — đạt | 5.27 — đạt |  |
+| Chữ trên tooltip (và toast trước 2026-11-18) | `text-inverse` / `inverse` | chữ ≥ 4.5 | 17.01 — đạt | 17.74 — đạt |  |
+| Vòng focus trên bề mặt đảo (nút của toast ở lại trước 2026-11-18; chưa nơi dùng hôm nay) | `focus-ring-color-inverse` / `inverse` | không phải chữ ≥ 3 | 4.62 — đạt | 3.29 — đạt |  |
+| Vòng focus trên bề mặt | `focus-ring-color` / `surface` | không phải chữ ≥ 3 | 3.62 — đạt | 4.62 — đạt |  |
+| Vòng focus trên nền trang | `focus-ring-color` / `canvas` | không phải chữ ≥ 3 | 3.34 — đạt | 5.70 — đạt |  |
+| Vòng focus trên nền menu bên | `focus-ring-color` / `sidebar` | không phải chữ ≥ 3 | 3.34 — đạt | 5.00 — đạt |  |
+| Vòng focus trên hàng rê chuột | `focus-ring-color` / `surface-hover` | không phải chữ ≥ 3 | 3.45 — đạt | 4.21 — đạt |  |
+| Viền ô nhập khi focus trên bề mặt | `border-input-focus` / `surface` | không phải chữ ≥ 3 | 5.16 — đạt | 4.62 — đạt |  |
+| Viền ô nhập khi focus — thấp nhất trong mọi nền liền kề (nền sidebar rê, ô nhập, lớp nổi, nền ô focus; cặp thêm 2026-11-17) | `border-input-focus` / `sidebar-hover`, `input-raised`, `bg-input-focus` … | không phải chữ ≥ 3 | 4.23 — đạt | 3.08 — đạt |  |
+| Quầng mờ ô nhập khi focus trên bề mặt (phụ trợ, cặp thêm 2026-11-17) | `border-input-focus-halo` / `surface` | không áp dụng — chỉ báo là viền, dòng trên | 1.54 | 1.63 | quầng không là chỉ báo duy nhất — §12.7 mục 8 |
+| Nền ô nhập (nghỉ, không viền) trên bề mặt — ranh giới control | `bg-input` / `surface` | không phải chữ ≥ 3 | 1.11 — **KHÔNG đạt** | 1.22 — **KHÔNG đạt** |  |
+| Viền ô nhập `color-border-input` trên bề mặt (nếu bật viền) | `border-input` / `surface` | không phải chữ ≥ 3 | 1.47 — **KHÔNG đạt** | 1.65 — **KHÔNG đạt** |  |
+| Viền ô tick trên bề mặt | `border-strong` / `surface` | không phải chữ ≥ 3 | 1.80 — **KHÔNG đạt** | 2.99 — **KHÔNG đạt** |  |
+| Rãnh công tắc tắt trên bề mặt | `bg-switch-off` / `surface` | không phải chữ ≥ 3 | 1.48 — **KHÔNG đạt** | 1.93 — **KHÔNG đạt** |  |
+| Công tắc bật / ô tick đã chọn trên bề mặt | `bg-primary` / `surface` | không phải chữ ≥ 3 | 5.16 — đạt | 4.62 — đạt |  |
+| Nền nút xám `color-bg-subtle` trên bề mặt — ranh giới nút | `bg-subtle` / `surface` | không phải chữ ≥ 3 | 1.11 — **KHÔNG đạt** | 1.22 — **KHÔNG đạt** |  |
+| Núm tab, núm segmented đang chọn trên đường trượt — ranh giới núm | `bg-thumb` / `track` | không phải chữ ≥ 3 | 1.15 — **KHÔNG đạt** | 2.32 — **KHÔNG đạt** |  |
+| Chữ nhãn thành công trên nền nhạt (trên nền trang) | `text-success` / `canvas + success-subtle` | chữ ≥ 4.5 | 4.51 — đạt | 9.79 — đạt |
+| Chữ nhãn cảnh báo trên nền nhạt (trên nền trang) | `text-warning` / `canvas + warning-subtle` | chữ ≥ 4.5 | 4.55 — đạt | 8.35 — đạt |
+| Chữ đỏ trên nền nhạt đỏ (trên lớp nổi) | `text-danger` / `surface-raised + danger-subtle` | chữ ≥ 4.5 | 5.65 — đạt | 5.21 — đạt |
+| Chữ đỏ trên nền nhạt đỏ khi rê chuột (trên lớp nổi) | `text-danger` / `surface-raised + danger-subtle-hover` | chữ ≥ 4.5 | 5.05 — đạt | 4.55 — đạt |
+| Chữ đỏ trên nền nhạt đỏ khi rê chuột (trên nền trang) | `text-danger` / `canvas + danger-subtle-hover` | chữ ≥ 4.5 | 4.56 — đạt | 7.25 — đạt |
+| Liên kết trên lớp nổi, ô nhập | `text-link` / `surface-raised` | chữ ≥ 4.5 | 5.16 — đạt | 4.54 — đạt |
+| Chữ chính trên nút xám, ô nhập đặt trên lớp nổi (2026-11-17) | `text-default` / `surface-raised + subtle-raised` (cùng giá trị `input-raised`) | chữ ≥ 4.5 | 16.90 — đạt | 10.42 — đạt |
+| Chữ chính trên nút xám rê chuột, nút bật trên lớp nổi | `text-default` / `surface-raised + subtle-raised-hover` | chữ ≥ 4.5 | 15.44 — đạt | 5.49 — đạt |
+| Chữ phụ, placeholder trên nút xám, ô nhập đặt trên lớp nổi | `text-subtle` / `surface-raised + input-raised` | chữ ≥ 4.5 | 5.36 — đạt | 4.52 — đạt |
+| Chữ đỏ trên nút xám đặt trên lớp nổi | `text-danger` / `surface-raised + subtle-raised` | chữ ≥ 4.5 | 6.07 — đạt | 5.54 — đạt |
+| Chữ chính trên mục rê của lớp nổi (menu, danh sách thả) | `text-default` / `surface-raised + surface-raised-hover` | chữ ≥ 4.5 | 17.62 — đạt | 10.42 — đạt |
+| Chữ phụ trên mục rê của lớp nổi | `text-subtle` / `surface-raised + surface-raised-hover` | chữ ≥ 4.5 | 5.59 — đạt | 4.52 — đạt |
+| Chữ đỏ trên mục rê của lớp nổi (mục `danger`) | `text-danger` / `surface-raised + surface-raised-hover` | chữ ≥ 4.5 | 6.33 — đạt | 5.54 — đạt |
+| Chữ trong ô chỉ đọc (nền trong suốt) — thấp nhất trên `surface`, `surface-raised`, `canvas` | `text-default` / `… + input-readonly` | chữ ≥ 4.5 | 16.90 — đạt | 12.79 — đạt |
+| Nhãn trường — thấp nhất trên `surface`, `surface-raised`, `canvas` | `text-label` / … | chữ ≥ 4.5 | 5.36 — đạt | 5.55 — đạt |
+| Icon dấu ✓ trên mục rê của lớp nổi | `icon-primary` / `surface-raised + surface-raised-hover` | không phải chữ ≥ 3 | 4.83 — đạt | 3.08 — đạt |
+| Icon phụ trên mục rê của lớp nổi | `icon-subtle` / `surface-raised + surface-raised-hover` | không phải chữ ≥ 3 | 5.59 — đạt | 4.52 — đạt |
+| Icon mục menu bên không chọn · khi rê | `icon-subtle` / `sidebar` · `sidebar + sidebar-hover` | không phải chữ ≥ 3 | 5.36 · 4.90 — đạt | 7.33 · 5.55 — đạt |
+| Nền nút xám, ô nhập trên lớp nổi — ranh giới control | `subtle-raised`, `input-raised` / `surface-raised` | không phải chữ ≥ 3 | 1.11 — **KHÔNG đạt** | 1.22 — **KHÔNG đạt** |
+| Viền nét đứt ô chỉ đọc — thấp nhất trên `surface`, `surface-raised`, `canvas` | `border-input-readonly` / … | không phải chữ ≥ 3 | 1.46 — **KHÔNG đạt** | 1.48 — **KHÔNG đạt** |
+| Vòng focus trên lớp nổi (cặp thêm 2026-11-17) | `focus-ring-color` / `surface-raised` | không phải chữ ≥ 3 | 3.62 — đạt | 3.78 — đạt |
+| Vòng focus `inset` trong mục rê của lớp nổi — mục menu, combobox tô bằng phím | `focus-ring-color` / `surface-raised + surface-raised-hover` | không phải chữ ≥ 3 | 3.45 — đạt | 3.08 — đạt |
+| Vòng focus cạnh nền ô nhập, nút xám — thấp nhất trong `input`, `input-raised`, `subtle`, `subtle-raised` | `focus-ring-color` / … | không phải chữ ≥ 3 | 3.34 — đạt | 3.08 — đạt |
+| Vòng focus trên mục menu bên rê chuột · hàng đang chọn | `focus-ring-color` / `sidebar + sidebar-hover` · `selected` | không phải chữ ≥ 3 | 3.14 · 3.30 — đạt | 3.78 · 4.39 — đạt |
+
+Độ thấy của bậc `-raised`, không có ngưỡng (rê chuột, khối giữ chỗ không phải ranh giới control): nền mục rê, khối giữ chỗ, nút xám so nền lớp nổi — sáng 1.06 · 1.11 · 1.11, tối 1.22 cả ba; nút xám rê so nút xám nghỉ trên lớp nổi — sáng 1.09, tối 1.89. Liên kết `text-link` tối trên `input-raised`, `surface-raised-hover` chỉ đạt 3.70 — không là cặp dùng: hai nền này không mang chữ liên kết (vai ở §12.3).
+
+**Đã chỉnh để đạt** (người dùng chốt 2026-11-13: sửa chữ và vòng focus, giữ nền và viền đã duyệt; giá trị gần nhất bản xem trước) — tỉ lệ *trước → sau*, sáng / tối:
+
+| Token | Bản xem trước → mới | Cặp bị trượt | Tỉ lệ |
+| --- | --- | --- | --- |
+| `--core-color-text-on-danger` (tối) | `#ffffff` → `#0a0a0a`, như nút chủ đạo tối | Chữ trên nút xác nhận nguy hiểm đặc | tối 2.77 → 7.13 |
+| `--core-color-text-link` (tối) | `#3b82f6` → `#4f8ff7` → `#5492f7` (87% nền chủ đạo + 13% trắng; `#4f8ff7` ở 90% + 10%) | Liên kết trên hàng đang chọn; trên lớp nổi và ô nhập (2026-11-16) | tối 4.15 → 5.05 (hàng chọn); 4.36 → 4.54 (lớp nổi, ô nhập) |
+| `--core-color-text-subtle` | sáng `#6e6e73` → `#636366`; tối `#98989f` → `#a3a3aa` | Chữ phụ trên nút ghost rê chuột; trên đường trượt segmented | ghost 4.15 / 3.95 → 4.90 / 4.52; segmented 4.37 → 5.16 (sáng) |
+| `--core-color-text-danger`, `--core-color-bg-danger` (sáng) | `#d70015` → `#d60015` → `#ba0012` (`--core-color-red-700`, 2026-11-16) | Chữ đỏ trên nền nhạt đỏ; rê chuột, trên nền trang, hàng rê chuột | sáng 4.49 → 4.52; rê chuột trên nền trang 3.65 → 4.56 |
+| `--core-color-text-danger`, `--core-color-bg-danger` (tối) | `#ff6b6b` → `#ff9999` (`--core-color-red-400`, 2026-11-16) | Chữ đỏ trên nền nhạt đỏ, trên lớp nổi, kể cả rê chuột — nút nguy hiểm trong hộp thoại, popover | tối 3.84 → 5.21 (lớp nổi); rê chuột 3.35 → 4.55 |
+| `--core-color-text-success` (sáng) | `#1f7a3a` → `#1e7638` (`--core-color-green-700`, 2026-11-16) | Chữ nhãn thành công trên nền nhạt, đặt trên nền trang | sáng 4.28 → 4.51 |
+| `--core-color-text-warning` (sáng) | `#9a5b00` → `#955800` (`--core-color-amber-700`, 2026-11-16) | Chữ nhãn cảnh báo trên nền nhạt, đặt trên nền trang | sáng 4.32 → 4.55 |
+| `--core-focus-ring-color` | alpha 0.35 / 0.40 → 0.80; tối 0.80 → đặc `--core-color-blue-500` (2026-11-17) | Vòng focus trên bề mặt; tối: trên lớp nổi, trong mục rê của lớp nổi, cạnh ô nhập, nút xám | 1.67 / 1.77 → 3.62 / 3.42; tối 2026-11-17: lớp nổi 2.92 → 3.78, mục rê lớp nổi 2.47 → 3.08 (thấp nhất sáng / tối sau chỉnh: 3.14 / 3.08) |
+
+**Còn dưới ngưỡng** — các cặp không phải chữ giữ có chủ ý, ghi ở §12.7: nền ô nhập, viền `-border-input`, viền ô tick, rãnh công tắc tắt, nền nút xám, núm trên đường trượt; nền nút xám, ô nhập trên lớp nổi (2026-11-17, gộp vào ngoại lệ 1, 5); viền nét đứt ô chỉ đọc (ngoại lệ 7). Vòng focus không có ngoại lệ: mọi cặp vòng focus đạt sau khi chỉnh theme tối 2026-11-17. Chữ trên nút chủ đạo tối `#0a0a0a` / `#3b82f6` — người dùng ghi *chưa xác minh* — đạt 5.38.
+
+### 12.7 Ngoại lệ so với nguồn
+
+Ngoại lệ **có chủ ý** về tương phản không phải chữ — người dùng chốt 2026-11-13 giữ nền và viền đã duyệt bằng mắt (ngoại lệ 6 thêm 2026-11-16; vế lớp nổi của ngoại lệ 1, 5 và ngoại lệ 7 thêm 2026-11-17 theo quyết định lớp nổi tối và hình ô chỉ đọc của người dùng — cùng nguyên tắc, chưa duyệt bằng mắt). Vòng focus không có ngoại lệ. Đây là ngoại lệ có tên của luật web LW3 (§1.1; bảng dịch §1.2 hàng 10), người dùng chốt giữ 2026-11-16 theo [ADR-0153](../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md) câu hỏi mở 2 — không mang mã nào trong bốn mã của bảng ngoại lệ spec ([ADR-0143](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 11); spec component trỏ về đây, không lặp lại.
+
+| # | Chỗ | Tỉ lệ sáng / tối (cần ≥ 3) | Vì sao |
+| --- | --- | --- | --- |
+| 1 | Nền ô nhập `--core-color-bg-input` trên `--core-color-bg-surface` — ô không viền; trên lớp nổi: `--core-color-bg-input-raised` trên `--core-color-bg-surface-raised` | 1.11 / 1.22; lớp nổi 1.11 / 1.22 | Thiết kế đã duyệt 2026-11-13: ô nền xám nhạt không viền; focus có viền `--core-color-border-input-focus` ≥ 3 và vòng focus ≥ 3 |
+| 2 | Viền `--core-color-border-input` | 1.47 / 1.65 | Mặc định không vẽ (ô không viền) |
+| 3 | Viền ô tick `--core-color-border-strong` | 1.80 / 2.99 | Ô đã chọn đổi nền chủ đạo ≥ 3; hình tick là kênh thứ hai |
+| 4 | Rãnh công tắc tắt `--core-color-bg-switch-off` | 1.48 / 1.93 | Núm trắng nổi bóng; trạng thái còn có `aria-checked` và nhãn chữ bên cạnh |
+| 5 | Nền nút xám `--core-color-bg-subtle` trên bề mặt; trên lớp nổi: `--core-color-bg-subtle-raised` trên `--core-color-bg-surface-raised` | 1.11 / 1.22; lớp nổi 1.11 / 1.22 | Nút có nhãn chữ (≥ 4.5) hoặc icon kèm `aria-label` |
+| 6 | Núm tab, núm segmented đang chọn `--core-color-bg-thumb` trên `--core-color-bg-track` | 1.15 / 2.32 | Núm nổi bóng `--core-elevation-xs`; chữ trên núm ≥ 4.5; trạng thái chọn còn có `aria-selected` / `aria-checked`; núm segmented còn viền `--core-segmented-selected-border` (`Components/Segmented.md`) |
+| 7 | Viền nét đứt ô chỉ đọc `--core-color-border-input-readonly` trên `--core-color-bg-surface`, `-bg-surface-raised`, `-bg-canvas` | 1.46 / 1.48 (thấp nhất trong ba nền) | Hình chỉ đọc người dùng chốt 2026-11-17: ô trong suốt khác hẳn ô sửa được nền xám — hình dạng là kênh thứ hai; chữ trong ô ≥ 4.5; `readonly` thật; ô vẫn nhận focus, vòng focus ≥ 3 trên bề mặt |
+| 8 | Quầng mờ quanh ô nhập khi focus `--core-color-border-input-focus-halo` trên `--core-color-bg-surface` (và các nền khác của ô) | 1.54 / 1.63 (sáng thấp nhất 1.48 trên menu bên rê; tối thấp nhất 1.47 trên lớp nổi) | Người dùng chốt 2026-11-17 (*mỏng mờ khi click*): quầng là phần phụ trợ, không phải chỉ báo focus. Chỉ báo đạt SC 1.4.11 là viền `--core-color-border-input-focus` 1px ≥ 3:1 với nền liền kề cùng nền ô đổi sang `-bg-input-focus` (hai dòng *Viền ô nhập khi focus* ở §12.6); vòng bàn phím ở control khác vẫn ≥ 3:1, không ngoại lệ |

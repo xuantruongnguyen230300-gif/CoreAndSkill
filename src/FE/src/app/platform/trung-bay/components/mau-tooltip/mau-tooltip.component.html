@@ -1,0 +1,64 @@
+<app-trung-bay-muc
+  ma="tooltip"
+  tieuDe="Tooltip"
+  moTa="Lời chú ngắn cho phần tử neo. Hiện khi rê chuột (sau độ trễ) hay Tab tới (hiện ngay); Esc đóng."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Bốn hướng ưu tiên">
+    @for (h of huong; track h) {
+      <app-trung-bay-mau [nhan]="'coreTooltipPosition=' + h">
+        <button
+          coreButton
+          variant="secondary"
+          type="button"
+          coreTooltip="Lời chú ngắn, nói thêm về phần tử này."
+          [coreTooltipPosition]="h"
+        >
+          Rê hoặc Tab tới đây
+        </button>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Phần tử neo">
+    <app-trung-bay-mau nhan="Neo là nút chỉ có icon">
+      <button
+        coreIconButton
+        variant="ghost"
+        type="button"
+        aria-label="Xoá dòng"
+        coreTooltip="Xoá dòng"
+      >
+        <core-icon name="delete" />
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Neo bị khoá: lời chú giải thích lý do">
+      <button
+        coreButton
+        variant="secondary"
+        disabled
+        type="button"
+        coreTooltip="Chưa thể duyệt: đơn còn thiếu chữ ký."
+      >
+        Duyệt đơn
+      </button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Tắt và rỗng">
+    <app-trung-bay-mau nhan="coreTooltipDisabled">
+      <button
+        coreButton
+        variant="secondary"
+        type="button"
+        coreTooltipDisabled
+        coreTooltip="Lời chú ngắn, nói thêm về phần tử này."
+      >
+        Rê hoặc Tab tới đây
+      </button>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Chữ rỗng → không dựng gì">
+      <button coreButton variant="secondary" type="button" coreTooltip="">Rê hoặc Tab tới đây</button>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

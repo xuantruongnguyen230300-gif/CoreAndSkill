@@ -15,6 +15,10 @@ import {
   LoiTruongQuanTri,
   TaoQuanTriForm,
 } from '../../models/don-vi-hop.model';
+import {
+  enterTrongO,
+  nutGuiMacDinh,
+} from '../../../../../shared/components/dialog/dialog-enter.testing';
 import { DonVi } from '../../models/don-vi.model';
 import { HopQuanTriDonViComponent } from './hop-quan-tri-don-vi.component';
 
@@ -97,15 +101,21 @@ describe('HopQuanTriDonViComponent — component dumb: chỉ nhận giá trị, 
   /** Mô phỏng "bấm gửi khi form sai" đúng như store làm: chạm mọi ô rồi tăng nhịp. */
   async function bamGuiSai(form: KhoiPhucForm | TaoQuanTriForm, lan: number): Promise<void> {
     form.markAllAsTouched();
-    // Store tính lại câu lỗi mỗi khi form đổi; ở đây đưa vào một giá trị mới như nó sẽ làm.
+    // Store tính lại câu lỗi mỗi khi form đổi — chỉ ô đang sai mới có câu. Field vẽ `aria-invalid` từ
+    // chính câu lỗi nhận vào (FormField.md, mục *Nối lỗi BE*), nên mô phỏng phải đúng như vậy.
+    const loi = (c: { invalid: boolean }): string | null => (c.invalid ? 'Bắt buộc' : null);
     fixture.componentRef.setInput('loiTruong', {
-      khoiPhuc: { userName: 'Bắt buộc', tempPassword: 'Bắt buộc', goLaiMa: 'Bắt buộc' },
+      khoiPhuc: {
+        userName: loi(formKhoiPhuc.controls.userName),
+        tempPassword: loi(formKhoiPhuc.controls.tempPassword),
+        goLaiMa: loi(formKhoiPhuc.controls.goLaiMa),
+      },
       taoQuanTri: {
-        userName: 'Bắt buộc',
-        email: 'Bắt buộc',
-        fullName: 'Bắt buộc',
-        tempPassword: 'Bắt buộc',
-        goLaiMa: 'Bắt buộc',
+        userName: loi(formTaoQuanTri.controls.userName),
+        email: loi(formTaoQuanTri.controls.email),
+        fullName: loi(formTaoQuanTri.controls.fullName),
+        tempPassword: loi(formTaoQuanTri.controls.tempPassword),
+        goLaiMa: loi(formTaoQuanTri.controls.goLaiMa),
       },
     });
     fixture.componentRef.setInput('lanGuiSai', lan);
@@ -134,11 +144,11 @@ describe('HopQuanTriDonViComponent — component dumb: chỉ nhận giá trị, 
   });
 
   describe('hiển thị giá trị nhận vào', () => {
-    it('loiChung có câu → NoticeBanner hiện câu đó', async () => {
+    it('loiChung có câu → core-alert hiện câu đó', async () => {
       await mo('tao-quan-tri');
       fixture.componentRef.setInput('loiChung', 'Câu lỗi chung');
       await veLai();
-      expect(fixture.nativeElement.textContent).toContain('Câu lỗi chung');
+      expect(document.body.textContent).toContain('Câu lỗi chung');
     });
 
     it('loiTruong.khoiPhuc.userName có câu → hiện ở hộp Khôi phục', async () => {
@@ -148,19 +158,19 @@ describe('HopQuanTriDonViComponent — component dumb: chỉ nhận giá trị, 
         khoiPhuc: { ...KHONG_LOI.khoiPhuc, userName: 'Tên đăng nhập sai' },
       });
       await veLai();
-      expect(fixture.nativeElement.textContent).toContain('Tên đăng nhập sai');
+      expect(document.body.textContent).toContain('Tên đăng nhập sai');
     });
   });
 
   describe('output — component không tự làm gì ngoài việc báo', () => {
     it('submit form của hộp Khôi phục → chỉ phát submittedKhoiPhuc', async () => {
       await mo('khoi-phuc');
-      const kp = jasmine.createSpy('submittedKhoiPhuc');
-      const tq = jasmine.createSpy('submittedTaoQuanTri');
+      const kp = vi.fn();
+      const tq = vi.fn();
       fixture.componentInstance.submittedKhoiPhuc.subscribe(kp);
       fixture.componentInstance.submittedTaoQuanTri.subscribe(tq);
 
-      fixture.nativeElement.querySelectorAll('form')[0].dispatchEvent(new Event('submit'));
+      document.querySelectorAll('form')[0].dispatchEvent(new Event('submit'));
 
       expect(kp).toHaveBeenCalledTimes(1);
       expect(tq).not.toHaveBeenCalled();
@@ -168,14 +178,61 @@ describe('HopQuanTriDonViComponent — component dumb: chỉ nhận giá trị, 
 
     it('submit form của hộp Tạo quản trị → chỉ phát submittedTaoQuanTri', async () => {
       await mo('tao-quan-tri');
-      const kp = jasmine.createSpy('submittedKhoiPhuc');
-      const tq = jasmine.createSpy('submittedTaoQuanTri');
+      const kp = vi.fn();
+      const tq = vi.fn();
       fixture.componentInstance.submittedKhoiPhuc.subscribe(kp);
       fixture.componentInstance.submittedTaoQuanTri.subscribe(tq);
 
-      fixture.nativeElement.querySelectorAll('form')[0].dispatchEvent(new Event('submit'));
+      document.querySelectorAll('form')[0].dispatchEvent(new Event('submit'));
 
       expect(tq).toHaveBeenCalledTimes(1);
+      expect(kp).not.toHaveBeenCalled();
+    });
+  });
+
+  // Dialog.md, mục *Hộp thoại có form* (người dùng chốt 2026-11-11): hộp "Khôi phục quản trị" — ba ô.
+  describe('Enter gửi form của hộp Khôi phục (Dialog.md, Hộp thoại có form)', () => {
+    const formEl = (): HTMLFormElement =>
+      document.querySelector<HTMLFormElement>('form#hop-khoi-phuc-quan-tri-form')!;
+    const nutChan = (): HTMLButtonElement[] =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>('.core-dialog__footer button'));
+
+    it('form có id khuôn <tên hộp>-form; nút chính ở chân là submit gắn form, Huỷ giữ type=button', async () => {
+      await mo('khoi-phuc');
+
+      // Chân hộp (Dialog.md *Biến thể*): Huỷ TRƯỚC, nút chính SAU.
+      const [huy, chinh] = nutChan();
+      expect(chinh.type).toBe('submit');
+      expect(chinh.form).toBe(formEl());
+      expect(chinh.closest('form')).toBeNull();
+      expect(huy.type).toBe('button');
+      expect(nutGuiMacDinh(formEl())).toBe(chinh);
+    });
+
+    it('Enter trong hộp ba ô gửi form, chỉ phát submittedKhoiPhuc đúng một lần', async () => {
+      await mo('khoi-phuc');
+      const kp = vi.fn();
+      const tq = vi.fn();
+      fixture.componentInstance.submittedKhoiPhuc.subscribe(kp);
+      fixture.componentInstance.submittedTaoQuanTri.subscribe(tq);
+
+      enterTrongO(formEl());
+      await veLai();
+
+      expect(kp).toHaveBeenCalledTimes(1);
+      expect(tq).not.toHaveBeenCalled();
+    });
+
+    it('nút chính loading → Enter không gửi', async () => {
+      await mo('khoi-phuc');
+      fixture.componentRef.setInput('dangGui', true);
+      await veLai();
+      const kp = vi.fn();
+      fixture.componentInstance.submittedKhoiPhuc.subscribe(kp);
+
+      enterTrongO(formEl());
+      await veLai();
+
       expect(kp).not.toHaveBeenCalled();
     });
   });

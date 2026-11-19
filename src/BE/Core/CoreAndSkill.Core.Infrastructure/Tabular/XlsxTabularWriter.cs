@@ -52,16 +52,28 @@ internal sealed class XlsxTabularWriter : ITabularWriter
         _sheet = sheet;
     }
 
-    public static async Task<XlsxTabularWriter> CreateAsync(Stream output, IReadOnlyList<string> headers, CancellationToken ct)
+    public static Task<XlsxTabularWriter> CreateAsync(Stream output, IReadOnlyList<string> headers, CancellationToken ct)
+        => CreateAsync(output, headers, columnFormats: null, ct);
+
+    // Định dạng cột (ADR-0158 quyết định 6): cột Text nhận kiểu số `@` (văn bản) làm kiểu MẶC ĐỊNH CỦA CỘT — ô người dùng gõ
+    // vào sau này mang kiểu đó nên mã số 0 đầu hay số dài không bị đổi. Chỉ khi có cột Text mới ghi `xl/styles.xml` — tệp
+    // không khai định dạng nào (tệp xuất) giữ nguyên bộ phần như trước.
+    public static async Task<XlsxTabularWriter> CreateAsync(
+        Stream output, IReadOnlyList<string> headers, IReadOnlyList<TabularColumnFormat>? columnFormats, CancellationToken ct)
     {
+        var textColumns = TextColumns(headers.Count, columnFormats);
+        var hasStyles = textColumns.Count > 0;
+
         // ZipArchive ghi vào bộ đệm, không ghi thẳng vào `output` — xem DrainableBufferStream.
         var buffer = new DrainableBufferStream();
         var archive = await ZipArchive.CreateAsync(buffer, ZipArchiveMode.Create, leaveOpen: true, entryNameEncoding: null, ct);
 
-        await WriteStaticPartAsync(archive, buffer, output, "[Content_Types].xml", ContentTypesXml, ct);
+        await WriteStaticPartAsync(archive, buffer, output, "[Content_Types].xml", hasStyles ? ContentTypesWithStylesXml : ContentTypesXml, ct);
         await WriteStaticPartAsync(archive, buffer, output, "_rels/.rels", RootRelsXml, ct);
         await WriteStaticPartAsync(archive, buffer, output, "xl/workbook.xml", WorkbookXml, ct);
-        await WriteStaticPartAsync(archive, buffer, output, "xl/_rels/workbook.xml.rels", WorkbookRelsXml, ct);
+        await WriteStaticPartAsync(archive, buffer, output, "xl/_rels/workbook.xml.rels", hasStyles ? WorkbookRelsWithStylesXml : WorkbookRelsXml, ct);
+        if (hasStyles)
+            await WriteStaticPartAsync(archive, buffer, output, "xl/styles.xml", StylesXml, ct);
 
         var sheetStream = await archive.CreateEntry("xl/worksheets/sheet1.xml", CompressionLevel.Fastest).OpenAsync(ct);
         var sheet = XmlWriter.Create(sheetStream, new XmlWriterSettings
@@ -73,6 +85,26 @@ internal sealed class XlsxTabularWriter : ITabularWriter
 
         await sheet.WriteStartDocumentAsync(standalone: true);
         await sheet.WriteStartElementAsync(null, "worksheet", SheetNamespace);
+
+        if (hasStyles)
+        {
+            // <cols> đứng TRƯỚC <sheetData> theo lược đồ. Mỗi cột văn bản: kiểu mặc định của cột = xf số 1 của styles.xml.
+            await sheet.WriteStartElementAsync(null, "cols", null);
+            foreach (var column in textColumns)
+            {
+                var number = (column + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                await sheet.WriteStartElementAsync(null, "col", null);
+                await sheet.WriteAttributeStringAsync(null, "min", null, number);
+                await sheet.WriteAttributeStringAsync(null, "max", null, number);
+                await sheet.WriteAttributeStringAsync(null, "width", null, TextColumnWidth);
+                await sheet.WriteAttributeStringAsync(null, "style", null, TextStyleIndex);
+                await sheet.WriteAttributeStringAsync(null, "customWidth", null, "1");
+                await sheet.WriteEndElementAsync(); // col
+            }
+
+            await sheet.WriteEndElementAsync(); // cols
+        }
+
         await sheet.WriteStartElementAsync(null, "sheetData", null);
 
         var writer = new XlsxTabularWriter(output, buffer, archive, sheetStream, sheet);
@@ -165,6 +197,22 @@ internal sealed class XlsxTabularWriter : ITabularWriter
         return builder.ToString();
     }
 
+    // Chỉ số (từ 0) các cột Text, chỉ trong phạm vi tiêu đề.
+    private static List<int> TextColumns(int headerCount, IReadOnlyList<TabularColumnFormat>? columnFormats)
+    {
+        var columns = new List<int>();
+        if (columnFormats is null)
+            return columns;
+
+        for (var i = 0; i < Math.Min(headerCount, columnFormats.Count); i++)
+        {
+            if (columnFormats[i] == TabularColumnFormat.Text)
+                columns.Add(i);
+        }
+
+        return columns;
+    }
+
     // 0 -> A, 25 -> Z, 26 -> AA ...
     internal static string ColumnName(int zeroBasedIndex)
     {
@@ -188,6 +236,21 @@ internal sealed class XlsxTabularWriter : ITabularWriter
 
     private const string ContentTypesXml =
         """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>""";
+
+    // Kiểu số 49 là `@` — "Text" dựng sẵn của định dạng, không cần khai numFmts. xf 0 = mặc định, xf 1 = văn bản.
+    private const string TextStyleIndex = "1";
+
+    // Rộng đủ cho một mã dài; bảng tính không tự giãn cột theo định dạng.
+    private const string TextColumnWidth = "20";
+
+    private const string ContentTypesWithStylesXml =
+        """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>""";
+
+    private const string WorkbookRelsWithStylesXml =
+        """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>""";
+
+    private const string StylesXml =
+        """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>""";
 
     private const string RootRelsXml =
         """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>""";

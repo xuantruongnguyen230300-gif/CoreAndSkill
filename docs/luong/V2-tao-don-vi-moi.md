@@ -23,7 +23,7 @@ Từ đơn vị thứ hai trở đi, việc này **không cần quyền shell** 
 | Cần có | Ghi chú |
 | --- | --- |
 | Tài khoản mang `is_system_operator` | Đăng nhập được, tức luồng `V1` đã chạy xong |
-| Mã đơn vị chưa tồn tại | Mã là điều kiện tra cứu đơn vị lúc đăng nhập (luồng `D1` §1). FE của bản cài chỉ mang mã của **một** đơn vị nghiệp vụ, nhúng lúc build — không phải mã của đơn vị tạo ở luồng này ([`../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md`](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md)); hệ quả ở mục *Người dùng của đơn vị mới vào bằng đường nào* (§3). Khuôn và quy tắc chuẩn hoá ở [`../contracts/tenants.md`](../contracts/tenants.md) §2 |
+| Mã đơn vị chưa tồn tại | Mã là điều kiện tra cứu đơn vị lúc đăng nhập (luồng `D1` §1). Đơn vị vừa tạo vào danh sách đăng nhập ngay khi đang hoạt động — FE không mang mã nào nhúng lúc build ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)); hệ quả ở mục *Người dùng của đơn vị mới vào bằng đường nào* (§3). Khuôn và quy tắc chuẩn hoá ở [`../contracts/tenants.md`](../contracts/tenants.md) §2 |
 | Danh mục quyền đã có trong database | Dùng chung toàn hệ, vào database bằng migration lúc áp lược đồ (luồng `V1` bước 2) |
 | Các nguồn seed đã đăng ký và qua phép kiểm lúc khởi động | Nguồn seed khai một khoá quyền lạ thì ứng dụng không khởi động — luồng này không bao giờ bắt đầu được |
 
@@ -58,13 +58,9 @@ Khi không nguồn seed nào khai vai trò, cờ này là thứ **duy nhất** c
 
 Luồng này **được phép** tạo đơn vị nghiệp vụ thứ hai trong một bản cài, kể cả khi chưa có ADR cho bản cài nhiều đơn vị — người dùng chốt 2026-10-06 ([`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)). Không chặn, không cảnh báo.
 
-Form đăng nhập thường gửi mã đơn vị nhúng lúc build, và người dùng cuối không thấy ô mã ([ADR-0116](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md), Quyết định 1–2). Người dùng của đơn vị tạo ở luồng này vì thế vào bằng liên kết *Quản trị hệ thống* của trang đăng nhập rồi **gõ mã đơn vị của mình** — ô mã ở chế độ vận hành nhận mã nào cũng được (QC2 của ADR đó; hai chế độ của trang: luồng `D1`).
+Đơn vị vừa tạo có mặt ngay trong ô chọn đơn vị của trang đăng nhập — danh sách công khai mọi đơn vị đang hoạt động ([`../contracts/auth.md`](../contracts/auth.md) §12, [ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)); người dùng của nó chọn tên đơn vị, không gõ mã, không đi qua liên kết nào. Không build lại FE.
 
-Cái giá phải chấp nhận:
-
-- Người dùng cuối của đơn vị thứ hai phải gõ mã — trái ý *người dùng cuối không gõ mã* của ADR-0116.
-- Họ đi qua một liên kết mang tên *Quản trị hệ thống* dù không phải người vận hành. Không có hướng dẫn trong phần mềm; bước 8 phải chuyển kèm mã đơn vị và đường vào, không chỉ mật khẩu tạm.
-- Khi bản cài cần phục vụ đơn vị thứ hai như người dùng thật — form không ô mã — thì viết ADR mới theo QC5 của ADR-0116, không mở rộng luồng này.
+Cái giá phải chấp nhận: ai mở trang đăng nhập cũng thấy tên và mã của đơn vị vừa tạo — người dùng đã nhận khi chọn ô chọn đơn vị.
 
 ## 4. Hỏng ở đâu — và người vận hành thấy gì
 

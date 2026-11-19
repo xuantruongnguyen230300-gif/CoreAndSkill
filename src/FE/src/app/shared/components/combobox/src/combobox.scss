@@ -1,0 +1,232 @@
+// Combobox — ô gõ, token giá trị, nút cuối (Design/Components/Combobox.md, ADR-0143). Danh sách mở: combobox-popup.scss.
+@use './token' as tp;
+
+@layer core.components {
+  // Trong core-form-field khung (nền, viền, focus) là của field; combobox lấp đầy khung và dùng chiều cao của field.
+  // Đứng một mình thì tự vẽ khung ([data-framed]), cùng hình với khung của field.
+  .core-combobox {
+    --_h: var(--_height, #{tp.$height});
+    --_token: calc(var(--_h) - 2 * var(--core-space-inset-xs));
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+  }
+
+  .core-combobox[data-framed] {
+    --_border: transparent;
+
+    box-sizing: border-box;
+    min-block-size: var(--_h);
+    padding-inline: var(--core-space-inset-lg) var(--core-space-inset-xs);
+    border: var(--core-border-width-default) solid var(--_border);
+    border-radius: tp.$radius;
+    background-color: tp.$bg;
+  }
+
+  .core-combobox[data-framed][data-size='sm'] {
+    --_h: #{tp.$height-sm};
+  }
+
+  @media (hover: hover) {
+    .core-combobox[data-framed]:hover:not(:focus-within, [data-disabled], [data-readonly]) {
+      background-color: var(--core-color-bg-input-hover);
+    }
+  }
+
+  // Trên lớp nổi (mọi lớp nổi đi qua CDK): nền nghỉ và rê lên bậc `-raised`; đặt SAU hai luật nền ở trên, focus và vô hiệu
+  // có độ đặc hiệu cao hơn nên giữ nguyên.
+  :where(.cdk-overlay-container) .core-combobox[data-framed] {
+    background-color: tp.$bg-raised;
+  }
+
+  @media (hover: hover) {
+    :where(.cdk-overlay-container)
+      .core-combobox[data-framed]:hover:not(:focus-within, [data-disabled], [data-readonly]) {
+      background-color: tp.$bg-raised;
+    }
+  }
+
+  // Chỉ đọc đứng một mình: hình chỉ đọc chung (FormField.md dòng `readonly`) — nền trong suốt, viền nét đứt cùng
+  // `--core-border-width-default` nên cỡ khung không đổi. Có focus thì viền focus nét liền như ô của FormField.
+  .core-combobox[data-framed][data-readonly]:not(:focus-within) {
+    --_border: var(--core-color-border-input-readonly);
+
+    border-style: dashed;
+    background-color: var(--core-color-bg-input-readonly);
+  }
+
+  .core-combobox[data-framed]:focus-within {
+    --_border: var(--core-color-border-input-focus);
+
+    background-color: var(--core-color-bg-input-focus);
+    box-shadow: 0 0 0 var(--core-focus-halo-width) var(--core-color-border-input-focus-halo);
+  }
+
+  // Vô hiệu: cả control mờ. Trong core-form-field khung là của field và field làm mờ nó, nên chỉ ô đứng một mình tự mờ.
+  .core-combobox[data-disabled] {
+    cursor: not-allowed;
+  }
+
+  .core-combobox[data-framed][data-disabled] {
+    background-color: tp.$bg-disabled;
+    opacity: var(--core-opacity-disabled);
+  }
+
+  // Một hàng cố định: token tràn bị cắt khỏi hàng và gộp thành chip "+N" (không xuống dòng, không cao dần).
+  .core-combobox__values {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+    // Khung (của field hay tự vẽ) đã có viền hai bên: trừ viền để khung cao đúng `--_h` (32/28), không cộng thêm 2px.
+    block-size: calc(var(--_h) - 2 * var(--core-border-width-default));
+  }
+
+  .core-combobox .core-combobox__input {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: calc(var(--_h) - 2 * var(--core-border-width-default));
+    color: tp.$text;
+    text-overflow: ellipsis;
+  }
+
+  .core-combobox .core-combobox__input::placeholder {
+    color: tp.$placeholder;
+  }
+
+  .core-combobox[data-multiple] .core-combobox__input {
+    flex: 1 0 calc(2 * var(--_h));
+  }
+
+  // ---------- token giá trị (multiple) ----------
+  // Hộp token cao đúng một hàng; token xuống hàng thứ hai bị cắt, rồi bị ẩn (data-overflow) sau khi đo.
+  .core-combobox__tokens {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: var(--core-space-gap-xs);
+    block-size: var(--_token);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+  }
+
+  .core-combobox__token {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--_token);
+    padding-inline: var(--core-space-inset-sm) 0;
+    border-radius: tp.$token-radius;
+    background-color: tp.$token-bg;
+    color: tp.$token-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-combobox__token[data-overflow] {
+    display: none;
+  }
+
+  .core-combobox__token:not(:has(.core-combobox__token-remove)) {
+    padding-inline-end: var(--core-space-inset-sm);
+  }
+
+  .core-combobox__token-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-combobox__token-remove {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--_token);
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: tp.$token-radius;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .core-combobox__token-remove:hover {
+      background-color: var(--core-color-bg-primary-subtle-hover);
+    }
+  }
+
+  // Cả token hiện focus bàn phím, không chỉ dấu × nhỏ bên trong.
+  .core-combobox__token-remove:focus-visible {
+    outline: none;
+  }
+
+  .core-combobox__token:has(.core-combobox__token-remove:focus-visible) {
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  // Chip "+N": gộp các token không vừa một hàng.
+  .core-combobox__more {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    block-size: var(--_token);
+    padding-inline: var(--core-space-inset-sm);
+    border-radius: tp.$token-radius;
+    background-color: tp.$token-bg;
+    color: tp.$token-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ---------- nút cuối: xoá, mở danh sách, trợ giúp giá trị ----------
+  .core-combobox__button {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--core-size-control-sm);
+    // Cỡ `sm`: trong khung 28 chỉ còn 26 giữa hai viền; nút thu cho vừa (vẫn ≥ 24px, DESIGN.md §5.2), không đẩy khung cao lên.
+    block-size: min(
+      var(--core-size-control-sm),
+      calc(var(--_h) - 2 * var(--core-border-width-default))
+    );
+    padding: 0;
+    border: 0;
+    border-radius: tp.$radius;
+    background: transparent;
+    color: tp.$icon;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .core-combobox__button:hover {
+      background-color: tp.$button-bg-hover;
+    }
+  }
+
+  .core-combobox__button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  @media (forced-colors: active) {
+    .core-combobox[data-framed],
+    .core-combobox__token {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

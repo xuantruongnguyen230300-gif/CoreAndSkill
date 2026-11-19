@@ -1,0 +1,52 @@
+<app-trung-bay-muc ma="switch" tieuDe="Switch" moTa="Công tắc bật/tắt có hiệu lực ngay." tuongTac>
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="Đang tắt">
+      <core-switch label="Nhận thông báo" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Tương tác thật">
+      <core-switch label="Nhận thông báo" [(checked)]="bat" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled · off">
+      <core-switch label="Nhận thông báo" disabled />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled · on">
+      <core-switch label="Nhận thông báo" [checked]="true" disabled />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly">
+      <core-switch label="Nhận thông báo" [checked]="true" readonly />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Cách đặt nhãn">
+    <app-trung-bay-mau nhan="labelPosition=start">
+      <core-switch label="Nhận thông báo" labelPosition="start" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="labelPosition=top">
+      <core-switch label="Nhận thông báo" labelPosition="top" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="hideLabel">
+      <core-switch label="Nhận thông báo (nhãn ẩn)" hideLabel />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="hint">
+      <core-switch label="Nhận thông báo" hint="Bật thì mọi đơn dưới hạn mức được duyệt tự động." />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Chữ trạng thái">
+    <app-trung-bay-mau nhan="showState · off">
+      <core-switch label="Chế độ duyệt nhanh" showState />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="showState · on">
+      <core-switch label="Chế độ duyệt nhanh" showState [checked]="true" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="onText · offText">
+      <core-switch
+        label="Chế độ duyệt nhanh"
+        showState
+        onText="Đang duyệt nhanh"
+        offText="Duyệt thường"
+        [checked]="true"
+      />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

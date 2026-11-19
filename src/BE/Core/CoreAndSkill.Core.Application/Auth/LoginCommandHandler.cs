@@ -1,3 +1,4 @@
+using CoreAndSkill.Core.Application.Audit;
 using CoreAndSkill.Core.Application.Common.Interfaces;
 using CoreAndSkill.Core.Application.Configuration;
 using CoreAndSkill.Core.Application.Diagnostics;
@@ -24,6 +25,7 @@ internal sealed class LoginCommandHandler(
     IIdentityService identityService,
     IUserLookupService userLookup,
     SessionDtoFactory sessionDtoFactory,
+    IAuditTrail auditTrail,
     IOptions<CoreIdentityLoginOptions> loginOptions,
     TimeProvider timeProvider)
     : IRequestHandler<LoginCommand, Result<LoginOutcome>>
@@ -64,6 +66,16 @@ internal sealed class LoginCommandHandler(
             return await FailAtTheFloorAsync(startedAt, AuthErrors.InvalidCredentials, ct);
 
         var session = await sessionDtoFactory.BuildAsync(userSummary, tenant, credentialCheck.MustChangePassword, ct);
+
+        // Ghi dòng core.user.login — chỉ đăng nhập THÀNH CÔNG, không ghi đăng nhập trượt (docs/adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md
+        // quyết định 11). Lệnh này INoTransaction nên không có giao dịch nào commit hộ: dòng được LƯU ngay qua seam. Request chưa có
+        // danh tính, nên phạm vi ngữ cảnh mở lại mang id và tên đăng nhập của CHÍNH tài khoản vừa qua phép kiểm — người làm là chính
+        // người đó — trong đơn vị vừa nạp. Lưu hỏng thì ném: đăng nhập hỏng, không phát cookie cho một lần đăng nhập không để lại dấu.
+        using (executionContextScope.Enter(tenant.Id, credentialCheck.UserId, userSummary.UserName))
+        {
+            await auditTrail.RecordAndSaveAsync(
+                new AuditEntry(AuditActions.UserLogin, "core.user", credentialCheck.UserId.ToString(), userSummary.FullName), ct);
+        }
 
         // Bước 6: phát phiếu mang claim TenantId — controller ở Core.Web gọi
         // ISessionPrincipalFactory rồi SignInAsync (docs/adr/0033-luong-dang-nhap-outcome-va-claim.md).

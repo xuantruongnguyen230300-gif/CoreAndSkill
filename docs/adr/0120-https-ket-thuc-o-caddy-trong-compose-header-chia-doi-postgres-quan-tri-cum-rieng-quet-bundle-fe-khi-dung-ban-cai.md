@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0120 — Bản cài Compose kết thúc HTTPS ở Caddy chạy trong compose; header bảo mật chia đôi giữa Caddy và middleware Core; Postgres có tài khoản `postgres` riêng làm quản trị cụm; quét bí mật bản build FE ở bước dựng bản cài
 
-> **Trạng thái:** Đã chấp nhận (2026-10-06)
+> **Trạng thái:** Đã chấp nhận (2026-10-06) · Bổ sung bởi [ADR-0136](0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md) (2026-11-11)
 
 ## Bối cảnh
 

@@ -1,12 +1,22 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # FileUpload
 
-📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa có class, chưa có component Angular nào hiện thực hoá spec này.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** NXT Design chưa có entry point nào cho chọn và tải tệp lên ở mốc của đợt NXT (bản chụp `nxt-2026-11-10`). Component này chờ thiết kế bên NXT trước, rồi mới chép như mọi component khác. Rút vì lịch trình thiết kế, không phải vì spec sai; dựng lại thì bắt đầu từ bản NXT, không từ tệp này. Quyết định: TK-D8 của người dùng, thi hành ở [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 5.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `📐` cấp tệp — component Core chờ dựng | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Nền **bọc PrimeNG** | PrimeNG gỡ trọn trong lô gỡ PrimeNG. Trở lại mà cần thư viện ngoài thì theo ADR-0131 quyết định 6, mỗi ca một ADR |
+> | Phần cơ chế tải lên thuộc Core | Ranh giới Core ↔ module của việc tải lên vẫn ở [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §7 — không đổi theo việc rút spec này |
+>
+> Nguồn sống: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 — bảng đối chiếu entry point NXT ↔ component CoreAndSkill.
 
 **Nền:** **bọc PrimeNG**. Theo tiêu chí ở [`../COMPONENTS.md`](../COMPONENTS.md) §4, kéo thả tệp, đọc tệp và tiến trình tải lên là nhóm "khó": nhiều API trình duyệt, nhiều ca biên bảo mật, và một loạt hành vi kéo thả rất dễ sai (sự kiện `dragleave` bắn khi con trỏ đi qua phần tử con, chẳng hạn).
 

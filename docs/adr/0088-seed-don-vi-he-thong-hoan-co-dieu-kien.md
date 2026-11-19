@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0088 — Đơn vị hệ thống tiếp tục nhận seed như mọi đơn vị mới; việc tách nó ra được hoãn tới khi có nguồn seed ngoài Core hoặc lệnh chạy lại seed
 
-> **Trạng thái:** Đã chấp nhận (2026-09-24) · Bổ sung bởi [ADR-0122](0122-don-vi-he-thong-duoc-seed-mot-muc-menu-toi-he-thong-don-vi-moi-tai-khoan-cua-no-mang-co-van-hanh.md) (2026-10-08)
+> **Trạng thái:** Đã chấp nhận (2026-09-24) · Bổ sung bởi [ADR-0122](0122-don-vi-he-thong-duoc-seed-mot-muc-menu-toi-he-thong-don-vi-moi-tai-khoan-cua-no-mang-co-van-hanh.md) (2026-10-08) · Bổ sung bởi [ADR-0157](0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md) (2026-11-17)
+>
+> ADR-0157 quyết định 12: điều kiện kích hoạt 2 xảy ra — lệnh chạy lại seed theo đúng phạm vi của đường tạo, gồm đơn vị hệ thống.
 >
 > Đây là một ADR thuộc nhóm **quyết định KHÔNG làm**, loại **hoãn** ([`../wiki-core/be/08-adr-practice.md`](../wiki-core/be/08-adr-practice.md) §3.1). Mục *Điều kiện kích hoạt* ở cuối là mục bắt buộc của nhóm này.
 

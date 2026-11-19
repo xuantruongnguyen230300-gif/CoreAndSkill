@@ -1,0 +1,124 @@
+<app-trung-bay-muc
+  ma="form-field"
+  tieuDe="FormField và Input"
+  moTa="Khung nhãn, ô nhập và thông điệp trạng thái cho input, textarea, select."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Ba loại ô">
+    <app-trung-bay-mau nhan="input" rong>
+      <core-form-field label="Họ và tên">
+        <input coreInput type="text" value="Nguyễn Văn An" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="textarea" rong>
+      <core-form-field label="Ghi chú">
+        <textarea coreInput rows="3"></textarea>
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="select" rong>
+      <core-form-field label="Phòng ban">
+        <select coreInput>
+          @for (p of phongBan; track p.key) {
+            <option [value]="p.key">{{ p.label }}</option>
+          }
+        </select>
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái giá trị: lỗi, cảnh báo, thông tin, thành công">
+    <app-trung-bay-mau nhan="Không trạng thái" rong>
+      <core-form-field label="Họ và tên">
+        <input coreInput type="text" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="error" rong>
+      <core-form-field
+        label="Họ và tên"
+        error="Họ và tên không được để trống."
+        hint="Nhập đầy đủ họ, tên đệm và tên."
+      >
+        <input coreInput type="text" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="warning" rong>
+      <core-form-field label="Họ và tên" warning="Tên này giống một tên đã có.">
+        <input coreInput type="text" value="Nguyễn Văn An" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="info" rong>
+      <core-form-field label="Họ và tên" info="Tự điền từ hồ sơ nhân sự.">
+        <input coreInput type="text" value="Nguyễn Văn An" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="success" rong>
+      <core-form-field label="Họ và tên" success="Tên đã được xác nhận với hồ sơ.">
+        <input coreInput type="text" value="Nguyễn Văn An" />
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Công tắc">
+    <app-trung-bay-mau nhan="required" rong>
+      <core-form-field label="Họ và tên" required>
+        <input coreInput type="text" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="hint" rong>
+      <core-form-field label="Email" hint="Dùng email công việc.">
+        <input coreInput type="email" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly" rong>
+      <core-form-field label="Họ và tên" readonly>
+        <input coreInput type="text" value="Nguyễn Văn An" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled" rong>
+      <core-form-field label="Họ và tên">
+        <input coreInput type="text" disabled value="Nguyễn Văn An" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="hideLabel" rong>
+      <core-form-field label="Tìm nhanh" hideLabel>
+        <input coreInput type="text" placeholder="Tìm nhanh" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="counter" rong>
+      <core-form-field label="Ghi chú" counter>
+        <textarea coreInput rows="2" maxlength="120"></textarea>
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="type=password" rong>
+      <core-form-field label="Mật khẩu">
+        <input coreInput type="password" autocomplete="off" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="revealable=false" rong>
+      <core-form-field label="Mật khẩu">
+        <input coreInput type="password" autocomplete="off" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="numeric" rong>
+      <core-form-field label="Mức lương">
+        <input coreInput type="text" numeric inputmode="decimal" value="12.500.000" />
+      </core-form-field>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="size=sm" rong>
+      <core-form-field label="Họ và tên" size="sm">
+        <input coreInput type="text" />
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Bố cục theo bề rộng cột form">
+    <app-trung-bay-mau nhan="Cột form rộng hơn 600" caHang>
+      <core-form-field label="Họ và tên" required>
+        <input coreInput type="text" value="Nguyễn Văn An" />
+      </core-form-field>
+      <core-form-field label="Email" hint="Dùng email công việc." error="Email chưa đúng định dạng.">
+        <input coreInput type="email" value="an.nguyen@" />
+      </core-form-field>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

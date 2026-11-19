@@ -1,36 +1,91 @@
-<a class="bo-qua" href="#noi-dung-chinh">{{ 'khung.boQuaNoiDung' | translate }}</a>
+<core-app-shell [activeRoute]="activeRoute()">
+  <core-topbar>
+    <!-- Thương hiệu ở đầu thanh đầu (AppShell.md hành vi 13, mục *Thương hiệu*): liên kết về trang đầu sau đăng nhập;
+         `core-brand` vẽ ô logo (chữ tắt hay ảnh `logoUrl` của CORE_BRANDING), tên sản phẩm đậm, tên đơn vị của phiên
+         nhỏ bên dưới (ẩn dưới 600px); dải icon thì chỉ còn ô logo. Chữ, không heading. -->
+    <a coreTopbarStart class="thuong-hieu" [routerLink]="routes.sauDangNhap">
+      <core-brand
+        [name]="branding.name"
+        [shortName]="branding.shortName"
+        [logoUrl]="branding.logoUrl ?? null"
+        [subtitle]="nguoiDung()?.tenantName ?? null"
+      />
+    </a>
+    <app-thanh-tai-khoan
+      coreTopbarEnd
+      [user]="nguoiDungTopbar()"
+      [tenantName]="nguoiDung()?.tenantName ?? ''"
+      [accountItems]="taiKhoanMenuItems()"
+      [theme]="theme()"
+      (accountItemSelected)="khiChonMucTaiKhoan($event)"
+      (themeChangeRequested)="khiDoiTheme($event)"
+    />
+  </core-topbar>
 
-<app-sidebar
-  [items]="navItems()"
-  [activeRoute]="activeRoute()"
-  [state]="menu.state()"
-  (retry)="thuLaiTaiMenu()"
->
-  <!-- Chân dải (Sidebar.md §Chân dải): Footer ở đáy Sidebar, ngoài <nav>, không ở cuối main. -->
-  <app-footer
-    sidebarFooter
-    variant="sidebar"
-    size="sm"
-    [copyright]="
-      'chung.chanTrang.banQuyen' | translate: { nam: namHienTai, tenHeThong: branding.name }
-    "
-    [version]="maCommit ? ('chung.chanTrang.phienBan' | translate: { ma: maCommit }) : null"
-  />
-</app-sidebar>
+  <!-- Dải "Đang làm việc trong đơn vị" (Screens/00-khung-ung-dung.md, ADR-0159 quyết định 19): hàng riêng dưới thanh đầu,
+       ngoài vùng cuộn nên luôn thấy; hiện theo `workingTenant` của phiên, không theo cờ `isSystemOperator`. Tông `warning`:
+       mọi thao tác lúc này ghi vào dữ liệu của một đơn vị khác. Không dismissible. Câu `khung.lamViec.*` còn chờ duyệt. -->
+  @if (lamViec(); as lv) {
+    <div coreShellBanner class="dai-lam-viec">
+      <core-alert tone="warning">
+        {{ 'khung.lamViec.dang' | translate: { tenDonVi: lv.ten, maDonVi: lv.ma } }}
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          [loading]="dangThoatDonVi()"
+          (click)="thoatDonVi()"
+        >
+          {{ 'khung.lamViec.thoat' | translate }}
+        </button>
+      </core-alert>
+    </div>
+  }
 
-<app-topbar
-  [user]="nguoiDungTopbar()"
-  [tenantName]="nguoiDung()?.tenantName ?? ''"
-  [menuItems]="taiKhoanMenuItems()"
-  [theme]="theme()"
-  [scrolled]="daCuon()"
-  (menuItemSelected)="khiChonMucTaiKhoan($event)"
-  (themeChangeRequested)="khiDoiTheme($event)"
-/>
+  <core-sidenav [items]="navItems()" [collapsed]="thuGon()" (collapsedChange)="datThuGon($event)">
+    <!-- Trạng thái tải menu (AppShell.md, dải điều hướng — loading, error, empty; luồng P3): khung của sản phẩm vẽ
+         vào khe đầu dải; cây menu rỗng trong lúc đó. -->
+    @switch (menu.state()) {
+      @case ('loading') {
+        <div coreSidenavTop class="trang-thai-menu" aria-busy="true">
+          <span class="sr-only">{{ 'chung.dangTai' | translate }}</span>
+          @if (hienKhungChoMenu()) {
+            @for (i of dongGiuCho; track i) {
+              <core-skeleton variant="text" [width]="i % 2 === 0 ? 'full' : 'long'" />
+            }
+          }
+        </div>
+      }
+      @case ('error') {
+        <div coreSidenavTop class="trang-thai-menu">
+          <p>{{ 'khung.dieuHuong.loiTai' | translate }}</p>
+          <button coreButton variant="secondary" size="sm" type="button" (click)="thuLaiTaiMenu()">
+            {{ 'chung.thuLai' | translate }}
+          </button>
+        </div>
+      }
+      @case ('empty') {
+        <div coreSidenavTop class="trang-thai-menu">
+          <p>{{ 'khung.dieuHuong.trong' | translate }}</p>
+        </div>
+      }
+    }
+    <!-- Chân dải (AppShell.md §`SidenavComponent`): Footer ở đáy dải, ngoài <nav>, không ở cuối vùng nội dung. -->
+    <core-footer
+      coreSidenavFooter
+      variant="sidebar"
+      size="sm"
+      [copyright]="
+        'chung.chanTrang.banQuyen' | translate: { nam: namHienTai, tenHeThong: branding.name }
+      "
+      [version]="maCommit ? ('chung.chanTrang.phienBan' | translate: { ma: maCommit }) : null"
+    />
+  </core-sidenav>
 
-<!-- Một vùng thông báo dùng chung cho đổi theme (và đổi ngôn ngữ khi dựng) — ẩn thị giác. -->
-<div class="sr-only" role="status" aria-live="polite">{{ thongBaoTheme() }}</div>
-
-<main id="noi-dung-chinh" class="noi-dung" (scroll)="khiCuon($event)">
   <router-outlet></router-outlet>
-</main>
+</core-app-shell>
+
+<!-- Một vùng thông báo dùng chung cho đổi theme, vào và thoát đơn vị làm việc (và đổi ngôn ngữ khi dựng) — ẩn thị giác. -->
+<div class="sr-only" role="status" aria-live="polite">{{ thongBao() }}</div>

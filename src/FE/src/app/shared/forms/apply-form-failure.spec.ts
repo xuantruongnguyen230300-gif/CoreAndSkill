@@ -154,7 +154,7 @@ describe('applyFormFailure()', () => {
 
   it('mọi mã đều hiện dưới một ô → null, lỗi nằm ở từng ô', () => {
     expect(applyFormFailure(form, thatBai({ UserName: [BAT_BUOC] }), translate)).toBeNull();
-    expect(form.controls['userName'].errors?.['server']).toEqual([
+    expect(form.controls['userName'].errors?.['server']).toStrictEqual([
       '[loi.CORE.VALIDATION.REQUIRED]',
     ]);
   });
@@ -170,7 +170,7 @@ describe('applyFormFailure()', () => {
   it('khoá khớp mang danh sách RỖNG → ô KHÔNG bị đặt lỗi (không để ô invalid mà không có câu nào để hiện)', () => {
     applyFormFailure(form, thatBai({ UserName: [] }), translate);
     expect(form.controls['userName'].errors).toBeNull();
-    expect(form.controls['userName'].valid).toBeTrue();
+    expect(form.controls['userName'].valid).toBe(true);
   });
 
   describe('mã gốc không nói thay mã con', () => {
@@ -190,7 +190,7 @@ describe('applyFormFailure()', () => {
       expect(
         applyFormFailure(form, thatBai({ UserName: [BAT_BUOC], KhoaLa: [QUA_DAI] }), translate),
       ).toBe('[loi.CORE.VALIDATION.MAX_LENGTH:{"MaxLength":"200"}]');
-      expect(form.controls['userName'].errors?.['server']).toEqual([
+      expect(form.controls['userName'].errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
     });
@@ -233,20 +233,20 @@ describe('applyFormFailure()', () => {
       const body = thatBai(null, TRUNG_TEN, { UserName: 'an' });
 
       expect(applyCoBang(form, body, translate, BANG)).toBeNull();
-      expect(form.controls['userName'].errors?.['server']).toEqual([
+      expect(form.controls['userName'].errors?.['server']).toStrictEqual([
         `[loi.${TRUNG_TEN}:{"UserName":"an"}]`,
       ]);
-      expect(form.controls['userName'].touched).toBeTrue();
+      expect(form.controls['userName'].touched).toBe(true);
       expect(form.controls['email'].errors).toBeNull();
     });
 
     it('fieldErrors = {} hay mọi danh sách rỗng → vẫn dưới ô, khu chung null', () => {
       expect(applyCoBang(form, thatBai({}, TRUNG_EMAIL), translate, BANG)).toBeNull();
-      expect(form.controls['email'].errors?.['server']).toEqual([`[loi.${TRUNG_EMAIL}]`]);
+      expect(form.controls['email'].errors?.['server']).toStrictEqual([`[loi.${TRUNG_EMAIL}]`]);
 
       form.reset();
       expect(applyCoBang(form, thatBai({ KhoaLa: [] }, TRUNG_EMAIL), translate, BANG)).toBeNull();
-      expect(form.controls['email'].errors?.['server']).toEqual([`[loi.${TRUNG_EMAIL}]`]);
+      expect(form.controls['email'].errors?.['server']).toStrictEqual([`[loi.${TRUNG_EMAIL}]`]);
     });
 
     it('kèm mã con ở khoá lạ → mã gốc dưới ô, khu chung chỉ mang câu của mã con (không lặp mã gốc)', () => {
@@ -255,22 +255,24 @@ describe('applyFormFailure()', () => {
       expect(applyCoBang(form, body, translate, BANG)).toBe(
         '[loi.CORE.VALIDATION.MAX_LENGTH:{"MaxLength":"200"}]',
       );
-      expect(form.controls['userName'].errors?.['server']).toEqual([`[loi.${TRUNG_TEN}]`]);
+      expect(form.controls['userName'].errors?.['server']).toStrictEqual([`[loi.${TRUNG_TEN}]`]);
     });
 
     it('kèm mã con ở một ô KHÁC → cả hai ô mang lỗi, khu chung null', () => {
       expect(
         applyCoBang(form, thatBai({ Email: [BAT_BUOC] }, TRUNG_TEN), translate, BANG),
       ).toBeNull();
-      expect(form.controls['userName'].errors?.['server']).toEqual([`[loi.${TRUNG_TEN}]`]);
-      expect(form.controls['email'].errors?.['server']).toEqual(['[loi.CORE.VALIDATION.REQUIRED]']);
+      expect(form.controls['userName'].errors?.['server']).toStrictEqual([`[loi.${TRUNG_TEN}]`]);
+      expect(form.controls['email'].errors?.['server']).toStrictEqual([
+        '[loi.CORE.VALIDATION.REQUIRED]',
+      ]);
     });
 
     it('kèm mã con ở CÙNG ô → câu của mã gốc đứng đầu, mã con theo sau — không mã nào bị đè', () => {
       const body = thatBai({ UserName: [QUA_DAI] }, TRUNG_TEN);
 
       expect(applyCoBang(form, body, translate, BANG)).toBeNull();
-      expect(form.controls['userName'].errors?.['server']).toEqual([
+      expect(form.controls['userName'].errors?.['server']).toStrictEqual([
         `[loi.${TRUNG_TEN}]`,
         '[loi.CORE.VALIDATION.MAX_LENGTH:{"MaxLength":"200"}]',
       ]);
@@ -281,7 +283,7 @@ describe('applyFormFailure()', () => {
 
       applyCoBang(form, thatBai(null, TRUNG_TEN), translate, BANG);
 
-      expect(form.controls['userName'].errors?.['server']).toEqual([`[loi.${TRUNG_TEN}]`]);
+      expect(form.controls['userName'].errors?.['server']).toStrictEqual([`[loi.${TRUNG_TEN}]`]);
     });
 
     it('giữ lỗi validator client đang có trên ô, chỉ thêm khoá server', () => {
@@ -289,7 +291,7 @@ describe('applyFormFailure()', () => {
 
       applyCoBang(form, thatBai(null, TRUNG_EMAIL), translate, BANG);
 
-      expect(form.controls['email'].errors).toEqual({
+      expect(form.controls['email'].errors).toStrictEqual({
         email: true,
         server: [`[loi.${TRUNG_EMAIL}]`],
       });
@@ -382,7 +384,7 @@ describe('applyFormFailure() — bảng mã gốc → ô qua bảng dịch thậ
     const form = taoForm();
     const cau = applyCoBang(form, TRUNG, await dungTranslate(ViJsonThatLoader), BANG);
 
-    expect(form.controls['userName'].errors?.['server']).toEqual([
+    expect(form.controls['userName'].errors?.['server']).toStrictEqual([
       'Tên đăng nhập an.nguyen đã tồn tại.',
     ]);
     expect(cau).toBeNull();
@@ -392,7 +394,7 @@ describe('applyFormFailure() — bảng mã gốc → ô qua bảng dịch thậ
     const form = taoForm();
     applyCoBang(form, TRUNG, await dungTranslate(BangDichRongLoader), BANG);
 
-    expect(form.controls['userName'].errors?.['server']).toEqual([
+    expect(form.controls['userName'].errors?.['server']).toStrictEqual([
       'User name an.nguyen already exists.',
     ]);
   });

@@ -1,4 +1,4 @@
-<app-dialog
+<core-dialog
   [open]="hienThi()"
   size="sm"
   [title]="'nguoiDung.datLai.tieuDe' | translate: { tenDangNhap: tenDangNhap() }"
@@ -8,34 +8,44 @@
   (closed)="closed.emit()"
   (dismissAttempted)="dismissAttempted.emit()"
 >
-  <app-notice-banner severity="warning" size="sm">{{
+  <core-alert tone="warning">{{
     'nguoiDung.datLai.canhBao' | translate: { tenDangNhap: tenDangNhap() }
-  }}</app-notice-banner>
+  }}</core-alert>
   <app-banner-loi-hop [xungDot]="xungDot()" [loiChung]="loiChung()" (thuLai)="thuLai.emit()" />
-  <form #formEl [formGroup]="form()" class="form-grid" (ngSubmit)="submitted.emit()">
+  <form
+    #formEl
+    id="hop-dat-lai-mat-khau-form"
+    [formGroup]="form()"
+    class="form-grid"
+    (ngSubmit)="submitted.emit()"
+  >
     @let loiMk = loiMatKhau();
-    <app-form-row
+    <core-temp-password-field
       [label]="'nguoiDung.form.matKhauTam' | translate"
       [required]="true"
-      [hint]="loiMk === null ? ('xacThuc.matKhauTam.goiY' | translate) : null"
-      controlId="nddat-mk"
+      [hint]="'xacThuc.matKhauTam.goiY' | translate"
       [error]="loiMk"
     >
-      <app-input
+      <input
+        coreInput
         id="nddat-mk"
         type="password"
         autocomplete="new-password"
         [formControl]="form().controls.tempPassword"
-        [describedBy]="loiMk !== null ? 'nddat-mk-error' : 'nddat-mk-hint'"
       />
-    </app-form-row>
+    </core-temp-password-field>
   </form>
-  <div slot="footer">
-    <app-button variant="secondary" (clicked)="closed.emit()">{{
-      'chung.huy' | translate
-    }}</app-button>
-    <app-button variant="primary" [loading]="dangGui()" (clicked)="submitted.emit()">{{
-      'nguoiDung.datLai.xacNhan' | translate
-    }}</app-button>
-  </div>
-</app-dialog>
+  <button coreButton coreDialogFooter (click)="closed.emit()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="hop-dat-lai-mat-khau-form"
+    [loading]="dangGui()"
+  >
+    {{ 'nguoiDung.datLai.xacNhan' | translate }}
+  </button>
+</core-dialog>

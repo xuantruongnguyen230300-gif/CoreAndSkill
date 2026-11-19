@@ -1,0 +1,41 @@
+// Khung một component của trang trưng bày. Chỉ đọc token ngữ nghĩa (ADR-0133); không định nghĩa giá trị nào.
+:host {
+  display: block;
+  // Neo mục lục cuộn tới đây không bị dán sát mép trên.
+  scroll-margin-block-start: var(--core-space-section-md);
+}
+
+.muc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  padding: var(--core-space-inset-lg);
+  border: var(--core-border-width-default) solid var(--core-color-border-subtle);
+  border-radius: var(--core-radius-container);
+  background: var(--core-color-bg-surface);
+  color: var(--core-color-text-default);
+}
+
+.muc__tieu-de {
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-heading-md-weight) var(--core-typography-heading-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.muc__mo-ta {
+  color: var(--core-color-text-default);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.muc__ghi-chu {
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.muc__noi-dung {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-lg);
+}

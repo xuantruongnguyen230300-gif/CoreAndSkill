@@ -9,6 +9,10 @@ public static class TenantProvisioningErrors
     public static readonly Error NotFound = new(
         "CORE.TENANT.NOT_FOUND", "Không tìm thấy đơn vị.", ErrorType.NotFound);
 
+    // docs/contracts/tenants.md §7 — `enter` vào đơn vị đang ngưng hoạt động.
+    public static readonly Error Inactive = new(
+        "CORE.TENANT.INACTIVE", "Đơn vị đang ngưng hoạt động.", ErrorType.BusinessRule);
+
     public static readonly Error CodeDuplicate = new(
         "CORE.TENANT.CODE_DUPLICATE", "Mã đơn vị '{Code}' đã tồn tại.", ErrorType.Conflict);
 

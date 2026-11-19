@@ -4,10 +4,10 @@ import { DATE_PIPE_DEFAULT_TIMEZONE, DatePipe } from '@angular/common';
 import { Component, LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { environment } from '../environments/environment';
 import { APP_I18N, appConfig, provideDauRaLoiTheoMoiTruong } from './app.config';
 import { provideCoreI18n } from './core/config/core-i18n';
-import { TENANT_CODE } from './core/config/tenant-code';
+import { BEN_HIEN_LOI } from './core/hien-loi/ben-hien-loi';
+import { HienLoiBangHopService } from './platform/shell/hien-loi/hien-loi-bang-hop.service';
 import { API_BASE_URL } from './core/http/api-base-url';
 import {
   CLIENT_ERROR_OUTPUT,
@@ -38,9 +38,7 @@ describe('appConfig — locale', () => {
         typeof p === 'object' && p !== null && 'provide' in p && p.provide === LOCALE_ID,
     );
 
-    expect(nhaCungCap)
-      .withContext('app.config.ts không được cấp LOCALE_ID riêng — luật F36')
-      .toBeUndefined();
+    expect(nhaCungCap, 'app.config.ts không được cấp LOCALE_ID riêng — luật F36').toBeUndefined();
   });
 
   it('nạp app.config.ts là đã đăng ký locale vi và khuôn ngày giờ vi (pipe date không đối số ra giờ:phút ngày/tháng/năm)', () => {
@@ -62,14 +60,13 @@ describe('appConfig — locale', () => {
   });
 });
 
-describe('TENANT_CODE', () => {
-  it('app.config cấp đúng environment.tenantCode', () => {
+describe('BEN_HIEN_LOI', () => {
+  it('app.config cấp cổng hiện lỗi của core/ bằng hộp thông báo lỗi — HienLoiBangHopService (ADR-0142 quyết định 3)', () => {
     const provider = appConfig.providers.find(
-      (p): p is { provide: unknown; useValue: unknown } =>
-        typeof p === 'object' && p !== null && 'provide' in p && p.provide === TENANT_CODE,
+      (p): p is { provide: unknown; useExisting: unknown } =>
+        typeof p === 'object' && p !== null && 'provide' in p && p.provide === BEN_HIEN_LOI,
     );
-    expect(provider?.useValue).toBe(environment.tenantCode);
-    expect(environment.tenantCode.length).toBeGreaterThan(0);
+    expect(provider?.useExisting).toBe(HienLoiBangHopService);
   });
 });
 

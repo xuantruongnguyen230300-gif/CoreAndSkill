@@ -1,0 +1,39 @@
+<app-trung-bay-muc
+  ma="avatar"
+  tieuDe="Avatar"
+  moTa="Hình tròn: ảnh, hoặc chữ cái đầu của họ và tên trên màu chọn theo tên."
+>
+  <app-trung-bay-hang tieuDe="Kích thước">
+    @for (c of kichCo; track c) {
+      <app-trung-bay-mau [nhan]="c">
+        <core-avatar [name]="ten[0]" [size]="c" />
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Mười tên mẫu — cùng một màu, chỉ khác chữ cái đầu">
+    @for (t of muoiTong; track t.tong) {
+      <app-trung-bay-mau [nhan]="'tông ' + t.tong">
+        <core-avatar [name]="t.ten" />
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Tên rỗng">
+    <app-trung-bay-mau nhan="Tên rỗng → hình người">
+      <core-avatar name="" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Ảnh và tên truy cập">
+    <app-trung-bay-mau nhan="Có ảnh">
+      <core-avatar [name]="ten[1]" [src]="anhCoThat" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Ảnh hỏng → chữ cái đầu">
+      <core-avatar [name]="ten[1]" [src]="anhHong" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Mang tên truy cập (label)">
+      <core-avatar [name]="ten[2]" [label]="ten[2]" size="lg" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

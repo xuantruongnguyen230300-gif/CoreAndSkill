@@ -70,11 +70,11 @@ describe('systemOperatorGuard', () => {
   it('cờ isSystemOperator bật → cho qua, KHÔNG cần permission nào', () => {
     dat(auth, true, []);
     const kq = TestBed.runInInjectionContext(() => systemOperatorGuard({} as never, {} as never));
-    expect(kq).toBeTrue();
+    expect(kq).toBe(true);
   });
 
   it('có đủ mọi permission nhưng thiếu cờ isSystemOperator → vẫn về /khong-co-quyen', () => {
-    dat(auth, false, ['core.user.read', 'core.role.read', 'core.permission.read']);
+    dat(auth, false, ['core.user.read', 'core.role.read', 'core.audit.read']);
     const kq = TestBed.runInInjectionContext(() =>
       systemOperatorGuard({} as never, {} as never),
     ) as UrlTree;
@@ -107,6 +107,7 @@ function dat(auth: AuthService, isSystemOperator: boolean, quyen: readonly strin
     preferredLanguage: 'vi',
     tenantCode: 'T',
     tenantName: 'T',
+    workingTenant: false,
     quyen,
   };
   (auth as unknown as { _nguoiDung: { set: (v: NguoiDungHienTai) => void } })['_nguoiDung'].set(

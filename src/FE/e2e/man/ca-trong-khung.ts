@@ -69,27 +69,64 @@ async function daDungDungTrangThai(
 }
 
 /**
+ * Khung giữ chỗ của mọi nơi dùng đã áp luật chờ của `deferredLoading()` (Skeleton.md §Thời gian: hiện sau `delay` 1000ms,
+ * giữ tối thiểu 500ms): `core-skeleton`, hàng giữ chỗ của `Table` / `ValueHelp`, thanh giữ chỗ của `Card`.
+ */
+export const KHUNG_GIU_CHO = 'core-skeleton, tbody[coreTablePlaceholder] tr, .core-card__skeleton';
+
+/**
  * Trạng thái ĐANG TẢI: ca `caTre` bị giữ cho tới khi trạng thái được dọn (hàm trả về). `chiBao` là bộ chọn của dấu
- * hiệu "đang tải" cần chờ (mặc định vùng `aria-busy`); `coH1` — màn vẽ tiêu đề ngay lúc tải (danh sách, hồ sơ) hay
- * không (trang chi tiết: tiêu đề là skeleton).
+ * hiệu "đang tải" cần chờ (mặc định vùng `aria-busy`, có NGAY khi `loading` bật); `coH1` — màn vẽ tiêu đề ngay lúc
+ * tải (danh sách, hồ sơ) hay không (trang chi tiết: tiêu đề là skeleton); `hien` — dấu hiệu phải HIỆN thấy được (mặc
+ * định chỉ cần có mặt trong DOM: vùng `aria-busy` của dải điều hướng nằm trong drawer đóng ở khung hẹp nên có mặt mà
+ * không hiện).
+ *
+ * Khung giữ chỗ hiện SAU 1000ms (luật chờ của `deferredLoading()`), còn `aria-busy` có ngay — nên hàm còn chờ MỘT khung
+ * giữ chỗ HIỆN thấy được (`khung`, mặc định `KHUNG_GIU_CHO`) trước khi trả về; ảnh và axe "đang tải" của lưới chụp đúng
+ * trạng thái đã có khung, không chụp lúc thân còn trống. `khung: false` — màn không có khung giữ chỗ nào để chờ. Mốc chờ
+ * là mốc thật (đồng hồ thật của trình duyệt), không ngủ cố định: khung hiện ra là xong.
  */
 export function moManDangTai(
   url: string,
   ca: readonly CaGia[],
   caTre: CaGia,
-  tuyChon: { readonly chiBao?: string; readonly coH1?: boolean } = {},
+  tuyChon: {
+    readonly chiBao?: string;
+    readonly coH1?: boolean;
+    readonly hien?: boolean;
+    readonly khung?: string | false;
+  } = {},
 ): MoTrangThai {
-  const { chiBao = '[aria-busy="true"]', coH1 = true } = tuyChon;
+  const {
+    chiBao = '[aria-busy="true"]',
+    coH1 = true,
+    hien = false,
+    khung = KHUNG_GIU_CHO,
+  } = tuyChon;
   return async (page, apiGia) => {
     let giaiPhong!: () => void;
     const cho = new Promise<void>((xong) => (giaiPhong = xong));
     apiGia.khaiBao(...ca, { ...caTre, cho });
     await page.goto(url);
     if (coH1) await expect(page.locator('h1')).toBeVisible();
-    // `toBeAttached`, không `toBeVisible`: skeleton của tiêu đề `PageHeader` đo được rộng 0px (xem báo cáo T3 lượt b), có mặt mà không hiện.
-    await expect(page.locator(chiBao).first()).toBeAttached();
+    // Skeleton của tiêu đề `PageHeader` nay rộng hơn 0 trong hàng flex (PageHeader.md §Trạng thái `loading`): màn nào
+    // chờ nó thì đòi HIỆN (`hien`), không chỉ có mặt trong DOM.
+    const dau = page.locator(chiBao).first();
+    if (hien) await expect(dau).toBeVisible();
+    else await expect(dau).toBeAttached();
+    if (khung !== false) await choKhungGiuChoHien(page, khung);
     return giaiPhong;
   };
+}
+
+/** Trần chờ khung giữ chỗ: mốc 1000ms của luật chờ cộng dư cho máy chậm. */
+const CHO_KHUNG_TOI_DA_MS = 6000;
+
+/** Chờ một khung giữ chỗ HIỆN thấy được — tối đa vài giây: luật chờ 1000ms của `deferredLoading()` cộng thời gian dựng. */
+export async function choKhungGiuChoHien(page: Page, khung: string = KHUNG_GIU_CHO): Promise<void> {
+  await expect(page.locator(khung).filter({ visible: true }).first()).toBeVisible({
+    timeout: CHO_KHUNG_TOI_DA_MS,
+  });
 }
 
 /** Sinh lớp A + axe cho mọi trạng thái của một màn. */

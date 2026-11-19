@@ -20,7 +20,7 @@ namespace CoreAndSkill.Core.Infrastructure.Persistence.Migrations
             modelBuilder
                 .HasDefaultSchema("core")
                 .HasAnnotation("Npgsql:CollationDefinition:core.vi_vn", "vi-VN,vi-VN,icu,True")
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
@@ -286,6 +286,67 @@ namespace CoreAndSkill.Core.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreAndSkill.Core.Domain.ListViews.UserListView", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("document");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("ListKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("list_key");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_list_view");
+
+                    b.HasIndex("TenantId", "UserId", "ListKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_user_list_view_tenant_user_list_key_active")
+                        .HasFilter("is_deleted = false");
+
+                    b.ToTable("user_list_view", "core");
+                });
+
             modelBuilder.Entity("CoreAndSkill.Core.Domain.Menu.MenuItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -383,69 +444,6 @@ namespace CoreAndSkill.Core.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_menu_item_not_self_parent", "parent_id IS NULL OR parent_id <> id");
                         });
-                });
-
-            modelBuilder.Entity("CoreAndSkill.Core.Domain.Menu.MenuItemRole", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTimeOffset?>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("CreatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("created_by");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false)
-                        .HasColumnName("is_deleted");
-
-                    b.Property<Guid>("MenuItemId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("menu_item_id");
-
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("role_id");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("tenant_id");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("updated_by");
-
-                    b.HasKey("Id")
-                        .HasName("pk_menu_item_role");
-
-                    b.HasIndex("MenuItemId")
-                        .HasDatabaseName("ix_menu_item_role_menu_item_id");
-
-                    b.HasIndex("RoleId")
-                        .HasDatabaseName("ix_menu_item_role_role_id");
-
-                    b.HasIndex("TenantId", "RoleId")
-                        .HasDatabaseName("ix_menu_item_role_tenant_role_id");
-
-                    b.HasIndex("TenantId", "MenuItemId", "RoleId")
-                        .IsUnique()
-                        .HasDatabaseName("ux_menu_item_role_tenant_item_role_active")
-                        .HasFilter("is_deleted = false");
-
-                    b.ToTable("menu_item_role", "core");
                 });
 
             modelBuilder.Entity("CoreAndSkill.Core.Domain.Notifications.Notification", b =>
@@ -1104,6 +1102,12 @@ namespace CoreAndSkill.Core.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("has_permission_bypass");
 
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
                     b.Property<bool>("IsSystemOperator")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -1394,6 +1398,16 @@ namespace CoreAndSkill.Core.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_job_tenant_id");
                 });
 
+            modelBuilder.Entity("CoreAndSkill.Core.Domain.ListViews.UserListView", b =>
+                {
+                    b.HasOne("CoreAndSkill.Core.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_list_view_tenant_id");
+                });
+
             modelBuilder.Entity("CoreAndSkill.Core.Domain.Menu.MenuItem", b =>
                 {
                     b.HasOne("CoreAndSkill.Core.Domain.Menu.MenuItem", null)
@@ -1414,30 +1428,6 @@ namespace CoreAndSkill.Core.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_menu_item_tenant_id");
-                });
-
-            modelBuilder.Entity("CoreAndSkill.Core.Domain.Menu.MenuItemRole", b =>
-                {
-                    b.HasOne("CoreAndSkill.Core.Domain.Menu.MenuItem", null)
-                        .WithMany()
-                        .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_menu_item_role_menu_item_id");
-
-                    b.HasOne("CoreAndSkill.Core.Infrastructure.Identity.AppRole", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_menu_item_role_role_id");
-
-                    b.HasOne("CoreAndSkill.Core.Domain.Tenants.Tenant", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_menu_item_role_tenant_id");
                 });
 
             modelBuilder.Entity("CoreAndSkill.Core.Domain.Notifications.Notification", b =>

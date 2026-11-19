@@ -1,0 +1,79 @@
+// Dải tô sáng đầu hàng, hàng đang mở và vạch cột ghim của `table.scss` — vẽ bằng ảnh nền dạng dải ở ô đầu (không
+// `box-shadow`: DESIGN.md §5.1 không bóng trên từng hàng; không đổi bố cục). Dải chỉ là gợi ý, hàng luôn có chữ nói
+// điều gì. Gọi trong `@layer core.components` của `table.danh-dau.scss`.
+@use './token' as tp;
+
+@mixin danh-dau {
+  .core-table tbody tr[data-highlight='danger'] {
+    --_highlight: #{tp.$row-highlight-danger};
+  }
+
+  .core-table tbody tr[data-highlight='warning'] {
+    --_highlight: #{tp.$row-highlight-warning};
+  }
+
+  .core-table tbody tr[data-highlight='success'] {
+    --_highlight: #{tp.$row-highlight-success};
+  }
+
+  .core-table tbody tr[data-highlight='info'] {
+    --_highlight: #{tp.$row-highlight-info};
+  }
+
+  .core-table tbody tr[data-highlight] > :first-child {
+    --_mark-highlight: linear-gradient(
+      var(--_to-start),
+      var(--_highlight) 0 #{tp.$row-indicator-width},
+      transparent #{tp.$row-indicator-width}
+    );
+  }
+
+  // Dải hàng đang mở: sát mép; hàng có cả tô sáng thì nằm ngay sau dải tô sáng.
+  .core-table tbody tr[aria-current='true'] > :first-child {
+    --_mark-current: linear-gradient(
+      var(--_to-start),
+      #{tp.$row-current-indicator} 0 #{tp.$row-indicator-width},
+      transparent #{tp.$row-indicator-width}
+    );
+  }
+
+  .core-table tbody tr[aria-current='true'][data-highlight] > :first-child {
+    --_mark-current: linear-gradient(
+      var(--_to-start),
+      transparent 0 #{tp.$row-indicator-width},
+      #{tp.$row-current-indicator} #{tp.$row-indicator-width} calc(2 * #{tp.$row-indicator-width}),
+      transparent calc(2 * #{tp.$row-indicator-width})
+    );
+  }
+
+  // Cột ghim (`.core-table__sticky`: cột chọn + cột định danh): đứng yên ở đầu khi bảng cuộn ngang, nền cùng màu hàng,
+  // trên ô cuộn, dưới tiêu đề dính.
+  .core-table .core-table__sticky {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: calc(var(--core-z-sticky) - 1);
+  }
+
+  .core-table tbody .core-table__sticky {
+    background-color: var(--_nen);
+  }
+
+  .core-table thead th.core-table__sticky {
+    z-index: calc(var(--core-z-sticky) + 1);
+  }
+
+  .core-table .core-table__select.core-table__sticky + .core-table__sticky {
+    inset-inline-start: var(--_select-size);
+  }
+
+  // Vạch sau cột ghim cuối, chỉ khi vùng đã cuộn ngang.
+  .core-table-scroll[data-scrolled]
+    .core-table
+    .core-table__sticky:not(:has(~ .core-table__sticky)) {
+    --_mark-divider: linear-gradient(
+      var(--_to-end),
+      #{tp.$sticky-divider} 0 var(--core-border-width-default),
+      transparent var(--core-border-width-default)
+    );
+  }
+}

@@ -23,7 +23,7 @@ public class SessionDtoFactoryTests
 
         userLookup.GetRoleNamesAsync(userId, Arg.Any<CancellationToken>()).Returns(["Vận hành"]);
         permissionChecker.GetEffectivePermissionsAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(new HashSet<string> { "core.menu.read" });
+            .Returns(new HashSet<string> { CorePermissions.AuditRead });
 
         var options = Options.Create(new CoreAuthOptions
         {
@@ -41,7 +41,7 @@ public class SessionDtoFactoryTests
         session.Email.ShouldBe("an@vd.vn");
         session.FullName.ShouldBe("An");
         session.Roles.ShouldContain("Vận hành");
-        session.Permissions.ShouldContain("core.menu.read");
+        session.Permissions.ShouldContain(CorePermissions.AuditRead);
         session.MustChangePassword.ShouldBeTrue();
         session.IsSystemOperator.ShouldBeTrue();
         session.SessionMinutes.ShouldBe(30);

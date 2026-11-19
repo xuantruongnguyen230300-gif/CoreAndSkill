@@ -24,7 +24,7 @@ class DauRaGhi implements ClientErrorOutput {
 /**
  * Cửa sổ giả: chỉ là một `EventTarget`. Hai bộ nghe của Angular (`error`, `unhandledrejection`) gắn
  * vào `DOCUMENT.defaultView` — dùng cửa sổ giả để phát sự kiện thật vào chúng mà KHÔNG chạm
- * `window.onerror` của Jasmine (nó sẽ coi mọi sự kiện lỗi là spec hỏng).
+ * `window.onerror` của bộ chạy test (nó sẽ coi mọi sự kiện lỗi là spec hỏng).
  */
 function dungTaiLieuGia(): { taiLieu: unknown; cuaSo: EventTarget } {
   const cuaSo = new EventTarget();
@@ -62,7 +62,7 @@ describe('provideCoreObservability — ba nguồn lỗi của 10-observability.m
       ],
     });
     TestBed.inject(ErrorHandler); // chạy initializer của môi trường
-    spyOn(console, 'error');
+    vi.spyOn(console, 'error').mockReturnValue(undefined as never);
   });
 
   it('ErrorHandler của app là GlobalErrorHandler', () => {
@@ -101,7 +101,7 @@ describe('provideCoreObservability — ba nguồn lỗi của 10-observability.m
   it('ErrorHandler.handleError trực tiếp (lỗi trong template/handler của Angular) → tới đầu ra', () => {
     TestBed.inject(ErrorHandler).handleError(new Error('lỗi khi vẽ'));
 
-    expect(dauRa.daGui.map((b) => b.message)).toEqual(['lỗi khi vẽ']);
+    expect(dauRa.daGui.map((b) => b.message)).toStrictEqual(['lỗi khi vẽ']);
   });
 });
 
@@ -113,17 +113,17 @@ describe('đầu ra của ClientErrorReporter — mặc định và cắm đư�
   });
 
   it('console in ĐÚNG bản báo cáo đã dựng, kèm ghi chú suy luận khi có traceId trước đó', () => {
-    const warn = spyOn(console, 'warn');
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined as never);
     const baoCao: ClientErrorReport = { kind: 'K', message: 'm', duongDan: '/', phienBanApp: 'v' };
     const dauRa = new ConsoleClientErrorOutput();
 
     dauRa.send(baoCao, []);
     dauRa.send(baoCao, ['t1', 't2']);
 
-    expect(warn.calls.argsFor(0)[1]).toBe(baoCao);
-    expect(warn.calls.argsFor(0).length).toBe(2);
-    expect(String(warn.calls.argsFor(1)[2])).toContain('t1, t2');
-    expect(String(warn.calls.argsFor(1)[2])).toContain('suy luận');
+    expect(warn.mock.calls[0][1]).toBe(baoCao);
+    expect(warn.mock.calls[0].length).toBe(2);
+    expect(String(warn.mock.calls[1][2])).toContain('t1, t2');
+    expect(String(warn.mock.calls[1][2])).toContain('suy luận');
   });
 
   it('provideClientErrorOutput thay được đầu ra', () => {

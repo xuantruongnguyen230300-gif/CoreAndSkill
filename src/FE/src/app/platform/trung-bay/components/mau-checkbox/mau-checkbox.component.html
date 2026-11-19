@@ -1,0 +1,110 @@
+<app-trung-bay-muc
+  ma="checkbox"
+  tieuDe="Checkbox"
+  moTa="Ô chọn nhiều: ô đơn, nhóm, ô hỗn hợp và ô chọn tất cả."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="Mặc định">
+      <core-checkbox label="Nhận bản tin hằng tuần" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="checked">
+      <core-checkbox label="Nhận bản tin hằng tuần" [(checked)]="daChon" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="indeterminate">
+      <core-checkbox label="Nhận bản tin hằng tuần" indeterminate />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled">
+      <core-checkbox label="Nhận bản tin hằng tuần" disabled />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled · checked">
+      <core-checkbox label="Nhận bản tin hằng tuần" [checked]="true" disabled />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly">
+      <core-checkbox label="Nhận bản tin hằng tuần" [checked]="true" readonly />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="required">
+      <core-checkbox label="Tôi đã đọc và đồng ý với quy định" required />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Gợi ý, lỗi, nhãn ẩn">
+    <app-trung-bay-mau nhan="hint">
+      <core-checkbox
+        label="Nhận bản tin hằng tuần"
+        hint="Hiện thêm lựa chọn này cho mọi người trong đơn vị."
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="error">
+      <core-checkbox
+        label="Tôi đã đọc và đồng ý với quy định"
+        required
+        error="Cần xác nhận trước khi gửi."
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="invalid">
+      <core-checkbox label="Nhận bản tin hằng tuần" invalid />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="hideLabel">
+      <core-checkbox label="Chọn Nguyễn Văn An" hideLabel />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Nhóm">
+    <app-trung-bay-mau nhan="core-checkbox-group" rong>
+      <core-checkbox-group label="Kênh nhận thông báo" hint="Chọn một hoặc nhiều kênh.">
+        <core-checkbox label="Email" [checked]="true" />
+        <core-checkbox label="Tin nhắn" />
+        <core-checkbox label="Thông báo đẩy" />
+      </core-checkbox-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="orientation=horizontal" rong>
+      <core-checkbox-group label="Kênh nhận thông báo" orientation="horizontal">
+        <core-checkbox label="Email" [checked]="true" />
+        <core-checkbox label="Tin nhắn" />
+      </core-checkbox-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="required · error" rong>
+      <core-checkbox-group label="Kênh nhận thông báo" required error="Chọn ít nhất một kênh.">
+        <core-checkbox label="Email" />
+        <core-checkbox label="Tin nhắn" />
+      </core-checkbox-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled" rong>
+      <core-checkbox-group label="Kênh nhận thông báo" disabled>
+        <core-checkbox label="Email" [checked]="true" />
+        <core-checkbox label="Tin nhắn" />
+      </core-checkbox-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly" rong>
+      <core-checkbox-group label="Kênh nhận thông báo" readonly>
+        <core-checkbox label="Email" [checked]="true" />
+        <core-checkbox label="Tin nhắn" />
+      </core-checkbox-group>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Chọn tất cả">
+    <app-trung-bay-mau nhan="Ô cha hỗn hợp khi chọn một phần" rong>
+      <core-checkbox
+        label="Chọn tất cả"
+        [checked]="tatCa()"
+        [indeterminate]="motPhan()"
+        (toggled)="chonTatCa($event.checked)"
+      />
+      <core-checkbox-group label="Kênh nhận thông báo">
+        <core-checkbox label="Email" [checked]="con()[0]" (toggled)="chonCon(0, $event.checked)" />
+        <core-checkbox
+          label="Tin nhắn"
+          [checked]="con()[1]"
+          (toggled)="chonCon(1, $event.checked)"
+        />
+        <core-checkbox
+          label="Thông báo đẩy"
+          [checked]="con()[2]"
+          (toggled)="chonCon(2, $event.checked)"
+        />
+      </core-checkbox-group>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

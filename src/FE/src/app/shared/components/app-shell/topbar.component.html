@@ -1,0 +1,21 @@
+<header class="core-topbar__bar">
+  @if (state) {
+    <button
+      coreIconButton
+      class="core-topbar__menu"
+      variant="ghost"
+      type="button"
+      [attr.aria-label]="nhan()"
+      [attr.aria-expanded]="moRong()"
+      [attr.aria-controls]="state.navId()"
+      [coreTooltip]="nhan()"
+      coreTooltipPosition="bottom"
+      (click)="dao($event)"
+    >
+      <core-icon name="menu2" />
+    </button>
+  }
+  <div class="core-topbar__start"><ng-content select="[coreTopbarStart]" /></div>
+  <div class="core-topbar__center"><ng-content select="[coreTopbarCenter]" /></div>
+  <div class="core-topbar__end"><ng-content select="[coreTopbarEnd]" /></div>
+</header>

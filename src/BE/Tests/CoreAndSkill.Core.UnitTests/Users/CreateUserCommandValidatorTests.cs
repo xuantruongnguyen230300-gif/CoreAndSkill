@@ -11,7 +11,7 @@ public class CreateUserCommandValidatorTests
     [Fact]
     public void Validate_ValidCommand_IsValid()
     {
-        var result = _validator.Validate(new CreateUserCommand("an.nv", "an@vd.vn", "Nguyễn Văn An", "Temp@123", []));
+        var result = _validator.Validate(new CreateUserCommand("an.nv", "an@vd.vn", "Nguyễn Văn An", "Temp@123", [Guid.NewGuid()]));
 
         result.IsValid.ShouldBeTrue();
     }
@@ -38,7 +38,7 @@ public class CreateUserCommandValidatorTests
     [InlineData("\tSyStEm")]
     public void Validate_ReservedSystemUserName_IsInvalid_OnUserName_WithUsernameReserved(string userName)
     {
-        var result = _validator.Validate(new CreateUserCommand(userName, "an@vd.vn", "Nguyễn Văn An", "Temp@123", []));
+        var result = _validator.Validate(new CreateUserCommand(userName, "an@vd.vn", "Nguyễn Văn An", "Temp@123", [Guid.NewGuid()]));
 
         result.Errors.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
             e => e.PropertyName.ShouldBe(nameof(CreateUserCommand.UserName)),
@@ -50,13 +50,26 @@ public class CreateUserCommandValidatorTests
     [InlineData("system1")]
     [InlineData("quantri.system")]
     public void Validate_NameMerelyContainingSystem_IsValid(string userName)
-        => _validator.Validate(new CreateUserCommand(userName, "an@vd.vn", "Nguyễn Văn An", "Temp@123", [])).IsValid.ShouldBeTrue();
+        => _validator.Validate(new CreateUserCommand(userName, "an@vd.vn", "Nguyễn Văn An", "Temp@123", [Guid.NewGuid()])).IsValid.ShouldBeTrue();
 
+    // roleIds bắt buộc, một tới 50 phần tử (luật S34, users.md §5): null và rỗng đều là REQUIRED trên đúng ô RoleIds, và chỉ MỘT lỗi.
     [Fact]
-    public void Validate_NullRoleIds_IsInvalid()
+    public void Validate_NullRoleIds_IsRequired_OnRoleIds_Once()
     {
         var result = _validator.Validate(new CreateUserCommand("an.nv", "an@vd.vn", "An", "Temp@123", null!));
 
-        result.IsValid.ShouldBeFalse();
+        var failure = result.Errors.ShouldHaveSingleItem();
+        failure.PropertyName.ShouldBe(nameof(CreateUserCommand.RoleIds));
+        failure.ErrorCode.ShouldBe(CoreAndSkill.Core.Application.Common.CommonErrors.Required.Code);
+    }
+
+    [Fact]
+    public void Validate_EmptyRoleIds_IsRequired_OnRoleIds()
+    {
+        var result = _validator.Validate(new CreateUserCommand("an.nv", "an@vd.vn", "An", "Temp@123", []));
+
+        var failure = result.Errors.ShouldHaveSingleItem();
+        failure.PropertyName.ShouldBe(nameof(CreateUserCommand.RoleIds));
+        failure.ErrorCode.ShouldBe(CoreAndSkill.Core.Application.Common.CommonErrors.Required.Code);
     }
 }

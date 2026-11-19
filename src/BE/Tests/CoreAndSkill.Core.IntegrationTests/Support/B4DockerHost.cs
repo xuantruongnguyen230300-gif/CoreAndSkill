@@ -1,4 +1,5 @@
 using CoreAndSkill.Core.Application.Common.Interfaces;
+using CoreAndSkill.Core.Application.Roles;
 using CoreAndSkill.Core.Application.Tenants;
 using CoreAndSkill.Core.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
@@ -89,6 +90,16 @@ internal sealed class B4DockerHost : IAsyncDisposable
             await action(sp);
             return 0;
         });
+
+    // Vai trò seed (không phải hệ thống) của FakeTenantSeedSource trong đơn vị đó. roleIds bắt buộc khi tạo người dùng (luật S34),
+    // nên test cần tạo tài khoản mà không quan tâm vai trò dùng chung một vai trò có sẵn này.
+    public async Task<Guid> SeedRoleIdAsync(TestTenant tenant)
+    {
+        var page = await AsAsync(tenant, sp => sp.GetRequiredService<IRoleQueryService>().SearchAsync(
+            new RoleSearchCriteria(1, 50, "name", false, FakeTenantSeedSource.RoleName), CancellationToken.None));
+
+        return page.Items.Single(r => r.Name == FakeTenantSeedSource.RoleName).Id;
+    }
 
     public async ValueTask DisposeAsync() => await Factory.DisposeAsync();
 }

@@ -9,17 +9,18 @@ import { loiHeThongKhongLuong } from './chung';
 
 /** Quyền của một quản trị đơn vị nghiệp vụ có đủ ba màn quản trị — khoá lấy từ docs/database/schema-core.md §5.2. */
 export const QUYEN_QUAN_TRI_DON_VI: readonly string[] = [
-  'core.menu.read',
   'core.user.read',
-  'core.user.write',
+  'core.user.create',
+  'core.user.update',
   'core.user.lock',
   'core.user.reset-password',
-  'core.user.role.assign',
+  'core.user.assign-role',
   'core.user.export',
   'core.role.read',
-  'core.role.write',
-  'core.permission.read',
-  'core.permission.write',
+  'core.role.create',
+  'core.role.update',
+  'core.role.delete',
+  'core.role.grant',
 ];
 
 export interface TuyChonPhien {
@@ -48,6 +49,8 @@ export function phienQuanTriDonVi(tuyChon: TuyChonPhien = {}): PhienDto {
     preferredLanguage: 'vi',
     tenantCode: 'DON-VI-MAU',
     tenantName: tuyChon.tenantName ?? 'Đơn vị mẫu',
+    // `true` chỉ khi tài khoản vận hành đang làm việc trong một đơn vị nghiệp vụ (auth.md §5); phiên mẫu thì không.
+    workingTenant: false,
   };
 }
 
@@ -69,6 +72,7 @@ export function phienVanHanhHeThong(tuyChon: TuyChonPhien = {}): PhienDto {
     preferredLanguage: 'vi',
     tenantCode: 'HE-THONG',
     tenantName: tuyChon.tenantName ?? 'Đơn vị hệ thống',
+    workingTenant: false,
   };
 }
 
@@ -117,7 +121,7 @@ export function menuQuanTriDonViDto(): readonly MenuItemDto[] {
       parentId: null,
       code: 'trang-chu',
       labelKey: 'menu.trang-chu',
-      icon: 'pi-home',
+      icon: 'home',
       route: '/trang-chu',
       displayOrder: 10,
     },
@@ -126,7 +130,7 @@ export function menuQuanTriDonViDto(): readonly MenuItemDto[] {
       parentId: null,
       code: GOC,
       labelKey: 'menu.quan-tri',
-      icon: 'pi-cog',
+      icon: 'settings',
       route: null,
       displayOrder: 90,
     },
@@ -135,7 +139,7 @@ export function menuQuanTriDonViDto(): readonly MenuItemDto[] {
       parentId: '0192f3e0-0001-7000-8000-000000000002',
       code: 'quan-tri-nguoi-dung',
       labelKey: 'menu.quan-tri-nguoi-dung',
-      icon: 'pi-users',
+      icon: 'group',
       route: '/quan-tri/nguoi-dung',
       displayOrder: 10,
     },
@@ -144,18 +148,9 @@ export function menuQuanTriDonViDto(): readonly MenuItemDto[] {
       parentId: '0192f3e0-0001-7000-8000-000000000002',
       code: 'quan-tri-vai-tro',
       labelKey: 'menu.quan-tri-vai-tro',
-      icon: 'pi-shield',
+      icon: 'role',
       route: '/quan-tri/vai-tro',
       displayOrder: 20,
-    },
-    {
-      id: '0192f3e0-0001-7000-8000-000000000005',
-      parentId: '0192f3e0-0001-7000-8000-000000000002',
-      code: 'quan-tri-phan-quyen',
-      labelKey: 'menu.quan-tri-phan-quyen',
-      icon: 'pi-key',
-      route: '/quan-tri/phan-quyen',
-      displayOrder: 30,
     },
   ];
 }
@@ -194,4 +189,80 @@ export function menuLoiTai(): CaGia {
     phanHoi: loiHeThongKhongLuong(),
     loiCoChuY: true,
   };
+}
+
+/**
+ * Menu đủ các dạng mà khối lối tắt của trang chủ phải xử lý (Design/Screens/04-trang-chu.md, sơ đồ bố cục): mục
+ * trang chủ (phải bị bỏ), mục GỐC CÓ ROUTE `icon: null` (vào `Card` không heading; vẽ icon mặc định `record`), nhóm có hai con
+ * (một con `icon: null`),
+ * và một mục cha mà mọi con đều KHÔNG có route (không được vẽ `Card`). Chỉ dùng khoá `menu.*` đã có ở `vi.json` — mục
+ * cha cuối không hiện ở trang chủ nhưng vẫn hiện ở dải điều hướng.
+ */
+export function menuLoiTatNhieuDang(): CaGia {
+  const id = (n: number) => `0192f3e0-0002-7000-8000-00000000000${n}`;
+  return caMenu([
+    {
+      id: id(1),
+      parentId: null,
+      code: 'trang-chu',
+      labelKey: 'menu.trang-chu',
+      icon: 'home',
+      route: '/trang-chu',
+      displayOrder: 10,
+    },
+    {
+      id: id(2),
+      parentId: null,
+      code: 'he-thong-don-vi',
+      labelKey: 'menu.he-thong-don-vi',
+      icon: null,
+      route: '/he-thong/don-vi',
+      displayOrder: 20,
+    },
+    {
+      id: id(3),
+      parentId: null,
+      code: GOC,
+      labelKey: 'menu.quan-tri',
+      icon: 'settings',
+      route: null,
+      displayOrder: 90,
+    },
+    {
+      id: id(4),
+      parentId: id(3),
+      code: 'quan-tri-nguoi-dung',
+      labelKey: 'menu.quan-tri-nguoi-dung',
+      icon: 'group',
+      route: '/quan-tri/nguoi-dung',
+      displayOrder: 10,
+    },
+    {
+      id: id(5),
+      parentId: id(3),
+      code: 'quan-tri-vai-tro',
+      labelKey: 'menu.quan-tri-vai-tro',
+      icon: null,
+      route: '/quan-tri/vai-tro',
+      displayOrder: 20,
+    },
+    {
+      id: id(6),
+      parentId: null,
+      code: 'quan-tri-nhat-ky-hoat-dong',
+      labelKey: 'menu.quan-tri-nhat-ky-hoat-dong',
+      icon: 'key',
+      route: null,
+      displayOrder: 95,
+    },
+    {
+      id: id(7),
+      parentId: id(6),
+      code: 'quan-tri-nhat-ky-hoat-dong-con',
+      labelKey: 'menu.quan-tri-nhat-ky-hoat-dong',
+      icon: null,
+      route: null,
+      displayOrder: 10,
+    },
+  ]);
 }

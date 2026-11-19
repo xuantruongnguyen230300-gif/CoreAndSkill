@@ -1,0 +1,47 @@
+<app-trung-bay-muc
+  ma="descriptions"
+  tieuDe="Descriptions"
+  moTa="Danh sách nhãn trên, giá trị dưới, chỉ đọc. Số cột tự co theo bề rộng của chính danh sách hoặc cố định một đến ba cột."
+>
+  <app-trung-bay-hang tieuDe="Số cột">
+    @for (c of cot; track c) {
+      <app-trung-bay-mau [nhan]="'columns=' + c" rong>
+        <dl coreDescriptions [columns]="c">
+          <div coreDescription label="Mã nhân viên">NV001</div>
+          <div coreDescription label="Họ và tên">Nguyễn Văn An</div>
+          <div coreDescription label="Phòng ban">Kế toán</div>
+          <div coreDescription label="Ngày vào làm">03/01/2019</div>
+        </dl>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Mục và giá trị">
+    <app-trung-bay-mau nhan="full" rong>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription label="Mã nhân viên">NV001</div>
+        <div coreDescription label="Phòng ban">Kế toán</div>
+        <div coreDescription full label="Ghi chú">
+          Giá trị dài chiếm cả hàng: mô tả, lý do hay ghi chú dài nhiều câu dùng mục full để không
+          bị bó trong một cột hẹp.
+        </div>
+      </dl>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan='Giá trị rỗng: nơi dùng viết "—"' rong>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription label="Mã nhân viên">NV001</div>
+        <div coreDescription label="Ngày nghỉ việc">—</div>
+      </dl>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Mã dài tự xuống dòng ở mọi vị trí" rong>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription label="Mã yêu cầu">
+          7f3a91c2e8b04d6fa1c35b9e2d7840f6c1a9b3e5d2f70846a9c1e3b5d7f9a2c4
+        </div>
+        <div coreDescription label="Liên kết">
+          <a routerLink="/trung-bay" fragment="descriptions">Xem hồ sơ</a>
+        </div>
+      </dl>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

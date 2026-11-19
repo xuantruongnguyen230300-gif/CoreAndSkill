@@ -19,7 +19,7 @@ describe('focus ô sai đầu tiên (09-forms-validation.md §5)', () => {
 
   describe('focusOSaiDauTien()', () => {
     it('đưa focus về ô sai ĐẦU TIÊN theo thứ tự trên trang, trả true', () => {
-      expect(focusOSaiDauTien(goc)).toBeTrue();
+      expect(focusOSaiDauTien(goc)).toBe(true);
       expect(document.activeElement?.id).toBe('b');
     });
 
@@ -27,13 +27,13 @@ describe('focus ô sai đầu tiên (09-forms-validation.md §5)', () => {
       goc.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid'));
       (goc.querySelector('#a') as HTMLElement).focus();
 
-      expect(focusOSaiDauTien(goc)).toBeFalse();
+      expect(focusOSaiDauTien(goc)).toBe(false);
       expect(document.activeElement?.id).toBe('a');
     });
 
     it('gốc null/undefined (chưa dựng xong) → false, không ném lỗi', () => {
-      expect(focusOSaiDauTien(null)).toBeFalse();
-      expect(focusOSaiDauTien(undefined)).toBeFalse();
+      expect(focusOSaiDauTien(null)).toBe(false);
+      expect(focusOSaiDauTien(undefined)).toBe(false);
     });
   });
 

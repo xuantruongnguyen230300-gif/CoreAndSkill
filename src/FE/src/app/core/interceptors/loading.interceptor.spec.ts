@@ -27,32 +27,32 @@ describe('loadingInterceptor', () => {
   afterEach(() => httpMock.verify());
 
   it('hienThi() lên true khi request bắt đầu, về false khi request thành công', () => {
-    expect(loading.hienThi()).toBeFalse();
+    expect(loading.hienThi()).toBe(false);
 
     http.get('/anything').subscribe();
-    expect(loading.hienThi()).toBeTrue();
+    expect(loading.hienThi()).toBe(true);
 
     httpMock.expectOne('/anything').flush({});
-    expect(loading.hienThi()).toBeFalse();
+    expect(loading.hienThi()).toBe(false);
   });
 
   it('vẫn giảm đếm khi request lỗi — finalize() chạy cả ở nhánh lỗi', () => {
     http.get('/anything').subscribe({ error: () => undefined });
-    expect(loading.hienThi()).toBeTrue();
+    expect(loading.hienThi()).toBe(true);
 
     httpMock.expectOne('/anything').error(new ProgressEvent('network error'));
-    expect(loading.hienThi()).toBeFalse();
+    expect(loading.hienThi()).toBe(false);
   });
 
   it('đếm đúng với nhiều request song song', () => {
     http.get('/a').subscribe();
     http.get('/b').subscribe();
-    expect(loading.hienThi()).toBeTrue();
+    expect(loading.hienThi()).toBe(true);
 
     httpMock.expectOne('/a').flush({});
-    expect(loading.hienThi()).toBeTrue(); // /b vẫn đang chạy
+    expect(loading.hienThi()).toBe(true); // /b vẫn đang chạy
 
     httpMock.expectOne('/b').flush({});
-    expect(loading.hienThi()).toBeFalse();
+    expect(loading.hienThi()).toBe(false);
   });
 });

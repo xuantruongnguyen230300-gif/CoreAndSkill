@@ -1,0 +1,43 @@
+<div coreMenu [attr.aria-label]="ariaLabel()">
+  @if (trong()) {
+    <div coreMenuItem class="menu__empty" [disabled]="true">
+      {{ 'chung.menu.trong' | translate }}
+    </div>
+  }
+  @for (e of sapXep(); track e.muc.key) {
+    @if (e.vachNganTruoc) {
+      <div coreMenuSeparator></div>
+    }
+    @if (laRadio()) {
+      <button
+        coreMenuItemRadio
+        type="button"
+        [checked]="e.muc.key === selectedKey()"
+        [disabled]="!!e.muc.disabled"
+        [coreTooltip]="lyDoKhoa(e.muc)"
+        coreTooltipPosition="start"
+        (triggered)="chon(e.muc)"
+      >
+        @if (e.muc.icon; as ten) {
+          <core-icon [name]="ten" />
+        }
+        {{ e.muc.label }}
+      </button>
+    } @else {
+      <button
+        coreMenuItem
+        type="button"
+        [tone]="e.muc.danger ? 'danger' : 'default'"
+        [disabled]="!!e.muc.disabled"
+        [coreTooltip]="lyDoKhoa(e.muc)"
+        coreTooltipPosition="start"
+        (triggered)="chon(e.muc)"
+      >
+        @if (e.muc.icon; as ten) {
+          <core-icon [name]="ten" />
+        }
+        {{ e.muc.label }}
+      </button>
+    }
+  }
+</div>

@@ -31,7 +31,7 @@ describe('authInterceptor', () => {
     http.get('/core/users').subscribe();
 
     const req = httpMock.expectOne('https://api.example.test/api/v1/core/users');
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     req.flush({});
   });
 
@@ -39,23 +39,23 @@ describe('authInterceptor', () => {
     http.get('https://khac-nguon.example.test/file.json').subscribe();
 
     const req = httpMock.expectOne('https://khac-nguon.example.test/file.json');
-    expect(req.request.withCredentials).toBeFalse();
+    expect(req.request.withCredentials).toBe(false);
     req.flush({});
   });
 
   it('GET không gắn header X-XSRF-TOKEN dù đã có token trong store', () => {
     const xsrf = TestBed.inject(XsrfTokenStore);
-    spyOn(xsrf, 'token').and.returnValue('token-abc');
+    vi.spyOn(xsrf, 'token').mockReturnValue('token-abc');
 
     http.get('/core/users').subscribe();
     const req = httpMock.expectOne('https://api.example.test/api/v1/core/users');
-    expect(req.request.headers.has('X-XSRF-TOKEN')).toBeFalse();
+    expect(req.request.headers.has('X-XSRF-TOKEN')).toBe(false);
     req.flush({});
   });
 
   it('POST gắn header X-XSRF-TOKEN khi store đã có token', () => {
     const xsrf = TestBed.inject(XsrfTokenStore);
-    spyOn(xsrf, 'token').and.returnValue('token-abc');
+    vi.spyOn(xsrf, 'token').mockReturnValue('token-abc');
 
     http.post('/core/users', {}).subscribe();
     const req = httpMock.expectOne('https://api.example.test/api/v1/core/users');
@@ -68,7 +68,7 @@ describe('authInterceptor', () => {
   // ghi (ADR-0062). Điều hướng không mang được header, nên FE phải tải bằng HttpClient.
   it('GET mang dấu CO_TAC_DUNG_PHU gắn header X-XSRF-TOKEN như lệnh ghi', () => {
     const xsrf = TestBed.inject(XsrfTokenStore);
-    spyOn(xsrf, 'token').and.returnValue('token-abc');
+    vi.spyOn(xsrf, 'token').mockReturnValue('token-abc');
     const ctx = new HttpContext().set(CO_TAC_DUNG_PHU, true);
 
     http.get('/core/users/export', { context: ctx }).subscribe();
@@ -79,12 +79,12 @@ describe('authInterceptor', () => {
 
   it('URL tuyệt đối mang dấu CO_TAC_DUNG_PHU vẫn KHÔNG mang token — không rò sang origin khác', () => {
     const xsrf = TestBed.inject(XsrfTokenStore);
-    spyOn(xsrf, 'token').and.returnValue('token-abc');
+    vi.spyOn(xsrf, 'token').mockReturnValue('token-abc');
     const ctx = new HttpContext().set(CO_TAC_DUNG_PHU, true);
 
     http.get('https://khac-nguon.example.test/tep.csv', { context: ctx }).subscribe();
     const req = httpMock.expectOne('https://khac-nguon.example.test/tep.csv');
-    expect(req.request.headers.has('X-XSRF-TOKEN')).toBeFalse();
+    expect(req.request.headers.has('X-XSRF-TOKEN')).toBe(false);
     req.flush({});
   });
 });

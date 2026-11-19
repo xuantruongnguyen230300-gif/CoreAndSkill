@@ -1,0 +1,21 @@
+// Mặc định của token tầng component `object-page` (fe-ui-conventions.md §3.7; Design/Components/ObjectPage.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS.
+
+// Nền, viền, bo
+$header-bg: var(--core-object-page-header-bg, var(--core-color-bg-surface));
+$section-bg: var(--core-object-page-section-bg, var(--core-color-bg-surface));
+$footer-bg: var(--core-object-page-footer-bg, var(--core-color-bg-surface));
+$bar-bg: var(--core-object-page-bar-bg, var(--core-color-bg-canvas));
+$border: var(--core-object-page-border, var(--core-color-border-default));
+$radius: var(--core-object-page-radius, var(--core-radius-container));
+
+// Chữ
+$title-text: var(--core-object-page-title-text, var(--core-color-text-strong));
+$summary-text: var(--core-object-page-summary-text, var(--core-color-text-subtle));
+$anchor-text: var(--core-object-page-anchor-text, var(--core-color-text-subtle));
+$anchor-text-hover: var(--core-object-page-anchor-text-hover, var(--core-color-text-default));
+$anchor-text-current: var(--core-object-page-anchor-text-current, var(--core-color-text-strong));
+
+// Neo
+$anchor-indicator: var(--core-object-page-anchor-indicator, var(--core-color-border-selected));
+$anchor-height: var(--core-object-page-anchor-height, var(--core-size-control-md));

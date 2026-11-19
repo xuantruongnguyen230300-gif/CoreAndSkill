@@ -34,7 +34,7 @@ public sealed class ModelBindingEndpointTests(InMemoryHostFixture fixture) : B4E
     private HttpClient RoleWriter()
     {
         var user = Guid.NewGuid();
-        _host.Permissions.Grant(user, CorePermissions.RoleWrite);
+        _host.Permissions.Grant(user, CorePermissions.RoleCreate);
         return _host.CreateClient(user);
     }
 
@@ -144,5 +144,54 @@ public sealed class ModelBindingEndpointTests(InMemoryHostFixture fixture) : B4E
         var error = (await ReadEnvelope(response)).Error!;
         error.Code.ShouldBe("CORE.VALIDATION.FAILED");
         (error.FieldErrors?.Keys ?? []).ShouldNotContain("body");
+    }
+
+    // Thân JSON khai charset=utf-16 mà byte không giải mã được: TranscodingStream của MVC ném DecoderFallbackException ở bước model
+    // binding. Áp cho MỌI endpoint nhận JSON (không riêng list-views) — 400 CORE.VALIDATION.FAILED, không fieldErrors, không 500.
+    public static TheoryData<string, byte[]> UndecodableUtf16Bodies => new()
+    {
+        { "a lone high surrogate", [.. Encoding.Unicode.GetBytes("{\"name\":\"a"), 0x00, 0xD8, .. Encoding.Unicode.GetBytes("\"}")] },
+        { "an odd number of bytes", [.. Encoding.Unicode.GetBytes("{\"name\":\"a\"}"), 0x41] },
+    };
+
+    [Theory]
+    [MemberData(nameof(UndecodableUtf16Bodies))]
+    public async Task CreateRole_AnUndecodableUtf16Body_IsA400Envelope_WithNoFieldErrors_NeverA500(string what, byte[] body)
+    {
+        using var client = RoleWriter();
+        using var content = new ByteArrayContent(body);
+        content.Headers.TryAddWithoutValidation("Content-Type", "application/json; charset=utf-16");
+
+        var response = await client.PostAsync("/api/v1/core/roles", content);
+        var text = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest, $"{what}: {text}");
+        var error = (await ReadEnvelope(response)).Error!;
+        error.Code.ShouldBe("CORE.VALIDATION.FAILED");
+        error.FieldErrors.ShouldBeNull();
+    }
+
+    // Media type / charset thân mà bộ đọc không hỗ trợ: MVC mặc định trả 415 `application/problem+json` của framework. Core gỡ filter đó
+    // (CoreWebServiceCollectionExtensions) nên ra CÙNG envelope 400 CORE.VALIDATION.FAILED như mọi thân không đọc được.
+    [Theory]
+    [InlineData("application/json; charset=latin1")]
+    [InlineData("application/json; charset=utf-32")]
+    [InlineData("application/json; charset=no-such-charset")]
+    [InlineData("text/plain")]
+    [InlineData("application/xml")]
+    public async Task CreateRole_AnUnsupportedMediaTypeOrCharset_IsA400Envelope_NotA415FrameworkProblem(string contentType)
+    {
+        using var client = RoleWriter();
+        using var content = new ByteArrayContent(Encoding.UTF8.GetBytes("""{"name":"a"}"""));
+        content.Headers.TryAddWithoutValidation("Content-Type", contentType);
+
+        var response = await client.PostAsync("/api/v1/core/roles", content);
+        var text = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest, $"{contentType}: {text}");
+        text.ShouldNotContain("tools.ietf.org");
+        var error = (await ReadEnvelope(response)).Error!;
+        error.Code.ShouldBe("CORE.VALIDATION.FAILED");
+        error.FieldErrors.ShouldBeNull();
     }
 }

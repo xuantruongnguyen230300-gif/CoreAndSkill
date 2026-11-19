@@ -1,109 +1,111 @@
-<app-page-header [title]="'donVi.tieuDe' | translate" [description]="'donVi.moTa' | translate" />
+<core-page-header [title]="'donVi.tieuDe' | translate" [description]="'donVi.moTa' | translate" />
 
-<app-data-table
+<core-data-grid
+  [label]="'donVi.bang.caption' | translate"
+  [rowKey]="khoa"
+  [columns]="cot"
   [rows]="list.rows()"
-  [columns]="columns()"
-  [caption]="'donVi.bang.caption' | translate"
-  rowKey="id"
-  [state]="list.state()"
-  [totalRecords]="list.totalCount()"
-  [page]="list.query().page"
-  [pageSize]="list.query().pageSize"
-  [paginationAriaLabel]="'donVi.bang.caption' | translate"
-  [sortBy]="list.query().sortBy ?? null"
-  [sortDescending]="list.query().sortDescending ?? false"
-  (pageChange)="list.setPage($event.page, $event.pageSize)"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  [sortBy]="list.sortBy()"
+  [sortDescending]="list.sortDescending()"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
   (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  (pageStateChange)="list.setPaging($event)"
+  [toolbarConfig]="toolbar"
+  [viewsTemplate]="tplXem"
   [emptyTemplate]="tplRong"
-  [loadingTemplate]="tplDangTai"
   [errorTemplate]="tplLoi"
   [rowActionsTemplate]="tplHanhDong"
-  [rowActionsLabel]="'donVi.cot.hanhDong' | translate"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="list.reload({ keepPage: true })"
 >
-  <app-toolbar
-    dataTableTop
-    variant="search"
-    placement="attached"
-    [searchValue]="list.query().searchText ?? ''"
-    [searchLabel]="'donVi.timKiem.nhan' | translate"
-    [loading]="list.state() === 'loading'"
-    (searchChanged)="list.setSearchText($event)"
-  >
-    <app-button toolbarActions variant="primary" icon="plus" (clicked)="moHopTao()">{{
-      'donVi.hanhDong.tao' | translate
-    }}</app-button>
-  </app-toolbar>
-</app-data-table>
-
-<ng-template #colMa let-dv>{{ dv.code }}</ng-template>
-<ng-template #colTen let-dv>{{ dv.name }}</ng-template>
-
-<ng-template #colTrangThai let-dv>
-  @if (dv.isActive) {
-    <app-badge variant="success">{{ 'donVi.trangThai.hoatDong' | translate }}</app-badge>
-  } @else {
-    <app-badge variant="danger">{{ 'donVi.trangThai.ngung' | translate }}</app-badge>
+  <ng-template coreDataGridCell="trangThai" [coreDataGridCellOf]="list.rows()" let-dv>
+    @if (dv.isActive) {
+      <core-tag tone="success">{{ 'donVi.trangThai.hoatDong' | translate }}</core-tag>
+    } @else {
+      <core-tag tone="none">{{ 'donVi.trangThai.ngung' | translate }}</core-tag>
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="createdAt" [coreDataGridCellOf]="list.rows()" let-dv>{{
+    dv.createdAt | coreDate
+  }}</ng-template>
+  <!-- Cột của dự án (seam CORE_SCREEN_EXT): một mẫu lặp theo danh sách, ô là value(row). -->
+  @for (c of cotMoRong; track c.key) {
+    <ng-template [coreDataGridCell]="c.key" [coreDataGridCellOf]="list.rows()" let-dv>{{
+      c.value(dv)
+    }}</ng-template>
   }
-</ng-template>
+</core-data-grid>
 
-<ng-template #colNgayTao let-dv>{{ dv.createdAt ? (dv.createdAt | date) : '—' }}</ng-template>
+<ng-template #tplXem>
+  <core-view-manager [views]="xem" />
+</ng-template>
 
 <ng-template #tplHanhDong let-dv>
-  <app-icon-button
-    icon="ellipsis-v"
+  <button
+    coreIconButton
     size="sm"
     variant="ghost"
-    haspopup="menu"
-    [expanded]="mucMoMenuId() === dv.id"
-    [ariaLabel]="'donVi.menu.moMenu' | translate: { ten: dv.name }"
-    (click)="onMoMenu($event, dv)"
-  />
-  <app-menu
-    [open]="mucMoMenuId() === dv.id"
-    [anchorEvent]="suKienMoMenu()"
-    [items]="mucMenu(dv)"
-    size="sm"
-    [header]="dv.name"
-    [ariaLabel]="'donVi.menu.moMenu' | translate: { ten: dv.name }"
-    (selected)="onChonMenu($event, dv)"
-    (openChange)="onDongMenu(dv.id)"
-  />
-</ng-template>
-
-<!-- Số vạch = số dòng mỗi trang đang chọn (DataTable.md §Trạng thái `loading`, SkeletonLoader.md §Responsive). -->
-<ng-template #tplDangTai>
-  <app-skeleton-loader variant="text" width="full" [lines]="list.query().pageSize" />
+    [attr.aria-label]="'donVi.menu.moMenu' | translate: { ten: dv.name }"
+    [coreTooltip]="'donVi.menu.moMenu' | translate: { ten: dv.name }"
+    [coreMenuTriggerFor]="menuDong"
+  >
+    <core-icon name="overflow" />
+  </button>
+  <ng-template #menuDong>
+    <core-menu-list
+      [items]="mucMenu(dv)"
+      [ariaLabel]="'donVi.menu.moMenu' | translate: { ten: dv.name }"
+      (selected)="onChonMenu($event, dv)"
+    />
+  </ng-template>
 </ng-template>
 
 <ng-template #tplLoi>
-  <app-empty-state
-    variant="error"
-    size="compact"
-    [title]="'donVi.loi.taiThatBai' | translate"
-    actionLabel="{{ 'chung.thuLai' | translate }}"
-    (actionClicked)="list.reload()"
-  />
+  <core-empty-state variant="error" [title]="'donVi.loi.taiThatBai' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      {{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
 </ng-template>
 
-<ng-template #tplRong let-ca>
+<ng-template #tplRong let-ca="state">
   @if (ca === 'empty') {
-    <app-empty-state
+    <core-empty-state
       variant="first-use"
-      size="compact"
       [title]="'donVi.trong.tieuDe' | translate"
       [description]="'donVi.trong.moTa' | translate"
-      [actionLabel]="'donVi.hanhDong.tao' | translate"
-      (actionClicked)="moHopTao()"
-    />
+    >
+      <button coreEmptyActions coreButton variant="primary" type="button" (click)="moHopTao()">
+        {{ 'donVi.hanhDong.tao' | translate }}
+      </button>
+    </core-empty-state>
   } @else {
-    <app-empty-state
+    <core-empty-state
       variant="no-results"
-      size="compact"
       [title]="'donVi.khongKetQua.tieuDe' | translate: { tuKhoa: list.query().searchText ?? '' }"
       [description]="'donVi.khongKetQua.moTa' | translate"
-      [actionLabel]="'chung.xoaBoLoc' | translate"
-      (actionClicked)="list.setSearchText('')"
-    />
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="list.setSearchText('')"
+      >
+        {{ 'chung.xoaBoLoc' | translate }}
+      </button>
+    </core-empty-state>
   }
 </ng-template>
 
@@ -113,8 +115,8 @@
   [loiTruong]="taoHop.loiTruong()"
   [loiChung]="taoHop.loiChung()"
   [dangLuu]="taoHop.dangLuu()"
-  [hienThiXacNhanHuy]="taoHop.hienThiXacNhanHuy()"
   [lanGuiSai]="taoHop.lanGuiSai()"
+  [hienThiXacNhanHuy]="taoHop.hienThiXacNhanHuy()"
   (submitted)="guiTao()"
   (closed)="taoHop.dongHop()"
   (dismissAttempted)="taoHop.onDismissAttempted()"
@@ -141,8 +143,8 @@
   (discardCancelled)="quanTriHop.huyXacNhanHuy()"
 />
 
-<!-- ConfirmDialog "Ngưng hoạt động" — severity warning (Design/Screens/20-don-vi.md). -->
-<app-confirm-dialog
+<!-- Hộp xác nhận "Ngưng hoạt động" — severity warning (Design/Screens/20-don-vi.md). -->
+<core-dialog-confirm
   [open]="donViDangNgung() !== null"
   severity="warning"
   [title]="

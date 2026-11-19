@@ -1,0 +1,56 @@
+// Design/Components/AppShell.md §Kích thước — thanh đầu: cao cố định `--core-layout-header-height`, đệm ngang và khe
+// theo token tầng component, tách khỏi vùng nội dung bằng vạch hairline (không bóng).
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    display: block;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: tp.$topbar-height;
+    border-block-end: var(--core-border-width-default) solid tp.$topbar-border;
+    background: tp.$topbar-bg;
+  }
+
+  .core-topbar__bar {
+    display: flex;
+    align-items: center;
+    gap: tp.$topbar-gap;
+    block-size: 100%;
+    padding-inline: tp.$topbar-padding-inline-start tp.$topbar-padding-inline-end;
+  }
+
+  .core-topbar__menu {
+    flex: none;
+    inline-size: tp.$topbar-action-size;
+    block-size: tp.$topbar-action-size;
+  }
+
+  .core-topbar__start {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  // Vùng giữa co trước khi hết chỗ; rỗng thì ẩn (AppShell.md §Responsive, thanh đầu khi hẹp).
+  .core-topbar__center {
+    display: flex;
+    flex: 0 1 tp.$topbar-center-width;
+    min-inline-size: 0;
+    margin-inline: auto;
+  }
+
+  .core-topbar__center:empty {
+    display: none;
+  }
+
+  // Vùng cuối giữ đúng bề rộng nội dung: theme và tài khoản không bao giờ bị che.
+  .core-topbar__end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: tp.$topbar-gap;
+    margin-inline-start: auto;
+  }
+}

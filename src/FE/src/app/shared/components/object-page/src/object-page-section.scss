@@ -1,0 +1,103 @@
+// ObjectPage — phần và khối con (Design/Components/ObjectPage.md). Cùng token với `object-page.scss`.
+@use './token' as tp;
+
+@layer core.components {
+  .core-object-page__content {
+    display: grid;
+    gap: var(--core-space-gap-lg);
+    padding-block-start: var(--core-space-gap-md);
+  }
+
+  .core-object-page-section {
+    position: relative;
+    scroll-margin-block-start: var(--_sticky-top);
+    display: grid;
+    align-content: start;
+    gap: var(--core-space-gap-lg);
+    min-inline-size: 0;
+    padding: var(--core-space-inset-lg);
+    border: var(--core-border-width-default) solid tp.$border;
+    border-radius: tp.$radius;
+    background: tp.$section-bg;
+  }
+
+  // Panel của chế độ tab nhận focus bằng bàn phím: vòng là bóng quanh phần tử.
+  .core-object-page-section[role='tabpanel']:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-object-page-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--core-space-gap-sm) var(--core-space-gap-md);
+  }
+
+  // Chế độ tab: `h2` ẩn về mặt hình (tab đã đặt tên cho panel); không có hành động thì hàng không chiếm chỗ.
+  .core-object-page-section__head:has(> .core-visually-hidden):has(
+      > .core-object-page-section__actions:empty
+    ) {
+    display: contents;
+  }
+
+  .core-object-page-section__title {
+    margin: 0;
+    scroll-margin-block-start: var(--_sticky-top);
+    border-radius: var(--core-radius-control);
+    color: tp.$title-text;
+    font: var(--core-typography-heading-md-weight) var(--core-typography-heading-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-object-page-section__title:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-object-page-section__actions,
+  .core-object-page-subsection__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    margin-inline-start: auto;
+  }
+
+  .core-object-page-section__actions:empty,
+  .core-object-page-subsection__actions:empty {
+    display: none;
+  }
+
+  .core-object-page-subsection {
+    display: grid;
+    align-content: start;
+    gap: var(--core-space-gap-md);
+    min-inline-size: 0;
+  }
+
+  .core-object-page-subsection + .core-object-page-subsection {
+    padding-block-start: var(--core-space-gap-lg);
+    border-block-start: var(--core-border-width-default) solid tp.$border;
+  }
+
+  .core-object-page-subsection__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--core-space-gap-sm) var(--core-space-gap-md);
+  }
+
+  .core-object-page-subsection__head:not(:has(> .core-object-page-subsection__title)):has(
+      > .core-object-page-subsection__actions:empty
+    ) {
+    display: none;
+  }
+
+  .core-object-page-subsection__title {
+    margin: 0;
+    color: tp.$title-text;
+    font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+}

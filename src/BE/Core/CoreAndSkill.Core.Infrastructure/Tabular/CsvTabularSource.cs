@@ -17,7 +17,7 @@ namespace CoreAndSkill.Core.Infrastructure.Tabular;
 //     dòng của bản ghi là dòng nó BẮT ĐẦU.
 //   - Ô trống và ô khoảng trắng: cắt khoảng trắng, chuỗi rỗng là null.
 //
-// Tệp không đọc được (nháy mở không đóng, bản ghi quá lớn, tiêu đề trùng hoặc rỗng, bản ghi nhiều ô hơn số
+// Tệp không đọc được (nháy mở không đóng, bản ghi quá lớn, tiêu đề rỗng, byte không phải UTF-8, bản ghi nhiều ô hơn số
 // cột) ném TabularFormatException — lỗi CỦA TỆP, khác với lỗi CỦA DÒNG do tầng trên xử lý. Thông điệp
 // KHÔNG chứa nội dung tệp (dữ liệu người dùng).
 internal sealed class CsvTabularSource : ITabularSource
@@ -36,7 +36,8 @@ internal sealed class CsvTabularSource : ITabularSource
     private char _delimiter = ',';
 
     private CsvTabularSource(Stream content)
-        => _reader = new StreamReader(content, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true, bufferSize: 8192, leaveOpen: true);
+        => _reader = new StreamReader(
+            content, new UTF8Encoding(false, throwOnInvalidBytes: true), detectEncodingFromByteOrderMarks: true, bufferSize: 8192, leaveOpen: true);
 
     public IReadOnlyList<string> Headers { get; private set; } = [];
 
@@ -101,8 +102,9 @@ internal sealed class CsvTabularSource : ITabularSource
             if (headers.Count > MaxColumns)
                 throw new TabularFormatException("Tệp có quá nhiều cột.");
 
-            if (headers.Distinct(StringComparer.OrdinalIgnoreCase).Count() != headers.Count)
-                throw new TabularFormatException("Dòng tiêu đề có tên cột trùng nhau.");
+            // Tên cột TRÙNG (không phân biệt hoa thường) KHÔNG phải lỗi của bộ đọc: Headers giữ nguyên các tên lặp để chỗ gọi
+            // nhập báo CORE.IMPORT.COLUMNS_MISMATCH với DuplicateColumns (ADR-0158 quyết định 8). Chỗ gọi phải kiểm TRƯỚC khi đọc dòng
+            // — dòng dữ liệu của tệp có tiêu đề lặp chỉ giữ ô của cột lặp cuối cùng.
 
             Headers = headers;
             return;
@@ -156,7 +158,7 @@ internal sealed class CsvTabularSource : ITabularSource
 
         for (var i = 0; i < names.Count; i++)
         {
-            var text = i < fields.Count ? fields[i].Trim() : string.Empty;
+            var text = i < fields.Count ? UnescapeFormula(fields[i].Trim()) : string.Empty;
             values[names[i]] = text.Length == 0 ? null : text;
         }
 
@@ -170,6 +172,12 @@ internal sealed class CsvTabularSource : ITabularSource
 
         return values;
     }
+
+    // Bộ ghi CSV thêm một `'` phía trước ô mà sau dãy nháy đơn đầu (có thể rỗng) là ký tự công thức (CsvTabularWriter.NeutralizeFormula);
+    // đọc lại thì gỡ ĐÚNG MỘT `'` đứng đầu khi sau dãy nháy đơn đầu (dài >= 1) là ký tự thuộc cùng tập — tệp CSV xuất ra nhập lại không
+    // đổi dữ liệu, kể cả ô gốc đã bắt đầu bằng `'` (`'+84...`). Tập ký tự: wiki 15 §5.4, khớp bộ ghi.
+    internal static string UnescapeFormula(string value)
+        => value.Length >= 2 && value[0] == '\'' && CsvTabularWriter.FormulaFollowsLeadingQuotes(value) ? value[1..] : value;
 
     // Trả null ở hết tệp. startLine là dòng bản ghi BẮT ĐẦU.
     private async Task<(int StartLine, List<string> Fields)?> ReadRecordAsync(CancellationToken ct)
@@ -278,7 +286,16 @@ internal sealed class CsvTabularSource : ITabularSource
         if (_bufferPosition < _bufferLength)
             return true;
 
-        _bufferLength = await _reader.ReadAsync(_buffer.AsMemory(), ct);
+        try
+        {
+            _bufferLength = await _reader.ReadAsync(_buffer.AsMemory(), ct);
+        }
+        catch (DecoderFallbackException)
+        {
+            // Byte không phải UTF-8 hợp lệ: không đọc thành chữ lỗi (U+FFFD) im lặng — lỗi CỦA TỆP, thông điệp không chứa nội dung.
+            throw new TabularFormatException("Tệp CSV không phải UTF-8 hợp lệ.");
+        }
+
         _bufferPosition = 0;
         return _bufferLength > 0;
     }

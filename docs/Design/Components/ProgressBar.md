@@ -1,12 +1,26 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # ProgressBar
 
-📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa có class, chưa có component Angular nào hiện thực hoá spec này.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Hàng `progress` của bảng đối chiếu NXT ([`../COMPONENTS.md`](../COMPONENTS.md) §3.1) có tên khác `ProgressBar`, nên spec mới [`Progress.md`](./Progress.md) được tạo và spec này rút theo [`../COMPONENTS.md`](../COMPONENTS.md) §8. Rút vì thay bằng component dựng theo NXT, không phải vì spec sai; dựng hay sửa thì bắt đầu từ spec mới, không từ tệp này. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10 — thay tại chỗ, spec khác tên thì rút cùng lượt. Bản cũ chỉ là đặc tả, chưa từng có mã; danh sách hành vi của nó đã được phân loại *giữ*, *nơi dùng tự lo*, *bỏ có chủ đích* ở mục cuối của [`Progress.md`](./Progress.md).
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `📐` cấp tệp; Nền tự dựng | Đã rút: không nhãn cấp tệp, không dòng ở mục lục. Component mới tự dựng, một thanh một hình thức |
+> | Ba biến thể `determinate`, `indeterminate`, `meter`; ba cỡ; `showValue`, `warnAt`, `state`, `errorText` | [`Progress.md`](./Progress.md) — một hình thức xác định, một độ dày, bốn `tone`; con số và chữ lỗi do nơi dùng đặt bên cạnh. Không có biến thể không xác định |
+> | `role="meter"` cho `meter`; vạch mốc khi vượt; máng nhạt theo hệ màu phần lấp; `--chart-seq-1` | `role="progressbar"` cho mọi ca; nơi dùng chọn `tone` theo ngưỡng; một màu rãnh |
+> | `max` là mốc của `meter` | Input `max` là tổng, mặc định 100 |
+> | Ba token chiều cao máng của [`../DESIGN.md`](../DESIGN.md) | Một token `--core-progress-height` trong nhóm `progress` của [`../DESIGN.md`](../DESIGN.md) §12.5 — phiên chính gộp vào trước khi có mã |
+>
+> Nguồn sống: [`Progress.md`](./Progress.md); bảng đối chiếu entry point NXT ↔ component: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
+
+Phần dưới là nguyên văn spec lúc rút, **không sửa** — chỉ giữ để người sau thấy hiện trạng và quyết định cũ.
 
 **Nền:** tự dựng, không bọc PrimeNG. Theo [`../COMPONENTS.md`](../COMPONENTS.md) §4 đây là component thuần trình bày — một cái máng và một phần lấp đầy. Không có hành vi nào thuộc nhóm "khó"; bọc thư viện chỉ đổi lấy một tập CSS mặc định phải đè.
 
@@ -21,9 +35,9 @@ Cho biết một việc đang chạy đã đi được bao xa, hoặc chỉ đơ
 | Dùng | Không dùng |
 | --- | --- |
 | Việc chạy **quá vài giây** và đếm được tiến độ: tải tệp lên, nhập dữ liệu từ tệp, xuất báo cáo lớn | 🛑 Chờ một request thường vài trăm mili-giây → [`SkeletonLoader.md`](./SkeletonLoader.md), hoặc trạng thái `loading` của chính control đã gây ra nó |
-| Tiến trình tải lên trong [`FileUpload.md`](./FileUpload.md) | 🛑 Một nút đang chờ kết quả → trạng thái `loading` của [`Button.md`](./Button.md); vòng quay nằm trong nút, không phải một thanh riêng |
+| Tiến trình tải lên của một tệp, nơi gọi tự tính phần trăm — component tải tệp đã rút, chờ thiết kế bên NXT ([`../COMPONENTS.md`](../COMPONENTS.md) §3.1), nên chưa có chỗ ghép sẵn | 🛑 Một nút đang chờ kết quả → trạng thái `loading` của [`Button.md`](./Button.md); vòng quay nằm trong nút, không phải một thanh riêng |
 | So sánh một giá trị với một mốc: đã chi so với dự toán, đã dùng so với hạn mức | 🛑 Đánh giá định tính không có mốc (hài lòng, mức độ rủi ro) → [`Badge.md`](./Badge.md). Thanh ngụ ý *"bao nhiêu phần trăm của một tổng"*, dùng sai là nói dối về bản chất con số |
-| Chỉ báo bước trong một việc nhiều bước ở màn nhỏ | 🛑 Việc nhiều bước ở màn rộng → [`Stepper.md`](./Stepper.md), nó nói được tên từng bước |
+| Chỉ báo bước trong một việc nhiều bước ở màn nhỏ | 🛑 Việc nhiều bước ở màn rộng → chưa có component nào: chỉ báo bước đã rút, chờ thiết kế bên NXT; thanh tiến độ không nói được tên từng bước |
 
 ## Biến thể
 

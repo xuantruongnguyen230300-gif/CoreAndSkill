@@ -48,8 +48,8 @@ public sealed class CreateUserDuplicateRoleIdsEndpointTests : IAsyncLifetime
 
     public Task InitializeAsync()
     {
-        _host.Permissions.Grant(_callerId, CorePermissions.UserWrite);
-        _host.Permissions.Grant(_callerId, CorePermissions.UserRoleAssign);
+        _host.Permissions.Grant(_callerId, CorePermissions.UserCreate);
+        _host.Permissions.Grant(_callerId, CorePermissions.UserAssignRole);
         return Task.CompletedTask;
     }
 

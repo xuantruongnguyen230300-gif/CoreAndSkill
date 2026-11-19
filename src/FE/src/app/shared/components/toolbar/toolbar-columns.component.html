@@ -1,0 +1,31 @@
+<button
+  coreIconButton
+  variant="ghost"
+  type="button"
+  class="nut-cot"
+  data-role="columns"
+  [disabled]="disabled()"
+  [attr.aria-label]="'chung.thanhCongCu.cot' | translate"
+  [coreTooltip]="'chung.thanhCongCu.cot' | translate"
+  [corePopoverTriggerFor]="hop"
+  corePopoverPosition="bottom"
+>
+  <core-icon name="table-column" />
+</button>
+<core-popover #hop [title]="'chung.thanhCongCu.cot' | translate">
+  <div class="danh-sach">
+    @for (c of items(); track c.key) {
+      <!-- Ô tick đứng đầu hàng, nhãn sau: mọi ô tick thẳng một cột (Toolbar.md *API*, `columnLayout`; HIG `toggles`).
+           Cột `locked` là ô đã chọn chỉ đọc kèm chú thích. -->
+      <core-checkbox
+        class="dong-cot"
+        [attr.data-column]="c.key"
+        [label]="c.column.labelKey | translate"
+        [checked]="c.visible"
+        [readonly]="!!c.column.locked"
+        [hint]="c.column.locked ? ('chung.thanhCongCu.cotLuonHien' | translate) : undefined"
+        (toggled)="doi(c.key, $event.checked)"
+      />
+    }
+  </div>
+</core-popover>

@@ -30,7 +30,7 @@ make_fixture() {
   mkdir -p "$dir/src/app/core" "$dir/src/app/platform/shell"
   printf 'export const routes = [];\n' > "$dir/src/app/app.routes.ts"
   printf 'module.exports = { BUSINESS_MODULES: [] };\n' > "$dir/eslint.boundaries.cjs"
-  printf '<app-sidebar></app-sidebar><app-topbar></app-topbar><main><router-outlet></router-outlet></main>' \
+  printf '<app-app-shell><app-sidenav></app-sidenav><app-topbar></app-topbar><router-outlet></router-outlet></app-app-shell>' \
     > "$dir/src/app/platform/shell/shell.component.html"
   printf '%s' "$dir"
 }

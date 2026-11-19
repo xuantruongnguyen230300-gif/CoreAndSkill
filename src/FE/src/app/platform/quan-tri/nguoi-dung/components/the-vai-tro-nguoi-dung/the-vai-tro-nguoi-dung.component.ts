@@ -1,28 +1,26 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { BadgeComponent } from '../../../../../shared/components/badge/badge.component';
-import { CardComponent } from '../../../../../shared/components/card/card.component';
-import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
-import { ButtonComponent } from '../../../../../shared/components/button/button.component';
+import { CoreEmptyState } from '../../../../../shared/components/empty-state/public-api';
+import { CoreInline } from '../../../../../shared/components/layout/public-api';
+import { CoreTag } from '../../../../../shared/components/tag/public-api';
 import { VaiTroRutGon } from '../../models/nguoi-dung.model';
 
 /**
- * Thẻ "Vai trò" của màn chi tiết người dùng (Design/Screens/10-nguoi-dung.md §Chi tiết). Component
- * dumb: nhận danh sách vai trò và cờ quyền bằng `input()`, chỉ phát `gan` khi bấm nút.
+ * Thân phần "Vai trò" của màn chi tiết người dùng (Design/Screens/10-nguoi-dung.md §Chi tiết). Component
+ * dumb: nhận danh sách vai trò bằng `input()` — `null` lúc đang tải lần đầu: thân trống, lớp phủ bận của trang
+ * phủ lên (Screens/10 §Trạng thái màn chi tiết — không khung giữ chỗ). Vai trò sửa trong hộp "Sửa" của trang, nên phần này không có hành động riêng.
  */
 @Component({
   selector: 'app-the-vai-tro-nguoi-dung',
   standalone: true,
-  imports: [TranslatePipe, BadgeComponent, CardComponent, EmptyStateComponent, ButtonComponent],
+  imports: [TranslatePipe, CoreTag, CoreInline, CoreEmptyState],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './the-vai-tro-nguoi-dung.component.html',
   styleUrl: './the-vai-tro-nguoi-dung.component.scss',
 })
 export class TheVaiTroNguoiDungComponent {
-  readonly roles = input.required<readonly VaiTroRutGon[]>();
-  /** Có quyền gán vai trò và xem danh mục vai trò — quyết định nút "Gán vai trò" có hiện không. */
-  readonly coQuyenGan = input.required<boolean>();
-
-  readonly gan = output<void>();
+  readonly roles = input.required<readonly VaiTroRutGon[] | null>();
+  /** Tài khoản mang cờ quản trị đơn vị: một dòng "Toàn quyền" thay danh sách. */
+  readonly toanQuyen = input(false);
 }

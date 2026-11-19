@@ -10,5 +10,8 @@ internal sealed class CreateRoleCommandValidator : AbstractValidator<CreateRoleC
         RuleFor(x => x.Name)
             .NotEmpty().WithErrorCode(CommonErrors.Required.Code)
             .MaximumLength(256).WithErrorCode(CommonErrors.MaxLength.Code);
+
+        RuleFor(x => x.Description)
+            .MaximumLength(RoleRules.MaxDescriptionLength).WithErrorCode(CommonErrors.MaxLength.Code);
     }
 }

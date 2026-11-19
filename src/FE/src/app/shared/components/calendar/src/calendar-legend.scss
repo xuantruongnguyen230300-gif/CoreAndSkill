@@ -1,0 +1,113 @@
+// Dấu hiệu ngày đặc biệt và khối chú giải của Calendar (Design/Components/Calendar.md, mục *Kích thước*).
+@use './token' as tp;
+
+@layer core.components {
+  // Hình dạng nói loại: chấm = ngày lễ, gạch = sự kiện.
+  .core-calendar__marker {
+    position: absolute;
+    inset-block-end: calc(var(--_cell) / 8);
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  .core-calendar__marker[data-kind='holiday'],
+  .core-calendar__swatch[data-kind='holiday']::after {
+    inline-size: calc(var(--core-size-icon-sm) / 4);
+    block-size: calc(var(--core-size-icon-sm) / 4);
+    border-radius: var(--core-radius-pill);
+    background-color: tp.$holiday-marker;
+  }
+
+  .core-calendar__marker[data-kind='event'],
+  .core-calendar__swatch[data-kind='event']::after {
+    inline-size: calc(var(--core-size-icon-sm) / 2);
+    block-size: var(--core-border-width-control);
+    border-radius: var(--core-border-width-control);
+    background-color: tp.$event-marker;
+  }
+
+  .core-calendar__cell[data-selected] .core-calendar__marker {
+    background-color: tp.$selected-text;
+  }
+
+  // Khối chú giải giữ chỗ cố định ở mọi mức xem: nội dung cuộn trong khối, rỗng khi tháng không có gì, nên đổi tháng
+  // hay đổi mức xem không đổi chiều cao lịch.
+  .core-calendar__legend {
+    display: grid;
+    align-content: start;
+    gap: var(--core-space-gap-xs);
+    box-sizing: border-box;
+    block-size: tp.$legend-height;
+    overflow-y: auto;
+    color: tp.$legend-text;
+    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-calendar__legend:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-calendar__legend-list,
+  .core-calendar__specials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--core-space-gap-xs) var(--core-space-gap-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .core-calendar__specials {
+    flex-direction: column;
+  }
+
+  .core-calendar__legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+  }
+
+  .core-calendar__swatch {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: end center;
+    box-sizing: border-box;
+    inline-size: var(--core-size-icon-md);
+    block-size: var(--core-size-icon-md);
+    padding-block-end: calc(var(--core-size-icon-md) / 8);
+    border: var(--core-border-width-default) solid transparent;
+    border-radius: tp.$cell-radius;
+  }
+
+  .core-calendar__swatch::after {
+    content: '';
+  }
+
+  .core-calendar__swatch[data-kind='today'] {
+    border-color: tp.$today-border;
+  }
+
+  .core-calendar__swatch[data-kind='non-working'] {
+    background-color: tp.$non-working-bg;
+  }
+
+  .core-calendar__special-date {
+    color: tp.$cell-text;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    .core-calendar__swatch[data-kind='today'] {
+      border-color: CanvasText;
+    }
+
+    .core-calendar__marker,
+    .core-calendar__swatch::after {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}

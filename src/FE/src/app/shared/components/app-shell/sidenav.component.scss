@@ -1,0 +1,182 @@
+// Design/Components/AppShell.md §Kích thước, §Trạng thái — dải điều hướng: mục nền trong suốt, rê đổi nền tức thì, mục
+// chọn nền nhạt xanh chữ đậm hơn (không vạch mép trái), hai cỡ mục (cấp một, con), đổi bề rộng tức thì.
+// Dải icon và flyout ở `_sidenav-rail.scss`.
+@use './token' as tp;
+@use './sidenav-rail';
+
+@layer core.components {
+  // Hộp border-box: dải đầy đủ đo đúng `--core-layout-sidebar-width`, dải icon đúng `-collapsed`; viền phải hairline.
+  :host {
+    --core-icon-size: var(--core-size-icon-md);
+
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: tp.$sidenav-width;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    border-inline-end: var(--core-border-width-default) solid tp.$sidenav-border;
+    background: tp.$sidenav-bg;
+  }
+
+  :host([data-rail]) {
+    inline-size: tp.$sidenav-width-collapsed;
+  }
+
+  // Dải phủ dưới 600px: trọn bề rộng hàng dưới thanh đầu.
+  :host([data-mobile]) {
+    inline-size: 100%;
+  }
+
+  .core-sidenav__nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .core-sidenav__than {
+    flex: 1;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .core-sidenav__list,
+  .core-sidenav__con {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .core-sidenav__list {
+    padding: tp.$sidenav-padding;
+  }
+
+  // Con của một nhóm lùi vào một bậc; mục con thấp hơn mục cấp một.
+  .core-sidenav__con {
+    padding-inline-start: tp.$child-indent;
+  }
+
+  .core-sidenav__heading {
+    padding: var(--core-space-inset-md) var(--core-space-inset-md) var(--core-space-gap-xs);
+    color: tp.$heading-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-sidenav__vach {
+    block-size: var(--core-border-width-default);
+    margin: var(--core-space-gap-sm) var(--core-space-inset-md);
+    background: tp.$sidenav-border;
+  }
+
+  // ---------- mục ----------
+  .core-sidenav__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-inset-md);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: tp.$item-height;
+    margin: 0 0 tp.$item-gap;
+    padding-inline: var(--core-space-inset-md);
+    border: 0;
+    border-radius: tp.$item-radius;
+    background-color: transparent;
+    color: tp.$item-text;
+    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .core-sidenav__con .core-sidenav__item {
+    block-size: tp.$item-height-child;
+  }
+
+  .core-sidenav__item.is-heading {
+    color: tp.$heading-text;
+  }
+
+  // Rê và nhấn: đổi nền tức thì, không chuyển tiếp (DESIGN.md §7).
+  @media (hover: hover) {
+    .core-sidenav__item:not(.is-disabled, .is-active, .has-active):hover {
+      background-color: tp.$item-bg-hover;
+    }
+  }
+
+  .core-sidenav__item:not(.is-disabled, .is-active, .has-active):active {
+    background-color: tp.$item-bg-hover;
+  }
+
+  // Vòng focus vẽ VÀO TRONG, bo theo mục.
+  .core-sidenav__item:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
+  }
+
+  .core-sidenav__icon,
+  .core-sidenav__mo {
+    flex: none;
+    color: tp.$item-icon;
+  }
+
+  .core-sidenav__label {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-sidenav__badge {
+    flex: none;
+    min-inline-size: var(--core-size-icon-md);
+    padding-inline: var(--core-space-inset-xs);
+    border-radius: var(--core-radius-pill);
+    background: tp.$badge-bg;
+    color: tp.$badge-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    text-align: center;
+  }
+
+  // ---------- mục chọn: nền nhạt xanh + chữ đậm hơn ở mọi cấp; nhóm đóng chứa mục chọn mang cùng hình ----------
+  .core-sidenav__item.is-active,
+  .core-sidenav__item.has-active {
+    background-color: tp.$item-active-bg;
+    color: tp.$item-active-text;
+    font-weight: var(--core-typography-heading-xs-weight);
+  }
+
+  .core-sidenav__item.is-active .core-sidenav__icon,
+  .core-sidenav__item.has-active .core-sidenav__icon {
+    color: tp.$item-active-icon;
+  }
+
+  // Vô hiệu: mờ cả mục.
+  .core-sidenav__item.is-disabled {
+    opacity: var(--core-opacity-disabled);
+    cursor: default;
+  }
+
+  // Chân dải: chỉ là khe chứa; vạch trên và đệm do `Footer` biến thể `sidebar` tự vẽ (`--core-footer-border`).
+  .core-sidenav__chan {
+    flex: none;
+  }
+
+  @media (forced-colors: active) {
+    .core-sidenav__item.is-active,
+    .core-sidenav__item.has-active {
+      outline: var(--core-border-width-default) solid Highlight;
+    }
+  }
+}

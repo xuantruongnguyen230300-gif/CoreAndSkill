@@ -1,0 +1,104 @@
+// Tag và Badge — hình iOS đơn giản (Design/Components/Tag.md, ADR-0143). Tag là viên thuốc nền nhạt chứa chữ và icon;
+// badge là viên số đếm. Cả hai không tương tác: không hover, không focus, không bóng, không chuyển động (ADR-0146).
+// Màu đọc qua `--_tag-*` / `--_badge-*`.
+@use './token' as tp;
+
+@layer core.components {
+  .core-tag {
+    --_tag-bg: #{tp.$tag-none-bg};
+    --_tag-text: #{tp.$tag-none-text};
+    --core-icon-size: var(--core-size-icon-xs);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-block-size: tp.$tag-height;
+    padding-block: 0;
+    padding-inline: var(--core-space-inset-sm);
+    border-radius: tp.$tag-radius;
+    background-color: var(--_tag-bg);
+    color: var(--_tag-text);
+    font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    vertical-align: middle;
+  }
+
+  .core-tag[data-tone='info'] {
+    --_tag-bg: #{tp.$tag-info-bg};
+    --_tag-text: #{tp.$tag-info-text};
+  }
+
+  .core-tag[data-tone='success'] {
+    --_tag-bg: #{tp.$tag-success-bg};
+    --_tag-text: #{tp.$tag-success-text};
+  }
+
+  .core-tag[data-tone='warning'] {
+    --_tag-bg: #{tp.$tag-warning-bg};
+    --_tag-text: #{tp.$tag-warning-text};
+  }
+
+  .core-tag[data-tone='danger'] {
+    --_tag-bg: #{tp.$tag-danger-bg};
+    --_tag-text: #{tp.$tag-danger-text};
+  }
+
+  // Icon cùng màu chữ của tông: chữ đã nói trạng thái, icon là kênh thứ hai (DESIGN.md §2).
+  .core-tag > .core-icon {
+    flex: none;
+    color: inherit;
+  }
+
+  // Nhãn dài không cắt: xuống dòng trong viên, viên cao lên theo.
+  .core-tag__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .core-badge {
+    --_badge-bg: #{tp.$badge-bg};
+    --_badge-text: #{tp.$badge-text};
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: tp.$badge-height;
+    block-size: tp.$badge-height;
+    padding-inline: var(--core-space-inset-xs);
+    border-radius: tp.$badge-radius;
+    background-color: var(--_badge-bg);
+    color: var(--_badge-text);
+    font: var(--core-typography-caption-sm-weight) var(--core-typography-caption-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+  }
+
+  .core-badge[data-tone='neutral'] {
+    --_badge-bg: #{tp.$badge-neutral-bg};
+    --_badge-text: #{tp.$badge-neutral-text};
+  }
+
+  .core-badge[data-tone='brand'] {
+    --_badge-bg: #{tp.$badge-brand-bg};
+    --_badge-text: #{tp.$badge-brand-text};
+  }
+
+  .core-badge[data-dot] {
+    min-inline-size: 0;
+    inline-size: tp.$badge-dot-size;
+    block-size: tp.$badge-dot-size;
+    padding: 0;
+  }
+
+  // Chế độ màu cưỡng bức: nền bị bỏ, nên viền giữ ranh giới (Tag.md mục *Token dùng*).
+  @media (forced-colors: active) {
+    .core-tag,
+    .core-badge {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

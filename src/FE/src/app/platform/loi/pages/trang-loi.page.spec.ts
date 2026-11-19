@@ -29,18 +29,18 @@ interface Ca {
   readonly ten: string;
   readonly page: Type<unknown>;
   readonly ma: string;
-  readonly icon: string;
+  readonly bienThe: string;
 }
 
 const CAC_MAN: readonly Ca[] = [
-  { ten: 'Không có quyền', page: KhongCoQuyenPage, ma: '403', icon: 'pi-lock' },
-  { ten: 'Không tìm thấy', page: KhongTimThayPage, ma: '404', icon: 'pi-compass' },
+  { ten: 'Không có quyền', page: KhongCoQuyenPage, ma: '403', bienThe: 'no-permission' },
+  { ten: 'Không tìm thấy', page: KhongTimThayPage, ma: '404', bienThe: 'not-found' },
 ];
 
 /**
- * Design/Screens/02-trang-loi.md §Sơ đồ bố cục: PageHeader `minimal` mang <h1>, thân là EmptyState
- * cỡ `page` với biến thể `no-permission` / `not-found`, headingLevel 2, icon mặc định của biến thể,
- * đường đi tiếp là LIÊN KẾT tới `sauDangNhap` của CORE_ROUTES — không phải Button.
+ * Design/Screens/02-trang-loi.md §Sơ đồ bố cục: KHÔNG PageHeader — thân là EmptyState biến thể `no-permission` /
+ * `not-found`, `headingLevel` 1, tiêu đề của nó là <h1> duy nhất (tiêu đề chỉ một lần); đường đi tiếp là LIÊN KẾT
+ * tới `sauDangNhap` của CORE_ROUTES — không phải Button.
  */
 describe('Trang lỗi điều hướng — dựng theo 02-trang-loi.md', () => {
   beforeEach(() => {
@@ -76,30 +76,29 @@ describe('Trang lỗi điều hướng — dựng theo 02-trang-loi.md', () => {
         return fixture.nativeElement as HTMLElement;
       }
 
-      it('mở đầu bằng PageHeader mang <h1> duy nhất là tiêu đề trang', async () => {
+      it('tiêu đề chỉ MỘT lần: <h1> duy nhất là tiêu đề của EmptyState; không PageHeader, không <h2>', async () => {
         const el = await dung();
         const tieuDe = el.querySelectorAll('h1');
-        expect(el.querySelector('app-page-header')).withContext('PageHeader').not.toBeNull();
+        expect(el.querySelector('core-page-header'), 'không PageHeader').toBeNull();
         expect(tieuDe.length).toBe(1);
-        expect(tieuDe[0].closest('app-page-header')).not.toBeNull();
+        expect(tieuDe[0].closest('core-empty-state')).not.toBeNull();
         expect(tieuDe[0].textContent?.trim()).toBe(`${ca.ma}-tieuDe`);
+        expect(el.querySelectorAll('h2').length).toBe(0);
+        expect(el.textContent?.split(`${ca.ma}-tieuDe`).length, 'câu tiêu đề hiện một lần').toBe(2);
       });
 
-      it('thân là EmptyState cỡ page, tiêu đề <h2>, mô tả, icon mặc định của biến thể', async () => {
+      it('thân là EmptyState (khối chữ, không hình), tiêu đề <h1>, mô tả, biến thể của trang', async () => {
         const el = await dung();
-        const than = el.querySelector('app-empty-state .empty-state');
-        expect(than).withContext('EmptyState').not.toBeNull();
-        expect(than?.classList.contains('empty-state--page')).withContext('cỡ page').toBeTrue();
-        expect(than?.querySelector('h2')?.textContent?.trim()).toBe(`${ca.ma}-tieuDe`);
+        const than = el.querySelector('core-empty-state');
+        expect(than, 'EmptyState').not.toBeNull();
+        expect(than?.querySelector('h1')?.textContent?.trim()).toBe(`${ca.ma}-tieuDe`);
         expect(than?.textContent).toContain(`${ca.ma}-moTa`);
-        expect(than?.querySelector(`i.${ca.icon}`))
-          .withContext(ca.icon)
-          .not.toBeNull();
+        expect(than?.getAttribute('data-variant'), ca.ma).toBe(ca.bienThe);
       });
 
       it('đường đi tiếp là liên kết tới sauDangNhap, không phải nút', async () => {
         const el = await dung();
-        const than = el.querySelector('app-empty-state');
+        const than = el.querySelector('core-empty-state');
         const lienKet = than?.querySelector('a');
         expect(lienKet?.getAttribute('href')).toBe('/trang-chu');
         expect(lienKet?.textContent?.trim()).toBe(`${ca.ma}-diTiep`);

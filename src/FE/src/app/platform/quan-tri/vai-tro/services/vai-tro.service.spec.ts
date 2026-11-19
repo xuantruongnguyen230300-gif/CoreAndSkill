@@ -5,11 +5,12 @@ import { TestBed } from '@angular/core/testing';
 
 import { VaiTroService } from './vai-tro.service';
 import { VaiTroDto } from '../models/vai-tro.dto';
-import { BO_QUA_TOAST_LOI } from '../../../../core/http/api-result.model';
+import { MAN_TU_HIEN_LOI } from '../../../../core/http/api-result.model';
 
 const DTO: VaiTroDto = {
   id: 'r1',
   name: 'Quản trị hệ thống',
+  description: null,
   isSystem: true,
   userCount: 3,
   createdAt: '2026-09-10T03:12:44.000Z',
@@ -46,11 +47,12 @@ describe('VaiTroService', () => {
       traceId: 't',
     });
 
-    expect(ketQua).toEqual({
+    expect(ketQua).toStrictEqual({
       items: [
         {
           id: 'r1',
           name: 'Quản trị hệ thống',
+          description: null,
           isSystem: true,
           userCount: 3,
           createdAt: new Date(DTO.createdAt as string),
@@ -69,7 +71,7 @@ describe('VaiTroService', () => {
     const req = httpMock.expectOne(
       (r) => r.url === '/core/roles' && r.params.get('searchText') === 'kt',
     );
-    expect(req.request.context.get(BO_QUA_TOAST_LOI)).toBe(true);
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
     req.flush({
       success: true,
       data: { items: [], page: 1, pageSize: 20, totalCount: 0 },
@@ -78,12 +80,31 @@ describe('VaiTroService', () => {
     });
   });
 
-  it('tao() gửi POST với đúng payload', () => {
-    service.tao('Kế toán trưởng').subscribe();
+  it('tao() gửi POST với đúng payload — tên và mô tả (roles.md §2)', () => {
+    service.tao({ name: 'Kế toán trưởng', description: 'Duyệt chứng từ' }).subscribe();
     const req = httpMock.expectOne('/core/roles');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ name: 'Kế toán trưởng' });
+    expect(req.request.body).toStrictEqual({
+      name: 'Kế toán trưởng',
+      description: 'Duyệt chứng từ',
+    });
     req.flush({ success: true, data: { id: 'r2' }, error: null, traceId: 't' });
+  });
+
+  it('demVaiTro() hỏi một dòng và đọc totalCount, tắt toast mặc định', () => {
+    let tong: number | undefined;
+    service.demVaiTro().subscribe((n) => (tong = n));
+    const req = httpMock.expectOne(
+      (r) => r.url === '/core/roles' && r.params.get('pageSize') === '1',
+    );
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
+    req.flush({
+      success: true,
+      data: { items: [], page: 1, pageSize: 1, totalCount: 0 },
+      error: null,
+      traceId: 't',
+    });
+    expect(tong).toBe(0);
   });
 
   it('chiTiet() giữ nguyên chuỗi version (roles.md §5) và tắt toast', () => {
@@ -91,32 +112,101 @@ describe('VaiTroService', () => {
     service.chiTiet('r1').subscribe((d) => (ketQua = d));
     const req = httpMock.expectOne('/core/roles/r1');
     expect(req.request.method).toBe('GET');
-    expect(req.request.context.get(BO_QUA_TOAST_LOI)).toBe(true);
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
     req.flush({ success: true, data: DTO, error: null, traceId: 't' });
     expect(ketQua?.version).toBe(DTO.version);
   });
 
-  it('doiTen() gửi PUT { name, version } và trả vai trò đã đổi mang version MỚI (roles.md §3)', () => {
+  it('sua() gửi PUT { name, description, version } và trả vai trò đã đổi mang version MỚI (roles.md §3)', () => {
     let ketQua: unknown;
-    service.doiTen('r1', 'Tên mới', 'v-cu').subscribe((d) => (ketQua = d));
+    service
+      .sua('r1', { name: 'Tên mới', description: 'Mô tả mới', version: 'v-cu' })
+      .subscribe((d) => (ketQua = d));
     const req = httpMock.expectOne('/core/roles/r1');
     expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ name: 'Tên mới', version: 'v-cu' });
-    expect(req.request.context.get(BO_QUA_TOAST_LOI)).toBe(true);
+    expect(req.request.body).toStrictEqual({
+      name: 'Tên mới',
+      description: 'Mô tả mới',
+      version: 'v-cu',
+    });
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
     req.flush({
       success: true,
-      data: { ...DTO, name: 'Tên mới', createdAt: null, version: 'v-moi' },
+      data: {
+        ...DTO,
+        name: 'Tên mới',
+        description: 'Mô tả mới',
+        createdAt: null,
+        version: 'v-moi',
+      },
       error: null,
       traceId: 't',
     });
-    expect(ketQua).toEqual({
+    expect(ketQua).toStrictEqual({
       id: 'r1',
       name: 'Tên mới',
+      description: 'Mô tả mới',
       isSystem: true,
       userCount: 3,
       createdAt: null,
       version: 'v-moi',
     });
+  });
+
+  it('quyen() gọi GET /roles/{id}/permissions, giữ version và mọi ô, tắt toast mặc định (permissions.md §4)', () => {
+    let ketQua:
+      { version: string; screens: readonly { actions: readonly unknown[] }[] } | undefined;
+    service.quyen('r1').subscribe((d) => (ketQua = d));
+    const req = httpMock.expectOne('/core/roles/r1/permissions');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
+    req.flush({
+      success: true,
+      data: {
+        roleId: 'r1',
+        version: 'v-1',
+        screens: [
+          {
+            resourceKey: 'core.user',
+            nameKey: 'resource.core.user',
+            moduleKey: null,
+            displayOrder: 10,
+            actions: [
+              {
+                permissionId: 'p1',
+                code: 'core.user.read',
+                action: 'read',
+                nameKey: 'permission.core.user.read',
+                isStandard: true,
+                granted: false,
+              },
+            ],
+          },
+        ],
+      },
+      error: null,
+      traceId: 't',
+    });
+    expect(ketQua?.version).toBe('v-1');
+    expect(ketQua?.screens[0].actions).toHaveLength(1);
+  });
+
+  it('luuQuyen() gửi PUT { version, entries } và trả version MỚI (permissions.md §6)', () => {
+    let versionMoi: string | undefined;
+    const payload = {
+      version: 'v-1',
+      entries: [
+        { permissionId: 'p1', granted: true },
+        { permissionId: 'p2', granted: false },
+      ],
+    };
+    service.luuQuyen('r1', payload).subscribe((v) => (versionMoi = v));
+    const req = httpMock.expectOne('/core/roles/r1/permissions');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toStrictEqual(payload);
+    expect(req.request.context.get(MAN_TU_HIEN_LOI)).toBe(true);
+    req.flush({ success: true, data: { version: 'v-2' }, error: null, traceId: 't' });
+    expect(versionMoi).toBe('v-2');
   });
 
   it('xoa() gửi DELETE', () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/tests/_fixture-that.sh — hàm dùng chung cho canary chạy trên BẢN SAO của code thật
-# (fe-gate-f5/f8/f11.test.sh). Không phải một test: không có ca nào, chỉ được `source`.
+# (canary nào dùng: grep -l _fixture-that.sh scripts/tests/*.test.sh). Không phải một test: không có ca nào, chỉ được `source`.
 #
 # Chép src/FE/src và các thư mục tệp dịch public/i18n* của src/FE ra thư mục tạm, để canary cắm
 # vi phạm vào bản sao rồi gọi THẲNG scripts/fe-gate.sh qua biến FE — không chạm src/FE thật.

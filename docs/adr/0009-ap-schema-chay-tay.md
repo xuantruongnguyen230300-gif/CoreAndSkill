@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0009 — Không auto-migrate: sinh script cho người vận hành, kèm cơ chế phát hiện DB lệch model
 
-> **Trạng thái:** Đã chấp nhận (2026-09-08)
+> **Trạng thái:** Đã chấp nhận (2026-09-08) · Bổ sung bởi [ADR-0136](0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md) (2026-11-11)
 
 ## Bối cảnh
 

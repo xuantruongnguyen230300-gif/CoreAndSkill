@@ -1,0 +1,14 @@
+// Khung cuộn riêng của mỗi mẫu: khuôn trang đo vùng cuộn cha nên cần một cha cuộn được, cao cố định.
+// Chỉ đọc token ngữ nghĩa (ADR-0133).
+.cuon {
+  block-size: calc(var(--core-layout-scroll-region-min) * 2);
+  overflow-y: auto;
+  border: var(--core-border-width-default) solid var(--core-color-border-subtle);
+  border-radius: var(--core-radius-control);
+}
+
+.chan {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--core-space-gap-sm);
+}

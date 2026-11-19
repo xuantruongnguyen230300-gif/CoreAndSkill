@@ -1,0 +1,121 @@
+<!-- Pagination.md: một hàng — dòng a–b / N bên trái; cụm phải: cỡ trang, Trang đầu, Trước, dãy số, Sau, Trang cuối,
+     Tới trang. Nút ở biên và khi bận mang aria-disabled, không disabled gốc, không bị ẩn (thanh không đổi bề rộng). -->
+<nav
+  class="thanh"
+  [attr.aria-label]="label() ?? ('chung.phanTrang.nhan' | translate)"
+  [attr.aria-busy]="busy() || null"
+>
+  <span class="khoang">
+    @if (empty()) {
+      {{ 'chung.phanTrang.khoangTrong' | translate }}
+    } @else {
+      {{ 'chung.phanTrang.khoang' | translate: range() }}
+    }
+  </span>
+
+  <div class="cum">
+    <span class="co-trang">
+      <label class="nhan" [for]="id + '-co'">{{
+        'chung.phanTrang.soDongMoiTrang' | translate
+      }}</label>
+      <span class="chon-khung">
+        <select
+          class="chon"
+          [id]="id + '-co'"
+          [attr.aria-disabled]="locked() || null"
+          (change)="changeSize($event)"
+        >
+          @for (s of sizes; track s) {
+            <option [value]="s" [selected]="s === pageSize()">{{ s }}</option>
+          }
+        </select>
+        <!-- Mũi tên của Core, cùng icon và cỡ với Combobox, DatePicker; không bắt chuột để bấm xuyên xuống <select>. -->
+        <core-icon class="chon-mui" name="slim-arrow-down" />
+      </span>
+    </span>
+
+    <span class="dieu-huong">
+      <button
+        type="button"
+        class="nut nut--icon nut--bien"
+        data-key="first"
+        [attr.aria-label]="'chung.phanTrang.trangDau' | translate"
+        [attr.aria-disabled]="atStart() || null"
+        (click)="go(1, 'first')"
+      >
+        <core-icon name="close-command-field" />
+      </button>
+      <button
+        type="button"
+        class="nut nut--chu"
+        data-key="prev"
+        [attr.aria-disabled]="atStart() || null"
+        (click)="go(current() - 1, 'prev')"
+      >
+        <core-icon name="slim-arrow-left" />
+        <span class="chu">{{ 'chung.phanTrang.truoc' | translate }}</span>
+      </button>
+
+      <span class="day">
+        @for (o of cells(); track o.key) {
+          @if (o.page === null) {
+            <span class="o o--luoc" aria-hidden="true">…</span>
+          } @else {
+            <button
+              type="button"
+              class="nut o"
+              [attr.data-key]="o.key"
+              [attr.aria-label]="'chung.phanTrang.trangSo' | translate: { trang: o.page }"
+              [attr.aria-current]="o.page === current() ? 'page' : null"
+              [attr.aria-disabled]="locked() || empty() || null"
+              (click)="go(o.page, 'page')"
+            >
+              {{ o.page }}
+            </button>
+          }
+        }
+      </span>
+      <span class="trang-hep">{{
+        'chung.phanTrang.trangSo' | translate: { trang: current() }
+      }}</span>
+
+      <button
+        type="button"
+        class="nut nut--chu"
+        data-key="next"
+        [attr.aria-disabled]="atEnd() || null"
+        (click)="go(current() + 1, 'next')"
+      >
+        <span class="chu">{{ 'chung.phanTrang.sau' | translate }}</span>
+        <core-icon name="slim-arrow-right" />
+      </button>
+      <button
+        type="button"
+        class="nut nut--icon nut--bien"
+        data-key="last"
+        [attr.aria-label]="'chung.phanTrang.trangCuoi' | translate"
+        [attr.aria-disabled]="atEnd() || null"
+        (click)="go(count(), 'last')"
+      >
+        <core-icon name="open-command-field" />
+      </button>
+    </span>
+
+    <span class="toi-trang">
+      <label class="nhan" [for]="id + '-toi'">{{ 'chung.phanTrang.toiTrang' | translate }}</label>
+      <input
+        class="o-nhap"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        data-key="jump"
+        [id]="id + '-toi'"
+        [attr.max]="count()"
+        [attr.placeholder]="current()"
+        [attr.aria-disabled]="locked() || empty() || null"
+        (keydown.enter)="jump($event)"
+        (blur)="clearJump($event)"
+      />
+    </span>
+  </div>
+</nav>

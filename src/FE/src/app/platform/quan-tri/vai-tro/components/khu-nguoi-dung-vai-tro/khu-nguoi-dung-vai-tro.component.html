@@ -1,0 +1,47 @@
+<!-- Lưới không fill, không Toolbar, không cột chọn, không cột hành động; Pagination ở đáy khung, tự quản trang. -->
+<core-data-grid
+  [label]="'vaiTro.chiTiet.bangNguoiDung' | translate: { ten: tenVaiTro() }"
+  [rowKey]="khoaDong"
+  [columns]="cot"
+  [rows]="rows()"
+  [totalCount]="tong()"
+  [state]="trangThai()"
+  [page]="page()"
+  [pageSize]="pageSize()"
+  (pageStateChange)="pageStateChange.emit($event)"
+  [emptyTemplate]="tplRong"
+  [errorTemplate]="tplLoi"
+  (retry)="retry.emit()"
+>
+  <ng-template coreDataGridCell="userName" [coreDataGridCellOf]="rows()" let-nd
+    ><a class="khu-nguoi-dung-vai-tro__lien-ket" [routerLink]="['/quan-tri/nguoi-dung', nd.id]">{{
+      nd.userName
+    }}</a></ng-template
+  >
+  <ng-template coreDataGridCell="email" [coreDataGridCellOf]="rows()" let-nd>{{
+    nd.email | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="trangThai" [coreDataGridCellOf]="rows()" let-nd>
+    @if (nd.isLocked) {
+      <core-tag tone="warning">{{ 'nguoiDung.trangThai.daKhoa' | translate }}</core-tag>
+    } @else {
+      <core-tag tone="success">{{ 'nguoiDung.trangThai.hoatDong' | translate }}</core-tag>
+    }
+  </ng-template>
+</core-data-grid>
+
+<ng-template #tplRong>
+  <core-empty-state
+    variant="first-use"
+    [title]="'vaiTro.chiTiet.nguoiDungTrong.tieuDe' | translate"
+    [description]="'vaiTro.chiTiet.nguoiDungTrong.moTa' | translate"
+  />
+</ng-template>
+
+<ng-template #tplLoi>
+  <core-empty-state variant="error" [title]="'vaiTro.chiTiet.nguoiDungLoi' | translate">
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="retry.emit()">
+      {{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>

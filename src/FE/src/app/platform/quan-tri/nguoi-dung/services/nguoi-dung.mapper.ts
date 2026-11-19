@@ -13,6 +13,7 @@ export function mapNguoiDung(dto: NguoiDungDto): NguoiDung {
     lockoutEnd: dto.lockoutEnd ? new Date(dto.lockoutEnd) : null,
     lockedByAdmin: dto.lockedByAdmin,
     mustChangePassword: dto.mustChangePassword,
+    hasPermissionBypass: dto.hasPermissionBypass,
     createdAt: dto.createdAt ? new Date(dto.createdAt) : null,
     version: dto.version,
   };

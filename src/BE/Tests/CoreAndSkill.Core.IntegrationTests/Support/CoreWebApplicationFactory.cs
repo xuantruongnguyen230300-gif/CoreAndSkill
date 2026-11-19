@@ -8,6 +8,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Shouldly;
 
 namespace CoreAndSkill.Core.IntegrationTests.Support;
 
@@ -54,6 +56,10 @@ internal sealed class CoreWebApplicationFactory(
 
     public string FileRootPath => _fileRoot.FullName;
 
+    // Ngoại lệ ghi log ở mức Error trở lên mà HOST của thử nghiệm đã gặp — chỉ để ShouldFailToStart() lấy lại ngoại lệ thật
+    // khi WebApplicationFactory làm mất nó (xem phương thức đó).
+    private readonly HostErrorLogProvider _hostErrors = new();
+
     private readonly IReadOnlyDictionary<string, string?> _overrides = configOverrides
         ?? new Dictionary<string, string?> { ["ConnectionStrings:Core"] = UnreachableConnectionString };
 
@@ -62,6 +68,7 @@ internal sealed class CoreWebApplicationFactory(
         // Mặc định Production: test chạy trên đúng cấu hình an toàn của môi trường thật. Test cần một endpoint chỉ có
         // ngoài Production (diagnostics/probe — docs/contracts/diagnostics.md) truyền môi trường khác.
         builder.UseEnvironment(environment);
+        builder.ConfigureLogging(logging => logging.AddProvider(_hostErrors));
 
         // Test tự đặt Core:File:RootPath (để kiểm phép fail-fast) thì thắng giá trị mặc định của factory.
         var merged = new Dictionary<string, string?>(_overrides);
@@ -113,6 +120,30 @@ internal sealed class CoreWebApplicationFactory(
             builder.ConfigureTestServices(configureServices);
     }
 
+    // Dựng host mà việc khởi động PHẢI hỏng (luật A8 — khoá cấu hình sai thì tiến trình không lên) và trả về NGOẠI LỆ THẬT.
+    //
+    // Vì sao không dùng thẳng `Should.Throw<Exception>(() => factory.CreateClient())`: chương trình chạy trong một luồng riêng
+    // của WebApplicationFactory (DeferredHostBuilder), luồng của test chỉ ĐĂNG KÝ chờ host khởi động xong. Khoá sai làm
+    // ValidateOnStart ném gần như tức thì; nếu luồng chương trình ném và huỷ host TRƯỚC khi luồng test kịp đăng ký — hay xảy ra
+    // khi máy đang tải nặng — thì luồng test đụng vào host đã huỷ và nhận ObjectDisposedException('IServiceProvider') thay cho
+    // ngoại lệ thật, vốn đã bị host ghi log rồi mất. Sản phẩm khi đó vẫn từ chối khởi động ĐÚNG; chỉ ngoại lệ trong tay test
+    // sai. Ở đây, nếu và CHỈ nếu ngoại lệ nhận được đúng là ObjectDisposedException của DeferredHost.StartAsync, lấy lại
+    // ngoại lệ thật từ log của host. Không có ngoại lệ nào được log thì trả nguyên ObjectDisposedException — test đỏ, và đỏ
+    // một cách trung thực.
+    public Exception ShouldFailToStart()
+    {
+        var thrown = Should.Throw<Exception>(() => CreateClient());
+
+        if (!IsDeferredHostStartLostRace(thrown))
+            return thrown;
+
+        return _hostErrors.Snapshot().FirstOrDefault() ?? thrown;
+    }
+
+    private static bool IsDeferredHostStartLostRace(Exception exception)
+        => exception is ObjectDisposedException
+           && exception.StackTrace?.Contains("DeferredHostBuilder.DeferredHost.StartAsync", StringComparison.Ordinal) == true;
+
     private static bool IsUnreachableMode(IReadOnlyDictionary<string, string?> config)
         => config.TryGetValue("ConnectionStrings:Core", out var connectionString)
            && string.Equals(connectionString, UnreachableConnectionString, StringComparison.Ordinal);
@@ -146,4 +177,37 @@ internal sealed class NoDriftSchemaVerifier : ISchemaVerifier
 {
     public Task<IReadOnlyList<SchemaDriftReport>> InspectAsync(CancellationToken ct)
         => Task.FromResult<IReadOnlyList<SchemaDriftReport>>([]);
+}
+
+// Ghi lại ngoại lệ đi kèm log mức Error trở lên của host (Microsoft.Extensions.Hosting ghi ngoại lệ của hosted service khởi
+// động hỏng ở mức Error trước khi ném tiếp). Không lưu gì khác, không lọc theo chuỗi thông điệp.
+internal sealed class HostErrorLogProvider : ILoggerProvider, ILogger
+{
+    private readonly object _gate = new();
+    private readonly List<Exception> _exceptions = [];
+
+    public IReadOnlyList<Exception> Snapshot()
+    {
+        lock (_gate)
+            return [.. _exceptions];
+    }
+
+    public ILogger CreateLogger(string categoryName) => this;
+
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+    public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Error;
+
+    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+    {
+        if (exception is null || logLevel < LogLevel.Error)
+            return;
+
+        lock (_gate)
+            _exceptions.Add(exception);
+    }
+
+    public void Dispose()
+    {
+    }
 }

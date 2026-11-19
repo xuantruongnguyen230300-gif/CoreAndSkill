@@ -1,0 +1,106 @@
+<app-trung-bay-muc
+  ma="data-grid"
+  tieuDe="DataGrid, Toolbar, Pagination"
+  moTa="Lưới dữ liệu phía máy chủ duy nhất (ADR-0145): Toolbar cấu hình khai báo ở đầu khung, Pagination số ở đáy. 1.000 dòng ở máy chủ giả trên mảng; lưới chỉ nhận một trang. Chọn theo khoá giữ qua trang, dải Chọn tất cả N kết quả, bố cục không dời khi đổi trạng thái."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="core-data-grid — mọi trạng thái">
+    <app-trung-bay-mau nhan="Đổi trạng thái của thân lưới" caHang>
+      <div class="nut-trang-thai" role="group" aria-label="Trạng thái của lưới mẫu">
+        @for (s of trangThaiMau; track s) {
+          <button
+            coreButton
+            size="sm"
+            type="button"
+            [pressed]="trangThai() === s"
+            (pressedChange)="trangThai.set(s)"
+          >
+            {{ s }}
+          </button>
+        }
+      </div>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau
+      nhan="Tìm, sắp xếp, chọn dòng qua trang, cài đặt cột, cỡ trang 20 · 50 · 100"
+      caHang
+    >
+      <div class="khung-luoi">
+        <core-data-grid
+          label="Danh sách người dùng mẫu"
+          [rowKey]="khoa"
+          [columns]="cot"
+          [rows]="dong()"
+          [totalCount]="tong()"
+          [state]="trangThaiVe()"
+          [toolbarConfig]="toolbar"
+          [rowActionsTemplate]="tplHanhDong"
+          [selectionScope]="tim()"
+          [bulkLimit]="100"
+          [searchText]="tim()"
+          (searchTextChange)="doiTim($event)"
+          [(page)]="trang"
+          [(pageSize)]="coTrang"
+          [(sortBy)]="sapXep"
+          [(sortDescending)]="giam"
+          [(selection)]="chon"
+          [(allResults)]="tatCa"
+          [(columnLayout)]="boCuc"
+          (toolbarAction)="ghi($event)"
+          (retry)="trangThai.set('ready')"
+        >
+          <ng-template coreDataGridCell="userName" [coreDataGridCellOf]="dong()" let-row>
+            <a href="#data-grid" class="lien-ket">{{ row.userName }}</a>
+          </ng-template>
+        </core-data-grid>
+      </div>
+      <p class="ghi-chu">Sự kiện Toolbar cuối: {{ suKien() }} · đã chọn {{ chon().size }} khoá</p>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="core-data-grid — chỉ Xuất theo dòng chọn">
+    <app-trung-bay-mau
+      nhan="Không có hành động hàng loạt; export.bySelection bật nên vẫn có cột chọn và chế độ chọn chỉ còn Xuất N"
+      caHang
+    >
+      <div class="khung-luoi">
+        <core-data-grid
+          label="Danh sách chỉ xuất theo dòng chọn"
+          [rowKey]="khoa"
+          [columns]="cot"
+          [rows]="dongChiXuat"
+          [totalCount]="dongChiXuat.length"
+          state="ready"
+          [toolbarConfig]="toolbarChiXuat"
+          [bulkLimit]="100"
+          [(selection)]="chonChiXuat"
+          [(allResults)]="tatCaChiXuat"
+        />
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="core-pagination — đứng riêng">
+    <app-trung-bay-mau
+      nhan="Dãy đúng bảy ô từ tám trang; Trước, Sau ở biên mang aria-disabled"
+      caHang
+    >
+      <core-pagination [totalCount]="1234" [(page)]="trangRieng" [(pageSize)]="coTrangRieng" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>
+
+<ng-template #tplHanhDong>
+  <button coreIconButton variant="ghost" size="sm" type="button" aria-label="Sửa" coreTooltip="Sửa">
+    <core-icon name="edit" />
+  </button>
+  <button
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    type="button"
+    aria-label="Thêm thao tác"
+    coreTooltip="Thêm thao tác"
+  >
+    <core-icon name="overflow" />
+  </button>
+</ng-template>

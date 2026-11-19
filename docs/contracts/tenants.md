@@ -12,7 +12,7 @@ verified: chua-doi-chieu
 > | Có thật hôm nay | Sẽ thành |
 > | --- | --- |
 > | `src/BE/Core/CoreAndSkill.Core.Web/Controllers/TenantsController.cs` có action `GetList`, `Create`, `SetActive`, `RecoveryResetPassword`, `CreateAdmin` — khớp route §1–§4 và §6 | Gọi thử thật, thay ví dụ bằng response thật, rồi mới lật `Status:` |
-> | Cả controller mang `RequireSystemOperator` ở mức lớp — khớp dòng `Quyền:` của mọi card | — |
+> | Cả controller mang `RequireSystemOperator` ở mức lớp — `src/BE/Core/CoreAndSkill.Core.Web/Controllers/TenantsController.cs` | [ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): §1–§4, §6 gác bằng khoá đặc quyền `core.tenant.manage` — chỉ tài khoản vận hành có nó; §7 — chế độ làm việc trong đơn vị, mức `[RequireSystemOperator]`, ở controller riêng `src/BE/Core/CoreAndSkill.Core.Web/Controllers/TenantWorkController.cs` — có mã, **test chưa chạy** (đối chiếu 2026-11-18) |
 > | Hai dòng nhật ký xuyên đơn vị ở §5, thân request/response, bảng lỗi: **chưa ai đối chiếu với handler** | Đối chiếu từng card rồi mới lật `verified:` |
 > | §1 `searchText` không phân biệt dấu — đối chiếu 2026-10-06, **chỉ điểm này**: `src/BE/Core/CoreAndSkill.Core.Infrastructure/Tenants/TenantAdminQueryService.cs`, chuỗi `EF.Functions.ILike(EF.Functions.Unaccent(t.Name), EF.Functions.Unaccent(pattern)`. `ViVnCollationAndUnaccentTests` xanh (`dotnet test`, 2026-10-06, không database). Tìm không dấu trên PostgreSQL thật — `ViVnCollationDatabaseTests` (nhóm `RequiresDocker`), chuỗi `TenantSearch_IgnoresDiacriticsAndCase` — xanh: `dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18` | Lớp đó xanh trên CI — CI chưa chạy với bản này. Script `0009` áp lên database ngoài container test — **chưa ai áp** |
 > | §2, §6 tên dành riêng (đối chiếu 2026-09-25, [ADR-0090](../adr/0090-ten-dang-nhap-system-la-ten-danh-rieng-chan-o-duong-tao.md)): `CreateTenantCommandValidator.cs` và `CreateTenantAdminCommandValidator.cs` dưới `src/BE/Core/CoreAndSkill.Core.Application/Tenants/` gọi `.NotReservedUserName()`; `TenantValidatorsTests` xanh (`dotnet test`, 2026-09-25). **Chưa có test đi qua HTTP** cho hai card này | Một ca endpoint cho mỗi card, cùng khuôn `CreateUserReservedUserNameEndpointTests` |
@@ -23,14 +23,14 @@ verified: chua-doi-chieu
 >
 > Quyết định nền: [`../adr/0017-khu-quan-tri-he-thong.md`](../adr/0017-khu-quan-tri-he-thong.md). Service tạo đơn vị dùng chung: [`../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../adr/0023-dich-vu-tao-don-vi-dung-chung.md). Khôi phục tài khoản quản trị đơn vị: [`../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md`](../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md). Vòng đời đơn vị và seed: [`../wiki-core/be/17-multi-tenant.md`](../wiki-core/be/17-multi-tenant.md) §10, §11.4. Envelope và mã lỗi: [`README.md`](README.md).
 
-> 🛑 **Mọi endpoint trong file này mang mức `[RequireSystemOperator]`** (luật S11, [`../adr/0024-ba-muc-khai-bao-phan-quyen-endpoint.md`](../adr/0024-ba-muc-khai-bao-phan-quyen-endpoint.md)) — cờ vận hành hệ thống trên tài khoản, không phải một quyền trong ma trận quyền. Tài khoản thường — kể cả tài khoản quản trị của một đơn vị — nhận **403** ở mọi endpoint dưới đây.
+> 🛑 **§1–§4, §6 gác bằng khoá đặc quyền `core.tenant.manage`** ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 4) — khoá **không cấp được qua vai trò**, và cờ `has_permission_bypass` cũng không mang nó ([`permissions.md`](permissions.md) §5). **Chỉ tài khoản vận hành hệ thống có nó.** Tài khoản thường — kể cả tài khoản quản trị của một đơn vị — nhận **403**. §7 mang mức `[RequireSystemOperator]` (luật S11).
 
 ---
 
 ## 1. `GET /api/v1/core/system/tenants`
 
 **Status:** DRAFT
-**Quyền:** `[RequireSystemOperator]`
+**Quyền:** `core.tenant.manage` — khoá đặc quyền
 
 Danh sách đơn vị, có phân trang theo khuôn chung ([`README.md`](README.md) §8). Đơn vị hệ thống **không** nằm trong kết quả.
 
@@ -74,14 +74,14 @@ Danh sách đơn vị, có phân trang theo khuôn chung ([`README.md`](README.m
 | --- | --- |
 | `CORE.VALIDATION.FAILED` | Tham số danh sách ngoài khoảng hợp lệ, `sortBy` ngoài allowlist, `searchText` quá dài ([`README.md`](README.md) §8). `fieldErrors` mang khoá của tham số sai |
 | `CORE.AUTH.NOT_AUTHENTICATED` | Chưa đăng nhập |
-| `CORE.AUTH.FORBIDDEN` | Tài khoản không mang cờ vận hành |
+| `CORE.AUTH.FORBIDDEN` | Thiếu `core.tenant.manage` — tài khoản không mang cờ vận hành |
 
 ---
 
 ## 2. `POST /api/v1/core/system/tenants`
 
 **Status:** DRAFT
-**Quyền:** `[RequireSystemOperator]`
+**Quyền:** `core.tenant.manage` — khoá đặc quyền
 
 Tạo một đơn vị qua **service tạo đơn vị dùng chung** — cùng service mà lệnh bootstrap dùng lúc cài đặt lần đầu ([`../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../adr/0023-dich-vu-tao-don-vi-dung-chung.md)). Đây là **một** thao tác đối với người dùng, dù bên trong gồm nhiều bước — và cũng là **một transaction**: hỏng ở bất kỳ bước nào thì không dòng nào còn lại, kể cả dòng đơn vị, tài khoản quản trị và nhật ký kiểm toán.
 
@@ -100,7 +100,7 @@ Tạo một đơn vị qua **service tạo đơn vị dùng chung** — cùng se
 
 | Field | Bắt buộc | Ghi chú |
 | --- | --- | --- |
-| `code` | ✅ | Mã gửi làm `tenantCode` khi đăng nhập ([`auth.md`](auth.md) §3). Người dùng của đơn vị nghiệp vụ **không gõ** mã này: FE lấy nó từ cấu hình của bản cài; chỉ chế độ vận hành của trang đăng nhập có ô gõ tay ([ADR-0116](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md)). Cấu hình bản cài mang **một** mã nghiệp vụ, nên đơn vị tạo ở đây với mã khác thì người dùng của nó không đăng nhập được ở chế độ thường — bản cài nhiều đơn vị nghiệp vụ cần ADR mới (QC5 của ADR đó). **Khuôn:** chỉ gồm chữ HOA `A`–`Z`, chữ số `0`–`9`, `-` và `_`; ký tự đầu phải là chữ hoặc số; tối đa **50** ký tự — trần của cột `core.tenant.code` ([`../database/schema-core.md`](../database/schema-core.md) §1.3). **Chuẩn hoá về chữ HOA trước khi kiểm khuôn, trước khi lưu và trước khi so trùng** — `syt-hn` và `SYT-HN` là một mã, và `CORE.TENANT.CODE_DUPLICATE` so trên bản đã chuẩn hoá. Biểu thức kiểm sau chuẩn hoá: `^[A-Z0-9][A-Z0-9_-]{0,49}$`. FE kiểm cùng khuôn ở ô nhập, nhưng BE mới là chỗ quyết |
+| `code` | ✅ | Mã gửi làm `tenantCode` khi đăng nhập ([`auth.md`](auth.md) §3). Không ai gõ mã này: trang đăng nhập cho chọn đơn vị từ danh sách công khai ([`auth.md`](auth.md) §12, [ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)). Đơn vị vừa tạo, khi đang hoạt động, có mặt ngay trong danh sách đó. **Khuôn:** chỉ gồm chữ HOA `A`–`Z`, chữ số `0`–`9`, `-` và `_`; ký tự đầu phải là chữ hoặc số; tối đa **50** ký tự — trần của cột `core.tenant.code` ([`../database/schema-core.md`](../database/schema-core.md) §1.3). **Chuẩn hoá về chữ HOA trước khi kiểm khuôn, trước khi lưu và trước khi so trùng** — `syt-hn` và `SYT-HN` là một mã, và `CORE.TENANT.CODE_DUPLICATE` so trên bản đã chuẩn hoá. Biểu thức kiểm sau chuẩn hoá: `^[A-Z0-9][A-Z0-9_-]{0,49}$`. FE kiểm cùng khuôn ở ô nhập, nhưng BE mới là chỗ quyết |
 | `name` | ✅ | Tên hiển thị. Tối đa 200 ký tự |
 | `adminUserName` · `adminEmail` · `adminFullName` | ✅ | Tối đa lần lượt 256 · 256 · 200 ký tự. Tài khoản quản trị đầu tiên của đơn vị. Tạo qua `UserManager`, mang **hai** cờ: `must_change_password` **và** `has_permission_bypass` ([`../database/schema-core.md`](../database/schema-core.md) §4.1). Cờ thứ hai là thứ cho quản trị đơn vị dựng được vai trò và cấp quyền: khi không nguồn seed nào khai bộ vai trò mặc định (seam `ITenantSeedSource`, [`../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../adr/0023-dich-vu-tao-don-vi-dung-chung.md)), đơn vị vừa tạo **không có vai trò nào**, và thiếu cờ thì quản trị đăng nhập được nhưng **không làm được gì**. Cờ chỉ được đặt lúc **tạo** tài khoản (luật M12), qua service tạo đơn vị: lệnh bootstrap, endpoint này, và §6 |
 | `adminTempPassword` | ✅ | Mật khẩu tạm của tài khoản quản trị đầu tiên — **người vận hành tự gõ**. Chính sách mật khẩu áp như mọi tài khoản (luật S9). **Không** xuất hiện trong response, log hay `messageParams` |
@@ -125,7 +125,7 @@ Tạo một đơn vị qua **service tạo đơn vị dùng chung** — cùng se
 | `CORE.AUTH.NOT_AUTHENTICATED` | Chưa đăng nhập |
 | `CORE.AUTH.CSRF_REJECTED` | Thiếu hoặc sai `X-XSRF-TOKEN` |
 | `CORE.AUTH.ORIGIN_REJECTED` | Header `Origin` ngoài allowlist |
-| `CORE.AUTH.FORBIDDEN` | Không mang cờ vận hành |
+| `CORE.AUTH.FORBIDDEN` | Thiếu `core.tenant.manage` — tài khoản không mang cờ vận hành |
 
 **Hai lượt tạo cùng `code` chạy đồng thời** có thể cùng lọt phép kiểm trước. Lượt sau nhận `CORE.TENANT.CODE_DUPLICATE` như ca trùng thường — `messageParams.Code` là `code` như request gửi —, không nhận 500. Nguyên tắc 1–2 của [ADR-0089](../adr/0089-trung-unique-khi-ghi-dong-thoi-dich-o-kho-identity.md) mở rộng sang `uq_tenant_code` ([`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md), dòng 2026-10-06). Code và test không database đã có; test trên PostgreSQL thật xanh ở máy, CI chưa chạy với bản này (bảng đầu file). Tài khoản quản trị đầu tiên thuộc một đơn vị vừa tạo, nên hai lượt không va nhau ở tên đăng nhập hay email.
 
@@ -134,7 +134,7 @@ Tạo một đơn vị qua **service tạo đơn vị dùng chung** — cùng se
 ## 3. `PUT /api/v1/core/system/tenants/{id}/active`
 
 **Status:** DRAFT
-**Quyền:** `[RequireSystemOperator]`
+**Quyền:** `core.tenant.manage` — khoá đặc quyền
 
 Ngưng hoạt động hoặc bật lại một đơn vị. Thân request mang đúng một trường trạng thái.
 
@@ -169,7 +169,7 @@ Ngưng hoạt động hoặc bật lại một đơn vị. Thân request mang đ
 | `CORE.AUTH.NOT_AUTHENTICATED` | Chưa đăng nhập |
 | `CORE.AUTH.CSRF_REJECTED` | Thiếu hoặc sai `X-XSRF-TOKEN` |
 | `CORE.AUTH.ORIGIN_REJECTED` | Header `Origin` ngoài allowlist |
-| `CORE.AUTH.FORBIDDEN` | Không mang cờ vận hành |
+| `CORE.AUTH.FORBIDDEN` | Thiếu `core.tenant.manage` — tài khoản không mang cờ vận hành |
 
 ### Ghi chú
 
@@ -184,7 +184,7 @@ Ngưng hoạt động hoặc bật lại một đơn vị. Thân request mang đ
 ## 4. `POST /api/v1/core/system/tenants/{id}/recovery-reset-password`
 
 **Status:** DRAFT
-**Quyền:** `[RequireSystemOperator]`
+**Quyền:** `core.tenant.manage` — khoá đặc quyền
 
 Mở lại **cửa quản trị** của một đơn vị: đặt mật khẩu tạm cho một tài khoản của đơn vị `{id}` đang mang `has_permission_bypass` **hoặc** đang giữ một vai trò `is_system` của đơn vị đó ([`../database/schema-core.md`](../database/schema-core.md) §4.1, §4.2). Chỉ nhận hai loại tài khoản đó — đặt lại mật khẩu cho người dùng thường là việc của quản trị trong chính đơn vị ([`users.md`](users.md) §9). Lý do và phương án đã loại: [`../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md`](../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md).
 
@@ -228,13 +228,13 @@ Mở lại **cửa quản trị** của một đơn vị: đặt mật khẩu t�
 | `CORE.AUTH.NOT_AUTHENTICATED` | Chưa đăng nhập |
 | `CORE.AUTH.CSRF_REJECTED` | Thiếu hoặc sai `X-XSRF-TOKEN` |
 | `CORE.AUTH.ORIGIN_REJECTED` | Header `Origin` ngoài allowlist |
-| `CORE.AUTH.FORBIDDEN` | Tài khoản không mang cờ vận hành |
+| `CORE.AUTH.FORBIDDEN` | Thiếu `core.tenant.manage` — tài khoản không mang cờ vận hành |
 
 ### Ghi chú
 
 **Hai ca gộp một mã là cố ý** — cùng khuôn với bốn ca của `CORE.AUTH.INVALID_CREDENTIALS` ([`auth.md`](auth.md) §3). Tách "không có tài khoản này" khỏi "có nhưng không đủ điều kiện" là cho người gọi dò được tên đăng nhập bên trong một đơn vị mà họ không được thấy dữ liệu.
 
-**Vì sao nhận cả người giữ vai trò hệ thống.** Đơn vị đã từ bỏ cờ bypass ([`profile.md`](profile.md) §3) thì cửa quản trị nằm ở vai trò: vai trò `is_system` không bao giờ mất `core.permission.write` ([`../database/schema-core.md`](../database/schema-core.md) §5.3). Chỉ nhận đích mang cờ thì đơn vị làm đúng khuyến nghị vận hành lại mất lưới an toàn.
+**Vì sao nhận cả người giữ vai trò hệ thống.** Đơn vị đã từ bỏ cờ bypass ([`profile.md`](profile.md) §3) thì cửa quản trị nằm ở vai trò: vai trò `is_system` không bao giờ mất `core.role.grant` ([`../database/schema-core.md`](../database/schema-core.md) §5.3). Chỉ nhận đích mang cờ thì đơn vị làm đúng khuyến nghị vận hành lại mất lưới an toàn.
 
 Hệ quả cho thứ tự kiểm: `CORE.TENANT.RECOVERY_RESET_FAILED` không được để lộ điều mà mã gộp đang che. Chính sách mật khẩu kiểm **trước** khi tra tài khoản đích, nên mã đó không nói gì về việc đích có tồn tại hay không.
 
@@ -254,7 +254,7 @@ Hệ quả, ép ở ba chỗ:
 
 **Mọi thao tác ở file này ghi nhật ký kiểm toán**, kèm danh tính tài khoản vận hành đã thực hiện.
 
-Các thao tác tác động lên một đơn vị nghiệp vụ — tạo đơn vị (§2), ngưng và bật lại (§3), khôi phục tài khoản quản trị (§4), tạo tài khoản quản trị mới (§6) — ghi **hai** dòng, không phải một:
+Các thao tác tác động lên một đơn vị nghiệp vụ — tạo đơn vị (§2), ngưng và bật lại (§3), khôi phục tài khoản quản trị (§4), tạo tài khoản quản trị mới (§6), vào và ra chế độ làm việc (§7) — ghi **hai** dòng, không phải một:
 
 | Dòng | Đơn vị của dòng | Người thực hiện |
 | --- | --- | --- |
@@ -270,7 +270,7 @@ Hai dòng trên là dòng **của thao tác**. Thực thể đổi trong cùng l
 ## 6. `POST /api/v1/core/system/tenants/{id}/admins`
 
 **Status:** DRAFT
-**Quyền:** `[RequireSystemOperator]`
+**Quyền:** `core.tenant.manage` — khoá đặc quyền
 
 Tạo một tài khoản quản trị **mới** cho đơn vị `{id}`, mang `has_permission_bypass` và `must_change_password` — qua service tạo đơn vị dùng chung, cùng đường gán cờ với §2. Là lối khôi phục cuối khi đơn vị không còn tài khoản nào đủ điều kiện của §4 ([`../luong/V4-khoi-phuc-quan-tri-don-vi.md`](../luong/V4-khoi-phuc-quan-tri-don-vi.md)).
 
@@ -313,7 +313,7 @@ Tạo một tài khoản quản trị **mới** cho đơn vị `{id}`, mang `has
 | `CORE.AUTH.NOT_AUTHENTICATED` | Chưa đăng nhập |
 | `CORE.AUTH.CSRF_REJECTED` | Thiếu hoặc sai `X-XSRF-TOKEN` |
 | `CORE.AUTH.ORIGIN_REJECTED` | Header `Origin` ngoài allowlist |
-| `CORE.AUTH.FORBIDDEN` | Tài khoản không mang cờ vận hành |
+| `CORE.AUTH.FORBIDDEN` | Thiếu `core.tenant.manage` — tài khoản không mang cờ vận hành |
 
 ### Ghi chú
 
@@ -324,3 +324,43 @@ Tạo một tài khoản quản trị **mới** cho đơn vị `{id}`, mang `has
 **Không sửa tài khoản đã có.** Endpoint chỉ **tạo mới**; bật cờ lên tài khoản đang tồn tại là việc luật M12 cấm ở mọi đường.
 
 **Mọi ca thất bại tạo tài khoản gộp một mã là cố ý** — cùng nguyên tắc với §4: tách "`userName` đã có" ra một lý do riêng là cho người vận hành dò được tên đăng nhập trong đơn vị. Chính sách mật khẩu kiểm **trước** khi gọi `UserManager`, nên `fieldErrors["TempPassword"]` không nói gì về tên đăng nhập. Mã riêng cho tên dành riêng cũng không phá luật gộp: tên đó bị từ chối ở mọi đơn vị, bất kể database có gì. Hai lượt tạo cùng `userName` chạy đồng thời thì lượt sau cũng nhận mã gộp, không nhận 500 — **đang thi công**, cùng trạng thái với ghi chú đồng thời ở [`users.md`](users.md) §5.
+
+---
+
+## 7. `POST /api/v1/core/system/tenants/{id}/enter` · `POST /api/v1/core/system/tenants/leave`
+
+**Status:** DRAFT — có mã, **test chưa chạy** ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 19). Mã: `src/BE/Core/CoreAndSkill.Core.Web/Controllers/TenantWorkController.cs`, chuỗi `[HttpPost("{id:guid}/enter")]`, `[HttpPost("leave")]`; nghiệp vụ ở `TenantProvisioningService`, hàm `EnterWorkingTenantAsync(`. Test: `WorkingTenantDatabaseTests` (nhóm `RequiresDocker`), `WorkingTenantSessionTests`, `OperatorWorkingModeLogoutDatabaseTests`
+**Quyền:** `[RequireSystemOperator]`
+
+Tài khoản vận hành **làm việc trong một đơn vị nghiệp vụ**, mỗi lúc một đơn vị. Trong chế độ đó nó có **toàn quyền** ở đơn vị đó: tập quyền hiệu lực là toàn danh mục, bộ lọc đơn vị lọc theo đơn vị đang làm việc. Quản trị đơn vị (bypass) **không** có chế độ này.
+
+### Request
+
+`enter`: không thân; đơn vị là `{id}` trên đường dẫn — ngoại lệ có tên của luật M2: tham số này đổi **phiên**, không lọc dữ liệu. `leave`: không thân, không tham số.
+
+### Response 200
+
+```json
+{ "success": true, "data": null, "error": null, "traceId": "9a41c07e5b2d48f3a1c6e0b7d2f39e58" }
+```
+
+Cả hai cấp lại cookie phiên: `enter` thêm claim `core.working_tenant_id`, `leave` gỡ nó. Mọi claim khác — đơn vị gốc, security stamp, thời điểm đăng nhập — giữ nguyên, nên trần tuyệt đối của phiên không reset. `leave` khi không ở chế độ làm việc vẫn trả 200 và không ghi nhật ký. FE gọi lại [`auth.md`](auth.md) §5 và menu sau mỗi lần.
+
+### Lỗi
+
+| `code` | `type` | HTTP | Khi nào |
+| --- | --- | ---: | --- |
+| `CORE.TENANT.NOT_FOUND` | `NotFound` | 404 | `enter`: không có đơn vị `{id}`, **hoặc** `{id}` là đơn vị hệ thống |
+| `CORE.TENANT.INACTIVE` | `BusinessRule` | 422 | `enter`: đơn vị đang ngưng hoạt động |
+
+**Mã dùng chung** — [`auth.md`](auth.md) §11: `CORE.AUTH.NOT_AUTHENTICATED`, `CORE.AUTH.CSRF_REJECTED`, `CORE.AUTH.ORIGIN_REJECTED`, `CORE.AUTH.FORBIDDEN` (không mang cờ vận hành).
+
+### Ghi chú
+
+| Luật | Vì sao |
+| --- | --- |
+| Claim *đơn vị đang làm việc* chỉ có nghĩa khi phiên **cũng** mang cờ vận hành; mọi phiên khác bỏ qua nó — một chỗ đọc, `OperatorWorkClaims` (`src/BE/Core/CoreAndSkill.Core.Web/Identity/OperatorWorkClaims.cs`), mà `HttpContextTenantContext` và `IOperatorWorkSession` cùng gọi (luật M18) | Claim lọt sang phiên thường là rò dữ liệu giữa đơn vị |
+| Đường tra **chính người gọi** — cờ, security stamp, `/auth/*`, hồ sơ, thông báo, chế độ xem — và khu Đơn vị tra theo đơn vị gốc: controller mang dấu `[HomeTenantOnly]` ([`../quy-uoc/be-architecture.md`](../quy-uoc/be-architecture.md) §1.1) | Tài khoản vận hành không có dòng ở đơn vị đang làm việc; quên một đường thì đường đó trả 401 — hỏng theo chiều đóng |
+| Mọi dòng nhật ký sinh trong chế độ làm việc mang `actor_tenant_id` (luật M14); `enter`, `leave` ghi hai dòng theo §5 | Đơn vị đích đọc được ai từ ngoài đã thao tác trên dữ liệu của mình |
+| Chế độ làm việc sống trong phiên: hết phiên, đăng xuất, `leave` hay **đổi mật khẩu** là hết — đổi mật khẩu cấp lại cookie từ phiên mới, không mang claim đó; trần tuyệt đối của phiên áp nguyên | Giới hạn thời gian [`../adr/0017-khu-quan-tri-he-thong.md`](../adr/0017-khu-quan-tri-he-thong.md) đòi khi lật phần *không thấy dữ liệu nghiệp vụ* |
+| Trong chế độ làm việc, các vế *đích mang cờ* của luật 4, 5, 6 ở [`users.md`](users.md) §2 không chặn tài khoản vận hành | *Vị trí mạnh nhất* — cách hiểu của phiên chính về lời người dùng |

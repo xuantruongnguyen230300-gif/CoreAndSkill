@@ -1,0 +1,32 @@
+// Mặc định của token tầng component `calendar` (fe-ui-conventions.md §3.7; Design/Components/Calendar.md mục *Token
+// dùng*). Chỉ biến Sass, không phát CSS.
+
+$cell-size: var(--core-calendar-cell-size, var(--core-size-control-md));
+$cell-radius: var(--core-calendar-cell-radius, var(--core-radius-control));
+$cell-text: var(--core-calendar-cell-text, var(--core-color-text-default));
+$cell-text-muted: var(--core-calendar-cell-text-muted, var(--core-color-text-subtle));
+$cell-text-disabled: var(--core-calendar-cell-text-disabled, var(--core-color-text-disabled));
+$cell-bg-hover: var(--core-calendar-cell-bg-hover, var(--core-color-bg-surface-hover));
+// Trong panel DatePicker (lớp nổi): ô rê lên bậc `-raised` để theme tối nhìn thấy trên nền panel (DESIGN.md §2).
+$cell-bg-hover-raised: var(
+  --core-calendar-cell-bg-hover,
+  var(--core-color-bg-surface-raised-hover)
+);
+
+$selected-bg: var(--core-calendar-selected-bg, var(--core-color-bg-primary));
+$selected-text: var(--core-calendar-selected-text, var(--core-color-text-on-primary));
+$range-bg: var(--core-calendar-range-bg, var(--core-color-bg-selected));
+$range-text: var(--core-calendar-range-text, var(--core-color-text-default));
+
+$today-border: var(--core-calendar-today-border, var(--core-color-border-selected));
+$today-text: var(--core-calendar-today-text, var(--core-color-text-strong));
+$non-working-bg: var(--core-calendar-non-working-bg, var(--core-color-bg-subtle));
+$holiday-text: var(--core-calendar-holiday-text, var(--core-color-text-danger));
+$holiday-marker: var(--core-calendar-holiday-marker, var(--core-color-icon-danger));
+$event-marker: var(--core-calendar-event-marker, var(--core-color-icon-info));
+
+$weekday-text: var(--core-calendar-weekday-text, var(--core-color-text-subtle));
+$title-text: var(--core-calendar-title-text, var(--core-color-text-strong));
+$legend-text: var(--core-calendar-legend-text, var(--core-color-text-subtle));
+// Khối chú giải giữ chỗ cố định, cuộn trong khối khi dài: bốn hàng bảng (Calendar.md, Cần chốt 2 — chờ người dùng chốt số đo).
+$legend-height: var(--core-calendar-legend-height, calc(var(--core-size-row-md) * 4));

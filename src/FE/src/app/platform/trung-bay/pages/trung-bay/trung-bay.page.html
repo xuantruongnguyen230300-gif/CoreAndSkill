@@ -1,0 +1,81 @@
+@let nhanSang = 'khung.theme.sang' | translate;
+@let nhanToi = 'khung.theme.toi' | translate;
+
+<div class="trang">
+  <header class="trang__dau">
+    <div class="trang__gioi-thieu">
+      <h1 class="trang__tieu-de">Trang trưng bày component</h1>
+      <p class="trang__mo-ta">
+        Mỗi component dùng chung ở mọi trạng thái spec khai, sáng và tối. Trang chỉ có ở bản dev và
+        không phải nguồn giao diện — nguồn là docs/Design/.
+      </p>
+    </div>
+    <core-segmented
+      [label]="'khung.theme.nhan' | translate"
+      showLabel
+      [options]="[
+        { value: 'light', label: nhanSang },
+        { value: 'dark', label: nhanToi },
+      ]"
+      [value]="giaoDien()"
+      (valueChange)="doiGiaoDien($event)"
+    />
+  </header>
+
+  <nav class="trang__muc-luc" aria-label="Mục lục component">
+    @for (n of nhom; track n.ten; let i = $index) {
+      <p class="muc-luc__nhom" [id]="'muc-luc-nhom-' + i">{{ n.ten }}</p>
+      <ul class="muc-luc__ds" [attr.aria-labelledby]="'muc-luc-nhom-' + i">
+        @for (m of n.muc; track m.id) {
+          <li>
+            <a
+              class="muc-luc__lien-ket"
+              [routerLink]="[]"
+              [fragment]="m.id"
+              [attr.aria-current]="manh() === m.id ? 'location' : null"
+              >{{ m.ten }}</a
+            >
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+
+  <main class="trang__noi-dung">
+    <app-mau-button />
+    <app-mau-icon />
+    <app-mau-tag />
+    <app-mau-avatar />
+    <app-mau-alert />
+    <app-mau-progress />
+    <app-mau-skeleton />
+    <app-mau-tooltip />
+    <app-mau-form-field />
+    <app-mau-search />
+    <app-mau-checkbox />
+    <app-mau-radio-group />
+    <app-mau-switch />
+    <app-mau-combobox />
+    <app-mau-date-picker />
+    <app-mau-calendar />
+    <app-mau-segmented />
+    <app-mau-dialog />
+    <app-mau-toast />
+    <app-mau-menu />
+    <app-mau-popover />
+    <app-mau-table-cau-kien />
+    <app-mau-data-grid />
+    <app-mau-filter />
+    <app-mau-view-manager />
+    <app-mau-value-help />
+    <app-mau-card />
+    <app-mau-empty-state />
+    <app-mau-descriptions />
+    <app-mau-timeline />
+    <app-mau-layout />
+    <app-mau-page-header />
+    <app-mau-tabs />
+    <app-mau-action-bar />
+    <app-mau-object-page />
+  </main>
+</div>

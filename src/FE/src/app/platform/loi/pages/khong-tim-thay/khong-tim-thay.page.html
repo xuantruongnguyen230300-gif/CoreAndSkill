@@ -1,11 +1,10 @@
-<app-page-header [title]="'trangLoi.khongTimThay.tieuDe' | translate" />
-
-<app-empty-state
+<core-empty-state
   variant="not-found"
-  size="page"
-  [headingLevel]="2"
+  [headingLevel]="1"
   [title]="'trangLoi.khongTimThay.tieuDe' | translate"
   [description]="'trangLoi.khongTimThay.moTa' | translate"
-  [actionLabel]="'trangLoi.khongTimThay.diTiep' | translate"
-  [actionRoute]="routes.sauDangNhap"
-/>
+>
+  <a coreEmptyActions coreButton variant="secondary" [routerLink]="routes.sauDangNhap">
+    {{ 'trangLoi.khongTimThay.diTiep' | translate }}
+  </a>
+</core-empty-state>

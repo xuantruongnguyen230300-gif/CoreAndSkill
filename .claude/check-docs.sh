@@ -326,7 +326,9 @@ adr_da_chap_nhan() {
   case "$1" in docs/adr/[0-9]*.md) ;; *) return 1 ;; esac
   if [ -z "${_ADRST["$1"]+x}" ]; then
     local s; s=$(grep -m1 '^> \*\*Trạng thái:\*\*' "$1" 2>/dev/null)
-    case "$s" in *"Đã chấp nhận"*|*"Đã thay thế"*) _ADRST["$1"]=0 ;; *) _ADRST["$1"]=1 ;; esac
+    # "Đã loại bỏ" cũng là bản ghi không sửa được (README §5) — người dùng chốt 2026-11-10
+    # mở miễn trừ cho cả ba trạng thái, dùng chung D3, D4, D10.
+    case "$s" in *"Đã chấp nhận"*|*"Đã thay thế"*|*"Đã loại bỏ"*) _ADRST["$1"]=0 ;; *) _ADRST["$1"]=1 ;; esac
   fi
   return "${_ADRST["$1"]}"
 }
@@ -486,6 +488,10 @@ else
     case "$_l" in
       S$'\t'*) seen="${_l#S$'\t'}" ;;
       P$'\t'*) p="${_l#P$'\t'}"
+        # Bỏ "/" cuối: `git check-ignore` báo NHẦM mọi thư mục chưa track có "/" cuối là bị
+        # loại trừ (đo 2026-11-10 trên Git for Windows: khớp một dòng TRỐNG của src/FE/.gitignore).
+        # Không "/" thì mẫu chỉ-thư-mục (`/test-results/`, `.angular/`) vẫn khớp — git tự lstat.
+        case "$p" in */) p="${p%/}" ;; esac
         # Đường dẫn ra ngoài repo (`../…`, tuyệt đối) không thể bị .gitignore của repo này loại
         # trừ, và chỉ MỘT cái cũng làm `git check-ignore --stdin` chết cả lô (`outside repository`).
         case "$p" in ..|../*|/*) continue ;; esac
@@ -883,7 +889,7 @@ if ! printf '%s\n' 'kind: lich-su' | grep -q '^kind:[[:space:]]*lich-su'; then
 elif [ "$DEAD" = " " ] || [ -z "${DEAD// /}" ]; then
   warn "chưa có file nào mang kind: lich-su — §13 KHÔNG kiểm gì (khai báo tường minh, không phải PASS)"
 else
-  n=0; seen=0
+  n=0; seen=0; n_adr=0
   # HIỆU NĂNG: mục này xét hơn chục nghìn trích dẫn và không cần hỏi hệ thống
   # file, nên cả vòng xét chạy trong MỘT lượt awk (vòng bash từng tốn nhiều giây).
   # awk đọc từ stdin, theo thứ tự: số mục DEAD, từng mục DEAD, HIST_FILES,
@@ -942,6 +948,9 @@ else
       S$'\t'*) seen="${_l#S$'\t'}" ;;
       B$'\t'*)
         _r="${_l#B$'\t'}"; f="${_r%%$'\t'*}"; _r="${_r#*$'\t'}"; ln="${_r%%$'\t'*}"; base="${_r#*$'\t'}"
+        # Miễn trừ D10: ADR đã chấp nhận / đã thay thế không sửa được nội dung
+        # (D45), nên trích dẫn của nó là bản ghi lịch sử; tệp đích đã mang banner.
+        if adr_da_chap_nhan "$f"; then n_adr=$((n_adr+1)); continue; fi
         bad "$f:$ln — trích dẫn trỏ vào tài liệu đã chết (kind: lich-su): $base"
         n=$((n+1)) ;;
     esac
@@ -951,7 +960,7 @@ else
   if [ "$seen" -eq 0 ]; then
     bad "§13 KHÔNG trích được trích dẫn nào — mục này đang không kiểm gì"
   elif [ "$n" -eq 0 ]; then
-    ok "không trích dẫn nào trỏ vào tài liệu đã chết ($seen trích dẫn)"
+    ok "không trích dẫn nào trỏ vào tài liệu đã chết ($seen trích dẫn; $n_adr trong ADR đã chấp nhận được miễn theo D10)"
   fi
 fi
 
@@ -1768,6 +1777,154 @@ fi
 
 rm -rf "$d42_tmp" 2>/dev/null
 [ "$d42_fail" -eq 0 ] && ok "không tệp nào mang 📐 cấp tệp trên một neo trỏ tới code có thật"
+
+# ================================================================ §28
+section "§28 Thư mục component ⊆ spec sống ∧ ⊆ hàng bảng §3.2 của COMPONENTS.md (đồng bộ thư mục ↔ mục lục)"
+# Cổng đồng bộ chiều thư mục → docs mà COMPONENTS.md ghi là "chưa có cổng" (ADR-0143 quyết định 9 bước 8). Quan hệ là
+# BAO HÀM, không phải bằng nhau: spec và hàng `📐` chưa có thư mục là hợp lệ, nên chiều ngược không xét.
+#   - thư mục: mọi thư mục con trực tiếp của src/FE/src/app/shared/components, trừ `__screenshots__` (tệp lẻ như
+#     do-token.testing.* không phải thư mục nên không vào tập);
+#   - spec sống: tên tệp docs/Design/Components/*.md bỏ đuôi, PascalCase → kebab-case, bỏ spec `kind: lich-su`;
+#   - hàng bảng: ô đầu dạng `Tên` của bảng §3.2 (tiêu đề `### 3.2`), cùng phép đổi tên;
+#   - loại: thư mục thành phần con/host ĐỌC TỪ bảng "Thư mục | Thuộc về" ngay dưới dòng "Thư mục sau không có spec riêng"
+#     của chính COMPONENTS.md — không chép danh sách ở đây. Dòng loại trỏ thư mục không còn, hay trỏ "Thuộc về" một
+#     component thiếu spec/hàng, là lỗi: bảng loại không được mục ruỗng.
+# 🛑 LC_ALL=C cho các awk dò chữ có dấu — cùng bẫy với §27.
+C28_DIR=src/FE/src/app/shared/components
+C28_MD=docs/Design/COMPONENTS.md
+C28_SPEC=docs/Design/Components
+c28_nb=$NBAD
+if [ ! -d "$C28_DIR" ]; then
+  bad "không có $C28_DIR — mục này không xét được gì; repo phân phối theo ADR-0016 luôn có src/FE (ADR-0114 quyết định 14)"
+elif [ ! -f "$C28_MD" ] || [ ! -d "$C28_SPEC" ]; then
+  bad "không thấy $C28_MD hoặc $C28_SPEC — mục này không xét được gì"
+elif [ -z "${d42_kebab:-}" ]; then
+  bad "§28 thiếu hàm kebab của §27 (d42_kebab) — mục này dựa vào nó; sửa thứ tự mục"
+else
+  # CANARY 1 — bộ đổi tên: PascalCase → kebab trên chuỗi dựng sẵn (cùng hàm với §27, nên hỏng ở đây là hỏng cả hai).
+  if [ "$(printf 'AuthCard\nValueHelp\nDataGrid\n' | LC_ALL=C awk "$d42_kebab"'{ print kebab($0) }' | paste -sd, -)" != "auth-card,value-help,data-grid" ]; then
+    bad "§28 canary hỏng — bộ đổi tên PascalCase → kebab không cho auth-card,value-help,data-grid; mọi phép so bên dưới là giả"
+  else
+    c28_dirs=$(find "$C28_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | LC_ALL=C sort)
+    c28_spec=$(LC_ALL=C awk "$d42_kebab"'
+      function flush() { if (ten != "" && !lichsu) print kebab(ten) }
+      FNR == 1 { flush(); ten = FILENAME; sub(/.*\//, "", ten); sub(/\.md$/, "", ten); lichsu = 0 }
+      FNR <= 8 && /^kind: lich-su[ \t\r]*$/ { lichsu = 1 }
+      END { flush() }
+    ' "$C28_SPEC"/*.md 2>/dev/null)
+    c28_rows=$(LC_ALL=C awk "$d42_kebab"'
+      /^### / { trong = ($0 ~ /^### 3\.2( |$)/) ; next }
+      trong && /^\| `[^`]+` \|/ { t = $0; sub(/^\| `/, "", t); sub(/`.*/, "", t); print kebab(t) }
+    ' "$C28_MD" 2>/dev/null)
+    # Bảng loại: dòng bảng đầu tiên sau câu "Thư mục sau không có spec riêng" tới hết bảng; mỗi dòng "tên<TAB>thuộc-về".
+    c28_loai=$(LC_ALL=C awk "$d42_kebab"'
+      /Thư mục sau không có spec riêng/ { cho = 1; next }
+      cho && /^\| `[^`]+` \| `[^`]+` \|/ {
+        t = $0; sub(/^\| `/, "", t); a = t; sub(/`.*/, "", a)
+        sub(/^[^`]*` \| `/, "", t); sub(/`.*/, "", t)
+        print a "\t" kebab(t); got = 1; next
+      }
+      cho && got && !/^\|/ { exit }
+    ' "$C28_MD" 2>/dev/null)
+    declare -A c28_S=() c28_R=() c28_L=() c28_D=()
+    _lines _a "$c28_spec"; for _k in "${_a[@]}"; do c28_S["$_k"]=1; done
+    _lines _a "$c28_rows"; for _k in "${_a[@]}"; do c28_R["$_k"]=1; done
+    _lines _a "$c28_dirs"; for _k in "${_a[@]}"; do [ "$_k" = "__screenshots__" ] || c28_D["$_k"]=1; done
+    _lines _a "$c28_loai"; for _k in "${_a[@]}"; do c28_L["${_k%%$'\t'*}"]="${_k#*$'\t'}"; done
+
+    # so28 <tên thư mục>... — in một dòng cho mỗi vi phạm; dùng cho cả phép so thật lẫn canary 2.
+    so28() {
+      local d
+      for d in "$@"; do
+        [ -n "${c28_L["$d"]+x}" ] && continue
+        [ -n "${c28_S["$d"]+x}" ] || echo "$C28_DIR/$d/ không có spec sống $C28_SPEC/<Tên>.md (tên kebab \"$d\")"
+        [ -n "${c28_R["$d"]+x}" ] || echo "$C28_DIR/$d/ không có hàng ở bảng §3.2 của $C28_MD"
+      done
+    }
+
+    # Chốt T6 — cổng xanh vì bộ đọc hỏng và cổng xanh vì hết vi phạm trông giống hệt nhau.
+    if [ "${#c28_D[@]}" -eq 0 ]; then bad "§28 đọc được 0 thư mục component dưới $C28_DIR — bộ đọc hỏng, cổng đang xanh rỗng"
+    elif [ "${#c28_S[@]}" -eq 0 ]; then bad "§28 đọc được 0 spec sống dưới $C28_SPEC — bộ đọc hỏng, cổng đang xanh rỗng"
+    elif [ "${#c28_R[@]}" -eq 0 ]; then bad "§28 đọc được 0 hàng ở bảng §3.2 của $C28_MD — tiêu đề '### 3.2' đổi chữ, hay bộ đọc hỏng"
+    elif [ "${#c28_L[@]}" -eq 0 ]; then bad "§28 đọc được 0 dòng ở bảng loại ('Thư mục sau không có spec riêng') của $C28_MD — câu dẫn đổi chữ, hay bộ đọc hỏng"
+    else
+      # Cặp khớp cả ba tập: một dải thư mục có thật mà phép so nhận ra (chốt phép đổi tên, như §27).
+      c28_cap=""; c28_ncap=0
+      for _k in "${!c28_D[@]}"; do
+        if [ -n "${c28_S["$_k"]+x}" ] && [ -n "${c28_R["$_k"]+x}" ]; then c28_ncap=$((c28_ncap+1)); c28_cap="$_k"; fi
+      done
+      # CANARY 2 — phép so phải BẮT một thư mục bịa (đủ hai vi phạm) và THA một thư mục có thật khớp cả ba tập.
+      if [ "$c28_ncap" -eq 0 ]; then
+        bad "§28 khớp được 0 thư mục với cả spec lẫn hàng bảng — phép đổi tên hỏng, mục đang xanh rỗng"
+      elif [ "$(so28 zz-khong-co-that | grep -c .)" -ne 2 ]; then
+        bad "§28 canary trượt — phép so không bắt đủ hai vi phạm của một thư mục bịa"
+      elif [ -n "$(so28 "$c28_cap")" ]; then
+        bad "§28 canary trượt — phép so báo sai cho thư mục có thật khớp cả spec lẫn hàng bảng ($c28_cap)"
+      else
+        c28_ndir=${#c28_D[@]}
+        # Bảng loại không được mục ruỗng.
+        for _k in "${!c28_L[@]}"; do
+          [ -n "${c28_D["$_k"]+x}" ] || bad "bảng loại của $C28_MD nêu thư mục \`$_k\` không còn dưới $C28_DIR — gỡ dòng"
+          _p="${c28_L["$_k"]}"
+          { [ -n "${c28_S["$_p"]+x}" ] && [ -n "${c28_R["$_p"]+x}" ]; } \
+            || bad "bảng loại của $C28_MD: \`$_k\` thuộc \`$_p\` mà \`$_p\` thiếu spec sống hoặc hàng §3.2"
+        done
+        _lines _a "$(printf '%s\n' "${!c28_D[@]}" | LC_ALL=C sort)"
+        while IFS= read -r _l; do [ -n "$_l" ] && bad "$_l"; done < <(so28 "${_a[@]}")
+        [ "$NBAD" -eq "$c28_nb" ] && ok "$c28_ndir thư mục component đều có spec sống và hàng §3.2, trừ ${#c28_L[@]} thư mục thành phần con/host ở bảng loại (canary sống; $c28_ncap thư mục khớp cả ba tập)"
+      fi
+    fi
+  fi
+fi
+
+# ================================================================ §29
+section "§29 Mỗi spec sống ở Components/ có đúng một dòng Mốc nguồn (miễn 📐 và kind: lich-su)"
+# Dòng mốc nguồn: một dòng mở bằng `**Mốc nguồn:**` — khuôn ở docs/Design/CLAUDE.md §6, định nghĩa gốc ở đó. Lệnh liệt kê
+# cùng ý nghĩa ở §6 đó chỉ xét spec mang 🚧/✅; mục này xét MỌI spec sống không mang 📐, nên spec thiếu nhãn cũng bị bắt.
+#   - spec lịch sử = `kind: lich-su` ở 8 dòng đầu;
+#   - nhãn cấp tệp = dòng ĐẦU TIÊN mở bằng 📐, 🚧 hoặc ✅ (cùng phép đọc ở COMPONENTS.md mục *Trạng thái thi công đọc ở đâu*);
+#   - số dòng mốc khác 1 là lỗi: 0 là thiếu, ≥2 là hai nguồn.
+# 🛑 LC_ALL=C — awk dưới locale UTF-8 của Git Bash không khớp được 📐 (xem §27).
+c29_awk='
+  function flush() {
+    if (ten == "") return
+    if (lichsu) nls++
+    else if (nhan == "📐") nmien++
+    else { nsong++; if (moc != 1) printf "BAD %s — %d dòng mở bằng **Mốc nguồn:** (cần đúng 1), nhãn cấp tệp: %s\n", ten, moc, (nhan == "" ? "không có" : nhan) }
+  }
+  FNR == 1 { flush(); ten = FILENAME; lichsu = 0; nhan = ""; moc = 0 }
+  FNR <= 8 && /^kind: lich-su[ \t\r]*$/ { lichsu = 1 }
+  nhan == "" && /^(📐|🚧|✅) / { nhan = substr($0, 1, index($0, " ") - 1) }
+  /^\*\*Mốc nguồn:\*\*/ { moc++ }
+  END { flush(); printf "TONG %d %d %d\n", nsong + 0, nmien + 0, nls + 0 }'
+# CANARY kép — cùng chương trình awk trên hai tệp dựng sẵn: (a) spec 🚧 có đúng một dòng mốc → không lỗi; (b) spec 🚧
+# không có dòng mốc → đúng một lỗi, VÀ spec 📐 không có dòng mốc → không lỗi (miễn nhãn nhận ra được).
+c29_t="${TMPDIR:-/tmp}/c29.$$"; mkdir -p "$c29_t" 2>/dev/null
+printf -- '---\nkind: luat\n---\n\n# A\n\n🚧 **x**\n\n**Mốc nguồn:** tự dựng — bản xem trước không có mẫu.\n' > "$c29_t/a.md"
+printf -- '---\nkind: luat\n---\n\n# B\n\n🚧 **x**\n\nkhông có dòng mốc\n' > "$c29_t/b.md"
+printf -- '---\nkind: luat\n---\n\n# C\n\n📐 **x**\n' > "$c29_t/c.md"
+c29_ca=$(LC_ALL=C awk "$c29_awk" "$c29_t/a.md" 2>/dev/null | grep -c '^BAD ')
+c29_cb=$(LC_ALL=C awk "$c29_awk" "$c29_t/b.md" 2>/dev/null | grep -c '^BAD ')
+c29_cc=$(LC_ALL=C awk "$c29_awk" "$c29_t/c.md" 2>/dev/null | grep -c '^BAD ')
+rm -rf "$c29_t" 2>/dev/null
+if [ "$c29_ca" != 0 ] || [ "$c29_cb" != 1 ] || [ "$c29_cc" != 0 ]; then
+  bad "§29 canary hỏng — phép dò cho (có mốc, thiếu mốc, miễn 📐) = ($c29_ca, $c29_cb, $c29_cc) thay vì (0, 1, 0); mọi số bên dưới là giả"
+elif [ ! -d docs/Design/Components ]; then
+  bad "không có docs/Design/Components — mục này không xét được gì"
+else
+  c29_out=$(LC_ALL=C awk "$c29_awk" docs/Design/Components/*.md 2>/dev/null)
+  c29_tong=$(printf '%s\n' "$c29_out" | grep '^TONG ')
+  read -r _ c29_song c29_mien c29_ls <<< "$c29_tong"
+  if [ "${c29_song:-0}" -eq 0 ]; then
+    bad "§29 xét 0 spec sống dưới docs/Design/Components/ — bộ đọc hỏng, mục đang xanh rỗng"
+  else
+    c29_nb=$NBAD
+    while IFS= read -r _l; do
+      [ -n "$_l" ] && bad "${_l#BAD } (khuôn dòng: docs/Design/CLAUDE.md §6)"
+    done < <(printf '%s\n' "$c29_out" | grep '^BAD ')
+    [ "$NBAD" -eq "$c29_nb" ] && ok "$c29_song spec sống đều có đúng một dòng Mốc nguồn ($c29_mien miễn 📐, $c29_ls lịch sử; canary kép sống)"
+  fi
+fi
 
 # ================================================================ kết luận
 printf '\n'

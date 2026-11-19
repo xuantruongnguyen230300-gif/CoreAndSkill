@@ -38,34 +38,45 @@ describe('UnsavedChangesDialogComponent', () => {
     fixture.detectChanges();
   });
 
+  // Hộp là lớp nổi của CDK nằm ngoài cây của component: tìm theo vai trò trên cả tài liệu.
+  const hop = (): HTMLElement | null => document.querySelector<HTMLElement>('[role="alertdialog"]');
+
   function hopDangMo(): boolean {
-    return (fixture.nativeElement as HTMLElement).querySelector('.confirm-dialog') !== null;
+    return hop() !== null;
   }
 
+  async function veXong(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  afterEach(() => fixture.destroy());
+
   it('service chưa hỏi → không vẽ hộp', () => {
-    expect(hopDangMo()).toBeFalse();
+    expect(hopDangMo()).toBe(false);
   });
 
-  it('service đang hỏi (dangHoi true) → hộp hiện ra', () => {
+  it('service đang hỏi (dangHoi true) → hộp hiện ra', async () => {
     service.dangKy(() => true);
     void service.xinRoiTrang();
-    fixture.detectChanges();
+    await veXong();
 
-    expect(hopDangMo()).toBeTrue();
+    expect(hopDangMo()).toBe(true);
   });
 
   it('bấm "Rời đi" trong hộp → gọi xacNhanRoiDi() của service, hộp đóng', async () => {
     service.dangKy(() => true);
     const cho = service.xinRoiTrang();
-    fixture.detectChanges();
+    await veXong();
 
-    const nutXacNhan = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      '.confirm-dialog__hanh-dong .nut--primary',
+    const nutXacNhan = Array.from(hop()?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(
+      (b) => (b.textContent ?? '').trim() === 'chung.roiTrang.xacNhan',
     );
     nutXacNhan?.click();
-    fixture.detectChanges();
+    await veXong();
 
-    expect(await cho).toBeTrue();
-    expect(hopDangMo()).toBeFalse();
+    expect(await cho).toBe(true);
+    expect(hopDangMo()).toBe(false);
   });
 });

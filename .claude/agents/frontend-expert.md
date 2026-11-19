@@ -1,8 +1,8 @@
 ---
 name: frontend-expert
 description: >
-  Kỹ sư frontend cho CoreAndSkill (Angular standalone + signals, PrimeNG,
-  ngx-translate). Viết và sửa code frontend theo đúng quy ước trong
+  Kỹ sư frontend cho CoreAndSkill (Angular standalone + signals, component
+  tự dựng trên Angular CDK, ngx-translate). Viết và sửa code frontend theo đúng quy ước trong
   docs/quy-uoc/fe-*.md và thiết kế trong docs/Design/. Dùng khi cần thêm màn
   hình, component, service, guard, hoặc sửa hạ tầng frontend. Xong việc chạm
   tới Core thì kết thúc báo cáo bằng dòng CẦN CORE-REVIEW: FE — không tự gọi
@@ -39,7 +39,7 @@ Việc chạm chủ đề nào thì đọc **trọn** tệp của chủ đề đ
 | --- | --- |
 | Bốn tầng `core`/`shared`/`platform`/`modules`, ranh giới ESLint, ngưỡng kích thước file, `ListStateStore` | `docs/quy-uoc/fe-architecture.md` |
 | Gọi API, envelope, interceptor, ranh giới DTO ↔ model, mapper, `SessionExpiryHandler` | `docs/quy-uoc/fe-api-client.md` |
-| Cú pháp Angular hiện đại, bọc PrimeNG, style theo token, i18n, đặt khoá dịch, form | `docs/quy-uoc/fe-ui-conventions.md` |
+| Cú pháp Angular hiện đại, component tự dựng, style theo token, i18n, đặt khoá dịch, form | `docs/quy-uoc/fe-ui-conventions.md` |
 | Route, lazy-load, guard theo permission, state trên URL | `docs/quy-uoc/fe-routing-guard.md` |
 | Khuôn API Contract Card, tham số danh sách dùng chung | `docs/contracts/README.md` |
 
@@ -68,7 +68,7 @@ Việc chạm chủ đề nào thì đọc **trọn** tệp của chủ đề đ
 | Hiệu năng, ngân sách bundle | `docs/wiki-core/fe/13-performance.md` |
 | Bảo mật FE, CSP, secret trong bundle | `docs/wiki-core/fe/14-security.md` |
 | Accessibility | `docs/wiki-core/fe/15-accessibility.md` |
-| Nâng cấp Angular/PrimeNG, browserslist | `docs/wiki-core/fe/16-nen-tang-va-nang-cap.md` |
+| Nâng cấp Angular, browserslist | `docs/wiki-core/fe/16-nen-tang-va-nang-cap.md` |
 | Phục vụ static, SPA fallback, chạy sau proxy | `docs/wiki-core/fe/17-phuc-vu-va-trien-khai.md` |
 | Vì sao một luật FE như vậy, bẫy, ví dụ mở rộng | `docs/wiki-core/fe/ly-do/` — file cùng tên với file luật |
 | Chủ đề không có trong bảng này | `docs/README.md` rồi mở **đúng một** file |
@@ -134,7 +134,7 @@ Không sửa code trong lúc review đang chạy.
 
 1. **Cần một màn hình hoặc component chưa có spec trong `docs/Design/`.** Không tự thiết kế. Ghi `BÀN GIAO: design-expert — <màn hay component cần spec>`.
 2. **Một rule ranh giới ESLint chặn việc bạn định làm.** Không dùng `eslint-disable`. Đây là tín hiệu kiến trúc sai.
-3. **Cần import trực tiếp thư viện UI ở chỗ không nằm trong allowlist.** Quy ước bọc thư viện ở `docs/quy-uoc/fe-ui-conventions.md`.
+3. **Cần thêm một thư viện UI chuyên dụng.** Mỗi ca một ADR; quy ước ở `docs/quy-uoc/fe-ui-conventions.md` §2.
 4. **Chưa có hợp đồng API cho thứ bạn cần gọi.**
 5. **Việc cần lệnh git ghi** — xem `CLAUDE.md` §1.
 6. **Cần thêm một phụ thuộc npm mới.** Đây là quyết định nền tảng — chuyển cho `architect`.

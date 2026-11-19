@@ -92,6 +92,9 @@ public class CsvTabularWriterTests
     public void NeutralizeFormula_ExposedForTests_Matches()
     {
         CsvTabularWriter.NeutralizeFormula("=x").ShouldBe("'=x");
+        CsvTabularWriter.NeutralizeFormula("'=x").ShouldBe("''=x");
+        CsvTabularWriter.NeutralizeFormula("'+84").ShouldBe("''+84");
+        CsvTabularWriter.NeutralizeFormula("'abc").ShouldBe("'abc");
         CsvTabularWriter.NeutralizeFormula("x").ShouldBe("x");
         CsvTabularWriter.NeutralizeFormula(string.Empty).ShouldBe(string.Empty);
     }
@@ -268,11 +271,89 @@ public class CsvTabularSourceTests
     public async Task Open_NoHeaderAtAll_IsAFileError(string text)
         => await Should.ThrowAsync<TabularFormatException>(() => OpenAsync(text));
 
+    [Fact]
+    public async Task Open_AnUnnamedColumnInTheMiddle_IsAFileError()
+        => await Should.ThrowAsync<TabularFormatException>(() => OpenAsync("a,,c\n1,2,3\n"));
+
+    // Tiêu đề lặp KHÔNG phải tệp hỏng ở bộ đọc: chỗ gọi nhập báo CORE.IMPORT.COLUMNS_MISMATCH (ADR-0158 quyết định 8).
+    [Fact]
+    public async Task Open_ADuplicatedHeader_IsKeptAsIs_ForTheCallerToReport()
+    {
+        await using var source = await OpenAsync("a,A\n1,2\n");
+
+        source.Headers.ShouldBe(["a", "A"]);
+    }
+
+    // ---- Bảng mã và ký tự công thức (ADR-0158 quyết định 39, 40) --------------------------------
+
+    [Fact]
+    public async Task Open_BytesThatAreNotValidUtf8_AreAFileError_NotReadAsReplacementCharacters()
+    {
+        var bytes = new byte[] { (byte)'a', 10, (byte)'x', 0xE9, 0xFF, 10 }; // 0xE9 0xFF: không phải UTF-8 hợp lệ
+
+        var failure = await Should.ThrowAsync<TabularFormatException>(async () =>
+        {
+            await using var source = await CsvTabularSource.OpenAsync(new MemoryStream(bytes), default);
+            await ReadAllAsync(source);
+        });
+
+        failure.Message.ShouldNotContain("x");
+    }
+
+    [Fact]
+    public async Task Read_AValidUtf8File_WithOrWithoutABom_ReadsVietnameseCorrectly()
+    {
+        await using var withBom = await OpenAsync("Tên\nNguyễn Văn Ân\n", bom: true);
+        await using var withoutBom = await OpenAsync("Tên\nNguyễn Văn Ân\n");
+
+        (await ReadAllAsync(withBom))[0].Values["Tên"].ShouldBe("Nguyễn Văn Ân");
+        (await ReadAllAsync(withoutBom))[0].Values["Tên"].ShouldBe("Nguyễn Văn Ân");
+    }
+
+    // Bộ ghi thêm một `'` phía trước ô bắt đầu bằng ký tự công thức; bộ đọc gỡ ĐÚNG MỘT `'` khi ký tự sau nó thuộc cùng tập.
     [Theory]
-    [InlineData("a,A\n1,2\n", "trùng tên cột, không phân biệt hoa thường")]
-    [InlineData("a,,c\n1,2,3\n", "cột không tên ở giữa")]
-    public async Task Open_AmbiguousHeaders_AreAFileError(string text, string because)
-        => await Should.ThrowAsync<TabularFormatException>(() => OpenAsync(text), because);
+    [InlineData("'=1+1", "=1+1")]
+    [InlineData("'+84901234567", "+84901234567")]
+    [InlineData("'-5", "-5")]
+    [InlineData("'@ten", "@ten")]
+    [InlineData("''=1+1", "'=1+1")]
+    [InlineData("'abc", "'abc")]
+    [InlineData("'", "'")]
+    [InlineData("=1+1", "=1+1")]
+    [InlineData("a'=1", "a'=1")]
+    public async Task Read_AQuoteBeforeAFormulaCharacter_IsRemovedOnce_AnyOtherQuoteIsKept(string cell, string expected)
+    {
+        await using var source = await OpenAsync($"h\n{cell}\n");
+
+        (await ReadAllAsync(source)).Single().Values["h"].ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("=1+1")]
+    [InlineData("+84901234567")]
+    [InlineData("-5")]
+    [InlineData("@ten")]
+    [InlineData("'=đã-có-dấu")]
+    [InlineData("'=x")]
+    [InlineData("''=x")]
+    [InlineData("'+84901234567")]
+    [InlineData("'abc")]
+    [InlineData("'")]
+    public async Task TheWriter_ThenTheReader_ReturnTheOriginalValue_ForEveryFormulaCharacter(string value)
+    {
+        using var output = new MemoryStream();
+        await using (var writer = await CsvTabularWriter.CreateAsync(output, ["h"], default))
+        {
+            await writer.WriteRowAsync([value], default);
+            await writer.CompleteAsync(default);
+        }
+
+        output.Position = 0;
+        await using var source = await CsvTabularSource.OpenAsync(output, default);
+
+        // Khứ hồi không đổi dữ liệu — kể cả giá trị thật bắt đầu bằng `'` rồi ký tự công thức (bộ ghi thêm một `'`, bộ đọc gỡ một).
+        (await ReadAllAsync(source)).Single().Values["h"].ShouldBe(value);
+    }
 
     [Fact]
     public async Task Open_ATrailingEmptyHeaderCell_IsDropped()

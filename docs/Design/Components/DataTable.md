@@ -1,12 +1,26 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # DataTable
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`, hiện thực biến thể `paged` và **không** công tắc nào. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Entry point `table` của NXT thay **cả** `Table` (bảng tĩnh) **lẫn** `DataTable` (lưới bọc PrimeNG): hai component cũ gộp thành một, và PrimeNG gỡ trọn trong lô gỡ PrimeNG. Rút vì được gộp vào component khác, không phải vì spec sai; dựng hay đọc tiếp thì theo [`Table.md`](./Table.md). Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10 — cột *thay cho* của hàng `table` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp — component đã có ở `src/FE` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8. Mã `shared/components/data-table/` (selector `core-table`) đã gỡ 2026-11-16 khi lệnh A của [ADR-0152](../../adr/0152-mo-luot-chuyen-man-ba-danh-sach-sang-datagrid-phan-trang-so-toolbar-chi-hanh-dong-co-be-go-data-table-roi-table-cuoi-luot.md) quyết định 8 trống |
+> | Mọi danh sách phía máy chủ: bảng `core-table` có phân trang, tải thêm | Lưới [`DataGrid.md`](./DataGrid.md) cùng `Toolbar`, `Pagination` — phân trang số, sắp xếp một cột, chọn theo khoá dòng; bảng tĩnh không phải danh sách còn ở [`Table.md`](./Table.md) |
+> | Nền **bọc PrimeNG**, `primeng/table` là nơi duy nhất import lưới dữ liệu | PrimeNG gỡ trọn trong lô gỡ PrimeNG; `Table` tự dựng trên bảng gốc |
+> | `DataTable` là chủ khung một viền, cột hành động dùng chung, vùng báo kết quả, slot nội dung trạng thái | Cả bốn định nghĩa gốc chuyển sang [`Table.md`](./Table.md), giữ nguyên tên mục |
+> | Sáu công tắc `selectable`, `frozen`, `tree`, `grouped`, `expandable`, `summary`; biến thể `scroll` | Chọn dòng và cột cố định có ở `Table`; biến thể `scroll` cùng bốn công tắc còn lại bỏ có chủ đích, chờ duyệt — [`Table.md`](./Table.md) hàng 25–27 của bảng hành vi |
+> | Bảng *Đã có → còn thiếu* và đoạn *Chưa đối chiếu* | Gỡ khỏi bản lưu: chúng khẳng định hiện trạng của mã sắp xoá. Đối chiếu mới nằm ở bảng *Có thật hôm nay* của `Table.md` |
+> | Hợp đồng phân trang của màn danh sách | `Table` giữ `page`, `pageSize`, `totalRecords`, `pageChange`; hình thức dải phân trang ở [`Pagination.md`](./Pagination.md) |
+>
+> Nguồn sống: [`DataGrid.md`](./DataGrid.md), [`Table.md`](./Table.md) và [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 — bảng đối chiếu entry point NXT ↔ component CoreAndSkill.
 
 **Nền:** **bọc PrimeNG**. Theo tiêu chí ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 đây là ca rõ nhất của nhóm "khó": ảo hoá dòng, cột ghim, sắp xếp, phân trang phía máy chủ — vừa nhiều ca biên vừa nhạy hiệu năng.
 
@@ -15,38 +29,6 @@ verified: chua-doi-chieu
 **`DataTable` là chủ hợp đồng phân trang của màn danh sách.** Ở biến thể `paged`, dải phân trang là **phần cấu trúc của lớp bọc** ([`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 5): `DataTable` dùng [`Pagination.md`](./Pagination.md) bên trong và vẽ nó ở **dải đáy, bên trong khung bảng** (§"Khung — khối danh sách liền một viền") — màn **không** tự đặt thêm một `Pagination` nào. Vì vậy `page`, `pageSize`, `totalRecords` và sự kiện đổi trang vào ra qua API của `DataTable` ở mục API; [`Pagination.md`](./Pagination.md) giữ hình thức, trạng thái và accessibility của chính dải đó, không giữ hợp đồng của màn. Hai nơi cùng khai một hợp đồng là cách chúng lệch nhau ([`../../../.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) §5).
 
 **Lớp bọc không import component tự dựng** — luật chiều import giữa hai tầng ở [`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §2.2. Vì vậy nội dung do màn quyết — khối **trống**, khung **đang tải lần đầu**, khối **lỗi** kèm nút "Thử lại" — vào qua input `TemplateRef`: màn ghép [`EmptyState.md`](./EmptyState.md) và [`SkeletonLoader.md`](./SkeletonLoader.md) vào đó. Hợp đồng slot ở mục API. Phần cấu trúc của chính bảng — như nút "Đóng hết" của công tắc `expandable` — do thư viện vẽ, tạo hình bằng token ([`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 5).
-
-## Đã có → còn thiếu
-
-Component: `src/FE/src/app/shared/ui/data-table/data-table.component.ts` — selector `app-data-table`, chữ ký cột `DataColumnDef`, kiểu trạng thái `DataTableViewState`, class gốc `.data-table`.
-
-| Khoản | Đã có | Còn thiếu |
-| --- | --- | --- |
-| Nơi duy nhất import `primeng/table` | Đúng — chú thích đầu file khai vai trò này | Chưa tự kiểm bằng lệnh là không còn chỗ nào khác import |
-| API | `rows`, `columns`, `caption`, `rowKey`, `state`, nhóm phân trang (`totalRecords`, `page`, `pageSize`, `pageSizeOptions`, `paginationAriaLabel`), nhóm sắp xếp (`sortBy`, `sortDescending`), ba slot template, cột hành động (`rowActionsTemplate`, `rowActionsLabel`); output `pageChange`, `sortChange` | — |
-| Ghép `Pagination` bên trong ở chân khung | **Có, và nằm trong viền** (đọc mã 2026-10-08, FE-2): viền `--color-border-strong` + `--radius-lg` nay ở `.data-table` (`data-table.component.scss` § `.data-table`, `overflow: clip`) bao cả dải đầu, vùng cuộn và `.data-table__phan-trang` (vạch `--color-border-subtle` phía trên); `<app-pagination>` chỉ vẽ khi `totalRecords() > 0` và nhận `loading` theo `state()`. Ca `một viền bao cả dải đầu, vùng cuộn và dải phân trang; các dải trong không tự vẽ viền ngoài` (`data-table.khung.spec.ts`; người soạn chưa chạy test) | Giữ nguyên |
-| Chỗ cắm nội dung đầu khung (chốt 2026-10-08) | **Có** (đọc mã 2026-10-08, FE-2): `data-table.component.html` chuỗi `<div class="data-table__dau"><ng-content select="[dataTableTop]" /></div>`; `.data-table__dau:empty { display: none }` và vạch `--color-border-subtle` dưới chỉ khi có nội dung. Ba màn danh sách đặt `Toolbar` `placement="attached"` vào đó. Ca `slot [dataTableTop] có nội dung → dải đầu + vạch ngăn; trống → không vẽ dải lẫn vạch` | Giữ nguyên |
-| Vùng cuộn dọc lấp chiều cao, `th` dính đỉnh (chốt 2026-10-08) | **Có** (đọc mã 2026-10-08, FE-2): `data-table.component.scss` — `:host` và `.data-table` là cột flex `flex: 1 1 0px`; `.data-table__than` có `min-height: var(--data-table-scroll-h-floor, auto)` — biến sàn do mixin `man-danh-sach` (`src/FE/src/styles/_spacing.scss` § `@mixin man-danh-sach`) đặt bằng `var(--data-table-scroll-h-min)` trên host của màn, bảng không nằm trong màn gọi mixin thì sàn là `auto` (đọc lại 2026-10-08, sau lượt sửa cùng ngày); `.data-table__khung` là vùng cuộn duy nhất (`overflow: auto`); `th` khai `position: sticky; top: 0` với `z-index: var(--z-sticky)`. Token `--data-table-scroll-h-min` khai ở `src/FE/src/styles/_spacing.scss`; mixin `man-danh-sach` cho màn gọi. Ca `khung lấp chiều cao vùng chứa; CHỈ vùng cuộn cuộn dọc (trang không tràn)`, `vùng chứa thấp hơn sàn → vùng cuộn giữ sàn…`, `tiêu đề cột dính đỉnh vùng cuộn…` (`data-table.khung.spec.ts`; người soạn chưa chạy test) | Hình thức thật chưa đo trên trình duyệt |
-| Cột hành động dùng chung — `rowActionsTemplate`, `rowActionsLabel` (chốt 2026-10-08) | **Có** (đọc mã 2026-10-08, FE-2): `data-table.component.ts` khai `rowActionsTemplate`, `rowActionsLabel`, kiểu ngữ cảnh `RowActionsContext` (`$implicit`, `compact`); có template mà thiếu nhãn thì ném lỗi (`DataTable: rowActionsLabel bắt buộc…`). `data-table.component.html` vẽ `<th class="data-table__o-hanh-dong">` mang `<span class="sr-only">` và một `<td>` mỗi dòng. `data-table.component.scss` § `.data-table__o-hanh-dong` ghim mép phải (`position: sticky; right: 0`), nền đặc; § `.data-table__hanh-dong` ẩn bằng `opacity: 0` (không `display: none`), hiện khi `:focus-within`, `:has([aria-expanded='true'])`, `@media (hover: hover)` rê dòng, và luôn hiện khi `(hover: none)` hoặc dưới `$bp-xs`; `compact` đổi theo `matchMedia` dưới `$bp-xs`. Cả ba màn danh sách Core truyền `[rowActionsTemplate]` (`danh-sach-nguoi-dung.page.html`, `danh-sach-vai-tro.page.html`, `danh-sach-don-vi.page.html`). Ca ở khối `describe('DataTableComponent — cột hành động dùng chung (rowActionsTemplate)'` trong `data-table.khung.spec.ts` — luôn là cột cuối, thiếu nhãn ném lỗi, ghim phải, nghỉ ẩn bằng opacity vẫn trong thứ tự Tab, không transition, `:focus-within` hiện, `aria-expanded="true"` giữ hiện, `compact` theo truy vấn (người soạn chưa chạy test) | Hình thức thật (bề rộng cột, nền đặc ở mọi trạng thái hover) **chưa đo trên trình duyệt**. Dạng thẻ dưới `$bp-xs` của chính bảng chưa soát |
-| Biến thể `paged` | Có, là hình dạng duy nhất dựng | — |
-| Biến thể `scroll` | — | Chưa dựng. Không có input `variant` nào |
-| Sáu công tắc (`selectable`, `frozen`, `tree`, `grouped`, `expandable`, `summary`) | — | **Chưa dựng cái nào.** Chú thích component khai không màn nào cần. Toàn bộ mục §Lưới cây và §Dòng tổng của spec vì thế chưa có gì để đối chiếu |
-| Sắp xếp | Có: `th` sắp xếp được bọc một `<button>` thật, `aria-sort` tính đúng ba giá trị, đổi cột thì về `ascending` trước; icon đổi theo `pi-sort-alt` / `pi-sort-amount-up-alt` / `pi-sort-amount-down` (`data-table.component.html` § `[class.pi-sort-amount-up-alt]`) — khớp bảng [`../Icons.md`](../Icons.md) §5, đối chiếu 2026-09-22 | — |
-| `scope="col"` trên mọi `th` | Có | — |
-| Tên truy cập của bảng cho trình đọc màn hình | Có (đối chiếu 2026-09-22) — `data-table.component.ts` § `ptBang` dựng `{ table: { 'aria-label': … } }` từ input `caption` và truyền vào `p-table` qua § `[pt]="ptBang()"`, nên `aria-label` nằm **thẳng trên `<table>`**. Slot `#caption` không còn dùng: chú thích trong `data-table.component.ts` ghi lý do — bản PrimeNG đang cài chiếu slot đó vào một `div` **ngoài** `<table>`, một `<caption>` đặt ở đó không thuộc bảng. Vùng cuộn bao ngoài vẫn có tên riêng (`role="region"` + `aria-label`) | — (đủ theo dòng "Tên truy cập của bảng" ở §Accessibility) |
-| Khung cuộn nhận được focus | Có, `tabindex="0"` + `role="region"` + `aria-label` — đúng khuôn cho vùng cuộn ngang | — |
-| `aria-busy` khi đang tải | Có, trên `p-table` | — |
-| Vùng báo kết quả (chốt 2026-10-08) | **Có** (đọc mã 2026-10-08): `data-table.component.html` chuỗi `<div class="sr-only" role="status">`, đặt ngoài mọi nhánh `@if` — có mặt từ lần vẽ đầu, kể cả khi tổng bằng 0. Câu tính ở `data-table.component.ts` § `cauKetQua` (`linkedSignal`): `'loading'` giữ câu cũ; `'error'` → `chung.bang.khongTaiDuoc`; `'empty'` / `'empty-filtered'` → `chung.bang.khongCoKetQua`; `'idle'` → `chung.bang.ketQua` với `tu` / `den` / `tong` tính từ `page`, `pageSize`, `totalRecords`. `src/FE/public/i18n/vi.json` nhóm `chung.bang` có đủ ba khoá, câu khớp bảng câu ở §Accessibility. `aria-live` đã gỡ khỏi `Pagination` ([`Pagination.md`](./Pagination.md) bảng đầu tệp). Ca ở khối `describe('DataTableComponent — vùng báo kết quả'` trong `data-table.component.spec.ts`: có mặt từ lần vẽ đầu, ba nhánh câu, giữ câu khi `'loading'`, `dải Pagination bên trong không còn aria-live` (người soạn chưa chạy test). Luật "màn và component khác không đặt vùng báo kết quả" kiểm bằng lệnh `grep -rn 'aria-live\|role="status"' src/FE/src/app --include=*.html` — PASS khi không dòng nào thuộc màn danh sách, `Toolbar`, `FilterPanel`, `FilterChip`, `EmptyState`; chạy 2026-10-08: PASS | Trình đọc màn hình thật đọc ra sao **chưa nghe thử** |
-| Ba trạng thái rỗng/lỗi/tải đi qua slot | Có, đúng luật spec: một `#emptymessage` duy nhất phân nhánh `loadingTemplate` / `errorTemplate` / `emptyTemplate`, và slot trống nhận `state()` làm ngữ cảnh nên màn phân biệt được `'empty'` với `'empty-filtered'` | — |
-| Tiêu đề cột giữ nguyên khi lỗi/rỗng | Có — `#header` luôn vẽ, ba trạng thái chỉ thay phần thân | — |
-| Hai ca `loading` | Phân biệt đúng ở mức logic: `dangTai` (lần đầu, chưa có dòng) dùng `loadingTemplate`; `dangTaiLai` (đã có dòng) chỉ gắn class `--tai-lai` để giữ nguyên dữ liệu cũ | Chưa kiểm `.data-table__khung--tai-lai` có thật sự phủ `--color-scrim` + spinner và khoá thao tác như §Trạng thái đòi — mới thấy tên class, chưa soát nội dung quy tắc |
-| Ẩn cột ở màn hẹp | `DataColumnDef` khai `hideBelow` và `priority`; template phát `[attr.data-priority]` lên `th` và `td` | ⚠️ **Không có tác dụng.** Không có quy tắc CSS nào đọc `data-priority` trong toàn bộ `src/FE`, và `hideBelow` **không được đọc ở đâu cả** — kể cả trong template. Chú thích component khai việc này "xử lý bằng CSS thuần", nhưng phần CSS đó chưa tồn tại. Đây **không** phải khoảng trống lý thuyết: `danh-sach-nguoi-dung.page.ts` đã khai `hideBelow: 'md'` và `hideBelow: 'sm'` cho hai cột thật, và hai cột đó hiện **không** ẩn ở màn hẹp |
-| `width` và `align` của cột | `width` gắn qua `[style.width]`; `align: 'end'` gắn class `.data-table__o--end` | — |
-| §Token dùng — `--dur-fast` | Có (đối chiếu 2026-10-06, chỉ đọc mã) — chuyển tiếp màu đi qua **một** khoá semantic: `src/FE/src/app/core/theme/prime-preset.ts` chuỗi `transitionDuration: 'var(--dur-fast)',` (ADR-0073, [`../../adr/0073-token-thoi-luong-noi-o-mot-khoa-semantic-nhom-b-di-bang-hang-so-co-ten.md`](../../adr/0073-token-thoi-luong-noi-o-mot-khoa-semantic-nhom-b-di-bang-hang-so-co-ten.md)). Sub-preset của component trỏ về `{transition.duration}` hoặc `{form.field.transition.duration}`, nhánh sau cũng đổ về khoá này. Không khai biến riêng từng component — phương án đó đã bị ADR-0073 loại | Giá trị thật `120ms` trên trình duyệt **chưa đo**; mới đối chiếu mã |
-| Chuyển động **không** tới được bằng token — nhưng chưa dùng tới (đối chiếu 2026-09-23) | `primeng/table` còn một hoạt ảnh ghi cứng, không qua input nào: khối `animations:` của `ColumnFilter` § `animate('.12s cubic-bezier(0, 0, 0.2, 1)')` vào và § `animate('.1s linear'` ra. Hai con số đó là literal trong mã thư viện | ✅ **Không phải lỗi đang hoạt động.** Chúng thuộc lớp nổi lọc-theo-cột, mà lớp bọc Core không dựng: không chỗ nào trong `shared/ui/data-table/` dùng `p-columnFilter`, và spec cũng không khai tính năng lọc theo cột. Ghi ở đây để lần sau ai mở tính năng đó thì biết trước là thời lượng của nó **không đặt được** |
-| `rowKey` | Có (đối chiếu 2026-09-24) — dòng track theo khoá: `data-table.component.html` § `[rowTrackBy]="khoaHang"` truyền hàm `data-table.component.ts` § `khoaHang` (đọc trường `rowKey()` của dòng) vào `p-table`, thay mặc định track theo tham chiếu của thư viện; § `[dataKey]="rowKey()"` dùng cùng khoá. Ca kiểm trong `data-table.component.spec.ts`: § `tải lại trả object MỚI cùng khoá` (mọi `<tr>` giữ nguyên phần tử, nút đang focus giữ focus) và § `xoá một dòng rồi tải lại` (track theo khoá, không theo vị trí) | — |
-
-Chưa đối chiếu — **lỗ mù lớn của file này**: toàn bộ hình thức ở §Trạng thái (`default` nền dòng và vạch ngăn, `th` nền `--color-surface-2` dính đỉnh, `hover`, `focus-visible` với `outline-offset` âm, dòng `active`, dòng `disabled`) chưa soát — phần lớn đến từ sub-preset `table` của PrimeNG, và tôi mới mở SCSS của component chứ chưa mở preset. Cũng chưa đối chiếu §Responsive, §Accessibility ngoài các khoản ghi ở bảng, và mọi luật thuộc các công tắc chưa dựng.
 
 ---
 
@@ -60,7 +42,7 @@ Hiển thị một tập bản ghi lớn với phân trang, sắp xếp và ch�
 | --- | --- |
 | Danh sách bản ghi từ máy chủ, có phân trang | 🛑 Bảng tĩnh vài dòng, không phân trang, không sắp xếp → [`Table.md`](./Table.md). Kéo cả lưới dữ liệu vào chỉ để hiện năm dòng là trả giá hiệu năng cho không |
 | Danh sách cần sắp xếp theo cột | 🛑 Danh sách không phải dạng bảng (thẻ, dòng thời gian) → dựng bằng [`Card.md`](./Card.md) |
-| Danh sách cần chọn nhiều dòng để thao tác hàng loạt | 🛑 Ma trận tick quyền — dùng [`Table.md`](./Table.md) + [`Check.md`](./Check.md), vì nó không phân trang và mọi ô đều tương tác |
+| Danh sách cần chọn nhiều dòng để thao tác hàng loạt | 🛑 Ma trận tick quyền — dùng [`Table.md`](./Table.md) + [`Checkbox.md`](./Checkbox.md), vì nó không phân trang và mọi ô đều tương tác |
 | Bảng cần ghim cột đầu khi cuộn ngang | 🛑 So sánh hai bản ghi cạnh nhau → bố cục riêng của màn |
 
 ## Biến thể
@@ -91,10 +73,10 @@ Sáu **công tắc** cộng thêm vào, kết hợp được với cả hai bi�
 
 | Câu hỏi | Quyết định |
 | --- | --- |
-| Thụt lề mỗi cấp | `--tree-indent` ([`../DESIGN.md`](../DESIGN.md) §6.1). Cùng giá trị với [`TreeSelect.md`](./TreeSelect.md), để hai chỗ hiện cùng một cây trông giống nhau |
+| Thụt lề mỗi cấp | `--tree-indent` ([`../DESIGN.md`](../DESIGN.md) §6.1). Token này cũng là bậc thụt lề của ô chọn dạng cây ở [`../DESIGN.md`](../DESIGN.md) §6.1 — ô đó chờ thiết kế bên NXT, nên hiện chỉ lưới cha–con dùng nó |
 | Nút xoè đặt đâu | Trước nội dung ô đầu. **Nút lá vẫn chiếm chỗ đúng bằng nút xoè** (`visibility: hidden`, không phải `display: none`) — bỏ hẳn chỗ thì nhãn của lá lệch trái so với nhãn của cha cùng cấp, và mắt đọc thành hai cấp khác nhau |
 | Đường nối dọc | Có, một vạch `--color-border-subtle` mỗi cấp. Từ cấp ba trở lên, không có nó thì không đếm được mình đang ở nhánh nào. Dùng bậc `subtle` vì nó là vạch **bên trong** một bề mặt |
-| Chọn cha có kéo theo con | Có, và cha thành nửa chọn khi con chọn một phần — dùng lại trạng thái `indeterminate` của [`Check.md`](./Check.md). 🛑 Gửi lên máy chủ **cha** hay **danh sách con** là quyết định nghiệp vụ, màn hình phải khai rõ |
+| Chọn cha có kéo theo con | Có, và cha thành nửa chọn khi con chọn một phần — dùng lại trạng thái `indeterminate` của [`Checkbox.md`](./Checkbox.md). 🛑 Gửi lên máy chủ **cha** hay **danh sách con** là quyết định nghiệp vụ, màn hình phải khai rõ |
 | Sắp xếp | **Không phẳng hoá cây.** Chỉ sắp xếp giữa các anh em cùng một cha. Phẳng hoá khi bấm sắp xếp là cách nhanh nhất làm người dùng mất phương hướng |
 | Lọc | **Giữ lại cha không khớp**, hiện mờ, để thấy đường dẫn tới kết quả. Cha giữ vì *đường dẫn*, không vì nó khớp — nên **không tính vào số kết quả** |
 | Phân trang | Theo **nút gốc**, con luôn đi cùng cha. Cắt ngang một nhánh giữa hai trang là vô nghĩa. Chỉ báo phải nói "trên 6 **đơn vị gốc**", không nói "trên 6 bản ghi" |
@@ -142,7 +124,7 @@ Khi bộ lọc đổi mà tổng là tổng toàn bộ kết quả, con số ph�
 
 Khối chi tiết có dải trái `--border-w-accent` màu `--color-brand` để mắt nối nó với dòng cha. **Cho mở nhiều dòng cùng lúc**, kèm nút "Đóng hết" do `DataTable` vẽ trong một dải ngay trên hàng tiêu đề cột. Dải có mặt suốt lúc bật công tắc; nút chỉ bấm được khi có ít nhất một dòng đang mở — dải không hiện ra rồi biến mất theo số dòng mở, để khung bảng không nhảy. Nút mượn hình thức của [`Button.md`](./Button.md) theo [`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 5. Cho mở một dòng thì bảng gọn hơn nhưng mất khả năng đối chiếu hai bản ghi, và đối chiếu đúng là lý do người ta mở chi tiết.
 
-## Khung — khối danh sách liền một viền — định nghĩa gốc
+## Khung — khối danh sách liền một viền
 
 Chốt 2026-10-08 (người dùng): ở màn danh sách, `Toolbar`, bảng và dải phân trang là **một khối** chung một đường viền, không phải ba hộp xếp chồng. Khung đó là của `DataTable`: nó vẽ đường viền ngoài và mọi vạch ngăn giữa các dải; các dải bên trong không vẽ đường nào của riêng mình.
 
@@ -172,7 +154,7 @@ Chốt 2026-10-08 (người dùng): ở màn danh sách, `Toolbar`, bảng và d
 
 **Vì sao khung thuộc `DataTable` chứ không thuộc màn:** màn tự vẽ viền quanh ba component thì mỗi màn vẽ một kiểu — đúng lỗi "một khung bảng định nghĩa hai lần" mà [`../COMPONENTS.md`](../COMPONENTS.md) §1 cấm. `DataTable` đã là chủ của khung bảng và của dải phân trang; thêm một chỗ cắm ở đầu là phần mở rộng nhỏ nhất làm cả khối thành một.
 
-## Cột hành động — hợp đồng dùng chung — định nghĩa gốc
+## Cột hành động — hợp đồng dùng chung
 
 Chốt 2026-10-08 (người dùng). Mọi màn danh sách có thao tác trên **một** dòng dùng đúng một hợp đồng: **lớp bọc lo vị trí và luật hiện/ẩn; màn lo nút nào**, đưa vào qua `rowActionsTemplate` ([`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 5 — lớp bọc quyết *khi nào* và *ở đâu*, màn quyết *hiện gì*). Màn không khai cột hành động như một cột thường trong `columns`, và không tự viết luật ghim hay rê chuột.
 
@@ -278,7 +260,7 @@ Chốt 2026-10-08 (người dùng). Mọi màn danh sách có thao tác trên **
 
 **Vùng cuộn không nhận được focus là lỗi accessibility bị bỏ sót nhiều nhất ở bảng.** Chuột có thanh cuộn, cảm ứng có ngón tay, bàn phím thì **không có gì cả** trừ khi vùng đó nhận được focus.
 
-### Vùng báo kết quả — định nghĩa gốc
+### Vùng báo kết quả
 
 Chốt 2026-10-08 (người dùng): `DataTable` giữ việc đọc to kết quả của danh sách cho trình đọc màn hình, **kể cả khi không có kết quả**. Đây là vùng **duy nhất** báo kết quả của một màn danh sách: dải [`Pagination.md`](./Pagination.md) mà `DataTable` vẽ bên trong, [`FilterPanel.md`](./FilterPanel.md), [`Toolbar.md`](./Toolbar.md), [`FilterChip.md`](./FilterChip.md), [`EmptyState.md`](./EmptyState.md) và màn đều **không** đặt vùng `aria-live` nào cho kết quả — hai vùng cùng báo một kết quả là trình đọc màn hình đọc hai lần.
 

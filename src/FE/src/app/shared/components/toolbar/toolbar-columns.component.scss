@@ -1,0 +1,14 @@
+// Hộp Cài đặt cột — Toolbar.md mục *API* (`columns`, `columnLayout`). Nội dung nằm trong lớp nổi của `core-popover`
+// (dựng ở top layer qua CDK), nên chỉ khai bố cục danh sách; hình của lớp nổi do `Popover` quyết.
+@layer core.components {
+  :host {
+    display: contents;
+  }
+
+  .danh-sach {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-md);
+    min-inline-size: var(--core-size-menu-md);
+  }
+}

@@ -1,5 +1,21 @@
+<!-- Hộp hỏi khai TRƯỚC hai hộp: "Rời khỏi" đóng hộp hỏi và hộp đang mở trong một lượt — hộp hỏi gỡ trước, trả focus về
+     ô của hộp bên dưới, rồi hộp đó gỡ và trả focus về nơi đã mở nó (Dialog.md *Accessibility*). -->
+<!-- Hộp hỏi rời, dùng chung một cờ cho hai hộp (chỉ một hộp mở một lúc): hộp tạo quản trị hỏi bằng câu
+     `chung.roiBieuMau.*` như mọi form tạo (Screens/20); hộp khôi phục GIỮ câu `chung.roiTrang.*`. -->
+@let hoi = cauHoiRoi();
+<core-dialog-confirm
+  [open]="hienThiXacNhanHuy()"
+  severity="ask"
+  [title]="hoi.tieuDe | translate"
+  [message]="hoi.moTa | translate"
+  [confirmLabel]="hoi.xacNhan | translate"
+  [cancelLabel]="hoi.oLai ? (hoi.oLai | translate) : null"
+  (confirmed)="discardConfirmed.emit()"
+  (cancelled)="discardCancelled.emit()"
+/>
+
 <!-- Hộp thoại "Khôi phục quản trị" — Dialog sm (Design/Screens/20-don-vi.md). -->
-<app-dialog
+<core-dialog
   [open]="dangMo() === 'khoi-phuc'"
   size="sm"
   [title]="'donVi.khoiPhuc.tieuDe' | translate: { ten: donVi()?.name ?? '' }"
@@ -9,86 +25,86 @@
   (closed)="closed.emit()"
   (dismissAttempted)="dismissAttempted.emit()"
 >
-  <app-notice-banner severity="info" size="sm">{{
-    'donVi.khoiPhuc.ghiChu' | translate
-  }}</app-notice-banner>
-  @if (loiChung()) {
-    <app-notice-banner severity="danger" size="sm">{{ loiChung() }}</app-notice-banner>
-  }
+  <core-alert tone="info">{{ 'donVi.khoiPhuc.ghiChu' | translate }}</core-alert>
+  <div coreLiveRegion="assertive">
+    @if (loiChung()) {
+      <core-alert tone="danger">{{ loiChung() }}</core-alert>
+    }
+  </div>
   <form
     #formKhoiPhucEl
+    id="hop-khoi-phuc-quan-tri-form"
     [formGroup]="formKhoiPhuc()"
     (ngSubmit)="submittedKhoiPhuc.emit()"
     class="form-grid"
   >
     @let loiTenDangNhapKp = loiTruong().khoiPhuc.userName;
-    <app-form-row
+    <core-form-field
       [label]="'donVi.khoiPhuc.tenDangNhap' | translate"
       [required]="true"
-      controlId="dv-kp-ten-dang-nhap"
       [error]="loiTenDangNhapKp"
     >
-      <app-input
+      <input
+        coreInput
         id="dv-kp-ten-dang-nhap"
         type="text"
         autocomplete="off"
         [formControl]="formKhoiPhuc().controls.userName"
-        [describedBy]="loiTenDangNhapKp !== null ? 'dv-kp-ten-dang-nhap-error' : null"
       />
-    </app-form-row>
+    </core-form-field>
 
     @let loiMkKp = loiTruong().khoiPhuc.tempPassword;
-    <app-form-row
+    <core-temp-password-field
       [label]="'donVi.khoiPhuc.matKhauTam' | translate"
       [required]="true"
-      [hint]="loiMkKp === null ? ('xacThuc.matKhauTam.goiY' | translate) : null"
-      controlId="dv-kp-mk"
+      [hint]="'xacThuc.matKhauTam.goiY' | translate"
       [error]="loiMkKp"
     >
-      <app-input
+      <input
+        coreInput
         id="dv-kp-mk"
         type="password"
         autocomplete="new-password"
         [formControl]="formKhoiPhuc().controls.tempPassword"
-        [describedBy]="loiMkKp !== null ? 'dv-kp-mk-error' : 'dv-kp-mk-hint'"
       />
-    </app-form-row>
+    </core-temp-password-field>
 
     @let loiGoLaiMaKp = loiTruong().khoiPhuc.goLaiMa;
-    <app-form-row
+    <core-form-field
       [label]="'donVi.khoiPhuc.goLaiMa' | translate"
       [required]="true"
-      [hint]="
-        loiGoLaiMaKp === null
-          ? ('donVi.khoiPhuc.goiYGoLaiMa' | translate: { ma: donVi()?.code ?? '' })
-          : null
-      "
-      controlId="dv-kp-go-lai-ma"
+      [hint]="'donVi.khoiPhuc.goiYGoLaiMa' | translate: { ma: donVi()?.code ?? '' }"
       [error]="loiGoLaiMaKp"
     >
-      <app-input
+      <input
+        coreInput
         id="dv-kp-go-lai-ma"
         type="text"
         autocomplete="off"
         [formControl]="formKhoiPhuc().controls.goLaiMa"
-        [describedBy]="loiGoLaiMaKp !== null ? 'dv-kp-go-lai-ma-error' : 'dv-kp-go-lai-ma-hint'"
       />
-    </app-form-row>
+    </core-form-field>
   </form>
-  <div slot="footer">
-    <app-button variant="secondary" (clicked)="closed.emit()">{{
-      'chung.huy' | translate
-    }}</app-button>
-    <app-button variant="primary" [loading]="dangGui()" (clicked)="submittedKhoiPhuc.emit()">{{
-      'donVi.khoiPhuc.xacNhan' | translate
-    }}</app-button>
-  </div>
-</app-dialog>
+  <button coreButton coreDialogFooter (click)="closed.emit()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="hop-khoi-phuc-quan-tri-form"
+    [loading]="dangGui()"
+  >
+    {{ 'donVi.khoiPhuc.xacNhan' | translate }}
+  </button>
+</core-dialog>
 
-<!-- Hộp thoại "Tạo quản trị mới" — Dialog sm (Design/Screens/20-don-vi.md). -->
-<app-dialog
+<!-- Hộp thoại md "Tạo quản trị mới" — Design/Screens/20-don-vi.md, mục *Hộp thoại "Tạo quản trị mới"* (Q2: thay
+     Drawer). Nút chính ở chân nằm ngoài <form>: gắn bằng thuộc tính `form`, nên Enter trong một ô cũng gửi. -->
+<core-dialog
+  size="md"
   [open]="dangMo() === 'tao-quan-tri'"
-  size="sm"
   [title]="'donVi.taoQuanTri.tieuDe' | translate: { ten: donVi()?.name ?? '' }"
   [dirty]="formTaoQuanTri().dirty"
   [loading]="dangGui()"
@@ -96,117 +112,99 @@
   (closed)="closed.emit()"
   (dismissAttempted)="dismissAttempted.emit()"
 >
-  @if (loiChung()) {
-    <app-notice-banner severity="danger" size="sm">{{ loiChung() }}</app-notice-banner>
-  }
+  <div class="hop-quan-tri-don-vi__bao-loi" coreLiveRegion="assertive">
+    @if (loiChung()) {
+      <core-alert tone="danger">{{ loiChung() }}</core-alert>
+    }
+  </div>
   <form
     #formTaoQuanTriEl
+    id="hop-tao-quan-tri-form"
     [formGroup]="formTaoQuanTri()"
     (ngSubmit)="submittedTaoQuanTri.emit()"
     class="form-grid"
   >
     @let loiTenDangNhapTq = loiTruong().taoQuanTri.userName;
-    <app-form-row
+    <core-form-field
       [label]="'donVi.form.tenDangNhap' | translate"
       [required]="true"
-      controlId="dv-tq-ten-dang-nhap"
       [error]="loiTenDangNhapTq"
     >
-      <app-input
+      <input
+        coreInput
         id="dv-tq-ten-dang-nhap"
         type="text"
         autocomplete="off"
         [formControl]="formTaoQuanTri().controls.userName"
-        [describedBy]="loiTenDangNhapTq !== null ? 'dv-tq-ten-dang-nhap-error' : null"
       />
-    </app-form-row>
+    </core-form-field>
 
     @let loiEmailTq = loiTruong().taoQuanTri.email;
-    <app-form-row
-      [label]="'donVi.form.email' | translate"
-      [required]="true"
-      controlId="dv-tq-email"
-      [error]="loiEmailTq"
-    >
-      <app-input
+    <core-form-field [label]="'donVi.form.email' | translate" [required]="true" [error]="loiEmailTq">
+      <input
+        coreInput
         id="dv-tq-email"
         type="text"
         inputmode="email"
         autocomplete="off"
         [formControl]="formTaoQuanTri().controls.email"
-        [describedBy]="loiEmailTq !== null ? 'dv-tq-email-error' : null"
       />
-    </app-form-row>
+    </core-form-field>
 
     @let loiHoTenTq = loiTruong().taoQuanTri.fullName;
-    <app-form-row
-      [label]="'donVi.form.hoTen' | translate"
-      [required]="true"
-      controlId="dv-tq-ho-ten"
-      [error]="loiHoTenTq"
-    >
-      <app-input
+    <core-form-field [label]="'donVi.form.hoTen' | translate" [required]="true" [error]="loiHoTenTq">
+      <input
+        coreInput
         id="dv-tq-ho-ten"
         type="text"
         [formControl]="formTaoQuanTri().controls.fullName"
-        [describedBy]="loiHoTenTq !== null ? 'dv-tq-ho-ten-error' : null"
       />
-    </app-form-row>
+    </core-form-field>
 
     @let loiMkTq = loiTruong().taoQuanTri.tempPassword;
-    <app-form-row
+    <core-temp-password-field
       [label]="'donVi.form.matKhauTam' | translate"
       [required]="true"
-      [hint]="loiMkTq === null ? ('xacThuc.matKhauTam.goiY' | translate) : null"
-      controlId="dv-tq-mk"
+      [hint]="'xacThuc.matKhauTam.goiY' | translate"
       [error]="loiMkTq"
     >
-      <app-input
+      <input
+        coreInput
         id="dv-tq-mk"
         type="password"
         autocomplete="new-password"
         [formControl]="formTaoQuanTri().controls.tempPassword"
-        [describedBy]="loiMkTq !== null ? 'dv-tq-mk-error' : 'dv-tq-mk-hint'"
       />
-    </app-form-row>
+    </core-temp-password-field>
 
     @let loiGoLaiMaTq = loiTruong().taoQuanTri.goLaiMa;
-    <app-form-row
+    <core-form-field
       [label]="'donVi.khoiPhuc.goLaiMa' | translate"
       [required]="true"
-      [hint]="
-        loiGoLaiMaTq === null
-          ? ('donVi.khoiPhuc.goiYGoLaiMa' | translate: { ma: donVi()?.code ?? '' })
-          : null
-      "
-      controlId="dv-tq-go-lai-ma"
+      [hint]="'donVi.khoiPhuc.goiYGoLaiMa' | translate: { ma: donVi()?.code ?? '' }"
       [error]="loiGoLaiMaTq"
     >
-      <app-input
+      <input
+        coreInput
         id="dv-tq-go-lai-ma"
         type="text"
         autocomplete="off"
         [formControl]="formTaoQuanTri().controls.goLaiMa"
-        [describedBy]="loiGoLaiMaTq !== null ? 'dv-tq-go-lai-ma-error' : 'dv-tq-go-lai-ma-hint'"
       />
-    </app-form-row>
+    </core-form-field>
   </form>
-  <div slot="footer">
-    <app-button variant="secondary" (clicked)="closed.emit()">{{
-      'chung.huy' | translate
-    }}</app-button>
-    <app-button variant="primary" [loading]="dangGui()" (clicked)="submittedTaoQuanTri.emit()">{{
-      'donVi.taoQuanTri.xacNhan' | translate
-    }}</app-button>
-  </div>
-</app-dialog>
-
-<app-confirm-dialog
-  [open]="hienThiXacNhanHuy()"
-  severity="ask"
-  [title]="'chung.roiTrang.tieuDe' | translate"
-  [message]="'chung.roiTrang.moTa' | translate"
-  [confirmLabel]="'chung.roiTrang.xacNhan' | translate"
-  (confirmed)="discardConfirmed.emit()"
-  (cancelled)="discardCancelled.emit()"
-/>
+  <!-- Chân hộp (Dialog.md *Biến thể*): Huỷ TRƯỚC, nút chính SAU, dồn phải. -->
+  <button coreButton coreDialogFooter (click)="huyTaoQuanTri()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="hop-tao-quan-tri-form"
+    [loading]="dangGui()"
+  >
+    {{ 'donVi.taoQuanTri.xacNhan' | translate }}
+  </button>
+</core-dialog>

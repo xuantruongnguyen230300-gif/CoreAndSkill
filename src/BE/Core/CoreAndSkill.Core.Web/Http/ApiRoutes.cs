@@ -26,6 +26,8 @@ internal static class CoreRoutes
     public const string Antiforgery = CoreV1 + "/antiforgery";
     public const string AntiforgeryToken = "token";
 
+    public const string AuditLogs = CoreV1 + "/audit-logs";
+
     public const string Auth = CoreV1 + "/auth";
     public const string AuthMe = "me";
     public const string AuthLogout = "logout";
@@ -35,9 +37,9 @@ internal static class CoreRoutes
     public const string Diagnostics = CoreV1 + "/diagnostics";
     public const string Files = CoreV1 + "/files";
     public const string Jobs = CoreV1 + "/jobs";
+    public const string ListViews = CoreV1 + "/list-views";
     public const string Meta = CoreV1 + "/meta";
     public const string Notifications = CoreV1 + "/notifications";
-    public const string Permissions = CoreV1 + "/permissions";
     public const string Profile = CoreV1 + "/profile";
     public const string Roles = CoreV1 + "/roles";
     public const string SystemTenants = CoreV1 + "/system/tenants";

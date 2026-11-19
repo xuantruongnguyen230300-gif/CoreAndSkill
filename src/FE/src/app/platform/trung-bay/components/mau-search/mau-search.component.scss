@@ -1,0 +1,7 @@
+// Dòng kết quả dưới ô tìm tương tác. Chỉ đọc token ngữ nghĩa (ADR-0133).
+.ket-qua {
+  margin-block-start: var(--core-space-gap-xs);
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

@@ -1,0 +1,59 @@
+<core-dialog-layout
+  [title]="cauHinh.title"
+  [description]="cauHinh.message"
+  [tone]="cauHinh.tone ?? 'info'"
+  [closable]="false"
+>
+  @if (cauHinh.details) {
+    <div class="core-dialog__disclosure">
+      <button
+        coreButton
+        variant="ghost"
+        type="button"
+        class="core-dialog__details-toggle"
+        [id]="idChiTiet + '-nut'"
+        [attr.aria-expanded]="moChiTiet()"
+        [attr.aria-controls]="idChiTiet"
+        (click)="moChiTiet.set(!moChiTiet())"
+      >
+        <core-icon
+          name="slim-arrow-right"
+          class="core-dialog__details-chevron"
+          [attr.data-expanded]="moChiTiet() || null"
+        />
+        {{ cauHinh.detailsLabel ?? ('chung.xemChiTiet' | translate) }}
+      </button>
+      <!-- Vùng giữ khoảng trắng (pre-wrap): chữ gán qua textContent để định dạng template không chèn dòng trống. -->
+      <div
+        class="core-dialog__details"
+        role="region"
+        tabindex="0"
+        [id]="idChiTiet"
+        [attr.aria-labelledby]="idChiTiet + '-nut'"
+        [hidden]="!moChiTiet()"
+        [textContent]="cauHinh.details"
+      ></div>
+    </div>
+  }
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button
+      coreButton
+      type="button"
+      data-autofocus
+      [variant]="chiMotNutCanhBao ? 'primary' : 'secondary'"
+      (click)="dong()"
+    >
+      {{ cauHinh.closeLabel ?? ((chiMotNutCanhBao ? 'chung.daHieu' : 'chung.dong') | translate) }}
+    </button>
+    @for (hd of hanhDongNguoc; track hd.id; let chinh = $last) {
+      <button
+        coreButton
+        type="button"
+        [variant]="chinh ? 'primary' : 'secondary'"
+        (click)="ref.close(hd.id)"
+      >
+        {{ hd.label }}
+      </button>
+    }
+  </ng-container>
+</core-dialog-layout>

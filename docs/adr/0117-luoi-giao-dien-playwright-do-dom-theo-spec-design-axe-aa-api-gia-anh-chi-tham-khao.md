@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0117 — FE có lưới chặn lỗi giao diện bằng Playwright: đo DOM và bố cục theo spec `docs/Design/`, quét axe WCAG A/AA, API giả mang kiểu DTO; ảnh chụp chỉ để tham khảo, không so, không commit; chạy trong `frontend-gate`, đỏ là không hợp nhất
 
-> **Trạng thái:** Đã chấp nhận (2026-10-06)
+> **Trạng thái:** Đã chấp nhận (2026-10-06) · Bổ sung bởi [ADR-0139](0139-fiori-1-154-tren-nxt-chep-nguyen-ma-nxt-bang-cong-cu-tat-dinh-tep-sinh-cam-sua-tay-bo-do-hai-tang-so-nxt-va-fiori.md) (2026-11-11)
 
 ## Bối cảnh
 

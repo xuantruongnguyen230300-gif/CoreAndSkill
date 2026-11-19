@@ -1,0 +1,41 @@
+// Chip chỉ đọc (Design/Components/Filter.md, mục Chip chỉ đọc của Filter): cùng viên thuốc, cùng chiều cao và khuôn
+// chữ với chip gỡ được (`--core-filter-chip-*`), không nút gỡ; chữ phụ để phân biệt với chip tương tác.
+@layer core.components {
+  :host {
+    display: contents;
+  }
+
+  .chip-khoa__chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    block-size: var(--core-filter-chip-height, 1.5rem);
+    padding-inline: var(--core-space-inset-sm);
+    overflow: hidden;
+    border-radius: var(--core-filter-chip-radius, var(--core-radius-pill));
+    background: var(--core-filter-chip-bg, var(--core-color-bg-subtle));
+    color: var(--core-color-text-subtle);
+    font-family: var(--core-font-family-sans);
+    font-size: var(--core-typography-label-xs-size);
+    font-weight: var(--core-typography-label-xs-weight);
+    line-height: var(--core-typography-leading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    // Thứ cố định, không phải thứ hỏng: con trỏ mặc định, không `not-allowed` (Filter.md trạng thái `hover`).
+    cursor: default;
+  }
+
+  // Một điểm dừng Tab: vòng focus vẽ bên trong chip, không khoảng hở (Filter.md trạng thái `focus-visible`).
+  .chip-khoa__chip:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
+  }
+
+  @media (forced-colors: active) {
+    .chip-khoa__chip {
+      outline: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

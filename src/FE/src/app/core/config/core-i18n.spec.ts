@@ -9,7 +9,7 @@ import localeVi from '@angular/common/locales/vi';
 import { Component, LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { CORE_I18N, provideCoreI18n } from './core-i18n';
+import { CORE_I18N, injectCoreLocale, provideCoreI18n } from './core-i18n';
 
 /**
  * Luật F36 / ADR-0063 — `LOCALE_ID` và dữ liệu locale của pipe đến từ CHÍNH seam `CORE_I18N`.
@@ -47,6 +47,27 @@ describe('provideCoreI18n — LOCALE_ID và dữ liệu locale', () => {
 
     expect(TestBed.inject(LOCALE_ID)).toBe('fr');
     expect(TestBed.inject(CORE_I18N).defaultLanguage).toBe('fr');
+  });
+
+  it('injectCoreLocale trả ĐÚNG mã mà seam cấp — để code ngoài seam khỏi nêu token cấp nó (F36)', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideCoreI18n({
+          languages: [
+            {
+              code: 'fr',
+              nativeName: 'Français',
+              dateTimeFormat: 'dd/MM/y HH:mm',
+              localeData: localeFr,
+            },
+          ],
+          defaultLanguage: 'fr',
+          sources: [],
+        }),
+      ],
+    });
+    expect(TestBed.runInInjectionContext(() => injectCoreLocale())).toBe('fr');
   });
 
   it('đăng ký dữ liệu locale cho MỌI ngôn ngữ khai trong seam, không riêng ngôn ngữ mặc định', () => {
@@ -149,7 +170,9 @@ describe('provideCoreI18n — khuôn ngày giờ', () => {
       ],
     });
 
-    expect(TestBed.inject(DATE_PIPE_DEFAULT_OPTIONS)).toEqual({ dateFormat: 'dd/MM/y HH:mm' });
+    expect(TestBed.inject(DATE_PIPE_DEFAULT_OPTIONS)).toStrictEqual({
+      dateFormat: 'dd/MM/y HH:mm',
+    });
   });
 
   it('`{{ t | date }}` không đối số ra khuôn của vi khi mặc định là vi', () => {
@@ -163,6 +186,12 @@ describe('provideCoreI18n — khuôn ngày giờ', () => {
   it('phép thử có nghĩa: không có khuôn từ seam thì pipe ra khuôn mặc định của locale, khác hẳn', () => {
     // Chốt chống "xanh rỗng" — nếu pipe bỏ qua DATE_PIPE_DEFAULT_OPTIONS thì hai ca trên đã xanh
     // vì lý do khác; ở đây chứng minh khuôn rơi về 'mediumDate' của locale là chuỗi KHÁC.
+    //
+    // Ca này KHÔNG dựng TestBed với provideCoreI18n nên không ai đăng ký locale `vi` hộ: tự đăng ký.
+    // Trước đây nó chỉ xanh khi một ca khác trong tệp đã đăng ký `vi` trước (registerLocaleData ghi
+    // vào bảng toàn cục của Angular, `sequence.shuffle` xáo thứ tự, builder chạy `isolate: false`)
+    // — chạy riêng ca này thì NG0701. Đăng ký lặp lại cùng dữ liệu là vô hại.
+    registerLocaleData(localeVi);
     expect(new DatePipe('vi').transform('2026-09-10T03:12:44Z', undefined, 'UTC')).toBe(
       '10 thg 9, 2026',
     );
@@ -171,6 +200,6 @@ describe('provideCoreI18n — khuôn ngày giờ', () => {
   it('defaultLanguage không có mục nào trong languages thì ném lỗi nêu mã đó', () => {
     expect(() =>
       provideCoreI18n({ languages: NGON_NGU, defaultLanguage: 'de', sources: ['/i18n/'] }),
-    ).toThrowError(/'de'/);
+    ).toThrow(/'de'/);
   });
 });

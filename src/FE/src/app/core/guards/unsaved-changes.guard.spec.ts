@@ -64,18 +64,18 @@ describe('unsavedChangesGuard', () => {
 
     const ketQua = chayGuard();
 
-    expect(await ketQua).toBeTrue();
-    expect(service.dangHoi()).toBeFalse();
+    expect(await ketQua).toBe(true);
+    expect(service.dangHoi()).toBe(false);
   });
 
   it('còn thay đổi chưa lưu, chọn "Rời đi" → guard trả true', async () => {
     service.dangKy(() => true);
 
     const cho = chayGuard() as Promise<boolean>;
-    expect(service.dangHoi()).toBeTrue();
+    expect(service.dangHoi()).toBe(true);
     service.xacNhanRoiDi();
 
-    expect(await cho).toBeTrue();
+    expect(await cho).toBe(true);
   });
 
   it('còn thay đổi chưa lưu, chọn "Ở lại" → guard trả false, không rời route', async () => {
@@ -84,7 +84,7 @@ describe('unsavedChangesGuard', () => {
     const cho = chayGuard() as Promise<boolean>;
     service.huy();
 
-    expect(await cho).toBeFalse();
+    expect(await cho).toBe(false);
   });
 
   // Router chạy lại canDeactivate của route đang rời khi một canActivate phía sau trả UrlTree
@@ -93,12 +93,12 @@ describe('unsavedChangesGuard', () => {
     service.dangKy(() => true);
     const cho = chayGuard() as Promise<boolean>;
     service.xacNhanRoiDi();
-    expect(await cho).toBeTrue();
+    expect(await cho).toBe(true);
 
     const lanHai = chayGuard();
 
-    expect(service.dangHoi()).toBeFalse();
-    expect(await ketQuaHoacTreo(lanHai)).toBeTrue();
+    expect(service.dangHoi()).toBe(false);
+    expect(await ketQuaHoacTreo(lanHai)).toBe(true);
   });
 
   // fe-routing-guard.md §8: 401 luôn về màn đăng nhập, kể cả khi form dở. Cùng một điều kiện phủ
@@ -110,21 +110,21 @@ describe('unsavedChangesGuard', () => {
 
     const ketQua = chayGuard();
 
-    expect(service.dangHoi()).toBeFalse();
-    expect(await ketQuaHoacTreo(ketQua)).toBeTrue();
+    expect(service.dangHoi()).toBe(false);
+    expect(await ketQuaHoacTreo(ketQua)).toBe(true);
   });
 
   it('hộp "Rời trang?" đang mở (lượt hỏi trước) mà phiên kết thúc → guard đóng hộp, lượt cũ nhận "ở lại"', async () => {
     service.dangKy(() => true);
     const luotCu = service.xinRoiTrang();
-    expect(service.dangHoi()).toBeTrue();
+    expect(service.dangHoi()).toBe(true);
     daDangNhap.set(false);
 
     const ketQua = chayGuard();
 
-    expect(service.dangHoi()).toBeFalse();
-    expect(await ketQuaHoacTreo(luotCu)).toBeFalse();
-    expect(await ketQuaHoacTreo(ketQua)).toBeTrue();
+    expect(service.dangHoi()).toBe(false);
+    expect(await ketQuaHoacTreo(luotCu)).toBe(false);
+    expect(await ketQuaHoacTreo(ketQua)).toBe(true);
   });
 });
 
@@ -152,6 +152,7 @@ const NGUOI_DUNG_GIA: NguoiDungHienTai = {
   preferredLanguage: 'vi',
   tenantCode: 'SO-GD',
   tenantName: 'Sở Giáo dục',
+  workingTenant: false,
   quyen: [],
 };
 
@@ -231,8 +232,8 @@ describe('unsavedChangesGuard — phiên kết thúc khi form đang dở (Router
     TestBed.inject(SessionExpiryHandler).handle();
     await nhuongNhip();
 
-    expect(router.url.startsWith('/dang-nhap')).withContext(router.url).toBeTrue();
-    expect(thayDoi.dangHoi()).toBeFalse();
+    expect(router.url.startsWith('/dang-nhap'), router.url).toBe(true);
+    expect(thayDoi.dangHoi()).toBe(false);
   });
 
   it('form dirty, tab khác báo hết phiên → tới được /dang-nhap, không mở hộp', async () => {
@@ -245,8 +246,8 @@ describe('unsavedChangesGuard — phiên kết thúc khi form đang dở (Router
     );
     await nhuongNhip();
 
-    expect(router.url.startsWith('/dang-nhap')).withContext(router.url).toBeTrue();
-    expect(thayDoi.dangHoi()).toBeFalse();
+    expect(router.url.startsWith('/dang-nhap'), router.url).toBe(true);
+    expect(thayDoi.dangHoi()).toBe(false);
   });
 });
 
@@ -299,7 +300,7 @@ describe('unsavedChangesGuard — đăng ký chỉ gỡ khi điều hướng xon
     // Karma báo "full page reload".
     nghe = null;
     const addEventListener = window.addEventListener.bind(window);
-    spyOn(window, 'addEventListener').and.callFake(((ten: string, ham: EventListener) => {
+    vi.spyOn(window, 'addEventListener').mockImplementation(((ten: string, ham: EventListener) => {
       if (ten === 'beforeunload') nghe = ham as (e: BeforeUnloadEvent) => void;
       else addEventListener(ten, ham);
     }) as typeof window.addEventListener);
@@ -314,33 +315,33 @@ describe('unsavedChangesGuard — đăng ký chỉ gỡ khi điều hướng xon
   async function roiDiQua(url: string): Promise<boolean> {
     const dieuHuong = router.navigateByUrl(url);
     await nhuongNhip();
-    expect(thayDoi.dangHoi()).withContext('hộp phải mở').toBeTrue();
+    expect(thayDoi.dangHoi(), 'hộp phải mở').toBe(true);
     thayDoi.xacNhanRoiDi();
     return dieuHuong.catch(() => false);
   }
 
   function beforeUnloadBiChan(): boolean {
-    const preventDefault = jasmine.createSpy('preventDefault');
+    const preventDefault = vi.fn();
     nghe?.({ preventDefault, returnValue: undefined } as unknown as BeforeUnloadEvent);
-    return preventDefault.calls.count() > 0;
+    return preventDefault.mock.calls.length > 0;
   }
 
   it('"Rời đi" rồi điều hướng thành công (NavigationEnd) → gỡ đăng ký', async () => {
-    expect(await roiDiQua('/dich')).toBeTrue();
+    expect(await roiDiQua('/dich')).toBe(true);
     await nhuongNhip();
 
     expect(router.url).toBe('/dich');
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
-    expect(beforeUnloadBiChan()).toBeFalse();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
+    expect(beforeUnloadBiChan()).toBe(false);
   });
 
   it('màn đích đăng ký form của nó trong constructor → NavigationEnd KHÔNG xoá đăng ký của màn đích', async () => {
-    expect(await roiDiQua('/dich-co-form')).toBeTrue();
+    expect(await roiDiQua('/dich-co-form')).toBe(true);
     await nhuongNhip();
 
     expect(router.url).toBe('/dich-co-form');
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
-    expect(beforeUnloadBiChan()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
+    expect(beforeUnloadBiChan()).toBe(true);
   });
 
   it('"Rời đi" rồi điều hướng phát NavigationSkipped (chuyển hướng về đúng URL đang đứng) → hạ cờ đồng ý, lần rời sau hỏi lại', async () => {
@@ -350,13 +351,13 @@ describe('unsavedChangesGuard — đăng ký chỉ gỡ khi điều hướng xon
     await roiDiQua('/ve-ho-so');
     await nhuongNhip();
 
-    expect(sk.some((e) => e instanceof NavigationSkipped)).toBeTrue();
-    expect(thayDoi.daDongYRoiLanNay()).toBeFalse();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
+    expect(sk.some((e) => e instanceof NavigationSkipped)).toBe(true);
+    expect(thayDoi.daDongYRoiLanNay()).toBe(false);
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
 
     void router.navigateByUrl('/dich').catch(() => false);
     await nhuongNhip();
-    expect(thayDoi.dangHoi()).toBeTrue();
+    expect(thayDoi.dangHoi()).toBe(true);
     thayDoi.huy();
   });
 
@@ -370,10 +371,10 @@ describe('unsavedChangesGuard — đăng ký chỉ gỡ khi điều hướng xon
     await roiDiQua('/dich');
     await nhuongNhip();
 
-    expect(sk.some((e) => e instanceof NavigationError)).toBeTrue();
+    expect(sk.some((e) => e instanceof NavigationError)).toBe(true);
     expect(router.url).toBe('/ho-so');
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
-    expect(beforeUnloadBiChan()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
+    expect(beforeUnloadBiChan()).toBe(true);
   });
 
   it('"Rời đi" rồi điều hướng phát NavigationCancel (guard sau trả false) → còn thay đổi chưa lưu, beforeunload vẫn chặn', async () => {
@@ -381,12 +382,12 @@ describe('unsavedChangesGuard — đăng ký chỉ gỡ khi điều hướng xon
     const sk: unknown[] = [];
     router.events.subscribe((e) => sk.push(e));
 
-    expect(await roiDiQua('/dich')).toBeFalse();
+    expect(await roiDiQua('/dich')).toBe(false);
     await nhuongNhip();
 
-    expect(sk.some((e) => e instanceof NavigationCancel)).toBeTrue();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
-    expect(beforeUnloadBiChan()).toBeTrue();
+    expect(sk.some((e) => e instanceof NavigationCancel)).toBe(true);
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
+    expect(beforeUnloadBiChan()).toBe(true);
   });
 
   it('sau điều hướng hỏng, lần rời kế tiếp HỎI lại (lời đồng ý không sống quá lần điều hướng đó)', async () => {
@@ -397,23 +398,23 @@ describe('unsavedChangesGuard — đăng ký chỉ gỡ khi điều hướng xon
     void router.navigateByUrl('/dich').catch(() => false);
     await nhuongNhip();
 
-    expect(thayDoi.dangHoi()).toBeTrue();
+    expect(thayDoi.dangHoi()).toBe(true);
     thayDoi.huy();
   });
 
   it('canActivate phía sau chuyển hướng → Router chạy lại canDeactivate, hộp KHÔNG mở lần hai; rồi gỡ đăng ký', async () => {
-    const hoi = spyOn(thayDoi, 'xinRoiTrang').and.callThrough();
+    const hoi = vi.spyOn(thayDoi, 'xinRoiTrang');
 
     const dieuHuong = router.navigateByUrl('/chuyen-huong');
     await nhuongNhip();
-    expect(thayDoi.dangHoi()).toBeTrue();
+    expect(thayDoi.dangHoi()).toBe(true);
     thayDoi.xacNhanRoiDi();
     await dieuHuong.catch(() => false);
     await nhuongNhip();
 
     expect(router.url).toBe('/dich');
     expect(hoi).toHaveBeenCalledTimes(1);
-    expect(thayDoi.dangHoi()).toBeFalse();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
+    expect(thayDoi.dangHoi()).toBe(false);
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
   });
 });

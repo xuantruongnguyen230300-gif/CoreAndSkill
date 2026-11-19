@@ -16,18 +16,19 @@ verified: chua-doi-chieu
 | Mục | Có thật hôm nay | Sẽ thành |
 | --- | --- | --- |
 | §1–§2 | `database/scripts/core/` đã có **nhiều hơn một** script, mọi tên đúng khuôn `NNNN__owner__mo-ta` (đối chiếu 2026-09-19). Danh sách không chép vào đây — nó đếm được bằng `ls database/scripts/core/` ([`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §6) | Script mới theo cùng khuôn mỗi lần Core đổi model; số thứ tự tăng, không sửa script đã chạy (§2) |
-| §3.1 | Khối ghi `core.schema_script_history` có thật, cuối transaction — bảng tạo ở `../../database/scripts/core/0001__core__initial.sql:15-29`, khối ghi lịch sử là khối cuối cùng của file đó, ngay trước `COMMIT;`. Khối tự chặn ở đầu script mới có từ Core `0008` (đối chiếu 2026-10-06) — tệp nào mang: `grep -rl 'DO \$guard\$' database/scripts`; PASS khi mọi script Core từ `0008` và mọi script module có mặt. Bản đóng vai chủ schema `core` khớp nguyên văn khối mẫu ở `0008`, `0009` — chuỗi `EXECUTE format('SET LOCAL ROLE %I', chu_core);` (đối chiếu 2026-10-07). Test tích hợp áp mọi script bằng `postgres` trên database trống — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/PostgresFixture.cs`, chuỗi `SuperUser = "postgres"` —, nên schema `core` ở đó thuộc `postgres` và khối chỉ đóng vai chính tài khoản đã nối; phiên chính báo `ViVnCollationAndUnaccentTests` xanh 2026-10-07 | Áp `0008` bằng `postgres` trên database có schema `core` thuộc `coreandskill_owner`, rồi câu kiểm chủ bảng ở §3.3 vẫn ra đúng một dòng `coreandskill_owner` — **chưa ai chạy** |
+| §3.1 | Khối ghi `core.schema_script_history` có thật, cuối transaction — bảng tạo ở `../../database/scripts/core/0001__core__initial.sql:15-29`, khối ghi lịch sử là khối cuối cùng của file đó, ngay trước `COMMIT;`. Khối tự chặn ở đầu script mới có từ Core `0008` (đối chiếu 2026-10-06) — tệp nào mang: `grep -rl 'DO \$guard\$' database/scripts`; PASS khi mọi script Core từ `0008` và mọi script module có mặt. Bản đóng vai chủ schema `core` khớp nguyên văn khối mẫu ở `0008`, `0009` — chuỗi `EXECUTE format('SET LOCAL ROLE %I', chu_core);` (đối chiếu 2026-10-07). Test tích hợp áp mọi script bằng `postgres` trên database trống — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/PostgresFixture.cs`, chuỗi `SuperUser = "postgres"` —, nên schema `core` ở đó thuộc `postgres` và khối chỉ đóng vai chính tài khoản đã nối; phiên chính báo `ViVnCollationAndUnaccentTests` xanh 2026-10-07 | Áp `0008` bằng `postgres` trên database có schema `core` thuộc `coreandskill_owner`, rồi phép `[B2-chu-bang]` của tệp nghiệm thu (§3.3) vẫn đạt — **chưa ai chạy** |
 | §3.2 | Checksum lưu ở cột `checksum_sha256` của khối ghi lịch sử cuối `0001__core__initial.sql` khớp đúng nội dung thật phía trước nó — lệnh mẫu ở §3.2/§3.5 đã sửa sang cắt theo byte (`grep -ab` + `head -c`) và tự kiểm lại khớp giá trị đó (2026-09-17), thay cho bản `awk` cũ (đọc CRLF sai byte, lệch cả mẫu regex với chú thích thật trong file). `.gitattributes` ép CRLF khi checkout — neo ở §3.2 (đối chiếu 2026-10-06) | Phép kiểm checksum của luật E26 (§2.1) |
-| §3.3 — cụm có ICU và gói contrib | Script `0009__core__add-collation-vi-vn-and-unaccent.sql` tạo collation bằng `PROVIDER = icu` và chạy `CREATE EXTENSION IF NOT EXISTS unaccent SCHEMA public` (đối chiếu 2026-10-06, [ADR-0119](../adr/0119-cot-ten-dung-collation-icu-core-vi-vn-tim-khong-dau-qua-unaccent-is-deleted-co-default-false.md)) | Áp `0009` trên một cụm thật — **chưa ai áp**; quyền tạo extension của `coreandskill_owner` chưa kiểm trên cụm nào |
-| §3.3, §3.6, §6 | `core bootstrap` và service tạo đơn vị có code thật — nhánh `case "bootstrap":` của `RunCoreCommandAsync` và hàm `RunBootstrapAsync` trong `../../src/BE/Core/CoreAndSkill.Core.Web/Commands/CoreCommandRunner.cs` | Chạy tay lần đầu trên Postgres thật — **chưa từng chạy**. Test không database gọi `RunBootstrapAsync`, xanh (`dotnet test`, 2026-09-25): `BootstrapReservedUserNameTests` (service tạo đơn vị giả) và `BootstrapSeedValidationTests` (runner và service thật trên `CoreDbContext` không database). **Chưa test nào** chạy lệnh trên PostgreSQL thật; service tạo đơn vị thì có — `TenantProvisioningDatabaseTests` (nhóm `RequiresDocker`) gọi thẳng service, xanh: `dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18`; CI chưa chạy với bản này. Hai khoá email ở bước 4 ([ADR-0091](../adr/0091-bootstrap-doi-hai-khoa-email-bat-buoc.md)) **đã khớp** (đối chiếu 2026-09-25): `src/BE/Core/CoreAndSkill.Core.Application/Configuration/CoreBootstrapOptions.cs` có `public string OperatorEmail` và `public string AdminEmail`, mỗi khoá mang `[EmailAddress(ErrorMessage =` và `[MaxLength(EmailMaxLength` (256, bằng cột `core.app_user.email`); `CoreCommandRunner.cs` in từng lỗi con kèm khoá cấu hình — chuỗi `(khoá {CoreBootstrapOptions.SectionName}:{configKey})`; `ITenantProvisioningService.cs` khai `string AdminEmail,` không giá trị mặc định. `BootstrapAccountConfigTests` xanh cùng ngày — Identity lấy từ đăng ký thật (`OfflineBootstrapHarness`), không database. `docker-compose.yml` có `CORE_BOOTSTRAP_OPERATOR_EMAIL` và `CORE_BOOTSTRAP_ADMIN_EMAIL`; `.env.example` có cả hai. Hai mã đơn vị trùng nhau ở bước 4 thì lệnh dừng — **đã khớp** (đối chiếu 2026-10-08): `CoreBootstrapOptions.cs` có `public IEnumerable<ValidationResult> Validate(`, so `SystemTenantCode.Trim().ToUpperInvariant()` với `FirstTenantCode.Trim().ToUpperInvariant()`; `TenantCodesEqualAfterNormalisation_ExitsOne_WritesNothing_NamesBothKeys` (`BootstrapAccountConfigTests`) và `TenantCodesEqualAfterNormalisation_FailsValidation_NamingBothKeys` (`CoreBootstrapOptionsTests`) xanh (`dotnet test`, 2026-10-08) |
-| §6 — đường máy dev | `database/dev/tao-db-local.sql` (chuỗi `CREATE DATABASE coreandskill_dev OWNER coreandskill_owner`) và `src/BE/CoreAndSkill.Api/appsettings.Development.json` (chuỗi `Database=coreandskill_dev;Username=coreandskill_app;Password=coreandskill_app`) khớp nhau về database, tài khoản, mật khẩu (đối chiếu 2026-09-28) | Chạy trọn năm bước trên một máy sạch — **chưa ai chạy**. Máy giữ hai tệp khớp nhau: lớp ArchTest của S23 vế (b) — dòng S23 ở [`../RULES-BE.md`](../RULES-BE.md); lớp gitleaks ở [`../RULES-BE.md`](../RULES-BE.md) S23 không đọc tệp `.sql` |
+| §3.3 — cụm có ICU và gói contrib | Script `0009__core__add-collation-vi-vn-and-unaccent.sql` tạo collation bằng `PROVIDER = icu` và chạy `CREATE EXTENSION IF NOT EXISTS unaccent SCHEMA public` (đối chiếu 2026-10-06, [ADR-0119](../adr/0119-cot-ten-dung-collation-icu-core-vi-vn-tim-khong-dau-qua-unaccent-is-deleted-co-default-false.md)). Trên Docker `postgres:18`, `0009` áp dưới vai `coreandskill_owner` và `unaccent` thuộc chủ đó — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi `Prerequisites_UnaccentIsCreatedUnderOwner_SetRoleYieldsOwnerOwnedObjects_PsqlSkipsBom`; phiên chính báo xanh 2026-11-11 | Áp `0009` trên một cụm ngoài container — **chưa ai áp**; quyền tạo extension của chủ trên cụm được quản lý chưa kiểm |
+| §3.3 — lệnh cài database trống ([ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)) | ✅ Có thật (đối chiếu 2026-11-11, đọc tệp): `database/cai-dat-db-moi.sh`, chuỗi `--compose) CHE_DO=compose`; `database/van-hanh/` có `cap-quyen.sql`, `nghiem-thu.sql`, `nghiem-thu-sau-bootstrap.sql`, `ham-chung.sh`. Chế độ thường chạy trong test nhóm `RequiresDocker` trên cụm trống, Docker `postgres:18`: `OperationsInstallScriptTests.cs` — chuỗi `Install_OnEmptyCluster_ExitsZero_AppCanLogIn` —, kèm ca từ chối, ca chạy lại, ca script module hỏng; `OperationsBootstrapAfterInstallTests.cs` chạy lệnh cài, rồi `core bootstrap` thật bằng `coreandskill_app`, rồi `nghiem-thu-sau-bootstrap.sql` — chuỗi `Bootstrap_AfterInstall_ByTheAppAccount_ExitsZero`; `OperationsScriptsDatabaseTests.cs` chạy riêng `cap-quyen.sql`, `nghiem-thu.sql`, kèm canary. Các lớp trên ở `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/`; phiên chính báo xanh 2026-11-11, máy Windows. `--compose` chạy trọn một vòng trên bản chép repo 2026-11-11 (phiên chính báo): khởi động `db`, script, quyền, nghiệm thu, build `api`, bootstrap, nghiệm thu sau bootstrap, `api` khởi động và nối được database | CI chạy các lớp test đó — **chưa chạy**. `--compose` không có test tự động (ADR-0136 quyết định 8); `docker compose up -d` đủ cả Caddy trên máy chủ có tên miền — **chưa ai chạy**. Mật khẩu hai role không nằm lại ở log máy chủ ([ADR-0137](../adr/0137-mat-khau-role-cua-lenh-cai-database-khong-toi-may-chu-o-dang-ro.md)): mã và test có từ 2026-11-11 — đoạn *Mật khẩu role phía máy chủ* ở §3.3; test đọc cả view `pg_stat_statements` — cùng tệp test, chuỗi `Install_OnClusterWithPgStatStatementsLoaded_LeavesNoRolePasswordAndNoCreateRoleStatementInTheView` (CI chưa chạy) |
+| §3.3, §3.6, §6 | `core bootstrap` và service tạo đơn vị có code thật — nhánh `case "bootstrap":` của `RunCoreCommandAsync` và hàm `RunBootstrapAsync` trong `../../src/BE/Core/CoreAndSkill.Core.Web/Commands/CoreCommandRunner.cs` | Chạy tay trên một bản cài thật — **chưa**. Lệnh đã chạy trên PostgreSQL thật bằng `coreandskill_app` trong test `OperationsBootstrapAfterInstallTests` — tiến trình con của host API — và ở lần chạy `--compose` 2026-11-11: hàng *§3.3 — lệnh cài database trống* trên. Test không database gọi `RunBootstrapAsync`, xanh (`dotnet test`, 2026-09-25): `BootstrapReservedUserNameTests` (service tạo đơn vị giả) và `BootstrapSeedValidationTests` (runner và service thật trên `CoreDbContext` không database). Service tạo đơn vị có test riêng trên PostgreSQL thật — `TenantProvisioningDatabaseTests` (nhóm `RequiresDocker`) gọi thẳng service, xanh: `dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18`; CI chưa chạy với bản này. Hai khoá email ở bước 4 ([ADR-0091](../adr/0091-bootstrap-doi-hai-khoa-email-bat-buoc.md)) **đã khớp** (đối chiếu 2026-09-25): `src/BE/Core/CoreAndSkill.Core.Application/Configuration/CoreBootstrapOptions.cs` có `public string OperatorEmail` và `public string AdminEmail`, mỗi khoá mang `[EmailAddress(ErrorMessage =` và `[MaxLength(EmailMaxLength` (256, bằng cột `core.app_user.email`); `CoreCommandRunner.cs` in từng lỗi con kèm khoá cấu hình — chuỗi `(khoá {CoreBootstrapOptions.SectionName}:{configKey})`; `ITenantProvisioningService.cs` khai `string AdminEmail,` không giá trị mặc định. `BootstrapAccountConfigTests` xanh cùng ngày — Identity lấy từ đăng ký thật (`OfflineBootstrapHarness`), không database. `docker-compose.yml` có `CORE_BOOTSTRAP_OPERATOR_EMAIL` và `CORE_BOOTSTRAP_ADMIN_EMAIL`; `.env.example` có cả hai. Hai mã đơn vị trùng nhau ở bước 4 thì lệnh dừng — **đã khớp** (đối chiếu 2026-10-08): `CoreBootstrapOptions.cs` có `public IEnumerable<ValidationResult> Validate(`, so `SystemTenantCode.Trim().ToUpperInvariant()` với `FirstTenantCode.Trim().ToUpperInvariant()`; `TenantCodesEqualAfterNormalisation_ExitsOne_WritesNothing_NamesBothKeys` (`BootstrapAccountConfigTests`) và `TenantCodesEqualAfterNormalisation_FailsValidation_NamingBothKeys` (`CoreBootstrapOptionsTests`) xanh (`dotnet test`, 2026-10-08) |
+| §6 — đường máy dev | `database/dev/tao-db-local.sql` (chuỗi `CREATE DATABASE coreandskill_dev OWNER coreandskill_owner`) và `src/BE/CoreAndSkill.Api/appsettings.Development.json` (chuỗi `Database=coreandskill_dev;Username=coreandskill_app;Password=coreandskill_app`) khớp nhau về database, tài khoản, mật khẩu (đối chiếu 2026-09-28) | `scripts/dev/ap-db-dev.sh` viết lại theo ADR-0136 quyết định 7 — chuỗi `DATABASE DEV CHƯA CÓ` —, mới qua `bash -n`: chạy trọn trên một máy sạch — **chưa ai chạy**. Phần nó gọi có test: lệnh cài chạy sau `tao-db-local.sql` — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsInstallScriptTests.cs`, chuỗi `Install_AfterTheDevCreateScript_ExitsZero_WithoutPasswords_AndKeepsThePublicDevPassword`. Máy giữ hai tệp khớp nhau: lớp ArchTest của S23 vế (b) — dòng S23 ở [`../RULES-BE.md`](../RULES-BE.md); lớp gitleaks ở [`../RULES-BE.md`](../RULES-BE.md) S23 không đọc tệp `.sql` |
 | §6 — chữ tiếng Việt ở console Windows | 🚧 Code đang về, lượt `backend-expert` chưa qua review: `src/BE/Core/CoreAndSkill.Core.Web/DependencyInjection/CoreConsoleEncoding.cs`, chuỗi `if (!OperatingSystem.IsWindows() \|\| Console.IsOutputRedirected)`, gọi từ `CoreServiceCollectionExtensions.cs` cùng thư mục (đối chiếu 2026-10-06) | Qua review Core; chạy thử lệnh `core bootstrap` trong PowerShell 5.1 — **chưa ai chạy** |
 | §4 | Khuôn `--idempotent` (`DO $EF$ … IF NOT EXISTS (… __ef_migrations_history …)`) đã dùng thật để sinh `0001__core__initial.sql` | — |
 | §5.1–§5.2 | `ISchemaVerifier`/`SchemaVerifier` có code thật, khớp mẫu (`../../src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/SchemaVerifier.cs`). Phép kiểm lúc khởi động là `DatabaseSchemaStartupCheck` (`../../src/BE/Core/CoreAndSkill.Core.Web/DependencyInjection/DatabaseSchemaStartupCheck.cs`), gọi từ `VerifyDatabaseSchemaAsync` trong `CoreApplicationBuilderExtensions.cs` cùng thư mục; hai khoá `Core:SchemaCheck:*` khớp `CoreSchemaCheckOptions` (đối chiếu 2026-09-25). Lớp không database của luật E8 xanh — hàng E8 ở [`../RULES.md`](../RULES.md) §4 | Nhánh `SchemaVerifier` trên PostgreSQL thật thiếu migration **chưa có test** — ô *Ép bằng gì* của dòng E8 ở [`../RULES-BE.md`](../RULES-BE.md) |
 | §8 | `core reset-operator-password` có code thật — hàm `RunResetOperatorPasswordAsync` trong `CoreCommandRunner.cs`; kết quả hỏng thì `Environment.ExitCode = 1` sau `ReportFailureAsync(`. Service dừng ở lệnh ghi hỏng: `PasswordResetWriteFailureTests` xanh (2026-09-25), gọi thẳng service. Nhánh dừng của runner chỉ kiểm hai khoá có giá trị, không kiểm mật khẩu có mới — chuỗi `string.IsNullOrWhiteSpace(options.OperatorPassword)` (đối chiếu 2026-09-29) | Chưa chạy tay; lệnh qua runner chưa có test |
-| §9 | Không có gì | `seed-tenant-defaults` — **chưa có dòng code nào** trong `src/` |
+| §9 | `core seed-tenant-defaults` có code và test (đối chiếu 2026-11-17) — neo ở nhãn đầu §9 | Chạy tay trên một bản cài thật sau khi lắp module — **chưa ai chạy**; CI chạy các test đó — **chưa chạy** |
 | §10 | `core outbox-replay` có code thật (đối chiếu 2026-09-30): nhánh `case "outbox-replay":` trong `src/BE/Core/CoreAndSkill.Core.Web/Commands/CoreCommandRunner.cs`; service `src/BE/Core/CoreAndSkill.Core.Infrastructure/Outbox/OutboxReplayService.cs` — `.Where(o => o.Status == OutboxStatus.Dead)` cho `--all-dead`, `message.Replay(` từ chối dòng không `dead`, `RecordAudit(message);` mỗi dòng. Lớp không database của luật E23 xanh (`dotnet test`, 2026-09-30) | Chạy tay trên PostgreSQL thật — **chưa ai chạy**; lớp PostgreSQL của E23 xanh ở máy, CI chưa chạy — hàng E23 ở [`../RULES-BE.md`](../RULES-BE.md) §4 |
-| §1, §11 | `database/bu-du-lieu/0001__core__he-thong-don-vi-menu.sql` có thật (đối chiếu 2026-10-08): khối tự chặn khớp nguyên văn mẫu §3.1; chuỗi `RAISE NOTICE 'Da them muc he-thong-don-vi cho don vi he thong'`; không câu nào ghi `core.schema_script_history`. `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Tenants/SystemTenantMenuDatabaseTests.cs` chạy chính tệp hai lần — chuỗi `BackfillScript_RunTwiceOnSystemTenantMissingTheItem_InsertsExactlyOneRowMatchingTheSeedList` | Test đó (nhóm `RequiresDocker`) xanh ở máy (`dotnet test` 2026-11-03, Windows, Docker `postgres:18`), CI chưa chạy; người dùng chạy tệp trên máy dev — **chưa chạy** |
+| §1, §11 | Repo Core không mang tệp bù dữ liệu nào ([ADR-0156](../adr/0156-repo-core-chi-giu-script-dung-database-core-go-tep-bu-du-lieu-database-tu-seed-cu-dung-lai.md)): thư mục `database/bu-du-lieu/` không có trên đĩa (đọc 2026-11-17). Database Core cài mới mang sẵn tên icon ổn định, không cần tệp bù — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Tenants/SystemTenantMenuDatabaseTests.cs`, chuỗi `FreshSystemTenant_CarriesCurrentStableIconNames_WithoutAnyBackfill`; phiên chính báo xanh 2026-11-17 | Tệp bù đầu tiên, số từ `0006`, khi một quyết định đòi bù dữ liệu cho bản cài đã có — theo §11 |
 
 ---
 
@@ -47,6 +48,10 @@ hình harness chặn thẳng `dotnet ef database update`, `dotnet ef database dr
 
 > 🛑 **Không auto-migrate ở BẤT KỲ môi trường nào — kể cả máy dev.** Nguyên tắc: đường đưa thay đổi vào database phải **giống nhau ở mọi môi trường**; chỉ khác ở
 > người bấm nút.
+
+Lệnh cài database trống ở đầu §3.3 vẫn là chạy tay ([ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)):
+con người gọi nó, nó áp đúng các tệp `.sql` của `database/scripts/`, và nó từ chối database không trống. Database có dữ
+liệu đi §3.4, từng tệp một.
 
 File này trả lời năm câu, mỗi câu một mục, cụ thể tới mức chép ra chạy được.
 
@@ -68,8 +73,7 @@ database/
       banhang/                     ← Module `banhang` sở hữu, schema `banhang`
         0001__banhang__initial.sql
     README.md                      ← trỏ về chính file này, không chép nội dung
-  bu-du-lieu/
-    0001__core__he-thong-don-vi-menu.sql  ← bù dữ liệu cho bản cài ĐÃ bootstrap — §11
+  bu-du-lieu/                      ← bù dữ liệu cho bản cài ĐÃ bootstrap — §11; hôm nay không có tệp nào
   dev/
     tao-db-local.sql               ← CHỈ máy dev: tạo hai role và database cục bộ — §6
 ```
@@ -78,7 +82,7 @@ database/
 | --- | --- | --- |
 | `core/` | Chỉ người đang sửa `Core.Infrastructure` | **Trước** mọi script module |
 | `modules/<x>/` | Chỉ người đang sửa `Modules.<X>.Infrastructure` | Sau `core/` |
-| `bu-du-lieu/` | Lượt thi công một quyết định đòi bù dữ liệu cho bản cài đã có — hôm nay chỉ [ADR-0122](../adr/0122-don-vi-he-thong-duoc-seed-mot-muc-menu-toi-he-thong-don-vi-moi-tai-khoan-cua-no-mang-co-van-hanh.md) điểm 5 | Tay, từng tệp, **chỉ** trên bản cài đã bootstrap trước lượt đó — §11 |
+| `bu-du-lieu/` | Lượt thi công một quyết định đòi bù dữ liệu cho bản cài đã có. Hôm nay không có tệp nào; số mới từ `0006` — [ADR-0156](../adr/0156-repo-core-chi-giu-script-dung-database-core-go-tep-bu-du-lieu-database-tu-seed-cu-dung-lai.md) | Tay, từng tệp, **chỉ** trên bản cài đã bootstrap trước lượt đó, theo điều kiện ở mục con của tệp — §11. Tệp đảo chỉ chạy khi hoàn lô của nó |
 
 **Dữ liệu không đi trong script schema.** Danh mục quyền là ngoại lệ: nó đi trong migration, tức nằm ngay trong script
 schema ([`migration-policy.md`](migration-policy.md) §4.1). Dữ liệu của một đơn vị — vai trò mặc
@@ -92,6 +96,28 @@ một quyết định đòi.
 `database/dev/` nằm **ngoài** `database/scripts/`, nên không vòng lặp nào của §3.3 hay §3.4 nhặt nó; không bảng lịch sử nào ghi nó. Nó không mang dòng dữ liệu nào — chỉ tạo role và database, mật khẩu công khai ([`../adr/0110-db-cuc-bo-moi-dev-gia-tri-dev-cong-khai-trong-git-hoan-db-chung.md`](../adr/0110-db-cuc-bo-moi-dev-gia-tri-dev-cong-khai-trong-git-hoan-db-chung.md)). **Không chạy tệp trong đó ở đâu ngoài máy dev.**
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §1
+
+### 1.1 Dự án hạ nguồn — database Core giữ nguyên, module thêm bên cạnh
+
+**Database của module ở dự án hạ nguồn — định nghĩa gốc** ([ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md)). Chưa module BE nào đi đường này — `src/BE/Modules/` chưa có trên đĩa (đọc 2026-11-17).
+
+| # | Dự án làm | Theo |
+| --- | --- | --- |
+| 1 | **Không** sửa `database/scripts/core/`, `database/cai-dat-db-moi.sh`, `database/van-hanh/` — vùng Core | [`../quy-uoc/repo-artifact.md`](../quy-uoc/repo-artifact.md) §15.5 |
+| 2 | Module có schema riêng, `DbContext` riêng, migration riêng | [`../kien-truc-core-module.md`](../kien-truc-core-module.md) §5, §7 · [`migration-policy.md`](migration-policy.md) §1 |
+| 3 | Sinh script vào `database/scripts/modules/<x>/`, tên `NNNN__<x>__…`, số đếm riêng từ `0001`; mở bằng khối tự chặn, kết bằng khối ghi lịch sử với `owner` là khoá module | §2, §3.1, §4 |
+| 4 | Khoá quyền của module: migration của chính module ghi thêm vào `core.permission`, `core.permission_resource`. Vai trò, ánh xạ, menu mặc định: nguồn seed `ITenantSeedSource` | [`migration-policy.md`](migration-policy.md) §1, ngoại lệ của E6 · [`../kien-truc-core-module.md`](../kien-truc-core-module.md) §7 |
+| 5 | Áp, cấp quyền: **không sửa lệnh nào**. Lệnh cài và lệnh máy dev áp Core rồi module; tệp cấp quyền phủ mọi schema thuộc chủ | ✅ CÓ THẬT (đối chiếu 2026-11-17, đọc tệp): `database/van-hanh/ham-chung.sh`, chuỗi `database/scripts/core/*.sql database/scripts/modules/*/*.sql`; `database/van-hanh/cap-quyen.sql`, chuỗi `pg_get_userbyid(n.nspowner) = chu_ung_dung`; test `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsInstallScriptTests.cs`, chuỗi `Install_WithAValidModuleScript_AppliesItAfterCore_GrantsDmlOnItsTable_AndKeepsHistoryEqualToFiles` |
+| 6 | Cổng đối chiếu khoá quyền và script của module: module tự mang — B7 của Core chỉ quét `core/` | B9, B10 ở [`../RULES-BE.md`](../RULES-BE.md) |
+| 7 | Đổi tên database dev, và tên hai role, cho riêng dự án — lúc dựng, một lần | [`../quy-uoc/repo-artifact.md`](../quy-uoc/repo-artifact.md) §15.6 |
+| 8 | Lắp module vào bản cài **đã có đơn vị**: áp script của module (§3.4), cấp quyền (§3.6), rồi `core seed-tenant-defaults` | §9 |
+
+Hàng 7, 8 có code từ 2026-11-17 ([ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md) quyết định 11–23): tên hai role qua biến — §3.3, đoạn *Tên hai role*; lệnh seed lại — §9, nhãn đầu mục.
+
+**Hai chỗ còn hở** — ADR-0157 quyết định 3; mỗi chỗ mở ở lượt kích hoạt của nó:
+
+- **Nghiệm thu chỉ kiểm bảng schema `core`** ở năm phép `[S11-2-cot-audit]`, `[S11-3-unique-loc-is-deleted]`, `[S11-5-tenant-id]`, `[S11-6-unique-gom-tenant-id]`, `[B2-chu-bang]` của `database/van-hanh/nghiem-thu.sql`: bảng module thiếu `tenant_id` hay cột audit vẫn qua. Kích hoạt: script module đầu tiên.
+- **Tệp bù dữ liệu của module chưa có chỗ ở vùng dự án** — `database/bu-du-lieu/` thuộc vùng Core (§11). Vai trò, ánh xạ, menu của module tới đơn vị cũ qua §9, không qua tệp bù. Kích hoạt: tệp bù đầu tiên của một module.
 
 ---
 
@@ -212,7 +238,7 @@ một script schema thì đọc theo hai hàng dưới.
 | Script | Chạy được bằng | Vì sao |
 | --- | --- | --- |
 | Mang khối tự chặn — Core từ `0008`, mọi script module | `coreandskill_owner`, hoặc tài khoản đóng được vai đó: superuser như `postgres` — kể cả kết nối `postgres` trên DBeaver —, hay role là thành viên của `coreandskill_owner` | Khối tự `SET LOCAL ROLE` sang chủ schema `core` tới hết transaction, nên đối tượng script tạo ra vẫn thuộc chủ đó và khối cấp quyền §3.6 chạy bằng chủ vẫn được. `coreandskill_app` không đóng được vai đó — script dừng với `khong dong duoc vai … (chu schema core)` |
-| Không mang khối — Core `0001`–`0007` | **Chỉ** `coreandskill_owner` | Không có gì đổi vai: chạy bằng `postgres` thì schema `core` và mọi bảng thuộc `postgres` (lý do: đoạn *kiểm chủ bảng* ở [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §3.3). Database trống luôn chạy bảy script này, nên §3.3 bước 2 vẫn chạy bằng `coreandskill_owner` |
+| Không mang khối — Core `0001`–`0007` | **Chỉ** `coreandskill_owner` — nối thẳng bằng nó, hoặc tài khoản quản trị cụm đã đổi vai sang nó trên cùng phiên (đoạn *Đổi vai trên cùng phiên* dưới) | Script không tự đổi vai: chạy bằng `postgres` mà không đổi vai thì schema `core` và mọi bảng thuộc `postgres` (lý do: đoạn *kiểm chủ bảng* ở [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §3.3). Database trống luôn chạy bảy script này, nên §3.3 bước 2 chạy dưới vai `coreandskill_owner` |
 
 Hệ quả của hàng đầu:
 
@@ -220,8 +246,25 @@ Hệ quả của hàng đầu:
   khoản đã nối. Với script mang khối, lịch sử không còn ghi ai thật sự bấm chạy.
 - Khối đọc chủ từ chính schema `core` đang có, không so với tên `coreandskill_owner`. Schema `core` đã lỡ thuộc
   `postgres` — `0001`–`0007` chạy bằng `postgres` — thì khối cho qua và đối tượng mới cũng thuộc `postgres`; chỉ
-  câu kiểm chủ bảng ở bảng nghiệm thu §3.3 bắt được.
+  phép `[B2-chu-bang]` ở bảng nghiệm thu §3.3 bắt được.
 - `SET LOCAL` hết hiệu lực ở `COMMIT`: lệnh chạy sau script trên cùng kết nối lại mang tài khoản đã nối.
+
+**Đổi vai trên cùng phiên.** Tài khoản quản trị cụm nối vào database ứng dụng rồi chạy `SET ROLE coreandskill_owner` thì
+`current_user` là chủ **tới hết phiên**, không riêng một transaction. Mọi script chạy sau đó, cả `0001`–`0007`, tạo đối tượng thuộc
+chủ; tệp ở `database/van-hanh/` cũng chạy được; và không cần mật khẩu của chủ. Lệnh cài database trống chạy theo cách này
+([ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)
+quyết định 4). Với `psql`, đặt `-c` trước `-f` — hai tham số chạy theo thứ tự trên một phiên:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -h "$PGHOST" -U "$PGADMIN" -d "$PGDATABASE" -c 'SET ROLE coreandskill_owner' -f <tệp>
+```
+
+Tài khoản chỉ đổi được vai khi là superuser hay thành viên của `coreandskill_owner`; không thì `SET ROLE` báo lỗi quyền và `psql`
+dừng trước tệp. Đo 2026-11-11 trên Docker `postgres:18`: áp mọi script Core theo cách này thì mọi bảng, sequence, collation và chính
+schema `core` thuộc `coreandskill_owner` —
+`src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi
+`Prerequisites_UnaccentIsCreatedUnderOwner_SetRoleYieldsOwnerOwnedObjects_PsqlSkipsBom`. Công cụ đồ hoạ: chạy câu `SET ROLE`
+trong cửa sổ SQL trước khi chạy tệp — **chưa ai kiểm** công cụ nào giữ vai qua *Execute script*.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §3.1
 
@@ -276,116 +319,149 @@ một lần chạy lệnh trên trong một clone sạch trên Linux.
 
 ### 3.3 Quy trình từ database TRỐNG — một đường cho mọi môi trường
 
-**Năm bước, theo đúng thứ tự.** Bước 2, 3, 5 giống hệt nhau ở máy dev và bản cài thật. Máy dev khác
-ở bước 1 — chạy một tệp dành riêng với mật khẩu công khai — và ở bước 4 — giá trị có sẵn trong
-`appsettings.Development.json`: §6.
+**Lệnh cài database trống — định nghĩa gốc.** Một lệnh làm bước 1–3 dưới, và cả bước 5 ở bản cài Compose. Lệnh tự làm
+những bước nào, theo thứ tự nào, và vì sao: [ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)
+quyết định 3. Tệp `database/cai-dat-db-moi.sh` là nguồn của logic — `bash database/cai-dat-db-moi.sh --help` in phần đầu
+tệp. Mục này chỉ giữ cách gọi.
 
-| # | Bước | Chạy bằng |
-| --- | --- | --- |
-| 1 | Tạo hai tài khoản database và database rỗng | Tài khoản quản trị cụm Postgres |
-| 2 | Áp script schema — Core rồi tới module. Script mang sẵn danh mục quyền: khoá Core trong script Core, khoá module trong script của module | `coreandskill_owner` — database trống chạy cả `0001`–`0007`, không mang khối tự chặn: §3.1 *Tài khoản chạy script* |
-| 3 | Cấp quyền cho tài khoản ứng dụng — §3.6 | `coreandskill_owner` |
-| 4 | Đặt cấu hình cho lệnh bootstrap: hai đơn vị, hai tài khoản | Người vận hành |
-| 5 | Chạy lệnh bootstrap **một lần** | `coreandskill_app`, qua chuỗi kết nối của ứng dụng |
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-11, đọc tệp): `database/cai-dat-db-moi.sh`, chuỗi `--compose) CHE_DO=compose`; thư mục
+> `database/van-hanh/` có `cap-quyen.sql`, `nghiem-thu.sql`, `nghiem-thu-sau-bootstrap.sql`, `ham-chung.sh`. Đường nào đã chạy,
+> đường nào chưa: hàng *§3.3 — lệnh cài database trống* ở bảng trạng thái đầu tệp.
+
+| Ở đâu | Lệnh — Git Bash trên Windows, bash trên Linux |
+| --- | --- |
+| Bản cài Compose | Ở gốc repo, nơi có `docker-compose.yml`. Chép `.env.example` thành `.env`, điền giá trị thật, rồi `bash database/cai-dat-db-moi.sh --compose`. Lệnh không hỏi gì: tên database, mật khẩu hai role và khoá `Core:Bootstrap:*` đi từ `.env` qua Compose vào container. Lệnh tự khởi động riêng service `db`, làm bước 1–3, chạy bước 5 — `docker compose run --rm api core bootstrap` — rồi `database/van-hanh/nghiem-thu-sau-bootstrap.sql`. Xong thì `docker compose up -d` — **sau cùng**, khi DNS của `API_DOMAIN` và `FE_DOMAIN` đã trỏ về máy chủ ([ADR-0120](../adr/0120-https-ket-thuc-o-caddy-trong-compose-header-chia-doi-postgres-quan-tri-cum-rieng-quet-bundle-fe-khi-dung-ban-cai.md)) |
+| Postgres cài sẵn, nối bằng `psql` | `PGHOST=<máy> PGADMIN=<tài khoản quản trị cụm> PGDATABASE=<tên database> bash database/cai-dat-db-moi.sh` — thêm `PGPORT=<cổng>` khi cụm không ở cổng mặc định. Lệnh hỏi bằng ô ẩn: mật khẩu quản trị cụm khi không có `PGPASSWORD` hay `~/.pgpass`, mật khẩu hai role khi phải tạo role. Lệnh **không** chạy bước 5 — nó không biết ứng dụng triển khai ở đâu: cuối cùng nó in lệnh bootstrap và lệnh nghiệm thu sau bootstrap. Làm bước 4, 5 dưới |
+| Máy dev | `bash scripts/dev/ap-db-dev.sh` — §6 |
+
+- **Database trống** là database chưa có, hoặc có mà không có schema `core` và không có bảng, view, sequence nào ngoài schema hệ thống. Không trống thì lệnh từ chối — đường §3.4. Chạy lại sau một lần cài xong cũng bị từ chối, không đổi gì.
+- **Biến của chế độ thường.** `PGHOST`, `PGADMIN`, `PGDATABASE` bắt buộc, thiếu một biến thì lệnh từ chối; `PGPORT` tuỳ chọn. `PGDATABASE` chỉ nhận chữ, số, dấu gạch dưới, không mở đầu bằng số; tên database hệ thống bị từ chối. `--compose` bỏ qua cả bốn biến và in ra điều đó: tên database là `POSTGRES_DB` của `.env`, quản trị là `postgres` qua socket trong container.
+- **Tên hai role** ([ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md) quyết định 17–22). Chế độ thường: biến `POSTGRES_OWNER_ROLE`, `POSTGRES_APP_ROLE`; không đặt thì mặc định ở `database/van-hanh/ham-chung.sh` — `coreandskill_owner`, `coreandskill_app`. `--compose`: hai khoá cùng tên trong `.env`, **bắt buộc**, Compose chuyển vào container `db` thành `COREANDSKILL_OWNER_ROLE`, `COREANDSKILL_APP_ROLE`. Tên phải khớp `^[a-z_][a-z0-9_]{0,62}$`, không mở đầu `pg_`, khác `postgres`, hai tên khác nhau — sai thì từ chối, mã 2. Tên chọn một lần, lúc cài: đặt biến khác trên bản cài đã có không đổi tên role thật. Các khối lệnh của tệp này viết bằng tên mặc định — bản cài dùng tên khác thì thay. ✅ CÓ THẬT (đối chiếu 2026-11-17, đọc tệp): `database/van-hanh/ham-chung.sh`, chuỗi `VH_VAI_CHU_MAC_DINH=coreandskill_owner` và hàm `vh_nhan_ten_vai`; `docker-compose.yml`, chuỗi `COREANDSKILL_OWNER_ROLE: "${POSTGRES_OWNER_ROLE:?`; test `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsInstallScriptTests.cs`, chuỗi `Install_WithCustomRoleNames_CreatesThoseRoles_GrantsAndVerifiesUnderThem_AndCreatesNoDefaultRole` — phiên chính báo xanh 2026-11-17, CI chưa chạy.
+- **Tài khoản quản trị cụm phải đổi vai được** sang `coreandskill_owner`: bước 2, 3 chạy dưới vai đó (§3.1, *Đổi vai trên cùng phiên*). **Phải tạo role** — một trong hai role chưa có — thì tài khoản quản trị phải là **superuser**: đoạn *Mật khẩu role phía máy chủ* dưới. Không đạt thì lệnh từ chối. Cụm được quản lý mà tài khoản quản trị không đổi vai được thì chưa có đường — ADR-0136, mục *Hệ quả*.
+- **`.env` của `--compose`.** Lệnh từ chối khi một dòng giá trị của `.env` còn chuỗi mẫu `doi-gia-tri-nay` hay `doi-thanh-`, và nêu tên khoá. Dòng mở đầu bằng `#` không tính. Lệnh cũng tự kiểm `.env.example` còn hai chuỗi đó, để phép từ chối không im lặng thành vô hiệu: đổi cách đặt giá trị mẫu ở `.env.example` thì sửa cả phép kiểm ở đầu lệnh — chuỗi `for mau in doi-gia-tri-nay doi-thanh-`. Cần Docker Compose 2.1 trở lên: lệnh gọi `docker compose up -d --wait db`.
+- **Mã thoát:** `0` xong · `1` dừng **sau khi đã ghi** — dòng `DỪNG — …` nêu bước hay tệp · `2` từ chối, **chưa ghi gì** — dòng `TỪ CHỐI — …`: tham số, công cụ, biến; database không trống; database có sẵn lệch chủ hay mã hoá; role có sẵn mang đặc quyền thừa; tài khoản quản trị không đổi vai được, hay phải tạo role mà không phải superuser; `.env` thiếu hay còn giá trị mẫu.
+- **Biến cho người gọi không tương tác** (test, script khác): `PGPASSWORD` của tài khoản quản trị cụm; `POSTGRES_OWNER_PASSWORD`, `POSTGRES_APP_PASSWORD` — chỉ đọc khi phải tạo role. 🛑 Người gõ tay **không** `export` mật khẩu: lệnh `export` vào lịch sử của shell. Để lệnh tự hỏi.
+- **Gọi từ Git Bash, không từ PowerShell**: gõ `bash` trong PowerShell có thể chạy bash của WSL.
+- **Mật khẩu role phía máy chủ** — [ADR-0137](../adr/0137-mat-khau-role-cua-lenh-cai-database-khong-toi-may-chu-o-dang-ro.md). Câu tạo role mang mật khẩu dạng rõ tới máy chủ. Ngay trước nó, trong cùng phiên, lệnh tắt mọi đường máy chủ ghi câu lệnh — `log_statement`, log câu lỗi, log câu chậm và lấy mẫu, `pg_stat_statements.track_utility` —, nên mật khẩu không nằm lại ở log máy chủ. Chỉ superuser đặt được các tham số đó, nên phải tạo role mà tài khoản quản trị không phải superuser thì lệnh từ chối, mã 2. `pg_stat_activity` vẫn thấy câu trong lúc nó chạy. ✅ CÓ THẬT (đối chiếu 2026-11-11): `database/cai-dat-db-moi.sh`, biến `KHOI_TAT_LOG_CAU_LENH`; test đọc log của máy chủ — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsInstallScriptServerLogTests.cs`, chuỗi `LeavesNeitherRolePasswordInTheServerLog`. Test đọc cả view `pg_stat_statements` trên cụm có nạp nó — cùng tệp, chuỗi `Install_OnClusterWithPgStatStatementsLoaded_LeavesNoRolePasswordAndNoCreateRoleStatementInTheView`; ca đối chứng bật lại `track_utility` trên bản sao script và thấy mật khẩu hiện trong view, nên phép kiểm "không chứa" đỏ được.
+
+**Quản trị không phải superuser — tạo role tay trước.** Tài khoản quản trị cụm tạo hai role không mật khẩu, rồi đặt mật khẩu bằng
+`\password` của `psql` — lệnh này băm ở phía client, nên mật khẩu dạng rõ không tới máy chủ. Tài khoản đó còn phải đổi vai được sang
+`coreandskill_owner` — thành viên của nó, với quyền `SET`; cách cấp tuỳ cụm. Rồi chạy lệnh cài: role đã có thì lệnh giữ nguyên, không
+gửi mật khẩu nào. Đường này **chưa ai chạy** trên cụm thật.
+
+```bash
+psql -X -h "$PGHOST" -U "$PGADMIN" -d postgres -c 'CREATE ROLE coreandskill_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE'
+psql -X -h "$PGHOST" -U "$PGADMIN" -d postgres -c 'CREATE ROLE coreandskill_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE'
+psql -X -h "$PGHOST" -U "$PGADMIN" -d postgres -c '\password coreandskill_owner'
+psql -X -h "$PGHOST" -U "$PGADMIN" -d postgres -c '\password coreandskill_app'
+```
+
+**Cài hỏng ở bước 1–3 — mã 1.** Database dở dang không sửa tiếp: xoá nó, rồi chạy lại đúng lệnh cũ. Hỏng ở bước bootstrap thì
+**không** xoá — đoạn *Bootstrap lỗi ở `--compose`* dưới. Role thì giữ — lần chạy sau thấy role
+đã có thì giữ nguyên, **kể cả mật khẩu**.
+
+```bash
+# Postgres cài sẵn — PGDATABASE là tên vừa dùng cho lệnh cài.
+psql -X -h "$PGHOST" -U "$PGADMIN" -d postgres -c "DROP DATABASE \"$PGDATABASE\""
+
+# Bản cài Compose, ở gốc repo — PGDATABASE là POSTGRES_DB của .env.
+docker compose exec -T db psql -X -U postgres -d postgres -c "DROP DATABASE \"$PGDATABASE\""
+```
+
+Bản cài Compose mà `.env` đã đổi `POSTGRES_OWNER_PASSWORD` hay `POSTGRES_APP_PASSWORD` sau lần chạy hỏng: role còn mật khẩu cũ,
+và `api` không nối được. Xoá cả hai role sau database — `-c 'DROP ROLE coreandskill_app, coreandskill_owner'` trên cùng lệnh
+`docker compose exec` — rồi mới chạy lại.
+
+**Bootstrap lỗi ở `--compose`.** Lệnh dừng mã 1, dòng `DỪNG — bootstrap lỗi`. Lúc đó database đã cài và đã qua nghiệm thu, nên
+chạy lại lệnh cài sẽ bị từ chối: database không còn trống. **Không** xoá database. Sửa nguyên nhân — thường là khoá `CORE_BOOTSTRAP_*` của `.env`, bước 4 —,
+chạy `docker compose run --rm api core bootstrap`, rồi tệp nghiệm thu sau bootstrap bằng lệnh ở *Nghiệm thu từng bước* dưới.
+Lệnh bootstrap chạy lại không nhân đôi (bước 5).
+
+**Dòng `Cannot load library libgssapi_krb5.so.2`** trên stderr của `api`, lúc bootstrap hay lúc khởi động, là vô hại: thấy ở lần
+chạy `--compose` 2026-11-11 (phiên chính báo), và `api` vẫn nối được database bằng mật khẩu.
+
+**Năm bước, theo đúng thứ tự.** Bước 2, 3, 5 giống hệt nhau ở máy dev và bản cài thật. Máy dev khác ở bước 1 — chạy một tệp
+dành riêng với mật khẩu công khai — và ở bước 4 — giá trị có sẵn trong `appsettings.Development.json`: §6.
+
+| # | Bước | Chạy bằng | Lệnh cài |
+| --- | --- | --- | --- |
+| 1 | Tạo hai tài khoản database và database rỗng | Tài khoản quản trị cụm Postgres | Làm |
+| 2 | Áp script schema — Core rồi tới module. Script mang sẵn danh mục quyền: khoá Core trong script Core, khoá module trong script của module | Vai `coreandskill_owner` — database trống chạy cả `0001`–`0007`, không mang khối tự chặn: §3.1 *Tài khoản chạy script* | Làm |
+| 3 | Cấp quyền cho tài khoản ứng dụng — §3.6 — rồi nghiệm thu | Vai `coreandskill_owner` | Làm |
+| 4 | Đặt cấu hình cho lệnh bootstrap: hai đơn vị, hai tài khoản | Người vận hành | Không — `--compose` đọc `.env` |
+| 5 | Chạy lệnh bootstrap **một lần** | `coreandskill_app`, qua chuỗi kết nối của ứng dụng | Chỉ `--compose` |
 
 Luồng nghiệp vụ của cả quy trình: [`../luong/V1-cai-dat-lan-dau.md`](../luong/V1-cai-dat-lan-dau.md).
 Vì sao hai tài khoản ở hai đơn vị: [`../adr/0017-khu-quan-tri-he-thong.md`](../adr/0017-khu-quan-tri-he-thong.md).
 
-Ba biến dùng xuyên suốt: `PGHOST`, `PGADMIN` (tài khoản quản trị cụm Postgres), `PGDATABASE`
-(tên database của ứng dụng).
+Lệnh tay trong tệp này — §3.4, §3.6, §7, §11 — dùng ba biến của chế độ thường: `PGHOST`, `PGADMIN` (tài khoản quản trị cụm
+Postgres), `PGDATABASE` (tên database của ứng dụng).
 
 **Bản cài Compose** ([ADR-0120](../adr/0120-https-ket-thuc-o-caddy-trong-compose-header-chia-doi-postgres-quan-tri-cum-rieng-quet-bundle-fe-khi-dung-ban-cai.md)
-quyết định 3, QC4). Container `db` không mở cổng ra máy chủ, nên `psql` của bước 1–3 chạy **trong** container,
-qua socket Unix, bằng `docker compose exec` ở thư mục gốc repo — nơi có `docker-compose.yml`. Lệnh của bước 1–3
-và §3.6 giữ nguyên, đổi đúng bốn chỗ:
+quyết định 3, QC4). Container `db` không mở cổng ra máy chủ: mọi `psql` chạy **trong** container, qua socket, bằng
+`docker compose exec -T db psql` ở gốc repo, tài khoản `postgres`. Qua socket, image Postgres chính thức không hỏi mật khẩu: ai
+chạy được `docker compose exec` trên máy chủ thì vào được mọi tài khoản database — đã chấp nhận ở QC4. Lệnh tay của §3.4, §3.6,
+§11 trên bản cài Compose đổi ba chỗ:
 
-| Ở lệnh bước 1–3, §3.6 | Bản cài Compose |
+| Ở lệnh `psql` của máy có `psql` | Bản cài Compose |
 | --- | --- |
-| Ba biến | `PGHOST=/var/run/postgresql` — thư mục socket trong container. `PGADMIN=postgres` — tài khoản quản trị cụm riêng, mật khẩu `POSTGRES_ADMIN_PASSWORD` của `.env`. `PGDATABASE` = giá trị `POSTGRES_DB` của `.env` — chuỗi kết nối của `api` đọc đúng biến đó |
-| `psql …`, `createdb …` | Thêm tiền tố `docker compose exec -T db` — có `-T` thì khối `<<'SQL'` mới vào được container |
-| `psql … -c '\password …'` | Tiền tố `docker compose exec db`, **không** `-T` — lệnh hỏi mật khẩu cần terminal |
-| `-f "$f"` trong vòng của bước 2 | `-f "/scripts/${f#database/scripts/}"` — `./database/scripts` gắn chỉ-đọc ở `/scripts` của `db` |
+| `psql -h "$PGHOST" -U "$PGADMIN"` | `docker compose exec -T db psql -U postgres` — không `-h`: `psql` trong container nối socket mặc định. `-T` để stdin vào được container |
+| `-d "$PGDATABASE"` | Giữ nguyên, với `PGDATABASE` bằng `POSTGRES_DB` của `.env` — chuỗi kết nối của `api` đọc đúng biến đó |
+| `-f <tệp>` | `-f - < <tệp>` — container chỉ gắn `./database/scripts`, chỉ-đọc, ở `/scripts`; tệp ngoài đó, như `database/van-hanh/`, `database/bu-du-lieu/`, phải đi qua stdin |
 
-Mật khẩu gõ cho `coreandskill_app` ở bước 1 phải bằng `POSTGRES_APP_PASSWORD` của `.env`, và `POSTGRES_APP_USER`
-phải là `coreandskill_app` — `api` nối bằng hai biến đó. Câu kiểm *đang ở đâu, là ai* ra cột thứ ba rỗng: nối qua
-socket. Bước 4: khoá `Core:Bootstrap:*` đặt ở `.env`. Bước 5: `docker compose run --rm api core bootstrap` —
-image đã lấy `dotnet CoreAndSkill.Api.dll` làm điểm vào, nên chỉ truyền `core bootstrap`. Qua socket trong
-container, image Postgres chính thức không hỏi mật khẩu: ai chạy được `docker compose exec` trên máy chủ thì
-vào được mọi tài khoản database — chấp nhận ở ADR-0120 QC4.
+Trong Git Bash, tham số mở đầu bằng `/` bị đổi thành đường Windows trước khi tới `docker`; cần một tham số như vậy thì đặt
+`MSYS_NO_PATHCONV=1` — lệnh cài tự đặt, chuỗi `export MSYS_NO_PATHCONV=1`. Mật khẩu hai role và tên database đi từ `.env` vào môi
+trường của container `db` qua ba biến `COREANDSKILL_*` của `docker-compose.yml`, nên role mang đúng giá trị `api` dùng. Tên hai role
+cố định ở lệnh cài và hai tệp `.sql` (ADR-0136, mục *Hệ quả*). `.env` không có khoá tên role:
+`api` nối bằng `Username=coreandskill_app` ghi thẳng ở `docker-compose.yml` (đọc mã 2026-11-11) —
+[nhật ký quyết định](../adr/nhat-ky-quyet-dinh.md) 2026-11-11. Câu kiểm *đang ở đâu, là ai* ra cột thứ ba rỗng: nối qua socket.
+Image `api` lấy `dotnet CoreAndSkill.Api.dll` làm điểm vào, nên lệnh `core …` chỉ truyền tham số:
+`docker compose run --rm api core bootstrap`.
 
-> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.**
->
-> | Có thật hôm nay | Sẽ thành |
-> | --- | --- |
-> | Đối chiếu 2026-10-06: `docker-compose.yml` — service `db` chuỗi `POSTGRES_USER: postgres` và `./database/scripts:/scripts:ro`; service `api` chuỗi `Database=${POSTGRES_DB:-coreandskill};Username=${POSTGRES_APP_USER}`; `src/BE/CoreAndSkill.Api/Dockerfile`, chuỗi `ENTRYPOINT ["dotnet", "CoreAndSkill.Api.dll"]` | Một lần chạy `docker compose up` rồi đường này trên máy thật — **chưa ai chạy**, chưa đo |
+**Bước 1 — hai tài khoản database và database rỗng.** Lệnh cài làm bước này — ADR-0136 quyết định 3, điểm 1–2: database tạo
+với chủ `coreandskill_owner`, mã `UTF8`, mẫu `template0`. Database có sẵn mà trống thì lệnh nhận, sau khi kiểm chủ và mã hoá.
 
-**Bước 1 — hai tài khoản database và database rỗng.**
+**Bước 2 — script schema.** Lệnh cài áp mọi `database/scripts/core/*.sql`, rồi mọi `database/scripts/modules/*/*.sql`, theo thứ
+tự tên tính theo byte — hàm `vh_liet_ke_script` ở `database/van-hanh/ham-chung.sh`, glob không allowlist. Mỗi tệp một lần gọi
+`psql`, dưới vai chủ; lệnh dừng ở tệp lỗi đầu tiên, mã 1, dòng `DỪNG — tại <tệp>`. Chưa có thư mục module nào thì không phải lỗi.
+Xong vòng, lệnh đối chiếu: mỗi tệp có đúng một dòng cùng tên trong `core.schema_script_history`. Xong bước 2 là `core.permission`
+đã có dòng của cả Core lẫn module ([`migration-policy.md`](migration-policy.md) §1, §4.1) — không có bước nạp danh mục quyền riêng.
 
-```bash
-# Chay bang tai khoan quan tri cum. Chay lai duoc: role da co thi bo qua.
-psql -h "$PGHOST" -U "$PGADMIN" -d postgres -v ON_ERROR_STOP=1 <<'SQL'
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'coreandskill_owner') THEN
-    CREATE ROLE coreandskill_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'coreandskill_app') THEN
-    CREATE ROLE coreandskill_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
-  END IF;
-END $$;
-SQL
+**Câu kiểm *đang ở đâu, là ai*** — chạy **trước** script đầu tiên, trên đúng kết nối sẽ chạy script. Lệnh cài chạy nó dưới vai
+chủ; §3.4, §6, §7, §11 dùng đúng câu này.
 
-# Mat khau hai role: go tuong tac. KHONG dat trong tep, KHONG de lai trong lich su lenh.
-psql -h "$PGHOST" -U "$PGADMIN" -d postgres -c '\password coreandskill_owner'
-psql -h "$PGHOST" -U "$PGADMIN" -d postgres -c '\password coreandskill_app'
-
-# Database rong, chu so huu la coreandskill_owner, ma hoa UTF8 — ghim ca hai co, khong
-# ke thua template1 cua cum (giong database/dev/tao-db-local.sql).
-createdb -h "$PGHOST" -U "$PGADMIN" -O coreandskill_owner -E UTF8 -T template0 "$PGDATABASE"
+```sql
+SELECT current_database(), current_user, inet_server_addr();
 ```
 
-**Bước 2 — script schema.** Core trước, module sau; trong mỗi bên theo đúng thứ tự số.
+Mong đợi: cột một là database ứng dụng; cột hai là tài khoản sẽ chạy script, được phép theo §3.1 *Tài khoản chạy script* — trên
+database trống là `coreandskill_owner`, vì có `0001`–`0007`; cột ba là địa chỉ máy chủ định nhắm, rỗng khi nối qua socket. Lệch
+một cột thì **dừng**. Công cụ đồ hoạ: chạy câu này trong chính cửa sổ SQL sẽ chạy script. Lỡ chạy nhầm chỗ: §6 *Lỡ chạy nhầm*.
 
-```bash
-# Dang o dau, la ai — chay TRUOC moi script. Mong doi: <database ung dung>|coreandskill_owner|
-# <dia chi may chu dinh nham> (NULL khi noi qua Unix socket). Lech mot cot thi DUNG.
-psql -h "$PGHOST" -U coreandskill_owner -d "$PGDATABASE" -At \
-     -c 'SELECT current_database(), current_user, inet_server_addr()'
-
-for f in database/scripts/core/*.sql; do
-  echo ">>> $f"
-  psql -h "$PGHOST" -U coreandskill_owner -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f "$f" \
-    || { echo "DUNG tai $f"; break; }
-done
-
-# Tung module du an nay that su lap — chi module CO thu muc script (doan duoi khoi).
-for f in database/scripts/modules/banhang/*.sql; do
-  echo ">>> $f"
-  psql -h "$PGHOST" -U coreandskill_owner -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f "$f" \
-    || { echo "DUNG tai $f"; break; }
-done
-```
-
-**Câu kiểm *đang ở đâu, là ai*** là câu `SELECT` đầu khối; §6, §7 dùng đúng câu này. Cột một luôn phải là database ứng dụng; cột hai là tài khoản sẽ chạy script, được phép theo §3.1 *Tài khoản chạy script* — ở đây `coreandskill_owner`, vì vòng trên có `0001`–`0007`. Công cụ đồ hoạ: chạy nó trong chính cửa sổ SQL sẽ chạy script. Lỡ chạy nhầm chỗ: §6 *Lỡ chạy nhầm*.
-
-Vòng module chỉ chạy cho module có thư mục `database/scripts/modules/<module>/` (`ls database/scripts/modules/`); chưa có thì bỏ vòng đó, nếu không nó in `DUNG` oan.
-
-Một vòng in `DUNG` thì **không sang bước kế**: đọc lỗi, sửa, dựng lại từ đầu. Xong bước 2 là `core.permission` đã có dòng của cả Core lẫn module ([`migration-policy.md`](migration-policy.md) §1, §4.1) — không có bước nạp danh mục quyền riêng.
-
-> 🛑 **`-v ON_ERROR_STOP=1` là bắt buộc** ở mọi lần gọi `psql -f` trong file này: mặc định `psql` **chạy tiếp** sau khi một câu lệnh lỗi và thoát với mã 0. **Trong DBeaver/pgAdmin:** bấm **Execute script** (`Alt+X` ở DBeaver), **không** phải `Ctrl+Enter`.
+> 🛑 **`-v ON_ERROR_STOP=1` là bắt buộc** ở mọi lần gọi `psql -f` trong file này — lệnh cài đã mang sẵn: mặc định `psql` **chạy
+> tiếp** sau khi một câu lệnh lỗi và thoát với mã 0. **Trong DBeaver/pgAdmin:** bấm **Execute script** (`Alt+X` ở DBeaver),
+> **không** phải `Ctrl+Enter`.
 >
-> ⚠️ **Script schema mang BOM UTF-8 ở đầu tệp.** pgAdmin 9.15 bỏ BOM khi mở tệp (đọc mã nguồn pgAdmin, 2026-09-28). DBeaver và `psql`: **chưa ai kiểm** chúng xử lý BOM thế nào. Test tích hợp bỏ BOM trước khi gọi `psql -f` để khỏi phụ thuộc phiên bản `psql` — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/PostgresFixture.cs`, chuỗi `WithoutUtf8Bom`. Tệp đầu tiên dừng ngay ở câu đầu với lỗi cú pháp thì nghi BOM trước.
+> ⚠️ **Script schema mang BOM UTF-8 ở đầu tệp.** Lệnh cài và `scripts/dev/ap-db-dev.sh` bỏ BOM theo byte trước khi đưa tệp cho
+> `psql` — hàm `vh_bo_bom` ở `database/van-hanh/ham-chung.sh`. `psql` của image `postgres:18` chạy được tệp mang BOM: đo
+> 2026-11-11 — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi
+> `Prerequisites_UnaccentIsCreatedUnderOwner_SetRoleYieldsOwnerOwnedObjects_PsqlSkipsBom`; bản `psql` khác chưa ai kiểm. pgAdmin
+> 9.15 bỏ BOM khi mở tệp (đọc mã nguồn pgAdmin, 2026-09-28); DBeaver: **chưa ai kiểm**. Tệp đầu tiên dừng ngay ở câu đầu với lỗi
+> cú pháp thì nghi BOM trước.
 
 **Cụm phải có ICU và gói contrib** ([ADR-0119](../adr/0119-cot-ten-dung-collation-icu-core-vi-vn-tim-khong-dau-qua-unaccent-is-deleted-co-default-false.md)).
 Script Core `0009` tạo collation `core.vi_vn` với `PROVIDER = icu` và cài extension `unaccent` vào schema `public`
-([`schema-core.md`](schema-core.md) §3.9). Kiểm gói contrib trước bước 2, nối vào database ứng dụng:
-`SELECT default_version FROM pg_available_extensions WHERE name = 'unaccent'` — mong đợi **một** dòng. Cụm thiếu ICU thì
-`0009` dừng ở câu `CREATE COLLATION`. Cả hai ca, transaction của script không để lại gì: cài phần cụm còn thiếu rồi xử
-lý như mọi vòng in `DUNG` (đoạn trên).
+([`schema-core.md`](schema-core.md) §3.9). Cụm thiếu một trong hai thì `0009` dừng — ở câu `CREATE COLLATION` hay
+`CREATE EXTENSION` —, transaction của script không để lại gì, và lệnh cài thoát 1 tại tệp đó: cài phần cụm còn thiếu, xoá database,
+chạy lại. Kiểm gói contrib trước, nối vào database nào của cụm cũng được:
+`SELECT default_version FROM pg_available_extensions WHERE name = 'unaccent'` — mong đợi **một** dòng.
 
-**Chủ database không tạo được extension.** `0009` chạy câu `CREATE EXTENSION` bằng `coreandskill_owner` — kể cả khi nối bằng `postgres`, vì khối tự chặn đã đổi vai (§3.1); tài khoản đó
-đủ quyền hay không **chưa kiểm trên cụm nào**. Script dừng ở câu đó với lỗi quyền thì tài khoản quản trị cụm tạo trước —
-ngay sau bước 1 với database trống, trước khi áp `0009` với database đang có dữ liệu (§3.4):
+**Chủ database tạo extension.** `0009` chạy `CREATE EXTENSION` dưới vai `coreandskill_owner` — kể cả khi nối bằng `postgres`, vì
+khối tự chặn đã đổi vai (§3.1). `unaccent` là extension *trusted*: trên Docker `postgres:18`, chủ database tạo được nó, và nó thuộc
+`coreandskill_owner` — đo 2026-11-11, cùng test ở cảnh báo BOM trên. Cụm khác từ chối — lỗi quyền ở đúng câu đó — thì tài khoản
+quản trị cụm tạo extension trước: với database đang có dữ liệu, trước khi áp `0009` (§3.4); với lệnh cài, tạo trước database trống
+— chủ `coreandskill_owner`, `UTF8`, mẫu `template0` — cùng extension trong nó, rồi chạy lệnh cài: extension không tạo bảng, view,
+sequence nào nên database vẫn tính là trống. Đường lệnh cài này **chưa ai chạy**.
 
 ```bash
 psql -h "$PGHOST" -U "$PGADMIN" -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
@@ -393,10 +469,11 @@ psql -h "$PGHOST" -U "$PGADMIN" -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
 ```
 
 Câu trong `0009` khi đó không làm gì. Extension thuộc tài khoản quản trị cụm, nên gỡ nó — đường rút lui của ADR-0119 —
-cũng phải bằng tài khoản đó. Bản cài Compose: thêm tiền tố `docker compose exec -T db` như bảng trên.
+cũng phải bằng tài khoản đó. Bản cài Compose: đổi lệnh theo bảng *Bản cài Compose* trên.
 
-**Bước 3 — cấp quyền cho tài khoản ứng dụng.** Chạy khối cấp quyền ở §3.6, rồi câu nghiệm thu ngay
-dưới nó.
+**Bước 3 — cấp quyền cho tài khoản ứng dụng.** Lệnh cài chạy `database/van-hanh/cap-quyen.sql`, rồi
+`database/van-hanh/nghiem-thu.sql`, dưới vai chủ. Chạy tay — sau mỗi lần áp script trên database đang có (§3.4): lệnh ở §3.6,
+gồm hai câu `SET coreandskill.vai_chu = '…'`, `SET coreandskill.vai_ung_dung = '…'` trên cùng phiên trước tệp — thiếu thì tệp dừng ở câu đầu.
 
 **Bước 4 — cấu hình cho lệnh bootstrap.**
 
@@ -407,9 +484,9 @@ theo môi trường: bảng *Môi trường* dưới. Tên lệnh và tham số:
 
 | Giá trị | Khoá | Bí mật |
 | --- | --- | --- |
-| Mã **đơn vị hệ thống**. Mã này là thứ tài khoản vận hành gõ vào ô mã đơn vị ở chế độ vận hành của trang đăng nhập (liên kết *Quản trị hệ thống*); **không** đặt vào cấu hình FE | `Core:Bootstrap:SystemTenantCode` | Không |
+| Mã **đơn vị hệ thống**. Tài khoản vận hành chọn nó ở ô đơn vị của trang đăng nhập — danh sách đơn vị đang hoạt động là công khai ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md)) | `Core:Bootstrap:SystemTenantCode` | Không |
 | Tên **đơn vị hệ thống** | `Core:Bootstrap:SystemTenantName` | Không |
-| Mã **đơn vị nghiệp vụ đầu tiên**. Phải bằng `tenantCode` trong tệp môi trường của bản cài của FE — đoạn *Cùng giá trị ở FE* dưới. Phải khác `SystemTenantCode` sau khi cắt khoảng trắng và đổi chữ HOA — trùng thì lệnh dừng, mã thoát 1, không ghi dòng nào (luật M16) | `Core:Bootstrap:FirstTenantCode` | Không |
+| Mã **đơn vị nghiệp vụ đầu tiên**. Phải khác `SystemTenantCode` sau khi cắt khoảng trắng và đổi chữ HOA — trùng thì lệnh dừng, mã thoát 1, không ghi dòng nào (luật M16) | `Core:Bootstrap:FirstTenantCode` | Không |
 | Tên **đơn vị nghiệp vụ đầu tiên** | `Core:Bootstrap:FirstTenantName` | Không |
 | Tên đăng nhập **tài khoản vận hành hệ thống** (ví dụ `superadmin`) — mang `is_system_operator` và `must_change_password`, thuộc đơn vị hệ thống | `Core:Bootstrap:OperatorUserName` | Không |
 | Mật khẩu tài khoản vận hành hệ thống | `Core:Bootstrap:OperatorPassword` | **Có** |
@@ -424,17 +501,9 @@ theo môi trường: bảng *Môi trường* dưới. Tên lệnh và tham số:
 | Môi trường | Nguồn giá trị |
 | --- | --- |
 | Máy dev | **Mọi khoá có sẵn** trong `appsettings.Development.json` — không phải đặt gì. Hai mật khẩu ở đó là giá trị dev công khai, chỉ dùng được trên database cục bộ ([`../quy-uoc/repo-artifact.md`](../quy-uoc/repo-artifact.md) §6.1); hai tài khoản mang `must_change_password`. Hai khoá email là địa chỉ ví dụ trên tên miền `example.com`, không phải email thật của ai. Muốn giá trị riêng: `dotnet user-secrets set "Core:Bootstrap:<khoá>" "<giá trị>" --project src/BE/CoreAndSkill.Api` — nguồn này nạp sau tệp nên thắng. 🛑 Chuỗi kết nối trỏ database trên máy khác thì **đè luôn hai mật khẩu**, nếu không lệnh bootstrap tạo tài khoản mang mật khẩu công khai trên database đó |
-| Bản cài thật | Nguồn bí mật của môi trường đó — [`../wiki-core/be/18-trien-khai-va-van-hanh.md`](../wiki-core/be/18-trien-khai-va-van-hanh.md) §2. `user-secrets` chỉ được nạp ở môi trường Development |
+| Bản cài thật | Nguồn bí mật của môi trường đó — [`../wiki-core/be/18-trien-khai-va-van-hanh.md`](../wiki-core/be/18-trien-khai-va-van-hanh.md) §2. Bản cài Compose: khoá `CORE_BOOTSTRAP_*` của `.env` — `docker-compose.yml` đổi chúng thành `Core__Bootstrap__*` của service `api`. `user-secrets` chỉ được nạp ở môi trường Development |
 
-**Cùng giá trị ở FE.** Mã đơn vị nghiệp vụ còn một chỗ thứ hai: khoá `tenantCode` trong tệp môi
-trường của bản cài, tệp mà build FE `production` bắt buộc phải có — người dùng của công ty không gõ
-mã, trang đăng nhập gửi giá trị này ([`../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md`](../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md)).
-Người đặt khoá bootstrap ở bước này tạo luôn tệp đó, với **đúng** mã vừa đặt cho
-`Core:Bootstrap:FirstTenantCode`. Tên tệp, mẫu để chép:
-[`../quy-uoc/fe-architecture.md`](../quy-uoc/fe-architecture.md) §1.1; build và triển khai FE:
-[`../wiki-core/fe/17-phuc-vu-va-trien-khai.md`](../wiki-core/fe/17-phuc-vu-va-trien-khai.md) §8. Không
-máy nào so hai giá trị — hàng *Đăng nhập tài khoản quản trị đơn vị* ở bảng nghiệm thu dưới là chỗ
-duy nhất bắt được chúng lệch. Máy dev: cả hai có sẵn trong git và phải cùng giá trị.
+**FE không mang mã đơn vị.** Tệp môi trường của bản cài chỉ mang `apiBaseUrl`; trang đăng nhập lấy danh sách đơn vị từ API ([ADR-0162](../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md) quyết định 4). Tên tệp, mẫu để chép: [`../quy-uoc/fe-architecture.md`](../quy-uoc/fe-architecture.md) §1.1; build và triển khai FE: [`../wiki-core/fe/17-phuc-vu-va-trien-khai.md`](../wiki-core/fe/17-phuc-vu-va-trien-khai.md) §8.
 
 Chuỗi kết nối của ứng dụng dùng `coreandskill_app`, **không** dùng `coreandskill_owner` — lý do
 ở §3.6.
@@ -442,8 +511,12 @@ Chuỗi kết nối của ứng dụng dùng `coreandskill_app`, **không** dùn
 **Bước 5 — lệnh bootstrap.**
 
 ```bash
-dotnet run --project src/BE/CoreAndSkill.Api -- core bootstrap
+dotnet run --project src/BE/CoreAndSkill.Api -- core bootstrap   # máy có mã nguồn
+docker compose run --rm api core bootstrap                       # bản cài Compose, ở gốc repo
 ```
+
+Bản cài Compose: `bash database/cai-dat-db-moi.sh --compose` đã chạy bước này; dòng thứ hai chỉ dùng khi chạy lại tay — đoạn
+*Bootstrap lỗi ở `--compose`* trên.
 
 Lệnh gọi **service tạo đơn vị** — cùng service mà endpoint tạo đơn vị ở khu quản trị hệ thống gọi
 ([`../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../adr/0023-dich-vu-tao-don-vi-dung-chung.md))
@@ -463,24 +536,29 @@ Tên `superadmin` / `admin` là **dữ liệu** do người vận hành đặt, 
 
 **Nghiệm thu từng bước:**
 
-| Sau bước | Câu kiểm | Mong đợi |
+| Sau bước | Kiểm | Mong đợi |
 | --- | --- | --- |
-| 1 | `SELECT rolname, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname IN ('coreandskill_owner', 'coreandskill_app')` | Đúng **hai** dòng; ba cột cờ đều `false` |
-| 1 | `SELECT pg_has_role('coreandskill_app', 'coreandskill_owner', 'MEMBER')` | `false` |
-| 1 | Nối vào database ứng dụng: `SELECT pg_encoding_to_char(encoding) FROM pg_database WHERE datname = current_database()` | `UTF8` |
-| 2 | Các câu kiểm ở [`schema-core.md`](schema-core.md) §11 | Đúng như "mong đợi" ghi trong từng câu |
-| 2 | `SELECT DISTINCT tableowner FROM pg_tables WHERE schemaname = 'core'` | Đúng **một** dòng: `coreandskill_owner`. Tên khác ⇒ bước 2 chạy nhầm tài khoản — dựng lại từ đầu |
-| 2 | `SELECT count(*) FROM core.permission` | Khác 0 |
-| 3 | Câu nghiệm thu quyền ở §3.6 | 0 dòng |
+| 1–3 | `database/van-hanh/nghiem-thu.sql` — hai role và cờ của chúng, mã hoá, chủ bảng, danh mục quyền, các phép của [`schema-core.md`](schema-core.md) §11, luật M13. Lệnh cài tự chạy ở cuối bước 3; chạy tay: lệnh ở §3.6 | Thoát 0. Lệch thì `psql` thoát khác 0 và in `NGHIEM THU LECH [<mã phép>]` kèm đối tượng lệch; mỗi khối của tệp ghi mục nguồn của phép đó. `[B2-chu-bang]` lệch ⇒ bước 2 chạy nhầm tài khoản — dựng lại từ đầu |
+| 5 | `database/van-hanh/nghiem-thu-sau-bootstrap.sql` — đúng một đơn vị hệ thống, có đơn vị nghiệp vụ, luật M16; luật M17: **mọi** đơn vị có đúng một mục `/he-thong%` chưa xoá, mã `he-thong-don-vi`, khoá `core.tenant.manage` ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 8; 🚧 tệp chưa sửa theo hình dạng này). `--compose` tự chạy; chế độ thường in lệnh — dạng ở khối dưới bảng | Thoát 0. Chạy trước bootstrap thì đỏ ở `[BB-1-don-vi-he-thong]`. `[M16]` lệch ⇒ đơn vị hệ thống có tài khoản không mang cờ vận hành. `[M17]` lệch vì một đơn vị **thiếu** mục — database bootstrap trước ADR-0159 ⇒ `core seed-tenant-defaults` (§9); lệch kiểu khác ⇒ đoạn *Database bootstrap từ seed cũ* ở §11 |
+| 5 | `SELECT code, is_system FROM core.tenant ORDER BY is_system DESC` | Mã đơn vị hệ thống với `is_system = true`, mã đơn vị nghiệp vụ đầu tiên với `false` — **khớp giá trị ở bước 4**: tệp nghiệm thu không biết giá trị đó |
+| 5 | Chạy lại bước 5, rồi lặp câu kiểm trên và tệp nghiệm thu sau bootstrap | Vẫn đúng hai dòng; tệp vẫn thoát 0 |
 | 5 | Máy dev: bỏ một giá trị ở bước 4, chạy bước 5, rồi `SELECT count(*) FROM core.tenant` | `0` — lệnh dừng mà không ghi gì |
-| 5 | `SELECT code, is_system FROM core.tenant ORDER BY is_system DESC` | Đúng **hai** dòng: mã đơn vị hệ thống với `is_system = true`, mã đơn vị nghiệp vụ đầu tiên với `false` — khớp giá trị ở bước 4 |
-| 5 | Chạy lại bước 5, rồi lặp câu kiểm trên | Vẫn đúng hai dòng |
-| 5 | Đăng nhập tài khoản quản trị đơn vị ở trang đăng nhập hai ô — **không** gõ mã đơn vị | Thành công, và `mustChangePassword` là `true`. Trượt với câu *sai thông tin đăng nhập* dù mật khẩu đúng ⇒ `tenantCode` của FE lệch mã đơn vị nghiệp vụ — sửa tệp môi trường của bản cài rồi build lại FE |
-| 5 | Đăng nhập tài khoản vận hành qua liên kết *Quản trị hệ thống*, gõ mã đơn vị hệ thống | Thành công, và `mustChangePassword` là `true` |
+| 5 | Đăng nhập tài khoản quản trị đơn vị — chọn đơn vị nghiệp vụ đầu tiên ở ô đơn vị | Thành công, và `mustChangePassword` là `true` |
+| 5 | Đăng nhập tài khoản vận hành — chọn mục đơn vị hệ thống ở ô đơn vị | Thành công, và `mustChangePassword` là `true` |
 | 5 | Tài khoản vận hành chưa đổi mật khẩu gọi một endpoint của khu quản trị hệ thống | **403** `CORE.AUTH.PASSWORD_CHANGE_REQUIRED` — buộc đổi mật khẩu trước mọi thao tác |
 | 5 | Tài khoản vận hành đổi mật khẩu, rồi mở khu quản trị hệ thống qua mục *Đơn vị* cuối `Sidebar` | Vào được, **không** thấy dữ liệu nghiệp vụ của đơn vị nghiệp vụ đầu tiên |
-| 5 | Luật M16: `SELECT count(*) FROM core.app_user u JOIN core.tenant t ON t.id = u.tenant_id WHERE t.is_system AND NOT u.is_system_operator` | `0`. Khác 0 thì mục *Đơn vị* hiện cho tài khoản bị 403 khi bấm — dấu hiệu sai 3 của [ADR-0122](../adr/0122-don-vi-he-thong-duoc-seed-mot-muc-menu-toi-he-thong-don-vi-moi-tai-khoan-cua-no-mang-co-van-hanh.md) |
-| 5 | Luật M17: `SELECT t.is_system, m.code FROM core.menu_item m JOIN core.tenant t ON t.id = m.tenant_id WHERE m.route LIKE '/he-thong%' AND NOT m.is_deleted` | Đúng **một** dòng: `true`, `he-thong-don-vi`. Không dòng nào trên bản cài bootstrap trước lượt ADR-0122 ⇒ script bù ở §11 |
+
+Tệp nghiệm thu sau bootstrap, chạy tay — chỉ đọc, chạy lại bao nhiêu lần cũng được:
+
+```bash
+# Máy có psql — tài khoản quản trị cụm đổi vai trên cùng phiên (§3.1).
+psql -X -v ON_ERROR_STOP=1 -h "$PGHOST" -U "$PGADMIN" -d "$PGDATABASE" \
+     -c 'SET ROLE coreandskill_owner' -f database/van-hanh/nghiem-thu-sau-bootstrap.sql
+
+# Bản cài Compose, ở gốc repo — PGDATABASE là POSTGRES_DB của .env.
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d "$PGDATABASE" \
+     -c 'SET ROLE coreandskill_owner' -f - < database/van-hanh/nghiem-thu-sau-bootstrap.sql
+```
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §3.3
 
@@ -511,10 +589,11 @@ psql -h "$PGHOST" -U coreandskill_owner -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
 
 **Từng file một, không vòng lặp**, khi database có dữ liệu thật. File mang khối tự chặn thì `-U` nhận cả tài khoản đóng được vai chủ schema `core`, như `postgres`; file không mang khối thì chỉ `coreandskill_owner` — §3.1 *Tài khoản chạy script*. Câu kiểm *đang ở đâu, là ai* (§3.3 bước 2) vẫn chạy trước file đầu: cột một phải là database ứng dụng, cột hai là tài khoản vừa chọn. Sắp áp Core `0009`: đọc trước *Cụm phải có ICU và gói contrib* ở §3.3.
 
-**Bước 4: chạy lại khối cấp quyền ở §3.6, rồi câu nghiệm thu của nó.** Bảng do script vừa áp tạo
-ra chưa có quyền nào cho tài khoản ứng dụng.
+**Bước 4: chạy lại `database/van-hanh/cap-quyen.sql`, rồi `database/van-hanh/nghiem-thu.sql`** — lệnh ở §3.6. Bảng do script
+vừa áp tạo ra chưa có quyền nào cho tài khoản ứng dụng.
 
-**Bước 5, chỉ khi câu nghiệm thu M17 ở §3.3 ra không dòng nào:** script bù dữ liệu ở §11.
+**Bước 5: tệp bù dữ liệu ở §11**, nếu có — từng tệp, theo điều kiện ở mục con của nó. Hôm nay repo không có tệp nào; database
+bootstrap từ seed cũ: đoạn *Database bootstrap từ seed cũ* ở §11.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §3.4
 
@@ -557,8 +636,8 @@ PASS: không in gì. Đã tự kiểm cách cắt byte này khớp đúng checks
 
 | Tài khoản | Ai dùng | Quyền |
 | --- | --- | --- |
-| `coreandskill_owner` | Người vận hành, **chỉ** để áp script schema (§3.3 bước 2, §3.4) và chạy khối cấp quyền dưới đây | Chủ database và mọi schema của ứng dụng |
-| `coreandskill_app` | Tiến trình ứng dụng — **kể cả** lệnh bootstrap (§3.3 bước 5) và lệnh khôi phục (§8) | Bảng dưới |
+| `coreandskill_owner` | Người vận hành, **chỉ** để áp script schema (§3.3 bước 2, §3.4) và chạy khối cấp quyền dưới đây | Chủ database và mọi schema của ứng dụng; không cờ cấp cụm nào — đoạn *Cờ role và thành viên role* |
+| `coreandskill_app` | Tiến trình ứng dụng — **kể cả** lệnh bootstrap (§3.3 bước 5) và lệnh khôi phục (§8) | Bảng dưới; không cờ cấp cụm, không thành viên role định sẵn nào — đoạn *Cờ role và thành viên role* |
 
 | Bảng | `coreandskill_app` được | Vì sao |
 | --- | --- | --- |
@@ -567,76 +646,86 @@ PASS: không in gì. Đã tự kiểm cách cắt byte này khớp đúng checks
 | `core.schema_script_history`, và bảng lịch sử migration EF của **mọi** schema — `<schema>.__ef_migrations_history`, gồm `core.__ef_migrations_history` ([`migration-policy.md`](migration-policy.md) §1) | Chỉ `SELECT` | Hai loại bảng này nói *schema đang ở đâu*, và chỉ người vận hành áp script (§3.3 bước 2, §3.4) mới được ghi chúng. Ứng dụng cần đọc để tự từ chối khởi động khi còn thiếu migration (§5.1); ghi được thì một tiến trình lỗi tự đánh dấu một migration là đã áp |
 | Mọi bảng khác của schema `core` và của schema module | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | — |
 
-Luật **M13** ép bảng trên bằng câu nghiệm thu cuối mục này, chạy tay; integration test chạy bằng chính
-tài khoản ứng dụng là 📐 chưa viết — hàng M13 ở [`../RULES-BE.md`](../RULES-BE.md). Ứng dụng **không**
-chạy bằng tài khoản chủ.
+**Cờ role và thành viên role** — phần của định nghĩa gốc §3.6. Bảng trên là quyền trên bảng. Cờ của role và thành viên của role định sẵn cho
+quyền cấp cụm, vượt qua bảng trên — nên chúng là một phần của luật M13.
 
-**Khối cấp quyền** — chạy bằng `coreandskill_owner` ở §3.3 bước 3 và **sau MỖI lần áp script**
-(§3.4); **không** dùng `ALTER DEFAULT PRIVILEGES` thay thế. Chạy lại bao nhiêu lần cũng cho cùng một kết quả.
+| Tài khoản | Không được mang | Phép trong tệp nghiệm thu |
+| --- | --- | --- |
+| `coreandskill_app` — chính nó và mọi role trong chuỗi thành viên của nó, trực tiếp hay gián tiếp, kể cả khi không `INHERIT` | Cờ `SUPERUSER`, `CREATEROLE`, `CREATEDB`, `REPLICATION`, `BYPASSRLS` | ✅ `[B1-app-khong-thua-dac-quyen]` |
+| `coreandskill_app` — qua mọi đường thành viên, trực tiếp hay gián tiếp, bất kể `INHERIT` | Thành viên của `pg_execute_server_program`, `pg_read_server_files`, `pg_write_server_files`, `pg_read_all_data`, `pg_write_all_data` | ✅ `[B1-app-khong-thanh-vien-role-he-thong]` |
+| `coreandskill_owner` | Cờ `SUPERUSER`, `CREATEDB`, `CREATEROLE` | ✅ `[B1-vai-tro]` |
+| `coreandskill_owner` | Cờ `REPLICATION`, `BYPASSRLS` | ✅ `[B1-vai-tro]`, khối riêng cho chủ |
+
+- **Vì sao năm role định sẵn.** Ba role đầu cho `COPY` đọc, ghi tệp và chạy chương trình trên máy chủ database, dưới tài khoản
+  hệ điều hành của PostgreSQL. Hai role sau cho đọc, ghi mọi bảng của mọi database trong cụm — gồm `UPDATE`, `DELETE` trên
+  `core.audit_log` và ghi bảng lịch sử migration mà bảng trên cấm. `REPLICATION` mở kết nối sao chép đọc được dữ liệu cả cụm khi
+  `pg_hba.conf` cho; `BYPASSRLS` bỏ qua mọi chính sách bảo mật hàng.
+- **Đỏ thừa có chủ đích.** Thành viên cấp `WITH SET FALSE` — không đổi vai được sang role đó — vẫn bị báo, `WITH INHERIT FALSE`
+  cũng vậy. Phép đi chuỗi `pg_auth_members` mà không xét tuỳ chọn của từng cấp: một thành viên không cho gì thì không có lý do
+  tồn tại, còn xét tuỳ chọn là thêm nhánh cho phép kiểm sai.
+- **Có thật** (đọc mã 2026-11-11): `database/van-hanh/nghiem-thu.sql`, chuỗi `[B1-app-khong-thanh-vien-role-he-thong]` và chuỗi
+  `role chu mang co dac quyen cap cum`. Canary `RequiresDocker` phá database từng kiểu — cấp thẳng, `WITH INHERIT TRUE, SET FALSE`,
+  qua role trung gian `NOINHERIT` — và đòi tệp đỏ đúng mã: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`,
+  chuỗi `VerifyScript_WhenAppIsDirectMemberOfABuiltInServerRole_FailsNamingTheRole`,
+  `VerifyScript_WhenAppReachesABuiltInServerRoleThroughAnIntermediateRole_FailsNamingTheWholeChain`, và hai hàng
+  `ALTER ROLE coreandskill_owner REPLICATION`, `ALTER ROLE coreandskill_owner BYPASSRLS` của
+  `VerifyScript_AfterBreakingARole_FailsNamingTheCheckAndTheRole`; ca đối chứng giữ xanh với role định sẵn ngoài năm role —
+  `VerifyScript_WhenAppIsMemberOfABuiltInRoleOutsideTheForbiddenFive_StaysGreen`. Kết quả chạy: chưa đối chiếu trong lượt này.
+- **Lệnh cài từ chối trước khi ghi chỉ ba cờ.** Với role có sẵn, `database/cai-dat-db-moi.sh` chỉ xét `SUPERUSER`, `CREATEDB`,
+  `CREATEROLE` — chuỗi `SELECT rolname, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles` (đọc mã 2026-11-11). Phần còn lại của
+  bảng trên chỉ tệp nghiệm thu bắt, ở cuối bước 3: mã 1, sau khi đã ghi — đường *Cài hỏng ở bước 1–3* ở §3.3.
+
+Luật **M13** ép bảng quyền trên bảng và bảng cờ, thành viên role bằng tệp nghiệm thu dưới và bằng test đăng nhập bằng chính tài khoản ứng dụng — hàng M13 ở
+[`../RULES-BE.md`](../RULES-BE.md). Ứng dụng **không** chạy bằng tài khoản chủ.
+
+**Khối cấp quyền** — tệp `database/van-hanh/cap-quyen.sql`, bản duy nhất của câu lệnh cấp quyền
+([ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)
+quyết định 6). Bảng trên là định nghĩa *cấp cái gì*; tệp là *cấp bằng câu nào*.
+
+- Chạy dưới vai `coreandskill_owner` ở §3.3 bước 3 — lệnh cài tự chạy — và **sau MỖI lần áp script** (§3.4). **Không** dùng
+  `ALTER DEFAULT PRIVILEGES` thay thế. Chạy lại bao nhiêu lần cũng cho cùng một kết quả.
+- Tệp phủ mọi schema thuộc `coreandskill_owner` bằng một vòng trên catalog, nên schema module mới không phải sửa tệp. Chỉ các bảng
+  Core ở bảng trên có tên riêng.
+- `GRANT` và `REVOKE` nằm trong **một** transaction.
+- Tài khoản chạy tệp không đổi vai được sang chủ thì tệp dừng trước khi cấp gì — chuỗi `khong dong duoc vai`.
+- **Tên hai role không nằm trong tệp.** `cap-quyen.sql` và `nghiem-thu.sql` đọc hai thiết lập phiên `coreandskill.vai_chu`,
+  `coreandskill.vai_ung_dung`; thiếu hay rỗng thì dừng ở khối đầu, chuỗi `Thieu thiet lap`, chưa làm gì. Lệnh cài và lệnh máy dev
+  tự đặt hai thiết lập; chạy tay thì đặt bằng hai câu `SET` trên **cùng phiên**, trước tệp — khối dưới; DBeaver: chạy hai câu trong
+  cửa sổ SQL đó trước *Execute script*. Giá trị là tên role của bản cài — bản cài trước
+  [ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md)
+  là `coreandskill_owner`, `coreandskill_app`. ✅ CÓ THẬT (đối chiếu 2026-11-17, đọc tệp): `database/van-hanh/cap-quyen.sql`, chuỗi
+  `nullif(current_setting('coreandskill.vai_chu', true), '')`; test thiếu thiết lập —
+  `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi
+  `RoleScripts_RunWithoutBothRoleSettings_StopAtTheFirstBlock_NamingTheSettingAndTheSetStatement`.
+
+**Câu nghiệm thu (luật M13)** — tệp `database/van-hanh/nghiem-thu.sql`, ba phép: `[M13-a]` bảng có tên cố định; `[M13-b]` bảng lịch
+sử migration EF của **mọi** schema, tìm theo khuôn tên ở [`migration-policy.md`](migration-policy.md) §1; `[M13-c]` chốt tập đầu
+vào — không thấy bảng lịch sử nào thì `[M13-b]` đang không kiểm gì, luật T6 ([`../RULES.md`](../RULES.md) §8). Cùng tệp mang các phép
+của [`schema-core.md`](schema-core.md) §11 và của bước 1–2 ở bảng nghiệm thu §3.3. Phần cờ và thành viên role: cột cuối bảng
+*Cờ role và thành viên role* trên; `[B1-app-khong-thua-dac-quyen]`, `[B1-app-khong-thanh-vien-role-he-thong]` lệch thì in cả chuỗi
+`app -> … -> role`, phép đầu kèm cờ mang. Tệp chỉ đọc;
+thoát 0 là đạt, lệch thì in
+`NGHIEM THU LECH [<mã phép>]` kèm đối tượng lệch.
 
 ```bash
-psql -h "$PGHOST" -U coreandskill_owner -d "$PGDATABASE" -v ON_ERROR_STOP=1 <<'SQL'
-BEGIN;
-GRANT USAGE ON SCHEMA core TO coreandskill_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA core TO coreandskill_app;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA core TO coreandskill_app;
+# Tên hai role của bản cài — bản cài Compose: POSTGRES_OWNER_ROLE, POSTGRES_APP_ROLE của .env.
+CHU=coreandskill_owner; UNG_DUNG=coreandskill_app
 
-REVOKE UPDATE, DELETE, TRUNCATE ON core.audit_log FROM coreandskill_app;
-REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON core.permission, core.permission_resource FROM coreandskill_app;
-REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON core."__ef_migrations_history", core.schema_script_history FROM coreandskill_app;
+# Máy có psql — tài khoản quản trị cụm đổi vai trên cùng phiên (§3.1). Nối bằng role chủ thì bỏ -c 'SET ROLE …'; hai câu SET coreandskill.* luôn giữ.
+psql -X -v ON_ERROR_STOP=1 -h "$PGHOST" -U "$PGADMIN" -d "$PGDATABASE" -c "SET ROLE $CHU" \
+     -c "SET coreandskill.vai_chu = '$CHU'" -c "SET coreandskill.vai_ung_dung = '$UNG_DUNG'" -f database/van-hanh/cap-quyen.sql
+psql -X -v ON_ERROR_STOP=1 -h "$PGHOST" -U "$PGADMIN" -d "$PGDATABASE" -c "SET ROLE $CHU" \
+     -c "SET coreandskill.vai_chu = '$CHU'" -c "SET coreandskill.vai_ung_dung = '$UNG_DUNG'" -f database/van-hanh/nghiem-thu.sql
 
--- Moi schema module du an nay lap: lap lai ba dong GRANT dau voi ten schema do,
--- roi REVOKE INSERT, UPDATE, DELETE, TRUNCATE tren <schema>."__ef_migrations_history" cua schema do.
-COMMIT;
-SQL
+# Bản cài Compose, ở gốc repo — PGDATABASE là POSTGRES_DB của .env.
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d "$PGDATABASE" -c "SET ROLE $CHU" \
+     -c "SET coreandskill.vai_chu = '$CHU'" -c "SET coreandskill.vai_ung_dung = '$UNG_DUNG'" -f - < database/van-hanh/cap-quyen.sql
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d "$PGDATABASE" -c "SET ROLE $CHU" \
+     -c "SET coreandskill.vai_chu = '$CHU'" -c "SET coreandskill.vai_ung_dung = '$UNG_DUNG'" -f - < database/van-hanh/nghiem-thu.sql
 ```
 
-`GRANT` và `REVOKE` nằm trong **một** transaction.
-
-**Câu nghiệm thu (luật M13).** Mong đợi: **0 dòng**. Mỗi dòng là một quyền đang lệch bảng trên.
-
-```sql
--- (a) Bảng có tên cố định
-SELECT v.bang, v.quyen, v.mong_doi
-FROM (VALUES
-  ('core.audit_log',           'SELECT',   true),
-  ('core.audit_log',           'INSERT',   true),
-  ('core.audit_log',           'UPDATE',   false),
-  ('core.audit_log',           'DELETE',   false),
-  ('core.audit_log',           'TRUNCATE', false),
-  ('core.permission',          'SELECT',   true),
-  ('core.permission',          'INSERT',   false),
-  ('core.permission',          'UPDATE',   false),
-  ('core.permission',          'DELETE',   false),
-  ('core.permission',          'TRUNCATE', false),
-  ('core.permission_resource', 'SELECT',   true),
-  ('core.permission_resource', 'INSERT',   false),
-  ('core.permission_resource', 'UPDATE',   false),
-  ('core.permission_resource', 'DELETE',   false),
-  ('core.permission_resource', 'TRUNCATE', false),
-  ('core.schema_script_history',   'SELECT',   true),
-  ('core.schema_script_history',   'INSERT',   false),
-  ('core.schema_script_history',   'UPDATE',   false),
-  ('core.schema_script_history',   'DELETE',   false),
-  ('core.schema_script_history',   'TRUNCATE', false)
-) AS v(bang, quyen, mong_doi)
-WHERE has_table_privilege('coreandskill_app', v.bang, v.quyen) IS DISTINCT FROM v.mong_doi
-UNION ALL
--- (b) Bảng lịch sử migration EF của MỌI schema — khuôn tên ở migration-policy.md §1
-SELECT format('%I.%I', t.schemaname, t.tablename), q.quyen, q.mong_doi
-FROM pg_catalog.pg_tables t
-CROSS JOIN (VALUES ('SELECT', true), ('INSERT', false), ('UPDATE', false),
-                   ('DELETE', false), ('TRUNCATE', false)) AS q(quyen, mong_doi)
-WHERE t.tablename = '__ef_migrations_history'
-  AND has_table_privilege('coreandskill_app', format('%I.%I', t.schemaname, t.tablename), q.quyen)
-      IS DISTINCT FROM q.mong_doi
-UNION ALL
--- (c) Chốt tập đầu vào: không thấy bảng lịch sử nào thì phần (b) đang không kiểm gì
-SELECT 'KHONG THAY __ef_migrations_history NAO', NULL, NULL
-WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_tables WHERE tablename = '__ef_migrations_history');
-```
-
-Phần (c) chốt tập đầu vào — luật T6 ([`../RULES.md`](../RULES.md) §8); khuôn tên bảng lịch sử là luật ở [`migration-policy.md`](migration-policy.md) §1.
+Bảng Core mới cần quyền khác hàng cuối của bảng trên, hay một phép nghiệm thu mới, thì sửa bảng trên, tệp `.sql` tương ứng và
+script tạo bảng **cùng lượt** — ADR-0136, mục *Hệ quả*.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §3.6
 
@@ -844,7 +933,7 @@ Phép kiểm §5.1 đọc **bảng lịch sử migration**, không đọc cấu 
 
 | Ca không bắt được | Tại sao | Lưới thay thế |
 | --- | --- | --- |
-| Ai đó sửa cột **trực tiếp** trên database | Lịch sử migration vẫn đầy đủ, app vẫn khởi động | Các câu kiểm ở [`schema-core.md`](schema-core.md) §11, chạy định kỳ |
+| Ai đó sửa cột **trực tiếp** trên database | Lịch sử migration vẫn đầy đủ, app vẫn khởi động | `database/van-hanh/nghiem-thu.sql` — gồm các phép ở [`schema-core.md`](schema-core.md) §11 —, chạy định kỳ; lệnh ở §3.6 |
 | Ai đó **sửa nội dung** một script đã áp | Tên file không đổi nên câu đối chiếu ở §3.4 vẫn khớp | `checksum_sha256` ở §3.2 — đây chính là lý do cột đó tồn tại |
 
 > 🛑 **Bảng lịch sử migration là thứ KHÔNG được đụng tay.** Nếu
@@ -856,53 +945,69 @@ Phép kiểm §5.1 đọc **bảng lịch sử migration**, không đọc cấu 
 
 ## 6. Môi trường dev — cùng đường với §3.3
 
-**Mỗi dev dùng một database cục bộ** ([`../adr/0110-db-cuc-bo-moi-dev-gia-tri-dev-cong-khai-trong-git-hoan-db-chung.md`](../adr/0110-db-cuc-bo-moi-dev-gia-tri-dev-cong-khai-trong-git-hoan-db-chung.md)). `appsettings.Development.json` đã mang sẵn chuỗi kết nối, thư mục kho tệp và hai mật khẩu bootstrap, khớp tệp `database/dev/tao-db-local.sql` — giá trị dev công khai ([`../quy-uoc/repo-artifact.md`](../quy-uoc/repo-artifact.md) §6.1). Clone về, làm năm bước dưới, là BE kết nối được; không phải đặt `user-secrets` nào.
+**Mỗi dev dùng một database cục bộ** ([`../adr/0110-db-cuc-bo-moi-dev-gia-tri-dev-cong-khai-trong-git-hoan-db-chung.md`](../adr/0110-db-cuc-bo-moi-dev-gia-tri-dev-cong-khai-trong-git-hoan-db-chung.md)). `appsettings.Development.json` đã mang sẵn chuỗi kết nối, thư mục kho tệp và hai mật khẩu bootstrap, khớp tệp `database/dev/tao-db-local.sql` — giá trị dev công khai ([`../quy-uoc/repo-artifact.md`](../quy-uoc/repo-artifact.md) §6.1). Clone về, chạy lệnh một chạm dưới — hay năm bước tay —, là BE kết nối được; không phải đặt `user-secrets` nào.
 
 **Database dev dùng chung tạm hoãn, chưa áp dụng.** Luật của nó giữ nguyên cho lúc nhóm dựng lại: [`../adr/0098-giai-ma-o-buoc-dung-options-mot-db-dev-chung-khoa-dev-trong-git.md`](../adr/0098-giai-ma-o-buoc-dung-options-mot-db-dev-chung-khoa-dev-trong-git.md), [`../adr/0099-luat-van-hanh-db-dev-chung.md`](../adr/0099-luat-van-hanh-db-dev-chung.md), [`../adr/0104-tai-khoan-ung-dung-cua-dev-tren-db-chung-tao-qua-man-quan-tri.md`](../adr/0104-tai-khoan-ung-dung-cua-dev-tren-db-chung-tao-qua-man-quan-tri.md).
 
+**Lệnh một chạm** — `scripts/dev/ap-db-dev.sh` ([ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)
+quyết định 7). **Người dùng chạy**, từ gốc repo trong Git Bash, khi Postgres trên máy đã chạy — container Postgres dev (đoạn dưới), hay
+Postgres cài sẵn:
+
+```bash
+bash scripts/dev/ap-db-dev.sh
+```
+
+| Database dev | Lệnh làm |
+| --- | --- |
+| Chưa có | `database/dev/tao-db-local.sql` bằng tài khoản quản trị cụm — thay cho §3.3 bước 1 —, rồi lệnh cài ở chế độ thường — §3.3 bước 2, 3 và nghiệm thu —, rồi `core bootstrap` qua `dotnet run` một lần, rồi `database/van-hanh/nghiem-thu-sau-bootstrap.sql`. Thiếu `dotnet` hay thiếu project API thì dừng trước lệnh ghi đầu tiên |
+| Đã có | Câu kiểm *đang ở đâu, là ai*, kiểm gói `unaccent`, áp **từng** script còn thiếu bằng `coreandskill_owner` (§3.4), so checksum (§3.5), rồi `cap-quyen.sql` và `nghiem-thu.sql`. `core.tenant` rỗng thì chạy `core bootstrap` như nhánh *Chưa có*; rồi **luôn** chạy `nghiem-thu-sau-bootstrap.sql` (chỉ đọc). Có đơn vị thì không bootstrap lại — [ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md) quyết định 8 |
+
+- **Biến**, mặc định theo hàng *Biến của §3.3* ở bảng *Chỗ* dưới: `PGHOST` — chỉ nhận `localhost`, `127.0.0.1`, `::1` —, `PGADMIN`,
+  `PGDATABASE`; `PGPORT` khi Postgres không ở `5432` — đổi cổng thì đổi cả chuỗi kết nối ở `appsettings.Development.json`.
+- **Mật khẩu**: lệnh hỏi một lần, bằng ô ẩn, mật khẩu tài khoản quản trị cụm. Mật khẩu `coreandskill_owner` nó đọc từ
+  `tao-db-local.sql` — nguồn duy nhất của giá trị dev công khai; lệnh cài không biết giá trị đó (ADR-0110).
+- **Kho tệp**: lần bootstrap trong lệnh trỏ `Core:File:RootPath` vào thư mục tạm. Thư mục thật cho lúc chạy BE — bước 4 của bảng
+  làm tay dưới — vẫn phải có: `bash scripts/dev/chuan-bi-may-dev.sh`.
+- **Mã thoát**: `0` xong · `1` dừng, dòng `DUNG — …` · `2` không chạy được, chưa ghi gì.
+- **Lệnh cài hỏng** ở nhánh *chưa có*: role đã có, database có thể dở dang — xoá database (*Dựng lại từ đầu khi lỡ tay* dưới) rồi
+  chạy lại.
+- **Bootstrap lỗi**: database đã cài và qua nghiệm thu. Sửa nguyên nhân rồi chạy lại lệnh một chạm — nhánh *đã có* thấy `core.tenant` còn rỗng thì bootstrap lại, rồi nghiệm thu sau bootstrap. Tên
+  database mặc định đọc từ câu `CREATE DATABASE` của `tao-db-local.sql`; `PGDATABASE` đặt tay thắng.
+
+> 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** `scripts/dev/ap-db-dev.sh` viết theo ADR-0136 quyết định 7 — chuỗi `DATABASE DEV CHƯA CÓ` —, mới
+> qua `bash -n`: **chưa ai chạy**. Phần nó gọi thì có test — hàng *§6 — đường máy dev* ở bảng trạng thái đầu tệp.
+
+**Làm tay** — công cụ đồ hoạ, hay khi không chạy được lệnh trên:
+
 | # | Việc | Nối vào database | Tài khoản — mật khẩu |
 | --- | --- | --- | --- |
-| 1 | `database/dev/tao-db-local.sql`, **thay cho** §3.3 bước 1 — tạo `coreandskill_owner`, `coreandskill_app` với mật khẩu trùng tên role, rồi database `coreandskill_dev` | `postgres` | `postgres` — mật khẩu đặt lúc cài Postgres trên máy đó; container dưới: `dev` |
-| 2 | Câu kiểm *đang ở đâu, là ai* rồi script schema — §3.3 bước 2. Câu kiểm phải ra `coreandskill_dev`, `coreandskill_owner` | `coreandskill_dev` | `coreandskill_owner` — trùng tên role |
-| 3 | Câu kiểm như bước 2, rồi khối cấp quyền ở §3.6 và câu nghiệm thu của nó | `coreandskill_dev` | `coreandskill_owner` — trùng tên role |
+| 1 | `database/dev/tao-db-local.sql`, **thay cho** §3.3 bước 1 — tạo `coreandskill_owner`, `coreandskill_app` với mật khẩu trùng tên role, rồi database `coreandskill_dev` | `postgres` | `postgres` — mật khẩu đặt lúc cài Postgres trên máy đó; container Postgres dev: `dev` |
+| 2 | Câu kiểm *đang ở đâu, là ai* (§3.3 bước 2), rồi từng tệp `database/scripts/core/*.sql` theo thứ tự tên, rồi `database/scripts/modules/*/*.sql` nếu có. Câu kiểm phải ra `coreandskill_dev`, `coreandskill_owner` | `coreandskill_dev` | `coreandskill_owner` — trùng tên role |
+| 3 | Câu kiểm như bước 2, rồi — **cùng phiên** — `SET coreandskill.vai_chu = 'coreandskill_owner'` và `SET coreandskill.vai_ung_dung = 'coreandskill_app'`, rồi `database/van-hanh/cap-quyen.sql`, rồi `database/van-hanh/nghiem-thu.sql` — §3.6. Tên role là tên trong `database/dev/tao-db-local.sql`; dự án đã đổi tên thì dùng tên đó | `coreandskill_dev` | `coreandskill_owner` — trùng tên role |
 | 4 | Tạo thư mục kho tệp `C:\CoreAndSkillData\files` — đường dẫn ở `Core:File:RootPath` của `appsettings.Development.json`. Core **không** tự tạo; thiếu thì API không khởi động ([`../wiki-core/be/14-file-storage.md`](../wiki-core/be/14-file-storage.md) §2) | — | Người dùng máy |
-| 5 | Lệnh bootstrap — §3.3 bước 5 | `coreandskill_dev` | `coreandskill_app` — ứng dụng tự nối bằng chuỗi kết nối của `appsettings.Development.json`, không gõ |
+| 5 | Lệnh bootstrap — §3.3 bước 5 —, rồi `database/van-hanh/nghiem-thu-sau-bootstrap.sql` | `coreandskill_dev` | Bootstrap: `coreandskill_app` — ứng dụng tự nối bằng chuỗi kết nối của `appsettings.Development.json`, không gõ. Tệp nghiệm thu: `coreandskill_owner` |
 
 Bảng dùng chung cho `psql` và công cụ đồ hoạ; mọi kết nối tới `localhost`, cổng `5432` — cổng trong chuỗi kết nối đó. Ở DBeaver hay pgAdmin, bước 1 và bước 2–3 là **hai kết nối riêng**: không chạy bước 2 trên kết nối vừa chạy bước 1.
 
-Bước 2 trên database trống chạy bằng `coreandskill_owner` như bảng ghi: vòng có `0001`–`0007`. Database dev đã áp, chỉ còn thiếu script mang khối tự chặn — đường §3.4 — thì chạy được bằng `postgres` (§3.1 *Tài khoản chạy script*), trên một kết nối tới `coreandskill_dev`: kết nối tới database `postgres` thì khối dừng với `sai database` — trừ khi database đó đã lỡ nhận script, đoạn *Lỡ chạy nhầm* dưới.
+Bước 2 trên database trống chạy bằng `coreandskill_owner` như bảng ghi: các tệp có `0001`–`0007`. Database dev đã áp, chỉ còn thiếu script mang khối tự chặn — đường §3.4 — thì chạy được bằng `postgres` (§3.1 *Tài khoản chạy script*), trên một kết nối tới `coreandskill_dev`: kết nối tới database `postgres` thì khối dừng với `sai database` — trừ khi database đó đã lỡ nhận script, đoạn *Lỡ chạy nhầm* dưới.
 
 Bước 2, 3, 5 chạy **đúng lệnh và đúng bảng nghiệm thu** của bản cài thật. Không có tệp `.sql` dữ liệu riêng cho dev: đơn vị và tài khoản vẫn do lệnh bootstrap tạo. BE chạy bằng `coreandskill_app`, không bằng `postgres` — không mã nào của BE từ chối chạy bằng siêu quản trị.
 
 | Chỗ | Máy dev |
 | --- | --- |
-| Postgres | Container dưới đây, hoặc Postgres đã cài sẵn. **Không** dùng `docker-compose.yml` ở gốc repo: tệp đó là bản cài thật (§3.3, *Bản cài Compose*) — không mở cổng Postgres ra máy, cần tên miền và chứng chỉ cho Caddy; máy dev chỉ mượn phiên bản Postgres của nó |
+| Postgres | Container Postgres dev (đoạn dưới), hoặc Postgres đã cài sẵn. **Không** dùng `docker-compose.yml` ở gốc repo: tệp đó là bản cài thật (§3.3, *Bản cài Compose*) — không mở cổng Postgres ra máy, cần tên miền và chứng chỉ cho Caddy; máy dev chỉ mượn phiên bản Postgres của nó |
 | Biến của §3.3 | `PGHOST=localhost`, `PGADMIN=postgres`, `PGDATABASE=coreandskill_dev` |
 | Chạy bằng `psql` | `psql --version` phải in ra phiên bản. Khối lệnh của tệp này viết cho bash — PowerShell, cmd không chạy nguyên văn; trên Windows dùng Git Bash. Windows không thấy `psql` dù đã cài Postgres, hoặc dùng công cụ đồ hoạ: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §6 |
 | Máy dev không chạy Windows | Đè `Core:File:RootPath` bằng `user-secrets` — đường dẫn `C:/…` ở đó không phải đường dẫn tuyệt đối |
 | Chữ tiếng Việt ở console Windows | Lệnh `core …` và log của BE in tiếng Việt; console Windows mặc định dùng code page OEM nên chữ có dấu thành ký tự lạ hay `?`, ở cả Windows Terminal. BE tự chuyển console sang UTF-8 khi chạy trên Windows và đầu ra **không** bị chuyển hướng. Đầu ra đi qua ống (`\|`) hay vào tệp (`>`) thì BE không đổi gì — chạy `[Console]::OutputEncoding = [Text.Encoding]::UTF8` trong cửa sổ PowerShell đó trước lệnh; `cmd` dùng `chcp 65001`. Vẫn ra ô vuông thì phông của console thiếu chữ Việt — đổi sang Consolas hay Cascadia Mono |
 
-```bash
-# Container Postgres (dung Postgres da cai san thi bo qua dong nay). Phien ban theo
-# docker-compose.yml o goc repo — nguon phien ban PostgreSQL cua repo. Cong chi mo cho
-# chinh may (127.0.0.1): mat khau cua database nay cong khai tren GitHub.
-docker run -d --name coreandskill-db -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5432:5432 postgres:18
+**Container Postgres dev:** tham số — tên container, mật khẩu quản trị `dev`, cổng chỉ mở ở `127.0.0.1` — nằm ở `scripts/dev/dung-may-dev.sh`, khối chú thích `Container Postgres dev` ([ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md) quyết định 9); lệnh vào của máy dev — [`../quy-uoc/chay-may-dev.md`](../quy-uoc/chay-may-dev.md), đoạn *Lệnh vào* — hỏi `y/N` rồi tạo hay bật. Postgres cài sẵn thì không cần container.
 
-export PGHOST=localhost PGADMIN=postgres PGDATABASE=coreandskill_dev
+> ⚠️ **Chưa ai chạy trọn đường máy dev trên một máy sạch** — lệnh một chạm lẫn năm bước tay. Chưa kiểm: chạy `tao-db-local.sql` trong công cụ đồ hoạ thay cho `psql`. `CREATE DATABASE` không chạy được trong một khối transaction — công cụ gửi cả tệp đi như một lệnh thì có thể gặp lỗi đó; khi đó chạy riêng câu cuối của tệp.
 
-# Buoc 1 cua may dev, thay cho §3.3 buoc 1.
-psql -h "$PGHOST" -U "$PGADMIN" -d postgres -v ON_ERROR_STOP=1 -f database/dev/tao-db-local.sql
+**Không chạy `tao-db-local.sql` trên máy chủ dùng chung hay bản cài thật.** Mật khẩu trong đó công khai trên GitHub. Postgres của máy dev mà nhận kết nối có mật khẩu từ mạng thì ai trong mạng đó cũng vào được database này — nên container Postgres dev chỉ mở cổng trên `127.0.0.1`, và Postgres cài sẵn giữ `listen_addresses = 'localhost'`.
 
-# Roi §3.3 buoc 2, buoc 3 (khoi cap quyen §3.6), tao thu muc kho tep, roi §3.3 buoc 5.
-```
-
-> ⚠️ **Chưa ai chạy trọn năm bước này trên một máy sạch.** Hai điểm chưa kiểm: `psql` với BOM của script schema (§3.3 bước 2); chạy `tao-db-local.sql` trong công cụ đồ hoạ thay cho `psql`. `CREATE DATABASE` không chạy được trong một khối transaction — công cụ gửi cả tệp đi như một lệnh thì có thể gặp lỗi đó; khi đó chạy riêng câu cuối của tệp.
-
-**Gộp năm bước thành một lệnh** bằng một script bọc được. Script đó chỉ gọi đúng các lệnh trên, và không mang giá trị nào ngoài giá trị dev công khai đã có trong hai tệp kia.
-
-**Không chạy `tao-db-local.sql` trên máy chủ dùng chung hay bản cài thật.** Mật khẩu trong đó công khai trên GitHub. Postgres của máy dev mà nhận kết nối có mật khẩu từ mạng thì ai trong mạng đó cũng vào được database này — nên container ở trên chỉ mở cổng trên `127.0.0.1`, và Postgres cài sẵn giữ `listen_addresses = 'localhost'`.
-
-**Dựng lại từ đầu khi lỡ tay:** `dropdb -h "$PGHOST" -U "$PGADMIN" "$PGDATABASE"`, rồi làm lại từ bước 1 — tệp đặt lại mật khẩu cho role đã có và tạo lại database. Chạy tệp khi database còn đó thì câu cuối báo *"already exists"*; bỏ qua lỗi đó.
+**Dựng lại từ đầu khi lỡ tay:** `dropdb -h "$PGHOST" -U "$PGADMIN" "$PGDATABASE"`, rồi chạy lại lệnh một chạm — database chưa có nên nó đi nhánh dựng từ đầu —, hay làm lại từ bước 1 của bảng làm tay — tệp đặt lại mật khẩu cho role đã có và tạo lại database. Chạy tệp khi database còn đó thì câu cuối báo *"already exists"*; bỏ qua lỗi đó.
 
 **Lỡ chạy nhầm vào database `postgres` — chỉ dùng trên máy dev.** Dấu hiệu: ở database `postgres`, `SELECT nspname FROM pg_namespace WHERE nspname = 'core'` ra một dòng. Dọn bằng `postgres`, nối vào database `postgres`:
 
@@ -916,7 +1021,7 @@ BEGIN
 END $$;
 ```
 
-Vòng module cũng chạy nhầm thì thêm `DROP SCHEMA IF EXISTS <schema của module> CASCADE;` vào khối. Đã chạy tới Core `0009` thì extension `unaccent` nằm ở schema `public` của database `postgres`, ngoài schema `core`: thêm `DROP EXTENSION IF EXISTS unaccent;` — trừ khi database đó đã có extension này từ trước. Rồi làm lại từ bước 2 trên đúng kết nối. Nhầm tài khoản trên đúng database (câu kiểm chủ bảng ở §3.3): dựng lại từ đầu.
+Vòng module cũng chạy nhầm thì thêm `DROP SCHEMA IF EXISTS <schema của module> CASCADE;` vào khối. Đã chạy tới Core `0009` thì extension `unaccent` nằm ở schema `public` của database `postgres`, ngoài schema `core`: thêm `DROP EXTENSION IF EXISTS unaccent;` — trừ khi database đó đã có extension này từ trước. Rồi làm lại từ bước 2 trên đúng kết nối. Nhầm tài khoản trên đúng database — phép `[B2-chu-bang]` ở bảng nghiệm thu §3.3 đỏ: dựng lại từ đầu.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §6
 
@@ -953,8 +1058,7 @@ Chạy theo thứ tự. **Không bỏ bước nào**, kể cả với script "ch
 | ☐ | Việc | PASS |
 | --- | --- | --- |
 | ☐ | `SELECT script_name, applied_at FROM core.schema_script_history ORDER BY id DESC LIMIT 5` | Có dòng của script vừa chạy |
-| ☐ | Chạy lại khối cấp quyền ở §3.6, rồi câu nghiệm thu của nó (luật M13) | 0 dòng |
-| ☐ | Các câu kiểm ở [`schema-core.md`](schema-core.md) §11 | Đúng "mong đợi" của từng câu |
+| ☐ | Chạy lại `database/van-hanh/cap-quyen.sql`, rồi `database/van-hanh/nghiem-thu.sql` — phép của [`schema-core.md`](schema-core.md) §11 và luật M13; lệnh ở §3.6 | Cả hai thoát 0 |
 | ☐ | Khởi động lại app | Lên được — tức phép kiểm §5.1 đã qua |
 | ☐ | Gọi thử một endpoint chạm bảng vừa đổi | Trả đúng, không 500 |
 | ☐ | Đọc log 15 phút đầu | Không có cảnh báo *"Database di TRUOC code"* ngoài dự kiến |
@@ -970,6 +1074,10 @@ Chạy theo thứ tự. **Không bỏ bước nào**, kể cả với script "ch
 ---
 
 ## 8. Khôi phục mật khẩu tài khoản vận hành hệ thống
+
+Lệnh của mục này còn là đường **đá mọi phiên** của tài khoản vận hành khi nghi nó bị chiếm: mật khẩu mới đổi security stamp, mọi
+phiên đang mở trả 401 ở request kế tiếp. Không ai trong ứng dụng buộc tài khoản vận hành đăng xuất được
+([`../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md`](../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md) mục *Hệ quả*).
 
 Tài khoản vận hành (`superadmin`, mang `is_system_operator`) quên mật khẩu thì **không ai trong ứng
 dụng đặt lại hộ được** ([`../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md`](../adr/0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md)).
@@ -998,7 +1106,7 @@ Hành vi còn lại của lệnh — phiên đang mở, nhật ký kiểm toán,
 
 | Kiểm | Mong đợi |
 | --- | --- |
-| Đăng nhập tài khoản vận hành bằng mật khẩu mới, qua liên kết *Quản trị hệ thống*, gõ mã đơn vị hệ thống | Thành công, và `mustChangePassword` là `true` |
+| Đăng nhập tài khoản vận hành bằng mật khẩu mới, chọn mục đơn vị hệ thống ở ô đơn vị | Thành công, và `mustChangePassword` là `true` |
 | Đăng nhập bằng mật khẩu cũ | Trượt |
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §8
@@ -1007,31 +1115,44 @@ Hành vi còn lại của lệnh — phiên đang mở, nhật ký kiểm toán,
 
 ## 9. Seed lại dữ liệu mặc định cho mọi đơn vị — khi lắp module mới
 
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-17, đọc tệp — [ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md) quyết định 11–16). Động từ: `src/BE/Core/CoreAndSkill.Core.Web/Commands/CoreCommandRunner.cs`, chuỗi `case "seed-tenant-defaults":` và hàm `RunSeedTenantDefaultsAsync`. Hàm ghi chung với lệnh tạo đơn vị: `src/BE/Core/CoreAndSkill.Core.Infrastructure/Tenants/TenantProvisioningService.cs`, chuỗi `ApplyMissingSeedAsync(tenant.IsSystem, ct)` — hai chỗ gọi; mục menu đã xoá mềm tính là có — chuỗi `.IgnoreQueryFilters([CoreQueryFilters.SoftDeleteKey])`. Test: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Tenants/SeedTenantDefaultsDatabaseTests.cs` (`RequiresDocker`, gọi thẳng service) và `SeedTenantDefaultsCommandTests.cs` cùng thư mục (vòng của runner, không database) — phiên chính báo xanh 2026-11-17; CI chưa chạy. **Chưa ai chạy** lệnh trên một bản cài thật.
+
 Lắp một module mới vào bản cài **đã có đơn vị**: script schema của module (§3.4) mang khoá quyền,
 nhưng vai trò, ánh xạ quyền và menu của module cho từng đơn vị do nguồn seed ghi — chỉ chạy lúc tạo
-đơn vị. Lệnh dưới chạy lại seed cho **mọi** đơn vị nghiệp vụ; định nghĩa gốc ở
+đơn vị. Lệnh dưới ghi phần seed còn thiếu cho **mọi** đơn vị — nghiệp vụ, hệ thống, đang ngưng —, qua
+cùng hàm mà lệnh tạo đơn vị dùng; định nghĩa gốc ở
 [`../quy-uoc/be-architecture.md`](../quy-uoc/be-architecture.md) §3, bảng *Lệnh của runner*.
 
-Khoá cấu hình: **không có**. Chạy sau §3.4 và sau khối cấp quyền §3.6.
+Khoá cấu hình: **không có**. Chạy sau §3.4 và sau khối cấp quyền §3.6, một lần sau mỗi lần lắp module.
 
 ```bash
-dotnet run --project src/BE/CoreAndSkill.Api -- core seed-tenant-defaults
+(cd src/BE && dotnet run --project CoreAndSkill.Api -- core seed-tenant-defaults --dry-run)   # xem trước, không ghi
+(cd src/BE && dotnet run --project CoreAndSkill.Api -- core seed-tenant-defaults)
+docker compose run --rm api core seed-tenant-defaults                                         # bản cài Compose
 ```
 
 | Tính chất | Vì sao |
 | --- | --- |
-| **Idempotent** — vai trò, ánh xạ, menu đã có thì bỏ qua | Cùng lý do với lệnh bootstrap (§3.3 bước 5): chạy lại là phản xạ đúng |
+| **Idempotent theo khoá** — vai trò theo tên, mục menu theo mã; có rồi thì bỏ qua. Mục menu đã xoá mềm cũng tính là có, không dựng lại | Cùng lý do với lệnh bootstrap (§3.3 bước 5): chạy lại là phản xạ đúng |
+| **Ánh xạ quyền chỉ cho vai trò chính lần chạy này vừa tạo** | Quản trị đơn vị có thể đã bỏ bớt quyền của vai trò đã có; lệnh không cấp lại |
 | **Mỗi đơn vị một transaction** | Một đơn vị hỏng không kéo đơn vị khác về nửa chừng; chạy lại thì đơn vị đã xong bị bỏ qua |
-| **Chạy bằng `coreandskill_app`** | Cùng chuỗi kết nối với ứng dụng — bảng quyền ở §3.6 |
+| **Kiểm nguồn seed và khoá quyền trước dòng ghi đầu tiên** | Khoá quyền mà seed nhắc chưa có trong `core.permission` — chưa áp script của module — thì dừng, không ghi gì |
+| **Chạy bằng tài khoản ứng dụng** | Cùng chuỗi kết nối với ứng dụng — bảng quyền ở §3.6 |
 
-Hai dòng đầu bảng là luật **E22** ([`../RULES-BE.md`](../RULES-BE.md) §4), áp từ lượt dựng lệnh này — lệnh chưa có code không làm chúng thành đích đến.
+Dòng 1 và dòng 3 của bảng là luật **E22** ([`../RULES-BE.md`](../RULES-BE.md) §4), áp từ lượt dựng lệnh này — lệnh chưa có code không làm chúng thành đích đến.
+
+**Đầu ra:** mỗi đơn vị, mỗi nguồn seed một dòng — số vai trò, ánh xạ, mục menu đã thêm —; cuối cùng một dòng tổng và số
+đơn vị hỏng. Đơn vị có dòng thêm thì có **một** dòng nhật ký kiểm toán, mã `core.tenant.seed_defaults`; `--dry-run` không ghi gì.
+Mã thoát: `0` mọi đơn vị xong, kể cả không thêm gì · `1` kiểm đầu hỏng — chưa ghi gì —, hoặc ít nhất một đơn vị hỏng — đơn vị
+khác đã ghi: sửa nguyên nhân, chạy lại.
 
 **Nghiệm thu:**
 
 | Kiểm | Mong đợi |
 | --- | --- |
 | Đăng nhập một đơn vị đã có từ trước | Menu của module mới xuất hiện với tài khoản có quyền |
-| Chạy lại lệnh, rồi `SELECT count(*) FROM core.app_role` | Không đổi so với trước lần chạy lại |
+| Chạy lại lệnh | Mọi dòng đầu ra báo thêm 0; `SELECT count(*) FROM core.app_role` không đổi |
+| `database/van-hanh/nghiem-thu-sau-bootstrap.sql` (§3.3) | Thoát 0 |
 
 ---
 
@@ -1072,45 +1193,98 @@ Ba dòng đầu bảng là luật **E23** ([`../RULES-BE.md`](../RULES-BE.md) §
 
 ## 11. Bù dữ liệu cho bản cài đã có — thư mục `bu-du-lieu/`
 
-Service tạo đơn vị chỉ seed lúc tạo (§1), nên bản cài bootstrap **trước** một lượt thêm mục seed không có mục đó.
+Service tạo đơn vị chỉ seed lúc tạo (§1), nên bản cài bootstrap **trước** một lượt đổi mục seed không có thay đổi đó.
 Tệp ở `database/bu-du-lieu/` bù đúng chỗ ấy. Khác script schema ở bốn điểm:
 
 | | Script schema — `scripts/` | Bù dữ liệu — `bu-du-lieu/` |
 | --- | --- | --- |
-| Ai nhặt | Vòng lặp §3.3, §3.4 | Không vòng nào — người dùng chạy tay từng tệp; agent chỉ viết |
-| Bản cài mới | Chạy mọi tệp | **Không** chạy: lệnh bootstrap đã seed |
+| Ai nhặt | Vòng lặp §3.3, §3.4 | Không vòng nào — người dùng chạy tay từng tệp, theo điều kiện ở mục con của tệp; agent chỉ viết |
+| Bản cài mới | Chạy mọi tệp | **Không** chạy: lệnh bootstrap đã seed theo nguồn seed hiện hành |
 | `core.schema_script_history` | Ghi một dòng | **Không** ghi — "đã chạy chưa" đọc ở chính dòng dữ liệu, bằng câu nghiệm thu |
-| Chạy lại | Khối lịch sử `ON CONFLICT DO NOTHING` | Tệp tự thấy dòng đã có, không ghi gì |
+| Chạy lại | Khối lịch sử `ON CONFLICT DO NOTHING` | Tệp tự thấy việc đã xong ở chính dòng dữ liệu, không ghi gì |
 
-Tính chất bắt buộc của tệp: [ADR-0122](../adr/0122-don-vi-he-thong-duoc-seed-mot-muc-menu-toi-he-thong-don-vi-moi-tai-khoan-cua-no-mang-co-van-hanh.md) điểm 5.
+### Tính chất bắt buộc của tệp bù dữ liệu — định nghĩa gốc
 
-### 11.1 `0001__core__he-thong-don-vi-menu.sql` — mục *Đơn vị* của đơn vị hệ thống
+Áp cho mọi tệp dưới `database/bu-du-lieu/`, của Core hay của module:
 
-Thêm mục `he-thong-don-vi` ([`../contracts/meta-menu.md`](../contracts/meta-menu.md) §1.7) cho đơn vị hệ thống đã có.
-Chạy sau khi code của lượt ADR-0122 đã vào, và chỉ khi câu nghiệm thu M17 ở §3.3 ra không dòng nào.
+1. **Khối tự chặn** ở §3.1, chép nguyên văn, ngay sau `START TRANSACTION;`. Nối nhầm database, hay nối bằng tài khoản không
+   đóng được vai chủ schema `core`, thì tệp dừng trước mọi lệnh ghi và transaction không để lại gì.
+2. **Chạy lại không ghi gì.** Tệp nhận ra việc đã xong bằng chính dòng dữ liệu và báo ra bằng `NOTICE` — không im lặng.
+3. **Không ghi `core.schema_script_history`.**
+4. **Kết quả khớp nguồn seed C#** sau khi các tệp chạy theo thứ tự ở mục con. Cột audit ghi tác nhân `system`, như dòng do
+   lệnh bootstrap ghi. Tệp cũ lệch nguồn seed vì không được sửa (tính chất 5) thì tệp sau đưa về.
+5. **Tệp đã chạy ở bản cài nào thì không sửa nội dung** — đổi bằng tệp mới.
+6. **Test chạy chính tệp.** Một integration test PostgreSQL thật chạy tệp hai lần rồi so kết quả với nguồn seed, để giá trị
+   trong SQL không lệch giá trị trong C#.
+7. **Tệp đảo** — chỉ chạy khi hoàn lô của nó — dừng trước mọi lệnh ghi khi phiên chưa đặt khoá `coreandskill.xac_nhan_dao`
+   bằng đúng tên tệp, bỏ đuôi `.sql`.
+
+> ⚠️ **Rủi ro đã biết, chưa canh — khối xác nhận của tính chất 7 bị đặt sẵn.** Hôm nay không tệp đảo nào chịu rủi ro này;
+> tệp đảo đầu tiên về sau mang nó. Khối đọc
+> `current_setting('coreandskill.xac_nhan_dao', true)`: giá trị có hiệu lực của phiên, không biết nó tới từ đâu.
+> `ALTER DATABASE <database> SET coreandskill.xac_nhan_dao = '<tên tệp>'` — chủ database làm được —, `ALTER ROLE … SET`, cấu hình máy
+> chủ hay `PGOPTIONS` cố định trong shell đều đặt sẵn giá trị cho mọi phiên mới: từ đó tệp đảo đúng tên chạy không cần câu `SET`, và
+> vòng lặp ở cảnh báo *Không chạy cả thư mục theo số* dưới chạy luôn nó. Không phép nào canh. Hôm nay canh bằng người vận hành:
+> chỉ đặt khoá này bằng `SET` trong phiên chạy tệp. Cách canh đề xuất, **chưa chốt — chờ người dùng**, cả hai chưa đo trên
+> PostgreSQL thật: (a) khối xác nhận đọc giá trị, chạy `SET LOCAL coreandskill.xac_nhan_dao TO DEFAULT`, đọc lại — vẫn bằng tên tệp
+> thì giá trị tới từ một mặc định bền, tệp dừng; phủ mọi nguồn ở trên. (b) tệp nghiệm thu báo lệch khi `pg_db_role_setting` có dòng
+> mang khoá này; chỉ phủ hai câu `ALTER`, và chỉ khi có người chạy tệp.
+
+Gốc: tính chất 1–4, 6 là [ADR-0122](../adr/0122-don-vi-he-thong-duoc-seed-mot-muc-menu-toi-he-thong-don-vi-moi-tai-khoan-cua-no-mang-co-van-hanh.md)
+điểm 5; tính chất 5 là [ADR-0132](../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md)
+quyết định 14 bước 3; tính chất 7 ở [nhật ký quyết định](../adr/nhat-ky-quyet-dinh.md) 2026-11-10. Repo hôm nay không có
+tệp bù nào; luật giữ cho tệp về sau ([ADR-0156](../adr/0156-repo-core-chi-giu-script-dung-database-core-go-tep-bu-du-lieu-database-tu-seed-cu-dung-lai.md)
+quyết định 3). Tính chất riêng một tệp — như dừng khi bản cài chưa bootstrap — nằm ở mục con của tệp đó.
+
+### Cách chạy — chung cho mọi tệp
 
 | Chỗ | Cách |
 | --- | --- |
 | Tài khoản | Tệp mang khối tự chặn (§3.1), nên `postgres` hay `coreandskill_owner` đều được — hàng đầu bảng *Tài khoản chạy script*. `coreandskill_app` thì tệp dừng với `khong dong duoc vai` |
 | Nối vào | Database ứng dụng; câu kiểm *đang ở đâu, là ai* (§3.3 bước 2) trước. Nối nhầm database thì tệp dừng với `sai database` |
-| DBeaver, pgAdmin | Mở tệp trên kết nối tới database ứng dụng, bấm **Execute script** (`Alt+X` ở DBeaver) — tệp có nhiều câu, `Ctrl+Enter` chỉ chạy một |
-| BOM | Tệp mang BOM UTF-8 như script schema — cảnh báo BOM ở §3.3 bước 2 áp nguyên |
-| Bản cài Compose | `docker-compose.yml` chỉ gắn `./database/scripts` vào `db`, nên `-f` trong container không thấy tệp: đưa qua stdin của `docker compose exec -T db psql …`. Chưa ai chạy |
+| DBeaver, pgAdmin | Mở tệp trên kết nối tới database ứng dụng, bấm **Execute script** (`Alt+X` ở DBeaver) — tệp có nhiều câu, `Ctrl+Enter` chỉ chạy một. DBeaver hiện `NOTICE` ở khung output của trình soạn SQL — chưa ai kiểm trên máy này; không thấy thông báo thì đọc kết quả bằng câu nghiệm thu |
+| BOM | Tệp mang BOM UTF-8 như script schema — cảnh báo BOM ở §3.3 bước 2 áp nguyên, cả khi đưa tệp qua stdin |
+| Bản cài Compose | `docker-compose.yml` chỉ gắn `./database/scripts` vào `db`, nên `-f` trong container không thấy tệp: đưa tệp qua stdin, `-T` bắt buộc. Đổi lệnh theo bảng *Bản cài Compose* ở §3.3 — không `-h`, `PGDATABASE` bằng `POSTGRES_DB` của `.env`. **Chưa ai chạy** đường này với tệp bù dữ liệu |
 
 ```bash
+# Máy có psql nối thẳng tới cụm. Thay <tên tệp> bằng tên ở mục con.
 psql -h "$PGHOST" -U postgres -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
-     -f database/bu-du-lieu/0001__core__he-thong-don-vi-menu.sql
+     -f database/bu-du-lieu/<tên tệp>.sql
+
+# Bản cài Compose, ở gốc repo — CHƯA AI CHẠY. PGDATABASE là POSTGRES_DB của .env.
+docker compose exec -T db psql -U postgres -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
+     < database/bu-du-lieu/<tên tệp>.sql
 ```
 
-| Ca | Tệp báo | Ghi |
-| --- | --- | --- |
-| Đơn vị hệ thống chưa có mục | `NOTICE` — `Da them muc he-thong-don-vi cho don vi he thong` | Một dòng `core.menu_item` |
-| Chạy lại | `NOTICE` — `Don vi he thong da co muc he-thong-don-vi - khong ghi gi` | Không gì |
-| Chưa bootstrap | Lỗi — `Ban cai chua bootstrap; lenh bootstrap se seed muc nay - DUNG, khong ghi gi` | Không gì — chạy lệnh bootstrap (§3.3 bước 5) thay cho tệp này |
-| Cụm thiếu `uuidv7()` | Lỗi — `… khong co ham uuidv7() (can PostgreSQL 18) - DUNG, khong ghi gi` | Không gì — phiên bản ghim ở `docker-compose.yml`, chuỗi `image: postgres:18` |
+> 🛑 **Không chạy cả thư mục theo số.** Một vòng kiểu `for f in database/bu-du-lieu/*.sql` — chép từ §3.3 bước 2 — chạy
+> luôn tệp đảo ngay sau tệp xuôi của nó. Nhờ tính chất 7, tệp đảo thiếu câu `SET` xác nhận thì dừng ở khối xác nhận, không
+> ghi gì — vòng lặp báo lỗi ở tệp đó. Mỗi tệp có điều kiện chạy riêng ở mục con; tệp đảo chỉ chạy khi hoàn lô.
 
-DBeaver hiện `NOTICE` ở khung output của trình soạn SQL — chưa ai kiểm trên máy này; không thấy thông báo thì đọc kết quả
-bằng câu nghiệm thu.
+### Database bootstrap từ seed cũ — không có tệp bù
 
-**Nghiệm thu:** câu M17 ở §3.3 ra đúng một dòng `true`, `he-thong-don-vi`. Rồi đăng nhập **lại** bằng tài khoản vận hành —
-menu chỉ tải một lần sau đăng nhập — và thấy mục *Đơn vị* cuối `Sidebar`. Gỡ mục: ADR-0122, *Rút lui nếu sai* bước 2.
+Repo Core không cấp tệp bù nào ([ADR-0156](../adr/0156-repo-core-chi-giu-script-dung-database-core-go-tep-bu-du-lieu-database-tu-seed-cu-dung-lai.md)).
+Database bootstrap từ seed cũ có thể mang tên icon cũ ở mục menu Core — FE không vẽ icon cho tên lạ, không lỗi nào báo
+([`../contracts/meta-menu.md`](../contracts/meta-menu.md) §1.3) —, hay thiếu mục `he-thong-don-vi` ở một đơn vị
+([`../contracts/meta-menu.md`](../contracts/meta-menu.md) §1.7).
+
+**Kiểm** — câu dưới mong đợi **không dòng nào**, và tệp nghiệm thu sau bootstrap (§3.3, *Nghiệm thu từng bước*) thoát 0: phép
+`[M17]` đòi **mọi** đơn vị có đúng một mục `/he-thong`, mã `he-thong-don-vi`, khoá `core.tenant.manage`. `[M17]` đỏ vì một đơn vị
+thiếu mục thì chạy `core seed-tenant-defaults` (§9) trước — mục nằm ở danh sách chung của Core, lệnh đó thêm nó cho mọi đơn vị
+còn thiếu. Danh sách mã và tên cũ cố định cùng câu này; không sửa theo seed về sau.
+
+```sql
+SELECT t.code AS don_vi, m.code, m.icon, m.is_deleted
+FROM core.menu_item m JOIN core.tenant t ON t.id = m.tenant_id
+WHERE m.code IN ('trang-chu', 'quan-tri', 'quan-tri-nguoi-dung', 'quan-tri-vai-tro',
+                 'quan-tri-phan-quyen', 'he-thong-don-vi')
+  AND (m.icon LIKE 'pi-%'
+       OR (m.code = 'quan-tri-nguoi-dung' AND m.icon = 'users')
+       OR (m.code = 'quan-tri-vai-tro' AND m.icon = 'shield-check'));
+```
+
+| Câu ra dòng, hay `[M17]` còn đỏ, trên | Làm gì |
+| --- | --- |
+| Máy dev | Đoạn *Dựng lại từ đầu khi lỡ tay* ở §6 — `dropdb`, rồi lệnh một chạm |
+| Bản cài khác | Dựng lại bằng lệnh cài ở §3.3, hoặc viết tệp bù theo §11 từ bảng đổi tên ở mục *Chưa đánh tag* của `CHANGELOG.md`, số từ `0006`. Repo không cấp tệp cho đường này |
+
+Rồi đăng nhập **lại** — menu chỉ tải một lần sau đăng nhập — và thấy icon ở mọi mục Core của `Sidebar`.

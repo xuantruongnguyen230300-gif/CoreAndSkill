@@ -1,66 +1,127 @@
-// Design/Components/Footer.md
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding: var(--sp-6) var(--layout-page-pad);
-  border-top: var(--border-w) solid var(--color-border-subtle);
-  color: var(--color-text-muted);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-regular);
-}
+// Design/Components/Footer.md §Token dùng. Chỉ đọc `--core-footer-*` của chính nó cùng token ngữ nghĩa (ADR-0133).
+// Mobile-first: gốc là dạng xếp dọc, căn trái; từ `$bp-md` một hàng. Biến thể `auth` không đổi theo điểm ngắt;
+// `sidebar` đi theo dải điều hướng của nơi đặt nó. Nền để trong suốt — lấy nền của vùng chứa (§Trạng thái).
+@use './token' as tp;
+@use 'spacing' as s;
 
-.footer--sm {
-  padding: var(--sp-4) var(--sp-5);
-}
+@layer core.components {
+  .footer {
+    // Biến nội bộ (COMPONENTS.md §6): khai và đọc trong tệp này.
+    --footer-padding-block: #{tp.$padding-block-md};
+    --footer-padding-inline: #{tp.$padding-inline-md};
+    // Cỡ icon liên kết ngoài.
+    --core-icon-size: var(--core-size-icon-sm);
 
-.footer--auth {
-  justify-content: center;
-  text-align: center;
-}
-
-// Biến thể `sidebar` (Footer.md §Biến thể): hai dòng, căn trái; nền trong suốt lấy nền của Sidebar.
-.footer--sidebar {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-
-  .footer__trai {
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--sp-1);
+    gap: tp.$gap;
+    padding-block: var(--footer-padding-block);
+    padding-inline: var(--footer-padding-inline);
+    color: tp.$text;
+    font: tp.$font;
+
+    @include s.tu-man-hinh(s.$bp-md) {
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
   }
-}
 
-.footer--khong-vach {
-  border-top: none;
-}
+  .footer--sm {
+    --footer-padding-block: #{tp.$padding-block-sm};
+    --footer-padding-inline: #{tp.$padding-inline-sm};
+  }
 
-.footer__trai {
-  align-items: center;
-  display: flex;
-  gap: var(--sp-3);
-}
+  .footer--co-vach {
+    border-block-start: var(--core-border-width-default) solid tp.$border;
+  }
 
-.footer__lien-ket {
-  display: flex;
-  gap: var(--sp-5);
+  .footer__trai {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: tp.$gap;
 
-  a {
-    color: var(--color-text-muted);
-    text-decoration: none;
+    @include s.tu-man-hinh(s.$bp-md) {
+      flex-flow: row wrap;
+      align-items: center;
+    }
+  }
 
-    @media (hover: hover) {
-      &:hover {
-        color: var(--color-brand);
-        text-decoration: underline;
-      }
+  // Dưới `$bp-md` bản quyền, phiên bản xếp dọc nên dấu ngăn vô nghĩa (aria-hidden, không mất thông tin).
+  .footer__ngan {
+    @include s.duoi-man-hinh(s.$bp-md) {
+      display: none;
+    }
+  }
+
+  // Biến thể `auth`: ở MỌI bề rộng một hàng căn giữa, chỉ xuống dòng khi hết chỗ — không xếp dọc theo ngưỡng.
+  .footer--auth {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    .footer__trai {
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: center;
     }
 
-    &:focus-visible {
-      outline: var(--border-w-strong) solid var(--color-focus);
-      outline-offset: 2px;
+    .footer__ngan {
+      display: inline;
+    }
+  }
+
+  // Biến thể `sidebar`: hai dòng, căn trái; tự vẽ vạch hairline phía trên bằng `--core-footer-border` của chính nó (dải
+  // điều hướng không vẽ vạch, không đọc token của Footer) và đệm cỡ `sm`.
+  .footer--sidebar {
+    --footer-padding-block: #{tp.$padding-block-sm};
+    --footer-padding-inline: #{tp.$padding-inline-sm};
+
+    border-block-start: var(--core-border-width-default) solid tp.$border;
+
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+
+    .footer__trai {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .footer__lien-ket {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: tp.$gap tp.$links-gap;
+
+    a {
+      // Vùng bấm tối thiểu: nới bằng đệm dọc và ngang tới cạnh `--core-footer-link-min-size`.
+      display: inline-flex;
+      align-items: center;
+      gap: tp.$gap;
+      padding-block: max(0rem, calc((tp.$link-min-size - 1lh) / 2));
+      min-block-size: tp.$link-min-size;
+      min-inline-size: tp.$link-min-size;
+      color: tp.$link-text;
+      text-decoration: none;
+
+      @media (hover: hover) {
+        &:hover {
+          color: tp.$link-text-hover;
+          text-decoration: underline;
+        }
+      }
+
+      &:active {
+        color: tp.$link-text-active;
+      }
+
+      &:focus-visible {
+        outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+      }
     }
   }
 }

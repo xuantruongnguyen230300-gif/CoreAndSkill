@@ -1,0 +1,67 @@
+<app-trung-bay-muc
+  ma="radio-group"
+  tieuDe="RadioGroup"
+  moTa="Chọn đúng một trong vài phương án nhìn thấy cùng lúc."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Biến thể">
+    <app-trung-bay-mau nhan="Dọc (mặc định), chọn được" rong>
+      <core-radio-group label="Hình thức họp" [(value)]="chon">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" />
+        <core-radio value="c" label="Họp kết hợp" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="orientation=horizontal" rong>
+      <core-radio-group label="Hình thức họp" orientation="horizontal" value="a">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="Chưa chọn" rong>
+      <core-radio-group label="Hình thức họp">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="hint" rong>
+      <core-radio-group label="Hình thức họp" hint="Chọn một hình thức." value="a">
+        <core-radio value="a" label="Họp trực tiếp" hint="Gợi ý riêng của phương án này." />
+        <core-radio value="b" label="Họp trực tuyến" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="required · error" rong>
+      <core-radio-group label="Hình thức họp" required error="Chọn một phương án.">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled" rong>
+      <core-radio-group label="Hình thức họp" disabled value="a">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Một phương án bị khoá" rong>
+      <core-radio-group label="Hình thức họp" value="a">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" disabled />
+      </core-radio-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="readonly" rong>
+      <core-radio-group label="Hình thức họp" readonly value="a">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="hideLabel" rong>
+      <core-radio-group label="Hình thức họp (nhãn ẩn)" hideLabel value="a">
+        <core-radio value="a" label="Họp trực tiếp" />
+        <core-radio value="b" label="Họp trực tuyến" />
+      </core-radio-group>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

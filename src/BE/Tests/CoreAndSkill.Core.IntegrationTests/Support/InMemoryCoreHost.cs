@@ -176,6 +176,10 @@ internal sealed class InMemoryCoreHost : IAsyncDisposable
             if (Request.Headers.TryGetValue("X-Test-Operator", out var isOperator))
                 identity.AddClaim(new Claim(CoreClaimTypes.IsSystemOperator, isOperator.ToString()));
 
+            // Header X-Test-WorkingTenant ⇒ claim "đơn vị đang làm việc" (ADR-0159 quyết định 19) — chỉ có nghĩa khi phiên cũng mang cờ vận hành.
+            if (Request.Headers.TryGetValue("X-Test-WorkingTenant", out var workingTenant))
+                identity.AddClaim(new Claim(CoreClaimTypes.WorkingTenantId, workingTenant.ToString()));
+
             // Header X-Test-MustChangePassword ⇒ claim mà PasswordChangeRequiredMiddleware đọc.
             if (Request.Headers.TryGetValue("X-Test-MustChangePassword", out var mustChange))
                 identity.AddClaim(new Claim(CoreClaimTypes.MustChangePassword, mustChange.ToString()));
@@ -354,15 +358,20 @@ internal sealed class InMemoryCoreHost : IAsyncDisposable
         public Task<UserListItemDto?> FindByIdAsync(Guid id, CancellationToken ct)
             => Task.FromResult(Items.FirstOrDefault(i => i.Id == id));
 
-        public Task<int> CountAsync(UserSearchCriteria criteria, CancellationToken ct) => Task.FromResult(Items.Count);
+        // Không lọc theo bộ lọc nào (việc của ExportUsersDatabaseTests) — trừ `Ids`: id không có trong kho thì không có trong kết
+        // quả, đủ để test HTTP thấy nhánh "không id nào khớp" (ADR-0154 quyết định 10).
+        public Task<int> CountAsync(UserSearchCriteria criteria, CancellationToken ct) => Task.FromResult(Selected(criteria).Count());
 
         public async IAsyncEnumerable<UserListItemDto> StreamAsync(
             UserSearchCriteria criteria, int maxRows, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
         {
             await Task.CompletedTask;
-            foreach (var item in Items.Take(maxRows))
+            foreach (var item in Selected(criteria).Take(maxRows))
                 yield return item;
         }
+
+        private IEnumerable<UserListItemDto> Selected(UserSearchCriteria criteria)
+            => criteria.Ids is { Count: > 0 } ids ? Items.Where(i => ids.Contains(i.Id)) : Items;
     }
 
     public sealed class RecordingAudit : IAuditTrail
@@ -370,6 +379,12 @@ internal sealed class InMemoryCoreHost : IAsyncDisposable
         public ConcurrentQueue<AuditEntry> Entries { get; } = new();
 
         public void Record(AuditEntry entry) => Entries.Enqueue(entry);
+
+        public Task RecordAndSaveAsync(AuditEntry entry, CancellationToken ct)
+        {
+            Record(entry);
+            return Task.CompletedTask;
+        }
     }
 
     public sealed class FakePermissions : IPermissionChecker

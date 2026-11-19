@@ -32,7 +32,7 @@ describe('MultiSourceTranslateLoader', () => {
     const loader = dungVoi([]);
     let ketQua: unknown;
     loader.getTranslation('vi').subscribe((t) => (ketQua = t));
-    expect(ketQua).toEqual({});
+    expect(ketQua).toStrictEqual({});
   });
 
   it('một nguồn → tải đúng đường dẫn <source><lang>.json', () => {
@@ -42,7 +42,7 @@ describe('MultiSourceTranslateLoader', () => {
 
     httpMock.expectOne('/i18n/vi.json').flush({ chung: { luu: 'Lưu' } });
 
-    expect(ketQua).toEqual({ chung: { luu: 'Lưu' } });
+    expect(ketQua).toStrictEqual({ chung: { luu: 'Lưu' } });
   });
 
   it('nhiều nguồn → TẦNG SAU ghi đè khoá trùng của tầng trước, khoá không trùng thì gộp', () => {
@@ -55,7 +55,7 @@ describe('MultiSourceTranslateLoader', () => {
       .flush({ chung: { luu: 'Lưu (Core)' }, core: { rieng: 'A' } });
     httpMock.expectOne('/i18n-app/vi.json').flush({ chung: { luu: 'Lưu (dự án)' } });
 
-    expect(ketQua).toEqual({ chung: { luu: 'Lưu (dự án)' }, core: { rieng: 'A' } });
+    expect(ketQua).toStrictEqual({ chung: { luu: 'Lưu (dự án)' }, core: { rieng: 'A' } });
   });
 
   // 08-i18n.md §2.3: thiếu tệp thì khởi động hỏng ồn ào. Tầng Core và tầng dự án đối xử như nhau.
@@ -75,14 +75,14 @@ describe('MultiSourceTranslateLoader', () => {
 
       httpMock.expectOne('/i18n/vi.json').flush('x', { status: 404, statusText: 'Not Found' });
       // forkJoin bỏ yêu cầu còn lại ngay khi một tệp hỏng: không trả bản dịch thiếu tầng.
-      expect(httpMock.expectOne('/i18n-app/vi.json').cancelled).toBeTrue();
+      expect(httpMock.expectOne('/i18n-app/vi.json').cancelled).toBe(true);
 
       expect(out.loi).toBeInstanceOf(LoiNapTepDichError);
       expect((out.loi as LoiNapTepDichError).url).toBe('/i18n/vi.json');
       expect((out.loi as LoiNapTepDichError).message).toContain('/i18n/vi.json');
       expect((out.loi as LoiNapTepDichError).cause).toBeDefined();
       expect(out.ketQua).toBeUndefined();
-      expect(daBao).toEqual([out.loi]);
+      expect(daBao).toStrictEqual([out.loi]);
     });
 
     it('thiếu tệp tầng dự án (Core đủ) → vẫn hỏng, không trả bản dịch chỉ có Core', () => {
@@ -95,7 +95,7 @@ describe('MultiSourceTranslateLoader', () => {
       expect(out.loi).toBeInstanceOf(LoiNapTepDichError);
       expect((out.loi as LoiNapTepDichError).url).toBe('/i18n-app/vi.json');
       expect(out.ketQua).toBeUndefined();
-      expect(daBao).toEqual([out.loi]);
+      expect(daBao).toStrictEqual([out.loi]);
     });
 
     it('lỗi mạng khi nạp tệp → cũng là lỗi nêu tệp, không phải bản dịch rỗng', () => {
@@ -115,9 +115,9 @@ describe('MultiSourceTranslateLoader', () => {
       httpMock.expectOne('/i18n/vi.json').flush({ a: '1' });
       httpMock.expectOne('/i18n-app/vi.json').flush({ b: '2' });
 
-      expect(out.ketQua).toEqual({ a: '1', b: '2' });
+      expect(out.ketQua).toStrictEqual({ a: '1', b: '2' });
       expect(out.loi).toBeUndefined();
-      expect(daBao).toEqual([]);
+      expect(daBao).toStrictEqual([]);
     });
   });
 });

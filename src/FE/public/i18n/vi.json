@@ -6,22 +6,26 @@
     "dangTai": "Đang tải…",
     "ngonNgu": "Ngôn ngữ",
     "dong": "Đóng",
+    "daHieu": "Đã hiểu",
     "co": "Có",
     "khong": "Không",
-    "xoaBoLoc": "Xoá bộ lọc",
-    "duongDan": {
-      "nhan": "Đường dẫn"
+    "matKhauTam": {
+      "tao": "Tạo mật khẩu",
+      "saoChep": "Sao chép",
+      "daSaoChep": "Đã sao chép",
+      "daSaoChepThongBao": "Đã sao chép mật khẩu"
     },
+    "xoaBoLoc": "Xoá bộ lọc",
     "loc": {
       "donViHienHanh": "Đơn vị: {{tenDonVi}}",
       "lyDoDonVi": "Danh sách chỉ gồm dữ liệu của đơn vị bạn đang đăng nhập.",
       "nutLoc": "Bộ lọc",
       "nutLocCoDieuKien": "Bộ lọc, {{soLuong}} điều kiện đang bật",
+      "tieuDe": "Bộ lọc",
       "apDung": "Áp dụng",
-      "xoaHet": "Xoá hết"
-    },
-    "locChip": {
-      "go": "Gỡ lọc {{nhan}}: {{giaTri}}"
+      "xoaHet": "Xoá hết",
+      "nhomDangApDung": "Bộ lọc đang áp dụng",
+      "conLai": "Xem thêm {{soLuong}} điều kiện đang áp dụng"
     },
     "nhom": {
       "trong": "(Trống)"
@@ -32,34 +36,408 @@
       "xacNhan": "Rời đi"
     },
     "thongBao": {
-      "loi": "Lỗi"
+      "loi": "Lỗi",
+      "canhBao": "Cảnh báo",
+      "maTheoDoi": "Mã theo dõi: {{traceId}}",
+      "dong": "Đóng thông báo",
+      "vung": "Thông báo"
     },
     "chanTrang": {
       "banQuyen": "© {{nam}} {{tenHeThong}}",
       "phienBan": "Phiên bản {{ma}}"
     },
-    "phanTrang": {
-      "khoang": "{{tu}}–{{den}} trên tổng {{tong}}"
-    },
     "bang": {
       "ketQua": "Đang hiện {{tu}} đến {{den}} trên tổng {{tong}}",
       "khongCoKetQua": "Không có kết quả",
-      "khongTaiDuoc": "Không tải được danh sách."
+      "khongTaiDuoc": "Không tải được danh sách.",
+      "thaoTac": "Thao tác",
+      "chonTatCa": "Chọn tất cả dòng đã tải",
+      "chonDong": "Chọn {{ten}}",
+      "cot": {
+        "moTa": "Chọn cột hiển thị và thứ tự cột. Cột định danh luôn hiện.",
+        "tim": "Tìm cột",
+        "goiYTim": "Tên cột",
+        "hienTatCa": "Hiện tất cả cột",
+        "danhSach": "Cột của bảng",
+        "len": "Lên",
+        "xuong": "Xuống",
+        "apDung": "Áp dụng",
+        "lenCot": "Đưa cột {{cot}} lên",
+        "xuongCot": "Đưa cột {{cot}} xuống",
+        "luonHien": "Luôn hiện",
+        "daDoi": "{{cot}}: vị trí {{viTri}} trên {{tong}}",
+        "khongKhop": "Không có cột phù hợp",
+        "dem": "Đang hiện {{hien}} trên {{tong}} cột",
+        "khoiPhuc": "Khôi phục mặc định",
+        "daKhoiPhuc": "Đã khôi phục cột mặc định"
+      },
+      "taiThem": "Tải thêm",
+      "taiThemDem": "[ {{daTai}} / {{tong}} ]",
+      "taiThemTen": "Tải thêm hàng. Hiện {{daTai}} của {{tong}} hàng khả dụng.",
+      "sapXep": {
+        "tieuDe": "Sắp xếp theo",
+        "khong": "Không sắp xếp",
+        "tang": "Tăng dần",
+        "giam": "Giảm dần"
+      }
+    },
+    "timKiem": {
+      "goiY": "Tìm kiếm",
+      "xoa": "Xoá nội dung tìm kiếm"
+    },
+    "batBuoc": "(bắt buộc)",
+    "truongNhap": {
+      "canhBao": "Cảnh báo",
+      "thongTin": "Thông tin",
+      "thanhCong": "Thành công",
+      "demKyTu": "Đã nhập {{dem}} trên {{toiDa}} ký tự"
+    },
+    "combobox": {
+      "hienDanhSach": "Hiện danh sách",
+      "xoaLuaChon": "Xoá lựa chọn",
+      "moDanhSachDayDu": "Mở danh sách đầy đủ",
+      "khongCoKetQua": "Không có kết quả phù hợp",
+      "canKyTu": "Gõ ít nhất {{soKyTu}} ký tự",
+      "daChon": "Đã chọn",
+      "bo": "Bỏ {{nhan}}",
+      "daThem": "Đã thêm {{nhan}}",
+      "daBo": "Đã bỏ {{nhan}}"
+    },
+    "xemChiTiet": "Xem chi tiết",
+    "menu": {
+      "trong": "Không có hành động nào"
+    },
+    "bat": "Bật",
+    "tat": "Tắt",
+    "dinhDang": {
+      "tu": "Từ",
+      "den": "Đến",
+      "vuaXong": "Vừa xong",
+      "gio": "giờ",
+      "phut": "phút",
+      "soGon": {
+        "nghin": "nghìn",
+        "trieu": "triệu",
+        "trieuNgan": "tr",
+        "ty": "tỷ",
+        "nghinTy": "nghìn tỷ"
+      }
+    },
+    "thanhThaoTac": {
+      "nhan": "Thanh thao tác",
+      "tieuDeCoSo": "Thông báo ({{tong}})",
+      "tomTat": "Thông báo: {{chiTiet}}",
+      "dem": {
+        "loi": "{{so}} lỗi",
+        "canhBao": "{{so}} cảnh báo",
+        "thongTin": "{{so}} thông tin",
+        "thanhCong": "{{so}} thành công"
+      },
+      "loai": {
+        "loi": "Lỗi",
+        "canhBao": "Cảnh báo",
+        "thongTin": "Thông tin",
+        "thanhCong": "Thành công"
+      },
+      "nhomCoSo": "{{loai}} ({{so}})"
+    },
+    "ghiChuBatBuoc": "Trường có dấu * là bắt buộc.",
+    "card": {
+      "xemTatCa": "Xem tất cả",
+      "demChu": "Hiển thị {{count}} trên {{total}} mục",
+      "trong": "Chưa có dữ liệu",
+      "loi": "Không tải được dữ liệu. Hãy thử lại sau."
+    },
+    "stat": {
+      "tang": "Tăng",
+      "giam": "Giảm",
+      "khongDoi": "Không đổi"
+    },
+    "tabs": {
+      "xemThem": "Xem thêm",
+      "xemThemSo": "Xem thêm {{so}} tab"
+    },
+    "dongThoiGian": {
+      "boQua": "Bỏ qua:"
+    },
+    "duongDan": {
+      "nhan": "Đường dẫn",
+      "them": "Thêm"
+    },
+    "cheDoXem": {
+      "nut": "Chế độ xem",
+      "daSua": "Đã sửa",
+      "nhom": "Chế độ xem",
+      "macDinh": "Mặc định",
+      "luu": "Lưu",
+      "luuThanh": "Lưu thành chế độ xem mới…",
+      "quanLy": "Quản lý chế độ xem…",
+      "luuLyDoChuan": "chế độ xem chuẩn không ghi đè được, hãy lưu thành chế độ xem mới",
+      "luuLyDoChuaSua": "chưa có thay đổi",
+      "luuTieuDe": "Lưu chế độ xem",
+      "luuMoTa": "Lưu tìm kiếm, bộ lọc, sắp xếp và cột đang dùng để mở lại bằng một cú bấm.",
+      "nhanTen": "Tên chế độ xem",
+      "goiYTen": "Nói phạm vi dữ liệu, ví dụ “Khối Kinh doanh đang sử dụng”.",
+      "datMacDinh": "Đặt làm mặc định khi mở trang",
+      "tenTrong": "Nhập tên chế độ xem.",
+      "tenTrung": "Đã có chế độ xem tên này. Đặt tên khác.",
+      "quanLyTieuDe": "Quản lý chế độ xem",
+      "quanLyMoTa": "Đổi tên, xoá, hoặc chọn chế độ xem mở mặc định. Chế độ xem chuẩn không sửa được.",
+      "quanLyBang": "Danh sách chế độ xem",
+      "cotMacDinh": "Mặc định",
+      "cotTen": "Tên",
+      "cotThaoTac": "Thao tác",
+      "nhanChuan": "Chuẩn",
+      "datMacDinhTen": "Đặt {{ten}} làm mặc định",
+      "doiTen": "Tên chế độ xem {{ten}}",
+      "xoa": "Xoá chế độ xem {{ten}}",
+      "dangXem": "Đang xem: {{ten}}.",
+      "daLuu": "Đã lưu chế độ xem {{ten}}.",
+      "daCapNhat": "Đã cập nhật danh sách chế độ xem.",
+      "khongLuuDuoc": "Không lưu được chế độ xem. Thử lại.",
+      "tenChuan": "Tiêu chuẩn"
+    },
+    "lich": {
+      "thuNgan": {
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+        "t6": "T6",
+        "t7": "T7",
+        "cn": "CN"
+      },
+      "thuDai": {
+        "t2": "Thứ Hai",
+        "t3": "Thứ Ba",
+        "t4": "Thứ Tư",
+        "t5": "Thứ Năm",
+        "t6": "Thứ Sáu",
+        "t7": "Thứ Bảy",
+        "cn": "Chủ Nhật"
+      },
+      "thang": {
+        "1": "Tháng 1",
+        "2": "Tháng 2",
+        "3": "Tháng 3",
+        "4": "Tháng 4",
+        "5": "Tháng 5",
+        "6": "Tháng 6",
+        "7": "Tháng 7",
+        "8": "Tháng 8",
+        "9": "Tháng 9",
+        "10": "Tháng 10",
+        "11": "Tháng 11",
+        "12": "Tháng 12"
+      },
+      "tieuDeNgay": "Tháng {{thang}} năm {{nam}}",
+      "tieuDeThang": "Năm {{nam}}",
+      "tieuDeNam": "{{tu}} – {{den}}",
+      "nhanNgay": "{{thu}}, {{ngay}} tháng {{thang}} năm {{nam}}",
+      "nhanThang": "Tháng {{thang}} năm {{nam}}",
+      "ngayDacBiet": "{{loai}}: {{ten}}",
+      "thangTruoc": "Tháng trước",
+      "thangSau": "Tháng sau",
+      "namTruoc": "Năm trước",
+      "namSau": "Năm sau",
+      "haiMuoiNamTruoc": "20 năm trước",
+      "haiMuoiNamSau": "20 năm sau",
+      "chonThang": "chọn tháng",
+      "chonNam": "chọn năm",
+      "veLichNgay": "về lịch ngày",
+      "homNay": "Hôm nay",
+      "ngayBatDau": "ngày bắt đầu",
+      "ngayKetThuc": "ngày kết thúc",
+      "chuGiai": "Chú giải",
+      "ngayLe": "Ngày lễ",
+      "ngayNghi": "Ngày nghỉ",
+      "suKien": "Sự kiện",
+      "tuan": "Tuần"
+    },
+    "chonNgay": {
+      "nutMoNgay": "Chọn ngày",
+      "nutMoKhoang": "Chọn khoảng ngày",
+      "hopThoaiNgay": "Chọn ngày",
+      "hopThoaiKhoang": "Chọn khoảng ngày",
+      "nutNhanTruong": "{{ten}}, {{nhan}}",
+      "goiYNgay": "dd/mm/yyyy",
+      "goiYKhoang": "dd/mm/yyyy – dd/mm/yyyy",
+      "homNay": "Hôm nay",
+      "loiTat": {
+        "homNay": "Hôm nay",
+        "bayNgayQua": "7 ngày qua",
+        "thangNay": "Tháng này",
+        "quyNay": "Quý này",
+        "namNay": "Năm nay"
+      }
+    },
+    "chonGiaTri": {
+      "tim": "Tìm kiếm",
+      "goiY": "Tìm theo mọi cột",
+      "khongCoKetQua": "Không có kết quả",
+      "hienMotPhan": "Hiện {{hien}} / {{tong}} kết quả. Gõ thêm để thu hẹp.",
+      "tongKetQua": "{{tong}} kết quả",
+      "daChon": "Đã chọn: {{soLuong}}",
+      "boChonTatCa": "Bỏ chọn tất cả",
+      "chonTatCa": "Chọn tất cả kết quả đang hiện",
+      "chon": "Chọn {{ten}}",
+      "trongTieuDe": "Không có kết quả khớp “{{chuoi}}”",
+      "trongChuaCoDuLieu": "Chưa có dữ liệu",
+      "trongGoiY": "Thử tìm theo mã, hoặc gõ ít chữ hơn.",
+      "xoaTimKiem": "Xoá tìm kiếm"
+    },
+    "trangDoiTuong": {
+      "tenThanhNeo": "Các phần của trang",
+      "thuGon": "Thu gọn phần tóm tắt",
+      "moRong": "Mở rộng phần tóm tắt",
+      "ghim": "Ghim phần tóm tắt"
+    },
+    "roiBieuMau": {
+      "tieuDe": "Rời khỏi biểu mẫu khi chưa lưu?",
+      "moTa": "Thay đổi của bạn sẽ mất nếu rời đi.",
+      "roi": "Rời khỏi",
+      "o": "Ở lại"
+    },
+    "vuiLongCho": "Vui lòng chờ",
+    "dangBan": "Bận",
+    "phanTrang": {
+      "khoang": "{{tu}}–{{den}} / {{tong}}",
+      "khoangTrong": "0 / 0",
+      "nhan": "Phân trang",
+      "truoc": "Trước",
+      "sau": "Sau",
+      "trangSo": "Trang {{trang}}",
+      "soDongMoiTrang": "Số dòng mỗi trang",
+      "trangDau": "Trang đầu",
+      "trangCuoi": "Trang cuối",
+      "toiTrang": "Tới trang"
+    },
+    "thanhCongCu": {
+      "nhap": "Nhập",
+      "xuat": "Xuất",
+      "xuatN": "Xuất {{n}}",
+      "xuatDinhDang": "Xuất {{dinhDang}}",
+      "nhapGop": "Nhập…",
+      "xuatGoiYBoLoc": "Xuất theo bộ lọc hiện tại",
+      "xuatGoiYDaChon": "Xuất {{n}} dòng đã chọn",
+      "xuatTrong": "Không có dòng nào để xuất.",
+      "hangLoatChonTruoc": "Chọn ít nhất một dòng.",
+      "hangLoatTatCa": "Chỉ áp cho các dòng đã chọn theo mã, không áp cho tất cả kết quả.",
+      "hangLoatVuotTran": "Chọn tối đa {{tran}} dòng cho mỗi lần xử lý.",
+      "xuatVuotTran": "Chỉ xuất được tối đa {{tran}} dòng đã chọn. Bỏ bớt dòng, hoặc chọn tất cả kết quả để xuất theo bộ lọc.",
+      "daChon": "{{n}} đã chọn",
+      "tatCa": "Tất cả {{n}} kết quả",
+      "boChon": "Bỏ chọn",
+      "trangKhac": "gồm {{n}} dòng ở trang khác",
+      "chonTatCaKetQua": "Chọn tất cả {{n}} kết quả",
+      "boChonTatCaKetQua": "Bỏ chọn tất cả kết quả",
+      "ghiChuTatCa": "Chỉ áp cho xuất tệp; xử lý hàng loạt chỉ áp cho các dòng đã chọn theo mã.",
+      "menu": "Thêm thao tác",
+      "cot": "Cài đặt bảng",
+      "cotLuonHien": "Luôn hiện",
+      "boChip": "Bỏ {{nhan}}",
+      "xacNhan": {
+        "huy": "Huỷ"
+      }
+    },
+    "nhapTep": {
+      "tieuDe": "Nhập từ tệp",
+      "nhanTep": "Tệp",
+      "luatDuoi": "Nhận tệp {{duoi}}.",
+      "luatGioiHan": "Tối đa {{dungLuong}} và {{soDong}} dòng.",
+      "luatDungLuong": "Tối đa {{dungLuong}}.",
+      "luatSoDong": "Tối đa {{soDong}} dòng.",
+      "keoTha": "Kéo tệp vào đây, hoặc",
+      "chonTep": "Chọn tệp…",
+      "daChon": "Đã chọn tệp {{ten}}.",
+      "boTep": "Bỏ tệp {{ten}}",
+      "taiMau": "Tải tệp mẫu",
+      "nhap": "Nhập",
+      "dangXuLy": "Đang xử lý",
+      "chuaChonTep": "Chọn một tệp trước.",
+      "loiTaiMau": "Không tải được tệp mẫu. Thử lại sau.",
+      "daThem": "Đã thêm {{n}} dòng.",
+      "ketQua": "Đã thêm {{n}} dòng · {{m}} dòng lỗi",
+      "cotBoQua": "Bỏ qua các cột không nhận ra: {{cot}}.",
+      "taiDongLoi": "Tải dòng lỗi",
+      "saiDuoi": "Chỉ nhận tệp {{duoi}}.",
+      "matTheoDoi": "Mất kết nối với việc nhập. Việc có thể vẫn đang chạy trên máy chủ.",
+      "viecHong": "Việc nhập đã bị huỷ trước khi xong.",
+      "cotLoi": "Lỗi"
+    },
+    "luoi": {
+      "chonTrang": "Chọn tất cả dòng của trang này",
+      "chonDong": "Chọn {{ten}}",
+      "daBoChon": "Đã bỏ chọn {{n}} dòng vì bộ lọc đổi.",
+      "ketQua": "Đang hiện {{tu}} đến {{den}} trên tổng {{tong}}",
+      "khongCoKetQua": "Không có kết quả",
+      "khongTaiDuoc": "Không tải được danh sách.",
+      "dangTai": "Đang tải…",
+      "trong": {
+        "tieuDe": "Chưa có dữ liệu"
+      },
+      "khongKhop": {
+        "tieuDe": "Không có kết quả khớp bộ lọc hiện tại",
+        "moTa": "Đổi từ khoá hoặc xoá bộ lọc để xem lại toàn bộ danh sách."
+      },
+      "thaoTac": "Thao tác",
+      "doiCoCot": "Đổi cỡ cột {{cot}}"
+    },
+    "locChip": {
+      "go": "Gỡ lọc {{nhan}}: {{giaTri}}",
+      "goKhongGiaTri": "Gỡ lọc {{nhan}}"
+    },
+    "bangDanhDau": {
+      "nhanO": "{{cot}} — {{hang}}",
+      "khongApDung": "Không áp dụng",
+      "daDoi": "đã đổi, chưa lưu",
+      "dangTaiLai": "Đang tải lại dữ liệu.",
+      "tuBat": "{{cot}} của {{hang}} cũng được bật.",
+      "tuBoHang": "Mọi ô của {{hang}} cũng được bỏ."
+    }
+  },
+  "permission": {
+    "action": {
+      "read": "Xem",
+      "create": "Thêm",
+      "update": "Sửa",
+      "delete": "Xoá",
+      "export": "Xuất",
+      "import": "Nhập"
+    },
+    "group": {
+      "core": "Quản trị"
+    },
+    "core": {
+      "user": {
+        "lock": "Khoá",
+        "reset-password": "Đặt lại mật khẩu",
+        "assign-role": "Gán vai trò"
+      },
+      "role": {
+        "grant": "Phân quyền"
+      }
+    }
+  },
+  "resource": {
+    "core": {
+      "user": "Người dùng",
+      "role": "Vai trò",
+      "audit": "Nhật ký hoạt động"
     }
   },
   "xacThuc": {
     "dangXuat": "Đăng xuất",
     "dangNhap": {
       "tieuDe": "Đăng nhập",
-      "maDonVi": "Mã đơn vị",
+      "donVi": "Đơn vị",
+      "donViGoiY": "Gõ tên hoặc mã để tìm",
+      "nhomDonViHeThong": "Quản trị hệ thống",
       "tenDangNhap": "Tên đăng nhập",
       "matKhau": "Mật khẩu",
       "nutGui": "Đăng nhập",
-      "lienKetCheDoVanHanh": "Quản trị hệ thống",
-      "lienKetCheDoThuong": "Quay lại đăng nhập thường",
-      "moTaCheDoVanHanh": "Dành cho tài khoản vận hành hệ thống. Nhập mã đơn vị hệ thống được cấp khi cài đặt.",
-      "loiSaiThongTinVanHanh": "Mã đơn vị, tên đăng nhập hoặc mật khẩu không đúng.",
-      "loiCauHinhMaDonVi": "Trang đăng nhập đang được cấu hình sai nên chưa đăng nhập được. Hãy báo cho quản trị hệ thống."
+      "loiTaiDonVi": "Không tải được danh sách đơn vị.",
+      "khongCoDonVi": "Chưa có đơn vị nào đang hoạt động."
     },
     "doiMatKhauBatBuoc": {
       "tieuDe": "Đặt mật khẩu mới",
@@ -131,8 +509,17 @@
   },
   "trangChu": {
     "tieuDe": "Trang chủ",
-    "loiChao": "Xin chào, {{hoTen}}",
-    "tenDonVi": "{{tenDonVi}}"
+    "loiChao": "Xin chào, {{hoTen}}. Bạn đang làm việc tại {{tenDonVi}}.",
+    "loiTat": {
+      "nhan": "Lối tắt"
+    },
+    "trong": {
+      "tieuDe": "Chưa có chức năng nào được cấp",
+      "moTa": "Liên hệ quản trị viên của đơn vị để được cấp quyền."
+    },
+    "loi": {
+      "taiThatBai": "Không tải được danh sách chức năng"
+    }
   },
   "trangLoi": {
     "khongCoQuyen": {
@@ -163,11 +550,22 @@
     "taiKhoan": {
       "moMenu": "Tài khoản {{hoTen}}, đơn vị {{tenDonVi}}"
     },
+    "lamViec": {
+      "dang": "Đang làm việc trong đơn vị {{tenDonVi}} ({{maDonVi}}). Mọi thao tác ghi vào dữ liệu của đơn vị này.",
+      "thoat": "Thoát",
+      "daVao": "Đã vào làm việc trong đơn vị {{tenDonVi}}.",
+      "daThoat": "Đã thoát khỏi đơn vị {{tenDonVi}}."
+    },
     "boQuaNoiDung": "Bỏ qua tới nội dung chính",
     "dieuHuong": {
       "nhan": "Điều hướng chính",
       "loiTai": "Không tải được menu.",
-      "trong": "Tài khoản chưa được cấp chức năng nào. Liên hệ quản trị viên của đơn vị."
+      "trong": "Tài khoản chưa được cấp chức năng nào. Liên hệ quản trị viên của đơn vị.",
+      "moDrawer": "Mở menu điều hướng",
+      "dongDrawer": "Đóng menu điều hướng",
+      "thuGon": "Thu gọn điều hướng",
+      "moRong": "Mở rộng điều hướng",
+      "tenDrawer": "Menu điều hướng"
     }
   },
   "menu": {
@@ -175,21 +573,23 @@
     "quan-tri": "Quản trị",
     "quan-tri-nguoi-dung": "Người dùng",
     "quan-tri-vai-tro": "Vai trò",
-    "quan-tri-phan-quyen": "Phân quyền",
-    "he-thong-don-vi": "Đơn vị"
+    "he-thong-don-vi": "Đơn vị",
+    "quan-tri-nhat-ky-hoat-dong": "Nhật ký hoạt động"
   },
   "nguoiDung": {
     "tieuDe": "Người dùng",
     "moTa": "Tài khoản của đơn vị: tạo mới, gán vai trò, khoá và đặt lại mật khẩu.",
     "chiTiet": "Chi tiết người dùng",
     "hanhDong": {
-      "them": "Thêm người dùng",
-      "sua": "Sửa",
-      "datLaiMatKhau": "Đặt lại mật khẩu",
+      "them": "Thêm mới",
+      "sua": "Sửa…",
+      "datLaiMatKhau": "Đặt lại mật khẩu…",
       "khoa": "Khoá tài khoản",
       "moKhoa": "Mở khoá",
-      "ganVaiTro": "Gán vai trò",
-      "suaDong": "Sửa người dùng {{tenDangNhap}}"
+      "buocDangXuat": "Buộc đăng xuất…",
+      "suaDong": "Sửa người dùng {{tenDangNhap}}",
+      "taiLai": "Tải lại",
+      "xoa": "Xoá"
     },
     "timKiem": {
       "nhan": "Tìm theo tên đăng nhập, họ tên hoặc email"
@@ -201,7 +601,8 @@
     },
     "vaiTro": {
       "goiYTim": "Gõ tên vai trò để tìm",
-      "chuaCo": "Chưa có vai trò"
+      "chuaCo": "Chưa có vai trò",
+      "toanQuyen": "Toàn quyền — quản trị đơn vị"
     },
     "trangThai": {
       "tatCa": "Tất cả",
@@ -217,8 +618,7 @@
       "email": "Email",
       "vaiTro": "Vai trò",
       "trangThai": "Trạng thái",
-      "ngayTao": "Ngày tạo",
-      "hanhDong": "Hành động"
+      "ngayTao": "Ngày tạo"
     },
     "menu": {
       "moMenu": "Hành động khác cho người dùng {{tenDangNhap}}"
@@ -231,15 +631,19 @@
       "hoTen": "Họ tên",
       "matKhauTam": "Mật khẩu tạm",
       "vaiTro": "Vai trò",
+      "vaiTroChiDoc": "Cần quyền gán vai trò để đổi.",
+      "chuaCoVaiTro": "Đơn vị chưa có vai trò nào. Tạo vai trò và tick quyền trước, rồi mới tạo người dùng.",
+      "themVaiTro": "Thêm vai trò",
       "xacNhanTao": "Tạo người dùng"
     },
     "thongBao": {
-      "taoThanhCong": "Đã tạo tài khoản {{tenDangNhap}}. Chuyển mật khẩu tạm cho người dùng, và gán vai trò nếu chưa gán.",
+      "taoThanhCong": "Đã tạo tài khoản {{tenDangNhap}}. Chuyển mật khẩu tạm cho người dùng.",
       "suaThanhCong": "Đã lưu thông tin người dùng.",
-      "ganVaiTroThanhCong": "Đã cập nhật vai trò của {{tenDangNhap}}.",
+      "buocDangXuatThanhCong": "Đã buộc {{tenDangNhap}} đăng xuất khỏi mọi phiên.",
       "khoaThanhCong": "Đã khoá tài khoản {{tenDangNhap}}.",
       "moKhoaThanhCong": "Đã mở khoá tài khoản {{tenDangNhap}}.",
-      "datLaiThanhCong": "Đã đặt mật khẩu tạm cho {{tenDangNhap}}."
+      "datLaiThanhCong": "Đã đặt mật khẩu tạm cho {{tenDangNhap}}.",
+      "xoaThanhCong": "Đã xoá tài khoản {{tenDangNhap}}."
     },
     "trong": {
       "tieuDe": "Chưa có người dùng nào",
@@ -250,7 +654,9 @@
       "moTa": "Đổi từ khoá hoặc xoá bộ lọc để xem lại toàn bộ danh sách."
     },
     "loi": {
-      "taiThatBai": "Không tải được danh sách người dùng"
+      "taiThatBai": "Không tải được danh sách người dùng",
+      "khongCoQuyen": "Bạn không có quyền xem danh sách người dùng.",
+      "khongCoQuyenMoTa": "Liên hệ quản trị đơn vị để được cấp quyền xem người dùng."
     },
     "chiTietTrang": {
       "quayLai": "Quay lại danh sách người dùng",
@@ -262,7 +668,9 @@
       "loiTai": "Không tải được thông tin người dùng",
       "khongTimThay": "Không tìm thấy người dùng này.",
       "khongTimThayMoTa": "Đường dẫn có thể đã cũ. Quay lại danh sách để tìm người dùng.",
-      "veDanhSach": "Về danh sách người dùng"
+      "veDanhSach": "Về danh sách người dùng",
+      "khongCoQuyen": "Bạn không có quyền xem người dùng này.",
+      "khongCoQuyenMoTa": "Liên hệ quản trị đơn vị để được cấp quyền xem người dùng."
     },
     "khoa": {
       "boiQuanTri": "Quản trị khoá",
@@ -271,10 +679,45 @@
       "moTa": "Tài khoản sẽ không đăng nhập được. Phiên đang mở của tài khoản bị chấm dứt ở thao tác kế tiếp của người đó. Mở khoá được bất cứ lúc nào.",
       "xacNhan": "Khoá tài khoản"
     },
+    "xoa": {
+      "tieuDe": "Xoá tài khoản {{tenDangNhap}}?",
+      "moTa": "Tài khoản sẽ không đăng nhập được, mất mọi vai trò và biến khỏi danh sách; phiên đang mở bị chấm dứt ở thao tác kế tiếp của người đó. Tên đăng nhập không dùng lại được, email thì dùng lại được. Không khôi phục được qua giao diện.",
+      "xacNhan": "Xoá tài khoản"
+    },
+    "hangLoat": {
+      "khoa": {
+        "tieuDe": "Khoá {{n}} tài khoản đã chọn?",
+        "moTa": "Tài khoản bị khoá không đăng nhập được tới khi được mở khoá."
+      },
+      "xoa": {
+        "tieuDe": "Xoá {{n}} tài khoản đã chọn?",
+        "moTa": "Tài khoản bị xoá không khôi phục được; tên đăng nhập không dùng lại được."
+      },
+      "viec": {
+        "khoa": "khoá",
+        "moKhoa": "mở khoá",
+        "xoa": "xoá"
+      },
+      "thanhCong": "Đã {{viec}} {{n}} tài khoản.",
+      "motPhan": {
+        "tieuDe": "Đã {{viec}} {{thanhCong}}/{{tong}} tài khoản"
+      },
+      "khongMuc": {
+        "tieuDe": "Không {{viec}} được tài khoản nào"
+      },
+      "loi": {
+        "motLyDo": "{{loi}} tài khoản không {{viec}} được: {{lyDo}}",
+        "nhieuLyDo": "{{loi}} tài khoản không {{viec}} được, với {{soLyDo}} lý do khác nhau. Xem chi tiết bên dưới.",
+        "dong": "{{tenDangNhap}} — {{lyDo}}"
+      }
+    },
     "ganVaiTro": {
-      "tieuDe": "Gán vai trò cho {{tenDangNhap}}",
-      "xacNhan": "Lưu vai trò",
       "vaiTroHeThongCuaBan": "Vai trò hệ thống của bạn"
+    },
+    "buocDangXuat": {
+      "tieuDe": "Buộc {{tenDangNhap}} đăng xuất?",
+      "moTa": "Mọi phiên đang mở của tài khoản này hết hiệu lực ở thao tác kế tiếp của người đó, trên mọi máy. Tài khoản không bị khoá — người đó đăng nhập lại được ngay.",
+      "xacNhan": "Buộc đăng xuất"
     },
     "goVaiTro": {
       "tieuDe": "Gỡ {{soLuong}} vai trò của {{tenDangNhap}}?",
@@ -285,14 +728,17 @@
       "tieuDe": "Đặt lại mật khẩu cho {{tenDangNhap}}",
       "canhBao": "Phiên đang mở của {{tenDangNhap}} bị chấm dứt ở thao tác kế tiếp của người đó. Người dùng phải đổi mật khẩu tạm ở lần đăng nhập đầu.",
       "xacNhan": "Đặt mật khẩu tạm"
+    },
+    "xuat": {
+      "thanhCong": "Đã xuất danh sách người dùng."
     }
   },
   "vaiTro": {
     "tieuDe": "Vai trò",
     "moTa": "Vai trò gom các quyền để gán cho người dùng của đơn vị.",
     "hanhDong": {
-      "them": "Thêm vai trò",
-      "moMaTran": "Ma trận phân quyền",
+      "them": "Thêm mới",
+      "sua": "Sửa…",
       "taiLai": "Tải lại"
     },
     "timKiem": {
@@ -311,25 +757,68 @@
       "ten": "Tên vai trò",
       "loai": "Loại",
       "soNguoiDung": "Số người dùng",
-      "ngayTao": "Ngày tạo",
-      "hanhDong": "Hành động"
+      "ngayTao": "Ngày tạo"
     },
     "menu": {
       "moMenu": "Hành động cho vai trò {{ten}}",
-      "doiTen": "Đổi tên",
+      "sua": "Sửa…",
       "xoa": "Xoá",
       "lyDoHeThong": "Vai trò hệ thống không đổi tên hay xoá được.",
       "lyDoDangDung": "Còn {{soNguoi}} người dùng mang vai trò này."
     },
     "form": {
       "tieuDeTao": "Thêm vai trò",
-      "tieuDeDoiTen": "Đổi tên vai trò",
-      "ten": "Tên vai trò"
+      "tieuDeSua": "Sửa vai trò {{ten}}",
+      "ten": "Tên vai trò",
+      "moTa": "Mô tả",
+      "tenHeThong": "Vai trò hệ thống không đổi tên được."
     },
     "thongBao": {
-      "taoThanhCong": "Đã tạo vai trò {{ten}}. Vai trò mới chưa có quyền nào — cấp quyền ở Ma trận phân quyền.",
-      "doiTenThanhCong": "Đã đổi tên vai trò.",
-      "xoaThanhCong": "Đã xoá vai trò {{ten}}."
+      "taoThanhCong": "Đã tạo vai trò {{ten}}. Vai trò mới chưa có quyền nào — tick quyền ở bảng Quyền rồi bấm Lưu quyền.",
+      "suaThanhCong": "Đã lưu vai trò {{ten}}.",
+      "xoaThanhCong": "Đã xoá vai trò {{ten}}.",
+      "luuQuyenThanhCong": "Đã lưu quyền của vai trò {{ten}}."
+    },
+    "chiTiet": {
+      "tieuDeTab": "Chi tiết vai trò",
+      "quayLai": "Quay lại danh sách vai trò",
+      "phanThongTin": "Thông tin",
+      "phanQuyen": "Quyền",
+      "phanNguoiDung": "Người dùng",
+      "moManNguoiDung": "Mở trong màn Người dùng",
+      "bangNguoiDung": "Người dùng mang vai trò {{ten}}",
+      "nguoiDungTrong": {
+        "tieuDe": "Chưa có người dùng nào mang vai trò này.",
+        "moTa": "Gán vai trò ở form Thêm hay Sửa người dùng."
+      },
+      "nguoiDungKhongQuyen": "{{soNguoi}} người dùng mang vai trò này. Cần quyền xem người dùng để thấy danh sách.",
+      "nguoiDungLoi": "Không tải được danh sách người dùng",
+      "loiTai": "Không tải được vai trò",
+      "khongTimThay": "Không tìm thấy vai trò này.",
+      "khongTimThayMoTa": "Vai trò có thể đã bị xoá. Quay lại danh sách để tìm vai trò.",
+      "veDanhSach": "Về danh sách vai trò"
+    },
+    "quyen": {
+      "nhanBang": "Quyền của vai trò {{ten}}",
+      "cotManHinh": "Màn hình",
+      "cotKhac": "Khác",
+      "chiXem": "Bạn đang xem bảng quyền ở chế độ chỉ đọc. Cần quyền sửa phân quyền để thay đổi.",
+      "lyDoChiXem": "Cần quyền sửa phân quyền để thay đổi ô này.",
+      "lyDoKhoaHeThong": "Vai trò hệ thống luôn giữ quyền sửa phân quyền.",
+      "trong": "Chưa có quyền nào trong danh mục",
+      "huyThayDoi": "Huỷ thay đổi",
+      "luu": "Lưu quyền",
+      "coThayDoi": "Có thay đổi chưa lưu",
+      "chuaDoi": "Chưa có thay đổi nào.",
+      "xacNhanGo": {
+        "tieuDe": "Gỡ {{soLuong}} quyền đã cấp?",
+        "moTa": "Người dùng mang vai trò này mất quyền tương ứng từ thao tác kế tiếp của họ.",
+        "xacNhan": "Lưu và gỡ quyền"
+      },
+      "xungDot": {
+        "tieuDe": "Dữ liệu đã thay đổi",
+        "noiDung": "Người khác vừa sửa vai trò này. Tải lại để xem dữ liệu mới; các ô bạn đã đổi được áp lại để bạn xem trước khi lưu lần nữa."
+      }
     },
     "xoa": {
       "tieuDe": "Xoá vai trò {{ten}}?",
@@ -350,9 +839,9 @@
   },
   "donVi": {
     "tieuDe": "Đơn vị",
-    "moTa": "Các đơn vị dùng hệ thống. Người vận hành không xem được dữ liệu bên trong đơn vị.",
+    "moTa": "Các đơn vị dùng hệ thống. Muốn xem, sửa dữ liệu của một đơn vị, chọn \"Làm việc trong đơn vị này\".",
     "hanhDong": {
-      "tao": "Tạo đơn vị"
+      "tao": "Thêm mới"
     },
     "timKiem": {
       "nhan": "Tìm theo mã hoặc tên đơn vị"
@@ -364,8 +853,7 @@
       "ma": "Mã đơn vị",
       "ten": "Tên đơn vị",
       "trangThai": "Trạng thái",
-      "ngayTao": "Ngày tạo",
-      "hanhDong": "Hành động"
+      "ngayTao": "Ngày tạo"
     },
     "trangThai": {
       "hoatDong": "Đang hoạt động",
@@ -373,10 +861,13 @@
     },
     "menu": {
       "moMenu": "Hành động cho đơn vị {{ten}}",
+      "lamViec": "Làm việc trong đơn vị này",
+      "lyDoNgungLamViec": "Đơn vị đang ngưng hoạt động — bật lại trước khi vào làm việc.",
+      "lyDoDangLamViec": "Bạn đang làm việc trong đơn vị này.",
       "ngung": "Ngưng hoạt động",
       "batLai": "Bật lại hoạt động",
-      "khoiPhuc": "Khôi phục quản trị",
-      "taoQuanTri": "Tạo quản trị mới"
+      "khoiPhuc": "Khôi phục quản trị…",
+      "taoQuanTri": "Tạo quản trị mới…"
     },
     "form": {
       "tieuDe": "Tạo đơn vị",
@@ -428,47 +919,111 @@
       "taiThatBai": "Không tải được danh sách đơn vị"
     }
   },
-  "phanQuyen": {
-    "tieuDe": "Phân quyền",
-    "moTa": "Tick để cấp quyền cho vai trò. Thay đổi chỉ có hiệu lực sau khi lưu.",
-    "hanhDong": {
-      "huyThayDoi": "Huỷ thay đổi",
-      "luu": "Lưu ma trận",
-      "taiLai": "Tải lại ma trận"
+  "nhatKy": {
+    "tieuDe": "Nhật ký hoạt động",
+    "moTa": "Ai đã làm gì, lúc nào, trên đối tượng nào trong đơn vị. Nhật ký chỉ xem, không sửa được.",
+    "timKiem": {
+      "nhan": "Tìm theo tên đăng nhập người làm"
     },
-    "chiXem": "Bạn đang xem ma trận ở chế độ chỉ đọc. Cần quyền sửa phân quyền để thay đổi.",
+    "loc": {
+      "tieuDe": "Lọc nhật ký hoạt động",
+      "khoangThoiGian": "Khoảng thời gian",
+      "loaiThaoTac": "Loại thao tác",
+      "loaiThaoTacGoiY": "Gõ tên thao tác để tìm",
+      "chipThoiGian": "Thời gian: {{tu}} – {{den}}",
+      "lyDoChipThoiGian": "Nhật ký luôn lọc theo khoảng thời gian. Đổi khoảng trong Bộ lọc.",
+      "chipThaoTac": "Thao tác: {{nhan}}"
+    },
     "bang": {
-      "caption": "Ma trận vai trò và quyền"
+      "caption": "Nhật ký hoạt động của đơn vị"
     },
     "cot": {
-      "quyen": "Quyền"
+      "thoiDiem": "Thời điểm",
+      "nguoiLam": "Người làm",
+      "thaoTac": "Thao tác",
+      "doiTuong": "Đối tượng"
     },
-    "o": {
-      "nhan": "Cấp quyền {{quyen}} cho vai trò {{vaiTro}}",
-      "daDoi": "đã đổi, chưa lưu",
-      "lyDoKhoaHeThong": "Vai trò hệ thống luôn giữ quyền sửa phân quyền."
-    },
-    "xacNhanGo": {
-      "tieuDe": "Gỡ {{soLuong}} quyền đã cấp?",
-      "moTa": "Người dùng mang các vai trò này mất quyền tương ứng từ thao tác kế tiếp của họ.",
-      "xacNhan": "Lưu và gỡ quyền"
-    },
-    "thongBao": {
-      "luuThanhCong": "Đã lưu ma trận phân quyền."
-    },
-    "xungDot": {
-      "tieuDe": "Dữ liệu đã thay đổi",
-      "noiDung": "Người khác vừa lưu ma trận. Tải lại để xem dữ liệu mới; các ô bạn đã đổi được áp lại để bạn xem trước khi lưu lần nữa."
+    "nguoiLam": {
+      "donViKhac": "Đơn vị khác"
     },
     "trong": {
-      "tieuDe": "Chưa có quyền nào trong danh mục"
+      "tieuDe": "Không có hoạt động nào trong {{soNgay}} ngày gần nhất",
+      "moTa": "Mở Bộ lọc để chọn khoảng thời gian khác."
     },
-    "trongVaiTro": {
-      "tieuDe": "Đơn vị chưa có vai trò nào",
-      "hanhDong": "Tạo vai trò"
+    "khongKetQua": {
+      "tieuDe": "Không có hoạt động nào khớp điều kiện",
+      "moTa": "Đổi điều kiện, hoặc xoá bộ lọc để về {{soNgay}} ngày gần nhất."
     },
     "loi": {
-      "taiThatBai": "Không tải được ma trận phân quyền"
+      "taiThatBai": "Không tải được nhật ký hoạt động"
+    },
+    "chiTiet": {
+      "tieuDeTab": "Chi tiết hoạt động",
+      "quayLai": "Quay lại nhật ký hoạt động",
+      "phanThongTin": "Thông tin",
+      "phanGiaTri": "Giá trị trước và sau",
+      "maThaoTac": "Mã thao tác",
+      "loaiDoiTuong": "Loại đối tượng",
+      "maDoiTuong": "Mã đối tượng",
+      "diaChiIp": "Địa chỉ IP",
+      "maTruyVet": "Mã truy vết",
+      "truoc": "Trước",
+      "sau": "Sau",
+      "khongCoTruoc": "Không ghi giá trị trước.",
+      "khongCoSau": "Không ghi giá trị sau.",
+      "giaTri": "Giá trị",
+      "khongTimThay": "Không tìm thấy dòng nhật ký này",
+      "khongTimThayMoTa": "Dòng không có trong nhật ký của đơn vị đang làm việc.",
+      "veDanhSach": "Về nhật ký hoạt động",
+      "loiTai": "Không tải được dòng nhật ký"
+    },
+    "thaoTac": {
+      "core": {
+        "user": {
+          "login": "Đăng nhập",
+          "logout": "Đăng xuất",
+          "session_revoke": "Buộc đăng xuất",
+          "create": "Tạo người dùng",
+          "update": "Sửa thông tin người dùng",
+          "delete": "Xoá người dùng",
+          "lock": "Khoá tài khoản",
+          "unlock": "Mở khoá tài khoản",
+          "password_change": "Đổi mật khẩu",
+          "role_assign": "Đổi vai trò của người dùng",
+          "permission_bypass_renounce": "Từ bỏ cờ đặc quyền",
+          "export": "Xuất danh sách người dùng"
+        },
+        "role": {
+          "create": "Tạo vai trò",
+          "rename": "Đổi tên vai trò",
+          "delete": "Xoá vai trò"
+        },
+        "permission": {
+          "matrix_update": "Sửa quyền của vai trò"
+        },
+        "tenant": {
+          "create": "Tạo đơn vị",
+          "activate": "Bật lại hoạt động đơn vị",
+          "deactivate": "Ngưng hoạt động đơn vị",
+          "admin_recovery_reset": "Khôi phục quản trị đơn vị",
+          "admin_create": "Tạo quản trị đơn vị",
+          "seed_defaults": "Bổ sung dữ liệu mặc định",
+          "enter": "Vào làm việc trong đơn vị",
+          "leave": "Thoát khỏi đơn vị đang làm việc"
+        },
+        "outbox": {
+          "replay": "Phát lại sự kiện"
+        }
+      }
+    },
+    "doiTuong": {
+      "core": {
+        "user": "Người dùng",
+        "role": "Vai trò",
+        "tenant": "Đơn vị",
+        "job": "Việc chạy nền",
+        "outbox_message": "Sự kiện chờ gửi"
+      }
     }
   },
   "loi": {
@@ -483,7 +1038,11 @@
         "VALIDATION_MAXLENGTH": "Nội dung vượt quá độ dài cho phép.",
         "VALIDATION_MISMATCH": "Nội dung nhập lại không khớp.",
         "VALIDATION_PATTERN": "Định dạng chưa đúng.",
-        "UNKNOWN_ERROR_CODE": "Không thực hiện được yêu cầu. Vui lòng thử lại; nếu vẫn lỗi, báo quản trị viên."
+        "UNKNOWN_ERROR_CODE": "Không thực hiện được yêu cầu. Vui lòng thử lại; nếu vẫn lỗi, báo quản trị viên.",
+        "VALIDATION_DATEINVALID": "Chưa đọc được ngày “{{text}}”. Nhập theo dạng dd/mm/yyyy, ví dụ 06/11/2026.",
+        "VALIDATION_DATEMIN": "Ngày phải từ {{minText}} trở đi.",
+        "VALIDATION_DATEMAX": "Ngày không được sau {{maxText}}.",
+        "VALIDATION_DATEFILTER": "Ngày này không chọn được."
       },
       "VALIDATION": {
         "FAILED": "Dữ liệu chưa hợp lệ. Kiểm tra lại các trường được đánh dấu.",
@@ -492,10 +1051,16 @@
         "MIN_LENGTH": "Phải có ít nhất {{MinLength}} ký tự.",
         "MAX_ITEMS": "Tối đa {{MaxItems}} phần tử.",
         "FORMAT": "Không đúng định dạng.",
-        "INVALID": "Giá trị không hợp lệ."
+        "INVALID": "Giá trị không hợp lệ.",
+        "DUPLICATE_ITEMS": "Danh sách có mục trùng lặp.",
+        "DATE_RANGE_INVALID": "Ngày cuối phải sau ngày đầu.",
+        "DATE_RANGE_TOO_LONG": "Khoảng thời gian dài tối đa {{MaxDays}} ngày."
+      },
+      "AUDIT_LOG": {
+        "NOT_FOUND": "Không tìm thấy dòng nhật ký này."
       },
       "AUTH": {
-        "INVALID_CREDENTIALS": "Tên đăng nhập hoặc mật khẩu không đúng.",
+        "INVALID_CREDENTIALS": "Đơn vị, tên đăng nhập hoặc mật khẩu không đúng.",
         "LOCKED_OUT": "Tài khoản đang bị khoá. Liên hệ quản trị viên của đơn vị để được mở khoá.",
         "PASSWORD_MISMATCH": "Mật khẩu hiện tại không đúng.",
         "PASSWORD_TOO_SHORT": "Mật khẩu phải từ {{MinLength}} ký tự.",
@@ -534,7 +1099,10 @@
         "RESET_PASSWORD_TARGET_FORBIDDEN": "Bạn không đủ quyền để đặt lại mật khẩu của tài khoản này.",
         "CANNOT_RESET_OWN_PASSWORD": "Không thể tự đặt lại mật khẩu của chính mình bằng chức năng này.",
         "RESET_PASSWORD_FAILED": "Đặt lại mật khẩu thất bại.",
-        "DUPLICATE_ROLE_ENTRY": "Danh sách vai trò có mục trùng lặp."
+        "DUPLICATE_ROLE_ENTRY": "Danh sách vai trò có mục trùng lặp.",
+        "CANNOT_DELETE_SELF": "Không thể tự xoá tài khoản của chính mình.",
+        "DELETE_TARGET_FORBIDDEN": "Bạn không đủ quyền để xoá tài khoản này.",
+        "DELETE_FAILED": "Thao tác xoá thất bại."
       },
       "ROLE": {
         "NAME_DUPLICATE": "Tên vai trò đã tồn tại trong đơn vị.",
@@ -563,7 +1131,8 @@
         "EXCEEDED": "Bạn thao tác quá nhanh. Thử lại sau {{RetryAfterSeconds}} giây."
       },
       "EXPORT": {
-        "TOO_MANY_ROWS": "Kết quả có {{RowCount}} dòng, vượt giới hạn xuất {{MaxRows}} dòng. Hãy siết bộ lọc."
+        "TOO_MANY_ROWS": "Kết quả có {{RowCount}} dòng, vượt giới hạn xuất {{MaxRows}} dòng. Hãy siết bộ lọc.",
+        "NO_SELECTED_ROWS": "Các dòng đã chọn không còn trong danh sách nên không có gì để xuất."
       },
       "FILE": {
         "NOT_FOUND": "Không tìm thấy tệp.",
@@ -573,7 +1142,7 @@
         "ALREADY_ATTACHED": "Tệp đã được gắn vào một bản ghi khác."
       },
       "IMPORT": {
-        "COLUMNS_MISMATCH": "Tệp thiếu cột bắt buộc: {{MissingColumns}}.",
+        "COLUMNS_MISMATCH": "Tệp không khớp mẫu.[[ Cột bắt buộc còn thiếu: {{MissingColumns}}.]][[ Cột bị lặp: {{DuplicateColumns}}.]]",
         "TOO_MANY_ROWS": "Tệp có {{RowCount}} dòng, vượt giới hạn {{MaxRows}} dòng.",
         "DUPLICATE_ROW": "Dòng trùng khoá với bản ghi đã có hoặc với một dòng trước trong tệp.",
         "UNKNOWN_TYPE": "Không có định nghĩa nhập nào cho loại '{{ImportType}}'.",
@@ -599,32 +1168,6 @@
       "SYSTEM": {
         "UNEXPECTED": "Lỗi hệ thống. Vui lòng thử lại; nếu lặp lại, báo mã theo dõi cho quản trị."
       }
-    }
-  },
-  "thuVienUi": {
-    "emptyMessage": "Không có lựa chọn nào",
-    "emptySearchMessage": "Không tìm thấy kết quả",
-    "emptyFilterMessage": "Không tìm thấy kết quả",
-    "searchMessage": "Có {0} kết quả",
-    "selectionMessage": "Đã chọn {0} mục",
-    "emptySelectionMessage": "Chưa chọn mục nào",
-    "aria": {
-      "close": "Đóng",
-      "firstPageLabel": "Trang đầu",
-      "prevPageLabel": "Trang trước",
-      "previousPageLabel": "Trang trước",
-      "nextPageLabel": "Trang sau",
-      "lastPageLabel": "Trang cuối",
-      "pageLabel": "Trang {page}",
-      "rowsPerPageLabel": "Số dòng mỗi trang",
-      "jumpToPageDropdownLabel": "Chọn trang",
-      "jumpToPageInputLabel": "Nhập số trang",
-      "listLabel": "Danh sách lựa chọn",
-      "removeLabel": "Gỡ",
-      "selectAll": "Đã chọn tất cả",
-      "unselectAll": "Đã bỏ chọn tất cả",
-      "selectRow": "Đã chọn dòng",
-      "unselectRow": "Đã bỏ chọn dòng"
     }
   }
 }

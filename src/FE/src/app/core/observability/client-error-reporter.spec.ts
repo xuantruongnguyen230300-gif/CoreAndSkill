@@ -39,11 +39,13 @@ describe('ClientErrorReporter', () => {
       ],
     });
     reporter = TestBed.inject(ClientErrorReporter);
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date(2026, 10, 6, 9, 0, 0));
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    });
+    vi.setSystemTime(new Date(2026, 10, 6, 9, 0, 0));
   });
 
-  afterEach(() => jasmine.clock().uninstall());
+  afterEach(() => vi.useRealTimers());
 
   describe('báo cáo gửi đi', () => {
     it('mang đường dẫn hiện tại, không query', () => {
@@ -96,11 +98,11 @@ describe('ClientErrorReporter', () => {
       baoNhieuLoiKhacNhau(1000);
       expect(dauRa.daGui.length).toBe(5);
 
-      jasmine.clock().tick(CUA_SO_MS - 1);
+      vi.advanceTimersByTime(CUA_SO_MS - 1);
       reporter.capture(new Error('lỗi khác nhau số 0'));
       expect(dauRa.daGui.length).toBe(5);
 
-      jasmine.clock().tick(1);
+      vi.advanceTimersByTime(1);
       reporter.capture(new Error('lỗi khác nhau số 0'));
       expect(dauRa.daGui.length).toBe(6);
     });
@@ -116,7 +118,7 @@ describe('ClientErrorReporter', () => {
 
       dauRa.khiGui = () => undefined;
       reporter.capture(new Error('hai'));
-      expect(dauRa.daGui.map((g) => g.baoCao.message)).toEqual(['một', 'hai']);
+      expect(dauRa.daGui.map((g) => g.baoCao.message)).toStrictEqual(['một', 'hai']);
     });
 
     it('việc báo lỗi tự sinh lỗi rồi quay lại capture → lần vào lại bị bỏ, không vòng lặp', () => {
@@ -124,7 +126,7 @@ describe('ClientErrorReporter', () => {
 
       reporter.capture(new Error('lỗi gốc'));
 
-      expect(dauRa.daGui.map((g) => g.baoCao.message)).toEqual(['lỗi gốc']);
+      expect(dauRa.daGui.map((g) => g.baoCao.message)).toStrictEqual(['lỗi gốc']);
     });
 
     it('lỗi tự sinh ra TRONG LÚC dựng báo cáo (getter ném) → không ném, không báo, lần sau vẫn chạy', () => {
@@ -154,14 +156,14 @@ describe('ClientErrorReporter', () => {
       reporter.capture(new Error('x'));
 
       expect(dauRa.daGui[0].baoCao.traceId).toBe('t3');
-      expect(dauRa.daGui[0].traceIdTruoc).toEqual(['t1', 't2']);
+      expect(dauRa.daGui[0].traceIdTruoc).toStrictEqual(['t1', 't2']);
     });
 
     it('chưa có phản hồi nào → báo cáo không có traceId', () => {
       reporter.capture(new Error('x'));
 
-      expect('traceId' in dauRa.daGui[0].baoCao).toBeFalse();
-      expect(dauRa.daGui[0].traceIdTruoc).toEqual([]);
+      expect('traceId' in dauRa.daGui[0].baoCao).toBe(false);
+      expect(dauRa.daGui[0].traceIdTruoc).toStrictEqual([]);
     });
 
     it('chỉ giữ một số ít traceId gần nhất', () => {
@@ -178,7 +180,7 @@ describe('ClientErrorReporter', () => {
       reporter.ghiNhanTuPhanHoi(phanHoi('t1'));
       reporter.ghiNhanTuPhanHoi(phanHoi('t1'));
 
-      expect(reporter.traceIdGanDay()).toEqual(['t1']);
+      expect(reporter.traceIdGanDay()).toStrictEqual(['t1']);
     });
 
     it('thân không phải envelope (null, chuỗi, Blob, thiếu traceId, traceId rỗng) → bỏ qua, không ném', () => {
@@ -195,7 +197,7 @@ describe('ClientErrorReporter', () => {
         expect(() => reporter.ghiNhanTuPhanHoi(mot)).not.toThrow();
       }
 
-      expect(reporter.traceIdGanDay()).toEqual([]);
+      expect(reporter.traceIdGanDay()).toStrictEqual([]);
     });
 
     it('thân là Proxy ném khi đọc → không ném ra ngoài', () => {

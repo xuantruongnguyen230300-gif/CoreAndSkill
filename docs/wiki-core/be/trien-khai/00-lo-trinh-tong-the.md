@@ -89,6 +89,7 @@ Việc đã chốt nhưng không thuộc đồ thị phụ thuộc của năm ph
 
 | Việc | Xong thì có gì **chạy được** | Lượt | Quyết định |
 | --- | --- | --- | --- |
+| Pha 5 của đợt NXT — tính năng BE trong TK-D6 | Chế độ xem đã lưu và bố cục cột đọc ghi được ở máy chủ; xuất người dùng theo cột đang xem | Bốn lượt, chia tệp ở [`06-nxt-pha-5-tinh-nang-be.md`](06-nxt-pha-5-tinh-nang-be.md) §4 | [ADR-0134](../../../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md) · [ADR-0135](../../../adr/0135-endpoint-xuat-nhan-columns-theo-thu-tu-trong-allowlist-cot-xuat-vang-thi-du-cot-nhat-ky-ghi-cot-da-xuat.md) |
 | OpenAPI + Scalar ở Development | Chạy BE từ IDE mở trang Scalar liệt kê mọi endpoint; ở môi trường khác hai đường tài liệu ra 404 — cặp test S29 xanh; mọi action khai kiểu phản hồi, ArchTest R11 xanh | Lượt 1: gói, đăng ký, test S29, profile chạy. Lượt 2 — và 3 nếu cần: khai kiểu theo nhóm controller, ArchTest R11 ở lượt cuối | [ADR-0118](../../../adr/0118-openapi-sinh-bang-goi-cua-aspnetcore-xem-thu-bang-scalar-chi-o-development-ide-mo-trang-scalar-bo-cong-http.md) quyết định 4 |
 
 ---

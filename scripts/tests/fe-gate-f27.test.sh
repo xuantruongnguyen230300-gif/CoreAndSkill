@@ -74,49 +74,87 @@ run_case() {
 
 printf '\n\033[1m== canary F27 — gọi thẳng scripts/fe-gate.sh qua fixture tạm ==\033[0m\n'
 
-run_case "vi phạm thật: <nav class=sidebar>/<header class=topbar> dựng tay, không gọi app-sidebar/app-topbar -> FAIL" \
-  yes \
-  '<nav class="sidebar"><ul><li><a>x</a></li></ul></nav><header class="topbar" role="banner"><span>y</span></header><main><router-outlet></router-outlet></main>' \
-  1
+OK3='<core-app-shell><core-sidenav></core-sidenav><core-topbar></core-topbar><router-outlet></router-outlet></core-app-shell>'
 
-run_case "đã sửa đúng: chỉ còn <app-sidebar>/<app-topbar>, không còn markup tay -> PASS" \
-  yes \
-  '<app-sidebar [items]="menu"></app-sidebar><app-topbar [user]="nguoiDung"></app-topbar><main><router-outlet></router-outlet></main>' \
-  0
+# --- Cặp xanh/đỏ: một ca xanh đứng cạnh các ca đỏ chỉ khác đúng một điểm ---
+run_case "xanh: đủ ba thẻ core-app-shell, core-sidenav, core-topbar, không markup tay -> PASS" \
+  yes "$OK3" 0
 
-run_case "nửa vá: đã thêm app-sidebar/app-topbar nhưng còn sót <nav class=sidebar> cũ -> FAIL" \
-  yes \
-  '<app-sidebar></app-sidebar><app-topbar></app-topbar><nav class="sidebar">rác còn sót</nav>' \
-  1
+run_case "xanh: thẻ có thuộc tính, xuống dòng giữa thẻ (như shell thật) -> PASS" \
+  yes '<core-app-shell [activeRoute]="x">
+  <core-sidenav
+    [items]="m"
+  ></core-sidenav>
+  <core-topbar [user]="u" />
+</core-app-shell>' 0
 
-run_case "thiếu app-topbar: có app-sidebar nhưng chưa gọi app-topbar -> FAIL" \
-  yes \
-  '<app-sidebar></app-sidebar><main><router-outlet></router-outlet></main>' \
-  1
+run_case "đỏ: thiếu core-app-shell (còn sidenav, topbar) -> FAIL" \
+  yes '<core-sidenav></core-sidenav><core-topbar></core-topbar>' 1
 
-# Cố ý giữ nguyên <app-sidebar>/<app-topbar> hợp lệ trong ca này — khác ca "vi phạm thật" ở trên,
-# ca này CHỈ được phép FAIL nhờ đúng nhánh regex thứ nhất bắt được <nav>/<header> dù attribute bị
-# đảo thứ tự; nếu thiếu app-sidebar/app-topbar, ca sẽ FAIL bất kể regex thứ nhất có hoạt động hay
-# không — tức không còn cách ly được cái nó tuyên bố kiểm (từng phát hiện thật lúc viết test này).
-run_case "đảo thứ tự attribute: class không phải attribute đầu của <nav> vẫn phải bị bắt -> FAIL" \
-  yes \
-  '<app-sidebar></app-sidebar><app-topbar></app-topbar><nav [attr.aria-label]="x" class="sidebar"></nav>' \
-  1
+run_case "đỏ: thiếu core-sidenav (còn app-shell, topbar) -> FAIL" \
+  yes '<core-app-shell><core-topbar></core-topbar></core-app-shell>' 1
 
-run_case "không báo sai: div tên gần giống 'sidebar' không phải thẻ nav/header vi phạm -> PASS" \
-  yes \
-  '<app-sidebar></app-sidebar><app-topbar></app-topbar><div class="sidebar-wrapper">không phải vi phạm</div>' \
-  0
+run_case "đỏ: thiếu core-topbar (còn app-shell, sidenav) -> FAIL" \
+  yes '<core-app-shell><core-sidenav></core-sidenav></core-app-shell>' 1
 
-run_case "rỗng: shell.component.html trống -> FAIL (thiếu app-sidebar/app-topbar)" \
-  yes \
-  '' \
-  1
+run_case "đỏ: khuôn cũ <app-sidebar>/<core-topbar> không thay được core-app-shell/core-sidenav -> FAIL" \
+  yes '<app-sidebar></app-sidebar><core-topbar></core-topbar>' 1
 
-run_case "thiếu file: shell.component.html không tồn tại -> FAIL" \
-  no \
-  '' \
-  1
+run_case "đỏ: ba thẻ tiền tố cũ app-app-shell/app-sidenav/app-topbar (trước khi shared/ đổi sang core) -> FAIL" \
+  yes '<app-app-shell><app-sidenav></app-sidenav><app-topbar></app-topbar></app-app-shell>' 1
+
+run_case "đỏ: tên gần giống core-sidenav-x không tính là core-sidenav -> FAIL" \
+  yes '<core-app-shell><core-sidenav-x></core-sidenav-x><core-topbar></core-topbar></core-app-shell>' 1
+
+run_case "đỏ: ba thẻ chỉ nằm trong chú thích HTML, không thật sự gọi -> FAIL" \
+  yes '<!-- <core-app-shell><core-sidenav></core-sidenav><core-topbar></core-topbar></core-app-shell> -->' 1
+
+# --- Markup tay: ba thẻ đủ, chỉ thêm một thẻ cấm. Chỉ được đỏ nhờ nhánh thẻ cấm ---
+run_case "đỏ: đủ ba thẻ nhưng thêm <nav> viết tay -> FAIL" \
+  yes "${OK3}<nav class=\"x\"></nav>" 1
+
+run_case "đỏ: đủ ba thẻ nhưng thêm <header> viết tay -> FAIL" \
+  yes "${OK3}<header role=\"banner\"></header>" 1
+
+run_case "đỏ: đủ ba thẻ nhưng thêm <main> viết tay -> FAIL" \
+  yes "${OK3}<main><router-outlet></router-outlet></main>" 1
+
+run_case "đỏ: <nav> không thuộc tính, đóng ngay '>' -> FAIL" \
+  yes "${OK3}<nav>x</nav>" 1
+
+run_case "đỏ: <nav> xuống dòng ngay sau tên thẻ, thuộc tính ở dòng sau -> FAIL" \
+  yes "${OK3}<nav
+  class=\"x\"></nav>" 1
+
+run_case "đỏ: thẻ viết hoa <NAV> vẫn là thẻ nav -> FAIL" \
+  yes "${OK3}<NAV></NAV>" 1
+
+run_case "đỏ: <nav> nằm sau một chú thích đã đóng (chú thích không che được thẻ thật) -> FAIL" \
+  yes "<!-- ghi chú -->${OK3}<nav></nav>" 1
+
+# --- Chú thích: nhắc thẻ cấm trong chú thích không phải vi phạm ---
+run_case "xanh: <nav>, <header>, <main> chỉ nhắc trong chú thích một dòng -> PASS" \
+  yes "<!-- ngoài <nav>, <header>, <main> -->${OK3}" 0
+
+run_case "xanh: <nav> trong chú thích nhiều dòng (như shell thật nhắc ngoài <nav>) -> PASS" \
+  yes "<!-- dòng 1
+  ngoài <nav> dòng 2
+  <main> dòng 3 -->
+${OK3}" 0
+
+# --- Không báo sai: tên gần giống thẻ cấm ---
+run_case "xanh: <header-bar> và <navigation> không phải <header>/<nav> -> PASS" \
+  yes "${OK3}<header-bar></header-bar><navigation></navigation>" 0
+
+run_case "xanh: div class=sidebar-wrapper không phải thẻ cấm -> PASS" \
+  yes "${OK3}<div class=\"sidebar-wrapper\"></div>" 0
+
+# --- T1: không xanh rỗng ---
+run_case "đỏ: shell.component.html rỗng -> FAIL (thiếu ba thẻ)" \
+  yes '' 1
+
+run_case "đỏ: shell.component.html không tồn tại -> FAIL" \
+  no '' 1
 
 printf '\n'
 if [ "$NFAIL" -eq 0 ]; then

@@ -1,0 +1,46 @@
+<app-trung-bay-muc
+  ma="calendar"
+  tieuDe="Calendar"
+  moTa="Lịch hiện tại chỗ. Mọi mẫu dùng ngày hôm nay cố định 10/11/2026 để trang không đổi theo ngày chạy."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Hai chế độ chọn">
+    <app-trung-bay-mau nhan="mode=single" rong>
+      <core-calendar [today]="homNay" [(value)]="ngay" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="mode=range" rong>
+      <core-calendar [today]="homNay" mode="range" [(range)]="khoang" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="Chưa chọn" rong>
+      <core-calendar [today]="homNay" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="min · max" rong>
+      <core-calendar [today]="homNay" [min]="toiThieu" [max]="toiDa" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="specialDays · nonWorkingWeekdays · legend" rong>
+      <core-calendar
+        [today]="homNay"
+        [specialDays]="ngayDacBiet"
+        [nonWorkingWeekdays]="[6, 7]"
+        [value]="'2026-11-06'"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="legend=false" rong>
+      <core-calendar
+        [today]="homNay"
+        [specialDays]="ngayDacBiet"
+        [nonWorkingWeekdays]="[6, 7]"
+        [legend]="false"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="showToday" rong>
+      <core-calendar [today]="homNay" showToday />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="disabled" rong>
+      <core-calendar [today]="homNay" disabled [value]="'2026-11-06'" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

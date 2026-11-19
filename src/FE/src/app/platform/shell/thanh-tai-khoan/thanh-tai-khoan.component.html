@@ -1,0 +1,102 @@
+@let nhanTaiKhoan =
+  tenantName()
+    ? ('khung.taiKhoan.moMenu'
+      | translate: { hoTen: user()?.fullName ?? '', tenDonVi: tenantName() })
+    : (user()?.fullName ?? ('hoSo.tieuDe' | translate));
+@let nhanTheme = 'khung.theme.nhan' | translate;
+
+<div class="thanh-tai-khoan">
+  <button
+    #nutTheme
+    coreIconButton
+    class="thanh-tai-khoan__theme"
+    variant="ghost"
+    type="button"
+    [attr.aria-label]="nhanTheme"
+    [coreTooltip]="nhanTheme"
+    coreTooltipPosition="bottom"
+    [coreMenuTriggerFor]="menuTheme"
+    [coreMenuPosition]="viTriMenu"
+  >
+    <core-icon [name]="iconTheme()" />
+  </button>
+  <div class="thanh-tai-khoan__khoi">
+    <button
+      #nutTaiKhoan
+      type="button"
+      class="thanh-tai-khoan__nut"
+      [attr.aria-label]="nhanTaiKhoan"
+      [corePopoverTriggerFor]="menuTaiKhoan"
+    >
+      <!-- Chỉ ảnh đại diện cỡ mặc định sm (2rem), không chevron — nút hồ sơ của ui5-shellbar (AppShell.md §Kích thước). -->
+      <core-avatar [name]="user()?.fullName ?? ''" />
+    </button>
+    <!-- Chỗ neo của danh sách ngôn ngữ: phủ đúng nút tài khoản, không nhận focus, không có trong cây truy cập. -->
+    <span
+      #neoNgonNgu
+      class="thanh-tai-khoan__neo"
+      aria-hidden="true"
+      [coreMenuTriggerFor]="menuNgonNgu"
+      [coreMenuPosition]="viTriMenu"
+    ></span>
+  </div>
+</div>
+
+<ng-template #menuTheme>
+  <core-menu-list
+    [ariaLabel]="nhanTheme"
+    [items]="mucTheme()"
+    [selectedKey]="theme()"
+    (selected)="chonTheme($event)"
+  />
+</ng-template>
+
+<!-- Menu tài khoản (AppShell.md mục *Menu tài khoản*): lớp nổi có tên, đầu không bấm được, danh sách role="menu",
+     chân là nút trong suốt "Đăng xuất" — không tô đỏ. Mọi bề rộng màn đều neo cạnh nút (Popover.md: không toàn màn). -->
+<core-popover #menuTaiKhoan [label]="nhanTaiKhoan">
+  <div class="menu-tai-khoan">
+    <div class="menu-tai-khoan__dau">
+      <core-avatar size="lg" [name]="user()?.fullName ?? ''" />
+      <h2 class="menu-tai-khoan__ten">{{ user()?.fullName }}</h2>
+      @if (tenantName()) {
+        <p class="menu-tai-khoan__don-vi">{{ tenantName() }}</p>
+      }
+    </div>
+    @if (mucTaiKhoan().length > 0) {
+      <div cdkMenu class="menu-tai-khoan__ds" [attr.aria-label]="nhanTaiKhoan">
+        @for (muc of mucTaiKhoan(); track muc.key) {
+          <button
+            cdkMenuItem
+            type="button"
+            class="menu-tai-khoan__muc"
+            (cdkMenuItemTriggered)="chonMucTaiKhoan(muc.key)"
+          >
+            @if (muc.icon; as ten) {
+              <core-icon [name]="ten" />
+            }
+            {{ muc.label }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <div corePopoverFooter class="menu-tai-khoan__chan">
+    @for (muc of mucChan(); track muc.key) {
+      <button coreButton variant="ghost" type="button" (click)="chonMucTaiKhoan(muc.key)">
+        @if (muc.icon; as ten) {
+          <core-icon [name]="ten" />
+        }
+        {{ muc.label }}
+      </button>
+    }
+  </div>
+</core-popover>
+
+<ng-template #menuNgonNgu>
+  <core-menu-list
+    [ariaLabel]="'chung.ngonNgu' | translate"
+    [items]="mucNgonNgu()"
+    [selectedKey]="currentLanguage() ?? ''"
+    (selected)="chonNgonNgu($event)"
+  />
+</ng-template>

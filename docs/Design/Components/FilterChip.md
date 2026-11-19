@@ -1,12 +1,26 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # FilterChip
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Chip điều kiện lọc không còn là một component riêng: NXT Design để nó cùng entry point `packages/ui/filter` với nút và panel lọc (bản chụp `nxt-2026-11-10`), nên spec của nó gộp vào [`Filter.md`](./Filter.md) — hàng `filter` của [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 ghi `FilterChip` ở cột *thay cho*. Khác tên nên rút theo §8 của tệp đó. Rút vì gộp, không vì spec sai: chip gỡ được, chip chỉ đọc kèm lý do, nhãn nút gỡ nói cả tên và giá trị, focus sang chip kế khi gỡ — **giữ nguyên** ở [`Filter.md`](./Filter.md), mỗi hành vi kèm ca đang ghim nó. Thư mục `filter-chip/` đã xoá khỏi `src/FE` cùng `Toolbar` (đọc mã 2026-11-10).
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp; component `FilterChip` tự dựng ở `shared/components/filter-chip/`, selector `app-filter-chip` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục. Hàng chip là `core-filter-chips` — [`Filter.md`](./Filter.md) |
+> | API: `key`, `label`, `value`, `variant`, `pressed`, `lockReason`; `removed`, `toggled` — mỗi chip một component | Một component cho cả hàng: `chips` là mảng `FilterChipItem` `{ key, label, value?, removable?, lockReason? }`; output `remove`, `clearAll`. `variant` thành `removable` — [`Filter.md`](./Filter.md) mục *API dự kiến* |
+> | Ba biến thể `applied`, `toggle`, `readonly` | `applied` là mặc định, `readonly` là `removable: false`; `toggle` **bỏ** có chủ đích — không nơi dùng, NXT không có — hàng 31 |
+> | Nút gỡ là `Button`/`IconButton` `sm`; `hover` bằng `filter: brightness(…)` | Nút gỡ là thành phần của chip, icon `x`; hover theo NXT, không giá trị trần — *Độ lệch*, hàng 15 |
+> | Hàng chip cuộn ngang dưới `$bp-md`, nút xoá tất cả thuộc `Toolbar` | Chip luôn xuống dòng; "Xoá bộ lọc" là thành phần của `core-filter-chips`, hiện từ hai chip gỡ được — hàng 12, 38 |
+>
+> Nguồn sống: [`Filter.md`](./Filter.md); bảng đối chiếu entry point NXT ↔ component: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
+
+Phần dưới là nguyên văn spec lúc rút, **không sửa** — chỉ giữ để người sau thấy hiện trạng và quyết định cũ.
 
 **Nền:** tự dựng, không bọc PrimeNG. Theo [`../COMPONENTS.md`](../COMPONENTS.md) §4 nó là một nút nhỏ có nhãn và một nút gỡ — không có hành vi nào thuộc nhóm "khó".
 
@@ -25,7 +39,7 @@ Component: `src/FE/src/app/shared/components/filter-chip/filter-chip.component.t
 | `readonly` nói lý do bằng `Tooltip` | Có, kèm `aria-disabled="true"` và `tabindex="0"` để vẫn tới được bằng bàn phím. Hình dạng nay khớp spec — bọc bằng component, § `<app-tooltip [text]="lockReason() ?? ''" variant="hint">`, nội dung vào qua input `text` (đối chiếu 2026-09-23). Phần tử chiếu vào là một `<span>` tự nhận focus nên `aria-describedby` rơi đúng chỗ — luật ở [`Tooltip.md`](./Tooltip.md) §Accessibility "Phần tử neo là một component Core" không chạm tới chip, và `FilterChip` **không** cần input `describedBy` vì thế | — |
 | `readonly` **không** có icon | Đúng — chỉ bỏ nút gỡ, không thay bằng icon khoá nào | — |
 | `readonly` dùng con trỏ `default` | Đúng chủ đích spec (`cursor: default`, không phải `not-allowed`) | — |
-| Cỡ `sm` | Chiều cao `--size-control-sm`, cỡ chữ `--fs-xs`; nút gỡ dùng `size="sm"` của [`IconButton.md`](./IconButton.md) | Không có input `size` — spec cũng chỉ khai đúng một cỡ, nên đây là khớp chứ không phải thiếu |
+| Cỡ `sm` | Chiều cao `--size-control-sm`, cỡ chữ `--fs-xs`; nút gỡ dùng `size="sm"` của [`Button.md`](./Button.md) | Không có input `size` — spec cũng chỉ khai đúng một cỡ, nên đây là khớp chứ không phải thiếu |
 | `default` | Nền `--color-brand-subtle`, chữ `--color-brand-on-subtle`, viền trong suốt, `--radius-pill` — khớp spec | — |
 | `toggle` khi tắt | Nền trong suốt, chữ `--color-text-muted`, viền `--color-border` — khớp spec | — |
 | Icon gỡ `pi-times` | Có, qua `icon="times"` | — |
@@ -47,7 +61,7 @@ Hiện một điều kiện lọc đang bật và cho gỡ nó bằng một thao
 | Dùng | Không dùng |
 | --- | --- |
 | Mỗi điều kiện đang bật của một danh sách, đặt thành hàng dưới ô tìm trong [`Toolbar.md`](./Toolbar.md) | 🛑 Nhãn **không tương tác** mang trạng thái hoặc định danh → [`Badge.md`](./Badge.md). Đây là ranh giới quan trọng nhất của cả hai component — xem dưới |
-| Một lựa chọn đã chọn trong ô nhập nhiều giá trị của [`Autocomplete.md`](./Autocomplete.md) | 🛑 Chuyển giữa vài chế độ xem loại trừ nhau → [`SegmentedControl.md`](./SegmentedControl.md) |
+| Một lựa chọn đã chọn trong ô nhập nhiều giá trị của [`Combobox.md`](./Combobox.md) | 🛑 Chuyển giữa vài chế độ xem loại trừ nhau → [`SegmentedControl.md`](./SegmentedControl.md) |
 | Nhóm lọc nhanh bật/tắt được đặt sẵn: "Chỉ của tôi", "Quá hạn" | 🛑 Hành động — chip không làm gì cả, nó chỉ mô tả một điều kiện → [`Button.md`](./Button.md) |
 
 ### Ranh giới với `Badge` — một câu
@@ -91,7 +105,7 @@ Bo góc `--radius-pill`. Đệm ngang `--sp-4`, khe giữa nhãn và nút gỡ `
 | `focus-visible` | `outline: var(--border-w-strong) solid var(--color-focus)`, `outline-offset: 2px`. Nhãn chip và nút gỡ là **hai điểm dừng Tab riêng** ở biến thể `applied` | Có |
 | `active` | Nền `--color-brand-subtle` đậm thêm một bậc; không dùng `transform` — chip nhỏ, dịch nó xuống trông như rung | Có |
 | `disabled` | Chỉ có ở biến thể `readonly`: chữ `--color-text-muted`, không có nút gỡ, con trỏ `default` chứ không phải `not-allowed` — nó không phải một thứ hỏng, nó là một thứ cố định. **Không icon** — chỉ bỏ nút gỡ; `Tooltip` nói lý do | Có |
-| `loading` | **Không áp dụng.** Chip không tự tải gì. Việc lọc lại danh sách sau khi gỡ chip là trạng thái `loading` của [`DataTable.md`](./DataTable.md), và ô tìm trong `Toolbar` là nơi hiện vòng quay | — |
+| `loading` | **Không áp dụng.** Chip không tự tải gì. Việc lọc lại danh sách sau khi gỡ chip là trạng thái `loading` của [`Table.md`](./Table.md), và ô tìm trong `Toolbar` là nơi hiện vòng quay | — |
 | `error` | **Không áp dụng.** Một điều kiện lọc không hợp lệ thì không bao giờ được tạo thành chip. Lỗi thuộc về panel lọc, nơi người dùng nhập điều kiện | — |
 | `empty` | Không điều kiện nào bật → **cả hàng chip biến mất hẳn**, không để lại một hàng cao rỗng. `Toolbar.md` đã ghi luật này ở dòng `empty` của nó | Có |
 
@@ -124,7 +138,7 @@ Bo góc `--radius-pill`. Đệm ngang `--sp-4`, khe giữa nhãn và nút gỡ `
 | Nhãn nút gỡ | Phải nói **cả tên điều kiện và giá trị**: "Gỡ lọc Trạng thái: Hoạt động", không phải "Xoá". `Toolbar.md` đã ghi yêu cầu này |
 | Bàn phím | `Tab` tới nút gỡ, `Enter` hoặc `Space` để gỡ. Với `toggle`, cả chip là một điểm dừng |
 | Sau khi gỡ | Focus chuyển sang **chip kế tiếp**; gỡ chip cuối thì focus về nút mở bộ lọc. Để focus rơi về `<body>` là lỗi hay gặp nhất khi gỡ một phần tử đang được focus |
-| Thông báo | Chip không mang vùng `aria-live` nào; kết quả sau khi gỡ do `DataTable` đọc to — [`DataTable.md`](./DataTable.md) §Accessibility, "Vùng báo kết quả" |
+| Thông báo | Chip không mang vùng `aria-live` nào; kết quả sau khi gỡ do `Table` đọc to — [`Table.md`](./Table.md) §Accessibility, "Vùng báo kết quả" |
 | Vùng bấm | Nút gỡ ≥ 28×28px, nới bằng `padding` (WCAG 2.2 SC 2.5.8) |
 | `readonly` | `aria-disabled="true"` chứ không phải `disabled` — nó vẫn phải nhận focus để người dùng đọc được lý do |
 | Chữ | Đi qua tầng i18n — [`../../RULES.md`](../../RULES.md) §7 F8 |

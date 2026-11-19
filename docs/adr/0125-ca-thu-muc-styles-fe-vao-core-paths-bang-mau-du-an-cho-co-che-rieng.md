@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0125 — Cả thư mục `src/FE/src/styles/` vào khối `core-paths` và vùng Core, kể cả bảng màu ở `_tokens.scss`; bảng màu của dự án hạ nguồn chờ một cơ chế riêng
 
-> **Trạng thái:** Đã chấp nhận (2026-11-06)
+> **Trạng thái:** Đã chấp nhận (2026-11-06) · Bổ sung bởi [ADR-0144](0144-gia-tri-token-chi-o-bang-may-doc-cua-design-md-bo-sinh-css-co-cong-khop-bang-icon-lucide-ten-on-dinh-phong-inter-khong-them-thu-vien-ui.md) (2026-11-13)
 
 ## Bối cảnh
 

@@ -1,0 +1,81 @@
+// Cột thao tác `th/td[coreRowActions]` và tiêu đề sắp xếp `.core-sort-header` của `table.scss`. Gọi trong
+// `@layer core.components` của `table.danh-dau.scss`.
+@use './token' as tp;
+
+@mixin thao-tac {
+  // Luôn hiện, cột cuối của hàng, nền cùng màu hàng. Ô không đệm ngang: dải nút lùi hai bên bằng `margin`, nút không co
+  // dưới vùng chạm của nó (DESIGN.md §5.2).
+  .core-table .core-row-actions {
+    position: sticky;
+    inset-inline-end: 0;
+    // Trên cột ghim đầu khi vùng rất hẹp: thao tác vẫn bấm được.
+    z-index: calc(var(--core-z-sticky) - 1);
+    inline-size: 1%;
+    padding-block: 0;
+    padding-inline: 0;
+    background-color: var(--_nen, #{tp.$header-bg});
+    white-space: nowrap;
+  }
+
+  .core-table[data-sticky] thead .core-row-actions {
+    z-index: var(--core-z-sticky);
+  }
+
+  .core-row-actions__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--core-space-gap-xs);
+    margin-inline: var(--core-space-gap-sm);
+  }
+
+  .core-row-actions__bar > .core-button {
+    flex: none;
+    min-inline-size: var(--core-size-control-md);
+    min-block-size: var(--core-size-control-md);
+  }
+
+  // Tiêu đề sắp xếp: nút mở menu cột. Chữ phụ như tiêu đề thường; cột đang sắp xếp đậm màu chữ.
+  .core-sort-header {
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    margin-inline: calc(-1 * var(--core-space-gap-sm));
+    padding: var(--core-space-gap-xs) var(--core-space-gap-sm);
+    border: 0;
+    border-radius: var(--core-radius-control);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .core-sort-header:hover {
+      color: var(--core-color-text-strong);
+    }
+  }
+
+  .core-sort-header:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: calc(-1 * var(--core-focus-ring-width));
+  }
+
+  .core-sort-header__icon {
+    color: tp.$sort-icon;
+  }
+
+  [data-sorted] > .core-sort-header {
+    color: var(--core-color-text-strong);
+  }
+
+  [data-sorted] .core-sort-header__icon {
+    color: tp.$sort-icon-active;
+  }
+
+  .core-table__num .core-sort-header {
+    flex-direction: row-reverse;
+  }
+}

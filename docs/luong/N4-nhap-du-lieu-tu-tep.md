@@ -8,7 +8,7 @@ verified: chua-doi-chieu
 
 📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.**
 
-> Nhập **luôn** chạy nền sau khi qua trần số dòng: request trả `jobId`, kết quả hỏi qua bản ghi việc. Không có đường đồng bộ để chọn nhầm.
+> Chọn tệp trong một form nhỏ rồi bấm *Nhập*. Lỗi cả tệp trả ngay ở request; các dòng **luôn** chạy nền: request trả `jobId`, kết quả hỏi qua bản ghi việc. Dòng đúng được ghi, dòng lỗi về người dùng bằng tệp dòng lỗi. Không có bước kiểm trước, không có đường đồng bộ để chọn nhầm.
 
 ---
 
@@ -20,7 +20,7 @@ Người dùng đã đăng nhập, từ nút **Nhập** trên một màn danh s�
 
 | Cần có | Ghi chú |
 | --- | --- |
-| Quyền ghi của tài nguyên đó | Nhập là ghi hàng loạt, không phải đọc |
+| Quyền nhập riêng của tài nguyên **và** quyền tạo bản ghi của nó | Nhập là ghi hàng loạt, không phải đọc; nhập không cho làm nhiều hơn tạo từng bản ghi — [`../contracts/exports.md`](../contracts/exports.md) §2 |
 | Tệp đúng định dạng | CSV hoặc Excel |
 | Số dòng không vượt trần `Core:Import:MaxRows` | Vượt thì bị từ chối ngay, không tạo việc — giá trị ở [`../wiki-core/be/15-import-export.md`](../wiki-core/be/15-import-export.md) §6 |
 
@@ -28,12 +28,13 @@ Người dùng đã đăng nhập, từ nút **Nhập** trên một màn danh s�
 
 | # | Ai làm | Hệ thống làm gì | Chi tiết ở |
 | --- | --- | --- | --- |
-| 1 | Người dùng | `POST /api/v1/<khu>/<tài nguyên>/import` kèm tệp | [`../contracts/exports.md`](../contracts/exports.md) §2 |
-| 2 | BE | Đếm số dòng **trước** mọi việc khác; vượt trần ⇒ dừng và báo | cùng trên |
-| 3 | BE | Lưu tệp gốc vào kho tạm, tạo bản ghi việc, trả `jobId` | [`../quy-uoc/be-cqrs-handler.md`](../quy-uoc/be-cqrs-handler.md) §10.3 |
-| 4 | Việc nền | Kiểm từng dòng, thu **lỗi theo từng dòng** thay vì dừng ở dòng đầu tiên hỏng; ghi theo lô | [`../wiki-core/be/15-import-export.md`](../wiki-core/be/15-import-export.md) §4, §6 |
-| 5 | FE | Hỏi `GET /api/v1/core/jobs/{id}` theo chu kỳ tới khi việc kết thúc; kết quả: số dòng thành công và danh sách dòng hỏng kèm lý do | [`../contracts/jobs.md`](../contracts/jobs.md) §1 |
-| 6 | Người dùng | Sửa các dòng hỏng, nhập lại phần đó | |
+| 1 | Người dùng | Bấm nút Nhập — chỉ icon — mở form nhập; *Tải tệp mẫu*: `POST /api/v1/<khu>/<tài nguyên>/import/template` — tiêu đề là nhãn các trường của form *Thêm* —, điền dữ liệu | [`../contracts/exports.md`](../contracts/exports.md) §2.1 |
+| 2 | Người dùng | Chọn tệp ở ô chọn tệp của form, bấm *Nhập*; FE gửi `POST …/import`, form ở lại tới khi việc xong — lỗi cả tệp hiện dưới ô chọn tệp | [`../contracts/exports.md`](../contracts/exports.md) §2.2 |
+| 3 | BE | Kiểm định dạng, tiêu đề, đếm số dòng **trước** mọi việc khác; lỗi cả tệp ⇒ dừng và báo, không ghi gì | cùng trên |
+| 4 | BE | Lưu tệp gốc vào kho tạm, tạo bản ghi việc, trả `jobId` | [`../quy-uoc/be-cqrs-handler.md`](../quy-uoc/be-cqrs-handler.md) §10.3 |
+| 5 | Việc nền | Mỗi dòng gửi lệnh tạo của tài nguyên, một transaction; thu **mọi lỗi của từng dòng** thay vì dừng ở dòng đầu tiên hỏng; dựng tệp dòng lỗi | [`../wiki-core/be/15-import-export.md`](../wiki-core/be/15-import-export.md) §3.2, §4, §6 |
+| 6 | FE | Hỏi `GET /api/v1/core/jobs/{id}` theo chu kỳ tới khi việc kết thúc; đóng form, tải lại lưới; báo *Đã thêm N*, kèm *M dòng lỗi* và nút tải tệp dòng lỗi khi có | [`../contracts/jobs.md`](../contracts/jobs.md) §1 |
+| 7 | Người dùng | Tải tệp dòng lỗi, sửa ngay trên tệp đó, nhập lại chính nó — cột lỗi bị bỏ qua, dòng đã vào bị bỏ qua nhờ khoá tự nhiên | [`../contracts/exports.md`](../contracts/exports.md) §2.2, mục *Tệp dòng lỗi* |
 
 ### Vì sao lỗi theo từng dòng, không dừng ở dòng đầu tiên
 
@@ -50,10 +51,10 @@ Một tệp 500 dòng sai 3 dòng mà dừng ở dòng đầu tiên hỏng thì 
 | Ca | Mã lỗi | Thấy gì |
 | --- | --- | --- |
 | Vượt trần số dòng | `CORE.IMPORT.TOO_MANY_ROWS` | Nên nêu số dòng thực tế và giới hạn |
-| Vài dòng sai dữ liệu | không phải lỗi của request lẫn của việc | Danh sách dòng hỏng kèm **số dòng** và lý do từng dòng, trong `result.failed` của việc |
+| Vài dòng sai dữ liệu | không phải lỗi của request lẫn của việc | Thông báo *Đã thêm N · M dòng lỗi* kèm nút tải tệp dòng lỗi — mỗi dòng lỗi kèm mọi lý do, theo tên cột |
 | Tệp sai định dạng | lỗi kiểm hợp lệ | |
 | Tệp không đọc được giữa chừng | việc `failed`, lý do ở `error` của việc | [`../contracts/jobs.md`](../contracts/jobs.md) §1 |
-| Nhập hai lần cùng một tệp | `CORE.IMPORT.DUPLICATE_ROW` trên từng dòng của `result.failed` | Dòng trùng khoá tự nhiên bị bỏ qua, không nhân đôi — [`../contracts/exports.md`](../contracts/exports.md) §2 |
+| Nhập hai lần cùng một tệp | `CORE.IMPORT.DUPLICATE_ROW` là lý do của từng dòng trong tệp dòng lỗi | Dòng trùng khoá tự nhiên bị bỏ qua, không nhân đôi — [`../contracts/exports.md`](../contracts/exports.md) §2 |
 
 ## 5. Quan hệ với đơn vị
 

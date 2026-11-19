@@ -1,12 +1,25 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Check
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`; biến thể `checkbox` đã qua màn thật, biến thể `radio` mới khai chữ ký. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** NXT Design tách `Check` thành hai entry point: ô đánh dấu (`checkbox`) và nút chọn một (`radio-group`). CoreAndSkill dựng hai component theo đó, nên spec này khác tên với cả hai và rút theo [`../COMPONENTS.md`](../COMPONENTS.md) §8. Rút vì thay bằng hai component, không phải vì spec sai; dựng hay sửa thì bắt đầu từ hai spec mới, không từ tệp này. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10 — thay tại chỗ, spec khác tên thì rút cùng lượt. Danh sách hành vi của bản cũ đã được phân loại *giữ*, *nơi dùng tự lo*, *bỏ có chủ đích* ở hai spec mới.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp; Nền **bọc PrimeNG** | Đã rút: không nhãn cấp tệp, không dòng ở mục lục. PrimeNG gỡ trọn trong lô gỡ PrimeNG; hai component mới tự dựng trên `<input>` gốc |
+> | Biến thể `checkbox`, cỡ `sm`/`md`, trạng thái hỗn hợp, `checked`/`checkedChange`, `describedBy`, `ariaLabel` | [`Checkbox.md`](./Checkbox.md) — một cỡ, `toggled`, `label` + `hideLabel`; hàng *Danh sách hành vi* của tệp đó nói từng thứ đi đâu |
+> | Biến thể `radio`, `name`, `value`, ghi chung một form control | [`RadioGroup.md`](./RadioGroup.md) — nhóm là accessor duy nhất, `name` tự sinh |
+> | Ô khoá là `<input disabled>` | Ô `readonly` nhận focus, theo NXT — ở [`Checkbox.md`](./Checkbox.md), hàng 5 bảng hành vi |
+>
+> Nguồn sống: [`Checkbox.md`](./Checkbox.md), [`RadioGroup.md`](./RadioGroup.md); bảng đối chiếu entry point NXT ↔ component: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
+
+Phần dưới là nguyên văn spec lúc rút, **không sửa** — chỉ giữ để người sau thấy hiện trạng và quyết định cũ.
 
 **Nền:** bọc PrimeNG. Lý do ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 — dòng "ngữ nghĩa control biểu mẫu gốc + trạng thái nửa chọn": `indeterminate` **không phải một thuộc tính HTML**, nó chỉ đặt được bằng property trên phần tử DOM, nên một template thuần không khai được nó.
 

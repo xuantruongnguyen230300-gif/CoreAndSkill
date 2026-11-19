@@ -1,0 +1,73 @@
+<app-trung-bay-muc
+  ma="page-header"
+  tieuDe="Page header"
+  moTa='Vùng mở đầu một trang: đường dẫn, nút quay lại, tiêu đề, mô tả, thẻ meta và hành động. Mọi mẫu dùng headingLevel=2 vì trang trưng bày đã có h1; placement="topbar" chỉ có nghĩa trong khung ứng dụng nên không trưng bày ở đây.'
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Cách dùng">
+    <app-trung-bay-mau nhan="Chỉ có tiêu đề" caHang>
+      <core-page-header title="Người dùng" [headingLevel]="2" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Màn danh sách: tiêu đề và mô tả" caHang>
+      <core-page-header
+        title="Người dùng"
+        description="Quản lý tài khoản đăng nhập và vai trò của người dùng."
+        [headingLevel]="2"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="breadcrumb" caHang>
+      <core-page-header title="Nguyễn Văn An" [breadcrumb]="duongDan()" [headingLevel]="2" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Trang chi tiết: quay lại, meta, hành động và tab" caHang>
+      <core-page-header title="Nguyễn Văn An" [breadcrumb]="duongDan()" [headingLevel]="2">
+        <a
+          coreIconButton
+          corePageBack
+          routerLink="/trung-bay"
+          variant="ghost"
+          size="sm"
+          aria-label="Quay lại danh sách người dùng"
+          coreTooltip="Quay lại danh sách người dùng"
+        >
+          <core-icon name="nav-back" />
+        </a>
+        <span corePageMeta>
+          <core-tag tone="success">Hoạt động</core-tag>
+        </span>
+        <div corePageActions>
+          <button coreButton variant="secondary" type="button">Khoá tài khoản</button>
+          <button coreButton variant="primary" type="button"><core-icon name="edit" />Sửa</button>
+        </div>
+        <core-tabs label="Các phần của hồ sơ" [(value)]="phan" [panels]="false">
+          <core-tab value="thongTin" label="Thông tin" />
+          <core-tab value="vaiTro" label="Vai trò" />
+        </core-tabs>
+      </core-page-header>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="loading" caHang>
+      <core-page-header
+        title="Người dùng"
+        [breadcrumb]="duongDan()"
+        [headingLevel]="2"
+        [loading]="true"
+      />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="breadcrumb · hết chỗ: mục đầu gom vào ô chọn" caHang>
+      <core-page-header title="Lịch sử đăng nhập" [breadcrumb]="duongDanDai()" [headingLevel]="2" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="breadcrumb · navigable" caHang>
+      <core-page-header
+        title="Nguyễn Văn An"
+        [breadcrumb]="duongDanNut()"
+        [headingLevel]="2"
+        (navigate)="daBam.set($event.label)"
+      />
+      @if (daBam(); as nhan) {
+        <p role="status">Đã bấm cấp: {{ nhan }}</p>
+      }
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

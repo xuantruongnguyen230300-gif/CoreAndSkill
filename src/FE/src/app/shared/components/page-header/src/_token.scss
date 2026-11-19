@@ -1,0 +1,12 @@
+// Mặc định của token tầng component `page-header` (fe-ui-conventions.md §3.7; Design/Components/PageHeader.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS.
+$title-text: var(--core-page-header-title-text, var(--core-color-text-strong));
+$description-text: var(--core-page-header-description-text, var(--core-color-text-subtle));
+$crumb-text: var(--core-page-header-crumb-text, var(--core-color-text-link));
+$crumb-text-hover: var(--core-page-header-crumb-text-hover, var(--core-color-text-link-hover));
+$crumb-current-text: var(--core-page-header-crumb-current-text, var(--core-color-text-subtle));
+// Lề trên của trang có PageHeader ở đầu: đệm dọc của vùng nội dung theo AppShell.md (`--core-space-section-md`).
+$page-padding-block-start: var(
+  --core-page-header-padding-block-start,
+  var(--core-space-section-md)
+);

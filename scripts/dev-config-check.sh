@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # scripts/dev-config-check.sh — cổng Q41: cụm giá trị cấu hình dev của BE và FE phải khớp nhau và khớp giá trị ĐÃ GHIM.
-# Ba cặp:
+# Hai cặp:
 #   1. cổng API : launchSettings.json `applicationUrl` <-> environment.development.ts `apiBaseUrl` (ghim 7100)
 #   2. origin FE: angular.json serve (ssl bật, cổng mặc định, cấu hình development không ghi đè) <-> hằng ghim (4200).
 #                 Phía BE không đối chiếu: ở Development BE nhận mọi cổng https://localhost (ADR-0129;
 #                 docs/quy-uoc/be-api-controller.md §7.3) nên không còn danh sách để khớp.
-#   3. tenant   : environment.development.ts `tenantCode` <-> appsettings.Development.json `Core:Bootstrap:FirstTenantCode`
+# Cặp mã đơn vị đã bỏ: FE không còn nhúng mã đơn vị, màn đăng nhập chọn từ danh sách (ADR-0162 quyết định 4;
+# luật T14 ở docs/RULES-CHUNG.md).
 # Đổi một chỗ mà không đổi chỗ kia, hay đổi cổng khỏi giá trị ghim, đều đỏ — thông điệp nêu tệp + giá trị lệch.
 # Đổi cổng có chủ ý: sửa PIN_* dưới đây CÙNG LÚC với các tệp nguồn.
 #
@@ -20,9 +21,17 @@ PIN_FE_PORT=4200
 PIN_API_ORIGIN="https://localhost:$PIN_API_PORT"
 PIN_FE_ORIGIN="https://localhost:$PIN_FE_PORT"
 
-ROOT="${DEV_CFG_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
-LAUNCH="$ROOT/src/BE/CoreAndSkill.Api/Properties/launchSettings.json"
-APPSET="$ROOT/src/BE/CoreAndSkill.Api/appsettings.Development.json"
+SCRIPTS_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="${DEV_CFG_ROOT:-$(cd "$SCRIPTS_DIR/.." && pwd)}"
+# Project host: thư mục DUY NHẤT dưới src/BE có appsettings.Development.json — luật ở MỘT chỗ, scripts/dev/ham-chung-dev.sh (ADR-0157
+# quyết định 23), nạp từ chính repo chứa cổng này (không từ DEV_CFG_ROOT: canary trỏ DEV_CFG_ROOT vào bản chép bốn tệp nguồn).
+# Không thấy hay thấy hơn một thư mục thì hàm in ABORT, thoát 2.
+[ -f "$SCRIPTS_DIR/dev/ham-chung-dev.sh" ] || { echo "ABORT — không thấy scripts/dev/ham-chung-dev.sh"; exit 2; }
+# shellcheck source=dev/ham-chung-dev.sh
+. "$SCRIPTS_DIR/dev/ham-chung-dev.sh" || exit 2
+dev_tim_host "$ROOT" || exit 2
+LAUNCH="$DEV_HOST_DIR/Properties/launchSettings.json"
+APPSET="$DEV_HOST_APPSET"
 ENVDEV="$ROOT/src/FE/src/environments/environment.development.ts"
 ANGULAR="$ROOT/src/FE/angular.json"
 for f in "$LAUNCH" "$APPSET" "$ENVDEV" "$ANGULAR"; do
@@ -72,14 +81,6 @@ if [ "$SERVE_PORT" = "$PIN_FE_PORT" ]; then ok "angular.json serve dùng cổng 
 else bad "$(rel "$ANGULAR"): serve.port = $SERVE_PORT, ghim là $PIN_FE_PORT"; fi
 if printf '%s' "$SERVE" | grep -q '"ssl"[[:space:]]*:[[:space:]]*true'; then ok "angular.json serve bật ssl (origin là https)"
 else bad "$(rel "$ANGULAR"): serve không có \"ssl\": true — origin FE không còn là $PIN_FE_ORIGIN"; fi
-
-# ---------------------------------------------------------------- 3. tenant dev
-FE_TENANT="$(sed -n "s/.*tenantCode:[[:space:]]*'\([^']*\)'.*/\1/p" "$ENVDEV" | head -n1)"
-BE_TENANT="$(gop "$APPSET" | sed -n 's/.*"FirstTenantCode"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
-if [ -z "$FE_TENANT" ] || [ -z "$BE_TENANT" ]; then
-  bad "không đọc được tenantCode ($(rel "$ENVDEV"): '$FE_TENANT') hoặc FirstTenantCode ($(rel "$APPSET"): '$BE_TENANT')"
-elif [ "$FE_TENANT" = "$BE_TENANT" ]; then ok "tenantCode FE dev = FirstTenantCode BE = $FE_TENANT"
-else bad "$(rel "$ENVDEV") tenantCode='$FE_TENANT' ≠ $(rel "$APPSET") Core:Bootstrap:FirstTenantCode='$BE_TENANT'"; fi
 
 if [ "$NFAIL" -eq 0 ]; then echo "dev-config-check.sh PASS"; exit 0; fi
 echo "dev-config-check.sh FAIL ($NFAIL lệch)"; exit 1

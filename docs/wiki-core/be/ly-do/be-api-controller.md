@@ -140,6 +140,14 @@ envelope **bằng tay** hoặc bọc lại envelope, nên luật R6 `HandBuiltEr
 (📐 chưa có ArchTest — [`RULES-BE.md`](../../../RULES-BE.md)) áp thẳng vào từng dòng; ba ràng buộc của
 `EnvelopeMiddleware` hỏng im lặng nếu bỏ.
 
+**Hai đường của bộ đọc thân** (dòng 2026-11-11 *Hai đường dựng envelope mới cho bộ đọc thân* ở
+[`nhat-ky-quyet-dinh.md`](../../../adr/nhat-ky-quyet-dinh.md)). Thân không giải mã được và media type lạ đều là lỗi của người
+gọi, cùng loại với body không parse được, nên đi cùng mã `CORE.VALIDATION.FAILED`. Không giữ 415: status ở Core suy từ `type`
+(§1.1); 415 là một status hạ tầng đặt thẳng nữa, cạnh 405 và 429. Bẫy: MVC không phơi kiểu `UnsupportedContentTypeFilter`
+— nó `internal` — nên `AddControllers` gỡ nó theo **tên kiểu**. Bản ASP.NET Core sau đổi tên kiểu thì vòng gỡ im lặng không gỡ gì
+và 415 `application/problem+json` quay lại; chỉ hai test ở hàng ✅ đầu tệp quy ước bắt được, nên đừng xoá chúng khi nâng bản.
+`DecoderFallbackException` chỉ thành 400 khi request mang thân JSON: ở chỗ khác — đọc tệp, chuyển mã nội bộ — nó là lỗi thật.
+
 Vì sao ba ràng buộc của `EnvelopeMiddleware`:
 
 1. **Chỉ bọc `/api`** — trả JSON cho một file tĩnh 404 biến một file thiếu thành một trang hỏng

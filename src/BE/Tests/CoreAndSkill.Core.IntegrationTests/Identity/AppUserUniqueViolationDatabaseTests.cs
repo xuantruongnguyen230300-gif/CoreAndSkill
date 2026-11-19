@@ -57,6 +57,7 @@ public sealed class AppUserUniqueViolationDatabaseTests(PostgresFixture db) : IA
     {
         var tenant = await _host.CreateTenantAsync("DV-TRUNG");
         using var client = Client(tenant);
+        var roleId = await _host.SeedRoleIdAsync(tenant); // luật S34: tạo người dùng bắt buộc ≥ 1 vai trò
         var createAuditRowsBefore = await UserCreateAuditRowsAsync(tenant.Id);
 
         // Lượt kia giữ ĐÚNG giá trị trùng ở ô đang xét, giá trị KHÁC ở ô còn lại — chỉ một index vỡ.
@@ -73,7 +74,7 @@ public sealed class AppUserUniqueViolationDatabaseTests(PostgresFixture db) : IA
             email = "binh@vd.vn",
             fullName = "Trần Văn Bình",
             tempPassword = B4DockerHost.Password,
-            roleIds = Array.Empty<Guid>(),
+            roleIds = new[] { roleId },
         });
 
         await LockContention.WaitUntilSomeSessionWaitsOnALockAsync(db, request);
@@ -100,13 +101,14 @@ public sealed class AppUserUniqueViolationDatabaseTests(PostgresFixture db) : IA
     {
         var tenant = await _host.CreateTenantAsync("DV-TRUNG");
         using var client = Client(tenant);
-        var userId = await CreateUserAsync(client);
+        var roleId = await _host.SeedRoleIdAsync(tenant); // luật S34: tạo và sửa người dùng bắt buộc ≥ 1 vai trò
+        var userId = await CreateUserAsync(client, roleId);
         var version = await GetVersionAsync(client, userId);
 
         await using var other = await HeldTransaction.OpenAsync(db.ConnectionString);
         await InsertAccountAsync(other, tenant.Id, userName: "nguoi.kia", email: "email.moi@vd.vn");
 
-        var request = client.PutAsJsonAsync($"{UsersUrl}/{userId}", new { email = "email.moi@vd.vn", fullName = "Nguyễn Văn An", version });
+        var request = client.PutAsJsonAsync($"{UsersUrl}/{userId}", new { email = "email.moi@vd.vn", fullName = "Nguyễn Văn An", roleIds = new[] { roleId }, version });
 
         await LockContention.WaitUntilSomeSessionWaitsOnALockAsync(db, request);
         await other.CommitAsync();
@@ -176,7 +178,7 @@ public sealed class AppUserUniqueViolationDatabaseTests(PostgresFixture db) : IA
             "SELECT count(*) FROM core.audit_log WHERE tenant_id = @t AND action_code = 'core.user.create'",
             new NpgsqlParameter("t", tenantId));
 
-    private static async Task<Guid> CreateUserAsync(HttpClient client)
+    private static async Task<Guid> CreateUserAsync(HttpClient client, Guid roleId)
     {
         var response = await client.PostAsJsonAsync(UsersUrl, new
         {
@@ -184,7 +186,7 @@ public sealed class AppUserUniqueViolationDatabaseTests(PostgresFixture db) : IA
             email = "an@vd.vn",
             fullName = "Nguyễn Văn An",
             tempPassword = B4DockerHost.Password,
-            roleIds = Array.Empty<Guid>(),
+            roleIds = new[] { roleId },
         });
         response.StatusCode.ShouldBe(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
         return (await ReadEnvelope(response)).Data.GetProperty("id").GetGuid();

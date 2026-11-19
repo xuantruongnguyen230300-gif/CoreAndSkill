@@ -76,7 +76,7 @@ trông giống nhau, và mọi lệch đều thành finding — kể cả nhữn
 | ORM | **EF Core + PostgreSQL (Npgsql)** | Concurrency token dùng `xmin`, không dùng recipe SQL Server |
 | Identity | **ASP.NET Core Identity**, phiên bằng **Cookie** (KHÔNG JWT) | `AppUser`/`AppRole` chỉ sống trong `Core.Infrastructure` |
 | Chống CSRF | Cookie `SameSite=Lax` + antiforgery **hai lớp** (kiểm `Origin` + token) | `Lax` chỉ chặn site khác; subdomain khác cùng tên miền gốc vẫn là cùng site — nên vẫn cần hai lớp |
-| Frontend | **Angular** standalone + signals, **PrimeNG**, `@ngx-translate` | Xem [`fe-architecture.md`](fe-architecture.md). Phiên bản, toolchain và kế hoạch nâng cấp: [`../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) — tài liệu sống không chép số phiên bản |
+| Frontend | **Angular** standalone + signals, **Angular CDK** — component dùng chung tự dựng trên token CSS ba tầng, `@ngx-translate` | Xem [`fe-architecture.md`](fe-architecture.md). Nguồn hình thức: [`../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md`](../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md). Phiên bản, toolchain và kế hoạch nâng cấp: [`../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) — tài liệu sống không chép số phiên bản |
 | Cache | Redis — **hoãn tới v2** | Khai interface trước, chưa có implementation — xem [`be-performance.md`](be-performance.md) |
 | Message broker | **KHÔNG có ở v1** | Outbox + hosted service thay thế |
 
@@ -98,7 +98,7 @@ của nó, và những file còn lại chỉ trỏ về nó.
 | Viết repository, tối ưu query, đặt index, chống N+1, phân trang keyset, cân nhắc cache | [`be-performance.md`](be-performance.md) |
 | Đặt file FE vào `core/` hay `shared/` hay `platform/` hay `modules/` | [`fe-architecture.md`](fe-architecture.md) |
 | Gọi API từ FE, ranh giới DTO ↔ model, mapper | [`fe-api-client.md`](fe-api-client.md) |
-| Dựng UI, form, style theo token, bọc PrimeNG | [`fe-ui-conventions.md`](fe-ui-conventions.md) |
+| Dựng UI, form, style theo token, thư viện chuyên dụng | [`fe-ui-conventions.md`](fe-ui-conventions.md) |
 | Khai route, lazy-load, guard, giữ state trên URL | [`fe-routing-guard.md`](fe-routing-guard.md) |
 | Quyết định cái gì được commit: artifact build, secret, file sinh tự động | [`repo-artifact.md`](repo-artifact.md) |
 | Chạy DB, BE, FE trên máy dev; đổi cổng hay origin của máy dev | [`chay-may-dev.md`](chay-may-dev.md) |

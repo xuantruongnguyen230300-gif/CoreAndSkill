@@ -1,0 +1,225 @@
+// ObjectPage — khuôn trang đối tượng (Design/Components/ObjectPage.md, ADR-0143): header nội dung, thanh dính có neo hay
+// tab, thanh chân dính. Phần (section) ở `object-page-section.scss`. Trạng thái là thuộc tính data- do host binding đặt.
+// Hover đổi tức thì; một bóng duy nhất `--core-elevation-card` ở thanh chân; không `backdrop-filter`; không hoạt ảnh
+// đổi chiều cao.
+@use './token' as tp;
+@use 'spacing' as s;
+
+@layer core.components {
+  .core-object-page {
+    // Điểm ngắt `md` cho mã TS (ngưỡng ẩn nút ghim) đọc bằng getComputedStyle — giá trị từ thang của _spacing.scss.
+    --_bp-md: #{s.$bp-md};
+
+    display: block;
+    min-inline-size: 0;
+  }
+
+  // ---------- trên cùng: header nội dung + thanh dính ----------
+  // Không hộp (display: contents) thì thanh tự dính dọc cả trang; ghim hay xem tạm thì nhóm có hộp và header + thanh
+  // dính cùng nhau.
+  .core-object-page__top {
+    display: contents;
+  }
+
+  .core-object-page__top[data-sticky] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--core-z-sticky);
+    display: block;
+    background: tp.$bar-bg;
+  }
+
+  .core-object-page__header {
+    margin-block-end: var(--core-space-gap-md);
+    padding: var(--core-space-inset-lg);
+    border: var(--core-border-width-default) solid tp.$border;
+    border-radius: tp.$radius;
+    background: tp.$header-bg;
+  }
+
+  // Không có [coreObjectPageHeader]: không hộp, không viền, không nền, không đệm.
+  .core-object-page__header:empty {
+    display: none;
+  }
+
+  // Các mặt cắt xếp ngang (ảnh đại diện trước), xuống dòng chứ không cắt chữ.
+  .core-object-page__header > [coreObjectPageHeader] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--core-space-gap-md) var(--core-space-gap-xl);
+    min-inline-size: 0;
+  }
+
+  .core-object-page__bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--core-z-sticky);
+    background: tp.$bar-bg;
+  }
+
+  .core-object-page__top[data-sticky] .core-object-page__bar {
+    position: static;
+  }
+
+  // Dòng tóm tắt gọn giữ chỗ cố định trong thanh dính: luôn có trong DOM và luôn chiếm đúng chiều cao một dòng; chữ ẩn
+  // bằng `visibility` khi header còn thấy. Nhờ vậy thanh dính không đổi chiều cao khi header khuất (DESIGN.md §9.1).
+  .core-object-page__summary {
+    overflow: hidden;
+    visibility: hidden;
+    color: tp.$summary-text;
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-object-page__summary[data-visible] {
+    visibility: visible;
+  }
+
+  .core-object-page__summary > [coreObjectPageSummary] {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    min-inline-size: 0;
+    padding-block-start: var(--core-space-gap-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-object-page__bar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-md);
+    min-block-size: tp.$anchor-height;
+    border-block-end: var(--core-border-width-default) solid tp.$border;
+  }
+
+  // ---------- thanh neo / tab ----------
+  .core-object-page-nav {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  // Không xuống dòng: phần không vừa thì cuộn ngang (thanh cuộn mảnh), neo hay tab hiện tại tự cuộn vào tầm nhìn.
+  .core-object-page-nav__list,
+  .core-object-page-nav[role='tablist'] {
+    display: flex;
+    gap: var(--core-space-gap-md);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: thin;
+  }
+
+  .core-object-page-nav__list > li {
+    display: flex;
+    flex: none;
+  }
+
+  .core-object-page-nav__item {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-block-size: tp.$anchor-height;
+    padding-inline: var(--core-space-inset-xs);
+    border: 0;
+    border-radius: var(--core-radius-control);
+    background: transparent;
+    color: tp.$anchor-text;
+    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  // Chữ neo giữ hoa thường như tiêu đề phần.
+  .core-object-page-nav__label,
+  .core-object-page-nav__count {
+    text-transform: none;
+  }
+
+  @media (hover: hover) {
+    .core-object-page-nav__item:hover {
+      color: tp.$anchor-text-hover;
+    }
+  }
+
+  .core-object-page-nav__item[aria-current='true'],
+  .core-object-page-nav__item[aria-selected='true'] {
+    color: tp.$anchor-text-current;
+  }
+
+  .core-object-page-nav__item[aria-current='true']::after,
+  .core-object-page-nav__item[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--core-border-width-control);
+    border-radius: var(--core-radius-pill);
+    background: tp.$anchor-indicator;
+  }
+
+  // Vòng focus vẽ VÀO TRONG: thanh neo cuộn ngang sẽ cắt vòng ngoài.
+  .core-object-page-nav__item:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-object-page-nav__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .core-object-page__tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    margin-inline-start: auto;
+  }
+
+  .core-object-page__tools:empty {
+    display: none;
+  }
+
+  // ---------- thanh chân dính ----------
+  .core-object-page__footer {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--core-z-sticky);
+    margin-block-start: var(--core-space-gap-md);
+    padding: var(--core-space-inset-sm) var(--core-space-inset-lg);
+    border: var(--core-border-width-default) solid tp.$border;
+    border-radius: tp.$radius;
+    background: tp.$footer-bg;
+    box-shadow: var(--core-elevation-card);
+  }
+
+  .core-object-page__footer:empty {
+    display: none;
+  }
+
+  // Nút chính ở cuối (ADR-0143 quyết định 7).
+  .core-object-page__footer > [coreObjectPageFooter] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--core-space-gap-sm);
+  }
+
+  @media (forced-colors: active) {
+    .core-object-page-nav__item[aria-current='true']::after,
+    .core-object-page-nav__item[aria-selected='true']::after {
+      background: Highlight;
+    }
+
+    .core-object-page-nav__item:focus-visible {
+      outline: var(--core-focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--core-focus-ring-width));
+    }
+  }
+}

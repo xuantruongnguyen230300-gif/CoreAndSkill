@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0082 — `PUT /users/{id}/roles` mang `version` của tài khoản, và phép so-và-đổi token chạy trước mọi thay đổi vai trò
 
-> **Trạng thái:** Đã chấp nhận (2026-09-24)
+> **Trạng thái:** Đã chấp nhận (2026-09-24) · Sửa một phần bởi ADR-0159 (2026-11-18)
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): `PUT /users/{id}/roles` bỏ; cơ chế token dời nguyên vào `PUT /users/{id}`.
 
 ## Bối cảnh
 

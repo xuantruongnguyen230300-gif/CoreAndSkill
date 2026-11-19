@@ -1,0 +1,17 @@
+// Thanh và con số đặt cạnh nhau — con số là việc của nơi dùng, không của `core-progress` (Progress.md). Chỉ đọc token ngữ nghĩa.
+.thanh {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+}
+
+core-progress {
+  flex: 1 1 auto;
+}
+
+.thanh__so {
+  flex: none;
+  color: var(--core-color-text-default);
+  font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

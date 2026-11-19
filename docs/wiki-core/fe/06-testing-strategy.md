@@ -6,7 +6,7 @@ verified: 2026-11-05
 
 # 06. Chiến lược kiểm thử Frontend
 
-> **Hiện trạng:** hàng ghi `✅ CÓ THẬT` ở §10 đã đối chiếu với `src/` ngày 2026-11-05, neo ở từng hàng; hàng mang `🚧` có bảng *có thật hôm nay → sẽ thành* — lưới giao diện ở §6.1, component `shared/` ngay dưới bảng §10. Hiện trạng repo: [`../../README.md`](../../README.md) mục *Trạng thái repo*.
+> **Hiện trạng:** hàng ghi `✅ CÓ THẬT` ở §10 đã đối chiếu với `src/` vào ngày ghi ở từng hàng, neo ở từng hàng; hàng mang `🚧` có bảng *có thật hôm nay → sẽ thành* — lưới giao diện ở §6.1, component `shared/` ngay dưới bảng §10. Hiện trạng repo: [`../../README.md`](../../README.md) mục *Trạng thái repo*.
 >
 > Đối chiếu phía BE: [`../be/04-testing-strategy.md`](../be/04-testing-strategy.md). Hai phía có ngưỡng khác nhau, có chủ đích — xem §6.
 
@@ -117,7 +117,7 @@ Khi một trang vượt ngưỡng dòng (§Ngưỡng ở [`../../quy-uoc/fe-arch
 Hai con số khác nhau, đừng lẫn:
 
 - **Đích** — cột *Ngưỡng* của bảng dưới: mức mỗi tầng phải đạt. Thứ tự `core/` cao nhất, `modules/` thấp nhất của luật F15 áp vào cột này.
-- **Sàn ở CI** — mức làm cổng đỏ. Đặt bằng **số đo coverage nhánh của tầng lúc bật cổng, làm tròn xuống tới số nguyên, trừ 1 điểm phần trăm** — tính trên tổng mọi tệp của tầng, không trên từng tệp. Tầng đo ra dưới đích thì sàn nằm dưới đích, rồi nâng dần bằng tay; tầng đo ra trên đích thì sàn vẫn đặt theo số đo, không hạ về đích. Sàn không tự nâng; hạ sàn là việc người dùng quyết, ghi ở [`../../adr/nhat-ky-quyet-dinh.md`](../../adr/nhat-ky-quyet-dinh.md). `modules/` nhận sàn theo cùng phép khi module đầu tiên có spec. Giá trị sàn khai ở **đúng một chỗ** — cấu hình test FE — và không chép vào tài liệu nào (chốt 2026-10-06, dòng cùng ngày ở nhật ký trên). ✅ CÓ THẬT (2026-11-05): sàn là hằng `SAN_NHANH` trong `src/FE/karma.conf.js`, reporter `coverage-floor` cùng tệp làm đỏ `ng test --code-coverage` — bước 3b ở [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §5; `modules/` chưa có sàn. CI đã chạy bước đó chưa: dòng F15 ở [`../../RULES-FE.md`](../../RULES-FE.md).
+- **Sàn ở CI** — mức làm cổng đỏ. Đặt bằng **số đo coverage nhánh của tầng lúc bật cổng, làm tròn xuống tới số nguyên, trừ 1 điểm phần trăm** — tính trên tổng mọi tệp của tầng, không trên từng tệp. Tầng đo ra dưới đích thì sàn nằm dưới đích, rồi nâng dần bằng tay; tầng đo ra trên đích thì sàn vẫn đặt theo số đo, không hạ về đích. Sàn không tự nâng; hạ sàn là việc người dùng quyết, ghi ở [`../../adr/nhat-ky-quyet-dinh.md`](../../adr/nhat-ky-quyet-dinh.md). `modules/` nhận sàn theo cùng phép khi module đầu tiên có spec. Giá trị sàn khai ở **đúng một chỗ** — cấu hình test FE — và không chép vào tài liệu nào (chốt 2026-10-06, dòng cùng ngày ở nhật ký trên). ✅ CÓ THẬT (2026-11-09): sàn là hằng `SAN_NHANH` trong `src/FE/vitest.config.ts`, sinh ngưỡng `branches` theo glob từng tầng — chuỗi `thresholds: nguongTheoTang`; `ng test --coverage` đỏ khi một tầng dưới sàn — bước 3b ở [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §5. Glob không khớp tệp nào thì Vitest tính 100% và xanh: sau mỗi lần nâng `@angular/build` hay `vitest`, chạy canary sàn 100 ở *Quyết định con 3* của [ADR-0130](../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md). `modules/` chưa có sàn. CI đã chạy bước đó chưa: dòng F15 ở [`../../RULES-FE.md`](../../RULES-FE.md).
 
 | Phạm vi | Ngưỡng | Vì sao mức đó |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ Lưới giao diện chạy app thật bằng Playwright trên API giả đóng m
 | --- | --- | --- |
 | A2 | Nhánh *chuỗi mang hình khoá dịch* có nguồn, bật được | [`DESIGN.md`](../../Design/DESIGN.md) §9, dòng ❌ khoá dịch |
 | A4 | Chỉ đo `--font-sans`: mọi phần tử hiển thị chữ dùng họ đầu của nó, font đó đã nạp. Nhánh `--font-mono` bật khi có phần tử đầu tiên dùng `var(--font-mono)` | `DESIGN.md` §3.1, đoạn *Phần tử nào dùng họ nào* |
-| A5 | Vế hover: ô hợp lệ giữ viền nghỉ, ô lỗi không đổi gì | `DESIGN.md` §2.6 *Ô nhập chữ*, dòng `hover` |
+| A5 | Khung ô nhập theo spec: nghỉ, rê chuột, focus (vòng focus và viền), vô hiệu — đo ở khung ô, không ở `<input>` | [`Design/Components/FormField.md`](../../Design/Components/FormField.md) mục *Trạng thái*; `DESIGN.md` §2 *Focus* |
 | A8 — mới | Phần tử ghi ở bảng *Cố ý không có* của spec màn không có trong DOM, ở mọi trạng thái được kiểm. Dòng không gọi tên phần tử — chỉ tả một trạng thái — không thành phép đo | Bảng *Cố ý không có* của từng spec ở `docs/Design/Screens/` |
 | Trang không cuộn ngang | Không đo: người dùng chọn không thêm dòng spec, nên phép đo không có nguồn | — |
 
@@ -188,9 +188,9 @@ Lưới giao diện chạy app thật bằng Playwright trên API giả đóng m
 | Phép đo | Đo gì | Nguồn |
 | --- | --- | --- |
 | A9 — `a9-auth-card-responsive.ts` | Khung xác thực theo bề rộng: dưới `$bp-xs` trải hết, không viền, không bo góc, đệm `--sp-6`, căn trên; từ `$bp-xs` tới `$bp-md` đệm `--sp-8`. Tự đổi khung nhìn rồi trả lại | [`AuthCard.md`](../../Design/Components/AuthCard.md) §Responsive, hai dòng `< $bp-xs` và `$bp-xs … $bp-md` |
-| A10 — `a10-o-mat-khau-dem-phai.ts` | Ô có nút hiện/ẩn chồng lên: mép phải vùng chữ không vượt mép trái nút | [`AuthField.md`](../../Design/Components/AuthField.md) §Kích thước, đoạn đệm phải của `password`; [`Input.md`](../../Design/Components/Input.md) §Biến thể, dòng `password` |
-| A11 — `a11-toast-khong-cuop-focus.ts` | Sau khi toast hiện, `document.activeElement` không nằm trong `app-toast` | [`Toast.md`](../../Design/Components/Toast.md) §Accessibility, dòng *Bàn phím* |
-| A12 — `a12-focus-o-loi-dau.ts` | Gửi form còn lỗi → focus ở ô `aria-invalid="true"` đầu tiên theo thứ tự DOM | [`FormRow.md`](../../Design/Components/FormRow.md) §Accessibility dòng *Submit lỗi*, §Trạng thái dòng *Người dùng bấm submit*; [`01-dang-nhap.md`](../../Design/Screens/01-dang-nhap.md) §Trạng thái, mục *kiểm tra dữ liệu* |
+| A10 — `a10-o-mat-khau-dem-phai.ts` | Ô có nút hiện/ẩn chồng lên: mép phải vùng chữ không vượt mép trái nút | [`FormField.md`](../../Design/Components/FormField.md) mục *Danh sách hành vi của bản cũ*, hàng 18 |
+| A11 — `a11-hop-loi-tra-focus.ts` | Lỗi của lớp xuyên suốt hiện bằng hộp thông báo: hộp nhận focus khi mở; đóng hộp thì focus về đúng ô đang gõ, nội dung gõ dở còn nguyên | [`Dialog.md`](../../Design/Components/Dialog.md) §Accessibility, dòng *Focus lúc đóng* |
+| A12 — `a12-focus-o-loi-dau.ts` | Gửi form còn lỗi → focus ở ô `aria-invalid="true"` đầu tiên theo thứ tự DOM | [`FormField.md`](../../Design/Components/FormField.md) §Accessibility dòng *Lỗi*; [`01-dang-nhap.md`](../../Design/Screens/01-dang-nhap.md) §Trạng thái, mục *kiểm tra dữ liệu* |
 
 **A1 trên URL `/`:** URL `/` không có spec màn. Màn nó dẫn tới lấy từ [`../../quy-uoc/fe-routing-guard.md`](../../quy-uoc/fe-routing-guard.md) §2.1 — nguồn ngoài `docs/Design/`; phép đo `<h1>` vẫn neo dòng Design của A1.
 
@@ -222,11 +222,19 @@ grep -rn 'loiDaBiet:' src/FE/e2e/man                   # phép đo đang mang te
 
 ## 7. Công cụ chạy test
 
-**Karma + Jasmine, chạy qua `ng test`, trình duyệt ChromeHeadless** — chốt ở [`../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md). Lý do: nó đi kèm framework, không cần cấu hình thêm, và một cấu hình test tự chế là thứ sẽ vỡ ở lần nâng Angular kế tiếp.
+**Bộ chạy test là bộ đi kèm framework**, chạy qua `ng test` — [`../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md`](../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) quyết định 5. Lý do: không cần cấu hình thêm, và một cấu hình test tự chế là thứ sẽ vỡ ở lần nâng Angular kế tiếp.
 
-**Vitest chưa dùng.** Chuyển bộ chạy test **không** đi cùng đợt nâng bản lớn 2026-11-06: PR đó đã gộp nhiều thay đổi dựa vào `ng test`, nên bộ chạy giữ nguyên để một lần đỏ còn quy được về một nguyên nhân. Việc chuyển làm ở PR riêng ngay sau đó, muộn nhất trước lần nâng bản lớn kế tiếp, để không lần nâng nào đổi cùng lúc framework và bộ chạy test — [ADR-0126](../../adr/0126-hoan-chuyen-vitest-sang-pr-rieng-ngay-sau-pr-nang-angular-21-muon-nhat-truoc-angular-22.md).
+**Vitest qua builder `@angular/build:unit-test`, mọi spec chạy trong Chromium headless do Playwright cài** — ✅ CÓ THẬT (2026-11-09): `src/FE/angular.json`, chuỗi `"builder": "@angular/build:unit-test"`, `"runner": "vitest"`, `"ChromiumHeadless"`, `"buildTarget": "fe:build:test"` — cấu hình `build` không thay tệp môi trường, nên spec thấy `environment.ts`; `src/FE/vitest.config.ts`, chuỗi `restoreMocks: true`, `shuffle: true`; `src/FE/tsconfig.spec.json`, chuỗi `"vitest/globals"`. Lượt đối chiếu cùng ngày chạy `npx ng test --watch=false` trên máy dev Windows: mọi tệp spec xanh. Lý do từng lựa chọn, phương án đã loại, bảng đổi API Jasmine → Vitest: [ADR-0130](../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md).
 
-Chạy trong CI ở chế độ không giám sát với ChromeHeadless. Nếu môi trường chưa trỏ được tới trình duyệt, bộ chạy sẽ hỏng với thông báo về việc không tìm thấy trình duyệt — đó là lỗi môi trường, không phải lỗi test.
+Những điều người viết spec mới phải biết — mỗi điều là một chỗ Vitest khác thói quen, và sai thì spec vẫn xanh:
+
+- `vi.spyOn` **gọi hàm thật**. Muốn chặn thì nối `.mockReturnValue(…)` hay `.mockImplementation(…)`. Spy từ `vi.spyOn` được gỡ trước mỗi ca (`restoreMocks`), nên tạo nó trong `beforeEach` hay trong ca, không ở thân `describe`.
+- `vi.useFakeTimers()` không tham số giả cả `requestAnimationFrame`, mà bộ lập lịch zoneless của Angular đua `setTimeout` với nó — phát hiện thay đổi đứng tới khi đẩy đồng hồ. Khai `toFake` tường minh. Không `fakeAsync`, `waitForAsync`: app không có `zone.js`.
+- Thứ tự ca ngẫu nhiên (`sequence.shuffle`). Ca đỏ ở seed này mà xanh ở seed khác là lỗi phụ thuộc giữa các ca của spec — không tắt `shuffle`.
+- Không import `vitest/browser` — luật F66.
+- Tệp có bật đồng hồ giả không đặt `vi.spyOn` lên hàm hẹn giờ toàn cục — luật F72. Ca đặt spy vẫn xanh; ca đỏ là ca của tệp khác, chạy sau nó.
+
+Chromium phải được Playwright cài trước — bước 2b ở [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §5; máy dev đã chạy lưới giao diện thì có sẵn, cùng bản. Thiếu thì `ng test` hỏng với thông báo không tìm thấy trình duyệt — lỗi môi trường, không phải lỗi test. Biến `CHROME_BIN` có giá trị thì builder khởi chạy tệp đó thay Chromium của Playwright; CI đặt rỗng. Lượt CI Linux đầu tiên với bộ chạy này chưa chạy — cột trạng thái dòng F15 ở [`../../RULES-FE.md`](../../RULES-FE.md).
 
 ---
 
@@ -258,16 +266,15 @@ Quy trình bắt buộc cho mọi test của `core/`:
 
 ## 10. §Áp dụng — Core này có gì, cố ý thiếu gì
 
-> Hàng `✅ CÓ THẬT` đã đối chiếu với `src/` ngày 2026-11-05, neo ở cột *Ghi chú*; hàng `🚧` có bảng *có thật hôm nay → sẽ thành*. Ý nghĩa ba ký hiệu trạng thái: [`../README.md`](../README.md) §9.
+> Hàng `✅ CÓ THẬT` đã đối chiếu với `src/` vào ngày ghi ở hàng, neo ở cột *Ghi chú*; hàng `🚧` có bảng *có thật hôm nay → sẽ thành*. Ý nghĩa ba ký hiệu trạng thái: [`../README.md`](../README.md) §9.
 
 | Hạng mục | Trạng thái | Ghi chú |
 | --- | --- | --- |
 | Spec cạnh mọi `*.service.ts` | ✅ CÓ THẬT (2026-11-05) | Luật F12, từ pha F0 — `scripts/fe-gate.sh`, chuỗi `section "F12 - `; lệnh in đích danh service thiếu spec ở [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §8.9 |
 | Test interceptor và guard | ✅ CÓ THẬT (2026-11-05) | §2.2, §2.3 — hai nhóm đáng test nhất. Mỗi tệp ở `src/FE/src/app/core/interceptors/` và `src/FE/src/app/core/guards/` có `.spec.ts` cạnh nó, ví dụ `error.interceptor.spec.ts`, chuỗi `toBeInstanceOf(ApiFailureError)`; từng nhánh ở bảng §2.2, §2.3 chưa đối chiếu |
 | Test component `shared/` ở bốn trạng thái | 🚧 ĐÃ CHỐT — ĐANG THI CÔNG | Bảng *có thật hôm nay → sẽ thành* ở cuối mục này |
-| Sàn coverage ở §4, đo theo **nhánh** | ✅ CÓ THẬT (2026-11-05) | **Luật F15** ở [`../../RULES-FE.md`](../../RULES-FE.md); nơi đặt lệnh ở [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §3.3 — hằng `SAN_NHANH` và reporter `coverage-floor` ở `src/FE/karma.conf.js` (§4) |
-| Karma + Jasmine qua `ng test`, ChromeHeadless | ✅ CÓ THẬT (2026-11-05) | §7 — `src/FE/angular.json`, chuỗi `"builder": "@angular/build:karma"`; `src/FE/karma.conf.js`, chuỗi `frameworks: ['jasmine']`. ChromeHeadless qua cờ `--browsers=ChromeHeadless` ở `.github/workflows/docs-gate.yml`; `karma.conf.js` tự khai `browsers: ['Chrome']` cho máy dev |
-| Vitest | ❌ chưa | Điều kiện: PR riêng, mở ngay sau khi PR nâng bản lớn 2026-11-06 hợp nhất, kèm ADR lật phần hoãn; muộn nhất trước lần nâng bản lớn kế tiếp — [ADR-0126](../../adr/0126-hoan-chuyen-vitest-sang-pr-rieng-ngay-sau-pr-nang-angular-21-muon-nhat-truoc-angular-22.md), tạm hoãn một phần [ADR-0028](../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) quyết định 5 (§7) |
+| Sàn coverage ở §4, đo theo **nhánh** | ✅ CÓ THẬT (2026-11-09) | **Luật F15** ở [`../../RULES-FE.md`](../../RULES-FE.md); nơi đặt lệnh ở [`trien-khai/05-gate.md`](trien-khai/05-gate.md) §3.3 — hằng `SAN_NHANH` ở `src/FE/vitest.config.ts`, chuỗi `const SAN_NHANH` (§4) |
+| Vitest qua `ng test`, mọi spec trong Chromium của Playwright | ✅ CÓ THẬT (2026-11-09) | §7 — neo ở đó. Chuyển theo [ADR-0130](../../adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md), lật phần hoãn mà [ADR-0126](../../adr/0126-hoan-chuyen-vitest-sang-pr-rieng-ngay-sau-pr-nang-angular-21-muon-nhat-truoc-angular-22.md) đặt lên [ADR-0028](../../adr/0028-toolchain-fe-va-ke-hoach-nang-cap.md) quyết định 5. Bước 3, 3b ở `.github/workflows/docs-gate.yml` — chuỗi `run: npx ng test --watch=false --coverage`; lượt CI Linux đầu tiên chưa chạy |
 | Bộ E2E cho bốn luồng ở §6 | ❌ chưa | Điều kiện: có cách dựng dữ liệu thử ổn định. Thiếu điều kiện này thì E2E sẽ đỏ ngẫu nhiên rồi bị tắt |
 | Lưới giao diện — Playwright, API giả, axe | 🚧 ĐÃ CHỐT — ĐANG THI CÔNG | §6.1 — bảng *có thật hôm nay → sẽ thành* ở đó; luật F56, F57 |
 | So ảnh chụp với ảnh chuẩn commit vào repo | ❌ loại, không hoãn `K53` | Phương án B của [ADR-0117](../../adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md): ảnh chuẩn thành nguồn giao diện thứ hai cạnh `docs/Design/`. Ảnh của lưới chỉ để tham khảo. Đợt nâng thư viện UI vẫn so ảnh bằng mắt — [`16-nen-tang-va-nang-cap.md`](16-nen-tang-va-nang-cap.md) §4 |
@@ -282,11 +289,11 @@ Quy trình bắt buộc cho mọi test của `core/`:
 
 | Có thật hôm nay (2026-11-05) | Sẽ thành |
 | --- | --- |
-| Có component `shared/` mang spec cạnh nó, ví dụ `src/FE/src/app/shared/ui/data-table/data-table.component.spec.ts`; còn component chưa có spec nào — lệnh dưới in chúng. Vế *bốn trạng thái* trong các spec đã có chưa đối chiếu | Mọi component `shared/` có spec phủ bốn trạng thái của §2.4 |
+| Có component `shared/` mang spec cạnh nó, ví dụ `src/FE/src/app/shared/components/table/table.component.spec.ts` (đối chiếu lại 2026-11-10, sau lô gỡ PrimeNG); còn component chưa có spec nào — lệnh dưới in chúng. Vế *bốn trạng thái* trong các spec đã có chưa đối chiếu | Mọi component `shared/` có spec phủ bốn trạng thái của §2.4 |
 
 ```bash
 # Thư mục component shared/ chưa có tệp spec nào. PASS vế "có spec" = không in dòng nào.
-find src/FE/src/app/shared/ui src/FE/src/app/shared/components -mindepth 1 -maxdepth 1 -type d \
+find src/FE/src/app/shared/components -mindepth 1 -maxdepth 1 -type d \
   '!' -exec sh -c 'ls "$1"/*.spec.ts >/dev/null 2>&1' _ {} ';' -print
 ```
 

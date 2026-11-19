@@ -9,7 +9,9 @@ public static class Envelope
 
     public static ApiEnvelope<object> Failure(Error error, string traceId) => new(false, null, ToApiError(error), traceId);
 
-    private static ApiError ToApiError(Error error)
+    // internal: kết quả từng mục của hành động hàng loạt mang lỗi CÙNG HÌNH với khối `error` của envelope (docs/contracts/users.md
+    // §13) — BulkResponse dựng nó qua đây, không chép lại cách ghép message, messageParams, fieldErrors.
+    internal static ApiError ToApiError(Error error)
     {
         var message = MessageTemplateRenderer.Render(error.MessageTemplate, error.Params);
         var messageParams = error.Params.Count == 0 ? null : error.Params;

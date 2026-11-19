@@ -6,9 +6,11 @@ verified: chua-doi-chieu
 
 # ADR-0017 — Khu quản trị hệ thống và tài khoản vận hành
 
-> **Trạng thái:** Đã chấp nhận (2026-09-10) · Bổ sung bởi ADR-0029 (2026-09-14) · Bổ sung bởi ADR-0079 (2026-09-24)
+> **Trạng thái:** Đã chấp nhận (2026-09-10) · Bổ sung bởi ADR-0029 (2026-09-14) · Bổ sung bởi ADR-0079 (2026-09-24) · Sửa một phần bởi ADR-0159 (2026-11-18)
 >
 > Bổ sung bởi [`0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md`](0029-dat-lai-mat-khau-ho-va-khoi-phuc-xuyen-don-vi.md) và [`0079-khu-he-thong-khong-nhan-duong-vao-nhin-thay-duoc-o-v1.md`](0079-khu-he-thong-khong-nhan-duong-vao-nhin-thay-duoc-o-v1.md).
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): tài khoản vận hành thấy và sửa dữ liệu nghiệp vụ của một đơn vị khi đang ở chế độ làm việc trong đơn vị đó, kèm ghi vết và giới hạn trong phiên. Khu hệ thống vẫn chỉ của tài khoản vận hành; cơ chế 3 giữ.
 
 ## Bối cảnh
 

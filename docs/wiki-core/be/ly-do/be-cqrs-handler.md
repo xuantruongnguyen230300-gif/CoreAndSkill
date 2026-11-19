@@ -606,7 +606,7 @@ Ba quyết định trong mười dòng của `MessageTemplateRenderer`:
 ### 9.1 Hình dạng
 
 Không có `TotalPages` vì gửi kèm dữ liệu suy ra được nghĩa là tạo hai nguồn có thể lệch nhau; component
-phân trang của PrimeNG chỉ cần tổng số bản ghi và tự tính số trang. `Total` không nói rõ tổng của cái
+phân trang của FE chỉ cần tổng số bản ghi và tự tính số trang. `Total` không nói rõ tổng của cái
 gì — dòng? trang? byte? — nên tên là `TotalCount`.
 
 ### 9.2 Envelope nhất quán

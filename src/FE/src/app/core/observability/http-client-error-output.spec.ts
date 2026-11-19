@@ -7,6 +7,7 @@ import {
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { Mock } from 'vitest';
 
 import { XsrfTokenStore } from '../auth/xsrf-token.store';
 import { API_BASE_URL } from '../http/api-base-url';
@@ -30,14 +31,14 @@ const doiMotLuot = (): Promise<void> => new Promise((xong) => setTimeout(xong));
 describe('HttpClientErrorOutput', () => {
   let token: string | null;
   let soLanQuaInterceptor: number;
-  let loiChoErrorHandler: jasmine.Spy;
+  let loiChoErrorHandler: Mock;
   let dauRa: HttpClientErrorOutput;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     token = 'xsrf-abc';
     soLanQuaInterceptor = 0;
-    loiChoErrorHandler = jasmine.createSpy('handleError');
+    loiChoErrorHandler = vi.fn();
     const demInterceptor: HttpInterceptorFn = (req, next: HttpHandlerFn) => {
       soLanQuaInterceptor++;
       return next(req);
@@ -58,7 +59,7 @@ describe('HttpClientErrorOutput', () => {
   });
 
   afterEach(() => {
-    jasmine.clock().uninstall();
+    vi.useRealTimers();
     httpMock.verify();
   });
 
@@ -68,9 +69,9 @@ describe('HttpClientErrorOutput', () => {
 
       const req = httpMock.expectOne(DIA_CHI);
       expect(req.request.method).toBe('POST');
-      expect(req.request.withCredentials).toBeTrue();
+      expect(req.request.withCredentials).toBe(true);
       expect(req.request.headers.get('X-XSRF-TOKEN')).toBe('xsrf-abc');
-      expect(req.request.body).toEqual({
+      expect(req.request.body).toStrictEqual({
         kind: 'TypeError',
         message: "Cannot read properties of undefined (reading 'ten')",
         stack: 'at PhieuListPage.hienThi (main-A7F2.js:1:2481)',
@@ -85,7 +86,7 @@ describe('HttpClientErrorOutput', () => {
       dauRa.send({ kind: 'Error', message: 'm', duongDan: '/', phienBanApp: 'v' });
 
       const req = httpMock.expectOne(DIA_CHI);
-      expect(Object.keys(req.request.body as object).sort()).toEqual(
+      expect(Object.keys(req.request.body as object).sort()).toStrictEqual(
         ['duongDan', 'kind', 'message', 'phienBanApp'].sort(),
       );
       req.flush(null);
@@ -106,7 +107,7 @@ describe('HttpClientErrorOutput', () => {
 
       dauRa.send(BAO_CAO);
 
-      expect(httpMock.match(() => true)).toEqual([]);
+      expect(httpMock.match(() => true)).toStrictEqual([]);
     });
   });
 
@@ -140,21 +141,21 @@ describe('HttpClientErrorOutput', () => {
         }
         await doiMotLuot();
 
-        expect(httpMock.match(() => true)).toEqual([]); // không thử lại
+        expect(httpMock.match(() => true)).toStrictEqual([]); // không thử lại
         expect(loiChoErrorHandler).not.toHaveBeenCalled();
       });
     }
 
     it('gửi quá 5 giây không trả lời → huỷ request, không lỗi lọt ra ngoài', async () => {
-      jasmine.clock().install();
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
       dauRa.send(BAO_CAO);
       const req = httpMock.expectOne(DIA_CHI);
 
-      jasmine.clock().tick(5_001);
-      jasmine.clock().uninstall();
+      vi.advanceTimersByTime(5_001);
+      vi.useRealTimers();
       await doiMotLuot();
 
-      expect(req.cancelled).toBeTrue();
+      expect(req.cancelled).toBe(true);
       expect(loiChoErrorHandler).not.toHaveBeenCalled();
     });
   });
@@ -173,15 +174,17 @@ describe('HttpClientErrorOutput', () => {
     }
 
     it('nghỉ đúng Retry-After rồi gửi lại được', () => {
-      jasmine.clock().install();
-      jasmine.clock().mockDate(new Date(2026, 10, 6, 9, 0, 0));
+      vi.useFakeTimers({
+        toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+      });
+      vi.setSystemTime(new Date(2026, 10, 6, 9, 0, 0));
       biSiet('30');
 
-      jasmine.clock().tick(29_000);
+      vi.advanceTimersByTime(29_000);
       dauRa.send(BAO_CAO);
-      expect(httpMock.match(() => true)).toEqual([]);
+      expect(httpMock.match(() => true)).toStrictEqual([]);
 
-      jasmine.clock().tick(1_001);
+      vi.advanceTimersByTime(1_001);
       dauRa.send(BAO_CAO);
       const req = httpMock.expectOne(DIA_CHI);
       expect(req.request.method).toBe('POST');
@@ -189,15 +192,17 @@ describe('HttpClientErrorOutput', () => {
     });
 
     it('không đọc được Retry-After → nghỉ một cửa sổ mặc định (60 giây)', () => {
-      jasmine.clock().install();
-      jasmine.clock().mockDate(new Date(2026, 10, 6, 9, 0, 0));
+      vi.useFakeTimers({
+        toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+      });
+      vi.setSystemTime(new Date(2026, 10, 6, 9, 0, 0));
       biSiet(null);
 
-      jasmine.clock().tick(59_000);
+      vi.advanceTimersByTime(59_000);
       dauRa.send(BAO_CAO);
-      expect(httpMock.match(() => true)).toEqual([]);
+      expect(httpMock.match(() => true)).toStrictEqual([]);
 
-      jasmine.clock().tick(1_001);
+      vi.advanceTimersByTime(1_001);
       dauRa.send(BAO_CAO);
       const req = httpMock.expectOne(DIA_CHI);
       expect(req.request.method).toBe('POST');
@@ -205,11 +210,13 @@ describe('HttpClientErrorOutput', () => {
     });
 
     it('Retry-After quá lớn bị chặn trần — không tắt báo lỗi cả buổi', () => {
-      jasmine.clock().install();
-      jasmine.clock().mockDate(new Date(2026, 10, 6, 9, 0, 0));
+      vi.useFakeTimers({
+        toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+      });
+      vi.setSystemTime(new Date(2026, 10, 6, 9, 0, 0));
       biSiet('99999');
 
-      jasmine.clock().tick(601_000);
+      vi.advanceTimersByTime(601_000);
       dauRa.send(BAO_CAO);
       const req = httpMock.expectOne(DIA_CHI);
       expect(req.request.method).toBe('POST');

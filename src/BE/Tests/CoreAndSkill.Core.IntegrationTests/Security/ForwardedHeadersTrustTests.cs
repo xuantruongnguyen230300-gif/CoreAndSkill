@@ -92,10 +92,12 @@ public sealed class ForwardedHeadersTrustTests
     {
         using var factory = CreateFactory(new SeenRequest(), (NetworkKey(key), value));
 
-        var exception = Should.Throw<Exception>(() => factory.CreateClient());
+        // ShouldFailToStart, không phải Should.Throw trần: nguyên nhân của lần đỏ từng ghi nhận ở đây (không tái hiện được lúc
+        // máy rảnh) là ObjectDisposedException của WebApplicationFactory khi khởi động hỏng nhanh hơn luồng test — xem
+        // CoreWebApplicationFactory.ShouldFailToStart. Thông điệp đi kèm liệt kê MỌI ngoại lệ khởi động, để lần đỏ sau cho biết
+        // khởi động hỏng vì khoá nào khác chứ không chỉ "không thấy khoá".
+        var exception = factory.ShouldFailToStart();
 
-        // Ca này từng đỏ một lần ở lần chạy đầy đủ mà không tái hiện được (docs/DEBT.md, T2). Thông điệp đi kèm liệt kê
-        // MỌI ngoại lệ khởi động, để lần đỏ sau cho biết khởi động hỏng vì khoá nào khác chứ không chỉ "không thấy khoá".
         var messages = Messages(exception).ToList();
         messages.ShouldContain(
             m => m.Contains(key, StringComparison.Ordinal),

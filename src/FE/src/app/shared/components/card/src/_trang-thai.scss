@@ -1,0 +1,159 @@
+// Design/Components/Card.md — phần thẻ bấm được (clickable), trạng thái loading / empty / error và chân thẻ của
+// `core-card`; tách khỏi card.scss cho đủ ngưỡng kích thước tệp (`@use` ở card.scss, phát CSS một lần).
+@use '../token' as tp;
+
+@layer core.components {
+  // ---------- clickable: liên kết của tiêu đề phủ cả thẻ ----------
+  .core-card[data-clickable] {
+    position: relative;
+  }
+
+  .core-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .core-card__link::after {
+    position: absolute;
+    inset: 0;
+    border-radius: tp.$radius;
+    content: '';
+  }
+
+  @media (hover: hover) {
+    .core-card[data-clickable]:hover {
+      background: tp.$bg-hover;
+    }
+
+    .core-card[data-clickable]:hover .core-card__link,
+    .core-card__view-all:hover {
+      text-decoration: underline;
+    }
+
+    .core-card__view-all:hover {
+      color: tp.$link-text-hover;
+    }
+  }
+
+  // Vòng focus là bóng quanh cả thẻ (vùng phủ của liên kết tiêu đề).
+  .core-card__link:focus-visible {
+    outline: none;
+  }
+
+  .core-card__link:focus-visible::after {
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  // ---------- trạng thái: loading / empty / error ----------
+  .core-card__state {
+    display: grid;
+    box-sizing: border-box;
+    flex: 1;
+    align-content: start;
+    gap: var(--core-space-gap-sm);
+    min-block-size: tp.$body-min-height;
+    padding: var(--_pad);
+  }
+
+  .core-card__header ~ .core-card__state {
+    padding-block-start: var(--core-space-inset-md);
+  }
+
+  .core-card__skeleton {
+    display: grid;
+    gap: var(--core-space-gap-sm);
+  }
+
+  // Nhịp `opacity` như Skeleton.md; giảm chuyển động thì khối toàn cục ép thời lượng về gần 0.
+  .core-card__skeleton > span {
+    block-size: var(--core-size-icon-sm);
+    border-radius: var(--core-radius-control);
+    background: tp.$skeleton-bg;
+    animation: core-card-pulse var(--core-motion-duration-pulse) var(--core-motion-ease-in-out)
+      infinite;
+  }
+
+  .core-card__skeleton > span:nth-child(2) {
+    inline-size: 80%;
+  }
+
+  .core-card__skeleton > span:nth-child(3) {
+    inline-size: 55%;
+  }
+
+  @keyframes core-card-pulse {
+    50% {
+      opacity: var(--core-opacity-pulse);
+    }
+  }
+
+  .core-card__message {
+    --core-icon-size: var(--core-size-icon-md);
+
+    display: flex;
+    align-items: flex-start;
+    gap: var(--core-space-gap-sm);
+    color: tp.$state-text;
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-card__state-icon {
+    flex: none;
+    color: tp.$state-icon;
+  }
+
+  .core-card__state[data-state='error'] .core-card__state-icon {
+    color: tp.$error-icon;
+  }
+
+  .core-card__state-action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--core-space-gap-xs);
+  }
+
+  .core-card__state-action:empty {
+    display: none;
+  }
+
+  // ---------- chân: vạch phía trên; không chiếu gì thì không vẽ ----------
+  .core-card__footer-slot {
+    padding: var(--core-space-inset-lg) var(--_edge);
+    border-block-start: var(--core-border-width-default) solid tp.$divider;
+  }
+
+  .core-card__footer-slot:empty {
+    display: none;
+  }
+
+  .core-card__footer {
+    padding: var(--core-space-inset-xs) var(--_edge);
+    border-block-start: var(--core-border-width-default) solid tp.$divider;
+  }
+
+  // Ở `empty` chân "Xem tất cả" ẩn nhưng GIỮ CHỖ (`visibility`, không `display: none`): chiều cao thẻ không đổi theo
+  // `state` (CLS = 0, người dùng chốt 2026-11-16). `visibility: hidden` cũng đưa liên kết khỏi cây truy cập và thứ tự Tab.
+  .core-card__footer[data-hidden] {
+    visibility: hidden;
+  }
+
+  .core-card__view-all {
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+    min-block-size: var(--core-size-control-sm);
+    border-radius: var(--core-radius-control);
+    color: tp.$link-text;
+    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    text-decoration: none;
+  }
+
+  .core-card__view-all:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+}

@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { ButtonComponent } from '../button/button.component';
-
-type EmptyStateVariant =
+/** Vì sao vùng này trống — Design/Components/EmptyState.md bảng *Biến thể*. */
+export type CoreEmptyStateVariant =
   | 'first-use'
   | 'no-results'
   | 'error'
@@ -12,48 +10,30 @@ type EmptyStateVariant =
   | 'not-found'
   | 'record-not-found';
 
-const ICON_MAC_DINH: Readonly<Record<EmptyStateVariant, string>> = {
-  'first-use': 'inbox',
-  'no-results': 'search',
-  error: 'times-circle',
-  'no-permission': 'lock',
-  'not-configured': 'cog',
-  'not-found': 'compass',
-  'record-not-found': 'compass',
-};
-
 /**
- * Design/Components/EmptyState.md. Tự dựng — component trình bày thuần, biến thể chính là câu chữ
- * (§Nền). Component dumb: nhận biến thể qua `input()`, không tự suy đoán vì sao trống (COMPONENTS.md §5).
+ * Design/Components/EmptyState.md — khối chữ căn giữa: tiêu đề (heading thật cấp `headingLevel`), mô tả, hành động
+ * chiếu qua `[coreEmptyActions]`. Không hình minh hoạ. `variant` nói vì sao vùng trống, câu chữ do nơi dùng truyền.
+ * Component dumb.
  */
 @Component({
-  selector: 'app-empty-state',
-  standalone: true,
-  imports: [RouterLink, ButtonComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'core-empty-state',
   templateUrl: './empty-state.component.html',
   styleUrl: './empty-state.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'core-empty-state',
+    '[attr.data-variant]': 'variant()',
+    // Input `title` không được để lại thuộc tính `title` gốc (tooltip của trình duyệt) trên phần tử chủ.
+    '[attr.title]': 'null',
+  },
 })
-export class EmptyStateComponent {
-  readonly variant = input.required<EmptyStateVariant>();
-  readonly size = input<'compact' | 'default' | 'page'>('default');
+export class CoreEmptyState {
+  /** Vì sao vùng này trống — bắt buộc. */
+  readonly variant = input.required<CoreEmptyStateVariant>();
+  /** Tiêu đề nói tình huống, chuỗi đã dịch. */
   readonly title = input.required<string>();
+  /** Nói làm gì tiếp, chuỗi đã dịch. */
   readonly description = input<string | null>(null);
-  readonly icon = input<string | null>(null);
-  readonly actionLabel = input<string | null>(null);
-  readonly actionRoute = input<string | null>(null);
+  /** Cấp heading theo vị trí trong trang — ngoại lệ trợ năng Q6. */
   readonly headingLevel = input<1 | 2 | 3 | 4>(3);
-
-  readonly actionClicked = output<void>();
-
-  protected readonly iconThat = computed(() => this.icon() ?? ICON_MAC_DINH[this.variant()]);
-  protected readonly bienTheNut = computed<'primary' | 'secondary'>(() =>
-    this.variant() === 'first-use' || this.variant() === 'not-configured' ? 'primary' : 'secondary',
-  );
-
-  protected onAction(): void {
-    if (this.actionRoute() === null) {
-      this.actionClicked.emit();
-    }
-  }
 }

@@ -1,0 +1,82 @@
+// DatePicker — ô ngày + nút lịch, panel lịch trong lớp nổi (Design/Components/DatePicker.md, ADR-0143).
+// Trong `core-form-field` khung ô là của field; đứng một mình picker dùng lại mixin khung của FormField (không bản sao).
+@use './token' as tp;
+@use '../../form-field/src/form-field-khung' as khung;
+
+@layer core.components {
+  .core-date-picker {
+    // Nút `sm` (28) trong khung 28 chỉ còn 26 giữa hai viền: thu nút cho vừa để khung cao đúng `--_height` (32/28), vẫn ≥ 24px.
+    // Gán ở picker (cha của nút, nơi `--_height` còn là của field) chứ không ở chính nút: nút tự khai `--_height`, đọc nó ở
+    // đó là vòng tham chiếu.
+    --core-button-height-sm: min(
+      var(--core-size-control-sm),
+      calc(var(--_height, var(--core-size-control-md)) - 2 * var(--core-border-width-default))
+    );
+
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+  }
+
+  .core-date-picker__input {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Nút lịch kéo về phía mép khung cho thẳng hàng với các icon cuối ô khác. Màu icon và nền khi panel mở đi qua token
+  // công khai của nút (ghi đè bằng cách gán, không đọc biến nội bộ).
+  .core-date-picker .core-date-picker__trigger {
+    --core-button-ghost-text: #{tp.$trigger-icon};
+
+    flex: none;
+    margin-inline-end: calc(-1 * var(--core-space-inset-sm));
+  }
+
+  .core-date-picker .core-date-picker__trigger[aria-expanded='true'] {
+    --core-button-ghost-bg: #{tp.$trigger-bg-open};
+    --core-button-ghost-border: #{tp.$trigger-border-open};
+  }
+
+  // ---------- đứng ngoài core-form-field: ô lọc, ô trên thanh công cụ ----------
+  // Khung và ô gõ là mixin dùng chung của FormField — một định nghĩa khung ô, picker không khai gì thêm.
+  .core-date-picker:not(.core-form-field__control > .core-date-picker) {
+    @include khung.o-khung;
+    @include khung.o-khung-forced-colors;
+  }
+
+  .core-date-picker:not(.core-form-field__control > .core-date-picker) .core-input {
+    @include khung.o-nhap;
+  }
+
+  .core-date-picker:not(.core-form-field__control > .core-date-picker):has(.core-input:disabled) {
+    opacity: var(--core-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  // ---------- panel lịch (lớp nổi) ----------
+  .core-date-picker__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-sm);
+    margin-block: var(--core-space-gap-xs);
+    padding: var(--core-space-inset-md);
+    border-radius: tp.$panel-radius;
+    background-color: tp.$panel-bg;
+    box-shadow: var(--core-elevation-pop);
+  }
+
+  .core-date-picker__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: var(--core-space-gap-sm);
+    border-block-start: var(--core-border-width-default) solid var(--core-color-border-default);
+  }
+
+  @media (forced-colors: active) {
+    .core-date-picker__panel {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

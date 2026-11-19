@@ -3,10 +3,11 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { TraCuuVaiTroStore, VaiTroTraCuu } from '../../vai-tro/state/tra-cuu-vai-tro.store';
 import { VaiTroService } from '../../vai-tro/services/vai-tro.service';
+import { VaiTroChon } from '../models/nguoi-dung-hop.model';
 import { VaiTroRutGon } from '../models/nguoi-dung.model';
 
 /**
- * Trạng thái ô chọn vai trò của hộp "Gán vai trò" (chi-tiet-nguoi-dung.page) — tách khỏi page để
+ * Trạng thái ô chọn vai trò của hộp "Sửa người dùng" (chi-tiet-nguoi-dung.page) — tách khỏi page để
  * giữ *.page.ts dưới ngưỡng dòng (fe-architecture.md §5, luật F22). Store cấp ở `providers` của
  * page (ADR-0049) nên chết cùng màn; `moHop()` reset lại trạng thái mỗi lần mở hộp.
  */
@@ -24,6 +25,14 @@ export class GanVaiTroChonStore {
   readonly heThongCuaMinh = this._heThongCuaMinh.asReadonly();
   /** Ảnh chụp lúc mở hộp — so với `dangChon()` để biết "còn thay đổi chưa lưu" (Dialog `dirty`). */
   private banDau: readonly string[] = [];
+
+  /** Trạng thái ô chọn vai trò gói thành một giá trị — hộp "Sửa người dùng" nhận qua `input()`. */
+  readonly vaiTroChon = computed<VaiTroChon>(() => ({
+    options: this.timVaiTro.options(),
+    loading: this.timVaiTro.loading(),
+    error: this.timVaiTro.error(),
+    selected: this.dangChon(),
+  }));
 
   readonly dirty = computed(() => {
     const hienTai = this.dangChon();

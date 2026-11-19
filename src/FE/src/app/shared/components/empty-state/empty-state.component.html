@@ -1,37 +1,24 @@
-<div
-  class="empty-state"
-  [class.empty-state--compact]="size() === 'compact'"
-  [class.empty-state--page]="size() === 'page'"
-  [class.empty-state--error]="variant() === 'error'"
->
-  <div class="empty-state__icon" aria-hidden="true">
-    <i class="pi" [class]="'pi-' + iconThat()"></i>
+<!-- Khối chữ căn giữa: tiêu đề là heading thật, mô tả, vùng hành động. Không hình minh hoạ. Không vùng aria-live:
+     Table báo kết quả ở vùng của nó. -->
+<div class="core-empty-state__noi-dung">
+  <div class="core-empty-state__chu">
+    @switch (headingLevel()) {
+      @case (1) {
+        <h1 class="core-empty-state__title">{{ title() }}</h1>
+      }
+      @case (2) {
+        <h2 class="core-empty-state__title">{{ title() }}</h2>
+      }
+      @case (4) {
+        <h4 class="core-empty-state__title">{{ title() }}</h4>
+      }
+      @default {
+        <h3 class="core-empty-state__title">{{ title() }}</h3>
+      }
+    }
+    @if (description(); as mota) {
+      <p class="core-empty-state__text">{{ mota }}</p>
+    }
   </div>
-
-  @switch (headingLevel()) {
-    @case (1) {
-      <h1 class="empty-state__tieu-de">{{ title() }}</h1>
-    }
-    @case (2) {
-      <h2 class="empty-state__tieu-de">{{ title() }}</h2>
-    }
-    @case (4) {
-      <h4 class="empty-state__tieu-de">{{ title() }}</h4>
-    }
-    @default {
-      <h3 class="empty-state__tieu-de">{{ title() }}</h3>
-    }
-  }
-
-  @if (description()) {
-    <p class="empty-state__mo-ta">{{ description() }}</p>
-  }
-
-  @if (actionLabel()) {
-    @if (actionRoute()) {
-      <a app-button [variant]="bienTheNut()" [routerLink]="actionRoute()">{{ actionLabel() }}</a>
-    } @else {
-      <app-button [variant]="bienTheNut()" (clicked)="onAction()">{{ actionLabel() }}</app-button>
-    }
-  }
 </div>
+<div class="core-empty-state__hanh-dong"><ng-content select="[coreEmptyActions]" /></div>

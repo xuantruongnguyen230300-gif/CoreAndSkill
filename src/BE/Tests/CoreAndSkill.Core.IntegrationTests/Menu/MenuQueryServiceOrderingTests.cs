@@ -71,9 +71,9 @@ public sealed class MenuQueryServiceOrderingTests
     {
         var recorder = new SqlRecorder();
 
-        // Thứ tự câu đọc của GetVisibleMenuAsync: mục menu → (bỏ qua bảng quyền vì không mục nào gắn khoá) →
-        // vai trò của người dùng → dòng ghim mục theo vai trò.
-        var scripted = new ScriptedReader(MenuTable(items), UserRoleTable(), MenuItemRoleTable());
+        // Câu đọc của GetVisibleMenuAsync: mục menu, rồi (bỏ qua bảng quyền vì không mục nào gắn khoá) — hết. Lọc menu còn hai bước
+        // (ADR-0159 quyết định 8): không còn đọc vai trò của người dùng hay bảng core.menu_item_role.
+        var scripted = new ScriptedReader(MenuTable(items));
 
         await using var db = OfflineCoreDbContext.Create(Guid.NewGuid(), [.. recorder.Interceptors, scripted]);
 
@@ -117,21 +117,6 @@ public sealed class MenuQueryServiceOrderingTests
                 DBNull.Value);
         }
 
-        return table;
-    }
-
-    private static DataTable UserRoleTable()
-    {
-        var table = new DataTable();
-        table.Columns.Add("role_id", typeof(Guid));
-        return table;
-    }
-
-    private static DataTable MenuItemRoleTable()
-    {
-        var table = new DataTable();
-        table.Columns.Add("menu_item_id", typeof(Guid));
-        table.Columns.Add("role_id", typeof(Guid));
         return table;
     }
 }

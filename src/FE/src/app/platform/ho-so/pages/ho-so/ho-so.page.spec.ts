@@ -12,6 +12,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, Subject, of, throwError } from 'rxjs';
+import type { Mocked } from 'vitest';
 
 import { AuthService } from '../../../../core/auth/auth.service';
 import { DoiMatKhauService } from '../../../../core/auth/doi-mat-khau.service';
@@ -20,7 +21,7 @@ import { XsrfTokenStore } from '../../../../core/auth/xsrf-token.store';
 import { CORE_I18N } from '../../../../core/config/core-i18n';
 import { ApiFailure, ApiFailureError } from '../../../../core/http/api-result.model';
 import { errorInterceptor } from '../../../../core/interceptors/error.interceptor';
-import { ToastService } from '../../../../core/toast/toast.service';
+import { BenHienLoiGhiLai, provideBenHienLoiGhiLai } from '../../../../core/hien-loi/ben-hien-loi.testing';
 import { UnsavedChangesService } from '../../../../core/unsaved-changes/unsaved-changes.service';
 import { HoSo } from '../../models/ho-so.model';
 import { HoSoService } from '../../services/ho-so.service';
@@ -51,6 +52,21 @@ function loiApi(code: string, fieldErrors: ApiFailure['error']['fieldErrors']): 
   });
 }
 
+/**
+ * Thông điệp lỗi của ô — `FormField` theo Fiori: ô mang `aria-invalid="true"` và `aria-describedby` trỏ tới thông điệp
+ * trạng thái lỗi (`data-status="error"`), hiện ở lớp nổi khi ô có focus (FormField.md). `null` khi ô không báo lỗi.
+ */
+function dongLoiCua(goc: ParentNode, idO: string): Element | null {
+  const o = goc.querySelector(`#${idO}`);
+  if (o?.getAttribute('aria-invalid') !== 'true') return null;
+  const ids = (o.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+  return (
+    ids
+      .map((id) => goc.querySelector(`#${CSS.escape(id)}`))
+      .find((e) => e?.getAttribute('data-status') === 'error') ?? null
+  );
+}
+
 interface PageTest {
   luuThongTin(): void;
   doiMatKhau(): void;
@@ -66,20 +82,20 @@ interface PageTest {
 }
 
 /**
- * `HoSoService` và `DoiMatKhauService` đều tắt toast (BO_QUA_TOAST_LOI) nên màn là nơi DUY NHẤT
+ * `HoSoService` và `DoiMatKhauService` đều tắt toast (MAN_TU_HIEN_LOI) nên màn là nơi DUY NHẤT
  * hiện lỗi hai form: 422 mà không có `fieldErrors` dùng được mà màn im lặng thì người dùng chỉ thấy
  * nút quay xong rồi thôi.
  */
 describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải HIỆN', () => {
   let fixture: ComponentFixture<HoSoPage>;
-  let service: jasmine.SpyObj<HoSoService>;
-  let doiMatKhau: jasmine.SpyObj<DoiMatKhauService>;
+  let service: Mocked<Pick<HoSoService, 'layHoSo' | 'capNhatHoSo'>>;
+  let doiMatKhau: Mocked<Pick<DoiMatKhauService, 'doiTuNguyen'>>;
   let page: PageTest;
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<HoSoService>('HoSoService', ['layHoSo', 'capNhatHoSo']);
-    service.layHoSo.and.returnValue(of(HO_SO));
-    doiMatKhau = jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiTuNguyen']);
+    service = { layHoSo: vi.fn(), capNhatHoSo: vi.fn() };
+    service.layHoSo.mockReturnValue(of(HO_SO));
+    doiMatKhau = { doiTuNguyen: vi.fn() };
     await TestBed.configureTestingModule({
       imports: [HoSoPage],
       providers: [
@@ -125,7 +141,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
   describe('form thông tin cá nhân', () => {
     for (const fieldErrors of [null, {}]) {
       it(`VALIDATION.FAILED với fieldErrors = ${JSON.stringify(fieldErrors)} → banner mang câu của mã`, async () => {
-        service.capNhatHoSo.and.returnValue(
+        service.capNhatHoSo.mockReturnValue(
           throwError(() => loiApi('CORE.VALIDATION.FAILED', fieldErrors)),
         );
 
@@ -139,7 +155,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
     // fe-ui-conventions.md §6.1/§6.2: mọi mã đi qua `applyFormFailure`, không lọc theo danh sách mã.
     it('mã NGOÀI danh sách cũ kèm fieldErrors khoá lạ → banner mang câu của MÃ CON, không phải mã gốc', async () => {
-      service.capNhatHoSo.and.returnValue(
+      service.capNhatHoSo.mockReturnValue(
         throwError(() =>
           loiApi('CORE.PROFILE.MA_NGOAI_DANH_SACH', {
             KhoaLa: [{ code: 'CORE.VALIDATION.REQUIRED', messageParams: null }],
@@ -155,14 +171,14 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
     // fe-ui-conventions.md §6.1: tên control trùng tên field của request, nên khoá `fieldErrors` của
     // profile.md §2 xuống đúng ô (Design/Screens/03 §Trạng thái, "kiểm tra dữ liệu"). Kiểm trên dòng
-    // lỗi đã vẽ (`<controlId>-error`, FormRow.md) — thứ người dùng thật sự thấy.
+    // dòng lỗi đã vẽ (`role="alert"` trong field chứa ô, FormField.md) — thứ người dùng thật sự thấy.
     for (const [khoaBE, controlId] of [
       ['FullName', 'ho-so-ho-ten'],
       ['PhoneNumber', 'ho-so-so-dien-thoai'],
       ['PreferredLanguage', 'ho-so-ngon-ngu'],
     ] as const) {
       it(`VALIDATION.FAILED kèm fieldErrors.${khoaBE} → dòng lỗi dưới ô #${controlId}, không banner`, async () => {
-        service.capNhatHoSo.and.returnValue(
+        service.capNhatHoSo.mockReturnValue(
           throwError(() =>
             loiApi('CORE.VALIDATION.FAILED', {
               [khoaBE]: [{ code: 'CORE.VALIDATION.MAX_LENGTH', messageParams: null }],
@@ -173,7 +189,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
         page.luuThongTin();
         await veLai();
 
-        const dongLoi = (fixture.nativeElement as HTMLElement).querySelector(`#${controlId}-error`);
+        const dongLoi = dongLoiCua(fixture.nativeElement as HTMLElement, controlId);
         expect(dongLoi?.textContent).toContain('loi.CORE.VALIDATION.MAX_LENGTH');
         expect(page.loiLuuThongTin()).toBeNull();
       });
@@ -181,7 +197,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
     // Đổi tên control không được đổi hình dạng request: khoá và cách đổi giá trị vẫn theo profile.md §2.
     it('payload giữ đúng hợp đồng: fullName · phoneNumber · preferredLanguage · version', async () => {
-      service.layHoSo.and.returnValue(
+      service.layHoSo.mockReturnValue(
         of({
           ...HO_SO,
           hoTen: 'Trần Bình',
@@ -192,11 +208,11 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
       );
       page.thuLaiTaiHoSo();
       await veLai();
-      service.capNhatHoSo.and.returnValue(of(HO_SO));
+      service.capNhatHoSo.mockReturnValue(of(HO_SO));
 
       page.luuThongTin();
 
-      expect(service.capNhatHoSo).toHaveBeenCalledOnceWith({
+      expect(service.capNhatHoSo).toHaveBeenCalledExactlyOnceWith({
         fullName: 'Trần Bình',
         phoneNumber: '0901 234 567',
         preferredLanguage: 'vi',
@@ -205,11 +221,11 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
     });
 
     it('payload: số điện thoại trống → null; ngôn ngữ "mặc định hệ thống" → null', async () => {
-      service.capNhatHoSo.and.returnValue(of(HO_SO));
+      service.capNhatHoSo.mockReturnValue(of(HO_SO));
 
       page.luuThongTin();
 
-      expect(service.capNhatHoSo).toHaveBeenCalledOnceWith({
+      expect(service.capNhatHoSo).toHaveBeenCalledExactlyOnceWith({
         fullName: 'Nguyễn An',
         phoneNumber: null,
         preferredLanguage: null,
@@ -218,7 +234,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
     });
 
     describe('số điện thoại — kiểm ở client theo khuôn của profile.md §2', () => {
-      /** Gõ vào ô thật (`app-input` đặt `id` lên `<input>` bên trong) — không phụ thuộc tên control. */
+      /** Gõ vào ô thật (`<input coreInput>` mang `id` tĩnh) — không phụ thuộc tên control. */
       function goSoDienThoai(giaTri: string): void {
         const o = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
           'input#ho-so-so-dien-thoai',
@@ -229,8 +245,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
       }
 
       function dongLoiSoDienThoai(): string | undefined {
-        return (fixture.nativeElement as HTMLElement).querySelector('#ho-so-so-dien-thoai-error')
-          ?.textContent;
+        return dongLoiCua(fixture.nativeElement as HTMLElement, 'ho-so-so-dien-thoai')?.textContent;
       }
 
       for (const [giaTri, ma] of [
@@ -238,7 +253,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
         ['012345678901234567890', 'CORE.CLIENT.VALIDATION_MAXLENGTH'],
       ] as const) {
         it(`"${giaTri}" sai khuôn → KHÔNG gửi, dòng lỗi dưới ô mang câu của ${ma}`, async () => {
-          service.capNhatHoSo.and.returnValue(of(HO_SO));
+          service.capNhatHoSo.mockReturnValue(of(HO_SO));
           goSoDienThoai(giaTri);
 
           page.luuThongTin();
@@ -252,14 +267,14 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
       // Chữ số, khoảng trắng, + - ( ); đúng 20 ký tự vẫn hợp lệ (trần tính cả khoảng trắng).
       for (const giaTri of ['+84 (028) 3822-1234', '01234567890123456789']) {
         it(`"${giaTri}" đúng khuôn → gửi, payload mang nguyên giá trị`, async () => {
-          service.capNhatHoSo.and.returnValue(of(HO_SO));
+          service.capNhatHoSo.mockReturnValue(of(HO_SO));
           goSoDienThoai(giaTri);
 
           page.luuThongTin();
           await veLai();
 
-          expect(service.capNhatHoSo).toHaveBeenCalledOnceWith(
-            jasmine.objectContaining({ phoneNumber: giaTri }),
+          expect(service.capNhatHoSo).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ phoneNumber: giaTri }),
           );
           expect(dongLoiSoDienThoai()).toBeUndefined();
         });
@@ -267,62 +282,62 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
       // Rỗng là "không đặt": payload gửi `null` (profile.md §2), nên ô rỗng phải hợp lệ.
       it('xoá trắng số đang có → hợp lệ, payload gửi null', async () => {
-        service.layHoSo.and.returnValue(of({ ...HO_SO, soDienThoai: '0901 234 567' }));
+        service.layHoSo.mockReturnValue(of({ ...HO_SO, soDienThoai: '0901 234 567' }));
         page.thuLaiTaiHoSo();
         await veLai();
-        service.capNhatHoSo.and.returnValue(of(HO_SO));
+        service.capNhatHoSo.mockReturnValue(of(HO_SO));
         goSoDienThoai('');
 
         page.luuThongTin();
         await veLai();
 
-        expect(service.capNhatHoSo).toHaveBeenCalledOnceWith(
-          jasmine.objectContaining({ phoneNumber: null }),
+        expect(service.capNhatHoSo).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ phoneNumber: null }),
         );
         expect(dongLoiSoDienThoai()).toBeUndefined();
       });
     });
 
     it('CONCURRENCY.CONFLICT → banner xung đột (Tải lại), KHÔNG banner lỗi', async () => {
-      service.capNhatHoSo.and.returnValue(
+      service.capNhatHoSo.mockReturnValue(
         throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT', null)),
       );
 
       page.luuThongTin();
       await veLai();
 
-      expect(page.xungDotDongThoi()).toBeTrue();
+      expect(page.xungDotDongThoi()).toBe(true);
       expect(page.loiLuuThongTin()).toBeNull();
     });
 
     // Design/Screens/03-ho-so-ca-nhan.md §Trạng thái, nhánh `PUT` 409: banner xung đột không còn lý do đứng sau lần "Tải lại" thành công.
     it('CONFLICT → "Tải lại" mà GET thành công → banner xung đột mất', async () => {
-      service.capNhatHoSo.and.returnValue(
+      service.capNhatHoSo.mockReturnValue(
         throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT', null)),
       );
       page.luuThongTin();
       await veLai();
-      expect(page.xungDotDongThoi()).toBeTrue();
+      expect(page.xungDotDongThoi()).toBe(true);
 
-      service.layHoSo.and.returnValue(of({ ...HO_SO, version: 'v-2' }));
+      service.layHoSo.mockReturnValue(of({ ...HO_SO, version: 'v-2' }));
       page.thuLaiTaiHoSo();
       await veLai();
 
-      expect(page.xungDotDongThoi()).toBeFalse();
+      expect(page.xungDotDongThoi()).toBe(false);
     });
 
     it('CONFLICT → "Tải lại" mà GET hỏng → banner xung đột còn', async () => {
-      service.capNhatHoSo.and.returnValue(
+      service.capNhatHoSo.mockReturnValue(
         throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT', null)),
       );
       page.luuThongTin();
       await veLai();
 
-      service.layHoSo.and.returnValue(throwError(() => loiApi('CORE.SOMETHING', null)));
+      service.layHoSo.mockReturnValue(throwError(() => loiApi('CORE.SOMETHING', null)));
       page.thuLaiTaiHoSo();
       await veLai();
 
-      expect(page.xungDotDongThoi()).toBeTrue();
+      expect(page.xungDotDongThoi()).toBe(true);
     });
   });
 
@@ -337,7 +352,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
     for (const fieldErrors of [null, {}]) {
       it(`CHANGE_PASSWORD_FAILED với fieldErrors = ${JSON.stringify(fieldErrors)} → banner mang câu của mã`, async () => {
-        doiMatKhau.doiTuNguyen.and.returnValue(
+        doiMatKhau.doiTuNguyen.mockReturnValue(
           throwError(() => loiApi('CORE.AUTH.CHANGE_PASSWORD_FAILED', fieldErrors)),
         );
 
@@ -351,7 +366,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
     // fe-ui-conventions.md §6.2: mã gốc không nói thay mã con.
     it('CHANGE_PASSWORD_FAILED chỉ có khoá lạ → banner mang câu của MÃ CON, không phải của mã gốc', async () => {
-      doiMatKhau.doiTuNguyen.and.returnValue(
+      doiMatKhau.doiTuNguyen.mockReturnValue(
         throwError(() =>
           loiApi('CORE.AUTH.CHANGE_PASSWORD_FAILED', {
             KhoaLa: [{ code: 'CORE.VALIDATION.REQUIRED', messageParams: null }],
@@ -368,7 +383,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
     // fe-ui-conventions.md §6.1/§6.2: mọi mã đi qua `applyFormFailure`, không lọc theo danh sách mã.
     it('mã NGOÀI danh sách cũ kèm fieldErrors khoá khớp (NewPassword) → lỗi vào ô, KHÔNG banner', async () => {
-      doiMatKhau.doiTuNguyen.and.returnValue(
+      doiMatKhau.doiTuNguyen.mockReturnValue(
         throwError(() =>
           loiApi('CORE.AUTH.MA_NGOAI_DANH_SACH', {
             NewPassword: [{ code: 'CORE.AUTH.PASSWORD_TOO_SHORT', messageParams: null }],
@@ -379,7 +394,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
       page.doiMatKhau();
       await veLai();
 
-      expect(page.formMatKhau.controls.newPassword.errors?.['server']).toEqual([
+      expect(page.formMatKhau.controls.newPassword.errors?.['server']).toStrictEqual([
         'loi.CORE.AUTH.PASSWORD_TOO_SHORT',
       ]);
       expect(page.loiDoiMatKhau()).toBeNull();
@@ -388,7 +403,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
     // Cùng phép thử §6.1 như form thông tin, với phản hồi mẫu của auth.md §6: PASSWORD_MISMATCH ở
     // khoá CurrentPassword, hai mã chính sách ở NewPassword — mỗi ô hiện mã đầu của nó.
     it('CHANGE_PASSWORD_FAILED theo mẫu auth.md §6 → dòng lỗi dưới ô mật khẩu hiện tại và ô mật khẩu mới, không banner', async () => {
-      doiMatKhau.doiTuNguyen.and.returnValue(
+      doiMatKhau.doiTuNguyen.mockReturnValue(
         throwError(() =>
           loiApi('CORE.AUTH.CHANGE_PASSWORD_FAILED', {
             CurrentPassword: [{ code: 'CORE.AUTH.PASSWORD_MISMATCH', messageParams: null }],
@@ -404,21 +419,21 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
       await veLai();
 
       const goc = fixture.nativeElement as HTMLElement;
-      expect(goc.querySelector('#ho-so-mat-khau-hien-tai-error')?.textContent).toContain(
+      expect(dongLoiCua(goc, 'ho-so-mat-khau-hien-tai')?.textContent).toContain(
         'loi.CORE.AUTH.PASSWORD_MISMATCH',
       );
-      expect(goc.querySelector('#ho-so-mat-khau-moi-error')?.textContent).toContain(
+      expect(dongLoiCua(goc, 'ho-so-mat-khau-moi')?.textContent).toContain(
         'loi.CORE.AUTH.PASSWORD_TOO_SHORT',
       );
       expect(page.loiDoiMatKhau()).toBeNull();
     });
 
     it('payload giữ đúng hợp đồng auth.md §6: currentPassword · newPassword, không gửi ô nhập lại', () => {
-      doiMatKhau.doiTuNguyen.and.returnValue(of(undefined));
+      doiMatKhau.doiTuNguyen.mockReturnValue(of(undefined));
 
       page.doiMatKhau();
 
-      expect(doiMatKhau.doiTuNguyen).toHaveBeenCalledOnceWith({
+      expect(doiMatKhau.doiTuNguyen).toHaveBeenCalledExactlyOnceWith({
         currentPassword: 'cu',
         newPassword: 'moi',
       });
@@ -447,9 +462,10 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
     }
 
     function loiNhapLai(): string | undefined {
-      return (fixture.nativeElement as HTMLElement)
-        .querySelector('#ho-so-mat-khau-nhap-lai-error')
-        ?.textContent?.trim();
+      return dongLoiCua(
+        fixture.nativeElement as HTMLElement,
+        'ho-so-mat-khau-nhap-lai',
+      )?.textContent?.trim();
     }
 
     it('nhập lại khác mật khẩu mới → lỗi không khớp dưới ô nhập lại, viền lỗi ở ô đó; bấm Đổi không gửi', async () => {
@@ -471,7 +487,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
     });
 
     it('sửa ô mật khẩu mới cho khớp → lỗi không khớp biến mất; bấm Đổi thì gửi', async () => {
-      doiMatKhau.doiTuNguyen.and.returnValue(of(undefined));
+      doiMatKhau.doiTuNguyen.mockReturnValue(of(undefined));
       go('ho-so-mat-khau-hien-tai', 'cu');
       go('ho-so-mat-khau-moi', 'Moi-12345');
       go('ho-so-mat-khau-nhap-lai', 'Moi-54321');
@@ -484,7 +500,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
       expect(loiNhapLai()).toBeUndefined();
 
       page.doiMatKhau();
-      expect(doiMatKhau.doiTuNguyen).toHaveBeenCalledOnceWith({
+      expect(doiMatKhau.doiTuNguyen).toHaveBeenCalledExactlyOnceWith({
         currentPassword: 'cu',
         newPassword: 'Moi-54321',
       });
@@ -514,13 +530,13 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
   // fe-api-client.md §6.1: lượt ĐỌC của màn chết cùng màn — rời màn thì request đang chạy bị huỷ.
   it('rời màn khi GET hồ sơ đang chạy → request bị huỷ, không sống quá màn', () => {
     const nguon = new Subject<HoSo>();
-    service.layHoSo.and.returnValue(nguon);
+    service.layHoSo.mockReturnValue(nguon);
     page.thuLaiTaiHoSo();
-    expect(nguon.observed).toBeTrue();
+    expect(nguon.observed).toBe(true);
 
     fixture.destroy();
 
-    expect(nguon.observed).toBeFalse();
+    expect(nguon.observed).toBe(false);
   });
 
   // Design/Screens/03 §Trạng thái, "kiểm tra dữ liệu": bấm gửi khi còn lỗi → focus về ô lỗi đầu tiên
@@ -543,7 +559,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
     }
 
     it('Lưu khi số điện thoại sai khuôn → focus về ô số điện thoại, không gửi', async () => {
-      service.capNhatHoSo.and.returnValue(of(HO_SO));
+      service.capNhatHoSo.mockReturnValue(of(HO_SO));
       go('ho-so-so-dien-thoai', '0912 abc 678');
       boFocus();
 
@@ -556,13 +572,13 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
     it('Đổi mật khẩu khi thiếu ô → focus về ô thiếu đầu tiên CỦA FORM MẬT KHẨU, dù form thông tin đang có ô sai phía trên', async () => {
       // Form thông tin để lại một ô sai ĐÃ vẽ `aria-invalid` — đứng trước form mật khẩu trên trang.
-      service.capNhatHoSo.and.returnValue(of(HO_SO));
+      service.capNhatHoSo.mockReturnValue(of(HO_SO));
       go('ho-so-so-dien-thoai', '0912 abc 678');
       page.luuThongTin();
       await veLai();
       expect(o('ho-so-so-dien-thoai')?.getAttribute('aria-invalid')).toBe('true');
 
-      doiMatKhau.doiTuNguyen.and.returnValue(of(undefined));
+      doiMatKhau.doiTuNguyen.mockReturnValue(of(undefined));
       page.formMatKhau.setValue({ currentPassword: 'cu', newPassword: '', confirmNewPassword: '' });
       boFocus();
 
@@ -577,7 +593,7 @@ describe('HoSoPage — lỗi 422 không gắn được vào ô nào vẫn phải
 
 /**
  * fe-ui-conventions.md §6.2 — hộp xác nhận từ bỏ cờ đặc quyền không có form: banner `danger` trong
- * `ConfirmDialog` (Design/Screens/03 §Trạng thái, "Từ bỏ cờ hỏng") lấy câu từ `fieldErrorsText`, page
+ * hộp xác nhận `core-dialog-confirm` (Design/Screens/03 §Trạng thái, "Từ bỏ cờ hỏng") lấy câu từ `fieldErrorsText`, page
  * không tự chọn câu của mã gốc. profile.md §3 không khai `fieldErrors` cho lệnh này, nên ca mã con ở
  * đây ghim LUẬT của khu lỗi chung, không phải một ca hợp đồng; ca không `fieldErrors` là đường đi thật.
  */
@@ -603,12 +619,12 @@ describe('HoSoPage — câu của banner lỗi trong hộp từ bỏ cờ đặc
     moHopXacNhanTuBo(): void;
     xacNhanTuBoCoDacQuyen(): void;
   }
-  let service: jasmine.SpyObj<HoSoService>;
+  let service: Mocked<Pick<HoSoService, 'layHoSo' | 'tuBoCoDacQuyen'>>;
   let fixture: ComponentFixture<HoSoPage>;
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<HoSoService>('HoSoService', ['layHoSo', 'tuBoCoDacQuyen']);
-    service.layHoSo.and.returnValue(of({ ...HO_SO, coDacQuyen: true }));
+    service = { layHoSo: vi.fn(), tuBoCoDacQuyen: vi.fn() };
+    service.layHoSo.mockReturnValue(of({ ...HO_SO, coDacQuyen: true }));
     await TestBed.configureTestingModule({
       imports: [HoSoPage],
       providers: [
@@ -616,7 +632,7 @@ describe('HoSoPage — câu của banner lỗi trong hộp từ bỏ cờ đặc
         { provide: HoSoService, useValue: service },
         {
           provide: DoiMatKhauService,
-          useValue: jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiTuNguyen']),
+          useValue: { doiTuNguyen: vi.fn() },
         },
         { provide: AuthService, useValue: { lamMoiPhien: () => Promise.resolve() } },
         {
@@ -646,17 +662,22 @@ describe('HoSoPage — câu của banner lỗi trong hộp từ bỏ cờ đặc
     await fixture.whenStable();
   });
 
-  /** Xác nhận từ bỏ với lỗi cho trước, rồi đọc thân banner trong `ConfirmDialog` — thứ người dùng thấy. */
+  /** Xác nhận từ bỏ với lỗi cho trước, rồi đọc thân banner trong hộp xác nhận — thứ người dùng thấy. */
   async function tuBoHong(loi: ApiFailureError): Promise<string | undefined> {
-    service.tuBoCoDacQuyen.and.returnValue(throwError(() => loi));
+    service.tuBoCoDacQuyen.mockReturnValue(throwError(() => loi));
     const page = fixture.componentInstance as unknown as TuBoTest;
     page.moHopXacNhanTuBo();
     page.xacNhanTuBoCoDacQuyen();
     fixture.detectChanges();
     await fixture.whenStable();
-    return (fixture.nativeElement as HTMLElement)
-      .querySelector('app-confirm-dialog .notice-banner__than')
-      ?.textContent?.trim();
+    // Hộp xác nhận dựng ở lớp phủ, ngoài cây của màn.
+    const tim = (): Element | null =>
+      document.querySelector('[role="alertdialog"] .core-dialog__error-text');
+    for (let i = 0; i < 100 && !tim(); i++) {
+      await new Promise((xong) => setTimeout(xong, 20));
+      fixture.detectChanges();
+    }
+    return tim()?.textContent?.trim();
   }
 
   it('fieldErrors mang mã con → banner trong hộp hiện câu của MÃ CON, không phải câu mã gốc', async () => {
@@ -687,7 +708,7 @@ describe('HoSoPage — câu của banner lỗi trong hộp từ bỏ cờ đặc
 describe('HoSoPage — từ bỏ cờ hỏng với PERMISSION_BYPASS_NOT_HELD: đóng hộp xong gọi lại GET hồ sơ', () => {
   const NOT_HELD = 'CORE.PROFILE.PERMISSION_BYPASS_NOT_HELD';
 
-  let service: jasmine.SpyObj<HoSoService>;
+  let service: Mocked<Pick<HoSoService, 'layHoSo' | 'tuBoCoDacQuyen'>>;
   let fixture: ComponentFixture<HoSoPage>;
 
   interface TuBoTest {
@@ -696,9 +717,11 @@ describe('HoSoPage — từ bỏ cờ hỏng với PERMISSION_BYPASS_NOT_HELD: �
   }
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<HoSoService>('HoSoService', ['layHoSo', 'tuBoCoDacQuyen']);
+    service = { layHoSo: vi.fn(), tuBoCoDacQuyen: vi.fn() };
     // Lần GET đầu: còn cờ. Mọi lần GET sau: máy chủ nói đã hết cờ.
-    service.layHoSo.and.returnValues(of({ ...HO_SO, coDacQuyen: true }), of(HO_SO));
+    service.layHoSo
+      .mockReturnValueOnce(of({ ...HO_SO, coDacQuyen: true }))
+      .mockReturnValueOnce(of(HO_SO));
     await TestBed.configureTestingModule({
       imports: [HoSoPage],
       providers: [
@@ -706,7 +729,7 @@ describe('HoSoPage — từ bỏ cờ hỏng với PERMISSION_BYPASS_NOT_HELD: �
         { provide: HoSoService, useValue: service },
         {
           provide: DoiMatKhauService,
-          useValue: jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiTuNguyen']),
+          useValue: { doiTuNguyen: vi.fn() },
         },
         { provide: AuthService, useValue: { lamMoiPhien: () => Promise.resolve() } },
         {
@@ -751,15 +774,15 @@ describe('HoSoPage — từ bỏ cờ hỏng với PERMISSION_BYPASS_NOT_HELD: �
     page.moHopXacNhanTuBo();
     await veLai();
     for (const l of loi) {
-      service.tuBoCoDacQuyen.and.returnValue(throwError(() => l));
+      service.tuBoCoDacQuyen.mockReturnValue(throwError(() => l));
       page.xacNhanTuBoCoDacQuyen();
       await veLai();
     }
   }
 
   async function bamHuyTrongHop(): Promise<void> {
-    const nutHuy = trang().querySelector<HTMLButtonElement>(
-      '.confirm-dialog__hanh-dong app-button button',
+    const nutHuy = document.querySelector<HTMLButtonElement>(
+      '[role="alertdialog"] button[data-autofocus]',
     );
     if (!nutHuy) throw new Error('Không thấy nút Huỷ của hộp xác nhận');
     nutHuy.click();
@@ -771,14 +794,14 @@ describe('HoSoPage — từ bỏ cờ hỏng với PERMISSION_BYPASS_NOT_HELD: �
 
     await tuBoHong(loiApi(NOT_HELD, null));
 
-    expect(trang().querySelector('app-confirm-dialog .notice-banner__than')?.textContent).toContain(
-      `msg:${NOT_HELD}`,
-    );
-    expect(service.layHoSo).withContext('hộp còn mở thì chưa tải lại').toHaveBeenCalledTimes(1);
+    expect(
+      document.querySelector('[role="alertdialog"] .core-dialog__error-text')?.textContent,
+    ).toContain(`msg:${NOT_HELD}`);
+    expect(service.layHoSo, 'hộp còn mở thì chưa tải lại').toHaveBeenCalledTimes(1);
 
     await bamHuyTrongHop();
 
-    expect(trang().querySelector('[role="alertdialog"]')).withContext('hộp đã đóng').toBeNull();
+    expect(document.querySelector('[role="alertdialog"]'), 'hộp đã đóng').toBeNull();
     expect(service.layHoSo).toHaveBeenCalledTimes(2);
     expect(trang().textContent).not.toContain('hoSo.coDacQuyen.nhac.tieuDe');
     expect(trang().textContent).not.toContain('hoSo.coDacQuyen.tieuDe');
@@ -819,7 +842,7 @@ describe('HoSoPage — từ bỏ cờ hỏng với PERMISSION_BYPASS_NOT_HELD: �
 
 /**
  * Lớp lỗi xuyên suốt (5xx, 403 `CORE.AUTH.*` trừ `PASSWORD_CHANGE_REQUIRED`) qua ĐƯỜNG THẬT:
- * `HoSoService` thật (request mang BO_QUA_TOAST_LOI) → `errorInterceptor` thật → page. Interceptor
+ * `HoSoService` thật (request mang MAN_TU_HIEN_LOI) → `errorInterceptor` thật → page. Interceptor
  * toast kèm `traceId`; banner của form KHÔNG hiện gì — không hiện hai lần.
  */
 describe('HoSoPage — 500 khi lưu thông tin: toast kèm traceId, banner của form không hiện gì', () => {
@@ -832,6 +855,8 @@ describe('HoSoPage — 500 khi lưu thông tin: toast kèm traceId, banner của
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(withInterceptors([errorInterceptor])),
+        // Lỗi tầng core/ đi cổng BEN_HIEN_LOI (ADR-0142) — spec ghi lại, không mở hộp.
+        provideBenHienLoiGhiLai(),
         provideHttpClientTesting(),
         { provide: SessionExpiryHandler, useValue: { handle: () => undefined } },
         { provide: XsrfTokenStore, useValue: { token: () => null, lamMoi: () => of('t') } },
@@ -841,7 +866,7 @@ describe('HoSoPage — 500 khi lưu thông tin: toast kèm traceId, banner của
         },
         {
           provide: DoiMatKhauService,
-          useValue: jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiTuNguyen']),
+          useValue: { doiTuNguyen: vi.fn() },
         },
         {
           provide: CORE_I18N,
@@ -910,9 +935,10 @@ describe('HoSoPage — 500 khi lưu thông tin: toast kèm traceId, banner của
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const toast = TestBed.inject(ToastService).latest();
-    expect(toast?.severity).toBe('error');
-    expect(toast?.traceId).toBe('trace-500');
+    // Hộp lỗi (tone danger) của lớp xuyên suốt — bản hiện thực thật: hien-loi-bang-hop.service.spec.ts.
+    const loi = TestBed.inject(BenHienLoiGhiLai).daHien.at(-1);
+    expect(loi?.ma).toBe('CORE.SYSTEM.UNEXPECTED');
+    expect(loi?.traceId).toBe('trace-500');
     expect(page.loiLuuThongTin()).toBeNull();
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
       'msg:CORE.SYSTEM.UNEXPECTED',
@@ -937,7 +963,7 @@ describe('HoSoPage — từ bỏ cờ: làm mới phiên (me) VÀ nạp lại me
     email: 'an@b.vn',
     fullName: 'Nguyễn An',
     roles: [],
-    permissions: ['core.permission.write'],
+    permissions: ['core.role.grant'],
     mustChangePassword: false,
     isSystemOperator: false,
     sessionMinutes: 30,
@@ -974,11 +1000,13 @@ describe('HoSoPage — từ bỏ cờ: làm mới phiên (me) VÀ nạp lại me
         provideZonelessChangeDetection(),
         provideRouter([]),
         provideHttpClient(withInterceptors([errorInterceptor])),
+        // Lỗi tầng core/ đi cổng BEN_HIEN_LOI (ADR-0142) — spec ghi lại, không mở hộp.
+        provideBenHienLoiGhiLai(),
         provideHttpClientTesting(),
         { provide: SessionExpiryHandler, useValue: { handle: () => undefined } },
         {
           provide: DoiMatKhauService,
-          useValue: jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiTuNguyen']),
+          useValue: { doiTuNguyen: vi.fn() },
         },
         {
           provide: CORE_I18N,
@@ -1035,8 +1063,8 @@ describe('HoSoPage — từ bỏ cờ: làm mới phiên (me) VÀ nạp lại me
   }
 
   async function bamHuyTrongHop(): Promise<void> {
-    const nutHuy = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      '.confirm-dialog__hanh-dong app-button button',
+    const nutHuy = document.querySelector<HTMLButtonElement>(
+      '[role="alertdialog"] button[data-autofocus]',
     );
     if (!nutHuy) throw new Error('Không thấy nút Huỷ của hộp xác nhận');
     nutHuy.click();
@@ -1075,9 +1103,7 @@ describe('HoSoPage — từ bỏ cờ: làm mới phiên (me) VÀ nạp lại me
     );
     await veLai();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alertdialog"]'))
-      .withContext('hộp còn mở')
-      .not.toBeNull();
+    expect(document.querySelector('[role="alertdialog"]'), 'hộp còn mở').not.toBeNull();
     httpMock.expectOne(URL_ME).flush(ok({ ...PHIEN, permissions: [] }));
     expect(soLanNapMenu()).toBe(1);
     httpMock.expectNone({ method: 'GET', url: '/core/profile' });
@@ -1106,15 +1132,15 @@ describe('HoSoPage — từ bỏ cờ: làm mới phiên (me) VÀ nạp lại me
 /** Dựng `HoSoPage` với service giả; `layHoSo` trả `nguon`. Dùng cho hai khối dưới. */
 async function dungHoSo(nguon: Observable<HoSo>): Promise<{
   fixture: ComponentFixture<HoSoPage>;
-  service: jasmine.SpyObj<HoSoService>;
+  service: Mocked<Pick<HoSoService, 'layHoSo' | 'capNhatHoSo' | 'tuBoCoDacQuyen'>>;
   veLai: () => Promise<void>;
 }> {
-  const service = jasmine.createSpyObj<HoSoService>('HoSoService', [
-    'layHoSo',
-    'capNhatHoSo',
-    'tuBoCoDacQuyen',
-  ]);
-  service.layHoSo.and.returnValue(nguon);
+  const service: Mocked<Pick<HoSoService, 'layHoSo' | 'capNhatHoSo' | 'tuBoCoDacQuyen'>> = {
+    layHoSo: vi.fn(),
+    capNhatHoSo: vi.fn(),
+    tuBoCoDacQuyen: vi.fn(),
+  };
+  service.layHoSo.mockReturnValue(nguon);
   await TestBed.configureTestingModule({
     imports: [HoSoPage],
     providers: [
@@ -1122,7 +1148,7 @@ async function dungHoSo(nguon: Observable<HoSo>): Promise<{
       { provide: HoSoService, useValue: service },
       {
         provide: DoiMatKhauService,
-        useValue: jasmine.createSpyObj<DoiMatKhauService>('DoiMatKhauService', ['doiTuNguyen']),
+        useValue: { doiTuNguyen: vi.fn() },
       },
       { provide: AuthService, useValue: { lamMoiPhien: () => Promise.resolve() } },
       {
@@ -1159,7 +1185,7 @@ async function dungHoSo(nguon: Observable<HoSo>): Promise<{
 }
 
 /**
- * Design/Screens/03-ho-so-ca-nhan.md §Trạng thái "lỗi": `GET` hỏng → `NoticeBanner` `danger` + Thử
+ * Design/Screens/03-ho-so-ca-nhan.md §Trạng thái "lỗi": `GET` hỏng → `Card` `state="error"` + Thử
  * lại; tiêu đề `hoSo.loi.taiThatBai` luôn có; thân là câu `dichLoiChoMan` — lớp lỗi xuyên suốt thì
  * không thân (chi tiết và `traceId` ở toast; không viết "xem thông báo").
  */
@@ -1176,38 +1202,38 @@ describe('HoSoPage — tải hồ sơ hỏng: khung lỗi giữ nguyên, thân t
     );
   }
 
-  function bannerLoiTai(fixture: ComponentFixture<HoSoPage>): HTMLElement | null {
-    return (fixture.nativeElement as HTMLElement).querySelector('app-card .notice-banner--danger');
+  function theLoiTai(fixture: ComponentFixture<HoSoPage>): HTMLElement | null {
+    return (fixture.nativeElement as HTMLElement).querySelector('core-card[data-state="error"]');
+  }
+
+  function cauLoi(fixture: ComponentFixture<HoSoPage>): string {
+    return (
+      theLoiTai(fixture)?.querySelector('.core-card__message')?.textContent?.trim() ?? '<không thẻ lỗi>'
+    );
   }
 
   it('lớp xuyên suốt (500) → tiêu đề có, KHÔNG thân, nút Thử lại còn', async () => {
     const { fixture } = await dungHoSo(throwError(() => loiTai('CORE.SYSTEM.UNEXPECTED', 500)));
 
-    const banner = bannerLoiTai(fixture);
-    expect(banner?.querySelector('.notice-banner__tieu-de')?.textContent?.trim()).toBe(
-      'hoSo.loi.taiThatBai',
+    expect(cauLoi(fixture)).toBe('hoSo.loi.taiThatBai');
+    expect(cauLoi(fixture)).not.toContain('msg:');
+    expect(cauLoi(fixture)).not.toContain('loi.CORE');
+    expect(theLoiTai(fixture)?.querySelector('button[coreButton]')?.textContent?.trim()).toBe(
+      'chung.thuLai',
     );
-    const than = banner?.querySelector('.notice-banner__than')?.textContent ?? '';
-    expect(than).not.toContain('msg:');
-    expect(than).not.toContain('loi.CORE');
-    expect(banner?.querySelector('app-button')?.textContent?.trim()).toBe('chung.thuLai');
   });
 
   it('5xx không envelope (503) → cũng không thân — không phải câu mất kết nối', async () => {
     const { fixture } = await dungHoSo(throwError(() => new ApiFailureError(null, 503)));
 
-    const than =
-      bannerLoiTai(fixture)?.querySelector('.notice-banner__than')?.textContent ?? '<không banner>';
-    expect(than).not.toContain('loi.CORE.CLIENT.NO_CONNECTION');
-    expect(bannerLoiTai(fixture)?.querySelector('.notice-banner__tieu-de')).not.toBeNull();
+    expect(cauLoi(fixture)).not.toContain('loi.CORE.CLIENT.NO_CONNECTION');
+    expect(cauLoi(fixture)).toContain('hoSo.loi.taiThatBai');
   });
 
   it('lỗi ngoài lớp (mất kết nối, status 0) → thân là câu mất kết nối', async () => {
     const { fixture } = await dungHoSo(throwError(() => new ApiFailureError(null, 0)));
 
-    expect(bannerLoiTai(fixture)?.querySelector('.notice-banner__than')?.textContent).toContain(
-      'loi.CORE.CLIENT.NO_CONNECTION',
-    );
+    expect(cauLoi(fixture)).toContain('loi.CORE.CLIENT.NO_CONNECTION');
   });
 });
 
@@ -1227,7 +1253,7 @@ describe('HoSoPage — "còn thay đổi chưa lưu" so giá trị, không so c�
   });
 
   function go(id: string, giaTri: string): void {
-    // `app-input` giữ `id` ở CẢ thẻ host lẫn phần tử nhập bên trong — chọn đúng phần tử nhập.
+    // `id` tĩnh nằm thẳng trên phần tử nhập (`<input coreInput>`, `<select coreInput>`).
     const el = (fixture.nativeElement as HTMLElement).querySelector<
       HTMLInputElement | HTMLSelectElement
     >(`input#${id}, select#${id}`);
@@ -1237,39 +1263,39 @@ describe('HoSoPage — "còn thay đổi chưa lưu" so giá trị, không so c�
   }
 
   it('điểm xuất phát: vừa nạp xong → không có thay đổi', () => {
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
   });
 
   it('gõ họ tên khác → có thay đổi; gõ trả về đúng tên đã nạp → KHÔNG còn thay đổi', async () => {
     go('ho-so-ho-ten', 'Tên khác');
     await veLai();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
 
     go('ho-so-ho-ten', HO_SO.hoTen);
     await veLai();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
   });
 
   it('số điện thoại và ngôn ngữ đổi rồi trả về → KHÔNG còn thay đổi', async () => {
     go('ho-so-so-dien-thoai', '0999');
     go('ho-so-ngon-ngu', 'vi');
     await veLai();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
 
     go('ho-so-so-dien-thoai', '0912');
     go('ho-so-ngon-ngu', '__mac-dinh__');
     await veLai();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
   });
 
   it('form mật khẩu: gõ một ô → có thay đổi; xoá trắng lại → KHÔNG còn thay đổi', async () => {
     go('ho-so-mat-khau-hien-tai', 'abc');
     await veLai();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
 
     go('ho-so-mat-khau-hien-tai', '');
     await veLai();
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
   });
 });
 
@@ -1291,7 +1317,7 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
   const SO_GO_DO = '0912 345 678';
 
   let fixture: ComponentFixture<HoSoPage>;
-  let service: jasmine.SpyObj<HoSoService>;
+  let service: Mocked<Pick<HoSoService, 'layHoSo' | 'capNhatHoSo' | 'tuBoCoDacQuyen'>>;
   let veLai: () => Promise<void>;
   let thayDoi: UnsavedChangesService;
   let page: TuBoTest;
@@ -1318,8 +1344,8 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
   }
 
   async function tuBoThanhCong(hoSoSauTuBo: HoSo): Promise<void> {
-    service.tuBoCoDacQuyen.and.returnValue(of(undefined));
-    service.layHoSo.and.returnValue(of(hoSoSauTuBo));
+    service.tuBoCoDacQuyen.mockReturnValue(of(undefined));
+    service.layHoSo.mockReturnValue(of(hoSoSauTuBo));
     page.moHopXacNhanTuBo();
     await veLai();
     page.xacNhanTuBoCoDacQuyen();
@@ -1328,20 +1354,21 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
 
   it('từ bỏ thành công → số gõ dở còn nguyên trên ô, guard vẫn thấy thay đổi; Lưu gửi version MỚI', async () => {
     await goSoDienThoai(SO_GO_DO);
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
 
     await tuBoThanhCong({ ...HO_SO, coDacQuyen: false, version: 'v-2' });
 
-    expect(service.layHoSo).withContext('GET lại để lấy version mới').toHaveBeenCalledTimes(2);
-    expect(oSoDienThoai().value).withContext('giá trị gõ dở còn nguyên').toBe(SO_GO_DO);
-    expect(thayDoi.coThayDoiChuaLuu()).withContext('guard vẫn thấy thay đổi').toBeTrue();
-    expect((fixture.nativeElement as HTMLElement).textContent)
-      .withContext('cờ vẫn nạp theo GET: banner nhắc biến mất')
-      .not.toContain('hoSo.coDacQuyen.nhac.tieuDe');
+    expect(service.layHoSo, 'GET lại để lấy version mới').toHaveBeenCalledTimes(2);
+    expect(oSoDienThoai().value, 'giá trị gõ dở còn nguyên').toBe(SO_GO_DO);
+    expect(thayDoi.coThayDoiChuaLuu(), 'guard vẫn thấy thay đổi').toBe(true);
+    expect(
+      (fixture.nativeElement as HTMLElement).textContent,
+      'cờ vẫn nạp theo GET: banner nhắc biến mất',
+    ).not.toContain('hoSo.coDacQuyen.nhac.tieuDe');
 
-    service.capNhatHoSo.and.returnValue(of(HO_SO));
+    service.capNhatHoSo.mockReturnValue(of(HO_SO));
     page.luuThongTin();
-    expect(service.capNhatHoSo).toHaveBeenCalledOnceWith({
+    expect(service.capNhatHoSo).toHaveBeenCalledExactlyOnceWith({
       fullName: HO_SO.hoTen,
       phoneNumber: SO_GO_DO,
       preferredLanguage: null,
@@ -1351,10 +1378,10 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
 
   it('NOT_HELD → đóng hộp → GET lại: số gõ dở còn nguyên, guard vẫn thấy thay đổi', async () => {
     await goSoDienThoai(SO_GO_DO);
-    service.tuBoCoDacQuyen.and.returnValue(
+    service.tuBoCoDacQuyen.mockReturnValue(
       throwError(() => loiApi('CORE.PROFILE.PERMISSION_BYPASS_NOT_HELD', null)),
     );
-    service.layHoSo.and.returnValue(of({ ...HO_SO, coDacQuyen: false, version: 'v-2' }));
+    service.layHoSo.mockReturnValue(of({ ...HO_SO, coDacQuyen: false, version: 'v-2' }));
     page.moHopXacNhanTuBo();
     await veLai();
     page.xacNhanTuBoCoDacQuyen();
@@ -1364,7 +1391,7 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
 
     expect(service.layHoSo).toHaveBeenCalledTimes(2);
     expect(oSoDienThoai().value).toBe(SO_GO_DO);
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
   });
 
   // Design/Screens/03 "Thao tác xong", dòng "Từ bỏ cờ": gỡ banner nhắc và Card cờ NGAY khi POST 200 —
@@ -1372,17 +1399,15 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
   it('POST từ bỏ 200 rồi GET hồ sơ hỏng → banner nhắc và Card cờ đã gỡ', async () => {
     const goc = fixture.nativeElement as HTMLElement;
     expect(goc.textContent).toContain('hoSo.coDacQuyen.nhac.tieuDe');
-    service.tuBoCoDacQuyen.and.returnValue(of(undefined));
-    service.layHoSo.and.returnValue(throwError(() => new ApiFailureError(null, 0)));
+    service.tuBoCoDacQuyen.mockReturnValue(of(undefined));
+    service.layHoSo.mockReturnValue(throwError(() => new ApiFailureError(null, 0)));
 
     page.moHopXacNhanTuBo();
     await veLai();
     page.xacNhanTuBoCoDacQuyen();
     await veLai();
 
-    expect(goc.querySelector('app-card .notice-banner--danger'))
-      .withContext('GET hỏng thật')
-      .not.toBeNull();
+    expect(goc.querySelector('core-card[data-state="error"]'), 'GET hỏng thật').not.toBeNull();
     expect(goc.textContent).not.toContain('hoSo.coDacQuyen.nhac.tieuDe');
     expect(goc.textContent).not.toContain('hoSo.coDacQuyen.tieuDe');
   });
@@ -1391,7 +1416,7 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
     await tuBoThanhCong({ ...HO_SO, soDienThoai: '0909', coDacQuyen: false, version: 'v-2' });
 
     expect(oSoDienThoai().value).toBe('0909');
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
   });
 
   it('đang dở mà máy chủ đã đổi một trường sửa được (thao tác khác) → giữ gõ dở, KHÔNG nhận version mới: Lưu để máy chủ trả 409 thay vì ghi đè im lặng', async () => {
@@ -1405,29 +1430,29 @@ describe('HoSoPage — từ bỏ cờ khi form thông tin đang gõ dở', () =>
     });
 
     expect(oSoDienThoai().value).toBe(SO_GO_DO);
-    expect(thayDoi.coThayDoiChuaLuu()).toBeTrue();
-    service.capNhatHoSo.and.returnValue(of(HO_SO));
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(true);
+    service.capNhatHoSo.mockReturnValue(of(HO_SO));
     page.luuThongTin();
-    expect(service.capNhatHoSo).toHaveBeenCalledOnceWith(
-      jasmine.objectContaining({ fullName: HO_SO.hoTen, version: 'v-1' }),
+    expect(service.capNhatHoSo).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ fullName: HO_SO.hoTen, version: 'v-1' }),
     );
   });
 
   it('PUT 409 rồi "Tải lại" → form nạp giá trị mới dù đang dở (Screens/03 §Trạng thái, PUT 409)', async () => {
     await goSoDienThoai(SO_GO_DO);
-    service.capNhatHoSo.and.returnValue(
+    service.capNhatHoSo.mockReturnValue(
       throwError(() => loiApi('CORE.CONCURRENCY.CONFLICT', null)),
     );
     page.luuThongTin();
     await veLai();
 
-    service.layHoSo.and.returnValue(
+    service.layHoSo.mockReturnValue(
       of({ ...HO_SO, hoTen: 'Tên mới', coDacQuyen: true, version: 'v-2' }),
     );
     page.thuLaiTaiHoSo();
     await veLai();
 
     expect(oSoDienThoai().value).toBe('');
-    expect(thayDoi.coThayDoiChuaLuu()).toBeFalse();
+    expect(thayDoi.coThayDoiChuaLuu()).toBe(false);
   });
 });

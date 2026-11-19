@@ -18,8 +18,13 @@ public sealed record UserListItemDto(
     bool LockedByAdmin,
     bool MustChangePassword,
     DateTimeOffset? CreatedAt,
-    string Version);
+    string Version,
+    // Tài khoản mang cờ has_permission_bypass — quản trị đơn vị, toàn quyền: FE hiện "Toàn quyền" thay ô vai trò và ẩn các thao tác
+    // luật 4–6 chặn (docs/contracts/users.md §3, §4, §7). Mặc định false để chỗ dựng DTO không quan tâm cờ không phải sửa.
+    bool HasPermissionBypass = false);
 
+// Ids: chỉ các tài khoản này (xuất theo dòng đã chọn — ADR-0154 quyết định 10). Null hay rỗng = không lọc theo id. Id không
+// khớp tài khoản đọc được — không có, đã xoá, đơn vị khác — đơn giản là không có trong kết quả.
 public sealed record UserSearchCriteria(
     int Page,
     int PageSize,
@@ -27,7 +32,8 @@ public sealed record UserSearchCriteria(
     bool SortDescending,
     string? SearchText,
     Guid? RoleId,
-    string? Status);
+    string? Status,
+    IReadOnlyCollection<Guid>? Ids = null);
 
 public interface IUserQueryService
 {

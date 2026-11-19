@@ -1,0 +1,41 @@
+// Mặc định của token tầng component `form-field` (fe-ui-conventions.md §3.7; Design/Components/FormField.md mục *Token
+// dùng*). Chỉ biến Sass, không phát CSS. Khung ô là định nghĩa duy nhất của khung ô nhập trong Core.
+
+$label-text: var(--core-form-field-label-text, var(--core-color-text-label));
+$hint-text: var(--core-form-field-hint-text, var(--core-color-text-subtle));
+$counter-text: var(--core-form-field-counter-text, var(--core-color-text-subtle));
+$required-text: var(--core-form-field-required-text, var(--core-color-text-required));
+$control-text: var(--core-form-field-control-text, var(--core-color-text-default));
+$control-placeholder: var(--core-form-field-control-placeholder, var(--core-color-text-subtle));
+$affix-color: var(--core-form-field-affix-color, var(--core-color-icon-subtle));
+
+$error-text: var(--core-form-field-error-text, var(--core-color-text-danger));
+$warning-text: var(--core-form-field-warning-text, var(--core-color-text-warning));
+$info-text: var(--core-form-field-info-text, var(--core-color-text-info));
+$success-text: var(--core-form-field-success-text, var(--core-color-text-success));
+
+// Dòng chân: một dòng chữ chú thích, giữ chỗ cố định.
+$message-height: var(
+  --core-form-field-message-height,
+  calc(var(--core-typography-caption-size) * var(--core-typography-leading))
+);
+
+$control-bg: var(--core-form-field-control-bg, var(--core-color-bg-input));
+$control-bg-hover: var(--core-form-field-control-bg-hover, var(--core-color-bg-input-hover));
+$control-bg-focus: var(--core-form-field-control-bg-focus, var(--core-color-bg-input-focus));
+// Trên lớp nổi (hộp thoại, popover, menu, panel): nền ô nghỉ và rê lên bậc `-raised` (DESIGN.md §2); focus không đổi.
+$control-bg-raised: var(--core-form-field-control-bg, var(--core-color-bg-input-raised));
+$control-bg-readonly: var(
+  --core-form-field-control-bg-readonly,
+  var(--core-color-bg-input-readonly)
+);
+$control-radius: var(--core-form-field-control-radius, var(--core-radius-control));
+$control-height: var(--core-form-field-control-height, var(--core-size-control-md));
+$control-height-sm: var(--core-form-field-control-height-sm, var(--core-size-control-sm));
+
+$border-focus: var(--core-form-field-control-border-focus, var(--core-color-border-input-focus));
+$border-readonly: var(--core-color-border-input-readonly);
+$border-invalid: var(--core-form-field-control-border-invalid, var(--core-color-border-danger));
+$border-warning: var(--core-form-field-control-border-warning, var(--core-color-border-warning));
+$border-info: var(--core-form-field-control-border-info, var(--core-color-border-info));
+$border-success: var(--core-form-field-control-border-success, var(--core-color-border-success));

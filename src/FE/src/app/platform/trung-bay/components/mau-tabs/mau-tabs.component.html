@@ -1,0 +1,58 @@
+<app-trung-bay-muc
+  ma="tabs"
+  tieuDe="Tabs"
+  moTa="Một kiểu gạch dưới, một cỡ. Tab có panel cho trang chi tiết chia phần; tab lọc không panel, kèm số đếm. Tab khoá không chọn được và bị bỏ qua khi dùng mũi tên."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Cách dùng">
+    <app-trung-bay-mau nhan="Có panel: icon, số đếm, tab khoá" rong>
+      <core-tabs label="Các phần của hồ sơ" [(value)]="phan">
+        <core-tab value="thongTin" label="Thông tin" icon="account">
+          <p>Nội dung của tab Thông tin.</p>
+        </core-tab>
+        <core-tab value="vaiTro" label="Vai trò" [count]="3">
+          <p>Nội dung của tab Vai trò.</p>
+        </core-tab>
+        <core-tab value="khoa" label="Lịch sử" disabled>
+          <p>Nội dung của tab Vai trò.</p>
+        </core-tab>
+      </core-tabs>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Tab lọc: panels tắt, kèm số đếm" rong>
+      <core-tabs label="Lọc theo trạng thái" [(value)]="trangThai" [panels]="false">
+        <core-tab value="tatCa" label="Tất cả" [count]="128" />
+        <core-tab value="choDuyet" label="Chờ duyệt" [count]="7" />
+        <core-tab value="daDuyet" label="Đã duyệt" [count]="114" />
+        <core-tab value="tuChoi" label="Từ chối" [count]="'99+'" />
+      </core-tabs>
+      <p role="status">Đang lọc theo: {{ trangThai() }}</p>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="busy" rong>
+      <core-tabs label="Các phần của hồ sơ" [(value)]="phanBan" busy>
+        <core-tab value="thongTin" label="Thông tin">
+          <core-skeleton variant="text" [lines]="3" />
+        </core-tab>
+        <core-tab value="vaiTro" label="Vai trò">
+          <core-skeleton variant="text" [lines]="3" />
+        </core-tab>
+      </core-tabs>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Panel rỗng và panel có lỗi: nơi dùng đặt nội dung" rong>
+      <core-tabs label="Các phần của hồ sơ" [(value)]="phanRong">
+        <core-tab value="rong" label="Ghi chú">
+          <core-empty-state
+            variant="first-use"
+            [headingLevel]="4"
+            title="Chưa có ghi chú nào"
+          />
+        </core-tab>
+        <core-tab value="loi" label="Cảnh báo" [count]="2">
+          <core-alert tone="danger">Không tải được danh sách cảnh báo.</core-alert>
+        </core-tab>
+      </core-tabs>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

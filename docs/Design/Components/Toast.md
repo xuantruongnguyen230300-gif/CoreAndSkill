@@ -6,195 +6,321 @@ verified: chua-doi-chieu
 
 # Toast
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có thật ở `src/FE/src/app/shared/ui/toast/` — selector `app-toast`, class `ToastComponent`, đặt một lần ở gốc trong `src/FE/src/app/app.html`. Bảng dưới khai **đúng những mục đã mở `toast.component.ts`, `toast.component.html`, `toast.component.scss`, `toast.component.spec.ts` và `src/FE/src/app/core/toast/toast.service.ts` ra so**; mục không có tên trong bảng thì chưa ai đối chiếu. Lượt đầu là 2026-09-20, nhưng **dòng nào so lại sau đó mang ngày của chính nó** trong ô "Có thật hôm nay" — không có lượt nào quét lại cả bảng, nên đừng đọc một ngày duy nhất cho mọi dòng. Lớp bọc vẫn **mỏng**, nhưng không còn trần: template là `<p-toast>` mang hai binding — một binding tắt lớp tự ghi của thư viện (dòng `--z-toast`) và một binding pass-through cho vùng thông báo (dòng *Vùng thông báo, `role`, ngăn chứa tồn tại sẵn*) (đọc mã 2026-11-07) — còn `toast.component.scss` chỉ khai đúng lớp xếp chồng (đọc mã 2026-10-06). Gần như toàn bộ §Kích thước, §Responsive và phần hình thức của §Trạng thái vì thế còn ở dạng mặc định của thư viện.
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Mã toast đã về theo spec 2026-11-18 ([ADR-0163](../../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md), sửa một phần [ADR-0142](../../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md) và phần toast của [ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md), [ADR-0153](../../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md)). Bảng dưới ghi mã đọc ngày 2026-11-18; nhãn giữ `🚧` và `verified:` giữ `chua-doi-chieu` vì còn ba chỗ mã lệch spec, ca ghim ở `platform/shell/` chưa đối chiếu lại, test chưa chạy — cột *Còn nợ → sẽ thành*.
 
-| Mục trong spec | Có thật hôm nay (neo bằng chuỗi trong `src/FE`) | Sẽ thành |
+**Hình đích (người dùng chốt 2026-11-18):** thẻ bo góc, nền nhạt theo tone cộng viền trái đậm theo tone, icon tone đầu dòng, tiêu đề cùng tối đa một dòng chi tiết; **bốn tone** — thành công, thông tin, cảnh báo, lỗi; xếp chồng ở **góc phải dưới** khung nhìn, toast mới ở dưới cùng; **không nút ×**, mọi toast tự tắt. Hiện và rời bằng `opacity` `--core-motion-duration-normal`; nổi, không chiếm chỗ. Lỗi, cảnh báo thường của thao tác đi toast; lỗi nặng vẫn đi hộp thông báo của [`Dialog.md`](./Dialog.md) — phép chia ở mục *Kênh của lỗi, cảnh báo*.
+
+| Mục trong spec | Có thật hôm nay (đọc mã 2026-11-18) | Còn nợ → sẽ thành |
 | --- | --- | --- |
-| §Nền — bọc PrimeNG | `toast.component.ts` import `Toast` từ `primeng/toast` và `MessageService` từ `primeng/api`; `toast.component.html` là **một** thẻ `<p-toast`, mang hai binding: `[autoZIndex]` — dòng `--z-toast` — và `[pt]` — dòng *Vùng thông báo, `role`, ngăn chứa tồn tại sẵn*. Hai binding thời lượng cũ đã gỡ — dòng cuối bảng (so lại 2026-11-07) | Giữ nguyên |
-| §API — tách hàng đợi (smart, `core/`) khỏi component vẽ | Hàng đợi là `ToastService` ở `core/toast/toast.service.ts`, giữ trạng thái bằng `signal` và phơi ra `latest`; `ToastComponent` **không** giữ mảng thông báo nào | Giữ nguyên |
-| `core/` không được biết thư viện UI | `toast.service.ts` không import gì từ `primeng/`; chỗ nối hai bên là `effect()` trong constructor của `ToastComponent` | Giữ nguyên |
-| Lớp `--z-toast` cao nhất | Token `--z-toast` **có khai** trong `src/FE/src/styles/_tokens.scss`, trên `--z-dialog` và `--z-popover`. Chỗ dùng (đọc mã 2026-10-06): `toast.component.html` § `[autoZIndex]="false"` tắt lớp thư viện tự ghi; `toast.component.scss` § `z-index: var(--z-toast)` khai trên phần tử chủ `p-toast`. Tệp không khai `position` cho phần tử chủ đó | **Chưa đo trên trình duyệt** — chưa ai thấy toast nằm trên một `Dialog` đang mở. `z-index` khai trên một phần tử tĩnh có thể không có tác dụng, nên phép đo này quyết định dòng này đúng hay sai |
-| Bốn vai và tên của chúng | **Lệch tên.** `toast.service.ts` khai `export type ToastSeverity = 'success' \| 'error' \| 'info' \| 'warn'`; spec khai `success` / `info` / `warning` / `danger` | Chốt một bộ tên rồi sửa bên còn lại — tên vai lọt ra tận API công khai của service |
-| Thời gian tự tắt theo vai (4 / 5 / 8 giây) | **Đã có** (dựng 2026-09-23). `toast.component.ts` — `const TOAST_THOI_GIAN_TU_TAT_MS` giữ ba giá trị theo vai và `private thoiGianTuTat(` trả chúng vào `life` của lời gọi `add(...)`. Tên vai của spec ánh xạ sang tên severity của service ngay tại chú thích của hằng đó: `warning` ⇒ `warn`, `danger` ⇒ `error` | Giữ nguyên |
-| 🛑 Toast lỗi **không** tự tắt | **Đã có** (dựng 2026-09-23, đóng chiều hỏng nguy hiểm). `toast.component.ts` — `thoiGianTuTat` trả `undefined` cho vai `error`, và lời gọi `add(...)` đặt `sticky: tuTatSau === undefined`. `sticky` là đường duy nhất tắt đồng hồ: `primeng/toast` bọc `setTimeout` trong `if (!this.message?.sticky)`, còn bên trong thì `this.message?.life \|\| this.life \|\| 3000` rơi về **3000** khi `life` rỗng — bỏ trống `life` KHÔNG đủ. Khoá bằng test: `toast.component.spec.ts` — `🛑 toast LỖI không tự tắt — sticky bật và KHÔNG có life` | Giữ nguyên |
-| Ngăn xếp tối đa ba | **Chưa có** (so lại ngày 2026-09-22). `ToastService` nay giữ hàng đợi `_hangDoi = signal<readonly ToastMessage[]>([])`, phơi ra `hangDoi` và `layHet()`; `latest` vẫn còn nhưng chỉ để đọc. Hàng đợi đó **không** phải ngăn xếp đang hiện: `effect()` của `ToastComponent` gọi `this.toast.layHet()` rồi `this.messageService.add(...)` từng thông báo, nên hàng đợi rỗng ngay sau mỗi lượt vẽ. Không chỗ nào trong `toast.service.ts`, `toast.component.ts` hay `toast.component.html` cắt số lượng — số toast hiện cùng lúc do thư viện quyết | Đặt trần ba cho ngăn xếp đang hiện theo §Kích thước |
-| API component: `items`, `position`, `dismissed`, `nutHanhDong` | **Có một trong bốn** (đọc mã 2026-10-09). `nutHanhDong` khớp §API — dòng *Nút hành động*. Ba mục còn lại **chưa có**: `ToastComponent` không khai `output()` nào, không khai `input()` nào khác ngoài `nutHanhDong`; nó `inject(ToastService)` và đọc thẳng. Hai thành viên `protected` về thời lượng chuyển động đã gỡ khỏi class (đọc mã 2026-11-07); thành viên `protected` mới, § `protected readonly pt = TOAST_PT;`, chỉ nối template với pass-through, không phải `input()`, nên không đếm vào §API dự kiến | `items`, `position`, `dismissed`: hoặc dựng đúng §API dự kiến, hoặc sửa spec cho khớp cách nối qua `ToastService` |
-| Kiểu `ToastItem` của `../../quy-uoc/fe-ui-conventions.md` §9 | **Không dùng.** Không tệp `.ts` nào dưới `src/FE/src` chứa chuỗi `ToastItem`; chỗ đó là `interface ToastMessage` tự khai trong `toast.service.ts`, với `traceId` mà §9 không có | Dùng kiểu gốc, hoặc chuyển chủ quyền kiểu |
-| Nút hành động | **Có cho ca "Tải lại trang", khớp §API** (đọc mã 2026-10-09). Dữ liệu: `core/toast/toast.service.ts` § `export interface ToastHanhDong` (`nhan` đã dịch, `chay`), `ToastMessage` mang `hanhDong`; nơi gọi truyền qua § `loi(summary: string, traceId: string \| null = null, hanhDong: ToastHanhDong \| null = null)`. Vẽ: `toast.component.html` đặt § `*ngTemplateOutlet` trong `.p-toast-message-text` — trước nút đóng của thư viện — với mẫu nhận qua input § `readonly nutHanhDong = input<TemplateRef<ToastNutHanhDongContext> \| null>(null);`. Nơi ghép truyền mẫu: `app.html` khai § `<ng-template #nutHanhDong` chứa `<app-button variant="secondary" size="sm" [disabled]="daBam"` gọi `bam(id, hanhDong)`, rồi truyền § `<app-toast [nutHanhDong]="nutHanhDong" />`. Chạy một lần: `toast.component.ts` § `bam` ghi id vào `daBam` trước rồi gọi `hanhDong.chay()`. `sticky` giữ như dòng *Toast lỗi không tự tắt*: nơi gọi duy nhất truyền hành động là `core/navigation/loi-tai-phan-ma.ts` § `this.toast.loi(`, vai `error`. Ca kiểm `toast.component.spec.ts`: `KHÔNG cướp focus: focus ở lại phần tử người dùng đang giữ, không vào nút hành động`, `bấm nút → hành động chạy một lần, nút disabled ngay, bấm lần hai không chạy lại`, `toast không có hanhDong → không vẽ nút hành động`; e2e `src/FE/e2e/man/02-trang-loi.spec.ts` khối `không tải được phần ứng dụng — đã có màn đang hiện (toast)` — ca `màn giữ nguyên, toast lỗi kèm nút, URL ở lại màn cũ, không khối toàn trang` chạy trên app thật, đòi nút "Tải lại trang" hiện, nên `app.html` thôi truyền mẫu là ca này đỏ (người soạn chưa chạy test) | Giữ nguyên. Nhánh §Accessibility "hành động không rời trang → toast đóng, focus về phần tử đã giữ focus trước lúc bấm" **chưa có** trong `bam` — chưa có ca dùng. "Hoàn tác" chờ endpoint |
-| Hình thức: nền `--color-surface`, viền `--color-border`, `--radius-md`, `--shadow-4`, bề rộng `--layout-toast-w`, các bậc đệm | **Chưa dựng bằng token.** `toast.component.scss` chỉ khai lớp xếp chồng — dòng `--z-toast`; hình thức tới từ preset `AuraToast` đăng ký trong `core/theme/prime-preset.ts` (so lại 2026-10-06) | Tạo hình theo §Kích thước bằng cơ chế theme của thư viện |
-| §Responsive — ba ngưỡng, đảo lên trên ở màn nhỏ | **Chưa có.** `toast.component.scss` không có điểm ngắt nào, và không có `position` nào được truyền cho `<p-toast` (so lại 2026-10-06) | Dựng cả ba ngưỡng |
-| §Accessibility, hàng *Bàn phím* — toast **không** cướp focus | **Đã có** (đọc mã 2026-10-06). Template của `primeng/toast` gắn cứng `autofocus` lên nút đóng; `toast.component.ts` § `chanToastCuopFocus` gỡ thuộc tính đó ngay khi nút xuất hiện, và nếu focus vẫn rơi vào nút đóng thì trả về phần tử đang giữ focus trước đó. Ca kiểm `toast lỗi xuất hiện → focus vẫn ở phần tử người dùng đang giữ, không nhảy vào nút đóng`. Lượt đo trên trình duyệt cùng ngày (Chromium do Playwright điều khiển, `/dang-nhap`, phản hồi 500 giả) chạy **trước** lượt sửa: toast lỗi kéo focus sang nút đóng, cả khi gửi bằng chuột lẫn bằng `Enter`; gửi bằng `Enter` thì nút đóng còn hiện vòng focus | Đo lại trên trình duyệt sau lượt sửa, đủ hai cách gửi: bấm chuột và `Enter` |
-| §Accessibility, ba hàng *Vùng thông báo*, `role`, *Ngăn chứa tồn tại sẵn* | **Khớp ở DOM** (đọc mã 2026-11-07, bản 21.1.10). Thư viện vẫn gắn cứng `role="alert"`, `aria-live="assertive"`, `aria-atomic="true"` lên mọi phần tử thông báo (tệp `primeng-toast.mjs` trong gói `primeng` đã cài); lớp bọc đè bằng pass-through: `toast.component.html` chuỗi `[pt]="pt"`, `toast.component.ts` § `const TOAST_PT: ToastPassThroughOptions` — khoá `host` mang `{ 'aria-live': 'polite' }`; khoá `message` là hàm trả `{ role: 'status', 'aria-live': 'polite' }` khi `severity` là `success` hoặc `info`, trả `{}` cho vai còn lại để giữ `role="alert"` + `aria-live="assertive"` của thư viện. Phần tử chủ `p-toast` có mặt từ lúc khởi động vì `app.html` đặt `<app-toast>` cố định, nên vùng `polite` có trước toast đầu tiên. Ca DOM `toast.component.spec.ts`: `p-toast mang aria-live="polite" TRƯỚC toast đầu tiên (vùng live có mặt từ đầu)`, `success → role="status" + aria-live="polite"`, `info → role="status" + aria-live="polite"`, `warn → GIỮ role="alert" + aria-live="assertive" của thư viện`, `error → GIỮ role="alert" + aria-live="assertive" của thư viện` — phiên chính báo xanh 2026-11-07. Phiên chính cũng báo cùng ngày: trên app chạy thật, cờ giảm chuyển động bật, `p-toast` mang `aria-live="polite"`. Kết quả không lưu trong repo | **Chưa đo bằng trình đọc màn hình thật.** Hai rủi ro DOM không trả lời được — cả hai khai tại chỗ trong chú thích của `TOAST_PT`: (1) toast `warning`, `danger` nằm trong vùng `polite` của phần tử chủ, có thể bị đọc hai lần; (2) khe giữa lúc thư viện ghi thuộc tính tĩnh và lúc pass-through ghi đè. Đo đủ bốn vai rồi mới coi ba hàng §Accessibility này là đạt |
-| §Biến thể (cột Icon) và §Accessibility, hàng *Icon* — bốn icon theo vai | **Khớp ở mã, tên và `aria-hidden`** (đọc mã 2026-11-07). `toast.component.html` vẽ lại icon trong `<ng-template #message` bằng `@switch (message.severity)`: `success` → `<i class="pi pi-check-circle p-toast-message-icon" aria-hidden="true"></i>`; `error` → `<svg data-p-icon="times-circle" class="p-toast-message-icon" aria-hidden="true">`; `warn` → `<svg data-p-icon="exclamation-triangle" … aria-hidden="true">`; nhánh `@default` (vai `info`) → `<svg data-p-icon="info-circle" … aria-hidden="true">`. Cả bốn mang `aria-hidden="true"`; ba tệp icon của thư viện (gói `primeng` đã cài: `primeng-icons-timescircle.mjs`, `primeng-icons-infocircle.mjs`, `primeng-icons-exclamationtriangle.mjs`) và `primeng-icons-baseicon.mjs` không chứa chuỗi `aria`, nên không có gì trong thư viện ghi đè thuộc tính đó. Tên biểu tượng khớp bảng §Biến thể ở cả bốn vai | **Hình thức vẽ khác nhau theo vai:** `success` là icon font (`pi-check-circle`), ba vai còn lại là SVG nội tuyến của thư viện mang cùng tên biểu tượng — [`../Icons.md`](../Icons.md) §1 nhận SVG của thư viện ở lớp bọc. **Chưa đo:** màu icon theo vai (`--color-success`…`--color-danger`) — `toast.component.scss` không khai màu, chưa so preset `AuraToast`; thuộc tính `aria-hidden` trên DOM chạy thật chưa mở (`toast.component.spec.ts` không có ca nào về icon); người soạn chưa chạy test |
-| Chữ qua i18n | **Một chỗ đang sai.** `effect()` dựng `detail` bằng nối chuỗi trực tiếp với `traceId`, không qua tầng dịch | Đưa chuỗi đó qua khoá dịch |
-| §Trạng thái, đoạn vào/ra — bốn khoản `--dur-slow` · `--ease-decelerate` · `--dur-base` · `--ease-accelerate` | **Có trong mã, đủ bốn khoản** (đọc mã 2026-11-07, PrimeNG 21.1.10). Khối đè ở `src/FE/src/styles/_thu-vien.scss`: § `p-toast .p-toast-message-enter-active` mang `var(--dur-slow)` + `var(--ease-decelerate)`; § `p-toast .p-toast-message-leave-active` mang `var(--dur-base)` + `var(--ease-accelerate)`; § `p-toast .p-toast-message-content` đè `transition` của `padding` mà thư viện chạy trong pha ra bằng `var(--dur-base) var(--ease-accelerate)`. Chỉ đè hai thuộc tính tách, nên keyframes của thư viện giữ nguyên — vào mờ dần + phóng từ nhỏ; ra mờ dần + thu, dịch lên, gập chiều cao bằng `grid-template-rows`, `margin-bottom` — đúng câu chữ §Trạng thái, kể cả lệch có tên. **Bất đối xứng vào chậm, ra nhanh còn nguyên.** Lớp bọc không truyền thời lượng nào: không tệp nào dưới `src/FE/src` còn chuỗi `TOAST_SHOW_TRANSITION_OPTIONS`, `TOAST_HIDE_TRANSITION_OPTIONS`, `[showTransitionOptions]` hay `[hideTransitionOptions]`. Ca kiểm `toast.component.spec.ts`: `pha vào: --dur-slow, --ease-decelerate`, `pha ra: --dur-base, --ease-accelerate — kể cả transition padding của phần tử con`; người soạn chưa chạy test | Nhịp trên trình duyệt **chưa đo**, kể cả phần gập chiều cao ở chiều ra. Nhánh giảm chuyển động **chưa đo** — ⚠️ ngay dưới bảng, điều (3) |
+| Lớp ghép, nơi đặt | `src/FE/src/app/shared/components/toast-host/toast.component.ts`, chuỗi `selector: 'core-toast',`, chuỗi `popover: 'manual',`, chuỗi `export class CoreToastList`; đặt một lần ở `src/FE/src/app/app.html`, chuỗi `<core-toast`, chuỗi `[items]="toast.danhSach()"`, chuỗi `(actionTriggered)="toast.kichHoat($event.id, $event.actionId)"` | Không còn nợ |
+| Dịch vụ, kiểu | `src/FE/src/app/core/toast/toast.service.ts`, chuỗi `thanhCong(summary: string, tuyChon: ToastTuyChon = {}): ToastRef {`, chuỗi `canhBao(summary: string, tuyChon: ToastTuyChon = {}): ToastRef {`, chuỗi `loi(summary: string, tuyChon: ToastTuyChon = {}): ToastRef {`, chuỗi `kichHoat(id: number, actionId: string): void {`, chuỗi `clear(): void {`; `core/toast/toast.model.ts`, chuỗi `export type ToastTone = 'thanhCong' \| 'thongTin' \| 'canhBao' \| 'loi';`, chuỗi `export type ToastDismissReason = 'timeout' \| 'close' \| 'dismiss';`. Không còn `giuLai`, `sticky` (ca `core/toast/toast.service.spec.ts`, chuỗi `không còn giuLai`) | Không còn nợ |
+| Thời gian hiện, đồng hồ | `core/toast/toast-thoi-gian.ts`, chuỗi `export function thoiGianHienMs(tone: ToastTone, coNut: boolean): number {`, chuỗi `TOAST_THOI_GIAN_NHE_MS = 4000`, chuỗi `TOAST_THOI_GIAN_CANH_BAO_MS = 8000`, chuỗi `TOAST_THOI_GIAN_CO_NUT_MS = 10000`; `toast-host/toast-dong-ho.ts`, chuỗi `export class ToastDongHo`; `toast.component.ts`, chuỗi `'(focusin)': 'onFocus($event, true)',` (dừng cả khi focus) | Không còn nợ |
+| Vùng đọc, focus, lớp nổi | `toast-host/toast.component.html`, chuỗi `[attr.role]="vai(item.tone)"` (`status` thành công, thông tin; `alert` cảnh báo, lỗi); `toast.component.ts`, chuỗi `'aria-live': 'polite',`, chuỗi `role: 'region',`, chuỗi `this.host.hidePopover();`, chuỗi `this.doc.addEventListener('toggle', khiPopoverMo, true);` | Không còn nợ |
+| Hình thức | `src/FE/src/app/shared/components/toast-host/toast.component.scss`, chuỗi `border-inline-start: tp.$accent-width solid var(--_tone-border);`, chuỗi `background: linear-gradient(var(--_tone-bg), var(--_tone-bg)), tp.$bg;`, chuỗi `box-shadow: var(--core-elevation-pop);`, chuỗi `@media (forced-colors: active)`; `toast-host/_token.scss`, chuỗi `$bg: var(--core-toast-bg, var(--core-color-bg-surface-raised));` | **Mã lệch spec, ba chỗ:** (a) `_token.scss`, chuỗi `$accent-width: var(--core-toast-accent-width, var(--core-space-gap-sm));` — spec mặc định `--core-border-width-2` (token khe làm độ dày viền, *Cần chốt* 10); (b) `toast.component.scss`, chuỗi `@keyframes toast-vao` có `transform: translateY(` — spec chỉ `opacity` (mục *Chuyển động*); (c) `_token.scss`, chuỗi `$text: var(--core-toast-text,` — spec bỏ `--core-toast-text`. Mã còn token tầng component spec chưa khai (*Cần chốt* 16). (a), (b), (c) — `frontend-expert` |
+| Vị trí, xếp chồng | `toast.component.scss`, chuỗi `inset-block-end: tp.$offset;`, chuỗi `inset-inline-end: tp.$offset;`, chuỗi `flex-direction: column;`; `_token.scss`, chuỗi `$offset: var(--core-toast-offset, var(--core-space-section-xl));`. Hết mã định vị theo `main` | Không còn nợ |
+| Harness, ca | `toast-host/toast.harness.ts`, chuỗi `export class ToastHarness`, chuỗi `export class ToastItemHarness`; `toast-host/toast.component.spec.ts`; `core/toast/toast.service.spec.ts`; `core/toast/toast-thoi-gian.spec.ts`. Ca ghim ở `platform/shell/toast.thanh-phan.giu-hanh-vi-toast.spec.ts`, `toast.noi-dung-dung.giu-hanh-vi-toast.spec.ts`, `toast.giu-hanh-vi-icon.spec.ts`, `lop-chong.giu-hanh-vi-toast.spec.ts` chưa đối chiếu lại với spec 2026-11-18 | Đối chiếu ca ghim; chạy test — `test-engineer` |
+| Toast có nút hành động | `toast-host/toast.component.html`, chuỗi `data-role="action"`, chuỗi `coreButton`, chuỗi `size="sm"` (biến thể mặc định của `Button` là `secondary`: `shared/components/button/src/button.ts`, chuỗi `input<CoreButtonVariant>('secondary')`); `toast.component.ts`, chuỗi `readonly actionTriggered = output<ToastActionTriggered>();`; `toast.service.ts`, chuỗi `readonly afterAction: Observable<string> = EMPTY,`; nơi dùng — `src/FE/src/app/shared/services/nhap-tep.service.ts`, chuỗi `this.toast.canhBao(tieuDe, tuyChon)` (có dòng lỗi, kèm nút *Tải dòng lỗi*), chuỗi `this.toast.thongTin(tieuDe, tuyChon)` (chỉ cột bị bỏ qua). Không nút ×, không `sticky`: toast có nút tự tắt sau 10 s | Chạy test — `test-engineer`; lật ✅ khi đối chiếu trọn |
+| Dòng chi tiết mang mã theo dõi | `src/FE/src/app/core/hien-loi/hien-loi-thao-tac.ts`, chuỗi `this.translate.instant('chung.thongBao.maTheoDoi', { traceId })`; chọn kênh — `core/hien-loi/kenh-hien-loi.ts`, chuỗi `export function kenhHienLoi(` | Không còn nợ |
 
-⚠️ Ba điều **chưa so**, và không so được từ bốn tệp trên: (1) các khoản §Accessibility ngoài dòng *Vùng thông báo, `role`, ngăn chứa tồn tại sẵn* ở bảng trên — `pointer-events` của ngăn chứa — muốn kiểm phải mở DOM lúc chạy (`aria-hidden` của icon đã có dòng riêng ở bảng trên: khớp ở mã, DOM chạy thật chưa mở); (2) preset `AuraToast` có giải ra đúng các token ở §Token dùng hay không; (3) nhánh `prefers-reduced-motion` của chuyển động vào/ra. Từ bản thư viện đang cài, chuyển động đó là lớp CSS theo pha — loại 1 của [`../DESIGN.md`](../DESIGN.md) §7 — nên khối `@media (prefers-reduced-motion: reduce)` toàn cục ở `src/FE/src/styles/styles.scss` với tới, và lớp `safe` mặc định của thư viện còn tự bỏ qua pha khi cờ đã bật lúc dựng — [`../DESIGN.md`](../DESIGN.md) §7, mục *Giảm chuyển động*. `Toast` không mang chuyển động nào đi qua bộ chạy hoạt ảnh của Angular, nên không phụ thuộc provider nào. Kết luận bằng đọc mã, chưa đo: kiểm phải mở trình duyệt với cờ giảm chuyển động bật, rồi tải lại trang. Hai ca chuyển động ở bảng trên tự `pending` khi cờ bật, nên không ca nào canh nhánh này; lượt chạy app thật dưới cờ bật ngày 2026-11-07 chỉ báo thuộc tính `aria-live`, không báo chuyển động.
+Mục không có tên trong bảng thì chưa ai đối chiếu với mã.
 
-📐 **Những mục dưới đây CHƯA đối chiếu, và vẫn là đích đến:** dừng đồng hồ khi hover và khi focus, nhánh `prefers-reduced-motion` của hiệu ứng vào/ra, nút đóng, §Khi nào dùng / khi nào KHÔNG dùng, §Do / Don't. Luật không cướp focus đã có trong mã — dòng *Bàn phím* ở bảng trên — nhưng chưa đo lại trên trình duyệt.
+**Nền:** tự dựng, không thư viện, không CDK Overlay: một vùng cố định ở top layer (`popover="manual"`), không neo vào phần tử nào nên không có bài toán định vị lớp nổi của [`../COMPONENTS.md`](../COMPONENTS.md) §4. Thư mục `src/FE/src/app/shared/components/toast-host/`, lớp `CoreToastList`, selector `core-toast`. Nó là **dumb**: luật F11 cấm `shared/components/` inject service lấy dữ liệu, nên hàng đợi nằm ở `ToastService` của `core/` và `app.html` nối hai bên.
 
-**Nền:** **bọc PrimeNG**. Theo tiêu chí ở [`../COMPONENTS.md`](../COMPONENTS.md) §4, định vị lớp nổi khi cuộn và khi tràn viewport là ca "khó": phải xử lý container cuộn, `position: fixed` lồng nhau, và trở về đúng chỗ khi hết chỗ.
+**Mốc nguồn:** HIG không có trang tương ứng — suy diễn từ `feedback` và `accessibility` — Cognitive (đọc 2026-11-16); giá trị: bản xem trước đã duyệt 2026-11-13, khối "TOAST (aria-live)", rồi bản xem trước 2026-11-18, khối "PA 1 · Toast góc phải dưới, bốn tone" phương án (a) — người dùng chọn; token: nhóm `--core-toast-*`.
 
 ---
 
 ## Mục đích
 
-Báo kết quả một thao tác **vừa xảy ra**, không chặn người dùng làm việc tiếp.
+Báo ngắn kết quả của một thao tác — thành công, thông tin, cảnh báo hay lỗi thường — rồi tự biến mất mà không chặn người dùng.
 
 ## Khi nào dùng / khi nào KHÔNG dùng
 
 | Dùng | Không dùng |
 | --- | --- |
-| Xác nhận một thao tác đã thành công: "Đã lưu người dùng" | 🛑 Thông tin cần **ở lại** cho tới khi bối cảnh đổi → [`NoticeBanner.md`](./NoticeBanner.md). Toast biến mất; thứ quan trọng thì không được biến mất |
-| Báo một thao tác nền đã xong | 🛑 Lỗi của một trường trong form → [`FormRow.md`](./FormRow.md). Lỗi phải nằm cạnh chỗ sai |
-| Báo lỗi mà người dùng **không cần làm gì ngay** | 🛑 Lỗi buộc phải xử lý mới đi tiếp được → [`Dialog.md`](./Dialog.md) hoặc `NoticeBanner` |
-| Kèm một hành động hoàn tác | 🛑 Nội dung dài hơn hai dòng → nó không đọc kịp trước khi biến mất |
-| | 🛑 Nhiều thông báo cùng lúc từ một thao tác → gộp thành một |
+| Xác nhận một thao tác đã xong — tone **thành công**: "Đã lưu người dùng", "Đã khoá tài khoản" | 🛑 **Lỗi nặng** → hộp thông báo của [`Dialog.md`](./Dialog.md); ranh giới lỗi nặng, lỗi thường ở mục *Kênh của lỗi, cảnh báo* dưới |
+| Thông tin ngắn không cần làm gì — tone **thông tin**: "Đã sao chép" | 🛑 Lỗi, cảnh báo mà màn **đã tự hiện tại chỗ** → giữ tại chỗ, **không** thêm toast (một lỗi không hiện ở hai nơi) |
+| **Lỗi thường** của một thao tác mà màn không tự hiện tại chỗ — tone **lỗi** (đỏ) | 🛑 Thông tin cần **ở lại** cho tới khi bối cảnh đổi → [`Alert.md`](./Alert.md) |
+| **Cảnh báo thường** của một thao tác mà màn không tự hiện tại chỗ — tone **cảnh báo** (vàng): xung đột ghi, quá tần suất | 🛑 Lỗi của một trường trong form → [`FormField.md`](./FormField.md) |
+| Kết quả của một việc nền người dùng đã khởi động, có phần **tuỳ chọn** để làm tiếp mà không chặn — toast có **một** nút hành động, tự tắt sau 10 giây. Ví dụ: nhập tệp xong có dòng lỗi, nút *Tải dòng lỗi* | 🛑 Câu **bắt buộc** phải trả lời hay làm ngay ("Tải lại trang" sau lỗi) → hộp thông báo |
+| | 🛑 Nội dung dài hơn một tiêu đề cộng một dòng chi tiết |
+| | 🛑 Nhiều kết quả từ một thao tác → gộp thành một câu ở nơi gọi: "Đã xoá 12 người dùng" |
 
-**Phép thử một câu:** *nếu người dùng bỏ lỡ thông báo này, họ có mất gì không?* Có → không dùng `Toast`.
+**Phép thử một câu:** *nếu người dùng bỏ lỡ toast này, họ có làm lại được thao tác hay thấy lại được trạng thái không?* Không thì **không** dùng toast — dùng hộp thông báo.
+
+### Kênh của lỗi, cảnh báo
+
+Phép chia kênh — lỗi nào vào hộp thông báo, lỗi nào vào toast, lỗi nào không kênh nào — do [`../../quy-uoc/fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi* quyết; tệp này chỉ quyết **hình** toast và nội dung dòng chi tiết (mục *Biến thể*). Spec màn và [`Dialog.md`](./Dialog.md) trỏ về đó, không lặp lại.
+
+| `Toast` | `Alert` | Hộp thông báo của `Dialog` |
+| --- | --- | --- |
+| Nổi góc phải dưới, tự tắt sau 4 đến 10 giây, không chặn | Nằm trong trang, ở lại | Chặn, phải bấm để đóng |
+| Thành công, thông tin; lỗi, cảnh báo thường của thao tác | Trạng thái của trang hay một vùng | Lỗi nặng; tin phải đọc, chép |
 
 ## Biến thể
 
-| Biến thể | Icon | Màu icon | Thời gian tự tắt |
-| --- | --- | --- | --- |
-| `success` | `pi-check-circle` | `--color-success` | 4 giây |
-| `info` | `pi-info-circle` | `--color-info` | 5 giây |
-| `warning` | `pi-exclamation-triangle` | `--color-warning` | 8 giây |
-| `danger` | `pi-times-circle` | `--color-danger` | **Không tự tắt** |
+**Một bề mặt, bốn tone, thêm tuỳ chọn một nút hành động.** Tone nói bằng **icon, màu viền trái, nền nhạt** và bằng chữ tiêu đề — màu không là kênh duy nhất.
 
-**Toast lỗi không tự tắt.** Người dùng có thể đang nhìn chỗ khác đúng lúc nó hiện. Với một thông báo thành công thì bỏ lỡ không sao — kết quả đã thấy trên màn hình. Với một lỗi thì bỏ lỡ nghĩa là họ tin thao tác đã thành công.
+| Tone | Phương thức | Icon ([`../Icons.md`](../Icons.md)) | Viền trái, icon | Nền nhạt | Dùng khi |
+| --- | --- | --- | --- | --- | --- |
+| Thành công | `thanhCong` | `sys-enter-2` | `--core-color-border-success`, `--core-color-icon-success` | `--core-color-bg-success-subtle` | Thao tác đã xong |
+| Thông tin | `thongTin` | `information` | `--core-color-border-info`, `--core-color-icon-info` | `--core-color-bg-info-subtle` | Tin ngắn, không cần làm gì |
+| Cảnh báo | `canhBao` | `alert` | `--core-color-border-warning`, `--core-color-icon-warning` | `--core-color-bg-warning-subtle` | Cảnh báo thường của thao tác; xung đột ghi, quá tần suất |
+| Lỗi | `loi` | `error` | `--core-color-border-danger`, `--core-color-icon-danger` | `--core-color-bg-danger-subtle` | Lỗi thường của thao tác |
 
-🛑 **"Không tự tắt" phải TẮT HẲN đồng hồ — bỏ trống thời gian là KHÔNG đủ.** Đây là tri thức về nền, không phải chi tiết thi công, nên nó ở lại spec: `primeng/toast` chỉ bỏ qua lời gọi hẹn giờ khi thông báo mang cờ `sticky`; thiếu cờ đó thì một `life` rỗng **rơi về mặc định 3000 ms của thư viện**, và toast lỗi biến mất sau ba giây y như khi không ai chặn gì. Chiều hỏng này im lặng tuyệt đối — không lỗi biên dịch, không đỏ ở một ca kiểm chỉ hỏi "có hiện toast không", và triệu chứng (một lỗi thoáng qua) trông giống hệt hành vi bình thường. Người sửa sau rất dễ "dọn cho gọn" bằng cách gỡ cờ ấy vì nó trông thừa cạnh một `life` đã bỏ trống; nó không thừa. Khoá bằng ca kiểm `toast.component.spec.ts` — `🛑 toast LỖI không tự tắt — sticky bật và KHÔNG có life`: ca này khẳng định **cả hai** vế, nên gỡ một vế là đỏ.
+Ở mỗi tone, `--core-color-border-<tone>` và `--core-color-icon-<tone>` cùng giá trị ở cả hai theme ([`../DESIGN.md`](../DESIGN.md) §12.3) — viền trái và icon luôn cùng màu.
 
-**Thời gian tăng dần theo mức nghiêm trọng** vì mức nghiêm trọng tỉ lệ với lượng chữ cần đọc, và với xác suất người dùng muốn đọc lại. Thời gian cố định theo vai, không tính theo độ dài chữ — nội dung đã bị chặn ở hai dòng nên không có gì để đo.
+**Hình một toast** (từ trái sang phải, cột chữ co giãn): icon tone · cột chữ — tiêu đề (`summary`, một câu tự nói loại tin: "Đã lưu hồ sơ", "Không lưu được hồ sơ"), dòng chi tiết tuỳ chọn (`details`), nút hành động tuỳ chọn (`action`). **Không** nút ×.
 
-Nền `Toast` luôn là `--color-surface` với viền `--color-border`; **chỉ icon mang màu vai**. Tô cả nền theo vai làm bốn loại toast trông như bốn component khác nhau, và làm chữ trên nền màu khó đọc ở theme tối.
+**Dòng chi tiết mang mã theo dõi (ghi đúng như mã).** Toast lỗi, cảnh báo do tầng `core/` hiện, khi phản hồi có `traceId`, mang `details` là câu `chung.thongBao.maTheoDoi` với tham số `traceId` (*Mã theo dõi: …*); không có `traceId` thì không có dòng chi tiết. Nơi dùng khác truyền `details` của riêng mình (ví dụ cột bị bỏ qua của luồng nhập tệp). Mã theo dõi cũng nằm ở vùng chi tiết của hộp thông báo ([`Dialog.md`](./Dialog.md)) — cùng khoá, cùng câu.
 
-## Kích thước
+| Kiểu | Nội dung | Rời đi |
+| --- | --- | --- |
+| Thường | Tiêu đề; dòng chi tiết tuỳ chọn | Tự tắt — mục *Thời gian tự tắt* |
+| **Có nút hành động** (người dùng đổi 2026-11-18, trước đó "ở lại") | Như thường, thêm tối đa **một** nút hành động `action` đứng dưới chữ | Tự tắt sau 10 giây như mọi toast; không còn "ở lại tới khi đóng". Bấm nút hành động chạy hành động của nơi gọi (`ToastRef.afterAction`) và **không** đóng toast |
+
+Nút hành động là [`Button.md`](./Button.md) cỡ `sm`, biến thể mặc định `secondary` (như bản xem trước); vòng focus theo `Button`. Chưa đo nền nút ở theme tối — *Cần chốt* 11.
+
+### Thời gian tự tắt
+
+Mọi toast tự tắt; không đặt riêng từng toast, không theo độ dài câu. Ba mốc là giá trị người dùng chốt 2026-11-18 (quyết định 2), không phải token.
 
 | Khoản | Giá trị |
 | --- | --- |
-| Bề rộng | `--layout-toast-w`, **cố định** — bí danh bậc `sm` của thang bề rộng ([`../DESIGN.md`](../DESIGN.md) §6.1), để các toast trong ngăn xếp thẳng mép; ở khổ hẹp co theo §Responsive |
-| Đệm | `--sp-5` |
-| Khe icon → nội dung | `--sp-4` |
-| Khe tiêu đề → nội dung | `--sp-2` |
-| Khe giữa hai toast trong ngăn xếp | `--sp-4` |
-| Bo góc | `--radius-md` |
-| Bóng | `--shadow-4` |
-| Cỡ chữ tiêu đề | `--fs-sm`, `--fw-semibold` |
-| Cỡ chữ nội dung | `--fs-sm`, `--fw-regular`, `--color-text-muted` |
-| Lớp | `--z-toast` — cao nhất trong hệ, trên cả `Dialog` |
+| Thành công, thông tin | **4000 ms** |
+| Cảnh báo, lỗi | **8000 ms** |
+| Toast có nút hành động (mọi tone) | **10000 ms** — thay mốc theo tone |
+| Rê chuột hay focus vào toast | Đồng hồ **tạm dừng**; rời cả hai thì đếm tiếp phần còn lại |
+| Bấm vào thân toast (ngoài nút hành động) | Toast tắt |
+| `Esc` khi focus đang trong toast | Toast tắt, focus về `main` |
+| Rời | Mờ dần bằng `opacity`, `--core-motion-duration-normal` với `--core-motion-ease-standard` |
+| Bấm ra ngoài toast | **Không** làm gì (bản trước 2026-11-18 làm mọi toast mờ) |
+| Nhiều toast | Xếp cột ở góc phải dưới, khe `--core-space-gap-md`, toast mới ở dưới cùng; mỗi toast đếm giờ riêng |
 
-**`Toast` phải nằm trên `Dialog`.** Một thao tác trong dialog thất bại thì thông báo phải thấy được; nằm dưới backdrop là thông báo không tồn tại.
+## Kích thước
 
-**Ngăn xếp tối đa ba toast cùng lúc.** Cái thứ tư đẩy cái cũ nhất ra. Quá ba thì chúng che mất nội dung và không ai đọc kịp — mà nhiều toast cùng lúc gần như luôn là dấu hiệu nên gộp thành một.
+| Khoản | Token |
+| --- | --- |
+| Bề rộng | Theo nội dung, tối đa `--core-toast-width` → mặc định `--core-size-popover-md`; không vượt khung nhìn trừ hai lề cách mép; câu dài xuống dòng |
+| Cách mép khung nhìn | Mép dưới và mép phải, mỗi bên `--core-space-section-xl` |
+| Đệm | Dọc `--core-space-inset-md`, ngang `--core-space-inset-lg` |
+| Khe icon — chữ | `--core-space-gap-md`; tiêu đề — chi tiết `--core-space-gap-xs`; chi tiết — nút `--core-space-gap-sm` |
+| Icon | `--core-size-icon-md`, trang trí (`aria-hidden`) |
+| Bo góc | `--core-toast-radius` → mặc định `--core-radius-overlay` |
+| Bóng, viền | Bóng `--core-elevation-pop`; viền **trái** dày `--core-toast-accent-width` → mặc định `--core-border-width-2` (token nguyên thuỷ; *Cần chốt* 10), màu theo tone; ba cạnh còn lại không viền |
+| Chữ | Tiêu đề `--core-typography-label-md-size`/`-weight`, màu `--core-color-text-strong`; chi tiết `--core-typography-body-sm-size`/`-weight`, màu `--core-color-text-default` |
 
 ## Trạng thái
 
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
-| `default` | Nền `--color-surface`; viền `--border-w` `--color-border`; `--radius-md`; `--shadow-4`; icon vai bên trái; nút đóng bên phải | Có |
-| `hover` | **Đồng hồ đếm ngược dừng lại** trong lúc con trỏ ở trên. Nếu không, toast biến mất đúng lúc người dùng đang với tay tới nút "Hoàn tác" | Có |
-| `focus-visible` | Focus vào bất kỳ control nào bên trong cũng **dừng đồng hồ** — cùng lý do với hover, cho người dùng bàn phím | Có |
-| `active` | **Không áp dụng.** `Toast` không phải control; nút bên trong có trạng thái của chúng | — |
-| `disabled` | **Không áp dụng.** Một thông báo không có trạng thái vô hiệu hoá | — |
-| `loading` | **Không áp dụng.** `Toast` báo việc **đã xong**. Muốn báo việc đang chạy thì dùng chỉ báo tại chỗ hoặc `NoticeBanner` | — |
-| `error` | Không phải một trạng thái mà là biến thể `danger` | — |
-| `empty` | **Không áp dụng.** Không có toast thì không vẽ gì cả — ngăn chứa rỗng phải **không chiếm chỗ** và không nhận sự kiện chuột | Có, dạng suy biến |
+| `default` | Nền gốc `--core-toast-bg` → mặc định `--core-color-bg-surface-raised`, **xếp lên** nó nền nhạt của tone (`-bg-<tone>-subtle` là màu trong suốt: không có nền gốc thì toast lộ trang bên dưới); viền trái theo tone; icon, tiêu đề, chi tiết, nút. Góc phải dưới khung nhìn | Có |
+| `hover` | Đồng hồ dừng khi con trỏ ở trên toast; hình không đổi | Có |
+| `focus-visible` | Toast thường: **không áp dụng**, không có control. Toast có nút hành động: nút có vòng `--core-focus-ring-width`, màu `--core-focus-ring-color` khi focus bằng phím — chưa đo trên bốn nền tone, *Cần chốt* 9. Focus trong toast cũng dừng đồng hồ | Có, ở toast có nút |
+| `active` | **Không áp dụng.** Toast không phải control — bấm thân là đường tắt của chuột, không có hình nhấn | — |
+| `disabled` | **Không áp dụng.** | — |
+| `loading` | **Không áp dụng.** Toast báo việc **đã xong** hay đã hỏng | — |
+| `error` | **Không áp dụng như một trạng thái** — lỗi là một **tone** (bảng *Biến thể*), không phải trạng thái của component | — |
+| `empty` | Không có toast thì vùng **không chiếm chỗ và không nhận chuột** (`pointer-events: none`). Vùng vẫn có mặt trong DOM với `aria-live` — mục *Accessibility* | Có, dạng suy biến |
 
-**Ngăn chứa rỗng phải trong suốt với chuột.** Một `<div>` cố định phủ góc màn hình với `pointer-events` mặc định sẽ chặn mọi cú bấm vào vùng đó — kể cả khi nó rỗng và vô hình. Đây là bug hay gặp và rất khó tìm: một góc màn hình đơn giản là không bấm được.
-
-Vào: mờ dần hiện ra, kèm phóng từ nhỏ tới cỡ thật (`--dur-slow`, `--ease-decelerate`). Ra: mờ dần, kèm thu nhỏ và dịch lên, đồng thời gập chiều cao để những cái còn lại trượt lên (`--dur-base`, `--ease-accelerate`). Tắt khi `prefers-reduced-motion: reduce` ([`../DESIGN.md`](../DESIGN.md) §7) — khi đó toast hiện và biến mất tức thì.
-
-**Bất đối xứng ở trên là cố ý.** Vào chậm hơn ra có lý do cụ thể: một toast bay vào ở rìa tầm nhìn cần đủ thời gian để mắt bắt được nó đã xuất hiện, còn lúc ra thì người dùng đã đọc xong và một cái nấn ná chỉ chiếm chỗ. [`Dialog.md`](./Dialog.md) và [`Drawer.md`](./Drawer.md) tách đường cong theo hướng như `Toast` nhưng giữ **một** thời lượng `--dur-base` cho hai chiều (chốt 2026-11-06): chúng không đi vào từ rìa tầm nhìn theo cách một toast bay vào góc màn hình. Nền chở được hai bộ cho cả ba ([`../../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md`](../../adr/0123-chuyen-dong-component-primeng-di-bang-token-qua-css-go-hang-ms-f37-het-ap-dung.md) quyết định 7), nên chỗ khác nhau giữa ba spec là quyết định của hệ thiết kế, không phải giới hạn của nền.
-
-⚠️ **Lệch có tên với luật *chỉ animate `transform` và `opacity`* của [`../DESIGN.md`](../DESIGN.md) §7 — chỉ cho chiều ra.** "Thu nhỏ chiều cao để những cái còn lại trượt lên" không dựng được bằng hai thuộc tính đó mà không đo vị trí bằng JavaScript — loại 3 của §7, thứ không lớp giảm chuyển động nào với tới. Chuyển động ra của thư viện gập chiều cao bằng `grid-template-rows`, `margin-bottom` và `transition` của `padding`; spec nhận cách đó, không đòi viết lại keyframes. Biên: chỉ pha ra của `Toast`, ba thuộc tính trên, thời lượng `--dur-base`; ngăn xếp tối đa ba phần tử nên phần bố cục phải tính lại mỗi khung hình chỉ là ngăn chứa toast. Pha vào **không** được hưởng ngoại lệ này — keyframes vào của thư viện có khai `grid-template-rows`, nhưng giá trị cuối trùng giá trị sẵn có của phần tử nên không có gì đổi (đọc mã 2026-11-06, chưa đo).
+**Chuyển động.** Vào và ra: chỉ `opacity`, `--core-motion-duration-normal` ([`../DESIGN.md`](../DESIGN.md) §7). Bản xem trước 2026-11-18 có thêm trượt nhẹ khi vào; spec **không** nhận phần trượt — chuyển động chỉ `transform` hay `opacity` theo LW11, nhưng bảng chuyển động của §7 ghi toast chỉ `opacity`. Giảm chuyển động theo cài đặt hệ điều hành thì mọi bậc thời lượng về 0, toast gỡ tức thì (§7).
 
 ## Token dùng
 
+> 📖 Giá trị: [`../DESIGN.md`](../DESIGN.md) §12.3. Toast chưa có hàng ở §12.4 vì không có số đo cục bộ; tệp này chỉ gọi tên. **Không thêm token ngữ nghĩa mới** — toast dùng bộ màu trạng thái có sẵn.
+
 | Nhóm | Token |
 | --- | --- |
-| Màu | `--color-surface`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-success`, `--color-info`, `--color-warning`, `--color-danger`, `--color-focus` |
-| Chữ | `--fs-sm`, `--fw-semibold`, `--fw-regular`, `--lh-snug`, `--lh-normal` |
-| Khoảng cách | `--sp-2`, `--sp-4`, `--sp-5`, `--sp-8` |
-| Hình dạng | `--radius-md`, `--border-w` |
-| Kích thước | `--icon-lg`, `--layout-toast-w` |
-| Bóng | `--shadow-4` |
-| Lớp | `--z-toast` |
-| Chuyển động | `--dur-base`, `--dur-slow`, `--ease-decelerate`, `--ease-accelerate` |
+| Hộp | `--core-toast-bg`, `--core-toast-radius`, `--core-toast-width`, `--core-toast-accent-width` — mặc định `--core-color-bg-surface-raised`, `--core-radius-overlay`, `--core-size-popover-md`, `--core-border-width-2` |
+| Màu theo tone | Nền nhạt `--core-color-bg-success-subtle`, `-bg-info-subtle`, `-bg-warning-subtle`, `-bg-danger-subtle`; viền trái `--core-color-border-success`, `-border-info`, `-border-warning`, `-border-danger`; icon `--core-color-icon-success`, `-icon-info`, `-icon-warning`, `-icon-danger` |
+| Ngữ nghĩa đọc thẳng | `--core-color-text-strong` · `--core-color-text-default` · `--core-size-icon-md` · `--core-space-inset-md` · `--core-space-inset-lg` · `--core-space-gap-xs` · `--core-space-gap-sm` · `--core-space-gap-md` · `--core-space-section-xl` · `--core-typography-label-md-size` · `--core-typography-label-md-weight` · `--core-typography-body-sm-size` · `--core-typography-body-sm-weight` · `--core-elevation-pop` · `--core-motion-duration-normal` · `--core-motion-ease-standard` |
+| Toast có nút hành động | Nút theo [`Button.md`](./Button.md); `--core-focus-ring-width` · `--core-focus-ring-color` |
 
-🛑 **Bốn token ở dòng cuối áp bằng khối đè ở `src/FE/src/styles/_thu-vien.scss`, không bằng stylesheet của lớp bọc và không bằng TypeScript.** Thời lượng, đường cong viết cứng trong lớp pha vào/ra mà thư viện gắn lên từng thông báo; khối đè đặt `animation-duration`, `animation-timing-function` của pha vào bằng `--dur-slow`, `--ease-decelerate`, của pha ra bằng `--dur-base`, `--ease-accelerate`, và mọi `transition` của phần tử con chuyển động cùng pha ra mang token của pha ra. Lớp bọc không truyền thời lượng nào: truyền `duration` thì thư viện ghi số thành style nội tuyến và bỏ qua token. Luật **F62** ([`../../RULES-FE.md`](../../RULES-FE.md) §7); cơ chế và hai bẫy: [`../../wiki-core/fe/04-design-token-system.md`](../../wiki-core/fe/04-design-token-system.md) §7.2.
+**Bỏ từ 2026-11-18:** `--core-toast-text` (chữ theo token ngữ nghĩa ở trên); mặc định `--core-toast-bg` đổi từ `--core-color-bg-inverse` sang `--core-color-bg-surface-raised`; toast không còn dùng bề mặt đảo `--core-color-bg-inverse`, `--core-color-text-inverse`, và `--core-focus-ring-color-inverse` (*Cần chốt* 9).
+
+**Lớp xếp chồng:** top layer, không `z-index` bằng số — [`../DESIGN.md`](../DESIGN.md) §6.4. Chế độ màu cưỡng bức (`forced-colors: active`): nền nhạt và màu tone bị hệ thống bỏ, nên toast có viền `CanvasText` cả bốn cạnh để không biến mất; loại tin vẫn đọc được qua hình icon và tiêu đề.
 
 ## Responsive
 
-| Ngưỡng | Hành vi |
-| --- | --- |
-| ≥ `$bp-md` | Ngăn xếp ở góc **phải dưới**, cách mép `--sp-8`. Toast mới ở dưới cùng |
-| `$bp-sm` … `$bp-md` | Vẫn phải dưới, bề rộng co lại, cách mép `--sp-5` |
-| < `$bp-sm` | Ngăn xếp lên **trên cùng**, chiếm gần hết bề rộng, cách mép `--sp-4`. Toast mới ở trên cùng |
+Không có ngưỡng `$bp-*` riêng.
 
-**Vì sao đảo lên trên ở màn nhỏ:** phần dưới màn hình điện thoại là chỗ ngón tay cái nằm và là chỗ bàn phím ảo chiếm. Toast ở dưới sẽ bị ngón tay che hoặc bị bàn phím đẩy khuất.
+| Điều kiện | Hành vi |
+| --- | --- |
+| Mọi khổ | Góc phải dưới khung nhìn, cách mép dưới và mép phải `--core-space-section-xl` |
+| Câu dài, khổ hẹp | Bề rộng không vượt khung nhìn trừ hai lề; câu xuống dòng |
 
 ## Accessibility
 
 | Khoản | Yêu cầu |
 | --- | --- |
-| Vùng thông báo | Ngăn chứa mang `aria-live`. **Mức khác nhau theo vai**: `polite` cho `success` và `info`; `assertive` cho `warning` và `danger` |
-| `role` | `role="status"` cho `polite`, `role="alert"` cho `assertive` |
-| Ngăn chứa tồn tại sẵn | Vùng `aria-live` phải **có mặt trong DOM từ đầu**, rỗng. Chèn cả vùng `aria-live` cùng lúc với nội dung thì nhiều trình đọc màn hình **không đọc gì cả** — chúng chỉ theo dõi thay đổi bên trong một vùng đã tồn tại. Đây là bẫy phổ biến nhất của mọi thông báo động |
-| `pointer-events` | Ngăn chứa `none`; từng toast `auto` |
-| Nút đóng | Icon `pi-times` ([`../Icons.md`](../Icons.md) §5), có `aria-label`. Phần cấu trúc của lớp bọc: thư viện vẽ, tạo hình bằng token theo hình thức của [`IconButton.md`](./IconButton.md) — [`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 5 |
-| Icon | `aria-hidden="true"` — vai đã có trong chữ ([`../Icons.md`](../Icons.md) §7) |
-| Thời gian đọc | Toast tự tắt sau vài giây có thể vi phạm WCAG 2.2 SC 2.2.1 nếu nội dung cần thời gian đọc. Giảm nhẹ bằng: dừng đồng hồ khi hover/focus, luôn có nút đóng, và **lỗi thì không tự tắt** |
-| Bàn phím | Toast **không** tự cướp focus. Người dùng đang gõ dở mà bị nhảy focus ra chỗ khác là mất chỗ. Toast có nút hành động thì nút đó nằm trong thứ tự Tab bình thường |
-| Toast có nút hành động (chốt 2026-10-08, ca "Tải lại trang") | **Focus:** không đặt focus vào nút khi toast hiện, kể cả toast `danger` không tự tắt — người dùng có thể đang gõ dở, và chính ca này tồn tại để không làm mất dữ liệu dở. Thứ tự Tab trong một toast: nút hành động → nút đóng (nội dung đọc rồi mới tới hành động, đóng ở cuối). Ngăn chứa toast đứng cuối DOM nên Tab tới toast sau nội dung trang. **Tên truy cập:** nhãn hành động đã dịch ("Tải lại trang"), là chữ trần của nút, không thêm `aria-label` khác chữ nhìn thấy (WCAG 2.5.3). **Đọc to:** nút nằm trong thân thông báo, nên vùng `role="alert"` ở vai `danger` đọc cả câu lẫn nhãn nút; không thêm vùng live nào. **Hình thức:** [`Button.md`](./Button.md) `secondary` cỡ `sm`, vòng focus `--color-focus`, vùng bấm ≥ 28×28px. **Sau khi bấm:** hành động chạy một lần; nút `disabled` ngay để không bấm đôi. Hành động là tải lại toàn trang thì focus do trình duyệt đặt lại, không cần trả focus; hành động không rời trang thì toast đóng và focus về phần tử đã giữ focus trước lúc bấm |
-| Chữ | Qua i18n — [`../../RULES.md`](../../RULES.md) §7 F8 |
+| Vùng đọc có mặt từ đầu | Phần tử chủ `core-toast` có mặt từ lúc khởi động, **rỗng**, trước toast đầu tiên — chèn vùng cùng lúc với nội dung thì nhiều trình đọc màn hình không đọc |
+| Vai trò | Chữ của mỗi toast nằm trong **một** phần tử mang vai: `role="status"` cho thành công, thông tin (đọc lịch sự); `role="alert"` cho cảnh báo, lỗi (ngắt lời). Phần tử chủ `core-toast` mang `aria-live="polite"` ngay từ lúc dựng |
+| Không cướp focus | Toast **không** lấy focus khi hiện, kể cả toast có nút hành động |
+| Tone không chỉ bằng màu | Icon khác hình theo tone, trang trí (`aria-hidden`); tiêu đề tự nói loại tin ("Không lưu được…", "Đã lưu…") vì icon không được đọc lên |
+| Nút hành động | `<button type="button">` thật, nằm **ngoài** phần tử mang vai (`status`, `alert`) để câu đọc lên không lẫn tên nút. Nhãn do nơi gọi truyền đã dịch |
+| Tới được bằng phím | Phần tử chủ `core-toast` đặt cuối `app.html`, nên nút hành động nằm cuối thứ tự `Tab` của trang. Vùng mang `role="region"` với `aria-label` `chung.thongBao.vung`, để người dùng trình đọc màn hình nhảy tới. Toast **không** có nút thì không có gì nhận focus — *Cần chốt* 7 |
+| Dừng đếm, tắt sớm | Đồng hồ dừng khi rê chuột hay focus trong toast. `Esc` khi focus đang trong toast thì tắt toast, focus về `main`. Bấm vào thân toast là đường tắt của chuột, không phải đường duy nhất: mọi toast tự tắt |
+| Thời gian đọc | WCAG 2.2 SC 2.2.1: toast tự tắt sau 4, 8 hay 10 giây, không có nút kéo dài; chỉ rê chuột hay focus giữ lại. Đây là một ngoại lệ có tên (bảng *Ngoại lệ*, hàng 1). Giảm rủi ro: tin mà bỏ lỡ thì mất việc đi hộp thông báo hay `Alert` — mục *Khi nào dùng*, phép thử |
+| Chữ | Câu do nơi gọi truyền đã dịch |
 
-**Toast không cướp focus — kể cả toast lỗi.** Với lỗi thật sự cần xử lý ngay thì `Toast` là component sai; dùng `Dialog`.
+## API
 
-## API dự kiến
+Checklist ở [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §6.1, luật F70 — đúng tám dòng:
 
-`Toast` tách làm **hai phần**, và đây là một quyết định kiến trúc chứ không phải chi tiết thi công:
+| # | Mục | Có / không áp dụng | Tên input, output, slot, khoá dịch, token hoặc lý do |
+| --- | --- | --- | --- |
+| 1 | Bốn quy ước | Có | `input()`, `output()` dạng hàm; không `input.required`; tên trung tính nghiệp vụ; không `ViewChild` |
+| 2 | Điểm mở rộng bằng content projection | Không áp dụng | Nội dung là dữ liệu — `summary`, `details`, một `action` —, không chiếu nội dung, để toast không thành chỗ đặt form hay nút tuỳ ý |
+| 3 | `ControlValueAccessor` | Không áp dụng | không phải control biểu mẫu |
+| 4 | `input()`, `model()`, `output()` | Có | `items` là `input()`; `dismissed`, `actionTriggered` là `output()`; không `model()` |
+| 5 | Chuỗi ghi đè qua khoá dịch | Có | `chung.thongBao.vung` (tên vùng); câu và nhãn nút hành động do nơi gọi truyền đã dịch |
+| 6 | Token tầng component | Có | `--core-toast-bg`, `-radius`, `-width`, `-accent-width` ở bảng *Token dùng* |
+| 7 | Harness | Có | `ToastHarness`, `ToastItemHarness` — mục *Harness* |
+| 8 | API công khai ổn định | Có | đổi tên hay kiểu input, output, phương thức `ToastService`, chữ ký harness là thay đổi phá vỡ — mục *Dự án phải làm gì* trong `CHANGELOG.md` ([`../../quy-uoc/repo-artifact.md`](../../quy-uoc/repo-artifact.md) §15.2). Lượt 2026-11-18 là thay đổi phá vỡ cho dự án ghi đè token: spec bỏ `--core-toast-text` (mã còn — mục *Có thật hôm nay*, dòng *Hình thức*), đổi mặc định `--core-toast-bg` |
+
+Hai phần, giữ nguyên ranh giới kiến trúc:
 
 | Phần | Vai | Ở đâu |
 | --- | --- | --- |
-| Hàng đợi | Giữ danh sách thông báo, hẹn giờ, giới hạn ba cái | Một service ở tầng `core/` — **smart** |
-| Component | Vẽ danh sách nhận qua `input()` | Tầng dùng chung — **dumb** |
+| `ToastService` | Giữ toast đang hiện; ba mốc thời gian ở `core/toast/toast-thoi-gian.ts` — **smart** | `src/FE/src/app/core/toast/toast.service.ts`; `core/` không import `shared/` (F1) |
+| `CoreToastList` (`core-toast`) | Vẽ toast nhận qua `input()`, giữ đồng hồ từng toast (`ToastDongHo`), dừng khi rê hay focus, báo ra qua `output()` — **dumb** | `shared/components/toast-host/` |
 
-Không tách thì component phải là smart (nó tự giữ trạng thái toàn cục), và luật dumb ở [`../COMPONENTS.md`](../COMPONENTS.md) §5 cấm — đây đúng ca thứ hai trong bảng "dễ nhầm" của mục đó.
+### `ToastService`
 
-🛑 **Không cổng nào bắt được ca này.** [`../../RULES.md`](../../RULES.md) §7 F11 chỉ quét `shared/components/`; `Toast` là lớp bọc thư viện nên nó nằm ở `shared/ui/` ([`../COMPONENTS.md`](../COMPONENTS.md) §5, cột "Ở đâu"). Ràng buộc thật sự ép được ở tầng này là chiều import giữa hai tầng — [`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §2.2, ép bằng [`../../RULES.md`](../../RULES.md) §7 F24. Việc component không tự giữ hàng đợi thì **giữ bằng review**, không bằng lệnh: người dựng phải biết điều đó trước khi viết dòng đầu tiên.
+| Thành viên | Chữ ký | Ghi chú |
+| --- | --- | --- |
+| `thanhCong`, `thongTin`, `canhBao`, `loi` | `(summary: string, tuyChon?: ToastTuyChon) => ToastRef` | Có thật (đọc mã 2026-11-18). Hiện ngay, xếp thêm ở dưới cùng — không thay chỗ toast cũ. Tone theo tên phương thức. `ToastTuyChon` là `{ details?: string; action?: ToastAction }`, `ToastAction` là `{ id: string; label: string }` — `label` đã dịch. `ToastRef` có `id`, `afterDismissed` (phát lý do rồi hoàn tất), `afterAction: Observable<string>` (phát `action.id` mỗi lần bấm nút) và `dismiss()` |
+| `kichHoat` | `(id: number, actionId: string) => void` | Nơi ghép ứng dụng báo người dùng vừa bấm nút hành động của toast `id`; phát cho `afterAction` của đúng toast, toast không có hành động đó thì bỏ qua (`src/FE/src/app/app.html`, chuỗi `(actionTriggered)="toast.kichHoat($event.id, $event.actionId)"`) |
+| `clear` | `() => void` | Ẩn mọi toast, ví dụ khi rời trang; lý do `'dismiss'` |
+| `danhSach` | `Signal<ReadonlyArray<ToastItem>>`, chỉ đọc | Toast đang hiện, cũ nhất trước |
+| `dismiss` | `(id: number, lyDo?: ToastDismissReason) => void` | Gỡ một toast khỏi `danhSach`, phát lý do cho `ToastRef.afterDismissed`; `lyDo` mặc định `'dismiss'`. Nơi ghép ứng dụng nối output `dismissed` của `core-toast` vào đây (`src/FE/src/app/app.html`, chuỗi `(dismissed)="toast.dismiss($event.id, $event.reason)"`); `ToastRef.dismiss()` đi cùng đường |
+| `giuLai`, `thoiGianTuTatMs`, `hanhDong`, `traceId` (tuỳ chọn cũ) | — | **Đã gỡ khỏi mã.** `giuLai` hết nghĩa "ở lại" từ 2026-11-18 (ca `toast.service.spec.ts` canh), toast có nút dùng `tuyChon.action`. `ToastTuyChon` hôm nay là kiểu mới ở trên, không có `thoiGianTuTatMs`, không có `traceId` — mã theo dõi vào `details` do nơi gọi dựng |
 
-**Component:**
+`ToastDismissReason` (có thật, đọc mã 2026-11-18): `'timeout'` (hết giờ, mờ xong), `'close'` (người dùng tắt: bấm thân toast hay `Esc` trong toast, mờ xong), `'dismiss'` (mã gỡ: `ToastRef.dismiss()`, `clear()`, `ToastService.dismiss` không kèm lý do).
+
+### `CoreToastList`
 
 | Tên | Chiều | Kiểu | Mặc định | Ghi chú |
 | --- | --- | --- | --- | --- |
-| `items` | input | `ReadonlyArray<ToastItem>` | `[]` | Tối đa ba; cắt bớt là việc của service |
-| `position` | input | `'bottom-right' \| 'top-center'` | `'bottom-right'` | Tự đổi theo điểm ngắt; input chỉ để ghi đè |
-| `dismissed` | output | `string` | — | Id của toast bị đóng |
-| `nutHanhDong` | input | `TemplateRef<ToastNutHanhDongContext> \| null` | `null` | Mẫu vẽ nút hành động. 🛑 **Nơi ghép ứng dụng — chỗ đặt `<app-toast>` duy nhất — phải truyền mẫu này.** Để `null` thì toast mang hành động **không hiện nút**: hành động có trong dữ liệu mà người dùng không thấy, và không có lỗi nào báo. Vì sao nơi ghép vẽ chứ không phải lớp bọc: nút là [`Button.md`](./Button.md) `secondary` cỡ `sm`, thư viện không có chỗ vẽ nút hành động, còn lớp bọc ở `shared/ui/` không được import `shared/components/` ([`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §2.2). Ngữ cảnh mẫu nhận: `$implicit` là hành động (`nhan` đã dịch, `chay`), `id`, `daBam`, `bam(id, hanhDong)`. Mẫu gọi `bam`, không gọi thẳng `chay`, và đặt `disabled` theo `daBam` — lớp bọc giữ luật chạy một lần của §Accessibility, hàng *Toast có nút hành động*. Hành động đi cùng thông báo qua `ToastService`; lớp bọc không mở `output()` cho nút này. Hai ca dùng: "Tải lại trang" (chốt 2026-10-08, [`../Screens/02-trang-loi.md`](../Screens/02-trang-loi.md)) và "Hoàn tác". Chưa card nào trong [`../../contracts/README.md`](../../contracts/README.md) khai endpoint hoàn tác — "Hoàn tác" chỉ dùng khi card của thao tác đó có, và cửa sổ hoàn tác chốt cùng lúc với endpoint; "Tải lại trang" không cần endpoint |
+| `items` | `input` | `ReadonlyArray<ToastItem>` | `[]` | Danh sách vẽ. `ToastItem` là `{ id: number; tone: ToastTone; summary: string; details?: string; action?: ToastAction }`; `ToastTone` là `'thanhCong' \| 'thongTin' \| 'canhBao' \| 'loi'` (có thật, đọc mã 2026-11-18); không còn `sticky` |
+| `dismissed` | `output` | `{ id: number; reason: 'timeout' \| 'close' }` | — | Toast đã **mờ xong** và rời đi: hết giờ, hay người dùng tắt (bấm thân, `Esc` trong toast) |
+| `actionTriggered` | `output` | `{ id: number; actionId: string }` | — | Bấm nút hành động. Nơi ghép ứng dụng nối vào `ToastService.kichHoat`; bấm không đóng toast |
 
-**`ToastItem`:** chữ ký đầy đủ ở [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §9. `duration` bỏ trống thì lấy mặc định theo vai.
+### Khoá i18n
+
+`chung.dong` hết dùng ở toast (nút đóng bị gỡ). Toast dùng:
+
+| Khoá | Câu | Dùng ở |
+| --- | --- | --- |
+| `chung.thongBao.vung` | *Chờ duyệt:* Thông báo | `aria-label` của vùng `core-toast` |
+| `chung.thongBao.maTheoDoi` | Mã theo dõi: {{traceId}} (tham số `traceId`) | Dòng chi tiết của toast lỗi, cảnh báo khi phản hồi có `traceId`; cùng khoá với vùng chi tiết của hộp thông báo ([`Dialog.md`](./Dialog.md)). Câu đọc từ `src/FE/public/i18n/vi.json` |
+
+### Harness
+
+| Lớp | `hostSelector` | Thành viên |
+| --- | --- | --- |
+| `ToastHarness` | `core-toast` | `getToasts()` → danh sách `ToastItemHarness`; `hasLiveRegion()` |
+| `ToastItemHarness` | một toast (`[data-toast-id]`) | Có thật (đọc mã 2026-11-18): `getText()` (chỉ `summary`), `getRole()` (`status` hay `alert`), `getTone()`, `getDetails()`, `getActionLabel()`, `clickAction()` (toast không đóng), `clickBody()`, `isFadingOut()`, `hover()`, `mouseAway()`. Không còn `isSticky()`, `close()` |
+
+
+## Danh sách hành vi của bản cũ và phân loại
+
+**Đợt 2026-11-18:** năm quyết định người dùng — bốn tone, góc phải dưới, không nút ×, mọi toast tự tắt, kênh lỗi — đảo nhiều hàng của đợt Fiori dưới đây; cột *Phân loại* của hàng nào đổi thì ghi "2026-11-18" ở đó, mục ở trên thắng. **Đợt Fiori 2026-11-11:** mọi hàng về vai `warning`/`danger`, nút đóng, nút hành động, thời gian theo công thức và chồng nhiều toast đổi theo Q3 — mục ở trên thắng. Ca ghim **nghiệp vụ** (câu thông báo của từng thao tác, mã theo dõi, hành động "Tải lại trang") không xoá: ca đổi bộ chọn sang hộp thông báo hay `Alert` mà nơi gọi chuyển tới (ADR-0141 quyết định 42).
+
+[ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 17, [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §11.2. Nguồn: spec `Toast` cũ, unit test của lớp bọc cũ, các spec ghim ở `platform/`, `e2e/`, khảo sát API 2026-11-09.
+
+Viết tắt tệp ca, đường dẫn tính từ `src/FE/`: **[TC]** = `src/app/shared/ui/toast/toast.component.spec.ts` — tệp ca của bản cũ, đã xoá cùng bản cũ 2026-11-10; tên ca ở bảng giữ làm nguồn gốc hành vi; **[TT]** = `src/app/platform/shell/toast.thanh-phan.giu-hanh-vi-toast.spec.ts`; **[TN]** = `src/app/platform/shell/toast.noi-dung-dung.giu-hanh-vi-toast.spec.ts`; **[TI]** = `src/app/platform/shell/toast.giu-hanh-vi-icon.spec.ts`; **[LC]** = `src/app/platform/shell/lop-chong.giu-hanh-vi-toast.spec.ts`; **[LS]** = `src/app/platform/shell/lop-chong.spec.ts`; **[E2]** = `e2e/giu-hanh-vi/toast.spec.ts`. Nơi dùng hôm nay: một chỗ đặt `<core-toast>` ở `app.html`; lời gọi `ToastService` rải ở `core/` và `platform/`. Các spec `[TT]`, `[TN]`, `[LC]` và `[E2]` đo trên DOM của bản cũ: đổi cách tìm phần tử theo DOM mới và mẫu `nutHanhDong` ở host thử, **không** đổi giá trị mong đợi của khẳng định nghiệp vụ.
+
+Không ca `it.fails` nào ghim lỗi của `Toast`. Hai chỗ ca ghim cũ yếu, ghi ở hàng 11 (ca focus của lớp bọc cũ có thể yếu vì Chromium chỉ xử lý `autofocus` động một lần cho cả tài liệu; ca mới kiểm `[autofocus]` và lời gọi `.focus()`) và hàng 14 (một vế xanh rỗng).
+
+| # | Hành vi của bản cũ | Phân loại | Ca đang ghim |
+| --- | --- | --- | --- |
+| 1 | **Bốn vai** — thành công, thông tin, cảnh báo, lỗi; mỗi vai một vùng đọc | **giữ** — người dùng chốt 2026-11-10; Q3 2026-11-11 bỏ hai vai cảnh báo, lỗi; **quay lại 2026-11-18**: bốn tone ở mục *Biến thể*. Vùng đọc: một phần tử mang vai mỗi toast — `status` thành công, thông tin; `alert` cảnh báo, lỗi | [TT] `vai $vai → role="$role" + aria-live="$live"` — bốn vai |
+| 2 | **Chồng nhiều toast** cùng hiện: ba toast khác vai đủ chữ đủ vai; hai toast **cùng nội dung** trong một nhịp là hai phần tử riêng, không gộp, không mất cái đầu; toast đẩy sau không làm mất toast đã hiện | **giữ** — người dùng chốt 2026-11-10; lệch NXT (một toast một lúc, còn lại xếp hàng); Q3 2026-11-11 bỏ; **quay lại 2026-11-18**: xếp cột góc phải dưới, mới ở dưới cùng, không thay chỗ toast cũ | [TT] khối `nhiều toast cùng hiện`; [TN] `hai request lỗi cùng một nhịp → hai toast cùng hiện, không mất cái nào`; [E2] `hai lần lỗi liên tiếp → hai toast cùng hiện, mỗi toast có nút đóng mang tên`; [TC] `V-01 — hai thông báo liên tiếp trước khi effect chạy → CẢ HAI tới MessageService, không mất cái đầu` |
+| 3 | Trần ba toast cùng lúc — spec cũ khai, mã không làm | **giữ** ở bản trước 2026-11-18 (trần ba cho toast tự tắt; mã `TOAST_TRAN_TU_TAT` đã gỡ 2026-11-12). Nay mọi toast tự tắt, trần **chưa chốt** — `Cần chốt` 14 | *chưa có ca* — `test-engineer` thêm: bốn toast tự tắt → còn ba; lỗi không bị đẩy ra |
+| 4 | **Nút đóng**: mỗi toast đúng một nút đóng mang tên truy cập; đóng một toast thì chỉ toast đó biến mất | **bỏ có chủ đích** — người dùng chốt giữ 2026-11-10, Q3 2026-11-11 bỏ, 2026-11-17 thêm lại cho toast ở lại; **gỡ hẳn 2026-11-18** (quyết định 2): không nút ×, tắt sớm bằng bấm thân hay `Esc` | [TT] `mỗi toast có đúng một nút đóng mang tên truy cập`; `bấm nút đóng của một toast → chỉ toast đó biến mất, toast kia ở lại`. [E2] `bấm nút đóng của một toast → toast đó biến mất, toast kia ở lại`. Selector `.p-toast-close-button` ở `e2e/ha-tang/canary-phep-do.spec.ts` đổi theo DOM mới |
+| 5 | **Thời gian tự tắt**: ba vai thường tự tắt; **lỗi mặc định không tự tắt** — ở lại sau mười phút giả lập, chỉ nút đóng đóng được; không bị biến mất sau 3 giây | **bỏ có chủ đích** — người dùng chốt giữ 2026-11-10; **lỗi tự tắt sau 8 giây từ 2026-11-18** (quyết định 2), không còn lỗi ở lại tới khi đóng | [TT] `vừa hiện → cả ba còn đó; sau 1 giây vẫn còn`; `sau 10 giây … cả ba đã tự biến mất mà không cần thao tác`; `🛑 toast LỖI mặc định ở lại sau 10 phút … chỉ nút đóng mới đóng được`. [TC] `🛑 toast LỖI không tự tắt — sticky bật và KHÔNG có life` — đổi phép đo: không có bộ hẹn giờ nào. [E2] `🛑 toast lỗi mặc định KHÔNG tự tắt: vẫn còn sau 8,5 giây, chỉ nút đóng mới đóng được`. `e2e/man/02-trang-loi.spec.ts`, ca ghi "Toast `danger` không tự tắt" |
+| 6 | **API đặt thời gian tự tắt riêng** cho từng toast — nơi gọi đặt được cả cho lỗi | **giữ** — người dùng chốt 2026-11-10; bản cũ không có: `thoiGianTuTatMs` | *chưa có ca* — `test-engineer` thêm: số ms, `null`, sàn 3000 |
+| 7 | Mốc tự tắt cố định theo vai: thành công 4 giây, thông tin 5, cảnh báo 8; tăng dần theo mức nghiêm trọng | **bỏ có chủ đích** — theo NXT: 3–5 giây theo độ dài chữ, 10 giây khi có hành động, sàn 3 giây; **thay 2026-11-18** bằng mốc theo tone: 4 giây thành công, thông tin; 8 giây cảnh báo, lỗi; 10 giây khi có nút — mục *Thời gian tự tắt* | [TC] `toast thành công tự tắt sau 4 giây, sticky tắt`; `toast thông tin tự tắt sau 5 giây …`; `toast cảnh báo tự tắt sau 8 giây …`; `ba vai tự tắt xếp TĂNG DẦN theo mức nghiêm trọng, và vai lỗi đứng ngoài thang đó` — viết lại để ghim công thức theo độ dài chữ |
+| 8 | Dừng đồng hồ khi con trỏ ở trên toast và khi focus vào trong; tiếp tục sau ít nhất 1 giây | **giữ** — spec cũ khai đích đến, chưa dựng; NXT làm | *chưa có ca* |
+| 9 | **Nút hành động** ("Tải lại trang"): nhãn đã dịch, đứng **trước** nút đóng trong thứ tự Tab; chạy đúng một lần, nút khoá ngay, bấm tiếp không chạy lại; hai toast cùng nhãn không khoá lẫn nhau; toast không có hành động chỉ có nút đóng | **giữ** — nút do component tự vẽ; mẫu `nutHanhDong` bỏ. Từ 2026-11-18 không còn nút đóng nên không còn thứ tự "trước nút đóng"; toast có nút tự tắt sau 10 giây | [TT] khối `nút hành động ("Tải lại trang")`; [TC] khối `nút hành động`; [E2] `Tab đi nút hành động rồi tới nút đóng; toast không cướp focus lúc hiện`; [TN] `bấm "Tải lại trang" → tải lại toàn trang ĐÚNG MỘT lần dù bấm nhiều lần` |
+| 10 | Sau khi bấm hành động mà không rời trang: toast đóng, focus về phần tử đã giữ focus trước lúc bấm (spec cũ khai, mã không làm) | **bỏ có chủ đích 2026-11-18** — bấm nút hành động chạy hành động của nơi gọi và **không** đóng toast (mục *Thời gian tự tắt*); trước đó theo NXT (`'action'` đóng toast) | *chưa có ca* — `test-engineer` thêm: bấm nút → toast còn đó tới hết giờ |
+| 11 | **Không cướp focus**: toast hiện thì focus ở lại ô đang gõ; không phần tử nào mang `autofocus` hay bị `.focus()`; kể cả toast lỗi có nút hành động | **giữ** | [TT] khối `không cướp focus`; [TC] `toast lỗi xuất hiện → focus vẫn ở phần tử người dùng đang giữ, không nhảy vào nút đóng`. [E2] `toast hiện thì focus ở lại ô đang gõ`. ca A11 nay là `src/FE/e2e/ha-tang/lop-a/a11-hop-loi-tra-focus.ts` (tệp cũ `a11-toast-khong-cuop-focus.ts` đã xoá): đổi thành *đóng hộp lỗi trả focus về ô đang gõ, nội dung gõ dở không mất* — vì lỗi đã sang hộp thông báo; việc *toast không cướp focus* nay chỉ còn ở ca đơn vị `toast.component.spec.ts` |
+| 12 | **Vùng đọc theo vai**: vùng `aria-live` có mặt **trước** toast đầu; `success`/`info` là `status` + `polite`; `warning`/`danger` là `alert` + `assertive`; một toast lỗi chỉ một `role="alert"` | **giữ** — lệch NXT (mọi thứ qua `LiveAnnouncer` ở mức `polite`) | [TT] `vùng có aria-live nằm trong <core-toast> TRƯỚC toast đầu tiên …`; `vai $vai → …`; `một toast lỗi chỉ tạo MỘT phần tử role="alert" — không đọc hai lần`. [TC] khối `vùng thông báo theo vai (pass-through)` — đổi cách tìm theo DOM mới. [E2] `hiện đúng một toast: vai alert + aria-live assertive, có câu lỗi đã dịch và traceId`; `vùng aria-live đã có trong DOM trước khi toast đầu tiên hiện` |
+| 13 | **`traceId`**: toast lỗi kèm `traceId` → đọc được cả câu lỗi lẫn mã; không có `traceId` thì chữ toast chỉ là câu lỗi, không rò "null", "undefined" hay nhãn trống; toast cảnh báo không mang mã | **giữ** cho toast lỗi; **đổi 2026-11-18**: toast lỗi **và** cảnh báo mang mã theo dõi ở dòng chi tiết khi có `traceId` (mục *Biến thể*, đoạn *Dòng chi tiết mang mã theo dõi*) — dòng phụ qua khoá dịch, câu `chung.thongBao.maTheoDoi`; bản cũ nối chuỗi `traceId: …` không qua tầng dịch | [TT] `toast lỗi kèm traceId → người dùng đọc được CẢ câu lỗi lẫn traceId`; `toast lỗi KHÔNG có traceId → chỉ còn câu lỗi …`; `toast cảnh báo (xung đột ghi) hiện đúng câu và KHÔNG mang traceId` — chỉ còn đúng khi phản hồi không có `traceId`, `test-engineer` đối chiếu lại. [TC] `thông báo không kèm traceId → detail là undefined, không phải chuỗi "traceId: null"`. [E2] ca đầu khối `toast lỗi xuyên suốt` |
+| 14 | **Toast nằm trên `Dialog` và hộp xác nhận**, kể cả toast đẩy khi hộp đã mở lâu — thứ tự chèn không quyết định lớp | **giữ** — đạt bằng top layer thay `z-index`: mục *Token dùng*; ca cũ viết lại theo ADR-0132 quyết định 11 | [LC] `Dialog mở một mình: toast lỗi nằm TRÊN hộp Dialog tại điểm chồng`; `ConfirmDialog mở trên Dialog: toast lỗi nằm TRÊN cả ConfirmDialog lẫn Dialog tại điểm chồng`; `toast đẩy khi ConfirmDialog đã mở lâu … vẫn nằm trên`. [LS] `toast lỗi nằm TRÊN Dialog và ConfirmDialog: z-index tính ra và phần tử trên cùng tại tâm toast` — vế `z-index` hết đối tượng, vế `elementFromPoint` xanh rỗng (ở khung nhìn test toast và hộp không chạm nhau): [LC] đã dựng tình huống chồng thật, [LS] viết lại theo [LC] |
+| 15 | **Icon theo vai**, trang trí, đứng **trước** chữ; hai toast cùng lúc mỗi toast icon riêng | **giữ** — `Icon` thay icon font; Q3 2026-11-11 bỏ icon; **quay lại 2026-11-18**: icon theo tone, trang trí, đứng trước chữ, tên icon ở bảng *Biến thể* | [TI] ba ca của `describe('Toast — hành vi icon'`: bảng icon theo vai (`it.each`), `icon đứng TRƯỚC chữ của thông báo`, `hai toast cùng lúc: mỗi toast có icon của riêng nó` — đổi phép đo từ lớp `pi-*` sang `data-icon` |
+| 16 | **Nơi dùng — lỗi xuyên suốt từ interceptor**: 500 lớp xuyên suốt → đúng một toast `alert` mang câu lỗi và `traceId`; 502 trả HTML → câu `SERVER_UNAVAILABLE`, không `traceId`; lỗi nghiệp vụ thường → message của BE kèm `traceId`; lỗi kèm `fieldErrors`, và 401 → **không** toast | **đã đổi kênh (ADR-0142), đổi lại một phần 2026-11-18 và đã về mã** — `src/FE/src/app/core/interceptors/error.interceptor.ts`, chuỗi `const hien = (cau: string): void => hienLoi.hien(cau, err.status, body);`: lỗi thường mà màn không tự hiện tại chỗ đi toast đỏ, cảnh báo thường toast vàng, lỗi nặng giữ hộp; 401 không hiện gì, chỉ điều hướng về đăng nhập — phép chia ở [`../../quy-uoc/fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi*; mã: `src/FE/src/app/core/hien-loi/kenh-hien-loi.ts`, chuỗi `export function kenhHienLoi(` | [TN] khối `Toast — nơi dùng: lỗi từ interceptor tới màn hình` |
+| 17 | **Nơi dùng — "Tải lại trang"** khi tải phần mã hỏng: sau khi đã có màn → toast lỗi mang câu và nút, màn giữ nguyên; trước khi có màn → **không** toast, khối toàn trang thay chỗ | **đã đổi kênh (ADR-0142)** — `src/FE/src/app/core/navigation/loi-tai-phan-ma.ts`, chuỗi `this.benHienLoi.hien({`: hộp thông báo kèm nút *Tải lại trang* | [TN] khối `Toast — nơi dùng: "Tải lại trang" khi tải phần mã hỏng`; [E2] khối `toast "Tải lại trang" — phần mã hỏng khi đã có màn đang hiện`; `e2e/man/02-trang-loi.spec.ts` |
+| 18 | **Cảnh báo xung đột ghi** (`CONCURRENCY.CONFLICT`) là toast `warning` | **đã đổi kênh, đổi lại 2026-11-18 và đã về mã** — `src/FE/src/app/platform/quan-tri/nguoi-dung/state/hop-chi-tiet-nguoi-dung.store.ts`, chuỗi `this.toast.canhBao(this.translate.instant('loi.CORE.CONCURRENCY.CONFLICT'));` (trước đó hộp cảnh báo, phiên chính chốt 2026-11-12, M3): xung đột ghi đi toast **vàng** khi màn không tự hiện tại chỗ; trong hộp form đang mở vẫn là khối lỗi trong hộp (giữ tại chỗ) — [`../../quy-uoc/fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi* | [TT] `toast cảnh báo (xung đột ghi) hiện đúng câu và KHÔNG mang traceId` |
+| 19 | Chuyển động: vào `--dur-slow` + `--ease-decelerate`; ra `--dur-base` + `--ease-accelerate`, gập chiều cao cho các toast còn lại trượt lên (ngoại lệ có tên ở [`../DESIGN.md`](../DESIGN.md) §7) | **bỏ có chủ đích** — vào và ra bằng `opacity` `--core-motion-duration-normal`; ngoại lệ gập chiều cao hết đối tượng | [TC] `pha vào: --dur-slow, --ease-decelerate`; `pha ra: --dur-base, --ease-accelerate — kể cả transition padding của phần tử con` — đổi token; ca pha ra ghim hành vi mới (ra tức thì) |
+| 20 | Vị trí: góc **phải dưới** từ `$bp-md`, toast mới dưới cùng; **trên cùng** dưới `$bp-sm` | **bỏ có chủ đích** — đáy giữa khung nhìn (2026-11-16); **đổi 2026-11-18**: góc **phải dưới** khung nhìn ở mọi khổ, toast mới dưới cùng; không còn "trên cùng dưới `$bp-sm`" | *chưa có ca* |
+| 21 | Vùng rỗng không chiếm chỗ, không chặn chuột; từng toast nhận chuột | **giữ** | *chưa có ca* — `test-engineer` thêm ca `elementFromPoint` tại góc vùng khi rỗng |
+| 22 | Nội dung hiện: nền `--color-surface`, chỉ icon mang màu vai; bề rộng cố định `--layout-toast-w` để các toast thẳng mép | Nguyên tắc "chỉ icon mang màu" **bỏ 2026-11-18**: nền nhạt theo tone cộng viền trái cộng icon cùng mang màu tone; bề rộng **bỏ có chủ đích** — bề rộng theo nội dung, tối đa `--core-toast-width` | *chưa có ca* |
+| 23 | Nút hành động hình thức `secondary` cỡ `sm` | **bỏ có chủ đích** — theo NXT `ghost` cỡ `sm`: nút nằm trong toast đã có nền và viền; **đổi 2026-11-18**: `Button` `secondary` cỡ `sm` như bản xem trước — `Cần chốt` 11 | *chưa có ca* |
+| 24 | "Hoàn tác" thay hộp xác nhận | **không làm** trong đợt này — cần endpoint BE ngoài TK-D6, người dùng chốt | — |
+
+## Ngoại lệ so với nguồn hình thức
+
+HIG không có trang cho tin tạm thời; chuẩn đo là hàng 20 và 67 của bảng dịch ở [`../DESIGN.md`](../DESIGN.md) §1.2. Spec 2026-11-18 khác cả hai hàng, và chưa có hàng `luật web LW<n>` nào đỡ chỗ khác đó, nên mỗi chỗ là một hàng ngoại lệ có mã `nghiep-vu` — người dùng duyệt theo mã. Vị trí góc phải dưới, xếp cột, trần bề rộng `--core-size-popover-md` không có nguồn HIG để đo.
+
+| # | Chỗ | Nguồn hình thức | CoreAndSkill | Lý do | Vì sao |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Toast tự biến mất theo giờ, không nút đóng | Hàng 67 (`accessibility` — Cognitive): hạn chế phần tử tự biến mất theo giờ; ưu tiên đóng bằng thao tác rõ | Mọi toast tự tắt sau 4, 8 hay 10 giây, kể cả tone lỗi, cảnh báo; không nút ×; rê chuột hay focus thì dừng đếm; tắt sớm bằng bấm thân hay `Esc` | `nghiep-vu` | Người dùng chốt 2026-11-18 (quyết định 2) sau khi xem bản xem trước: toast phải gọn, không nút; đánh đổi — người dùng không kéo dài được ngoài rê, focus (mục *Accessibility*, hàng *Thời gian đọc*) |
+| 2 | Toast mang lỗi, cảnh báo, ở góc phải dưới | Hàng 20 (`layout`, `sidebars` — macOS): tránh đặt thông tin quan trọng ở đáy cửa sổ; hàng 67: tin tự biến mất chỉ cho tin bỏ lỡ được | Toast tone lỗi, cảnh báo ở góc phải dưới khung nhìn; lỗi nặng vẫn ở hộp thông báo — [`../../quy-uoc/fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi* | `nghiep-vu` | Người dùng chốt 2026-11-18 (quyết định 1, 3): lỗi, cảnh báo thường của thao tác không đáng chặn bằng hộp; lỗi nặng, cần đọc kỹ giữ hộp |
+
+## Ổn định bố cục, hiệu năng
+
+- **Bố cục:** toast nổi ở top layer, không chiếm chỗ trong luồng; hiện, rời, thêm hay bớt toast không đổi kích thước hay vị trí của component nào khác. Vùng rỗng không nhận chuột. Toast mới thêm ở **dưới cùng** và đẩy các toast đang có lên trên *trong chính vùng toast*; không đổi vị trí của component nào ngoài vùng đó.
+- **Hiệu năng:** [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md) — không `backdrop-filter`; một bóng `--core-elevation-pop`; chỉ `opacity` chuyển động; nền nhạt xếp lên nền gốc bằng hai lớp màu, không làm mờ.
 
 ## Do / Don't
 
-- ✅ Dùng `Toast` cho việc **đã xong**.
-- ✅ Gộp nhiều kết quả từ một thao tác thành một toast: "Đã xoá 12 người dùng".
-- ✅ Dừng đồng hồ khi hover hoặc focus.
-- ✅ Điều hướng hỏng khi đang có màn: giữ màn, bật toast `danger` không tự tắt kèm nút "Tải lại trang".
-- ✅ Kèm nút "Hoàn tác" thay vì hỏi xác nhận trước — xem [`ConfirmDialog.md`](./ConfirmDialog.md).
-- ✅ Giữ vùng `aria-live` trong DOM từ đầu.
-- ❌ Không dùng `Toast` cho thông tin người dùng không được bỏ lỡ.
-- ❌ Không để toast lỗi tự tắt.
-- ❌ Không cướp focus.
-- ❌ Không quá ba toast cùng lúc.
-- ❌ Không tô nền theo vai.
-- ❌ Không để ngăn chứa rỗng chặn chuột.
+- ✅ Dùng `Toast` cho kết quả của thao tác — thành công, thông tin, và lỗi, cảnh báo **thường** mà màn không tự hiện tại chỗ.
+- ✅ Tiêu đề tự nói loại tin: "Không lưu được hồ sơ", "Đã lưu hồ sơ" — icon trang trí không được đọc lên.
+- ✅ Gộp nhiều kết quả của một thao tác thành một câu ở nơi gọi.
+- ✅ Giữ vùng đọc trong DOM từ đầu, trước toast đầu tiên.
+- ❌ Không báo lỗi nặng bằng toast; không thêm toast cho lỗi mà màn đã hiện tại chỗ.
+- ❌ Không nút × ở toast; không đặt thời gian riêng cho từng toast.
+- ❌ Không dùng màu tone làm kênh duy nhất: icon và tiêu đề nói loại tin.
+- ❌ Không cướp focus; không để vùng rỗng chặn chuột; không `z-index` bằng số.
 
 ## Cần chốt
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Có giữ lịch sử thông báo để xem lại không? Nó cứu được ca bỏ lỡ toast, nhưng thêm một chỗ chứa trạng thái và một biểu tượng chuông trên `Topbar` | Sau F3 — khu thông báo trong ứng dụng |
+| 1 | **Đã trả lời 2026-11-16 (người dùng); vị trí đổi 2026-11-18:** vị trí nay là **góc phải dưới** khung nhìn (trước: đáy giữa), nhiều toast xếp cột khe `--core-space-gap-md`; hết mã định vị theo `main` | Đã trả lời |
+| 2 | **Đã trả lời 2026-11-16 (người dùng):** bề rộng tối đa `--core-toast-width` mặc định `--core-size-popover-md` | Đã trả lời |
+| 3 | **Đã trả lời 2026-11-16 (người dùng), đã thi công:** gỡ `toast/` (CDK Overlay, icon, nút; không nơi dùng), giữ `toast-host/` — thư mục `shared/components/toast/` không còn (đọc mã 2026-11-18) | Đã trả lời |
+| 4 | Có giữ lịch sử thông báo để xem lại không? Toast nay mang cả lỗi, cảnh báo tự tắt sau 8 giây | Khu thông báo trong ứng dụng (chưa có) |
+| 5 | Đo bằng trình đọc màn hình thật: `role="status"` của thành công, thông tin không cắt câu đang đọc ở chỗ khác; bốn tone, toast mới nối nhau | `test-engineer`, lượt kiểm trợ năng lô 2 |
+| 6 | **Hết đối tượng 2026-11-18:** toast không còn nền đảo, vòng focus theo `--core-focus-ring-color` — xem 9 | Đã đóng, thay bằng 9 |
+| 7 | **WCAG 2.2.1 và bàn phím khi toast không có nút** (phần lớn toast): không có gì nhận focus, bàn phím không dừng được đồng hồ, không tắt sớm được; chỉ trình đọc màn hình nghe `role`. Chấp nhận (ngoại lệ 1) hay thêm đường phím, ví dụ phím tắt chuyển focus vào toast gần nhất. Mặc định: không phím tắt | Người dùng, khi review |
+| 8 | **Đã đóng 2026-11-18:** tooltip của nút đóng — nút đóng bị gỡ, hàng 43 bảng dịch (LW2) không áp dụng | Đã đóng, hết đối tượng |
+| 9 | **Vòng focus nút hành động trên nền tone chưa đo.** `--core-focus-ring-color` trên nền nhạt tone xếp trên `--core-color-bg-surface-raised`, bốn tone, hai theme — chưa có cặp ở [`../DESIGN.md`](../DESIGN.md) §12.6; đo và thêm trước khi lật ✅. Kèm: gỡ hay giữ `--core-focus-ring-color-inverse` (không còn nơi dùng ở toast) | `design-expert` đo; người dùng quyết gỡ hay giữ |
+| 10 | **Viền trái 4px chưa có bậc token.** Hệ chỉ có `--core-border-width-1`, `-1-5`, `-2`; spec mặc định `--core-border-width-2` (mảnh hơn bản xem trước), mã đang dùng `--core-space-gap-sm` (4px, token khe làm độ dày viền). Giữ bậc có sẵn hay thêm một bậc dày vào bảng token | Người dùng; rồi `design-expert` ghi bảng token |
+| 11 | **Nút hành động ở theme tối chưa đo.** [`Button.md`](./Button.md) đọc bậc `-raised` trên hộp thoại, popover, panel — toast chưa trong danh sách, nút `secondary` có thể trùng nền | Người dùng; `frontend-expert` đo ở theme tối |
+| 12 | **Đã đóng 2026-11-18:** mã dùng đúng bốn tên `thanhCong`, `thongTin`, `canhBao`, `loi` với `tuyChon { details, action }`; `giuLai` đã gỡ | Đã đóng |
+| 13 | **Đã đóng 2026-11-18:** lỗi 5xx không có mã theo dõi — mọi 5xx thuộc lớp lỗi xuyên suốt nên vào hộp, theo [`../../quy-uoc/fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi* | Đã đóng |
+| 14 | **Trần số toast cùng lúc, gộp toast trùng nội dung chưa chốt** — nhiều lỗi liên tiếp có thể chồng cao quá khung nhìn. Đặt trần, gộp trùng, hay để vậy | Người dùng |
+| 15 | **Nút *Tải dòng lỗi* biến mất sau 10 giây** (luồng nhập tệp, [`Toolbar.md`](./Toolbar.md)): hệ quả của không nút ×, ghi để người dùng biết; không đề xuất đảo | Người dùng |
+| 16 | **Token tầng component ngoài spec.** Mã có thêm `--core-toast-offset`, `--core-toast-title`, `--core-toast-bg-<tone>`, `--core-toast-border-<tone>`, `--core-toast-icon-<tone>`; spec khai bốn (`-bg`, `-radius`, `-width`, `-accent-width`). Thêm vào spec (mở rộng bộ token component) hay gỡ khỏi mã | Người dùng; `design-expert` ghi spec hay `frontend-expert` gỡ mã |
 
-Câu mở 2026-10-08 — ai vẽ nút hành động — người dùng chốt 2026-10-09: spec theo cách nối đang chạy. Input `nutHanhDong` do nơi ghép truyền mẫu thay cho output `actionClicked` với nút do lớp bọc tự vẽ; vì sao: nút phải mang đúng hình thức `Button`, mà lớp bọc không import được `Button`. Luật ở §API dự kiến, dòng `nutHanhDong`.
+## Lịch sử quyết định
+
+| Ngày | Giá trị cũ → giá trị mới | Vì sao |
+| --- | --- | --- |
+| 2026-11-11 | Bốn vai `success` · `info` · `warning` · `danger`; lỗi không tự tắt; thời gian theo công thức 3000–5000 ms, 10000 ms khi có nút; icon theo vai, nút đóng, nút hành động, `traceId`; nền sáng; chồng trần ba → **chỉ thành công, thông tin**; 3000 ms; mờ ra 1000 ms; nền tối; không icon, không nút; một chỗ | Fiori `sap.m.MessageToast`; người dùng duyệt Q3, **đảo** quyết định 2026-11-10 — ADR-0141 quyết định 40 |
+| 2026-11-11 | Vai đọc `status` cho thành công, thông tin → `alert` | Fiori `MessageToast.js` đặt `role="alert"` |
+| 2026-11-11 | Bảng *Độ lệch so với NXT* → bảng *Ngoại lệ so với Fiori* | Thứ bậc Fiori → NXT |
+| 2026-11-12 | Bảng *có thật hôm nay*: "Chưa — nợ FE lô 2, 3" → **Có**: toast chỉ `thanhCong`, `thongTin`, không icon, không nút, đồng hồ 3000 ms, mờ ra 1000 ms; gỡ neo chuỗi đã xoá (`TOAST_TRAN_TU_TAT`, `giaiThoiGianTuTatMs`, `ICON_THEO_VAI`, `toast__action`, `ToastSeverity`, `this.toast.loi(`); lớp ghép `ToastComponent` → `CoreToastList` ở `toast-host/`; neo ca A11 sang `a11-hop-loi-tra-focus.ts`; lỗi tầng `core/` và cảnh báo xung đột 409 đã sang hộp thông báo | Mã đã về (lô 2, 3); phiên chính chốt theo uỷ quyền 2026-11-12 — ADR-0142 |
+| 2026-11-12 | Cầu `@deprecated` `canhBao`, `loi` và kiểu `ToastHanhDong` "còn, đang gỡ" → **đã gỡ**; dòng `dismiss` của `ToastService` từ "hết" → ghi theo mã: `dismiss(id, lyDo?)` là đường gỡ toast mà nơi ghép ứng dụng nối với output `dismissed` | Mã đã về (FE đợt 2); phiên chính chốt theo uỷ quyền 2026-11-12 — `dismiss` là dây nối nội bộ của đồng hồ, không phải vai hay nút đã bỏ theo Q3 |
+| 2026-11-13 | Nền tối Horizon, mờ ra 1000 ms, token `--core-toast-*` theo Horizon, giảm chuyển động là ngoại lệ `tro-nang`, phông là ngoại lệ `phap-ly` → `--core-color-bg-inverse`, mờ `--core-motion-duration-normal`, bóng `--core-elevation-pop`; hai ngoại lệ hết; dòng *Mốc nguồn* thay *Nguồn gốc*, *Mốc Fiori* | ADR-0143 — nguồn hình thức là bản xem trước đã duyệt; DESIGN.md §7 |
+| 2026-11-16 | Vị trí, xếp chồng, bề rộng tối đa chờ chốt → đáy giữa khung nhìn xếp cột, trần `--core-size-popover-md`; hai hiện thực toast → gỡ `toast/`, giữ `toast-host/` | Người dùng chốt `Cần chốt` 1, 2, 3 |
+| 2026-11-16 | Dòng *Mốc nguồn* theo bản xem trước → trỏ HIG `feedback`, `accessibility` (suy diễn); bảng ngoại lệ ghi hàng 20, 67 của bảng dịch làm chuẩn đo, vẫn không có hàng | ADR-0153 quyết định 11, 12 |
+| 2026-11-17 | Mọi toast tự tắt, không nút (Q3) → thêm kiểu **ở lại**: `giuLai`, không tự tắt, dòng `details`, tối đa một nút hành động, nút đóng; output `actionTriggered`, lý do `'close'`. Toast thường giữ nguyên | Người dùng chốt luồng nhập tệp của ADR-0158: nhập xong có dòng lỗi thì *"có thông báo + nút tải; tải hay không là do người dùng quyết định"*, không mở hộp chặn. Đảo một phần Q3 cho riêng kiểu mới |
+| 2026-11-17 | Vòng focus của nút trên nền đảo chưa có token → `--core-focus-ring-color-inverse` (`blue-500` cả hai theme) | Đo: `--core-focus-ring-color` sáng chỉ đạt 2.55 trên `--core-color-bg-inverse`; người dùng chọn phương án (a), *Cần chốt* 6 |
+| 2026-11-18 | Bề mặt đảo `--core-color-bg-inverse`, chữ `--core-color-text-inverse`, không icon, không màu theo loại tin; chỉ thành công, thông tin; **đáy giữa** khung nhìn → **góc phải dưới**, **bốn tone** (thành công xanh lá, thông tin xanh dương, cảnh báo vàng, lỗi đỏ): thẻ bo góc, nền nhạt theo tone cộng viền trái đậm theo tone, icon tone đầu dòng, tiêu đề cộng tối đa một dòng chi tiết; token `--core-toast-text` bỏ, mặc định `--core-toast-bg` → `--core-color-bg-surface-raised`, thêm `--core-toast-accent-width` | Người dùng chốt 2026-11-18 (quyết định 1) sau bản xem trước phương án (a); [ADR-0163](../../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md) sửa phần toast của ADR-0143, ADR-0153 |
+| 2026-11-18 | Toast thường tự tắt 3000 ms, toast ở lại có nút đóng không tự tắt, bấm ra ngoài làm mờ mọi toast → **không nút ×**, mọi toast tự tắt: thành công, thông tin 4000 ms; cảnh báo, lỗi 8000 ms; toast có nút hành động 10000 ms; rê chuột hay focus thì tạm dừng đếm; bấm vào thân toast thì tắt; `Esc` khi focus trong toast thì tắt; bấm ra ngoài không còn tác dụng; nút hành động không đóng toast. Kiểu "ở lại" `giuLai` hết nghĩa. Thêm hai hàng ngoại lệ `nghiep-vu`; đóng *Cần chốt* 8 (tooltip nút đóng) và 6 (vòng focus nền đảo) | Người dùng chốt 2026-11-18 (quyết định 2); chỗ khác hàng 67 của bảng dịch ghi thành ngoại lệ `nghiep-vu` |
+| 2026-11-18 | Lỗi, cảnh báo của thao tác đi hộp thông báo, toast chỉ thành công, thông tin (ADR-0142) → lỗi, cảnh báo **thường** mà màn không tự hiện tại chỗ đi toast đỏ, vàng; xung đột ghi, quá tần suất đi vàng; hộp thông báo giữ cho lỗi nặng; lỗi màn đã tự hiện tại chỗ giữ tại chỗ. Phân loại theo mã nằm ở nguồn trỏ ở dòng dưới. Phép chia kênh viết lần đầu ở bảng *Kênh của lỗi, cảnh báo* của tệp này — đổi chủ ở dòng dưới | Người dùng chốt 2026-11-18 (quyết định 3); [ADR-0163](../../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md) sửa một phần ADR-0142. |
+| 2026-11-18 | **Khớp mã.** Mục *Kênh của lỗi, cảnh báo* từ bảng bốn dòng → một dòng trỏ [`fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi* (chủ ở `docs/OWNERSHIP.md`); gỡ ba chỗ lệch nguồn đó: 401 không mở hộp, toast lỗi và cảnh báo **có** mã theo dõi ở dòng chi tiết khi có `traceId`, mọi 5xx vào hộp (đóng *Cần chốt* 13). Vai đọc `role="alert"` mọi tone → `status` thành công, thông tin, `alert` cảnh báo, lỗi (theo mã). Lý do rời `'click'`, `'escape'` → `'close'`; `ToastTone` ghi giá trị tiếng Việt như mã. Đóng *Cần chốt* 3, 12; thêm 16 | Mã toast đã về; spec theo mã ở chỗ mã là hình dạng API, giữ nguyên spec ở chỗ mã lệch (ba chỗ ở bảng *Có thật hôm nay*, dòng *Hình thức*) |

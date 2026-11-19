@@ -1,0 +1,148 @@
+// Danh sách mở của Combobox (Design/Components/Combobox.md, ADR-0143): lớp nổi, mở và đóng tức thì, không bóng ngoài
+// `--core-elevation-pop`.
+@use './token' as tp;
+
+@layer core.components {
+  .core-combobox__popup {
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: flex;
+    // Pane của CDK là hộp flex hàng: không `flex` thì danh sách co theo chữ dài nhất, hẹp hơn khung. Giãn ra bằng bề
+    // rộng pane (`updateSize` đặt bằng khung ô).
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+    max-block-size: min(50vh, calc(#{tp.$option-height} * 8.5 + 2 * var(--core-space-inset-xs)));
+    margin-block: var(--core-space-gap-xs);
+    overflow: hidden;
+    border-radius: tp.$popup-radius;
+    background-color: tp.$popup-bg;
+    box-shadow: var(--core-elevation-pop);
+  }
+
+  .core-combobox__message {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    margin: 0;
+    padding: var(--core-space-inset-sm) var(--core-space-inset-md);
+    color: tp.$message-text;
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-combobox__listbox {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    padding: var(--core-space-inset-xs);
+  }
+
+  .core-combobox__listbox:empty {
+    display: none;
+  }
+
+  .core-combobox__group + .core-combobox__group,
+  .core-combobox__option + .core-combobox__group {
+    margin-block-start: var(--core-space-gap-xs);
+  }
+
+  .core-combobox__group-label {
+    padding: var(--core-space-inset-xs) var(--core-space-inset-sm);
+    color: tp.$group-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-combobox__option {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+    min-block-size: tp.$option-height;
+    padding-inline: var(--core-space-inset-sm);
+    border-radius: var(--core-radius-segment-thumb);
+    color: tp.$option-text;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .core-combobox__option:hover {
+      background-color: tp.$option-bg-hover;
+    }
+  }
+
+  // Mục đang tô bằng bàn phím (aria-activedescendant): nền hover cộng bóng focus bên trong mục.
+  .core-combobox__option[data-active] {
+    background-color: tp.$option-bg-hover;
+    box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-combobox__option-label {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: var(--core-space-inset-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .core-combobox__option-description {
+    flex: none;
+    color: tp.$option-description;
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    white-space: nowrap;
+  }
+
+  // Đoạn khớp: đậm và màu mạnh hơn, không đổi nền.
+  .core-combobox__match {
+    background: transparent;
+    color: tp.$match-text;
+    font-weight: bolder;
+  }
+
+  .core-combobox__checkmark {
+    flex: none;
+    color: tp.$option-check;
+    visibility: hidden;
+  }
+
+  .core-combobox__option[data-selected] .core-combobox__checkmark {
+    visibility: visible;
+  }
+
+  // Nhiều giá trị: ô tick như Checkbox.
+  .core-combobox__check {
+    --core-icon-size: calc(var(--core-size-icon-sm) - 2 * var(--core-border-width-default));
+
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--core-size-icon-sm);
+    block-size: var(--core-size-icon-sm);
+    border: var(--core-border-width-control) solid tp.$check-border;
+    border-radius: var(--core-radius-check);
+    color: tp.$check-mark;
+  }
+
+  .core-combobox__option[data-selected] .core-combobox__check {
+    border-color: tp.$check-bg;
+    background-color: tp.$check-bg;
+  }
+
+  @media (forced-colors: active) {
+    .core-combobox__popup {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+
+    .core-combobox__option[data-active] {
+      outline: var(--core-focus-ring-width) solid Highlight;
+    }
+
+    .core-combobox__option[data-selected] .core-combobox__check {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

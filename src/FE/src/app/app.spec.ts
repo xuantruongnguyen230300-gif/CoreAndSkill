@@ -8,6 +8,7 @@ import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/
 
 import { App } from './app';
 import { CORE_I18N } from './core/config/core-i18n';
+import { provideBenHienLoiGhiLai } from './core/hien-loi/ben-hien-loi.testing';
 import { LoiTaiPhanMaService } from './core/navigation/loi-tai-phan-ma';
 import { MultiSourceTranslateLoader } from './core/i18n/multi-source-translate-loader';
 
@@ -24,6 +25,8 @@ describe('App', () => {
         // HttpBackend dù CORE_I18N.sources rỗng (multi-source-translate-loader.ts).
         provideHttpClient(),
         provideHttpClientTesting(),
+        // `LoiTaiPhanMaService` hiện lỗi qua cổng BEN_HIEN_LOI (ADR-0142) — app.config cấp bản thật.
+        provideBenHienLoiGhiLai(),
         { provide: CORE_I18N, useValue: { languages: [], defaultLanguage: 'vi', sources: [] } },
         provideTranslateService({
           lang: 'vi',
@@ -44,7 +47,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-toast')).toBeTruthy();
+    expect(compiled.querySelector('core-toast')).toBeTruthy();
   });
 
   describe('khối "Không tải được phần ứng dụng"', () => {
@@ -75,7 +78,9 @@ describe('App', () => {
     });
 
     it('bấm nút → tải lại toàn trang', async () => {
-      const taiLai = spyOn(TestBed.inject(LoiTaiPhanMaService), 'taiLaiTrang').and.stub();
+      const taiLai = vi
+        .spyOn(TestBed.inject(LoiTaiPhanMaService), 'taiLaiTrang')
+        .mockReturnValue(undefined as never);
       const el = await dungKhoiHien();
 
       el.querySelector<HTMLButtonElement>('main button')!.click();

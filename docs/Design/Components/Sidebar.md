@@ -1,12 +1,24 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Sidebar
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Bản tối thiểu đã có ở `src/FE` (F2, ADR-0037) — chỉ biến thể `expanded`; bảng "đã có → còn thiếu" ngay dưới đây.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** `Sidebar` không còn là một component riêng: NXT Design để dải điều hướng cùng entry point `packages/ui/app-shell` với thanh trên và khung (bản chụp `nxt-2026-11-10`), nên spec của nó gộp vào [`AppShell.md`](./AppShell.md) — hàng `app-shell` của [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 ghi `Sidebar` và `Topbar` ở cột *thay cho* ([ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10 và *Việc thi công*, pha 4). Rút vì gộp, không phải vì spec sai: mọi hành vi người dùng đã chốt — menu theo quyền, ba kênh cho mục đang chọn, ẩn nhóm rỗng, chân dải ngoài `<nav>` — có một hàng phân loại ở bảng *Danh sách hành vi của bản cũ và phân loại* của `AppShell.md`.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp; component `Sidebar` tự dựng ở `shared/components/sidebar/`, selector `app-sidebar` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8. Thay bằng `SidenavComponent`, selector `core-sidenav`, cùng thư mục `shared/components/app-shell/` — [`AppShell.md`](./AppShell.md) |
+> | API: `items`, `mode`, `drawerOpen`, `activeRoute`, `state`, `modeChange`, `drawerClose`, `retry` | `items`, `state`, `collapsed` (`model()`), `collapsible`, `label`, `retry`. `activeRoute` lên `AppShellComponent`; `mode`, `drawerOpen`, `modeChange`, `drawerClose` bỏ — chế độ do khung quyết, trạng thái drawer ở `ShellState` |
+> | Ba biến thể `expanded` · `collapsed` · `drawer` đổi theo `$bp-md`, `$bp-lg`; dải tự thu gọn ở khoảng giữa | Đầy đủ · dải icon · drawer; dải icon chỉ khi người dùng thu gọn, drawer dưới `$bp-lg`; không còn tự thu gọn — `AppShell.md` mục *Biến thể*, *Responsive* |
+> | Khe `[sidebarFooter]`, chân dải ngoài `<nav>` | Khe `[coreSidenavFooter]`, vẫn ngoài `<nav>` |
+> | Mục cha có cả `route` và `children` điều hướng được; ba kênh cho mục đang chọn gồm dải mép trái ở mọi mục | Mục có `children` chỉ mở/đóng; dải mép trái chỉ ở mục con đang chọn — hàng 10, 34 bảng hành vi của `AppShell.md`, mang lý do |
+>
+> Nguồn sống: [`AppShell.md`](./AppShell.md); bảng đối chiếu [`../COMPONENTS.md`](../COMPONENTS.md) §3.1. Từ ngày 2026-11-11 `AppShell.md` tả khung theo ToolPage của SAP Fiori Horizon 1.154 (thanh đầu phủ toàn bề rộng, một nút ☰, dải phủ dưới 600px); cột *Thực tế hiện nay* ở trên tả mã ngày 2026-11-10, chưa đổi theo đó.
 
 **Nền:** tự dựng. Theo tiêu chí ở [`../COMPONENTS.md`](../COMPONENTS.md) §4, cây menu là đệ quy đơn giản, không thuộc nhóm "khó". Riêng dạng `drawer` ở màn nhỏ **bọc** [`Drawer.md`](./Drawer.md) `position: left` — bẫy focus, khoá cuộn nền, trả focus là hành vi khó và đã giải ở đó; chiều `shared/components/` dùng `shared/ui/` là chiều được phép ([`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §2.2). Bọc một component điều hướng của thư viện lại buộc phải đè style nặng, vì hình thức của nó gắn chặt với thương hiệu.
 
@@ -18,7 +30,7 @@ Component: `src/FE/src/app/shared/components/sidebar/sidebar.component.ts`. `pla
 | --- | --- | --- |
 | API | Đủ chữ ký spec: `items`, `mode`, `drawerOpen`, `activeRoute`, `state`, `modeChange`, `drawerClose`, `retry` | — |
 | Icon của mục nav | **Đã cắt tiền tố `pi-` ở `platform/shell`** (Q64; đọc mã 2026-10-08): `shell.component.ts` chuỗi `icon: tenIconTran(muc.icon),` và hàm `export function tenIconTran(`; template `Sidebar` ghép `<i class="pi pi-{{ muc.icon }}"` (`sidebar.component.html`). Ca ``icon menu từ máy chủ có hay không có tiền tố `pi-` đều ra đúng một lớp icon ở Sidebar`` và `tenIconTran: cắt tiền tố, giữ tên trần, bỏ rỗng` (`shell.component.spec.ts`; người soạn chưa chạy test). Hợp đồng [meta-menu.md](../../contracts/meta-menu.md) §1.3 không đổi | — |
-| Nhóm cấp một không còn mục con | **Có** (đối chiếu 2026-10-06, đọc mã + test xanh): `src/FE/src/app/core/menu/menu.mapper.ts` chuỗi `nut.route !== null || nut.children.length > 0` lọc nhóm không route không con, đệ quy từ lá lên; `Sidebar` vẫn dumb. Test: `menu.mapper.spec.ts` chuỗi `không quyền nào trong nhóm "Quản trị"` và `một quyền trong nhóm` | Hình thức thật trên trình duyệt **chưa đo** |
+| Nhóm cấp một không còn mục con | **Có** (đối chiếu 2026-10-06, đọc mã + test xanh): `src/FE/src/app/core/menu/menu.mapper.ts` chuỗi `nut.route !== null \|\| nut.children.length > 0` lọc nhóm không route không con, đệ quy từ lá lên; `Sidebar` vẫn dumb. Test: `menu.mapper.spec.ts` chuỗi `không quyền nào trong nhóm "Quản trị"` và `một quyền trong nhóm` | Hình thức thật trên trình duyệt **chưa đo** |
 | Biến thể `expanded` | Cây menu hai cấp, `<a routerLink>` thật, ba kênh cho mục đang chọn (nền, màu chữ, dải cạnh trái), `aria-current="page"` | — |
 | Biến thể `collapsed` | — | Chưa dựng: bề rộng `--layout-sidebar-w-collapsed`, chỉ icon, flyout hiện nhãn khi hover/focus |
 | Biến thể `drawer` | — | Chưa dựng: bọc `Drawer.md`, bẫy focus, khoá cuộn nền. `Drawer` **đã có** (`src/FE/src/app/shared/ui/drawer/drawer.component.ts`, mới biến thể `edit`, cho `position="left"` và giữ neo trái ở mọi ngưỡng — [`Drawer.md`](./Drawer.md) §"Đã có → còn thiếu"), nên không còn chặn; `Sidebar` chưa import nó |
@@ -27,7 +39,7 @@ Component: `src/FE/src/app/shared/components/sidebar/sidebar.component.ts`. `pla
 | `state: 'loading'` | Một dòng chữ + không render gì khác | Còn thiếu: `SkeletonLoader.md` dạng vài dòng chữ nhật thay cho dòng chữ |
 | `state: 'error'` / `'empty'` | Đủ: dòng chữ (empty) hoặc dòng chữ + nút Thử lại (error) | — |
 | Liên kết "Bỏ qua tới nội dung chính" | Có, ở `shell.component.html` — đúng vị trí spec (thuộc khung, không thuộc `Sidebar`) | — |
-| Chân dải — slot `[sidebarFooter]` chứa `Footer` (chốt 2026-10-08) | **Có** (đọc mã 2026-10-08, FE-1): `sidebar.component.html` bọc `<nav class="sidebar">` và chân dải trong khối ngoài `<div class="sidebar-khung">`; chân là `<div class="sidebar__chan"><ng-content select="[sidebarFooter]" />` **ngoài** `<nav>`, chỉ vẽ khi `mode() !== 'collapsed'`. `sidebar.component.scss` § `.sidebar-khung` là cột flex; § `.sidebar` cuộn riêng (`overflow-y: auto`), § `.sidebar__chan` khai `flex: none` — chân đứng yên ở đáy, không cuộn theo menu. `shell.component.html` đặt `<app-footer sidebarFooter variant="sidebar" size="sm"`; ca `Footer ở đáy Sidebar (biến thể sidebar, ngoài <nav>); không còn Footer sau main` (`shell.component.spec.ts`; người soạn chưa chạy test) | Chưa có ca kiểm trong `sidebar.component.spec.ts` cho slot. Nhánh `collapsed` (ẩn chân dải) chưa dựng nên chưa so với §"Chân dải" |
+| Chân dải — slot `[sidebarFooter]` chứa `Footer` (chốt 2026-10-08) | **Có** (đọc mã 2026-10-08, FE-1): `sidebar.component.html` bọc `<nav class="sidebar">` và chân dải trong khối ngoài `<div class="sidebar-khung">`; chân là `<div class="sidebar__chan"><ng-content select="[sidebarFooter]" />` **ngoài** `<nav>`, chỉ vẽ khi `mode() !== 'collapsed'`. `sidebar.component.scss` § `.sidebar-khung` là cột flex; § `.sidebar` cuộn riêng (`overflow-y: auto`), § `.sidebar__chan` khai `flex: none` — chân đứng yên ở đáy, không cuộn theo menu. `shell.component.html` đặt `<core-footer sidebarFooter variant="sidebar" size="sm"`; ca `Footer ở đáy Sidebar (biến thể sidebar, ngoài <nav>); không còn Footer sau main` (`shell.component.spec.ts`; người soạn chưa chạy test) | Chưa có ca kiểm trong `sidebar.component.spec.ts` cho slot. Nhánh `collapsed` (ẩn chân dải) chưa dựng nên chưa so với §"Chân dải" |
 
 ---
 

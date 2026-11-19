@@ -1,0 +1,106 @@
+<app-trung-bay-muc
+  ma="menu"
+  tieuDe="Menu"
+  moTa="Menu hành động neo vào một nút, dựng theo dữ liệu hoặc theo template. Mỗi menu mở bằng nút thật; mục khoá vẫn nhận focus và hiện lý do khi rê chuột hay focus."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Theo dữ liệu (core-menu-list)">
+    <app-trung-bay-mau nhan="core-menu-list · menu hàng">
+      <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuHang">
+        Mở menu
+        <core-icon name="slim-arrow-down" />
+      </button>
+      <ng-template #menuHang>
+        <core-menu-list
+          [items]="mucHang()"
+          ariaLabel="Hành động của dòng Nguyễn Văn An"
+          (selected)="chon.set($event)"
+        />
+      </ng-template>
+      @if (chon(); as khoa) {
+        <p role="status">Đã chọn mục: {{ khoa }}</p>
+      }
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="selectedKey">
+      <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuGiaoDien">
+        Giao diện
+        <core-icon name="slim-arrow-down" />
+      </button>
+      <ng-template #menuGiaoDien>
+        <core-menu-list
+          [items]="mucGiaoDien()"
+          [selectedKey]="giaoDien()"
+          ariaLabel="Giao diện"
+          (selected)="giaoDien.set($event)"
+        />
+      </ng-template>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Rỗng: items = []">
+      <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuRong">
+        Mở menu
+        <core-icon name="slim-arrow-down" />
+      </button>
+      <ng-template #menuRong>
+        <core-menu-list [items]="[]" ariaLabel="Hành động của dòng" />
+      </ng-template>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Theo template ([coreMenu])">
+    <app-trung-bay-mau nhan="[coreMenu] · coreMenuGroup · coreMenuItemRadio">
+      <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuMau">
+        Mở menu
+        <core-icon name="slim-arrow-down" />
+      </button>
+      <ng-template #menuMau>
+        <div coreMenu aria-label="Hành động của dòng">
+          <span coreMenuLabel>Sắp xếp</span>
+          <div coreMenuGroup label="Thứ tự">
+            <button
+              coreMenuItemRadio
+              type="button"
+              [checked]="thuTu() === 'ten'"
+              (triggered)="thuTu.set('ten')"
+            >
+              Theo tên
+            </button>
+            <button
+              coreMenuItemRadio
+              type="button"
+              [checked]="thuTu() === 'ngay'"
+              (triggered)="thuTu.set('ngay')"
+            >
+              Theo ngày
+            </button>
+          </div>
+          <div coreMenuSeparator></div>
+          <button coreMenuItem type="button" disabled>Khoá tài khoản</button>
+          <button coreMenuItem type="button" tone="danger">Xoá</button>
+        </div>
+      </ng-template>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="loading · aria-busy">
+      <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuTai">
+        Mở menu
+        <core-icon name="slim-arrow-down" />
+      </button>
+      <ng-template #menuTai>
+        <div coreMenu aria-busy="true" aria-label="Hành động của dòng">
+          <core-skeleton variant="text" [lines]="3" />
+        </div>
+      </ng-template>
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="error">
+      <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuLoi">
+        Mở menu
+        <core-icon name="slim-arrow-down" />
+      </button>
+      <ng-template #menuLoi>
+        <div coreMenu aria-label="Hành động của dòng">
+          <span coreMenuLabel>Không tải được danh sách hành động.</span>
+          <button coreMenuItem type="button">{{ 'chung.thuLai' | translate }}</button>
+        </div>
+      </ng-template>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

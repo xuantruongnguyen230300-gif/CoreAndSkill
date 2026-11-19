@@ -24,4 +24,18 @@ public static class ListRuleBuilderExtensions
             })
             .WithErrorCode(CommonErrors.MaxItems.Code);
     }
+
+    // Rule "không mục trùng" — mã CORE.VALIDATION.DUPLICATE_ITEMS, không messageParams (be-cqrs-handler.md §7.1, ADR-0154
+    // quyết định 7). `key` chọn thứ phải duy nhất — với thân hàng loạt là `id` của mục, không phải cả mục (hai mục cùng id
+    // khác version vẫn là trùng). Một luật trên cả danh sách, không RuleForEach: fieldErrors mang đúng khoá của danh sách.
+    // Danh sách null đi qua, như MaximumItems.
+    public static IRuleBuilderOptions<T, IReadOnlyList<TItem>> DistinctItems<T, TItem, TKey>(
+        this IRuleBuilder<T, IReadOnlyList<TItem>> rule, Func<TItem, TKey> key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        return rule
+            .Must(list => list is null || list.Select(key).Distinct().Count() == list.Count)
+            .WithErrorCode(CommonErrors.DuplicateItems.Code);
+    }
 }

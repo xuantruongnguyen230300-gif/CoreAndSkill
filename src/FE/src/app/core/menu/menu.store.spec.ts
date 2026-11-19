@@ -14,8 +14,9 @@ import { Observable, of } from 'rxjs';
 
 import { provideCoreI18n } from '../config/core-i18n';
 import { CORE_ROUTES } from '../config/core-routes';
+import { ApiFailureError } from '../http/api-result.model';
 import { errorInterceptor } from '../interceptors/error.interceptor';
-import { ToastService } from '../toast/toast.service';
+import { BenHienLoiGhiLai, provideBenHienLoiGhiLai } from '../hien-loi/ben-hien-loi.testing';
 import { MenuStore } from './menu.store';
 import { MenuItemDto } from './menu.dto';
 
@@ -66,7 +67,7 @@ const LOI_500 = {
 describe('MenuStore', () => {
   let store: MenuStore;
   let httpMock: HttpTestingController;
-  let toast: ToastService;
+  let hopLoi: BenHienLoiGhiLai;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -74,6 +75,8 @@ describe('MenuStore', () => {
         provideZonelessChangeDetection(),
         // errorInterceptor THẬT — để khẳng định request menu không bắn toast chung (Design/Screens/00, "Tải menu hỏng").
         provideHttpClient(withInterceptors([errorInterceptor])),
+        // Lỗi tầng core/ đi cổng BEN_HIEN_LOI (ADR-0142) — spec ghi lại, không mở hộp.
+        provideBenHienLoiGhiLai(),
         provideHttpClientTesting(),
         provideRouter([]),
         provideCoreI18n({
@@ -106,14 +109,14 @@ describe('MenuStore', () => {
     });
     store = TestBed.inject(MenuStore);
     httpMock = TestBed.inject(HttpTestingController);
-    toast = TestBed.inject(ToastService);
+    hopLoi = TestBed.inject(BenHienLoiGhiLai);
   });
 
   afterEach(() => httpMock.verify());
 
   it('trạng thái ban đầu: idle, không có mục nào', () => {
     expect(store.state()).toBe('idle');
-    expect(store.items()).toEqual([]);
+    expect(store.items()).toStrictEqual([]);
   });
 
   it('lamMoi() thành công → dựng cây, state idle', () => {
@@ -128,9 +131,9 @@ describe('MenuStore', () => {
     expect(store.items()[0].code).toBe('trang-chu');
   });
 
-  // 500 thuộc lớp lỗi xuyên suốt: interceptor toast kèm traceId dù request menu mang
-  // BO_QUA_TOAST_LOI — `Sidebar` chỉ hiện trạng thái `error` + Thử lại, không mang traceId.
-  it('lamMoi() lỗi 500 → state error, KHÔNG có mục nào (không menu giả); toast lỗi hệ thống kèm traceId', () => {
+  // 500 thuộc lớp lỗi xuyên suốt: interceptor mở hộp lỗi kèm traceId dù request menu mang
+  // MAN_TU_HIEN_LOI — `Sidebar` chỉ hiện trạng thái `error` + Thử lại, không mang traceId.
+  it('lamMoi() lỗi 500 → state error, KHÔNG có mục nào (không menu giả); hộp lỗi hệ thống kèm traceId', () => {
     store.lamMoi('u-1');
 
     httpMock
@@ -138,18 +141,37 @@ describe('MenuStore', () => {
       .flush(LOI_500, { status: 500, statusText: 'Server Error' });
 
     expect(store.state()).toBe('error');
-    expect(store.items()).toEqual([]);
-    expect(toast.latest()?.traceId).toBe('t-loi');
+    expect(store.items()).toStrictEqual([]);
+    expect(hopLoi.daHien.at(-1)?.traceId).toBe('t-loi');
   });
 
-  it('lamMoi() mất kết nối → state error, không toast', () => {
+  it('lamMoi() mất kết nối → state error, không mở hộp lỗi', () => {
     store.lamMoi('u-1');
 
     httpMock.expectOne('/core/meta/menu').error(new ProgressEvent('error'), { status: 0 });
 
     expect(store.state()).toBe('error');
-    expect(store.items()).toEqual([]);
-    expect(toast.latest()).toBeNull();
+    expect(store.items()).toStrictEqual([]);
+    expect(hopLoi.daHien.at(-1)).toBeUndefined();
+  });
+
+  it('loi: giữ lỗi của lần tải hỏng cho màn dịch câu theo mã; tải lại (loading) và tải xong thì về null', () => {
+    expect(store.loi()).toBeNull();
+
+    store.lamMoi('u-1');
+    httpMock
+      .expectOne('/core/meta/menu')
+      .flush(LOI_500, { status: 500, statusText: 'Server Error' });
+    expect(store.state()).toBe('error');
+    expect(store.loi()).toBeInstanceOf(ApiFailureError);
+
+    store.thuLai('u-1');
+    expect(store.state()).toBe('loading');
+    expect(store.loi(), 'lượt tải kế đặt lại cùng lúc state sang loading').toBeNull();
+    httpMock
+      .expectOne('/core/meta/menu')
+      .flush({ success: true, data: PHANG, error: null, traceId: 't-2' });
+    expect(store.loi()).toBeNull();
   });
 
   it('lỗi KHÔNG được ghi vào cache — lamMoi() lần sau gọi lại API', () => {
@@ -218,7 +240,7 @@ describe('MenuStore', () => {
 
     store.donPhien();
 
-    expect(store.items()).toEqual([]);
+    expect(store.items()).toStrictEqual([]);
     expect(store.state()).toBe('idle');
   });
 
@@ -239,7 +261,7 @@ describe('MenuStore', () => {
       .expectOne('/core/meta/menu')
       .flush({ success: true, data: PHANG, error: null, traceId: 't-2' });
     expect(store.items().length).toBe(1);
-    expect(store.items().map((m) => m.code)).toEqual(['trang-chu']);
+    expect(store.items().map((m) => m.code)).toStrictEqual(['trang-chu']);
   });
 
   it('thuLai() xoá cache của đúng người dùng rồi gọi lại API', () => {

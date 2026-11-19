@@ -1,0 +1,109 @@
+// FormField — nhãn trên ô, ô nền xám không viền, dòng chân giữ chỗ (Design/Components/FormField.md, ADR-0143).
+// Khung ô và ô gõ là mixin dùng chung ở _form-field-khung.scss (DatePicker đứng riêng dùng lại, không định nghĩa khung thứ hai).
+@use './token' as tp;
+@use './form-field-khung' as khung;
+
+@layer core.components {
+  .core-form-field {
+    --_height: #{tp.$control-height};
+    --_pad: var(--core-space-inset-lg);
+    --core-icon-size: var(--core-size-icon-sm);
+
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .core-form-field[data-size='sm'] {
+    --_height: #{tp.$control-height-sm};
+    --_pad: var(--core-space-inset-md);
+  }
+
+  // Ô bị vô hiệu: chỉ khung điều khiển mờ. Nhãn, hướng dẫn, thông điệp giữ nguyên độ tương phản vì chúng vẫn là chữ cần đọc
+  // (người dùng chốt 2026-11-16: không làm mờ dòng chân).
+  .core-form-field:has(.core-input:disabled, .core-combobox[data-disabled])
+    .core-form-field__control {
+    opacity: var(--core-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .core-form-field__label {
+    padding-block-end: var(--core-space-gap-md);
+    color: tp.$label-text;
+    font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-form-field__required {
+    margin-inline-start: var(--core-space-gap-xs);
+    color: tp.$required-text;
+  }
+
+  .core-form-field__control {
+    @include khung.o-khung;
+    @include khung.o-khung-forced-colors;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-sm);
+  }
+
+  // Trạng thái giá trị thắng focus và rê chuột: màu mang nghĩa (kèm icon + chữ ở dòng chân).
+  .core-form-field__control[data-status='error'] {
+    --_border: #{tp.$border-invalid};
+  }
+
+  .core-form-field__control[data-status='warning'] {
+    --_border: #{tp.$border-warning};
+  }
+
+  .core-form-field__control[data-status='info'] {
+    --_border: #{tp.$border-info};
+  }
+
+  .core-form-field__control[data-status='success'] {
+    --_border: #{tp.$border-success};
+  }
+
+  .core-form-field__control[data-readonly] select.core-input {
+    cursor: default;
+  }
+
+  .core-form-field__control[data-kind='textarea'] {
+    align-items: stretch;
+    padding-block: var(--core-space-inset-sm);
+  }
+
+  // Combobox trong field: nút cuối sát mép khung hơn chữ.
+  .core-form-field__control > .core-combobox {
+    margin-inline-end: calc(var(--core-space-inset-xs) - var(--_pad));
+  }
+
+  .core-input {
+    @include khung.o-nhap;
+  }
+
+  .core-input[data-numeric] {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  textarea.core-input {
+    block-size: auto;
+    min-block-size: calc(var(--_height) * 2.5);
+    resize: vertical;
+  }
+
+  select.core-input {
+    padding-inline-end: var(--core-space-inset-lg);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .core-form-field__chevron {
+    position: absolute;
+    inset-inline-end: var(--_pad);
+    pointer-events: none;
+  }
+}

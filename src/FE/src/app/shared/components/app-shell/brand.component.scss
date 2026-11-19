@@ -1,0 +1,88 @@
+// Design/Components/AppShell.md mục *Thương hiệu* — ô logo vuông bo góc + tên đậm + dòng phụ. Mọi giá trị đọc token
+// tầng component `--core-app-shell-brand-*` (mặc định ở `_token.scss`); không giá trị trần.
+@use 'spacing' as s;
+@use './token' as tp;
+
+@layer core.components {
+  :host {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-md);
+    min-inline-size: 0;
+    color: tp.$brand-text;
+    font-family: var(--core-font-family-sans);
+  }
+
+  .core-brand__mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: tp.$brand-mark-size;
+    block-size: tp.$brand-mark-size;
+    overflow: hidden;
+    border-radius: tp.$brand-mark-radius;
+    background: tp.$brand-mark-bg;
+    color: tp.$brand-mark-text;
+    font-size: var(--core-typography-caption-size);
+    font-weight: var(--core-typography-heading-xs-weight);
+    line-height: 1;
+  }
+
+  // Có ảnh: ô không tô nền — ảnh tự mang hình của nó.
+  :host([data-logo]) .core-brand__mark {
+    background: transparent;
+  }
+
+  .core-brand__logo {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .core-brand__initials {
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .core-brand__text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    line-height: var(--core-typography-leading);
+  }
+
+  .core-brand__name,
+  .core-brand__subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-brand__name {
+    color: tp.$brand-text;
+    font-size: var(--core-typography-label-md-size);
+    font-weight: var(--core-typography-heading-xs-weight);
+  }
+
+  .core-brand__subtitle {
+    color: tp.$brand-subtitle-text;
+    font-size: var(--core-typography-body-sm-size);
+    font-weight: var(--core-typography-body-sm-weight);
+
+    // Dưới 600px dòng phụ tên đơn vị ẩn (AppShell.md §Responsive).
+    @include s.duoi-man-hinh(s.$bp-sm) {
+      display: none;
+    }
+  }
+
+  // Dải ở dạng dải icon: chỉ còn ô logo. Chữ ẩn thị giác (không `display: none`) để liên kết bọc còn tên truy cập.
+  :host([data-compact]) .core-brand__text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

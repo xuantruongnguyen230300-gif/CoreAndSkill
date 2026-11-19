@@ -15,7 +15,8 @@ internal sealed class GetCurrentSessionQueryHandler(
     ITenantContext tenantContext,
     ITenantLookup tenantLookup,
     IUserLookupService userLookup,
-    SessionDtoFactory sessionDtoFactory)
+    SessionDtoFactory sessionDtoFactory,
+    IOperatorWorkSession? workSession = null)
     : IRequestHandler<GetCurrentSessionQuery, Result<SessionDto>>
 {
     public async Task<Result<SessionDto>> Handle(GetCurrentSessionQuery query, CancellationToken ct)
@@ -28,11 +29,17 @@ internal sealed class GetCurrentSessionQueryHandler(
         var userSummary = await userLookup.FindByIdAsync(userId, ct)
             ?? throw new InvalidOperationException("Phiên hợp lệ nhưng không tìm thấy tài khoản.");
 
-        var tenant = await tenantLookup.FindByIdAsync(tenantId, ct)
+        // Endpoint này gác [HomeTenantOnly]: tài khoản của CHÍNH người gọi tra theo đơn vị GỐC (userLookup ở trên đọc đúng dòng của nó
+        // dù đang làm việc trong đơn vị khác). Ở chế độ làm việc của tài khoản vận hành, tenantCode/tenantName và `permissions` là của đơn
+        // vị đang làm việc — toàn danh mục, do PermissionChecker trả — và `workingTenant` là true (tenants.md §7, auth.md §5).
+        var working = workSession?.Current;
+        var shownTenantId = working?.WorkingTenantId ?? tenantId;
+
+        var tenant = await tenantLookup.FindByIdAsync(shownTenantId, ct)
             ?? throw new InvalidOperationException("Phiên hợp lệ nhưng không tìm thấy đơn vị.");
 
         var session = await sessionDtoFactory.BuildAsync(userSummary, tenant, userSummary.MustChangePassword, ct);
 
-        return Result.Success(session);
+        return Result.Success(working is null ? session : session with { WorkingTenant = true });
     }
 }

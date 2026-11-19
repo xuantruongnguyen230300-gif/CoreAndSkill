@@ -13,12 +13,12 @@ public class MenuItemTests
         var permissionId = Guid.NewGuid();
 
         var result = MenuItem.Create(
-            "  users  ", "  menu.users  ", "icon-user", "/users", parentId, 3, permissionId, "core");
+            "  users  ", "  menu.users  ", "group", "/users", parentId, 3, permissionId, "core");
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.Code.ShouldBe("users");
         result.Value.LabelKey.ShouldBe("menu.users");
-        result.Value.Icon.ShouldBe("icon-user");
+        result.Value.Icon.ShouldBe("group");
         result.Value.Route.ShouldBe("/users");
         result.Value.ParentId.ShouldBe(parentId);
         result.Value.DisplayOrder.ShouldBe(3);

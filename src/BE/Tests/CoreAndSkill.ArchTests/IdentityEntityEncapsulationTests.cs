@@ -37,8 +37,9 @@ public class IdentityEntityEncapsulationTests
     [Fact]
     public void AppUserAndAppRole_SelfDeclaredFields_HaveNoPublicSetter_ScansTheRealFields()
     {
+        // IsDeleted — xoá mềm tài khoản, ADR-0154 quyết định 2: field "Ta thêm" như mọi field khác, đổi qua MarkDeleted().
         PublicSetterScanner.SelfDeclaredFieldsOf(typeof(AppUser)).ShouldBe(
-            ["FullName", "MustChangePassword", "PreferredLanguage", "IsSystemOperator", "HasPermissionBypass", "LockedByAdmin"],
+            ["FullName", "MustChangePassword", "PreferredLanguage", "IsSystemOperator", "HasPermissionBypass", "LockedByAdmin", "IsDeleted"],
             ignoreOrder: true);
         PublicSetterScanner.SelfDeclaredFieldsOf(typeof(AppRole)).ShouldBe(["Description", "IsSystem"], ignoreOrder: true);
     }

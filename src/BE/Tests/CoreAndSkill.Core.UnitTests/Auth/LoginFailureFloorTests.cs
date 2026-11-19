@@ -1,3 +1,4 @@
+using CoreAndSkill.Core.Application.Audit;
 using CoreAndSkill.Core.Application.Auth;
 using CoreAndSkill.Core.Application.Common.Interfaces;
 using CoreAndSkill.Core.Application.Configuration;
@@ -30,6 +31,7 @@ public class LoginFailureFloorTests
     private readonly IIdentityService _identityService = Substitute.For<IIdentityService>();
     private readonly IUserLookupService _userLookup = Substitute.For<IUserLookupService>();
     private readonly IPermissionChecker _permissionChecker = Substitute.For<IPermissionChecker>();
+    private readonly IAuditTrail _auditTrail = Substitute.For<IAuditTrail>();
 
     private readonly TenantSummary _activeTenant = new(Guid.NewGuid(), "SO-GD", "Sở GD", IsActive: true);
 
@@ -46,7 +48,7 @@ public class LoginFailureFloorTests
 
         return new LoginCommandHandler(
             _loginAttemptLimiter, _tenantLookup, _executionContextScope, _identityService, _userLookup,
-            new SessionDtoFactory(_userLookup, _permissionChecker, authOptions),
+            new SessionDtoFactory(_userLookup, _permissionChecker, authOptions), _auditTrail,
             Options.Create(new CoreIdentityLoginOptions { FailureFloorMs = floorMs }),
             _clock);
     }

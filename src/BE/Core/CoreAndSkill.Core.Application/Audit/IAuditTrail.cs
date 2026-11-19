@@ -11,6 +11,16 @@ public static class AuditActions
 
     // `core outbox-replay` — docs/database/script-runbook.md §10.
     public const string OutboxReplay = "core.outbox.replay";
+
+    // Đăng nhập thành công, tự đăng xuất — docs/adr/0161-man-nhat-ky-hoat-dong-chi-doc-khoang-thoi-gian-bat-buoc-loc-don-vi-tuong-minh-them-ghi-sua-nguoi-dung-va-bo-co.md
+    // quyết định 11. Đích là chính tài khoản (core.user). KHÔNG ghi đăng nhập trượt.
+    public const string UserLogin = "core.user.login";
+    public const string UserLogout = "core.user.logout";
+
+    // Quản trị buộc đăng xuất một người — docs/adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md
+    // quyết định 3. Ghi TƯỜNG MINH vì AuditLogInterceptor không phân biệt được stamp xoay vì thao tác này với stamp xoay vì khoá hay
+    // đặt lại mật khẩu.
+    public const string UserSessionRevoke = "core.user.session_revoke";
 }
 
 // Một dòng nhật ký ghi TƯỜNG MINH. Ai làm (người, địa chỉ, mã lần gọi) do hiện thực điền từ ngữ cảnh —
@@ -36,4 +46,9 @@ public sealed record AuditEntry(
 public interface IAuditTrail
 {
     void Record(AuditEntry entry);
+
+    // Ghi VÀ LƯU ngay — chỉ cho handler INoTransaction (đăng nhập, docs/adr/0033-luong-dang-nhap-outcome-va-claim.md): không có
+    // giao dịch bao quanh nào để commit dòng. Handler không tự lưu (luật B5), nên việc lưu nằm sau seam này. Lưu hỏng thì ném —
+    // đăng nhập hỏng, không phát cookie cho một lần đăng nhập không để lại dấu (ADR-0161 quyết định 11).
+    Task RecordAndSaveAsync(AuditEntry entry, CancellationToken ct);
 }

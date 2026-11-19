@@ -8,6 +8,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, Subject, firstValueFrom, from, of, throwError } from 'rxjs';
+import type { Mock, Mocked } from 'vitest';
 
 import { ApiFailure, ApiFailureError, ApiFieldError } from '../../../../core/http/api-result.model';
 import { PagedList } from '../../../../core/http/paged.model';
@@ -35,15 +36,21 @@ const BAT_BUOC: readonly ApiFieldError[] = [
 ];
 
 describe('TaoNguoiDungStore', () => {
-  let service: jasmine.SpyObj<NguoiDungService>;
-  let vaiTroService: jasmine.SpyObj<VaiTroService>;
-  let instant: jasmine.Spy<(khoa: string, tham?: unknown) => string>;
+  let service: Mocked<Pick<NguoiDungService, 'tao'>>;
+  let vaiTroService: Mocked<Pick<VaiTroService, 'timKiem' | 'demVaiTro'>>;
+  let instant: Mock<(khoa: string, tham?: unknown) => string>;
   let store: TaoNguoiDungStore;
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', ['tao']);
-    vaiTroService = jasmine.createSpyObj<VaiTroService>('VaiTroService', ['timKiem']);
-    instant = jasmine.createSpy('instant').and.callFake((khoa: string) => `[${khoa}]`);
+    service = { tao: vi.fn<NguoiDungService['tao']>() };
+    vaiTroService = {
+      timKiem: vi.fn<VaiTroService['timKiem']>(),
+      // Mở hộp hỏi một dòng `GET /roles?pageSize=1` — mặc định đơn vị đã có vai trò.
+      demVaiTro: vi.fn<VaiTroService['demVaiTro']>().mockReturnValue(of(3)),
+    };
+    instant = vi
+      .fn<(khoa: string, tham?: unknown) => string>()
+      .mockImplementation((khoa) => `[${khoa}]`);
     const translate = { instant } as unknown as TranslateService;
     TestBed.configureTestingModule({
       providers: [
@@ -66,15 +73,15 @@ describe('TaoNguoiDungStore', () => {
   });
 
   it('THÀNH CÔNG → hộp ĐÓNG, thanhCong nhận tên đăng nhập, service nhận đủ giá trị form kể cả vai trò', () => {
-    service.tao.and.returnValue(of({ id: 'u1' }));
-    const thanhCong = jasmine.createSpy('thanhCong');
+    service.tao.mockReturnValue(of({ id: 'u1' }));
+    const thanhCong = vi.fn();
 
     store.gui(thanhCong);
 
-    expect(store.hienThi()).withContext('hộp phải đóng sau khi BE trả 200').toBeFalse();
-    expect(store.dangLuu()).toBeFalse();
-    expect(thanhCong).toHaveBeenCalledOnceWith('an.nguyen');
-    expect(service.tao).toHaveBeenCalledOnceWith({
+    expect(store.hienThi(), 'hộp phải đóng sau khi BE trả 200').toBe(false);
+    expect(store.dangLuu()).toBe(false);
+    expect(thanhCong).toHaveBeenCalledExactlyOnceWith('an.nguyen');
+    expect(service.tao).toHaveBeenCalledExactlyOnceWith({
       userName: 'an.nguyen',
       email: 'an@b.vn',
       fullName: 'Nguyễn An',
@@ -83,32 +90,103 @@ describe('TaoNguoiDungStore', () => {
     });
   });
 
+  // ADR-0159 quyết định 12, 14; users.md §5, §7: vai trò bắt buộc ít nhất một lúc tạo (luật S34).
+  describe('ô "Vai trò" bắt buộc ít nhất một', () => {
+    it('roleIds rỗng → KHÔNG gọi service, ô Vai trò hiện lỗi "bắt buộc", lanGuiSai tăng để đưa focus về ô', () => {
+      store.form.controls.roleIds.setValue([]);
+
+      store.gui(() => undefined);
+
+      expect(service.tao).not.toHaveBeenCalled();
+      expect(store.loiTruong().roleIds).toBe('[loi.CORE.CLIENT.VALIDATION_REQUIRED]');
+      expect(store.lanGuiSai()).toBe(1);
+      expect(store.hienThi()).toBe(true);
+    });
+
+    it('chọn một vai trò → hết lỗi và gửi được kèm roleIds', () => {
+      service.tao.mockReturnValue(of({ id: 'u1' }));
+      store.form.controls.roleIds.setValue([]);
+      store.gui(() => undefined);
+
+      store.chonVaiTro(['r1', 'r2']);
+      expect(store.loiTruong().roleIds).toBeNull();
+      store.gui(() => undefined);
+
+      expect(service.tao.mock.calls[0][0].roleIds).toEqual(['r1', 'r2']);
+    });
+
+    it('máy chủ trả fieldErrors["RoleIds"] → lỗi nằm dưới ô Vai trò, không banner', () => {
+      service.tao.mockReturnValue(
+        throwError(() => loiApi('CORE.VALIDATION.FAILED', { RoleIds: BAT_BUOC })),
+      );
+
+      store.gui(() => undefined);
+
+      expect(store.loiTruong().roleIds).toBe('[loi.CORE.VALIDATION.REQUIRED]');
+      expect(store.loiChung()).toBeNull();
+    });
+  });
+
+  // ADR-0159 quyết định 15: Core không seed vai trò; đơn vị mới chưa có vai trò thì hộp báo và dẫn tới Thêm vai trò.
+  describe('đơn vị chưa có vai trò nào', () => {
+    it('mở hộp hỏi một dòng GET /roles; totalCount 0 → chuaCoVaiTro bật; có vai trò thì tắt', () => {
+      vaiTroService.demVaiTro.mockReturnValue(of(0));
+      store.moHop();
+      expect(vaiTroService.demVaiTro).toHaveBeenCalled();
+      expect(store.chuaCoVaiTro()).toBe(true);
+
+      vaiTroService.demVaiTro.mockReturnValue(of(2));
+      store.moHop();
+      expect(store.chuaCoVaiTro()).toBe(false);
+    });
+
+    it('hỏi hỏng → coi như có vai trò (không báo sai); nút Tạo vẫn bấm được, gửi thì lỗi "bắt buộc"', () => {
+      vaiTroService.demVaiTro.mockReturnValue(throwError(() => new Error('mạng')));
+      store.moHop();
+
+      expect(store.chuaCoVaiTro()).toBe(false);
+      store.gui(() => undefined);
+      expect(service.tao).not.toHaveBeenCalled();
+    });
+
+    it('mở lại hộp xoá dấu "chưa có vai trò" của lần trước trước khi có câu trả lời mới', () => {
+      vaiTroService.demVaiTro.mockReturnValue(of(0));
+      store.moHop();
+      expect(store.chuaCoVaiTro()).toBe(true);
+
+      vaiTroService.demVaiTro.mockReturnValue(new Subject<number>());
+      store.moHop();
+
+      expect(store.chuaCoVaiTro()).toBe(false);
+    });
+  });
+
   it('đang gửi → dangLuu() bật và dongHop() bị khoá; xong thì tắt', () => {
     const nguon = new Subject<{ id: string }>();
-    service.tao.and.returnValue(nguon);
+    service.tao.mockReturnValue(nguon);
     store.gui(() => undefined);
-    expect(store.dangLuu()).toBeTrue();
+    expect(store.dangLuu()).toBe(true);
 
     store.dongHop();
-    expect(store.hienThi()).toBeTrue();
+    expect(store.hienThi()).toBe(true);
 
     nguon.next({ id: 'u1' });
     nguon.complete();
-    expect(store.dangLuu()).toBeFalse();
+    expect(store.dangLuu()).toBe(false);
   });
 
   it('form không hợp lệ → không gọi service, hộp giữ mở, mọi ô đã chạm', () => {
     store.form.controls.email.setValue('abc');
     store.gui(() => undefined);
     expect(service.tao).not.toHaveBeenCalled();
-    expect(store.hienThi()).toBeTrue();
-    expect(store.daGui()).toBeTrue();
-    expect(store.form.controls.userName.touched).toBeTrue();
-    expect(store.lanGuiSai()).withContext('đưa focus về ô sai').toBe(1);
+    expect(store.hienThi()).toBe(true);
+    expect(store.daGui()).toBe(true);
+    expect(store.form.controls.userName.touched).toBe(true);
+    expect(store.lanGuiSai(), 'đưa focus về ô sai').toBe(1);
   });
 
   it('chống gửi hai lần: gọi gui() lần hai khi lần một chưa xong → chỉ MỘT request', () => {
-    service.tao.and.returnValue(new Subject<{ id: string }>());
+    service.tao.mockReturnValue(new Subject<{ id: string }>());
 
     store.gui(() => undefined);
     store.gui(() => undefined);
@@ -117,34 +195,34 @@ describe('TaoNguoiDungStore', () => {
   });
 
   it('form hợp lệ → lanGuiSai KHÔNG tăng', () => {
-    service.tao.and.returnValue(of({ id: 'u1' }));
+    service.tao.mockReturnValue(of({ id: 'u1' }));
     store.gui(() => undefined);
     expect(store.lanGuiSai()).toBe(0);
   });
 
   describe('lỗi từ server — không được biến mất', () => {
     it('USERNAME_DUPLICATED → lỗi vào ô tên đăng nhập (kèm messageParams), không banner', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.USER.USERNAME_DUPLICATED', null, { userName: 'an.nguyen' })),
       );
 
       store.gui(() => undefined);
 
-      expect(store.form.controls.userName.errors?.['server']).toEqual([
+      expect(store.form.controls.userName.errors?.['server']).toStrictEqual([
         '[loi.CORE.USER.USERNAME_DUPLICATED]',
       ]);
       expect(instant).toHaveBeenCalledWith('loi.CORE.USER.USERNAME_DUPLICATED', {
         userName: 'an.nguyen',
       });
       expect(store.loiChung()).toBeNull();
-      expect(store.hienThi()).toBeTrue();
-      expect(store.dangLuu()).toBeFalse();
+      expect(store.hienThi()).toBe(true);
+      expect(store.dangLuu()).toBe(false);
     });
 
     it('EMAIL_DUPLICATED → lỗi vào ô email, không banner', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
       store.gui(() => undefined);
-      expect(store.form.controls.email.errors?.['server']).toEqual([
+      expect(store.form.controls.email.errors?.['server']).toStrictEqual([
         '[loi.CORE.USER.EMAIL_DUPLICATED]',
       ]);
       expect(store.loiChung()).toBeNull();
@@ -152,22 +230,22 @@ describe('TaoNguoiDungStore', () => {
 
     // Mã trùng xuống ô, nhưng mã con đi kèm (nếu có) vẫn theo luật chung — không bị nuốt.
     it('USERNAME_DUPLICATED kèm fieldErrors khoá lạ → mã gốc dưới ô, banner mang câu của MÃ CON', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.USER.USERNAME_DUPLICATED', { KhoaLa: BAT_BUOC })),
       );
       store.gui(() => undefined);
-      expect(store.form.controls.userName.errors?.['server']).toEqual([
+      expect(store.form.controls.userName.errors?.['server']).toStrictEqual([
         '[loi.CORE.USER.USERNAME_DUPLICATED]',
       ]);
       expect(store.loiChung()).toBe('[loi.CORE.VALIDATION.REQUIRED]');
     });
 
     it('VALIDATION.FAILED có khoá khớp (Email) → lỗi vào ô, KHÔNG banner', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.VALIDATION.FAILED', { Email: BAT_BUOC })),
       );
       store.gui(() => undefined);
-      expect(store.form.controls.email.errors?.['server']).toEqual([
+      expect(store.form.controls.email.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
       expect(store.loiChung()).toBeNull();
@@ -177,12 +255,12 @@ describe('TaoNguoiDungStore', () => {
     // kèm { MaxItems }; 10-nguoi-dung.md: dòng lỗi dưới ô "Vai trò". Không có chỗ hiện thì lỗi
     // gắn vào control mà không ai thấy — đúng dạng hỏng im lặng 09-forms-validation.md §4.3 cấm.
     it('VALIDATION.FAILED kèm RoleIds MAX_ITEMS → loiTruong().roleIds mang câu kèm tham số, KHÔNG banner', () => {
-      instant.and.callFake((khoa: string, tham?: unknown) =>
+      instant.mockImplementation((khoa: string, tham?: unknown) =>
         tham && Object.keys(tham as object).length > 0
           ? `[${khoa}:${JSON.stringify(tham)}]`
           : `[${khoa}]`,
       );
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() =>
           loiApi('CORE.VALIDATION.FAILED', {
             RoleIds: [{ code: 'CORE.VALIDATION.MAX_ITEMS', messageParams: { MaxItems: '50' } }],
@@ -193,13 +271,13 @@ describe('TaoNguoiDungStore', () => {
 
       expect(store.loiTruong().roleIds).toBe('[loi.CORE.VALIDATION.MAX_ITEMS:{"MaxItems":"50"}]');
       expect(store.loiChung()).toBeNull();
-      expect(store.hienThi()).toBeTrue();
+      expect(store.hienThi()).toBe(true);
     });
 
-    // Service tắt toast (BO_QUA_TOAST_LOI) nên hộp là nơi DUY NHẤT hiện lỗi — không được im (§6.2).
+    // Service tắt toast (MAN_TU_HIEN_LOI) nên hộp là nơi DUY NHẤT hiện lỗi — không được im (§6.2).
     // fe-ui-conventions.md §6.2: mã gốc không nói thay mã con — lý do cụ thể nằm ở mã con.
     it('CREATE_FAILED chỉ có khoá lạ → banner mang câu của MÃ CON, không phải của CREATE_FAILED', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.USER.CREATE_FAILED', { KhoaLa: BAT_BUOC })),
       );
       store.gui(() => undefined);
@@ -207,20 +285,20 @@ describe('TaoNguoiDungStore', () => {
     });
 
     it('CREATE_FAILED với fieldErrors = null → banner mang câu của mã (Identity từ chối, không gắn được ô nào)', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.USER.CREATE_FAILED', null)));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.USER.CREATE_FAILED', null)));
       store.gui(() => undefined);
       expect(store.loiChung()).toBe('[loi.CORE.USER.CREATE_FAILED]');
-      expect(store.hienThi()).toBeTrue();
+      expect(store.hienThi()).toBe(true);
     });
 
     it('CREATE_FAILED với fieldErrors = {} → banner mang câu của mã', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.USER.CREATE_FAILED', {})));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.USER.CREATE_FAILED', {})));
       store.gui(() => undefined);
       expect(store.loiChung()).toBe('[loi.CORE.USER.CREATE_FAILED]');
     });
 
     it('VALIDATION.FAILED với fieldErrors = {} → banner mang câu của mã', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.VALIDATION.FAILED', {})));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.VALIDATION.FAILED', {})));
       store.gui(() => undefined);
       expect(store.loiChung()).toBe('[loi.CORE.VALIDATION.FAILED]');
     });
@@ -228,7 +306,7 @@ describe('TaoNguoiDungStore', () => {
     // fe-ui-conventions.md §6.2: store không chọn câu theo một danh sách mã chép từ card. BE thêm
     // `fieldErrors` cho một mã chưa từng có trong danh sách đó thì câu vẫn phải là của MÃ CON.
     it('mã NGOÀI danh sách cũ kèm fieldErrors khoá lạ → banner mang câu của MÃ CON, không phải mã gốc', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.USER.MA_NGOAI_DANH_SACH', { KhoaLa: BAT_BUOC })),
       );
       store.gui(() => undefined);
@@ -236,26 +314,26 @@ describe('TaoNguoiDungStore', () => {
     });
 
     it('mã NGOÀI danh sách cũ kèm fieldErrors khoá khớp (Email) → lỗi vào ô, KHÔNG banner', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.USER.MA_NGOAI_DANH_SACH', { Email: BAT_BUOC })),
       );
       store.gui(() => undefined);
-      expect(store.form.controls.email.errors?.['server']).toEqual([
+      expect(store.form.controls.email.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
       expect(store.loiChung()).toBeNull();
     });
 
     it('mã khác → banner chung theo mã, nội dung form giữ nguyên', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.USER.SOMETHING_ELSE')));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.USER.SOMETHING_ELSE')));
       store.gui(() => undefined);
       expect(store.loiChung()).toBe('[loi.CORE.USER.SOMETHING_ELSE]');
       expect(store.form.controls.userName.value).toBe('an.nguyen');
-      expect(store.hienThi()).toBeTrue();
+      expect(store.hienThi()).toBe(true);
     });
 
     it('không phải ApiFailureError (mất mạng) → banner câu dự phòng', () => {
-      service.tao.and.returnValue(throwError(() => new Error('boom')));
+      service.tao.mockReturnValue(throwError(() => new Error('boom')));
       store.gui(() => undefined);
       expect(store.loiChung()).toBe('[loi.CORE.CLIENT.NO_CONNECTION]');
     });
@@ -277,7 +355,7 @@ describe('TaoNguoiDungStore', () => {
     });
 
     it('lỗi server gắn vào ô → loiTruong mang đúng câu đó', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.USER.EMAIL_DUPLICATED')));
       store.gui(() => undefined);
       expect(store.loiTruong().email).toBe('[loi.CORE.USER.EMAIL_DUPLICATED]');
     });
@@ -286,25 +364,25 @@ describe('TaoNguoiDungStore', () => {
   describe('ô chọn vai trò', () => {
     it('chonVaiTro() nhận mảng → vaiTroChon().selected phản ánh; nhận chuỗi đơn → rỗng', () => {
       store.chonVaiTro(['a', 'b']);
-      expect(store.vaiTroChon().selected).toEqual(['a', 'b']);
+      expect(store.vaiTroChon().selected).toStrictEqual(['a', 'b']);
       store.chonVaiTro('a');
-      expect(store.vaiTroChon().selected).toEqual([]);
+      expect(store.vaiTroChon().selected).toStrictEqual([]);
     });
 
     it('moHop() xoá lựa chọn và danh sách gợi ý của lần trước', () => {
       store.timVaiTro.seed([{ id: 'r1', name: 'Kế toán', isSystem: false }]);
-      expect(store.vaiTroChon().options).toEqual([
-        { key: 'r1', label: 'Kế toán', hint: undefined },
+      expect(store.vaiTroChon().options).toStrictEqual([
+        { key: 'r1', label: 'Kế toán', description: undefined },
       ]);
       store.moHop();
-      expect(store.vaiTroChon().selected).toEqual([]);
-      expect(store.vaiTroChon().options).toEqual([]);
+      expect(store.vaiTroChon().selected).toStrictEqual([]);
+      expect(store.vaiTroChon().options).toStrictEqual([]);
     });
   });
 
   describe('moHop() đặt lại ô tìm vai trò — không mang dấu vết của lần mở trước', () => {
     it('câu "không kết nối được" của lần trước bị xoá', () => {
-      vaiTroService.timKiem.and.returnValue(throwError(() => new Error('boom')));
+      vaiTroService.timKiem.mockReturnValue(throwError(() => new Error('boom')));
       store.timVaiTro.timKiem('k');
       expect(store.timVaiTro.error()).not.toBeNull();
 
@@ -316,7 +394,7 @@ describe('TaoNguoiDungStore', () => {
 
     it('kết quả của request đang bay tới muộn KHÔNG ghi đè danh sách vừa reset', () => {
       const bay = new Subject<PagedList<VaiTro>>();
-      vaiTroService.timKiem.and.returnValue(bay);
+      vaiTroService.timKiem.mockReturnValue(bay);
       store.timVaiTro.timKiem('k');
 
       store.moHop();
@@ -325,6 +403,7 @@ describe('TaoNguoiDungStore', () => {
           {
             id: 'x',
             name: 'KHÔNG ĐƯỢC HIỆN',
+            description: null,
             isSystem: false,
             userCount: 0,
             createdAt: null,
@@ -336,8 +415,8 @@ describe('TaoNguoiDungStore', () => {
         totalCount: 1,
       });
 
-      expect(store.timVaiTro.options()).toEqual([]);
-      expect(store.timVaiTro.loading()).toBeFalse();
+      expect(store.timVaiTro.options()).toStrictEqual([]);
+      expect(store.timVaiTro.loading()).toBe(false);
     });
   });
 
@@ -345,29 +424,61 @@ describe('TaoNguoiDungStore', () => {
     it('moHop() lần sau reset lỗi và cờ đã gửi', () => {
       store.form.controls.email.setValue('');
       store.gui(() => undefined);
-      expect(store.daGui()).toBeTrue();
+      expect(store.daGui()).toBe(true);
 
       store.moHop();
 
-      expect(store.daGui()).toBeFalse();
+      expect(store.daGui()).toBe(false);
       expect(store.loiChung()).toBeNull();
-      expect(store.hienThi()).toBeTrue();
+      expect(store.hienThi()).toBe(true);
       expect(store.form.controls.userName.value).toBe('');
       expect(store.loiTruong().userName).toBeNull();
     });
 
-    it('onDismissAttempted() hỏi xác nhận; huyXacNhanHuy() giữ hộp; xacNhanHuy() đóng hộp', () => {
+    it('đóng khi form CHƯA đổi (hộp phát `closed`): dongHop() đóng ngay, không mở hộp hỏi rời', () => {
+      // `setValue` bằng mã không làm form `dirty`: chỉ người dùng gõ mới làm vậy.
+      expect(store.form.dirty).toBe(false);
+
+      store.dongHop();
+
+      expect(store.hienThi()).toBe(false);
+      expect(store.hienThiXacNhanHuy()).toBe(false);
+    });
+
+    it('form ĐÃ đổi (hộp phát `dismissAttempted`): mở hộp hỏi rời; "Ở lại" giữ hộp và dữ liệu; "Rời khỏi" đóng hộp', () => {
+      store.form.controls.userName.markAsDirty();
+
       store.onDismissAttempted();
-      expect(store.hienThiXacNhanHuy()).toBeTrue();
+      expect(store.hienThiXacNhanHuy()).toBe(true);
+      expect(store.hienThi()).toBe(true);
 
       store.huyXacNhanHuy();
-      expect(store.hienThiXacNhanHuy()).toBeFalse();
-      expect(store.hienThi()).toBeTrue();
+      expect(store.hienThiXacNhanHuy()).toBe(false);
+      expect(store.hienThi()).toBe(true);
+      expect(store.form.controls.userName.value).toBe('an.nguyen');
 
       store.onDismissAttempted();
       store.xacNhanHuy();
-      expect(store.hienThiXacNhanHuy()).toBeFalse();
-      expect(store.hienThi()).toBeFalse();
+      expect(store.hienThiXacNhanHuy()).toBe(false);
+      expect(store.hienThi()).toBe(false);
+    });
+
+    it('moHop() lần sau không mang hộp hỏi rời của lần trước', () => {
+      store.onDismissAttempted();
+
+      store.moHop();
+
+      expect(store.hienThiXacNhanHuy()).toBe(false);
+    });
+
+    it('đang lưu → dongHop() bị khoá: hộp không đóng giữa lúc ghi', () => {
+      service.tao.mockReturnValue(new Subject<{ id: string }>());
+      store.gui(() => undefined);
+      expect(store.dangLuu()).toBe(true);
+
+      store.dongHop();
+
+      expect(store.hienThi()).toBe(true);
     });
   });
 });
@@ -405,8 +516,8 @@ describe('TaoNguoiDungStore — câu lỗi dưới ô Tên đăng nhập / Email
     loader: Type<TranslateLoader>,
     loi: ApiFailureError,
   ): Promise<TaoNguoiDungStore> {
-    const service = jasmine.createSpyObj<NguoiDungService>('NguoiDungService', ['tao']);
-    service.tao.and.returnValue(throwError(() => loi));
+    const service = { tao: vi.fn<NguoiDungService['tao']>() };
+    service.tao.mockReturnValue(throwError(() => loi));
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -414,7 +525,11 @@ describe('TaoNguoiDungStore — câu lỗi dưới ô Tên đăng nhập / Email
         { provide: NguoiDungService, useValue: service },
         {
           provide: VaiTroService,
-          useValue: jasmine.createSpyObj<VaiTroService>('VaiTroService', ['timKiem']),
+          useValue: {
+            timKiem: vi.fn<VaiTroService['timKiem']>(),
+            // Mở hộp hỏi một dòng `GET /roles?pageSize=1` (ADR-0159 quyết định 15).
+            demVaiTro: vi.fn<VaiTroService['demVaiTro']>().mockReturnValue(of(3)),
+          },
         },
         provideTranslateService({
           lang: 'vi',
@@ -431,7 +546,8 @@ describe('TaoNguoiDungStore — câu lỗi dưới ô Tên đăng nhập / Email
       email: 'an@b.vn',
       fullName: 'Nguyễn An',
       tempPassword: 'Tam-Pass-1',
-      roleIds: [],
+      // Ô "Vai trò" bắt buộc ít nhất một (luật S34): mảng rỗng làm form không hợp lệ và `gui` không gọi service.
+      roleIds: ['r1'],
     });
     return store;
   }

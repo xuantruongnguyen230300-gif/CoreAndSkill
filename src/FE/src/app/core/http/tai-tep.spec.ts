@@ -45,11 +45,11 @@ describe('tenTepTuPhanHoi', () => {
   it('thiếu hẳn header Content-Disposition → NÉM LỖI, không đặt tên dự phòng', () => {
     // Header đọc ra null nghĩa là BE chưa khai nó vào Access-Control-Expose-Headers
     // (be-api-controller.md §7.3). Đặt tên dự phòng là giấu đúng lỗi đó (fe-api-client.md §6.4 luật 3).
-    expect(() => tenTepTuPhanHoi(phanHoi(null))).toThrowError(/Access-Control-Expose-Headers/);
+    expect(() => tenTepTuPhanHoi(phanHoi(null))).toThrow(/Access-Control-Expose-Headers/);
   });
 
   it('có header nhưng không đọc được tên tệp → NÉM LỖI', () => {
-    expect(() => tenTepTuPhanHoi(phanHoi('attachment'))).toThrowError(/Content-Disposition/);
+    expect(() => tenTepTuPhanHoi(phanHoi('attachment'))).toThrow(/Content-Disposition/);
   });
 
   it('header hợp lệ → trả đúng tên tệp', () => {
@@ -64,36 +64,37 @@ describe('kichHoatTai', () => {
     let tenLucClick = '';
     let hrefLucClick = '';
     let trongDomLucClick = false;
-    const clickSpy = spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
       tenLucClick = this.download;
       hrefLucClick = this.href;
       trongDomLucClick = document.body.contains(this);
     });
-    const taoSpy = spyOn(URL, 'createObjectURL').and.returnValue(URL_GIA);
+    const taoSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue(URL_GIA);
     let clickTruocRevoke = false;
-    const thuHoiSpy = spyOn(URL, 'revokeObjectURL').and.callFake(() => {
-      clickTruocRevoke = clickSpy.calls.count() === 1;
+    const thuHoiSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {
+      clickTruocRevoke = clickSpy.mock.calls.length === 1;
     });
     const blob = new Blob(['ma,ten\n1,a\n'], { type: 'text/csv' });
 
     kichHoatTai(blob, 'người dùng.csv');
 
-    expect(taoSpy).toHaveBeenCalledOnceWith(blob);
+    expect(taoSpy).toHaveBeenCalledExactlyOnceWith(blob);
     expect(tenLucClick).toBe('người dùng.csv');
     expect(hrefLucClick).toBe(URL_GIA);
-    expect(trongDomLucClick)
-      .withContext('thẻ <a> phải nằm trong DOM lúc click — Firefox bỏ qua click của thẻ rời')
-      .toBeTrue();
-    expect(clickTruocRevoke).withContext('revokeObjectURL phải chạy SAU click').toBeTrue();
-    expect(thuHoiSpy).toHaveBeenCalledOnceWith(URL_GIA);
+    expect(
+      trongDomLucClick,
+      'thẻ <a> phải nằm trong DOM lúc click — Firefox bỏ qua click của thẻ rời',
+    ).toBe(true);
+    expect(clickTruocRevoke, 'revokeObjectURL phải chạy SAU click').toBe(true);
+    expect(thuHoiSpy).toHaveBeenCalledExactlyOnceWith(URL_GIA);
   });
 
   it('không để lại thẻ <a> nào trong DOM sau khi tải', () => {
-    spyOn(HTMLAnchorElement.prototype, 'click');
-    spyOn(URL, 'createObjectURL').and.returnValue(URL_GIA);
-    spyOn(URL, 'revokeObjectURL');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue(undefined as never);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue(URL_GIA);
+    vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined as never);
 
     kichHoatTai(new Blob(['x']), 'a.csv');
 
@@ -101,13 +102,15 @@ describe('kichHoatTai', () => {
   });
 
   it('click ném lỗi thì URL vẫn được thu hồi — không rò bộ nhớ đúng bằng cỡ tệp', () => {
-    spyOn(HTMLAnchorElement.prototype, 'click').and.throwError('click hỏng');
-    spyOn(URL, 'createObjectURL').and.returnValue(URL_GIA);
-    const thuHoiSpy = spyOn(URL, 'revokeObjectURL');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+      throw new Error('click hỏng');
+    });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue(URL_GIA);
+    const thuHoiSpy = vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined as never);
 
     expect(() => kichHoatTai(new Blob(['x']), 'a.csv')).toThrow();
 
-    expect(thuHoiSpy).toHaveBeenCalledOnceWith(URL_GIA);
+    expect(thuHoiSpy).toHaveBeenCalledExactlyOnceWith(URL_GIA);
     expect(document.body.querySelector('a[download]')).toBeNull();
   });
 });
@@ -115,11 +118,13 @@ describe('kichHoatTai', () => {
 describe('luuTepXuat', () => {
   it('lấy tên từ Content-Disposition rồi kích hoạt tải', () => {
     let tenLucClick = '';
-    spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
       tenLucClick = this.download;
     });
-    spyOn(URL, 'createObjectURL').and.returnValue('blob:http://localhost/x');
-    spyOn(URL, 'revokeObjectURL');
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:http://localhost/x');
+    vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined as never);
 
     luuTepXuat(phanHoi("attachment; filename*=UTF-8''b%C3%A1o%20c%C3%A1o.csv"));
 
@@ -127,9 +132,9 @@ describe('luuTepXuat', () => {
   });
 
   it('thân phản hồi rỗng → NÉM LỖI, không tải tệp 0 byte', () => {
-    const taoSpy = spyOn(URL, 'createObjectURL');
+    const taoSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue(undefined as never);
 
-    expect(() => luuTepXuat(phanHoi('attachment; filename="a.csv"', null))).toThrowError(
+    expect(() => luuTepXuat(phanHoi('attachment; filename="a.csv"', null))).toThrow(
       /thân phản hồi/,
     );
     expect(taoSpy).not.toHaveBeenCalled();

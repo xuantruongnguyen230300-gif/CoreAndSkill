@@ -1,0 +1,29 @@
+// Bảng icon: lưới các ô đồng cỡ, tên icon bên dưới. Chỉ đọc token ngữ nghĩa (ADR-0133).
+.bang-icon {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--core-layout-item-min-sm), 1fr));
+  gap: var(--core-space-gap-sm);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bang-icon__o {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--core-space-gap-xs);
+  padding: var(--core-space-inset-sm);
+  border: var(--core-border-width-default) solid var(--core-color-border-subtle);
+  border-radius: var(--core-radius-control);
+  color: var(--core-color-text-default);
+}
+
+.bang-icon__ten {
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow-wrap: anywhere;
+  text-align: center;
+}

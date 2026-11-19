@@ -1,182 +1,154 @@
-<app-page-header [title]="'vaiTro.tieuDe' | translate" [description]="'vaiTro.moTa' | translate" />
+<core-page-header [title]="'vaiTro.tieuDe' | translate" [description]="'vaiTro.moTa' | translate" />
 
-<app-data-table
+<core-data-grid
+  [label]="'vaiTro.bang.caption' | translate"
+  [rowKey]="khoaDong"
+  [columns]="columns"
   [rows]="rows()"
-  [columns]="columns()"
-  [caption]="'vaiTro.bang.caption' | translate"
-  rowKey="id"
-  [state]="list.state()"
-  [totalRecords]="list.totalCount()"
-  [page]="list.query().page"
-  [pageSize]="list.query().pageSize"
-  [paginationAriaLabel]="'vaiTro.bang.caption' | translate"
-  [sortBy]="list.query().sortBy ?? null"
-  [sortDescending]="list.query().sortDescending ?? false"
-  (pageChange)="list.setPage($event.page, $event.pageSize)"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy()"
+  [sortDescending]="list.sortDescending()"
   (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [viewsTemplate]="tplXem"
   [emptyTemplate]="tplRong"
-  [loadingTemplate]="tplDangTai"
   [errorTemplate]="tplLoi"
   [rowActionsTemplate]="hanhDongDong()"
-  [rowActionsLabel]="'vaiTro.cot.hanhDong' | translate"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="list.reload({ keepPage: true })"
 >
-  <app-toolbar
-    dataTableTop
-    variant="search"
-    placement="attached"
-    [searchValue]="list.query().searchText ?? ''"
-    [searchLabel]="'vaiTro.timKiem.nhan' | translate"
-    [readonlyChips]="chipDonVi()"
-    [loading]="list.state() === 'loading'"
-    (searchChanged)="list.setSearchText($event)"
+  <!-- Ô tên là lối vào trang chi tiết (DataGrid.md: lối vào chi tiết là liên kết ở ô định danh) — mang truy vấn của danh sách. -->
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="rows()" let-vt
+    ><a class="danh-sach-vai-tro__lien-ket" [routerLink]="[vt.id]" queryParamsHandling="preserve">{{
+      vt.name
+    }}</a></ng-template
   >
-    <a
-      toolbarActions
-      *appHasPermission="'core.permission.read'"
-      app-button
-      variant="secondary"
-      routerLink="/quan-tri/phan-quyen"
-      >{{ 'vaiTro.hanhDong.moMaTran' | translate }}</a
-    >
-    <app-button
-      toolbarActions
-      *appHasPermission="'core.role.write'"
-      variant="primary"
-      icon="plus"
-      (clicked)="hop.moHopTao()"
-      >{{ 'vaiTro.hanhDong.them' | translate }}</app-button
-    >
-  </app-toolbar>
-</app-data-table>
 
-<ng-template #colTen let-vt>{{ vt.name }}</ng-template>
+  <ng-template coreDataGridCell="isSystem" [coreDataGridCellOf]="rows()" let-vt>
+    @if (vt.isSystem) {
+      <core-tag tone="none">{{ 'vaiTro.loai.heThong' | translate }}</core-tag>
+    } @else {
+      <span aria-hidden="true">—</span>
+    }
+  </ng-template>
 
-<ng-template #colLoai let-vt>
-  @if (vt.isSystem) {
-    <app-badge variant="neutral">{{ 'vaiTro.loai.heThong' | translate }}</app-badge>
-  } @else {
-    <span aria-hidden="true">—</span>
+  <ng-template coreDataGridCell="createdAt" [coreDataGridCellOf]="rows()" let-vt>{{
+    vt.createdAt | coreDate
+  }}</ng-template>
+
+  <!-- Cột của dự án (seam CORE_SCREEN_EXT): một mẫu lặp theo danh sách cột, ghim khoá mẫu vào `key`, in `value(row)`. -->
+  @for (c of cotMoRong; track c.key) {
+    <ng-template [coreDataGridCell]="c.key" [coreDataGridCellOf]="rows()" let-vt>{{
+      c.value(vt)
+    }}</ng-template>
   }
+</core-data-grid>
+
+<ng-template #tplXem>
+  <core-view-manager [views]="xem" />
 </ng-template>
-
-<ng-template #colSoNguoiDung let-vt>{{ vt.userCount }}</ng-template>
-
-<ng-template #colNgayTao let-vt>{{ vt.createdAt ? (vt.createdAt | date) : '—' }}</ng-template>
 
 <ng-template #tplHanhDong let-vt>
-  <app-icon-button
-    icon="ellipsis-v"
+  <button
+    coreIconButton
     size="sm"
     variant="ghost"
-    haspopup="menu"
-    [expanded]="mucMoMenuId() === vt.id"
-    [ariaLabel]="'vaiTro.menu.moMenu' | translate: { ten: vt.name }"
-    (click)="onMoMenu($event, vt)"
-  />
-  <app-menu
-    [open]="mucMoMenuId() === vt.id"
-    [anchorEvent]="suKienMoMenu()"
-    [items]="mucMenu(vt)"
-    size="sm"
-    [header]="vt.name"
-    [ariaLabel]="'vaiTro.menu.moMenu' | translate: { ten: vt.name }"
-    (selected)="onChonMenu($event, vt)"
-    (openChange)="onDongMenu(vt.id)"
-  />
-</ng-template>
-
-<!-- Số vạch = số dòng mỗi trang đang chọn (DataTable.md §Trạng thái `loading`, SkeletonLoader.md §Responsive). -->
-<ng-template #tplDangTai>
-  <app-skeleton-loader variant="text" width="full" [lines]="list.query().pageSize" />
+    [attr.aria-label]="'vaiTro.menu.moMenu' | translate: { ten: vt.name }"
+    [coreTooltip]="'vaiTro.menu.moMenu' | translate: { ten: vt.name }"
+    [coreMenuTriggerFor]="menuDong"
+  >
+    <core-icon name="overflow" />
+  </button>
+  <ng-template #menuDong>
+    <core-menu-list
+      [items]="mucMenu(vt)"
+      [ariaLabel]="'vaiTro.menu.moMenu' | translate: { ten: vt.name }"
+      (selected)="onChonMenu($event, vt)"
+    />
+  </ng-template>
 </ng-template>
 
 <ng-template #tplLoi>
-  <app-empty-state
-    variant="error"
-    size="compact"
-    [title]="'vaiTro.loi.taiThatBai' | translate"
-    actionLabel="{{ 'chung.thuLai' | translate }}"
-    (actionClicked)="list.reload()"
-  />
+  <core-empty-state variant="error" [title]="'vaiTro.loi.taiThatBai' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      {{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
 </ng-template>
 
-<ng-template #tplRong let-ca>
+<ng-template #tplRong let-ca="state">
   @if (ca === 'empty') {
-    <app-empty-state
+    <core-empty-state
       variant="first-use"
-      size="compact"
       [title]="'vaiTro.trong.tieuDe' | translate"
       [description]="'vaiTro.trong.moTa' | translate"
-      [actionLabel]="auth.coQuyen('core.role.write') ? ('vaiTro.hanhDong.them' | translate) : null"
-      (actionClicked)="hop.moHopTao()"
-    />
+    >
+      @if (auth.coQuyen('core.role.create')) {
+        <button
+          coreEmptyActions
+          coreButton
+          variant="primary"
+          type="button"
+          (click)="hop.moHopTao()"
+        >
+          {{ 'vaiTro.hanhDong.them' | translate }}
+        </button>
+      }
+    </core-empty-state>
   } @else {
-    <app-empty-state
+    <core-empty-state
       variant="no-results"
-      size="compact"
       [title]="'vaiTro.khongKetQua.tieuDe' | translate: { tuKhoa: list.query().searchText ?? '' }"
       [description]="'vaiTro.khongKetQua.moTa' | translate"
-      [actionLabel]="'chung.xoaBoLoc' | translate"
-      (actionClicked)="list.setSearchText('')"
-    />
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="list.setSearchText('')"
+      >
+        {{ 'chung.xoaBoLoc' | translate }}
+      </button>
+    </core-empty-state>
   }
 </ng-template>
 
-<app-dialog
-  [open]="hop.hienThi()"
-  size="sm"
-  [title]="hop.tieuDe()"
-  [dirty]="hop.form.dirty"
-  [loading]="hop.dangLuu()"
-  [loadingBlocksClose]="hop.dangLuu()"
+<!-- Hộp thêm / sửa dùng chung với trang chi tiết (Screens/11): store giữ trạng thái, hộp nhận giá trị. -->
+<app-hop-vai-tro
+  [hienThi]="hop.hienThi()"
+  [tieuDe]="hop.tieuDe()"
+  [form]="hop.form"
+  [loiTen]="hop.loiTen()"
+  [loiMoTa]="hop.loiMoTa()"
+  [loiChung]="hop.loi()"
+  [xungDot]="hop.xungDot()"
+  [dangLuu]="hop.dangLuu()"
+  [tenChiDoc]="hop.tenChiDoc()"
+  [lanNapLai]="hop.lanNapLai()"
+  [hienThiXacNhanHuy]="hop.hienThiXacNhanHuy()"
+  (submitted)="hop.gui(ketThucHop)"
+  (huy)="hop.huy()"
   (closed)="hop.dong()"
   (dismissAttempted)="hop.onDismissAttempted()"
->
-  @if (hop.xungDot()) {
-    <app-notice-banner severity="warning" size="sm"
-      >{{ 'loi.CORE.CONCURRENCY.CONFLICT' | translate }}
-      <div>
-        <app-button
-          variant="secondary"
-          size="sm"
-          icon="refresh"
-          (clicked)="hop.taiLaiSauXungDot(taiLaiDanhSach)"
-          >{{ 'vaiTro.hanhDong.taiLai' | translate }}</app-button
-        >
-      </div></app-notice-banner
-    >
-  } @else if (hop.loi()) {
-    <app-notice-banner severity="danger" size="sm">{{ hop.loi() }}</app-notice-banner>
-  }
-  <form [formGroup]="hop.form" class="form-grid" (ngSubmit)="hop.gui(xongHop)">
-    @let loi = hop.loiTen();
-    <app-form-row
-      [label]="'vaiTro.form.ten' | translate"
-      [required]="true"
-      controlId="vai-tro-ten"
-      [error]="loi"
-    >
-      <app-input
-        #oTen
-        id="vai-tro-ten"
-        type="text"
-        autocomplete="off"
-        [formControl]="hop.form.controls.name"
-        [describedBy]="loi !== null ? 'vai-tro-ten-error' : null"
-      />
-    </app-form-row>
-  </form>
-  <div slot="footer">
-    <app-button variant="secondary" (clicked)="hop.dong()">{{
-      'chung.huy' | translate
-    }}</app-button>
-    <app-button variant="primary" [loading]="hop.dangLuu()" (clicked)="hop.gui(xongHop)">{{
-      'chung.luu' | translate
-    }}</app-button>
-  </div>
-</app-dialog>
+  (taiLai)="hop.taiLaiSauXungDot(taiLaiDanhSach)"
+  (discardConfirmed)="hop.xacNhanHuy()"
+  (discardCancelled)="hop.huyXacNhanHuy()"
+/>
 
-<app-confirm-dialog
+<core-dialog-confirm
   [open]="vaiTroDangXoa() !== null"
   severity="danger"
   [title]="'vaiTro.xoa.tieuDe' | translate: { ten: vaiTroDangXoa()?.name ?? '' }"
@@ -186,14 +158,4 @@
   [error]="loiXoa()"
   (confirmed)="xacNhanXoa()"
   (cancelled)="dongHopXoa()"
-/>
-
-<app-confirm-dialog
-  [open]="hop.hienThiXacNhanHuy()"
-  severity="ask"
-  [title]="'chung.roiTrang.tieuDe' | translate"
-  [message]="'chung.roiTrang.moTa' | translate"
-  [confirmLabel]="'chung.roiTrang.xacNhan' | translate"
-  (confirmed)="hop.xacNhanHuy()"
-  (cancelled)="hop.huyXacNhanHuy()"
 />

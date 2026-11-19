@@ -1,14 +1,10 @@
 using System.Diagnostics;
 using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using CoreAndSkill.Core.Infrastructure.Persistence;
 using CoreAndSkill.Core.Infrastructure.Persistence.Interceptors;
 using CoreAndSkill.Core.IntegrationTests.Support;
-using CoreAndSkill.Core.Web.Http;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -19,8 +15,8 @@ namespace CoreAndSkill.Core.IntegrationTests.Persistence;
 
 // Luật E11 (docs/RULES.md §4), lớp 2 — nửa trên PostgreSQL thật của CoreExecutionStrategyTests. Ba điều lớp 1 (ngoại lệ
 // dựng bằng tay) không chứng minh được:
-//   1. Hết lock_timeout thật đi qua đúng đường ghi ma trận (PermissionMatrixService, khoá tư vấn) và ra 500 sau MỘT lần
-//      chờ, không phải bốn.
+//   1. Hết lock_timeout thật đi qua đúng đường ghi quyền của vai trò (RolePermissionService, khoá dòng vai trò) và ra 500 sau
+//      MỘT lần chờ, không phải bốn.
 //   2. Hết CommandTimeout phía client THẬT SỰ có hình dạng NpgsqlException bọc TimeoutException — ADR-0053 mới dựa vào
 //      tài liệu Npgsql cho điều này, chưa tái hiện. Nếu hình dạng khác (ví dụ PostgresException 57014), test đỏ ở dòng
 //      khẳng định kiểu và phép loại trong CoreExecutionStrategy phải được xét lại.
@@ -31,10 +27,7 @@ namespace CoreAndSkill.Core.IntegrationTests.Persistence;
 [Collection(PostgresCollection.Name)]
 public sealed class PersistenceTimeoutDatabaseTests(PostgresFixture db) : IAsyncLifetime
 {
-    private const string MatrixUrl = "/api/v1/core/permissions/matrix";
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
-    // PermissionMatrixService đặt lock_timeout = 5s qua LockTimeout. Một lần chờ ≈ 5 giây; bốn lần (thử lại 3) ≥ 20 giây
+    // RoleRowLocks đặt lock_timeout = 5s qua LockTimeout. Một lần chờ ≈ 5 giây; bốn lần (thử lại 3) ≥ 20 giây
     // cộng nhịp lùi.
     private static readonly TimeSpan OneLockWait = TimeSpan.FromSeconds(5);
 
@@ -54,32 +47,34 @@ public sealed class PersistenceTimeoutDatabaseTests(PostgresFixture db) : IAsync
 
     public async Task DisposeAsync() => await _host.DisposeAsync();
 
+    // Đường ghi quyền của một vai trò — PUT /roles/{id}/permissions (ADR-0159 quyết định 10): RolePermissionService khoá dòng vai trò
+    // bằng FOR KEY SHARE (RoleRowLocks.LockForAssignAsync) dưới lock_timeout. Tên test giữ nguyên vì luật E11 neo vào nó.
     [Fact]
     public async Task MatrixWrite_LockTimeout_FailsWithoutRetry()
     {
         var tenant = await _host.CreateTenantAsync("DV-LOCK");
-        using var client = Client(tenant);
-        var (version, entries) = await GetMatrixPayloadAsync(client);
-        var auditRowsBefore = await CountMatrixAuditRowsAsync(tenant.Id);
+        using var client = RolePermissionsHttp.CreateClient(_host, tenant);
+        var roleId = await _host.SeedRoleIdAsync(tenant);
+        var snapshot = await RolePermissionsHttp.GetAsync(client, roleId);
+        var cell = snapshot.Actions.First(a => !a.Granted); // chống test rỗng: cần một ô chưa cấp để lượt PUT thật sự ghi
+        var auditRowsBefore = await CountPermissionAuditRowsAsync(tenant.Id);
 
-        // Một kết nối khác giữ khoá tư vấn của ma trận đơn vị này, cấp PHIÊN — cùng không gian khoá với
-        // pg_advisory_xact_lock mà PermissionMatrixService xin, nên lượt PUT phải chờ tới hết lock_timeout.
-        await using var holder = new NpgsqlConnection(db.ConnectionString);
-        await holder.OpenAsync();
-        await using (var take = new NpgsqlCommand("SELECT pg_advisory_lock(hashtextextended(@key, 0))", holder))
-        {
-            take.Parameters.AddWithValue("key", $"core.permission_matrix:{tenant.Id}");
-            await take.ExecuteNonQueryAsync();
-        }
+        // Một kết nối khác giữ khoá dòng vai trò ở mức FOR UPDATE (một DELETE chưa commit) — xung đột với FOR KEY SHARE của lượt PUT,
+        // nên lượt PUT phải chờ tới hết lock_timeout. Không commit: giao dịch quay lại khi dispose.
+        await using var holder = await HeldTransaction.OpenAsync(db.ConnectionString);
+        await holder.ExecuteOneRowAsync(
+            "DELETE FROM core.app_role WHERE id = @role AND tenant_id = @tenant",
+            new NpgsqlParameter("role", roleId), new NpgsqlParameter("tenant", tenant.Id));
 
         var clock = Stopwatch.StartNew();
-        var response = await client.PutAsJsonAsync(MatrixUrl, new { version, entries });
+        var response = await RolePermissionsHttp.PutAsync(
+            client, roleId, RolePermissionsHttp.Payload(snapshot, a => a.Granted || a.PermissionId == cell.PermissionId));
         clock.Stop();
 
         response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError, await response.Content.ReadAsStringAsync());
         clock.Elapsed.ShouldBeGreaterThanOrEqualTo(OneLockWait - TimeSpan.FromMilliseconds(500), "chống test rỗng: lượt PUT phải thật sự chờ khoá");
         clock.Elapsed.ShouldBeLessThan(OneLockWait * 2, $"PUT chờ {clock.Elapsed} — hết lock_timeout đã bị thử lại");
-        (await CountMatrixAuditRowsAsync(tenant.Id)).ShouldBe(auditRowsBefore);
+        (await CountPermissionAuditRowsAsync(tenant.Id)).ShouldBe(auditRowsBefore);
     }
 
     [Fact]
@@ -148,49 +143,9 @@ public sealed class PersistenceTimeoutDatabaseTests(PostgresFixture db) : IAsync
 
     // ---- Hạ tầng của test --------------------------------------------------------------------
 
-    private Task<long> CountMatrixAuditRowsAsync(Guid tenantId)
+    private Task<long> CountPermissionAuditRowsAsync(Guid tenantId)
         => db.CountAsync(
             "SELECT count(*) FROM core.audit_log WHERE tenant_id = @tenant AND action_code = @action",
             new NpgsqlParameter("tenant", tenantId),
             new NpgsqlParameter("action", AuditActionCodes.PermissionMatrixUpdate));
-
-    // Payload cấp thêm một ô chưa cấp cho vai trò thử — một lượt ghi thật, phải xin khoá.
-    private static async Task<(string Version, object[] Entries)> GetMatrixPayloadAsync(HttpClient client)
-    {
-        var response = await client.GetAsync(MatrixUrl);
-        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
-        var data = JsonSerializer.Deserialize<ApiEnvelope<JsonElement>>(await response.Content.ReadAsStringAsync(), Json)!.Data;
-
-        var role = data.GetProperty("roles").EnumerateArray()
-            .Single(r => r.GetProperty("name").GetString() == FakeTenantSeedSource.RoleName).GetProperty("id").GetGuid();
-        var granted = false;
-
-        var entries = data.GetProperty("rows").EnumerateArray().Select(r =>
-        {
-            var roleIds = r.GetProperty("grantedRoleIds").EnumerateArray().Select(x => x.GetGuid()).ToList();
-            if (!granted && !roleIds.Contains(role))
-            {
-                roleIds.Add(role);
-                granted = true;
-            }
-
-            return (object)new { permissionId = r.GetProperty("permissionId").GetGuid(), roleIds };
-        }).ToArray();
-
-        granted.ShouldBeTrue("chống test rỗng: cần một ô chưa cấp để lượt PUT thật sự ghi");
-        return (data.GetProperty("version").GetString()!, entries);
-    }
-
-    private HttpClient Client(TestTenant tenant)
-    {
-        var client = _host.Factory.CreateHttpsClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        client.DefaultRequestHeaders.Add("X-Test-User", tenant.AdminUserId.ToString());
-        client.DefaultRequestHeaders.Add("X-Test-UserName", tenant.AdminUserName);
-        client.DefaultRequestHeaders.Add("X-Test-Tenant", tenant.Id.ToString());
-
-        var token = client.GetFromJsonAsync<JsonElement>("/api/v1/core/antiforgery/token", Json).GetAwaiter().GetResult()
-            .GetProperty("data").GetProperty("token").GetString()!;
-        client.DefaultRequestHeaders.Add("X-XSRF-TOKEN", token);
-        return client;
-    }
 }

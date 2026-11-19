@@ -1,12 +1,22 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # EditableGrid
 
-📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa có class, chưa có component Angular nào hiện thực hoá spec này.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** NXT Design chưa có entry point nào cho lưới sửa tại chỗ ở mốc của đợt NXT (bản chụp `nxt-2026-11-10`); entry point `table` của NXT chỉ là bảng đọc. Component này chờ thiết kế bên NXT trước, rồi mới chép như mọi component khác. Rút vì lịch trình thiết kế, không phải vì spec sai; dựng lại thì bắt đầu từ bản NXT, không từ tệp này. Quyết định: TK-D8 của người dùng, thi hành ở [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 5.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `📐` cấp tệp — component Core chờ dựng | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Nền **bọc PrimeNG**, cùng nhóm "khó" với `DataTable` | PrimeNG gỡ trọn trong lô gỡ PrimeNG; `DataTable` được thay bằng entry point `table` của NXT. Trở lại mà cần thư viện lưới thì theo ADR-0131 quyết định 6, mỗi ca một ADR |
+> | Lưới nhập liệu thuộc Core | Vẫn thuộc Core khi trở lại — [ADR-0019](../../adr/0019-ba-component-nang-thuoc-core.md) giữ nguyên |
+>
+> Nguồn sống: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 — bảng đối chiếu entry point NXT ↔ component CoreAndSkill.
 
 **Nền:** **bọc PrimeNG**. Cùng nhóm "khó" với [`DataTable.md`](./DataTable.md) theo [`../COMPONENTS.md`](../COMPONENTS.md) §4 — cộng thêm một tập ca biên riêng: di chuyển ô bằng bàn phím, mở và đóng trình sửa, dán nhiều ô cùng lúc.
 
@@ -23,7 +33,7 @@ Nhập và sửa nhiều dòng dữ liệu ngay trên lưới, không mở hộp
 | Dòng chi tiết của một chứng từ, bảng chấm công, nhập điểm, kiểm kê kho — nơi người dùng nhập hàng chục dòng liên tiếp | 🛑 Danh sách để **đọc**, sửa thì mở form → [`DataTable.md`](./DataTable.md). Xem ranh giới dưới đây |
 | Ma trận đánh dấu nằm trong một bản nháp nhập liệu, nơi mọi ô đều tương tác | 🛑 Sửa **một** bản ghi có nhiều trường → [`Dialog.md`](./Dialog.md) chứa [`FormRow.md`](./FormRow.md); một dòng lưới không đủ chỗ cho mười trường |
 | Bảng nhỏ nằm trong [`Dialog.md`](./Dialog.md) hoặc [`Drawer.md`](./Drawer.md) | 🛑 Bảng tĩnh vài dòng chỉ để trình bày → [`Table.md`](./Table.md) |
-| | 🛑 Ma trận phân quyền → [`Table.md`](./Table.md) + [`Check.md`](./Check.md) — ngoại lệ có tên ở [`../Templates/ListScreen.md`](../Templates/ListScreen.md) §2 |
+| | 🛑 Ma trận phân quyền → [`Table.md`](./Table.md) + [`Checkbox.md`](./Checkbox.md) — ngoại lệ có tên ở [`../Templates/ListScreen.md`](../Templates/ListScreen.md) §2 |
 
 ### Vì sao đây là component riêng, không phải biến thể của `DataTable`
 

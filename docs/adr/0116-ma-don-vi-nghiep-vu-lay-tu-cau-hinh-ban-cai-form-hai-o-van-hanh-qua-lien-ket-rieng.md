@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0116 — Mã đơn vị nghiệp vụ lấy từ cấu hình FE của bản cài; form đăng nhập hai ô; tài khoản vận hành gõ mã qua liên kết "Quản trị hệ thống"; hợp đồng và luồng BE không đổi
 
-> **Trạng thái:** Đã chấp nhận (2026-10-06)
+> **Trạng thái:** Đã chấp nhận (2026-10-06) · Sửa một phần bởi ADR-0162 (2026-11-18)
+>
+> Phần hết hiệu lực: [ADR-0162](0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md) quyết định 10.
 >
 > Người dùng chốt ngày 2026-10-06: hướng chính; QC2 — mã đơn vị hệ thống gõ tay sau liên kết "Quản trị hệ thống", không vào bundle; QC4 — **4C**, build sản xuất hỏng khi bản cài không khai mã. Thay hướng của [ADR-0115](0115-bo-o-ma-don-vi-suy-don-vi-tu-ten-mien-con-phien-chi-dung-duoc-o-origin-cua-don-vi-minh.md) (đã loại bỏ, chưa từng được chấp nhận). Không đổi trạng thái ADR nào đã chấp nhận: [ADR-0013](0013-multi-tenant.md), [ADR-0015](0015-fe-va-api-khac-nguon.md), [ADR-0017](0017-khu-quan-tri-he-thong.md), [ADR-0023](0023-dich-vu-tao-don-vi-dung-chung.md) giữ nguyên; hướng khoá `K01` giữ nguyên.
 

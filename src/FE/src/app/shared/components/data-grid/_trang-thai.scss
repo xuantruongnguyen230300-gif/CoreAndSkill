@@ -1,0 +1,43 @@
+// Thân lưới ở trạng thái rỗng, lỗi (DataGrid.md *Trạng thái*): nội dung giữa phần nhìn thấy của vùng cuộn, giữ
+// chiều cao vùng cuộn. Partial của `data-grid.component.scss`, gọi trong khối `core-data-grid` của tệp đó.
+@use './token' as tp;
+
+@mixin trang-thai {
+  .o-trang-thai {
+    padding: 0;
+    border-block-end: 0;
+    white-space: normal;
+  }
+
+  // Kể cả khi bảng rộng hơn khung: dính trái, rộng bằng vùng chứa (`cqi` của vùng cuộn).
+  .trang-thai {
+    position: sticky;
+    inset-inline-start: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--core-space-gap-sm);
+    box-sizing: border-box;
+    inline-size: 100cqi;
+    min-block-size: calc(#{tp.$scroll-min-height} - #{tp.$header-height});
+    padding: var(--core-space-section-lg);
+    text-align: center;
+  }
+
+  .tieu-de,
+  .mo-ta {
+    margin: 0;
+  }
+
+  .tieu-de {
+    font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .mo-ta {
+    color: var(--core-color-text-subtle);
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+}

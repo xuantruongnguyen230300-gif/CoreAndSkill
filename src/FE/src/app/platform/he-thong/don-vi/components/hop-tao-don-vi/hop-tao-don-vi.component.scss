@@ -1,26 +1,37 @@
-// Design/Screens/20-don-vi.md — hộp "Tạo đơn vị" chia hai nhóm trường; khe giữa hai nhóm là
-// --sp-7 (FormRow.md §Kích thước, "Khe giữa hai nhóm trường"). `<fieldset>`/`<legend>` — không
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK nên chủ của nó không được chiếm khe của cột flex chứa nó
+// (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}
+
+// Thân hộp thoại: vùng báo lỗi chung (`aria-live`, luôn có mặt) chỉ chiếm chỗ khi có `Alert`.
+.hop-tao-don-vi__bao-loi:not(:empty) {
+  margin-block-end: var(--core-space-gap-md);
+}
+
+// Design/Screens/20-don-vi.md — hộp "Tạo đơn vị" chia hai nhóm trường; khe giữa hai nhóm `--core-space-section-md`
+// (sơ đồ *Hộp thoại "Tạo đơn vị"*), giữa tiêu đề nhóm với trường và giữa các trường `gap-md`. `<fieldset>`/`<legend>` — không
 // phải biến thể `group` của FormRow (đó là MỘT nhãn cho NHIỀU control con của MỘT trường, khác
 // hẳn: đây là nhiều FormRow độc lập gom dưới một tiêu đề nhóm).
 .don-vi-form-nhom {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-7);
+  gap: var(--core-space-section-md);
 }
 
 .don-vi-form-nhom__khoi {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--core-space-gap-md);
   margin: 0;
   padding: 0;
   border: 0;
 
   legend {
     width: 100%;
-    padding: 0 0 var(--sp-3);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    color: var(--color-text);
+    padding: 0 0 var(--core-space-gap-md);
+    font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    color: var(--core-color-text-strong);
   }
 }

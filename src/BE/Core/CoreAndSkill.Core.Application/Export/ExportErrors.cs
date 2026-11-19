@@ -13,4 +13,12 @@ public static class ExportErrors
         "CORE.EXPORT.TOO_MANY_ROWS",
         "Kết quả có {RowCount} dòng, vượt giới hạn xuất {MaxRows} dòng. Hãy siết bộ lọc.",
         ErrorType.BusinessRule);
+
+    // Xuất theo id (`ids`) mà KHÔNG id nào khớp một bản ghi đọc được — không có, đã xoá, hay thuộc đơn vị khác cho cùng một
+    // kết quả (ADR-0154 quyết định 10, docs/contracts/exports.md §1). Không messageParams: nêu id là để lộ bản ghi tồn tại.
+    // Không ghi tệp, không dòng nhật ký.
+    public static readonly Error NoSelectedRows = new(
+        "CORE.EXPORT.NO_SELECTED_ROWS",
+        "Không còn dòng nào trong các dòng đã chọn để xuất.",
+        ErrorType.BusinessRule);
 }

@@ -1,0 +1,1 @@
+Đây là module **ví dụ** cách dựng một module FE trên Core (chỉ bản dev, dữ liệu giả, không BE — ADR-0155); dự án thật phải xoá nó theo các bước ở `docs/quy-uoc/repo-artifact.md` §15.6, mục _Gỡ module ví dụ_.

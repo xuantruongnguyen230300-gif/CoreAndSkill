@@ -1,4 +1,5 @@
 using CoreAndSkill.Core.Application.Common;
+using CoreAndSkill.Core.Application.Permissions;
 using CoreAndSkill.Core.Application.Profile;
 using CoreAndSkill.Core.Domain.Common;
 using CoreAndSkill.Core.Infrastructure.Persistence;
@@ -72,7 +73,7 @@ internal sealed class UserProfileService(UserManager<AppUser> userManager, CoreD
         return Result.Success();
     }
 
-    // Đơn vị có tài khoản KHÁC, KHÔNG bị khoá, giữ core.permission.write qua VAI TRÒ —
+    // Đơn vị có tài khoản KHÁC, KHÔNG bị khoá, giữ core.role.grant (khoá gốc — ADR-0051, ADR-0159 quyết định 3) qua VAI TRÒ —
     // docs/contracts/profile.md §3 "Ghi chú". Ở B1, core.role_permission/core.permission chưa có
     // dữ liệu (B2 mới seed) nên truy vấn này hợp lệ trả về false cho tới khi B2 seed xong — đúng
     // hành vi an toàn mặc định (chặn từ bỏ khi chưa ai khác giữ quyền phân quyền).
@@ -85,7 +86,7 @@ internal sealed class UserProfileService(UserManager<AppUser> userManager, CoreD
             join rp in db.RolePermissions on ur.RoleId equals rp.RoleId
             join p in db.Permissions on rp.PermissionId equals p.Id
             join u in db.Users on ur.UserId equals u.Id
-            where p.Code == "core.permission.write"
+            where p.Code == CorePermissions.RoleGrant
                && u.Id != excludingUserId
                && (u.LockoutEnd == null || u.LockoutEnd <= now)
             select u.Id;

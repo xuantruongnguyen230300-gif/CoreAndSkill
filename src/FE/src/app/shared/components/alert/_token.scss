@@ -1,0 +1,14 @@
+// Mặc định của token tầng component `alert` (fe-ui-conventions.md §3.7; Design/Components/Alert.md mục *Token dùng*).
+// Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này `@use '../token' as tp;`.
+
+$bg-info: var(--core-alert-bg-info, var(--core-color-bg-info-subtle));
+$bg-success: var(--core-alert-bg-success, var(--core-color-bg-success-subtle));
+$bg-warning: var(--core-alert-bg-warning, var(--core-color-bg-warning-subtle));
+$bg-danger: var(--core-alert-bg-danger, var(--core-color-bg-danger-subtle));
+$icon-info: var(--core-alert-icon-info, var(--core-color-icon-info));
+$icon-success: var(--core-alert-icon-success, var(--core-color-icon-success));
+$icon-warning: var(--core-alert-icon-warning, var(--core-color-icon-warning));
+$icon-danger: var(--core-alert-icon-danger, var(--core-color-icon-danger));
+$border: var(--core-alert-border, var(--core-color-border-subtle));
+$text: var(--core-alert-text, var(--core-color-text-default));
+$title: var(--core-alert-title, var(--core-color-text-strong));

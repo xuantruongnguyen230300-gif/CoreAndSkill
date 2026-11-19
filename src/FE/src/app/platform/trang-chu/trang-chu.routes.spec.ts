@@ -12,6 +12,8 @@ import { Observable, of } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { provideCoreHome } from '../../core/config/core-home';
+import { CORE_ROUTES } from '../../core/config/core-routes';
+import { MenuStore } from '../../core/menu/menu.store';
 import { TrangChuPage } from './pages/trang-chu/trang-chu.page';
 import { TRANG_CHU_ROUTES } from './trang-chu.routes';
 
@@ -43,6 +45,25 @@ describe('TRANG_CHU_ROUTES — seam CORE_HOME đọc trong loadComponent', () =>
           loader: provideTranslateLoader(FakeTranslateLoader),
         }),
         { provide: AuthService, useValue: { nguoiDung: signal(null) } },
+        // Trang chào của Core đọc cây menu của khung và đường dẫn trang chủ (Screens/04): hai thứ này là bản giả.
+        {
+          provide: MenuStore,
+          useValue: {
+            items: signal([]),
+            state: signal('idle'),
+            loi: signal(null),
+            thuLai: vi.fn(),
+          },
+        },
+        {
+          provide: CORE_ROUTES,
+          useValue: {
+            dangNhap: '/dn',
+            doiMatKhauBatBuoc: '/d',
+            khongCoQuyen: '/q',
+            sauDangNhap: '/',
+          },
+        },
         ...(coKhaiToken ? [provideCoreHome(() => Promise.resolve(BangTongHopDuAnComponent))] : []),
       ],
     });
@@ -55,10 +76,8 @@ describe('TRANG_CHU_ROUTES — seam CORE_HOME đọc trong loadComponent', () =>
     harness.detectChanges();
     const el = harness.routeNativeElement as HTMLElement;
 
-    expect(el.querySelector('#bang-du-an'))
-      .withContext('component của dự án phải được nạp')
-      .not.toBeNull();
-    expect(el.querySelector('h1')).withContext('trang chào của Core không được dựng').toBeNull();
+    expect(el.querySelector('#bang-du-an'), 'component của dự án phải được nạp').not.toBeNull();
+    expect(el.querySelector('h1'), 'trang chào của Core không được dựng').toBeNull();
   });
 
   it('không khai CORE_HOME → route dựng trang chào của Core (TrangChuPage), không lỗi', async () => {

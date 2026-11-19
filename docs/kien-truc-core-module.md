@@ -237,19 +237,34 @@ src/FE/public/i18n/
 src/FE/src/index.html
 src/FE/src/styles/
 
+# Sàn coverage FE theo tầng (F15) — hạ một giá trị là nới luật Core, cùng lý lẽ với ngưỡng T3 phía BE
+src/FE/vitest.config.ts
+
 # Cổng FE và canary của chính nó — nới một mẫu dò là tắt một luật Core
 scripts/fe-gate.sh
+scripts/fe-do-gia-tri-viet-cung.mjs
 scripts/tests/
+
+# Bộ sinh CSS token và dữ liệu icon — đổi bộ sinh là đổi mã Core nó phát ra; cổng F78 so đầu ra với bảng (ADR-0144)
+scripts/sinh-token.mjs
+scripts/sinh-icon.mjs
 
 # Lưới giao diện FE — nới một phép đo hay gỡ một ca là tắt một cổng của Core (ADR-0117)
 src/FE/e2e/
 src/FE/playwright.config.ts
+
+# Bộ đo hiệu năng thời gian chạy, máy dev — nới một ngưỡng hay gỡ một phép đo là tắt cổng F82 (ADR-0146); tệp đo ở e2e/ phía trên
+src/FE/playwright.hieu-nang.config.ts
 
 # Script DDL của schema core — đổi tệp ở đây là đổi tập khoá quyền của Core
 database/scripts/core/
 
 # Script bù dữ liệu — ghi thẳng vào bảng của schema core như script DDL, chỉ không qua vòng áp schema
 database/bu-du-lieu/
+
+# Lệnh cài database trống và tệp vận hành nó chạy — nới một phép nghiệm thu hay một dòng cấp quyền là nới luật M13
+database/cai-dat-db-moi.sh
+database/van-hanh/
 
 # Tệp chứa chính khối này — thu hẹp khối là tắt hàng rào, nên sửa tệp này cũng đòi review
 docs/kien-truc-core-module.md
@@ -268,10 +283,12 @@ Nguồn của từng nhóm — và là chỗ phải sửa khối này **cùng l�
 | `src/FE/e2e/`, `src/FE/playwright.config.ts` | Layout lưới giao diện và quyết định 7 — [ADR-0117](adr/0117-luoi-giao-dien-playwright-do-dom-theo-spec-design-axe-aa-api-gia-anh-chi-tham-khao.md) |
 | `database/scripts/core/` | [`database/script-runbook.md`](database/script-runbook.md) §1–§2 — khuôn tên và thứ tự script của schema `core` |
 | `database/bu-du-lieu/` | [`database/script-runbook.md`](database/script-runbook.md) §1, §11 — chỗ của thư mục, khác script schema ở đâu, cách chạy; tính chất bắt buộc của tệp — [ADR-0122](adr/0122-don-vi-he-thong-duoc-seed-mot-muc-menu-toi-he-thong-don-vi-moi-tai-khoan-cua-no-mang-co-van-hanh.md) điểm 5 |
+| `database/cai-dat-db-moi.sh`, `database/van-hanh/` | [ADR-0136](adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md) quyết định 6, 9 — lệnh cài database trống, khối cấp quyền và tệp nghiệm thu; cách gọi — [`database/script-runbook.md`](database/script-runbook.md) §3.3 |
 | `src/FE/public/i18n/` | Bảng dịch **tầng Core**; dự án ghi đè ở `public/i18n-app/` — [`quy-uoc/fe-architecture.md`](quy-uoc/fe-architecture.md) §1.1 |
 | `src/FE/src/index.html` | Trang chủ của bundle: script áp theme trước khung hình đầu — [`quy-uoc/fe-ui-conventions.md`](quy-uoc/fe-ui-conventions.md) §3.5 |
 | `src/FE/src/styles/` | Style toàn cục mà component Core dựa vào — token, override thư viện, khối giảm chuyển động; cả bảng màu thuộc vùng Core — [ADR-0125](adr/0125-ca-thu-muc-styles-fe-vao-core-paths-bang-mau-du-an-cho-co-che-rieng.md); layout thư mục — [`quy-uoc/fe-ui-conventions.md`](quy-uoc/fe-ui-conventions.md) §4.1 |
-| `scripts/fe-gate.sh`, `scripts/tests/` | Cổng script FE và canary của nó — [`wiki-core/fe/trien-khai/05-gate.md`](wiki-core/fe/trien-khai/05-gate.md) §3.1, §5 |
+| `src/FE/vitest.config.ts` | Hằng `SAN_NHANH` — sàn coverage nhánh theo tầng, luật F15 ([`wiki-core/fe/06-testing-strategy.md`](wiki-core/fe/06-testing-strategy.md) §4); vào khối theo quyết định 11 của [ADR-0130](adr/0130-chuyen-vitest-mot-buoc-moi-spec-chay-chromium-playwright-san-f15-sang-vitest-config.md) |
+| `scripts/fe-gate.sh`, `scripts/fe-do-gia-tri-viet-cung.mjs`, `scripts/tests/` | Cổng script FE, bộ dò giá trị viết cứng của luật F71 mà section `F71` gọi, và canary của chúng — [`wiki-core/fe/trien-khai/05-gate.md`](wiki-core/fe/trien-khai/05-gate.md) §3.1, §5 |
 
 Khối là **định nghĩa**, không phải bản kê những đường sửa đang thật sự bị canh. Hook `PostToolUse` là bên **tiêu thụ**: nó có thể phủ hẹp hơn khối, và nơi chứng minh nó phủ tới đâu là bộ test hook [`run-tests.sh`](../.claude/hooks/tests/run-tests.sh) — không phải file này. Cổng [`check-docs.sh`](../.claude/check-docs.sh) §26 chỉ canh việc khối còn **đọc được**. Nên đừng đọc sự có mặt của một đường dẫn ở đây như lời khai rằng mọi công cụ sửa nó đều đang bị canh: muốn biết thì chạy bộ test hook.
 

@@ -29,9 +29,8 @@ export const a2ChuHienThi = phepDo(
     ma: 'A2',
     ten: 'không null/undefined/NaN/[object Object] và không khoá dịch trong chữ hiển thị',
     nguon: [
-      'docs/Design/Components/AuthField.md:141 (§API — placeholder null nghĩa là không có placeholder)',
-      'docs/Design/Components/Input.md:159 (§API — placeholder null, cùng khuôn)',
-      'docs/Design/DESIGN.md:776 (§9 — ❌ không để khoá dịch hiện ra thành chữ)',
+      'docs/Design/Components/FormField.md:192 (§API — placeholder là thuộc tính native do nơi dùng đặt; không đặt thì không có placeholder)',
+      'docs/Design/DESIGN.md:846 (§9 — ❌ không để khoá dịch hiện ra thành chữ)',
     ],
   },
   async (page: Page, goc: readonly string[] = docGocKhoaDich()) => {

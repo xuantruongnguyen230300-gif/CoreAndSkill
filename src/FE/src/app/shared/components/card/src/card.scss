@@ -1,0 +1,151 @@
+// Design/Components/Card.md — thẻ `--core-color-bg-surface` nổi trên nền trang, bo `--core-radius-container`, bóng
+// `--core-elevation-card`, KHÔNG viền (theme tối: bóng là viền sáng mảnh). Đầu thẻ → thân ngăn bằng đệm, không vạch;
+// chân có vạch phía trên. Hover của thẻ bấm được đổi nền TỨC THÌ; vòng focus là bóng quanh phần tử; thẻ không animate
+// lúc xuất hiện. Chiều cao thẻ không đổi theo `state` (thân giữ `$body-min-height`). Phần `core-stat` ở stat.scss; thẻ bấm được, trạng thái, chân ở _trang-thai.scss.
+@use '../token' as tp;
+@use './trang-thai';
+
+@layer core.components {
+  .core-card {
+    // `--_pad`: đệm thân; `--_edge`: đệm đầu, chỉ số, chân — bằng `--_pad` trừ `padding="none"` (thân tràn mép).
+    --_pad: var(--core-space-inset-lg);
+    --_edge: var(--_pad);
+
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border-radius: tp.$radius;
+    background: tp.$bg;
+    box-shadow: var(--core-elevation-card);
+  }
+
+  .core-card[data-padding='lg'] {
+    --_pad: var(--core-space-inset-xl);
+  }
+
+  .core-card[data-padding='none'] {
+    --_pad: 0;
+    --_edge: var(--core-space-inset-lg);
+  }
+
+  .core-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--core-space-gap-md);
+    padding: var(--_edge) var(--_edge) 0;
+  }
+
+  .core-card[data-padding='none'] .core-card__header {
+    padding-block-end: var(--core-space-inset-md);
+  }
+
+  .core-card__titles {
+    display: grid;
+    flex: 1;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+  }
+
+  .core-card__title-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--core-space-gap-xs) var(--core-space-gap-sm);
+    min-inline-size: 0;
+  }
+
+  // Cấp heading quyết cấu trúc, không quyết cỡ chữ: mọi cấp cùng `heading-xs`.
+  .core-card__title {
+    min-inline-size: 0;
+    color: tp.$title-text;
+    font: var(--core-typography-heading-xs-weight) var(--core-typography-heading-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-card__status:empty {
+    display: none;
+  }
+
+  .core-card__subtitle {
+    color: tp.$subtitle-text;
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  // Bộ đếm "5/12": không bao giờ bị cắt — tiêu đề xuống dòng thay.
+  .core-card__count {
+    flex: none;
+    color: tp.$count-text;
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .core-card__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--core-space-gap-xs);
+  }
+
+  .core-card__actions:empty {
+    display: none;
+  }
+
+  // Chỉ số đầu thẻ ([coreCardKpi]): một phần của đầu, trên thân. Không `hidden` khi `state` khác `ready` mà giấu bằng
+  // `visibility` — chỗ của nó được giữ, chiều cao thẻ không đổi.
+  .core-card__kpi {
+    padding: var(--core-space-inset-md) var(--_edge) 0;
+  }
+
+  .core-card[data-padding='none'] .core-card__kpi {
+    padding-block: 0 var(--core-space-inset-md);
+  }
+
+  .core-card__kpi[data-hidden] {
+    visibility: hidden;
+  }
+
+  .core-card__kpi:empty {
+    display: none;
+  }
+
+  // Thân và khối trạng thái chung `$body-min-height`: đổi `state` không đổi chiều cao thẻ.
+  .core-card__body {
+    box-sizing: border-box;
+    flex: 1;
+    min-block-size: tp.$body-min-height;
+    min-inline-size: 0;
+    padding: var(--_pad);
+  }
+
+  :is(.core-card__header, .core-card__kpi) + .core-card__body {
+    padding-block-start: var(--core-space-inset-md);
+  }
+
+  .core-card[data-padding='none'] :is(.core-card__header, .core-card__kpi) + .core-card__body {
+    padding-block-start: 0;
+  }
+
+  // fill: chiếm phần chiều cao còn lại của cha dạng cột; thân xếp con theo cột để một con (bảng, danh sách) lấy phần
+  // còn lại và cuộn.
+  .core-card[data-fill] {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  .core-card[data-fill] > .core-card__body {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  @media (forced-colors: active) {
+    .core-card {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

@@ -106,7 +106,7 @@ Hai lớp giảm nhẹ, đã chốt:
 
 Bản cài Compose: triển khai chép đè vào thư mục `FE_WWW_DIR`, không xoá trước, nên tệp băm của bản trước còn nằm lại (chú thích khối `{$FE_DOMAIN}` ở `Caddyfile`). Dọn tệp cũ chưa có thủ tục — thư mục lớn dần qua mỗi lần triển khai.
 
-**2. Bắt lỗi tải phần mã của tuyến và mời tải lại trang — chốt 2026-10-08.** Chưa màn nào hiện trong lần tải trang → trang lỗi toàn trang, `EmptyState` biến thể `error`, `headingLevel` 1, nút "Tải lại trang". Đã có màn → giữ màn, bật toast `danger` không tự tắt kèm nút "Tải lại trang". Hình thức và câu chữ: [`../../Design/Screens/02-trang-loi.md`](../../Design/Screens/02-trang-loi.md), mục *Không tải được phần ứng dụng* và mục *Điều hướng hỏng khi đã có màn đang hiện*; cách bắt: [`../../quy-uoc/fe-routing-guard.md`](../../quy-uoc/fe-routing-guard.md) §8.1 — ✅ CÓ THẬT (đối chiếu 2026-10-08), neo ở khối cuối mục đó và ở bảng đầu tệp này. Lớp này cần lớp 1: tệp cũ còn trên máy chủ thì phần lớn lần điều hướng không hỏng tới mức phải báo.
+**2. Bắt lỗi tải phần mã của tuyến và mời tải lại trang — chốt 2026-10-08.** Chưa màn nào hiện trong lần tải trang → trang lỗi toàn trang, `EmptyState` biến thể `error`, `headingLevel` 1, nút "Tải lại trang". Đã có màn → giữ màn, mở hộp thông báo lỗi kèm nút "Tải lại trang" — kênh hộp theo [ADR-0142](../../adr/0142-loi-tu-tang-core-fe-hien-bang-hop-thong-bao-khong-bang-toast-co-bo-qua-toast-loi-doi-ten-man-tu-hien-loi.md), giữ ở [ADR-0163](../../adr/0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md). Hình thức và câu chữ: [`../../Design/Screens/02-trang-loi.md`](../../Design/Screens/02-trang-loi.md), mục *Không tải được phần ứng dụng* và mục *Điều hướng hỏng khi đã có màn đang hiện*; cách bắt: [`../../quy-uoc/fe-routing-guard.md`](../../quy-uoc/fe-routing-guard.md) §8.1 — ✅ CÓ THẬT (đối chiếu 2026-10-08), neo ở khối cuối mục đó và ở bảng đầu tệp này. Lớp này cần lớp 1: tệp cũ còn trên máy chủ thì phần lớn lần điều hướng không hỏng tới mức phải báo.
 
 ---
 
@@ -186,11 +186,9 @@ Những gì còn lại (chế độ build, phiên bản hiển thị) nhúng lú
 >
 > Cái giá phải canh: build cho môi trường A đem triển khai lên B là sai **âm thầm** — FE gọi nhầm API. Artifact đặt tên theo môi trường, và bước kiểm sau triển khai xác nhận trang vừa lên gọi đúng API.
 
-> **Mã đơn vị nghiệp vụ cũng nhúng lúc build** — khoá `tenantCode` ([ADR-0116](../../adr/0116-ma-don-vi-nghiep-vu-lay-tu-cau-hinh-ban-cai-form-hai-o-van-hanh-qua-lien-ket-rieng.md)). Mỗi công ty một bản cài, nên người dùng không gõ mã; trang đăng nhập gửi mã này.
+> **Mã đơn vị không nhúng lúc build** — màn đăng nhập lấy danh sách đơn vị từ API ([ADR-0162](../../adr/0162-man-dang-nhap-chon-don-vi-tu-danh-sach-cong-khai-bo-ma-don-vi-nhung-luc-build-nho-lua-chon-tren-trinh-duyet.md) quyết định 4).
 >
-> Build `production` lấy cả `apiBaseUrl` lẫn `tenantCode` từ **tệp môi trường của bản cài** — tệp nằm ngoài git, người triển khai tạo cho từng bản cài. Thiếu tệp thì build hỏng (luật F54), nên ca *"quên thay placeholder"* không ra được artifact; ca *"build cho A đem lên B"* ở trên thì vẫn còn. Tên tệp, vai của từng tệp môi trường: [`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §1.1.
->
-> Cái giá riêng của `tenantCode`: nó phải bằng mã đơn vị nghiệp vụ trong database mà không máy nào kiểm. Lệch thì **mọi** người dùng trượt đăng nhập với câu chung, sửa phải build lại — bước kiểm ở §8 bắt ca này.
+> Build `production` lấy `apiBaseUrl` từ **tệp môi trường của bản cài** — tệp nằm ngoài git, người triển khai tạo cho từng bản cài. Thiếu tệp thì build hỏng (luật F54), nên ca *"quên thay placeholder"* không ra được artifact; ca *"build cho A đem lên B"* ở trên thì vẫn còn. Tên tệp, vai của từng tệp môi trường: [`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §1.1.
 
 **Vì sao ghi quyết định này ra dù nó là "không làm gì":** đây chính xác là loại quyết định mà sáu tháng sau có người sẽ hỏi *"sao không có config runtime?"* và tự thêm vào. Ghi ra để câu trả lời có sẵn, kèm điều kiện mở lại.
 

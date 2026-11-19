@@ -8,6 +8,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, Subject, firstValueFrom, from, of, throwError } from 'rxjs';
+import type { Mocked } from 'vitest';
 
 import { ApiFailure, ApiFailureError, ApiFieldError } from '../../../../core/http/api-result.model';
 import { DonVi } from '../models/don-vi.model';
@@ -40,11 +41,11 @@ const BAT_BUOC: readonly ApiFieldError[] = [
 ];
 
 describe('TaoDonViStore', () => {
-  let service: jasmine.SpyObj<DonViService>;
+  let service: Mocked<Pick<DonViService, 'tao'>>;
   let hop: TaoDonViStore;
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<DonViService>('DonViService', ['tao']);
+    service = { tao: vi.fn() };
     const translate = { instant: (khoa: string) => `[${khoa}]` } as unknown as TranslateService;
     TestBed.configureTestingModule({
       providers: [
@@ -67,19 +68,19 @@ describe('TaoDonViStore', () => {
   });
 
   it('THÀNH CÔNG → hộp ĐÓNG, thanhCong nhận đơn vị vừa tạo, mã được chuẩn hoá chữ hoa khi gửi', () => {
-    service.tao.and.returnValue(of(DON_VI));
-    const thanhCong = jasmine.createSpy('thanhCong');
+    service.tao.mockReturnValue(of(DON_VI));
+    const thanhCong = vi.fn();
 
     hop.gui(thanhCong);
 
-    expect(hop.hienThi()).withContext('hộp phải đóng sau khi BE trả 200').toBeFalse();
-    expect(hop.dangLuu()).toBeFalse();
-    expect(thanhCong).toHaveBeenCalledOnceWith(DON_VI);
-    expect(service.tao.calls.mostRecent().args[0].code).toBe('ABC');
+    expect(hop.hienThi(), 'hộp phải đóng sau khi BE trả 200').toBe(false);
+    expect(hop.dangLuu()).toBe(false);
+    expect(thanhCong).toHaveBeenCalledExactlyOnceWith(DON_VI);
+    expect(service.tao.mock.lastCall![0].code).toBe('ABC');
   });
 
   it('chống gửi hai lần: gọi gui() lần hai khi lần một chưa xong → chỉ MỘT request', () => {
-    service.tao.and.returnValue(new Subject<DonVi>());
+    service.tao.mockReturnValue(new Subject<DonVi>());
 
     hop.gui(() => undefined);
     hop.gui(() => undefined);
@@ -89,28 +90,28 @@ describe('TaoDonViStore', () => {
 
   it('THÀNH CÔNG khi request bất đồng bộ → hộp đóng ngay khi next tới', () => {
     const nguon = new Subject<DonVi>();
-    service.tao.and.returnValue(nguon);
+    service.tao.mockReturnValue(nguon);
     hop.gui(() => undefined);
-    expect(hop.dangLuu()).toBeTrue();
+    expect(hop.dangLuu()).toBe(true);
 
     nguon.next(DON_VI);
-    expect(hop.hienThi()).toBeFalse();
+    expect(hop.hienThi()).toBe(false);
     nguon.complete();
-    expect(hop.dangLuu()).toBeFalse();
+    expect(hop.dangLuu()).toBe(false);
   });
 
   it('đang gửi thì dongHop() bị khoá', () => {
-    service.tao.and.returnValue(new Subject<DonVi>());
+    service.tao.mockReturnValue(new Subject<DonVi>());
     hop.gui(() => undefined);
     hop.dongHop();
-    expect(hop.hienThi()).toBeTrue();
+    expect(hop.hienThi()).toBe(true);
   });
 
   it('form không hợp lệ → không gọi service, hộp giữ mở', () => {
     hop.form.controls.adminEmail.setValue('abc');
     hop.gui(() => undefined);
     expect(service.tao).not.toHaveBeenCalled();
-    expect(hop.hienThi()).toBeTrue();
+    expect(hop.hienThi()).toBe(true);
     // Tín hiệu để hộp đưa focus về ô sai đầu tiên (09-forms-validation.md §5).
     expect(hop.lanGuiSai()).toBe(1);
     hop.gui(() => undefined);
@@ -123,45 +124,47 @@ describe('TaoDonViStore', () => {
     expect(service.tao).not.toHaveBeenCalled();
     expect(hop.loiTruong().name).toBe('[loi.CORE.CLIENT.VALIDATION_MAXLENGTH]');
 
-    service.tao.and.returnValue(of(DON_VI));
+    service.tao.mockReturnValue(of(DON_VI));
     hop.form.controls.name.setValue('a'.repeat(200));
     hop.gui(() => undefined);
     expect(service.tao).toHaveBeenCalledTimes(1);
   });
 
   it('gửi hợp lệ → lanGuiSai không tăng', () => {
-    service.tao.and.returnValue(of(DON_VI));
+    service.tao.mockReturnValue(of(DON_VI));
     hop.gui(() => undefined);
     expect(hop.lanGuiSai()).toBe(0);
   });
 
   it('CODE_DUPLICATE → lỗi vào ô mã, không banner', () => {
-    service.tao.and.returnValue(throwError(() => loiApi('CORE.TENANT.CODE_DUPLICATE')));
+    service.tao.mockReturnValue(throwError(() => loiApi('CORE.TENANT.CODE_DUPLICATE')));
     hop.gui(() => undefined);
-    expect(hop.form.controls.code.errors?.['server']).toEqual(['[loi.CORE.TENANT.CODE_DUPLICATE]']);
+    expect(hop.form.controls.code.errors?.['server']).toStrictEqual([
+      '[loi.CORE.TENANT.CODE_DUPLICATE]',
+    ]);
     expect(hop.loiChung()).toBeNull();
   });
 
   describe('ADMIN_CREATE_FAILED / VALIDATION.FAILED — lỗi không được biến mất (§4.3)', () => {
     it('ADMIN_CREATE_FAILED với fieldErrors = null → banner chung theo mã', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', null)),
       );
       hop.gui(() => undefined);
       expect(hop.loiChung()).toBe('[loi.CORE.TENANT.ADMIN_CREATE_FAILED]');
-      expect(hop.hienThi()).toBeTrue();
-      expect(hop.dangLuu()).toBeFalse();
+      expect(hop.hienThi()).toBe(true);
+      expect(hop.dangLuu()).toBe(false);
     });
 
     it('ADMIN_CREATE_FAILED với fieldErrors = {} → banner chung theo mã', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', {})));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', {})));
       hop.gui(() => undefined);
       expect(hop.loiChung()).toBe('[loi.CORE.TENANT.ADMIN_CREATE_FAILED]');
     });
 
     // fe-ui-conventions.md §6.2: mã gốc không nói thay mã con — lý do cụ thể nằm ở mã con.
     it('fieldErrors toàn khoá lạ → banner mang câu của MÃ CON, không phải của ADMIN_CREATE_FAILED', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', { KhoaLa: BAT_BUOC })),
       );
       hop.gui(() => undefined);
@@ -169,20 +172,20 @@ describe('TaoDonViStore', () => {
     });
 
     it('fieldErrors có khoá khớp (AdminTempPassword → adminTempPassword) → lỗi vào ô, KHÔNG banner', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() =>
           loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', { AdminTempPassword: BAT_BUOC }),
         ),
       );
       hop.gui(() => undefined);
       expect(hop.loiChung()).toBeNull();
-      expect(hop.form.controls.adminTempPassword.errors?.['server']).toEqual([
+      expect(hop.form.controls.adminTempPassword.errors?.['server']).toStrictEqual([
         '[loi.CORE.VALIDATION.REQUIRED]',
       ]);
     });
 
     it('lẫn khoá khớp và khoá lạ → ô nhận lỗi VÀ banner mang câu của mã ở khoá lạ, không lặp mã đã hiện ở ô', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() =>
           loiApi('CORE.TENANT.ADMIN_CREATE_FAILED', {
             Name: BAT_BUOC,
@@ -191,12 +194,14 @@ describe('TaoDonViStore', () => {
         ),
       );
       hop.gui(() => undefined);
-      expect(hop.form.controls.name.errors?.['server']).toEqual(['[loi.CORE.VALIDATION.REQUIRED]']);
+      expect(hop.form.controls.name.errors?.['server']).toStrictEqual([
+        '[loi.CORE.VALIDATION.REQUIRED]',
+      ]);
       expect(hop.loiChung()).toBe('[loi.CORE.USER.PASSWORD_TOO_SHORT]');
     });
 
     it('SEED_FAILED → banner chung, hộp và nội dung giữ nguyên', () => {
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.TENANT.SEED_FAILED')));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.TENANT.SEED_FAILED')));
       hop.gui(() => undefined);
       expect(hop.loiChung()).toBe('[loi.CORE.TENANT.SEED_FAILED]');
       expect(hop.form.controls.name.value).toBe('Đơn vị ABC');
@@ -204,11 +209,13 @@ describe('TaoDonViStore', () => {
 
     // fe-ui-conventions.md §6.1/§6.2: mọi mã đi qua `applyFormFailure`, không lọc theo danh sách mã.
     it('mã NGOÀI danh sách cũ kèm fieldErrors khoá khớp → lỗi vào ô, KHÔNG banner mang câu mã gốc', () => {
-      service.tao.and.returnValue(
+      service.tao.mockReturnValue(
         throwError(() => loiApi('CORE.TENANT.SEED_FAILED', { Name: BAT_BUOC })),
       );
       hop.gui(() => undefined);
-      expect(hop.form.controls.name.errors?.['server']).toEqual(['[loi.CORE.VALIDATION.REQUIRED]']);
+      expect(hop.form.controls.name.errors?.['server']).toStrictEqual([
+        '[loi.CORE.VALIDATION.REQUIRED]',
+      ]);
       expect(hop.loiChung()).toBeNull();
     });
   });
@@ -245,7 +252,7 @@ describe('TaoDonViStore', () => {
         adminFullName: 'Quản Trị',
         adminTempPassword: 'Tam-Pass-1',
       });
-      service.tao.and.returnValue(throwError(() => loiApi('CORE.TENANT.CODE_DUPLICATE')));
+      service.tao.mockReturnValue(throwError(() => loiApi('CORE.TENANT.CODE_DUPLICATE')));
       hop.gui(() => undefined);
       expect(hop.loiTruong().code).toBe('[loi.CORE.TENANT.CODE_DUPLICATE]');
     });
@@ -256,8 +263,55 @@ describe('TaoDonViStore', () => {
 
       hop.moHop();
       expect(hop.loiTruong().name).toBeNull();
-      expect(hop.daGui()).toBeFalse();
+      expect(hop.daGui()).toBe(false);
       expect(hop.loiChung()).toBeNull();
+    });
+  });
+
+  describe('đóng khi chưa lưu — hộp thoại phát `closed` / `dismissAttempted`', () => {
+    it('form CHƯA đổi (hộp phát `closed`): dongHop() đóng ngay, không mở hộp hỏi rời', () => {
+      // `setValue` bằng mã không làm form `dirty`: chỉ người dùng gõ mới làm vậy.
+      expect(hop.form.dirty).toBe(false);
+
+      hop.dongHop();
+
+      expect(hop.hienThi()).toBe(false);
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
+    });
+
+    it('form ĐÃ đổi (hộp phát `dismissAttempted`): mở hộp hỏi rời; "Ở lại" giữ hộp; "Rời khỏi" đóng hộp', () => {
+      hop.form.controls.code.markAsDirty();
+
+      hop.onDismissAttempted();
+      expect(hop.hienThiXacNhanHuy()).toBe(true);
+      expect(hop.hienThi()).toBe(true);
+
+      hop.huyXacNhanHuy();
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
+      expect(hop.hienThi()).toBe(true);
+
+      hop.onDismissAttempted();
+      hop.xacNhanHuy();
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
+      expect(hop.hienThi()).toBe(false);
+    });
+
+    it('moHop() lần sau không mang hộp hỏi rời của lần trước', () => {
+      hop.onDismissAttempted();
+
+      hop.moHop();
+
+      expect(hop.hienThiXacNhanHuy()).toBe(false);
+    });
+
+    it('đang lưu → dongHop() bị khoá: hộp không đóng giữa lúc ghi', () => {
+      service.tao.mockReturnValue(new Subject<DonVi>());
+      hop.gui(() => undefined);
+      expect(hop.dangLuu()).toBe(true);
+
+      hop.dongHop();
+
+      expect(hop.hienThi()).toBe(true);
     });
   });
 });
@@ -299,8 +353,8 @@ describe('TaoDonViStore — câu lỗi dưới ô qua bảng dịch thật', () 
     loader: Type<TranslateLoader>,
     loi: ApiFailureError = TRUNG_MA,
   ): Promise<TaoDonViStore> {
-    const service = jasmine.createSpyObj<DonViService>('DonViService', ['tao']);
-    service.tao.and.returnValue(throwError(() => loi));
+    const service: Mocked<Pick<DonViService, 'tao'>> = { tao: vi.fn() };
+    service.tao.mockReturnValue(throwError(() => loi));
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),

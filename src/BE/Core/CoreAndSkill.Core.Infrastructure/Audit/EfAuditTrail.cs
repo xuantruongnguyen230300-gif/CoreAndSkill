@@ -47,4 +47,12 @@ internal sealed class EfAuditTrail(
 
         db.AuditLogs.Add(record.Value);
     }
+
+    // Chỉ cho handler INoTransaction — không có giao dịch bao quanh. Lượt lưu đi qua mọi interceptor như thường; thực thể
+    // khác đang theo dõi mà có thay đổi thì được lưu cùng (đăng nhập: đã lưu hết trước đó, không còn gì chờ).
+    public async Task RecordAndSaveAsync(AuditEntry entry, CancellationToken ct)
+    {
+        Record(entry);
+        await db.SaveChangesAsync(ct);
+    }
 }

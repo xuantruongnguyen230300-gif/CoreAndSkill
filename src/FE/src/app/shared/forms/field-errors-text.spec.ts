@@ -1,4 +1,5 @@
 import { TranslateService } from '@ngx-translate/core';
+import type { Mocked } from 'vitest';
 
 import { ApiFailureError, ApiFieldError } from '../../core/http/api-result.model';
 import { cauMaCon, cauTungMa, fieldErrorsText } from './field-errors-text';
@@ -99,8 +100,8 @@ describe('fieldErrorsText()', () => {
 
 describe('cauTungMa() / fieldErrorsText() — mã chưa có khoá dịch', () => {
   function dich(): TranslateService {
-    const translate = jasmine.createSpyObj<TranslateService>('TranslateService', ['instant']);
-    translate.instant.and.callFake((k: unknown) =>
+    const translate = { instant: vi.fn() } as unknown as Mocked<TranslateService>;
+    translate.instant.mockImplementation((k: unknown) =>
       k === 'loi.CORE.AUTH.CO_KHOA'
         ? 'Câu có khoá'
         : k === 'loi.CORE.VALIDATION.INVALID'
@@ -131,8 +132,8 @@ describe('cauTungMa() / fieldErrorsText() — mã chưa có khoá dịch', () =>
 
 describe('cauMaCon() — mã chưa có khoá dịch', () => {
   it('mã lạ → câu dự phòng, KHÔNG hiện chuỗi khoá; mã có khoá → câu của mã', () => {
-    const translate = jasmine.createSpyObj<TranslateService>('TranslateService', ['instant']);
-    translate.instant.and.callFake((k: unknown) =>
+    const translate = { instant: vi.fn() } as unknown as Mocked<TranslateService>;
+    translate.instant.mockImplementation((k: unknown) =>
       k === 'loi.CORE.AUTH.CO_KHOA'
         ? 'Câu có khoá'
         : k === 'loi.CORE.VALIDATION.INVALID'

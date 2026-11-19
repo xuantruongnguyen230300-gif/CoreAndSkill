@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0018 — Thang trung tính sáng nhạt đi một bậc, và theme mặc định là sáng
 
-> **Trạng thái:** Đã chấp nhận (2026-09-11)
+> **Trạng thái:** Đã chấp nhận (2026-09-11) · Sửa một phần bởi [ADR-0132](0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) (2026-11-10)
 
 ## Bối cảnh
 

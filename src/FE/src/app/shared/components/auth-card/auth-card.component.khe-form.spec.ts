@@ -9,9 +9,10 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
-import { AuthFieldComponent } from '../auth-field/auth-field.component';
-import { ButtonComponent } from '../button/button.component';
-import { AuthCardComponent } from './auth-card.component';
+import { CoreButton } from '../button/public-api';
+import { CoreFormField } from '../form-field/public-api';
+import { CoreInput } from '../form-field/public-api';
+import { CoreAuthCard } from './auth-card.component';
 
 class FakeTranslateLoader extends TranslateLoader {
   getTranslation(): Observable<TranslationObject> {
@@ -21,34 +22,35 @@ class FakeTranslateLoader extends TranslateLoader {
 
 /**
  * Trang xác thực KHÔNG khai stylesheet nào — mô phỏng đúng cách hai trang thật dùng `AuthCard`:
- * một `<form>` trần với các `app-auth-field` và một `app-button` ở cuối.
+ * một `<form>` trần với các `core-form-field` và một `button[coreButton]` ở cuối.
  */
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, AuthCardComponent, AuthFieldComponent, ButtonComponent],
+  imports: [ReactiveFormsModule, CoreAuthCard, CoreFormField, CoreInput, CoreButton],
   template: `
-    <app-auth-card title="Đăng nhập">
+    <core-auth-card title="Đăng nhập">
       <form [formGroup]="form">
-        <app-auth-field
-          variant="identifier"
-          controlId="khe-1"
-          label="Một"
-          autocomplete="username"
-          [formControl]="form.controls.mot"
-          [errorMessage]="loi1()"
-        />
-        <app-auth-field
-          variant="password"
-          controlId="khe-2"
-          label="Hai"
-          autocomplete="current-password"
-          [formControl]="form.controls.hai"
-          [errorMessage]="loi2()"
-          [hint]="goiY2()"
-        />
-        <app-button variant="primary" size="lg" [block]="true" type="submit">Gửi</app-button>
+        <core-form-field label="Một" [error]="loi1()">
+          <input
+            coreInput
+            id="khe-1"
+            type="text"
+            autocomplete="username"
+            [formControl]="form.controls.mot"
+          />
+        </core-form-field>
+        <core-form-field label="Hai" [error]="loi2()" [hint]="goiY2() ?? undefined">
+          <input
+            coreInput
+            id="khe-2"
+            type="password"
+            autocomplete="current-password"
+            [formControl]="form.controls.hai"
+          />
+        </core-form-field>
+        <button coreButton variant="primary" type="submit">Gửi</button>
       </form>
-    </app-auth-card>
+    </core-auth-card>
   `,
 })
 class HostComponent {
@@ -59,11 +61,12 @@ class HostComponent {
 }
 
 /**
- * AuthCard.md §Kích thước: khe giữa hai trường `--sp-6` (16px), trường cuối → nút chính `--sp-7`
- * (20px), đo từ phần tử cuối của trường (dòng lỗi/gợi ý nếu đang hiện). Khe là của khung — host
- * trên không tự khai gì. Đo bằng `getBoundingClientRect` trên Chrome thật, cỡ chữ gốc 16px.
+ * AuthCard.md §Kích thước (viết đè theo NXT): MỘT khe `--core-auth-card-form-gap` (6px) cho cả hai
+ * trường liền nhau lẫn trường cuối → nút chính, đo từ phần tử cuối của trường (dòng lỗi/gợi ý nếu
+ * đang hiện). Khe là của khung — host trên không tự khai gì. Đo bằng `getBoundingClientRect` trên
+ * Chrome thật.
  */
-describe('AuthCardComponent — khe trong form là của khung', () => {
+describe('CoreAuthCard — khe trong form là của khung', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
 
@@ -86,44 +89,61 @@ describe('AuthCardComponent — khe trong form là của khung', () => {
 
   const goc = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const rect = (el: Element): DOMRect => el.getBoundingClientRect();
-  const truong = (): HTMLElement[] => Array.from(goc().querySelectorAll('app-auth-field'));
-  const nut = (): HTMLElement => goc().querySelector('app-button')!;
+  const truong = (): HTMLElement[] => Array.from(goc().querySelectorAll('core-form-field'));
+  const nut = (): HTMLElement => goc().querySelector('button[coreButton]')!;
 
-  it('canary: cỡ chữ gốc 16px, nếu không các số 16/20 dưới đây không có nghĩa', () => {
-    expect(getComputedStyle(document.documentElement).fontSize).toBe('16px');
+  it('canary: khe lấy từ token --core-auth-card-form-gap (6px) — token không tải thì các số dưới đây không có nghĩa', () => {
+    expect(getComputedStyle(goc().querySelector('form') as HTMLElement).rowGap).toBe('6px');
   });
 
-  it('không có dòng lỗi: ô trường trên → nhãn trường dưới = 16px; ô trường cuối → nút = 20px', () => {
+  const chan = (t: HTMLElement) => t.querySelector('.core-form-field__footer')!;
+
+  // AuthCard.md *Kích thước*: khu lỗi thuộc form — khối tiêu đề → khu lỗi và khu lỗi → trường đầu đều là khe trong form
+  // `--core-auth-card-form-gap`, không phải khe vùng `--core-auth-card-gap`; chỗ giữ cao một dòng giữ nguyên.
+  it('khu lỗi: khe hai phía là khe trong form (--core-auth-card-form-gap), không phải khe giữa các vùng', () => {
+    const kheForm = parseFloat(getComputedStyle(goc().querySelector('form') as HTMLElement).rowGap);
+    const dau = goc().querySelector('.auth-card__dau')!;
+    const cho = goc().querySelector('.auth-card__cho-loi')!;
+    const form = goc().querySelector('form')!;
+    expect(rect(cho).top - rect(dau).bottom).toBeCloseTo(kheForm, 1);
+    expect(rect(form).top - rect(cho).bottom).toBeCloseTo(kheForm, 1);
+  });
+
+  it('khe tính từ dòng chân giữ chỗ của trường: dòng chân trường trên → nhãn trường dưới = 6px; dòng chân trường cuối → nút = 6px', () => {
     const [t1, t2] = truong();
     expect(
-      rect(t2.querySelector('.auth-field__nhan')!).top -
-        rect(t1.querySelector('.auth-field__khung')!).bottom,
-    ).toBeCloseTo(16, 1);
-    expect(rect(nut()).top - rect(t2.querySelector('.auth-field__khung')!).bottom).toBeCloseTo(
-      20,
-      1,
-    );
+      rect(t2.querySelector('.core-form-field__label')!).top - rect(chan(t1)).bottom,
+    ).toBeCloseTo(6, 1);
+    expect(rect(nut()).top - rect(chan(t2)).bottom).toBeCloseTo(6, 1);
   });
 
-  it('trường trên đang lỗi: đo từ mép dưới DÒNG LỖI tới nhãn trường dưới = 16px', () => {
+  it('trường trên đang lỗi: thông điệp nằm trong dòng chân giữ chỗ nên không đổi khe, không đẩy trường dưới', () => {
+    const [t1, t2] = truong();
+    const topTruoc = rect(t2.querySelector('.core-form-field__label')!).top;
     host.loi1.set('Sai rồi');
     fixture.detectChanges();
-    const [t1, t2] = truong();
-    const loi = t1.querySelector('.auth-field__loi')!;
-    expect(rect(t2.querySelector('.auth-field__nhan')!).top - rect(loi).bottom).toBeCloseTo(16, 1);
+    const loi = t1.querySelector('.core-form-field__message')!;
+    expect(rect(loi).top).toBeGreaterThanOrEqual(
+      rect(t1.querySelector('.core-form-field__control')!).bottom - 0.5,
+    );
+    expect(rect(t2.querySelector('.core-form-field__label')!).top).toBeCloseTo(topTruoc, 1);
+    expect(
+      rect(t2.querySelector('.core-form-field__label')!).top - rect(chan(t1)).bottom,
+    ).toBeCloseTo(6, 1);
   });
 
-  it('trường cuối đang lỗi hoặc có gợi ý: đo từ mép dưới dòng phụ tới nút = 20px', () => {
+  it('trường cuối có gợi ý hay lỗi: dòng chân vẫn một dòng giữ chỗ, khe tới nút vẫn 6px và nút không dịch', () => {
+    const t2 = truong()[1];
+    const topNut = rect(nut()).top;
     host.goiY2.set('Gợi ý chính sách');
     fixture.detectChanges();
-    const t2 = truong()[1];
-    expect(rect(nut()).top - rect(t2.querySelector('.auth-field__goi-y')!).bottom).toBeCloseTo(
-      20,
-      1,
-    );
+    expect(rect(nut()).top).toBeCloseTo(topNut, 1);
+    expect(rect(nut()).top - rect(chan(t2)).bottom).toBeCloseTo(6, 1);
 
     host.loi2.set('Sai rồi');
     fixture.detectChanges();
-    expect(rect(nut()).top - rect(t2.querySelector('.auth-field__loi')!).bottom).toBeCloseTo(20, 1);
+    expect(rect(nut()).top).toBeCloseTo(topNut, 1);
+    expect(t2.querySelector('.core-form-field__message')).not.toBeNull();
+    expect(rect(nut()).top - rect(chan(t2)).bottom).toBeCloseTo(6, 1);
   });
 });

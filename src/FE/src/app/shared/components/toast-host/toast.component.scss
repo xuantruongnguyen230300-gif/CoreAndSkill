@@ -1,0 +1,130 @@
+// Design/Components/Toast.md — nổi ở top layer, GÓC PHẢI DƯỚI khung nhìn, xếp cột (toast mới ở dưới cùng). Thẻ bo góc,
+// nền nhạt theo tone trên nền khối nổi + viền đầu dòng đậm theo tone, icon tone đầu dòng, bóng `--core-elevation-pop`;
+// vào và ra bằng `opacity` (vào kèm trượt nhẹ). Không `z-index`: phần tử chủ là `popover="manual"`, lên đầu top layer
+// bằng mã. Không `backdrop-filter`.
+@use './token' as tp;
+
+@layer core.components {
+  // Phần tử chủ phủ góc phải dưới khung nhìn; style của UA cho `[popover]` (inset, margin, viền, nền, đệm, cỡ) bị đè ở
+  // đây. Vùng chỉ là chỗ đặt: rỗng thì không chiếm chỗ, không nhận chuột — chỉ từng toast nhận chuột.
+  :host {
+    position: fixed;
+    inset: auto;
+    inset-block-end: tp.$offset;
+    inset-inline-end: tp.$offset;
+    inline-size: min(tp.$width, calc(100% - 2 * #{tp.$offset}));
+    block-size: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--core-space-gap-md);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  // Thẻ: icon | nội dung. Tone đặt hai biến nội bộ — nền nhạt và màu nhấn (viền đầu dòng, icon).
+  .toast {
+    --core-icon-size: var(--core-size-icon-md);
+    --_tone-bg: #{tp.$bg-info};
+    --_tone: #{tp.$icon-info};
+    --_tone-border: #{tp.$border-info};
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--core-space-gap-md);
+    box-sizing: border-box;
+    padding: var(--core-space-inset-md) var(--core-space-inset-lg);
+    border-inline-start: tp.$accent-width solid var(--_tone-border);
+    border-radius: tp.$radius;
+    // Nền nhạt theo tone là màu trong suốt: xếp lên nền khối nổi để toast không lộ trang bên dưới.
+    background: linear-gradient(var(--_tone-bg), var(--_tone-bg)), tp.$bg;
+    color: tp.$text;
+    box-shadow: var(--core-elevation-pop);
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+    animation: toast-vao var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+  }
+
+  .toast[data-tone='thanhCong'] {
+    --_tone-bg: #{tp.$bg-success};
+    --_tone: #{tp.$icon-success};
+    --_tone-border: #{tp.$border-success};
+  }
+
+  .toast[data-tone='canhBao'] {
+    --_tone-bg: #{tp.$bg-warning};
+    --_tone: #{tp.$icon-warning};
+    --_tone-border: #{tp.$border-warning};
+  }
+
+  .toast[data-tone='loi'] {
+    --_tone-bg: #{tp.$bg-danger};
+    --_tone: #{tp.$icon-danger};
+    --_tone-border: #{tp.$border-danger};
+  }
+
+  .toast--dong {
+    opacity: 0;
+  }
+
+  .toast__icon {
+    // Căn quang học theo dòng đầu của chữ.
+    margin-block-start: calc((1lh - var(--core-size-icon-md)) / 2);
+    color: var(--_tone);
+  }
+
+  .toast__noi-dung {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-sm);
+    min-inline-size: 0;
+  }
+
+  .toast__chu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-xs);
+    min-inline-size: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .toast__tom-tat {
+    color: tp.$title;
+    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .toast__chi-tiet {
+    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .toast__hanh-dong {
+    display: flex;
+  }
+
+  @keyframes toast-vao {
+    from {
+      opacity: 0;
+      transform: translateY(var(--core-space-gap-lg));
+    }
+  }
+
+  // Chế độ màu cưỡng bức: nền bị thay, cần viền hệ thống để toast không biến mất.
+  @media (forced-colors: active) {
+    .toast {
+      border: var(--core-border-width-default) solid CanvasText;
+    }
+  }
+}

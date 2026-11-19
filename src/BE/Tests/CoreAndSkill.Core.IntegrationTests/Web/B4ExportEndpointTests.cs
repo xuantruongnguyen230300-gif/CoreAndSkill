@@ -224,6 +224,86 @@ public sealed class B4ExportEndpointTests(InMemoryHostFixture fixture) : B4Endpo
         entry.AfterValueJson!.ShouldNotContain("Nguyễn An");
     }
 
+    // ---- `columns` (ADR-0135, luật B37) — binder lặp khoá, thứ tự, 400, nhật ký ----------------
+
+    private static string[] FirstLine(string csv)
+        => csv.Split('\n', StringSplitOptions.RemoveEmptyEntries)[0].TrimEnd('\r').Split(',');
+
+    [Fact]
+    public async Task Export_RepeatedColumnsKeys_AreBound_AndWrittenInTheOrderSent()
+    {
+        _host.Users.Items.Clear();
+        _host.Users.Items.Add(NewUser("an.nv", "Nguyễn An", "an@vd.vn"));
+        using var client = ExporterClient();
+
+        var response = await client.GetAsync("/api/v1/core/users/export?format=csv&columns=email&columns=userName&columns=status");
+        var text = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        FirstLine(text).ShouldBe(["Email", "UserName", "Status"]);
+        text.ShouldContain("an@vd.vn,an.nv,active");
+        text.ShouldNotContain("Nguyễn An", Case.Sensitive, "cột fullName không được yêu cầu nên không có trong tệp");
+    }
+
+    [Fact]
+    public async Task Export_WithoutColumns_WritesAllSixColumns_AsBefore()
+    {
+        _host.Users.Items.Clear();
+        _host.Users.Items.Add(NewUser("an.nv", "Nguyễn An", "an@vd.vn"));
+        using var client = ExporterClient();
+
+        var text = await (await client.GetAsync("/api/v1/core/users/export?format=csv")).Content.ReadAsStringAsync();
+
+        FirstLine(text).ShouldBe(["UserName", "FullName", "Email", "Roles", "Status", "CreatedAt"]);
+    }
+
+    [Theory]
+    [InlineData("columns=userName&columns=password")]
+    [InlineData("columns=userName&columns=userName")]
+    [InlineData("columns=")]
+    [InlineData("columns=UserName")]
+    public async Task Export_ABadColumnsKey_Returns400_ValidationFailed_FieldErrorOnColumns_AndAuditsNothing(string query)
+    {
+        _host.Users.Items.Add(NewUser("an.nv", "Nguyễn An"));
+        using var client = ExporterClient();
+
+        var response = await client.GetAsync($"/api/v1/core/users/export?format=csv&{query}");
+        var error = (await ReadEnvelope(response)).Error!;
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        error.Code.ShouldBe("CORE.VALIDATION.FAILED");
+        error.FieldErrors!["Columns"].Single().Code.ShouldBe("CORE.VALIDATION.FORMAT");
+        response.Content.Headers.ContentDisposition.ShouldBeNull();
+        _host.Audit.Entries.ShouldBeEmpty("khoá sai không bị bỏ qua im lặng và cũng không để lại dòng 'đã xuất'");
+    }
+
+    [Fact]
+    public async Task Export_TheAuditRow_ListsTheColumnsWritten_InFileOrder()
+    {
+        _host.Users.Items.Clear();
+        _host.Users.Items.Add(NewUser("an.nv", "Nguyễn An", "an@vd.vn"));
+        using var client = ExporterClient();
+
+        (await client.GetAsync("/api/v1/core/users/export?format=csv&columns=fullName&columns=userName")).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var after = JsonDocument.Parse(_host.Audit.Entries.ShouldHaveSingleItem().AfterValueJson!);
+        after.RootElement.GetProperty("columns").EnumerateArray().Select(e => e.GetString()).ShouldBe(["fullName", "userName"]);
+    }
+
+    [Fact]
+    public async Task Export_WithoutColumns_TheAuditRowListsTheDefaultColumns()
+    {
+        _host.Users.Items.Clear();
+        _host.Users.Items.Add(NewUser("an.nv", "Nguyễn An"));
+        using var client = ExporterClient();
+
+        (await client.GetAsync("/api/v1/core/users/export?format=csv")).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var after = JsonDocument.Parse(_host.Audit.Entries.ShouldHaveSingleItem().AfterValueJson!);
+        after.RootElement.GetProperty("columns").EnumerateArray().Select(e => e.GetString())
+            .ShouldBe(["userName", "fullName", "email", "roles", "status", "createdAt"]);
+    }
+
     [Fact]
     public async Task Export_OverTheRowLimit_Returns422_NamingBothNumbers_WritesNoFile_AndAuditsNothing()
     {
@@ -243,6 +323,111 @@ public sealed class B4ExportEndpointTests(InMemoryHostFixture fixture) : B4Endpo
         error.MessageParams["MaxRows"].ShouldBe("2");
         response.Content.Headers.ContentDisposition.ShouldBeNull();
         host.Audit.Entries.ShouldBeEmpty("lần xuất bị từ chối không đưa dữ liệu nào ra ngoài — không có gì để ghi là 'đã xuất'");
+    }
+
+    // ---- `ids` — xuất đúng các dòng đã chọn (ADR-0154 quyết định 10) ----------------------------
+    // Ở đây: binder lặp khoá, mã 400 trên khoá "Ids", 422 không id nào khớp, dòng nhật ký. Id đã xoá, của đơn vị khác bị bỏ qua và
+    // thứ tự theo sortBy chỉ chứng minh được trên truy vấn thật — ExportUsersDatabaseTests (RequiresDocker).
+
+    private static string IdsQuery(IEnumerable<Guid> ids) => string.Join("&", ids.Select(id => $"ids={id}"));
+
+    [Fact]
+    public async Task Export_RepeatedIdsKeys_AreBound_AndOnlyThoseUsersAreWritten_AndTheAuditRowListsThem()
+    {
+        _host.Users.Items.Clear();
+        var an = NewUser("an.nv", "Nguyễn An", "an@vd.vn");
+        var binh = NewUser("binh.tt", "Trần Bình", "binh@vd.vn");
+        var chi = NewUser("chi.lm", "Lê Chi", "chi@vd.vn");
+        _host.Users.Items.AddRange([an, binh, chi]);
+        using var client = ExporterClient();
+
+        var response = await client.GetAsync($"/api/v1/core/users/export?format=csv&columns=userName&{IdsQuery([an.Id, chi.Id])}");
+        var text = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        text.ShouldContain("an.nv");
+        text.ShouldContain("chi.lm");
+        text.ShouldNotContain("binh.tt", Case.Sensitive, "dòng không được chọn không vào tệp");
+        using var after = JsonDocument.Parse(_host.Audit.Entries.ShouldHaveSingleItem().AfterValueJson!);
+        after.RootElement.GetProperty("ids").EnumerateArray().Select(e => e.GetGuid()).ShouldBe([an.Id, chi.Id]);
+        after.RootElement.GetProperty("rowCount").GetInt32().ShouldBe(2);
+    }
+
+    // `columns` vẫn áp cùng `ids` — thứ tự cột là thứ tự gửi (ADR-0154 quyết định 10 vế "columns vẫn áp").
+    [Fact]
+    public async Task Export_WithIds_KeepsTheColumnsInTheOrderSent()
+    {
+        _host.Users.Items.Clear();
+        var an = NewUser("an.nv", "Nguyễn An", "an@vd.vn");
+        _host.Users.Items.Add(an);
+        using var client = ExporterClient();
+
+        var text = await (await client.GetAsync($"/api/v1/core/users/export?format=csv&columns=email&columns=status&columns=userName&{IdsQuery([an.Id])}"))
+            .Content.ReadAsStringAsync();
+
+        FirstLine(text).ShouldBe(["Email", "Status", "UserName"]);
+        text.ShouldContain("an@vd.vn,active,an.nv");
+    }
+
+    [Fact]
+    public async Task Export_IdsOfWhichNoneMatches_Returns422_NoSelectedRows_WithoutParams_WritesNoFile_AndAuditsNothing()
+    {
+        _host.Users.Items.Clear();
+        _host.Users.Items.Add(NewUser("an.nv", "Nguyễn An"));
+        using var client = ExporterClient();
+
+        var response = await client.GetAsync($"/api/v1/core/users/export?format=csv&{IdsQuery([Guid.NewGuid(), Guid.NewGuid()])}");
+        var error = (await ReadEnvelope(response)).Error!;
+
+        response.StatusCode.ShouldBe((HttpStatusCode)422);
+        error.Code.ShouldBe("CORE.EXPORT.NO_SELECTED_ROWS");
+        error.Type.ShouldBe("BusinessRule");
+        error.MessageParams.ShouldBeNull();
+        response.Content.Headers.ContentDisposition.ShouldBeNull();
+        _host.Audit.Entries.ShouldBeEmpty();
+    }
+
+    public static TheoryData<string, string> BadIds => new()
+    {
+        { "ids=" + string.Join("&ids=", Enumerable.Range(0, 101).Select(_ => Guid.NewGuid())), "CORE.VALIDATION.MAX_ITEMS" },
+        { "ids=0192f3c1-8a4e-7d21-9f10-2b7c5e0a1234&ids=0192f3c1-8a4e-7d21-9f10-2b7c5e0a1234", "CORE.VALIDATION.DUPLICATE_ITEMS" },
+        { "ids=0192f3c1-8a4e-7d21-9f10-2b7c5e0a1234&searchText=an", "CORE.VALIDATION.FORMAT" },
+        { "ids=0192f3c1-8a4e-7d21-9f10-2b7c5e0a1234&status=active", "CORE.VALIDATION.FORMAT" },
+        { "ids=0192f3c1-8a4e-7d21-9f10-2b7c5e0a1234&roleId=0192f3c2-1111-7000-8000-000000000001", "CORE.VALIDATION.FORMAT" },
+        { "ids=khong-phai-uuid", "CORE.VALIDATION.FORMAT" },
+    };
+
+    [Theory]
+    [MemberData(nameof(BadIds))]
+    public async Task Export_BadIds_Returns400_ValidationFailed_WithTheCodeOnIds_AndAuditsNothing(string query, string expectedCode)
+    {
+        _host.Users.Items.Add(NewUser("an.nv", "Nguyễn An"));
+        using var client = ExporterClient();
+
+        var response = await client.GetAsync($"/api/v1/core/users/export?format=csv&{query}");
+        var error = (await ReadEnvelope(response)).Error!;
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        error.Code.ShouldBe("CORE.VALIDATION.FAILED");
+        error.FieldErrors!["Ids"].Select(e => e.Code).ShouldContain(expectedCode);
+        if (expectedCode == "CORE.VALIDATION.MAX_ITEMS")
+            error.FieldErrors["Ids"].Single(e => e.Code == expectedCode).MessageParams!["MaxItems"].ShouldBe("100");
+        response.Content.Headers.ContentDisposition.ShouldBeNull();
+        _host.Audit.Entries.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Export_ExactlyOneHundredIds_IsAccepted()
+    {
+        _host.Users.Items.Clear();
+        var user = NewUser("an.nv", "Nguyễn An");
+        _host.Users.Items.Add(user);
+        using var client = ExporterClient();
+        var ids = Enumerable.Range(0, 99).Select(_ => Guid.NewGuid()).Append(user.Id).ToList();
+
+        var response = await client.GetAsync($"/api/v1/core/users/export?format=csv&{IdsQuery(ids)}");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]

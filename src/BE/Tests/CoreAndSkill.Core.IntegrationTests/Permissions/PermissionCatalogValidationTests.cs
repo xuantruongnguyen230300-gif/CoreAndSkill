@@ -152,6 +152,52 @@ public sealed class PermissionCatalogValidationTests
         error.Message.ShouldContain("mod.a.write");
     }
 
+    // ===== Luật B38 (ADR-0159 quyết định 2): mỗi tài nguyên cấp được qua vai trò có ĐÚNG MỘT khoá `read` =====
+
+    [Fact]
+    public async Task Validation_Rejects_AGrantableResource_WithoutAReadKey()
+    {
+        var error = await Should.ThrowAsync<InvalidOperationException>(() => StartAsync(Source("mod.a", "create")));
+
+        error.Message.ShouldContain("mod.a");
+        error.Message.ShouldContain("B38");
+    }
+
+    // Tài nguyên chỉ mang khoá đặc quyền không có hàng trong bảng quyền của vai trò (S33) — không cần khoá `read`.
+    [Fact]
+    public async Task Validation_Accepts_AResourceCarryingOnlyAPrivilegedKey_WithoutAReadKey()
+    {
+        var source = new FixedSource(
+            [new(CoreResourceKeys.Tenant, "resource.core.tenant", ModuleKey: null, DisplayOrder: 100)],
+            [new(CorePermissions.TenantManage, CoreResourceKeys.Tenant, "manage", "permission.core.tenant.manage", 10)]);
+
+        await StartAsync(source);
+    }
+
+    // Đối chứng: cùng tài nguyên mà khoá "manage" KHÔNG nằm trong danh sách đặc quyền thì phải có `read`.
+    [Fact]
+    public async Task Validation_Rejects_AResourceWhoseOnlyKeyIsNotPrivileged_AndIsNotRead()
+    {
+        var source = new FixedSource(
+            [new("mod.b", "resource.mod.b", ModuleKey: null, DisplayOrder: 100)],
+            [new("mod.b.manage", "mod.b", "manage", "permission.mod.b.manage", 10)]);
+
+        await Should.ThrowAsync<InvalidOperationException>(() => StartAsync(source));
+    }
+
+    [Fact]
+    public async Task Validation_Accepts_AGrantableResource_WithReadAndOtherActions()
+    {
+        var source = new FixedSource(
+            [new("mod.c", "resource.mod.c", ModuleKey: null, DisplayOrder: 10)],
+            [
+                new("mod.c.read", "mod.c", "read", "permission.mod.c.read", 10),
+                new("mod.c.create", "mod.c", "create", "permission.mod.c.create", 20),
+            ]);
+
+        await StartAsync(source);
+    }
+
     // ===== Seam động (T7): nửa (1) phải ĐƯỢC NỐI vào DI, không chỉ tồn tại =====
 
     [Fact]

@@ -1,84 +1,76 @@
-// Design/Components/AuthCard.md
-@use 'spacing' as s;
+// Design/Components/AuthCard.md §Kích thước, §Token dùng. Chỉ đọc `--core-auth-card-*` của chính nó cùng token
+// ngữ nghĩa (ADR-0133). `ViewEncapsulation.None` (F55): mọi selector cấp cao nhất mở đầu bằng `core-auth-card`.
+//
+// Khối form là THẺ NỔI theo Card.md: nền `--core-color-bg-surface`, bo `--core-radius-container`, bóng
+// `--core-elevation-card`, Bề rộng cố định (không co theo nội dung, để khung không nhảy giữa hai bước
+// liền nhau); chỉ co khi cột hẹp hơn. Khu lỗi có CHỖ GIỮ SẴN cao đúng một Alert nên khối không dịch khi lỗi hiện.
+@use './token' as tp;
+@layer core.components {
+  core-auth-card {
+    display: block;
+    inline-size: min(100%, tp.$width);
 
-// Chiều cao tối thiểu 100dvh thuộc về CỘT bọc `main` và `Footer` (`AuthPageComponent`), không
-// thuộc khung: `main` chỉ chiếm phần còn lại của cột (AuthCard.md §Responsive).
-app-auth-card {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-
-  // Mobile-first (AuthCard.md §Responsive): dưới `$bp-xs` khung trải hết bề rộng, bỏ viền, bo góc và
-  // bóng, đệm `--sp-6`, căn trên (bàn phím ảo không đẩy tiêu đề ra khỏi màn); từ `$bp-xs` đệm
-  // trong `--sp-8`, khung có viền, bo góc, căn giữa dọc; từ `$bp-md` đệm trong `--sp-11`.
-  .auth-card-vung {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 0;
-    background: var(--color-bg);
-
-    @include s.tu-man-hinh(s.$bp-xs) {
-      align-items: center;
-      padding: var(--sp-6);
-    }
-  }
-
-  .auth-card {
-    width: 100%;
-    max-width: var(--layout-auth-w);
-    padding: var(--sp-6);
-    background: var(--color-surface);
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-8);
-
-    @include s.tu-man-hinh(s.$bp-xs) {
-      padding: var(--sp-8);
-      border: var(--border-w) solid var(--color-border);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-2);
+    .auth-card {
+      display: flex;
+      flex-direction: column;
+      gap: tp.$gap;
+      box-sizing: border-box;
+      padding: var(--core-space-inset-xl);
+      border-radius: var(--core-radius-container);
+      background: var(--core-color-bg-surface);
+      box-shadow: var(--core-elevation-card);
     }
 
-    @include s.tu-man-hinh(s.$bp-md) {
-      padding: var(--sp-11);
+    // Tiêu đề → mô tả là khe riêng, nhỏ hơn khe giữa các vùng.
+    .auth-card__dau {
+      display: flex;
+      flex-direction: column;
+      gap: tp.$head-gap;
     }
-  }
 
-  .auth-card__thuong-hieu {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--fs-md);
-    font-weight: var(--fw-bold);
-  }
+    .auth-card__tieu-de {
+      color: tp.$title-text;
+      font: tp.$title-font;
+    }
 
-  .auth-card__tieu-de {
-    margin: 0;
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-    color: var(--color-text);
-    letter-spacing: var(--ls-tight);
-  }
+    .auth-card__mo-ta {
+      color: tp.$description-text;
+      font: tp.$description-font;
+    }
 
-  .auth-card__mo-ta {
-    // Khe tiêu đề → mô tả = `--sp-3`: kéo lại phần `gap` `--sp-8` dư.
-    margin: calc(var(--sp-3) - var(--sp-8)) 0 0;
-    color: var(--color-text-muted);
-    font-size: var(--fs-md);
-  }
+    // Chỗ giữ sẵn của khu lỗi: cao đúng một Alert MỘT DÒNG (viền + đệm + một dòng câu; chữ "Lỗi" chỉ cho trình đọc
+    // màn hình), có lỗi hay không — khe gọn, không thành khoảng trống thừa. Vùng đọc-lên bên trong luôn có mặt; rỗng thì nó không chiếm chỗ (core-live-region:empty) nhưng vẫn trong cây trợ năng.
+    // Khu lỗi thuộc form (AuthCard.md *Kích thước*): hai phía của nó là khe trong form `--core-auth-card-form-gap`, không phải
+    // khe giữa các vùng `--core-auth-card-gap` của cột — lề âm bù phần chênh để khoảng tiêu đề → trường đầu không hẫng.
+    .auth-card__cho-loi {
+      position: relative;
+      box-sizing: border-box;
+      margin-block: calc(tp.$form-gap - tp.$gap);
+      block-size: calc(
+        2 * var(--core-border-width-default) + 2 * var(--core-space-inset-sm) +
+          var(--core-typography-body-md-size) * var(--core-typography-leading)
+      );
+      overflow: hidden;
+    }
 
-  // Khe trong form — của khung, không của từng màn (AuthCard.md §Kích thước). Trường xếp dọc cách
-  // nhau `--sp-6`, đo từ phần tử cuối của trường trên (dòng lỗi/gợi ý nếu đang hiện) tới nhãn
-  // trường dưới; nút hành động chính cách trường cuối `--sp-7` = `--sp-6` của `gap` cộng phần bù.
-  // Phần tử chủ `app-auth-field`/`app-button` là phần tử flex nên mặc định `inline` không còn gây hại.
-  .auth-card > form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-6);
-  }
+    // Câu của khu lỗi giữ ngắt dòng (fe-ui-conventions.md §6.2: `applyFormFailure` nối mỗi mã một dòng) nhưng chỉ
+    // hiện một dòng, dài hơn thì cắt bằng dấu ba chấm; chuỗi đầy đủ vẫn nằm trong vùng đọc-lên.
+    .auth-card__loi {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+      white-space: pre-line;
+    }
 
-  .auth-card > form > app-button {
-    margin-top: calc(var(--sp-7) - var(--sp-6));
+    // Khe trong form — của KHUNG, không của từng màn (AuthCard.md §Kích thước): một khe cho cả hai trường liền
+    // nhau lẫn trường cuối → nút gửi chính; đo từ phần tử cuối của trường trên (dòng lỗi/gợi ý nếu đang hiện).
+    // Nút chính là con của cột flex nên tự giãn hết bề rộng khối form.
+    .auth-card > form {
+      display: flex;
+      flex-direction: column;
+      gap: tp.$form-gap;
+    }
   }
 }

@@ -1,0 +1,11 @@
+// Mặc định của token tầng component `date-picker` (fe-ui-conventions.md §3.7; Design/Components/DatePicker.md mục
+// *Token dùng*). Chỉ biến Sass, không phát CSS. Khung ô là của FormField — picker không khai token khung riêng.
+
+$panel-bg: var(--core-date-picker-panel-bg, var(--core-color-bg-surface-raised));
+$panel-radius: var(--core-date-picker-panel-radius, var(--core-radius-overlay));
+$trigger-icon: var(--core-date-picker-trigger-icon, var(--core-color-icon-subtle));
+$trigger-bg-open: var(--core-date-picker-trigger-bg-open, var(--core-color-bg-selected));
+$trigger-border-open: var(
+  --core-date-picker-trigger-border-open,
+  var(--core-color-border-selected)
+);

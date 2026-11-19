@@ -1,3 +1,5 @@
+using CoreAndSkill.Core.Application.Common.Interfaces;
+
 namespace CoreAndSkill.Core.Infrastructure.Audit;
 
 // Luật M14 — docs/database/schema-core.md §9.4 điểm 4, docs/contracts/tenants.md §5: dòng nhật ký ghi ở một đơn vị mà
@@ -13,12 +15,17 @@ namespace CoreAndSkill.Core.Infrastructure.Audit;
 //
 // Không mở rộng ICurrentUser/ITenantContext/ExecutionContextSnapshot cho việc này — chữ ký của chúng là định nghĩa gốc
 // ở docs/quy-uoc/be-architecture.md §1.1 ("TenantId CHỈ có trên ITenantContext"), đổi là quyết định kiến trúc.
-public sealed class CrossTenantActorScope
+//
+// Chế độ làm việc của tài khoản vận hành (ADR-0159 quyết định 19): MỌI request trong chế độ đó có đơn vị của người thực hiện là đơn
+// vị GỐC của phiên, nên mọi dòng nhật ký ở đơn vị đang làm việc mang actor_tenant_id (luật M14). Lấy từ IOperatorWorkSession — cùng
+// một nguồn với HttpContextTenantContext — chứ không mở phạm vi ở đâu cả. Phạm vi mở tường minh (Begin) thắng, để đường tạo đơn vị
+// lồng trong chế độ làm việc vẫn ghi đơn vị người gọi.
+public sealed class CrossTenantActorScope(IOperatorWorkSession? workSession = null)
 {
     private Guid? _actorTenantId;
 
     // Đơn vị của người thực hiện khi nó KHÁC đơn vị đang mở; null ở mọi lúc khác.
-    public Guid? ActorTenantId => _actorTenantId;
+    public Guid? ActorTenantId => _actorTenantId ?? workSession?.Current?.HomeTenantId;
 
     // actorTenantId: đơn vị của người gọi theo claim, đọc TRƯỚC khi mở phạm vi đơn vị đích.
     internal IDisposable Begin(Guid actorTenantId)

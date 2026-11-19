@@ -1,0 +1,51 @@
+<app-trung-bay-muc
+  ma="skeleton"
+  tieuDe="Skeleton"
+  moTa="Giữ chỗ cho nội dung đang tải; ẩn khỏi trình đọc màn hình."
+>
+  <app-trung-bay-hang tieuDe="Biến thể">
+    <app-trung-bay-mau nhan="text" rong>
+      <core-skeleton variant="text" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="text · lines=3" rong>
+      <core-skeleton variant="text" [lines]="3" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="heading" rong>
+      <core-skeleton variant="heading" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="block" rong>
+      <core-skeleton variant="block" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="control" rong>
+      <core-skeleton variant="control" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Bậc bề rộng">
+    @for (w of bacRong; track w) {
+      <app-trung-bay-mau [nhan]="'width=' + w" rong>
+        <core-skeleton variant="text" [width]="w" />
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Hình tròn">
+    @for (c of kichCo; track c) {
+      <app-trung-bay-mau [nhan]="'circle · ' + c">
+        <core-skeleton variant="circle" [size]="c" />
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Ghép cho đúng hình thật">
+    <app-trung-bay-mau nhan="Thẻ giới thiệu một người" rong>
+      <div class="ghep">
+        <core-skeleton variant="circle" size="lg" />
+        <div class="ghep__chu">
+          <core-skeleton variant="heading" />
+          <core-skeleton variant="text" [lines]="2" />
+        </div>
+      </div>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

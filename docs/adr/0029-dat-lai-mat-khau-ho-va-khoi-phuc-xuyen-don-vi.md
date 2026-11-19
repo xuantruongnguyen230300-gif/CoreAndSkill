@@ -6,9 +6,11 @@ verified: chua-doi-chieu
 
 # ADR-0029 — Quên mật khẩu tự phục vụ ngoài v1; đặt lại mật khẩu hộ chỉ trong đơn vị; người vận hành chỉ khôi phục được tài khoản quản trị của một đơn vị; thao tác xuyên đơn vị ghi hai dòng nhật ký
 
-> **Trạng thái:** Đã chấp nhận (2026-09-14)
+> **Trạng thái:** Đã chấp nhận (2026-09-14) · Sửa một phần bởi ADR-0159 (2026-11-18)
 >
 > **Bổ sung [`0017-khu-quan-tri-he-thong.md`](0017-khu-quan-tri-he-thong.md).** Ranh giới *"tài khoản vận hành không thấy dữ liệu nghiệp vụ"* giữ nguyên. ADR này thêm **một** thao tác hẹp mà tài khoản vận hành làm được lên một đơn vị, và chốt chỗ ghi nhật ký của thao tác xuyên đơn vị.
+>
+> Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): tài khoản vận hành không còn chỉ khôi phục được tài khoản quản trị — nó có chế độ làm việc trong đơn vị. Endpoint khôi phục, chỉ của tài khoản vận hành, và quyết định 4 giữ nguyên.
 
 ## Bối cảnh
 

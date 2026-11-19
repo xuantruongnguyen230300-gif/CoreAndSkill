@@ -23,7 +23,7 @@ describe('docEnvelopeLoi', () => {
     };
     const err = new HttpErrorResponse({ status: 409, error: envelope });
 
-    expect(docEnvelopeLoi(err)).toEqual(envelope);
+    expect(docEnvelopeLoi(err)).toStrictEqual(envelope);
   });
 
   // Bẫy 4.3 của 02-http-envelope.md: mất mạng / proxy trả HTML → PHẢI trả null, không phải object rỗng.

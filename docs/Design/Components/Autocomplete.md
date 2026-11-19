@@ -1,42 +1,27 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Autocomplete
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`, bọc `primeng/autocomplete`. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Entry point `combobox` của NXT thay `Autocomplete` — chọn một và chọn nhiều đi chung một component, `searchMode="server"` lo ca tải theo chữ gõ — và PrimeNG gỡ trọn trong lô gỡ PrimeNG. Rút vì được gộp vào component khác, không phải vì spec sai; dựng hay đọc tiếp thì theo [`Combobox.md`](./Combobox.md). Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10 — cột *thay cho* của hàng `combobox` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp — component đã có ở `src/FE` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8. Mã `shared/ui/autocomplete/` xoá trong lượt thay `combobox` |
+> | Nền **bọc PrimeNG**, `primeng/autocomplete` | PrimeNG gỡ trọn trong lô gỡ PrimeNG; `Combobox` tự dựng trên `@angular/cdk` |
+> | Hai biến thể `single`, `multiple`; ba cỡ; `minChars`, `debounceMs`; `Option.hint` | `multiple` là cờ; hai cỡ; `minChars`, `debounce` (mặc định 250); `description` thay `hint` — [`Combobox.md`](./Combobox.md) hàng 29 của bảng hành vi |
+> | `allowCreate`, `createRequested`, dạng ngăn kéo đáy ở màn hẹp, gom chip "và N mục khác" | Bỏ có chủ đích, chờ duyệt — [`Combobox.md`](./Combobox.md) hàng 30, 33, 34 |
+> | `errorTemplate` hiện khối lỗi kèm "Thử lại" | Khối lỗi do màn đặt cạnh ô; component chỉ nhận cờ `error` — [`Combobox.md`](./Combobox.md) hàng 16 |
+> | Bảng *Đã có → còn thiếu* và đoạn *Chưa đối chiếu* | Gỡ khỏi bản lưu: chúng khẳng định hiện trạng của mã sắp xoá. Đối chiếu mới nằm ở bảng hành vi của `Combobox.md` |
+>
+> Nguồn sống: [`Combobox.md`](./Combobox.md) và [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 — bảng đối chiếu entry point NXT ↔ component CoreAndSkill.
 
 **Nền:** **bọc PrimeNG**. Định vị lớp nổi khi cuộn hoặc tràn viewport thuộc nhóm "khó" ở [`../COMPONENTS.md`](../COMPONENTS.md) §4. Phần Core tự viết là luật **khi nào gọi máy chủ** và **kết quả cũ về sau thì xử lý ra sao** — hai thứ thư viện không quyết hộ được.
-
-## Đã có → còn thiếu
-
-Component: `src/FE/src/app/shared/ui/autocomplete/autocomplete.component.ts` — selector `app-autocomplete`, chữ ký lựa chọn `Option`, `inputStyleClass` gắn `.app-autocomplete__o--<cỡ>`. Phần chạm DOM do PrimeNG dựng nằm ở `src/FE/src/styles/_thu-vien.scss` (khối `.app-autocomplete__o`).
-
-| Khoản | Đã có | Còn thiếu |
-| --- | --- | --- |
-| Nơi duy nhất import `primeng/autocomplete` | Đúng — chú thích đầu file khai vai trò này | Chưa tự kiểm bằng lệnh là không còn chỗ nào khác import |
-| API | `options`, `value`, `variant`, `size`, `minChars`, `debounceMs`, `loading`, `errorTemplate`, `disabled`, `placeholder` (`input.required`), `inputId`, `describedBy`; output `search`, `valueChange` | — |
-| Hai biến thể | Có, `[multiple]` ánh theo `variant()`; `onModelChange` trả mảng khoá ở `multiple`, khoá đơn ở `single` | — |
-| Ba cỡ | Có ở `_thu-vien.scss`, đúng §Kích thước: `--size-control-sm/-md/-lg` kèm `--fs-xs`/`--fs-sm`/`--fs-md` | — |
-| `minChars` / `debounceMs` | Map thẳng sang `minQueryLength` / `delay` của PrimeNG; component **không** tự debounce lần hai | — |
-| Component dumb, không tự gọi HTTP | Đúng — chỉ phát `search`, trang cha gọi API | — |
-| Luật "bỏ kết quả request cũ" | Đúng chỗ: component **cố ý không làm**, vì nó không sở hữu lời gọi; chú thích đầu file nói rõ trang cha giữ số thứ tự request | Chưa mở trang gọi nào ra xác nhận trang **thật sự có** làm việc đó — luật này hiện chưa có gì cưỡng chế |
-| Giữ nhãn cho khoá đã chọn | Có, cache `nhanDaBiet` gom dần nhãn từ mọi `options()` từng thấy, nên đổi trang kết quả không làm mất nhãn mục đã chọn | Spec **không** mô tả cơ chế này; đây là giải pháp cho một vấn đề thật mà spec chưa ghi. Nên bổ sung vào spec |
-| Dòng phụ phân biệt mục trùng tên | Có, `Option.hint` vẽ thành `.app-autocomplete__muc-goi-y` (`--fs-xs`, `--color-text-muted`) dưới nhãn | — |
-| `forceSelection` | Bật — người dùng không bỏ lại chuỗi tự do không khớp mục nào | Spec không khai công tắc này; hành vi hợp lý nhưng chưa được chốt ở spec |
-| `allowCreate` / `createRequested` | — | **Chưa dựng.** Không có input lẫn output nào; chú thích component khai không màn nào cần. Kéo theo ca `empty` thứ hai của spec (dòng "Tạo mới '…'") cũng không có |
-| `loading` | Input có, giữ đúng chữ ký §API dự kiến | ⚠️ **Không nối vào gì cả.** Chú thích trong chính code khai: bản `p-autoComplete` đang dùng không có input `loading` công khai, nên cờ này **không** sinh vòng quay `pi-spinner` ở đuôi ô và **không** đặt `aria-busy` trên hộp kết quả như §Trạng thái đòi. Trang chỉ dùng được nó để khoá nút gửi |
-| `errorTemplate` | Có, nhưng vẽ thành một khối **dưới ô** (`.app-autocomplete__loi`, `--color-danger`) | Spec đòi lỗi gọi máy chủ hiện **trong lớp nổi**, kèm nút "Thử lại". Vị trí và hình dạng đều khác; không có nút thử lại |
-| `empty` — ba ca | — | **Chưa phân biệt ca nào.** Không có câu "Gõ ít nhất N ký tự", không có "Không tìm thấy '…'", không có câu riêng cho danh mục rỗng hoàn toàn. `minQueryLength` chặn việc gọi tìm, nhưng không sinh ra câu giải thích nào |
-| Tô đậm phần chuỗi khớp | — | Chưa có. §Trạng thái `default` đòi phần khớp tô `--color-brand` + `--fw-semibold`; `<ng-template #item>` vẽ nhãn trần |
-| `describedBy` | Truyền vào `[ariaLabelledBy]` | ⚠️ **Nối sai thuộc tính.** `describedBy` mang nghĩa `aria-describedby` (id dòng lỗi/gợi ý, cùng khuôn [`Input.md`](./Input.md)); gắn nó vào `aria-labelledby` biến dòng lỗi thành **tên** của ô thay vì phần mô tả kèm theo |
-| Chuyển động — mở/đóng lớp nổi (đọc mã 2026-11-07, PrimeNG 21.1.10) | **Có trong mã, theo bộ chung của mọi lớp nổi neo** ([`../DESIGN.md`](../DESIGN.md) §7 *Lớp nổi neo*). `p-autoComplete` chuyển lớp nổi qua `p-overlay` của thư viện (gói `primeng` đã cài, tệp `primeng-autocomplete.mjs`, chuỗi `<p-overlay`), và lớp nổi đó chạy lớp pha chung (tệp `primeng-overlay.mjs`, chuỗi `name="p-anchored-overlay"`); **một** khối đè ở `src/FE/src/styles/_thu-vien.scss`: § `body .p-anchored-overlay-enter-active` mang `var(--dur-base)` + `var(--ease-decelerate)`, § `body .p-anchored-overlay-leave-active` mang `var(--dur-base)` + `var(--ease-accelerate)`; keyframes của thư viện giữ nguyên. Lớp bọc không mang mã chuyển động nào: `autocomplete.component.ts`, `autocomplete.component.html` không chứa `transition`, `duration`, `motion` | **Không ca kiểm nào đi qua `Autocomplete`:** khối đè chung chỉ có ca ở `menu.component.spec.ts` (`pha bung: --dur-base, --ease-decelerate`, `pha thu: --dur-base, --ease-accelerate`), và việc `Autocomplete` nhận khối đó suy từ tên lớp pha, chưa đo. Nhánh giảm chuyển động của khối đè chung không có ca token nào canh; việc bảng gợi ý còn mở dưới cờ đó do dòng ngay dưới canh. Nhịp trên trình duyệt **chưa đo** |
-| Lớp nổi gắn vào `body` (đọc mã và ca kiểm, 2026-11-07, PrimeNG 21.1.10) | **Có trong mã.** `autocomplete.component.html` mở bằng `<p-autoComplete` mang `appendTo="body"`. Vì sao cần: giá trị mặc định của thư viện là `'self'` (gói `primeng` đã cài, tệp `primeng-config.mjs`, chuỗi `overlayAppendTo = signal('self'`; `primeng-autocomplete.mjs` chuyển `$appendTo()` vào `p-overlay`), và app không đặt `overlayAppendTo` ở đâu. Bảng gợi ý để tại chỗ nằm trong khung cuộn của trang hoặc của hộp thoại, nên bộ nghe cuộn của thư viện đóng nó ngay dưới cờ giảm chuyển động (theo chú thích đầu `e2e/man/ca-lop-noi-neo.ts`). Ca Karma: `autocomplete.component.spec.ts` `describe('AutocompleteComponent — lớp nổi gắn vào body, không nằm trong khung cuộn'` — `.p-autocomplete-overlay` không nằm trong khung cuộn của host, sau khi gõ để có gợi ý. Ca e2e dưới cờ giảm chuyển động (`playwright.config.ts`, chuỗi `reducedMotion: 'reduce'` ở khối `use`): `10-nguoi-dung.spec.ts` `describe('người dùng — danh sách — lớp nổi neo khi giảm chuyển động'`, ca `bảng gợi ý trong hộp "Gán vai trò": hiện, còn mở, chọn được gợi ý` — danh sách `role="listbox"` còn hiện sau khi đứng yên (`choLopNoiDungYen` ở `ca-lop-noi-neo.ts`), ô giữ `aria-expanded="true"`, chọn được một gợi ý và thêm một chip. Phiên chính báo xanh 2026-11-07: Karma 1310 ca (ba lần chạy), e2e bốn màn 287/287; kết quả không lưu trong repo, người soạn chưa chạy lại | **Chưa đo:** e2e chỉ chạy dưới cờ giảm chuyển động bật, nên nhánh có hoạt ảnh chỉ do ca Karma về nơi gắn lớp nổi canh. Ca e2e đi qua biến thể `multiple` ở hộp "Gán vai trò"; biến thể `single` chưa có ca riêng. Ca e2e chỉ chạy ở một chỗ dùng (hộp thoại "Gán vai trò"), một chiều cao viewport (chuỗi `viewport` `height: 800` của project `rong-sang` trong `playwright.config.ts`); chỗ dùng khác và chiều cao khác chưa có ca |
-| Chiều cao tối đa của lớp nổi | Có (đối chiếu 2026-10-06): `src/FE/src/app/shared/ui/autocomplete/autocomplete.component.html` chuỗi `scrollHeight="var(--layout-popover-h-max)"`; `src/FE/src/styles/_thu-vien.scss` không còn đặt `max-width` bằng token này (chỉ còn chú thích nói đó là trần chiều cao) | Bề rộng lớp nổi "bằng ô" **chưa đối chiếu**; kết quả trên trình duyệt **chưa đo** |
-
-Chưa đối chiếu — **lỗ mù chính của file này**: hình thức của ô và của lớp nổi ở mọi trạng thái (`default` nền/viền, `hover` dòng kết quả, `focus-visible` trên ô và dòng đang trỏ tới, `active`, `disabled`, và hình thức chip ở biến thể `multiple`) **không nằm trong** hai tệp style đã mở — chúng đến từ sub-preset `autocomplete` của PrimeNG, chưa soát. Cũng chưa đối chiếu §Responsive, §Accessibility, và việc dòng đang trỏ tới có **được cuộn vào tầm nhìn** hay không (phải chạy thật mới biết).
 
 ---
 
@@ -48,8 +33,8 @@ Chọn một hoặc nhiều mục từ một danh mục lớn bằng cách gõ v
 
 | Dùng | Không dùng |
 | --- | --- |
-| Chọn người nhận để gửi duyệt, chọn nhân viên khi phân công — danh mục hàng trăm tới hàng nghìn mục | 🛑 Dưới vài chục mục, biết trước, không đổi → [`Input.md`](./Input.md) biến thể `select`. Bắt người dùng gõ để tìm trong tám lựa chọn là thêm việc |
-| Gán nhiều vai trò cho một tài khoản | 🛑 Danh mục **phân cấp** → [`TreeSelect.md`](./TreeSelect.md) |
+| Chọn người nhận để gửi duyệt, chọn nhân viên khi phân công — danh mục hàng trăm tới hàng nghìn mục | 🛑 Dưới vài chục mục, biết trước, không đổi → [`FormField.md`](./FormField.md) biến thể `select`. Bắt người dùng gõ để tìm trong tám lựa chọn là thêm việc |
+| Gán nhiều vai trò cho một tài khoản | 🛑 Danh mục **phân cấp** → chưa có component nào: ô chọn theo cây đã rút, chờ thiết kế bên NXT ([`../COMPONENTS.md`](../COMPONENTS.md) §3.1). Màn nào cần chọn trong cây thì chưa dựng được, phải chốt trước với người dùng |
 | Chọn khách hàng, chọn mã hàng trên một dòng chứng từ | 🛑 Lọc một danh sách đang hiển thị → ô tìm của [`Toolbar.md`](./Toolbar.md); nó lọc bảng, không chọn giá trị |
 | Ô nhập cho phép tạo mới ngay nếu không tìm thấy | 🛑 Danh sách hành động → [`Menu.md`](./Menu.md) |
 
@@ -80,7 +65,7 @@ Một công tắc, dùng được với cả hai:
 
 Ở biến thể `multiple`, chiều cao ô **giãn theo số chip** và không còn bám thang trên. Trần cứng: quá **năm chip** thì hiện bốn chip đầu cộng một chip "và N mục khác" bấm để bung — một ô nhập cao năm dòng làm vỡ nhịp dọc của cả form.
 
-Lớp nổi kết quả: bề rộng bằng ô, chiều cao tối đa `--layout-popover-h-max` rồi cuộn — token dùng chung với [`TreeSelect.md`](./TreeSelect.md), khai ở [`../DESIGN.md`](../DESIGN.md) §6.1. Mỗi dòng kết quả cao `--size-control-md`, gồm nhãn chính và một dòng phụ `--fs-2xs` màu `--color-text-muted` — dòng phụ là thứ phân biệt hai người trùng tên.
+Lớp nổi kết quả: bề rộng bằng ô, chiều cao tối đa `--layout-popover-h-max` rồi cuộn — token khai ở [`../DESIGN.md`](../DESIGN.md) §6.1. Mỗi dòng kết quả cao `--size-control-md`, gồm nhãn chính và một dòng phụ `--fs-2xs` màu `--color-text-muted` — dòng phụ là thứ phân biệt hai người trùng tên.
 
 ## Trạng thái
 
@@ -92,7 +77,7 @@ Lớp nổi kết quả: bề rộng bằng ô, chiều cao tối đa `--layout-
 | `active` | Lớp nổi đang mở; ô giữ đường biên focus | Có |
 | `disabled` | Nền `--color-surface-3`, chữ `--color-text-disabled`, con trỏ `not-allowed`, thuộc tính `disabled` thật. Chip ở `multiple` mất nút gỡ | Có |
 | `loading` | Vòng quay `pi-spinner` ở **đuôi ô**, không phủ lớp nổi. 🛑 **Không khoá ô** — khoá sẽ nuốt ký tự người dùng đang gõ, lỗi tệ hơn nhiều so với một request thừa. `aria-busy` đặt trên hộp kết quả | Có |
-| `error` | Gọi máy chủ hỏng: lớp nổi hiện `errorTemplate` — màn ghép dòng lỗi `--color-danger` kèm nút "Thử lại" — và ô giữ nguyên chuỗi đang gõ. Lỗi **xác thực** của trường thì viền ô đổi `--color-danger-border` và dòng lỗi hiện dưới ô qua [`FormRow.md`](./FormRow.md) | Có |
+| `error` | Gọi máy chủ hỏng: lớp nổi hiện `errorTemplate` — màn ghép dòng lỗi `--color-danger` kèm nút "Thử lại" — và ô giữ nguyên chuỗi đang gõ. Lỗi **xác thực** của trường thì viền ô đổi `--color-danger-border` và dòng lỗi hiện dưới ô qua [`FormField.md`](./FormField.md) | Có |
 | `empty` | **Ba ca phải phân biệt.** *Chưa đủ ký tự tối thiểu:* "Gõ ít nhất 2 ký tự" — **không** hiện danh sách rỗng. *Không có kết quả:* "Không tìm thấy '…'", kèm dòng tạo mới nếu `allowCreate`. *Danh mục rỗng hoàn toàn:* câu khác hẳn, nói danh mục chưa có dữ liệu | Có |
 
 **Đổi màu:** viền ô lúc nhận focus, nền dòng kết quả lúc hover, nền dòng đang được bàn phím trỏ tới — cả ba đổi trong `--dur-fast` với `--ease-standard`. Nhịp này phải ngắn hơn nhịp gõ phím: người dùng đang rà `↑` `↓` qua danh sách sẽ thấy nền "đuổi theo" nếu nó dài hơn khoảng cách giữa hai lần bấm.

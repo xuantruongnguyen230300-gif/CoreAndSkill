@@ -6,7 +6,7 @@ namespace CoreAndSkill.Core.Application.Roles;
 // (luật S5); Application chỉ thấy DTO. Hiện thực ở Core.Infrastructure.
 // Version = concurrency_stamp của app_role, opaque với client — docs/wiki-core/be/06-concurrency-control.md §6.3.
 public sealed record RoleSummaryDto(
-    Guid Id, string Name, bool IsSystem, int UserCount, DateTimeOffset? CreatedAt, string Version);
+    Guid Id, string Name, string? Description, bool IsSystem, int UserCount, DateTimeOffset? CreatedAt, string Version);
 
 public sealed record RoleSearchCriteria(int Page, int PageSize, string SortBy, bool SortDescending, string? SearchText);
 

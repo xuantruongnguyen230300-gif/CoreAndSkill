@@ -51,9 +51,9 @@ Chỉ có mục này khi thật sự có SVG riêng. Không có thì ghi `Không
 
 | Hành động | Icon | Dùng ở |
 | --- | --- | --- |
-| Duyệt hồ sơ | `pi-check-square` | `IconButton` trong hàng bảng hồ sơ chờ duyệt |
-| Trả lại hồ sơ | `pi-undo` | Cạnh nút Duyệt |
-| Bàn giao | `pi-send` | `Toolbar` màn chi tiết hồ sơ |
+| Duyệt hồ sơ | `square-check` | Nút chỉ-icon `coreIconButton` trong hàng bảng hồ sơ chờ duyệt |
+| Trả lại hồ sơ | `arrow-back-up` | Cạnh nút Duyệt |
+| Bàn giao | `send` | hàng hành động của màn chi tiết hồ sơ |
 
 Bốn luật, giống hệt Core:
 
@@ -104,17 +104,17 @@ Không thay thế, không chép lại.
 
 ## Bộ icon
 
-PrimeIcons, đúng bộ Core khai. Lý do và luật kích thước/màu ở docs/Design/Icons.md §1, §3, §4.
+Tabler outline theo danh sách chọn lọc, đúng bộ Core khai; tên trong bộ, không tiền tố. Lý do và luật kích thước/màu ở docs/Design/Icons.md §1, §3, §4.
 
 ## Ánh xạ hành động → icon (riêng dự án)
 
 | Hành động | Icon | Dùng ở |
 | --- | --- | --- |
-| Duyệt hồ sơ | pi-check-square | IconButton trong hàng bảng hồ sơ chờ duyệt |
-| Trả lại hồ sơ | pi-undo | Cạnh nút Duyệt |
-| In phiếu | pi-print | Toolbar màn chi tiết |
+| Duyệt hồ sơ | square-check | Nút chỉ-icon (coreIconButton) trong hàng bảng hồ sơ chờ duyệt |
+| Trả lại hồ sơ | arrow-back-up | Cạnh nút Duyệt |
+| In phiếu | printer | hàng hành động của màn chi tiết |
 
-"Lưu nháp" KHÔNG có dòng riêng — nó dùng pi-save của bảng Core.
+"Lưu nháp" KHÔNG có dòng riêng — nó dùng device-floppy của bảng Core.
 
 ## SVG riêng
 

@@ -1,0 +1,38 @@
+<app-trung-bay-muc
+  ma="search"
+  tieuDe="Search"
+  moTa="Ô tìm có nút xoá. Không có trạng thái vô hiệu hay lỗi (spec: không áp dụng)."
+  tuongTac
+>
+  <app-trung-bay-hang tieuDe="Kích thước">
+    <app-trung-bay-mau nhan="md" rong>
+      <core-search label="Tìm chức danh" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="sm" rong>
+      <core-search size="sm" label="Tìm chức danh" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Trạng thái">
+    <app-trung-bay-mau nhan="Mặc định" rong>
+      <core-search label="Tìm chức danh" placeholder="Mã hoặc tên chức danh" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Có chữ, hiện nút xoá" rong>
+      <core-search label="Tìm chức danh" value="kế toán" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="loading" rong>
+      <core-search label="Tìm chức danh" value="kế toán" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="showLabel" rong>
+      <core-search showLabel label="Tìm chức danh" />
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Tương tác thật">
+    <app-trung-bay-mau nhan="[(value)] · (submitted)" rong>
+      <core-search label="Tìm chức danh" [(value)]="tuKhoa" (submitted)="daGui.set($event)" />
+      <p class="ket-qua">Giá trị hiện tại: {{ tuKhoa() }}</p>
+      <p class="ket-qua">Đã gửi (Enter): {{ daGui() }}</p>
+    </app-trung-bay-mau>
+  </app-trung-bay-hang>
+</app-trung-bay-muc>

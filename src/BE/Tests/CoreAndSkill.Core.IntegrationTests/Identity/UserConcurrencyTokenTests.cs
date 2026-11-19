@@ -69,7 +69,7 @@ public sealed class UserConcurrencyTokenTests
 
         var store = new UserStore<AppUser, AppRole, CoreDbContext, Guid, AppUserClaim, AppUserRole, AppUserLogin, AppUserToken, AppRoleClaim>(db);
         var manager = new TrackedLookupUserManager(store, user);
-        return new Fixture(new UserAdminService(manager, db, TimeProvider.System, Substitute.For<ICurrentUser>()), new UserProfileService(manager, db), row, user, db);
+        return new Fixture(new UserAdminService(manager, db), new UserProfileService(manager, db), row, user, db);
     }
 
     // Mỗi thao tác kèm trạng thái xuất phát khiến lượt ghi của nó CÓ nghĩa: mở khoá thì bắt đầu từ tài khoản đang khoá.
@@ -78,7 +78,7 @@ public sealed class UserConcurrencyTokenTests
     private static async Task<Result> Run(string operation, Fixture f, string? version) => operation switch
     {
         "users.update" => await f.Admin.UpdateAsync(
-            f.User.Id, new UpdateUserInput("an.moi@vd.vn", "Nguyễn Văn An (mới)", version), CancellationToken.None),
+            f.User.Id, new UpdateUserInput("an.moi@vd.vn", "Nguyễn Văn An (mới)", version, []), CancellationToken.None),
         "users.reset-password" => await f.Admin.ResetPasswordAsync(f.User.Id, TempPassword, version, CancellationToken.None),
         "users.lock" => await f.Admin.LockAsync(f.User.Id, version, CancellationToken.None),
         "users.unlock" => await f.Admin.UnlockAsync(f.User.Id, version, CancellationToken.None),
@@ -223,12 +223,26 @@ public sealed class UserConcurrencyTokenTests
     {
         public override InterceptionResult<DbDataReader> ReaderExecuting(
             DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result)
-            => InterceptionResult<DbDataReader>.SuppressWithResult(FalseRow());
+            => InterceptionResult<DbDataReader>.SuppressWithResult(Rows(command));
 
         public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
             DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
             CancellationToken cancellationToken = default)
-            => ValueTask.FromResult(InterceptionResult<DbDataReader>.SuppressWithResult(FalseRow()));
+            => ValueTask.FromResult(InterceptionResult<DbDataReader>.SuppressWithResult(Rows(command)));
+
+        // Phép đọc tập vai trò hiện có của UserAdminService.UpdateAsync (ADR-0159 quyết định 12) trả về TẬP RỖNG — tài khoản trong
+        // test này không mang vai trò; mọi truy vấn khác vẫn nhận "không tồn tại" như trước.
+        private static DbDataReader Rows(DbCommand command)
+        {
+            if (command.CommandText.Contains("app_user_role", StringComparison.Ordinal))
+            {
+                var empty = new DataTable();
+                empty.Columns.Add("role_id", typeof(Guid));
+                return empty.CreateDataReader();
+            }
+
+            return FalseRow();
+        }
 
         private static DbDataReader FalseRow()
         {

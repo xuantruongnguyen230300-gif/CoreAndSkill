@@ -1,5 +1,6 @@
 using CoreAndSkill.Core.Application.Profile;
 using CoreAndSkill.Core.Web.Http;
+using CoreAndSkill.Core.Web.Identity;
 using CoreAndSkill.Core.Web.Permissions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +9,7 @@ namespace CoreAndSkill.Core.Web.Controllers;
 
 // docs/contracts/profile.md.
 [ApiController]
+[HomeTenantOnly]
 [Route(CoreRoutes.Profile)]
 public sealed class ProfileController(ISender mediator) : ApiControllerBase
 {

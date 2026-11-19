@@ -34,7 +34,7 @@ internal sealed class RoleQueryService(CoreDbContext db) : IRoleQueryService
             .Skip((criteria.Page - 1) * criteria.PageSize)
             .Take(criteria.PageSize)
             .Select(r => new RoleSummaryDto(
-                r.Id, r.Name!, r.IsSystem, db.UserRoles.Count(ur => ur.RoleId == r.Id), r.CreatedAt,
+                r.Id, r.Name!, r.Description, r.IsSystem, db.UserRoles.Count(ur => ur.RoleId == r.Id), r.CreatedAt,
                 r.ConcurrencyStamp ?? string.Empty))
             .ToListAsync(ct);
 
@@ -51,7 +51,7 @@ internal sealed class RoleQueryService(CoreDbContext db) : IRoleQueryService
         => db.Roles
             .Where(r => r.Id == id)
             .Select(r => new RoleSummaryDto(
-                r.Id, r.Name!, r.IsSystem, db.UserRoles.Count(ur => ur.RoleId == r.Id), r.CreatedAt,
+                r.Id, r.Name!, r.Description, r.IsSystem, db.UserRoles.Count(ur => ur.RoleId == r.Id), r.CreatedAt,
                 r.ConcurrencyStamp ?? string.Empty))
             .SingleOrDefaultAsync(ct);
 

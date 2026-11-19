@@ -1,12 +1,22 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Input
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`, hiện thực **ba** trong sáu biến thể `type`. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Component `Input` thay bằng [`FormField.md`](./FormField.md): ô nhập là phần tử native mang directive `coreInput` trong `core-form-field`; ô tìm thành [`Search.md`](./Search.md). Mã cũ của component còn ở `src/FE` tới khi lượt thay của lô gỡ PrimeNG xoá nó; spec thì rút ngay vì bản mới đã viết. Rút vì component được gộp và thay, không phải vì spec sai. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10, 12.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp và bảng *Đã có → còn thiếu* của `app-input` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Selector `app-input`; sáu `type`; input `options`, `width`, `describedBy`, `prefix`, `suffix`, `loading`, output `valueChange` | Phần tử native `input`, `textarea`, `select` mang `coreInput`; thuộc tính native do nơi dùng đặt; `[corePrefix]`, `[coreSuffix]`; ô tìm là `Search` — [`FormField.md`](./FormField.md) mục *Danh sách hành vi* |
+> | Token `--input-pad-reveal`, màu `--color-*`, cỡ `--size-control-*` | Token tầng component `--core-form-field-*` — [`../DESIGN.md`](../DESIGN.md) §12.5 |
+>
+> Nguồn sống: [`FormField.md`](./FormField.md), [`Search.md`](./Search.md) và hàng `form-field`, `search` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** tự dựng quanh phần tử biểu mẫu gốc của HTML. Không bọc PrimeNG — theo tiêu chí ở [`../COMPONENTS.md`](../COMPONENTS.md) §4, một ô nhập không có hành vi khó nào; `<input>` gốc đã cho sẵn toàn bộ ngữ nghĩa, hỗ trợ trình quản lý mật khẩu, tự động điền, và bàn phím phù hợp trên di động.
 
@@ -50,7 +60,7 @@ Một hợp đồng hình thức **duy nhất** cho mọi ô nhập liệu, đ�
 | --- | --- |
 | Mọi ô nhập trong form, dialog, `Toolbar` | 🛑 Ô nhập trên màn xác thực → [`AuthField.md`](./AuthField.md). Nó có icon dẫn, cỡ `lg` và `autocomplete` thuộc nhóm xác thực |
 | Ô tìm kiếm | 🛑 Cần nhãn + gợi ý + chỗ hiện lỗi → bọc trong [`FormRow.md`](./FormRow.md). `Input` **không** tự vẽ nhãn |
-| Ô chỉ đọc hiển thị dữ liệu không sửa được | 🛑 Bật/tắt một giá trị nhị phân → [`Check.md`](./Check.md); 🛑 ô ngày, khoảng ngày → [`DatePicker.md`](./DatePicker.md) |
+| Ô chỉ đọc hiển thị dữ liệu không sửa được | 🛑 Bật/tắt một giá trị nhị phân → [`Checkbox.md`](./Checkbox.md); 🛑 ô ngày, khoảng ngày → [`DatePicker.md`](./DatePicker.md) |
 | | 🛑 Chọn một trong ba, bốn giá trị → [`SegmentedControl.md`](./SegmentedControl.md), dễ thấy hơn một select; 🛑 danh mục lớn cần gõ để tìm → [`Autocomplete.md`](./Autocomplete.md) — `select` không có biến thể combobox |
 
 **`Input` không tự vẽ nhãn — đây là quyết định, không phải thiếu sót.** Nhãn, dấu bắt buộc, gợi ý và chỗ hiện lỗi thuộc `FormRow`. Nếu `Input` tự vẽ nhãn thì mỗi lần cần một bố cục nhãn khác (nhãn nằm ngang, nhãn ẩn đi chỉ còn cho trình đọc màn hình) lại phải thêm một tuỳ chọn vào `Input`, và nó sẽ phình ra.

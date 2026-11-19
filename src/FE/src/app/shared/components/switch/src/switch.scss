@@ -1,0 +1,186 @@
+// Switch — rãnh viên thuốc, núm trượt bằng transform (Design/Components/Switch.md, ADR-0143).
+@use './token' as tp;
+
+@layer core.components {
+  // nhãn · công tắc · chữ trạng thái trên một hàng (start), hoặc nhãn ở trên (top); gợi ý chiếm cả bề rộng.
+  .core-switch {
+    display: inline-grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+      'label control state'
+      'hint hint hint';
+    align-items: center;
+    column-gap: var(--core-space-gap-sm);
+    row-gap: var(--core-space-gap-xs);
+    vertical-align: middle;
+  }
+
+  .core-switch[data-label-position='top'] {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'label label'
+      'control state'
+      'hint hint';
+    justify-items: start;
+  }
+
+  .core-switch__label {
+    grid-area: label;
+    color: tp.$label-text;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+    cursor: pointer;
+  }
+
+  .core-switch[data-label-position='top'] .core-switch__label {
+    color: tp.$label-text-top;
+    font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  // Nút là vùng bấm (≥ 24×24); rãnh bên trong là phần nhìn thấy.
+  .core-switch__control {
+    grid-area: control;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--core-size-control-sm);
+    min-inline-size: var(--core-size-control-sm);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: tp.$radius;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  // Vòng focus là bóng ôm rãnh, không ôm vùng bấm rộng hơn.
+  .core-switch__control:focus-visible {
+    outline: none;
+  }
+
+  .core-switch__control:focus-visible .core-switch__track {
+    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+  }
+
+  .core-switch__track {
+    position: relative;
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: tp.$width;
+    block-size: tp.$height;
+    border-radius: tp.$radius;
+    background-color: tp.$track-bg;
+  }
+
+  .core-switch__thumb {
+    position: absolute;
+    inset-block-start: tp.$knob-offset;
+    inset-inline-start: tp.$knob-offset;
+    inline-size: tp.$knob-size;
+    block-size: tp.$knob-size;
+    border-radius: tp.$radius;
+    background-color: tp.$thumb-bg;
+    box-shadow: var(--core-elevation-xs);
+    transition: transform var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+  }
+
+  // Bật: núm trượt về cuối hướng đọc; đảo dấu ở chữ viết phải sang trái.
+  .core-switch[data-checked] .core-switch__thumb {
+    transform: translateX(#{tp.$knob-travel});
+  }
+
+  .core-switch[data-checked] .core-switch__thumb:dir(rtl) {
+    transform: translateX(calc(-1 * #{tp.$knob-travel}));
+  }
+
+  .core-switch[data-checked] .core-switch__track {
+    background-color: tp.$track-bg-checked;
+  }
+
+  // Rê chuột chỉ đổi rãnh khi đang bật; khi tắt giữ nguyên để núm đủ tương phản. Đổi tức thì.
+  @media (hover: hover) {
+    .core-switch[data-checked]:not([data-readonly], [data-disabled])
+      .core-switch__control:hover
+      .core-switch__track {
+      background-color: tp.$track-bg-checked-hover;
+    }
+  }
+
+  // Chỉ đọc (hình chỉ đọc chung): rãnh trong suốt, viền nét đứt THẬT (bóng không vẽ được nét đứt) nên vòng focus là bóng
+  // và không đè lên viền. Rãnh `box-sizing: border-box` giữ nguyên cỡ; núm lùi đúng bề dày viền để không bị đẩy.
+  .core-switch[data-readonly] .core-switch__track {
+    border: var(--core-border-width-default) dashed tp.$track-border-readonly;
+    background-color: tp.$track-bg-readonly;
+  }
+
+  .core-switch[data-readonly] .core-switch__thumb {
+    inset-block-start: calc(#{tp.$knob-offset} - var(--core-border-width-default));
+    inset-inline-start: calc(#{tp.$knob-offset} - var(--core-border-width-default));
+    background-color: tp.$thumb-bg-readonly;
+  }
+
+  .core-switch[data-readonly] :is(.core-switch__control, .core-switch__label) {
+    cursor: default;
+  }
+
+  // Vô hiệu: cả công tắc mờ nhưng vẫn thấy vị trí bật/tắt.
+  .core-switch[data-disabled] {
+    opacity: var(--core-opacity-disabled);
+  }
+
+  .core-switch[data-disabled] :is(.core-switch__control, .core-switch__label) {
+    cursor: not-allowed;
+  }
+
+  .core-switch__state {
+    grid-area: state;
+    color: tp.$state-text;
+    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  .core-switch__hint {
+    grid-area: hint;
+    margin: 0;
+    color: tp.$hint-text;
+    font: var(--core-typography-caption-sm-weight) var(--core-typography-caption-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
+  @media (forced-colors: active) {
+    .core-switch__track {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      box-shadow: inset 0 0 0 var(--core-border-width-default) ButtonText;
+    }
+
+    .core-switch__thumb {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+
+    .core-switch[data-checked] .core-switch__track {
+      background-color: Highlight;
+      box-shadow: none;
+    }
+
+    .core-switch[data-checked] .core-switch__thumb {
+      background-color: HighlightText;
+    }
+
+    .core-switch[data-disabled] .core-switch__track {
+      box-shadow: inset 0 0 0 var(--core-border-width-default) GrayText;
+    }
+
+    .core-switch[data-disabled] .core-switch__thumb {
+      background-color: GrayText;
+    }
+
+    .core-switch__control:focus-visible .core-switch__track {
+      outline: var(--core-focus-ring-width) solid Highlight;
+    }
+  }
+}

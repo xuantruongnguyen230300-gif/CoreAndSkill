@@ -1,0 +1,125 @@
+// Design/Components/ImportDialog.md — một vùng thả cao một hàng control, hướng dẫn và lỗi trong FormField, nút Nhập đổi chữ mà
+// không đổi bề rộng. `ViewEncapsulation.None` (F55): mọi selector mở đầu bằng `core-import-dialog`. Chỉ token; không
+// `backdrop-filter`; vùng thả đổi viền, nền tức thì.
+@layer core.components {
+  core-import-dialog {
+    display: block;
+  }
+
+  core-import-dialog .hop-nhap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-space-gap-md);
+  }
+
+  // MỘT viền: viền nét đứt của vùng thả (ImportDialog.md mục *Kích thước*). `FormField` chỉ cho nhãn, hướng dẫn, dòng lỗi —
+  // khung ô của nó (viền, nền, quầng focus) bỏ đi, kể cả lúc rê và focus (hai luật đó có độ đặc hiệu cao hơn khung nghỉ nên
+  // nhắc lại cùng điều kiện). Trạng thái lỗi đổi màu chính viền nét đứt.
+  core-import-dialog .core-form-field__control,
+  core-import-dialog .core-form-field__control:focus-within,
+  core-import-dialog
+    .core-form-field__control:hover:not(
+      :focus-within,
+      [data-readonly],
+      :has(.core-input[readonly], .core-input:disabled, .core-combobox[data-disabled])
+    ) {
+    min-block-size: 0;
+    padding-inline: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  core-import-dialog .core-form-field__control[data-status='error'] .vung-tha {
+    border-color: var(--core-color-border-danger);
+  }
+
+  // Vùng thả: không phải control, không vai trò, không nhận focus — control của nó là nút *Chọn tệp…*.
+  core-import-dialog .vung-tha {
+    display: flex;
+    align-items: center;
+    gap: var(--core-space-gap-md);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--core-size-control-md);
+    padding: var(--core-space-inset-sm) var(--core-space-inset-lg);
+    border: var(--core-border-width-default) dashed var(--core-color-border-input);
+    border-radius: var(--core-radius-container);
+  }
+
+  core-import-dialog .vung-tha[data-keo] {
+    border-color: var(--core-color-border-input-focus);
+    background-color: var(--core-color-bg-primary-subtle);
+  }
+
+  core-import-dialog .vung-tha .icon {
+    flex: none;
+    color: var(--core-color-icon-subtle);
+  }
+
+  core-import-dialog .keo-tha {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    color: var(--core-color-text-subtle);
+  }
+
+  // Tên tệp cắt `…` một dòng; cỡ tệp đứng sau, không co.
+  core-import-dialog .ten-tep {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--core-color-text-default);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  core-import-dialog .co-tep {
+    flex: none;
+    color: var(--core-color-text-subtle);
+  }
+
+  // Nút Nhập đổi chữ: hai nhãn xếp chồng một ô, nhãn không dùng ẩn bằng `visibility` nên bề rộng giữ nhãn dài hơn.
+  core-import-dialog .nhan-nhap {
+    display: inline-grid;
+  }
+
+  core-import-dialog .nhan-nhap > .nhan {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+
+  core-import-dialog .nhan-nhap > .nhan.an {
+    visibility: hidden;
+  }
+
+  // Đang nhập: `Button` ẩn nhãn khi `loading` (chỉ vòng quay); ở đây chữ *Đang xử lý* PHẢI hiện cạnh vòng quay — người dùng
+  // chốt đổi chữ — nên nhãn hiện lại. Bề rộng nút KHÔNG đổi (ImportDialog.md *Chữ nút đổi mà bề rộng không đổi*): vòng quay
+  // giữ `position: absolute` của `Button` (không vào luồng) và đứng ở chỗ nhãn *Đang xử lý* chừa sẵn bên trái — nhãn đó
+  // luôn mang khoảng chừa này, kể cả lúc ẩn, nên bề rộng nút là một hằng ở cả hai trạng thái.
+  core-import-dialog .nhan-nhap > .nhan:last-child {
+    padding-inline-start: calc(
+      var(--core-button-icon-size, var(--core-size-icon-md)) + var(--core-space-gap-sm)
+    );
+  }
+
+  core-import-dialog .nut-nhap[data-loading] {
+    opacity: 1;
+  }
+
+  core-import-dialog .nut-nhap[data-loading] .core-button__content {
+    opacity: 1;
+  }
+
+  core-import-dialog .nut-nhap[data-loading] .core-button__spinner {
+    inset-inline: var(--_padding) auto;
+    margin-inline: 0;
+  }
+
+  // Thiết bị không có chuột: không kéo tệp được — vùng thả bỏ chữ và icon, chỉ còn nút *Chọn tệp…*.
+  @media (hover: none) {
+    core-import-dialog .goi-keo {
+      display: none;
+    }
+  }
+}

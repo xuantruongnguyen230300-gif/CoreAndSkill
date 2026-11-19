@@ -1,0 +1,13 @@
+// Mặc định của token tầng component `timeline` (fe-ui-conventions.md §3.7; Design/Components/Timeline.md mục *Token dùng*).
+// Chỉ biến Sass, không phát CSS.
+$line: var(--core-timeline-line, var(--core-color-border-default));
+$marker-bg: var(--core-timeline-marker-bg, var(--core-color-bg-surface));
+$marker-border: var(--core-timeline-marker-border, var(--core-color-border-strong));
+$marker-success: var(--core-timeline-marker-success, var(--core-color-icon-success));
+$marker-warning: var(--core-timeline-marker-warning, var(--core-color-icon-warning));
+$marker-danger: var(--core-timeline-marker-danger, var(--core-color-icon-danger));
+$marker-brand: var(--core-timeline-marker-brand, var(--core-color-icon-primary));
+$marker-skipped: var(--core-timeline-marker-skipped, var(--core-color-icon-subtle));
+$title-text: var(--core-timeline-title-text, var(--core-color-text-strong));
+$time-text: var(--core-timeline-time-text, var(--core-color-text-subtle));
+$skipped-text: var(--core-timeline-skipped-text, var(--core-color-text-subtle));

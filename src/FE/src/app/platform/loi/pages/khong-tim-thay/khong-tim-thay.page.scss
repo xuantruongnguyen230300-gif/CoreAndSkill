@@ -1,0 +1,8 @@
+// Trang lỗi không có PageHeader (Design/Screens/02-trang-loi.md *Quyết định chung*): trang tự mang đệm của vùng nội dung —
+// đệm ngang `--core-layout-page-padding-inline`, đệm dọc `--core-space-section-md` (AppShell.md *Kích thước*) — vì đệm
+// của khuôn trang nay chỉ theo phần tử gốc mở đầu bằng PageHeader (page-header.scss).
+:host {
+  display: block;
+  padding-block: var(--core-space-section-md);
+  padding-inline: var(--core-layout-page-padding-inline);
+}

@@ -71,7 +71,7 @@ describe('mustChangePasswordGuard', () => {
     const kq = TestBed.runInInjectionContext(() =>
       mustChangePasswordGuard({} as never, { url: '/ho-so' } as never),
     );
-    expect(kq).toBeTrue();
+    expect(kq).toBe(true);
   });
 
   it('KHÔNG bị ép đổi + tự gõ /doi-mat-khau-bat-buoc → đẩy về đích sau đăng nhập', () => {
@@ -97,7 +97,7 @@ describe('mustChangePasswordGuard', () => {
     const kq = TestBed.runInInjectionContext(() =>
       mustChangePasswordGuard({} as never, { url: '/doi-mat-khau-bat-buoc' } as never),
     );
-    expect(kq).toBeTrue();
+    expect(kq).toBe(true);
   });
 });
 
@@ -114,6 +114,7 @@ function dat(auth: AuthService, phaiDoiMatKhau: boolean): void {
     preferredLanguage: 'vi',
     tenantCode: 'T',
     tenantName: 'T',
+    workingTenant: false,
     quyen: [],
   };
   (auth as unknown as { _nguoiDung: { set: (v: NguoiDungHienTai) => void } })['_nguoiDung'].set(

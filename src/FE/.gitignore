@@ -37,6 +37,8 @@ yarn-error.log
 testem.log
 /typings
 __screenshots__/
+# Ảnh chụp lúc ca đỏ mà Vitest browser mode (ADR-0130) ghi ra, không commit
+/.vitest-attachments/
 
 # Kết quả và báo cáo của lưới giao diện Playwright (ADR-0117 QC4) — ảnh chỉ để tham khảo, không commit
 /test-results/

@@ -1,0 +1,143 @@
+@use 'spacing' as s;
+
+// Khung trang trưng bày: đầu trang, mục lục cố định bên trái, nội dung bên phải. Chỉ đọc token ngữ nghĩa
+// (ADR-0133) — trang không định nghĩa giá trị nào (docs/Design/CLAUDE.md §1, luật 1).
+:host {
+  display: block;
+  min-block-size: 100dvh;
+  background: var(--core-color-bg-canvas);
+  color: var(--core-color-text-default);
+}
+
+.trang {
+  display: grid;
+  grid-template-areas:
+    'dau'
+    'muc-luc'
+    'noi-dung';
+  gap: var(--core-space-gap-lg);
+  max-inline-size: var(--core-layout-container-max);
+  margin-inline: auto;
+  padding: var(--core-layout-gutter-md);
+}
+
+.trang__dau {
+  display: flex;
+  grid-area: dau;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--core-space-gap-md);
+}
+
+.trang__gioi-thieu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-xs);
+}
+
+.trang__tieu-de {
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-heading-lg-weight) var(--core-typography-heading-lg-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.trang__mo-ta {
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.trang__muc-luc {
+  grid-area: muc-luc;
+}
+
+// Mục lục: danh sách điều hướng gọn — nhóm có nhãn phụ, mục không gạch chân, mục đang chọn (aria-current) nổi bằng nền
+// chủ đạo nhạt; rê chuột chỉ đổi nền (tức thì, không chuyển động).
+.muc-luc__nhom {
+  margin-block: var(--core-space-section-md) var(--core-space-gap-xs);
+  padding-inline: var(--core-space-inset-md);
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.trang__muc-luc > .muc-luc__nhom:first-child {
+  margin-block-start: 0;
+}
+
+.muc-luc__ds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--core-space-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.muc-luc__lien-ket {
+  // Vùng bấm tối thiểu của liên kết cho WCAG 2.2 SC 2.5.8 (`target-size` của axe): cỡ của control `sm`.
+  display: flex;
+  align-items: center;
+  min-block-size: var(--core-size-control-sm);
+  padding-inline: var(--core-space-inset-md);
+  border-radius: var(--core-radius-control);
+  color: var(--core-color-text-default);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline-offset: var(--core-focus-ring-offset);
+  }
+
+  &[aria-current='location'] {
+    background: var(--core-color-bg-primary-subtle);
+    color: var(--core-color-text-on-primary-subtle);
+    font-weight: var(--core-typography-label-md-weight);
+  }
+}
+
+@media (hover: hover) {
+  .muc-luc__lien-ket:hover {
+    background: var(--core-color-bg-surface-hover);
+    color: var(--core-color-text-strong);
+  }
+
+  .muc-luc__lien-ket[aria-current='location']:hover {
+    background: var(--core-color-bg-primary-subtle);
+    color: var(--core-color-text-on-primary-subtle);
+  }
+}
+
+.trang__noi-dung {
+  display: flex;
+  grid-area: noi-dung;
+  flex-direction: column;
+  gap: var(--core-space-section-md);
+  min-inline-size: 0;
+}
+
+// Từ điểm ngắt lg: mục lục thành cột dọc dính bên trái, cuộn riêng khi dài hơn khung nhìn.
+@include s.tu-man-hinh(s.$bp-lg) {
+  .trang {
+    grid-template-areas:
+      'dau dau'
+      'muc-luc noi-dung';
+    grid-template-columns: var(--core-layout-sidebar-width) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .trang__muc-luc {
+    position: sticky;
+    inset-block-start: var(--core-layout-gutter-md);
+    max-block-size: calc(100dvh - 2 * var(--core-layout-gutter-md));
+    overflow-y: auto;
+  }
+
+  .muc-luc__ds {
+    flex-direction: column;
+    gap: var(--core-space-gap-xs);
+  }
+}

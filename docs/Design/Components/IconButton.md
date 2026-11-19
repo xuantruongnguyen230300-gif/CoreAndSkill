@@ -1,12 +1,22 @@
 ---
-kind: luat
+kind: lich-su
 scope: core
 verified: chua-doi-chieu
 ---
 
 # IconButton
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Component đã có ở `src/FE`. Bảng dưới đây khai đúng những mục đã mở source ra so.
+> # 🗄️ TÀI LIỆU LỊCH SỬ
+>
+> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** Component `IconButton` gộp vào [`Button.md`](./Button.md): nút chỉ có icon là dạng `coreIconButton` của cùng một component. Mã cũ của component còn ở `src/FE` tới khi lượt thay của lô gỡ PrimeNG xoá nó; spec thì rút ngay vì bản mới đã viết. Rút vì component được gộp và thay, không phải vì spec sai. Quyết định: [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 9, 10, 12.
+>
+> | Trong file này | Thực tế hiện nay |
+> | --- | --- |
+> | Nhãn `🚧` cấp tệp và bảng *Đã có → còn thiếu* của `app-icon-button` | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
+> | Selector `app-icon-button`; input `icon`, `ariaLabel`, `haspopup`, `expanded`; `pressed` một chiều | Nút chỉ-icon là `button[coreIconButton]` mang `aria-label` native; ARIA của nút mở lớp nổi là thuộc tính native; `pressed` hai chiều — [`Button.md`](./Button.md) mục *API dự kiến* |
+> | Icon `pi-*`; mặc định `ghost`; `danger` là icon đổi màu | Icon là `Icon`; mặc định `secondary`, hàng bảng khai `ghost`; `danger` có nền đặc — [`Button.md`](./Button.md) mục *Danh sách hành vi*, hàng 21, 26 |
+>
+> Nguồn sống: [`Button.md`](./Button.md) và hàng `button` ở [`../COMPONENTS.md`](../COMPONENTS.md) §3.1.
 
 **Nền:** tự dựng, không bọc PrimeNG. Lý do ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 — nó là một `<button>` vuông chứa một icon, không có hành vi nào thuộc nhóm "khó". Bọc thư viện ở đây chỉ đổi lấy một tập CSS mặc định phải đè.
 
@@ -17,7 +27,7 @@ Component: `src/FE/src/app/shared/components/icon-button/icon-button.component.t
 | Khoản | Đã có | Còn thiếu |
 | --- | --- | --- |
 | API | Khớp **đúng từng dòng** §API dự kiến: `icon` và `ariaLabel` đều `input.required` (không mặc định, đúng chủ đích spec), `variant`, `size`, `type`, `disabled`, `loading`, `pressed`, output `clicked` | — |
-| `haspopup` · `expanded` | ✅ Có (đã đọc mã, đối chiếu 2026-10-06): `icon-button.component.ts` chuỗi `readonly haspopup = input<'menu' | null>(null);` và `readonly expanded = input<boolean | null>(null);`; `icon-button.component.html` chuỗi `[attr.aria-haspopup]="haspopup()"` và `[attr.aria-expanded]="expanded() === null ? null : expanded()"` — `null` không sinh thuộc tính, đúng §API. Bằng chứng chạy: `topbar.component.spec.ts` (`aria-haspopup="menu"`, `aria-expanded="false"`, không `aria-pressed`) xanh 2026-10-06 | `IconButton` **không có spec riêng** (thư mục chỉ có `.ts`/`.html`/`.scss`); hai input chỉ được phủ gián tiếp qua test của `Topbar`. Hàng "API khớp đúng từng dòng" ở trên là bản trước khi thêm hai input, chưa đối chiếu lại |
+| `haspopup` · `expanded` | ✅ Có (đã đọc mã, đối chiếu 2026-10-06): `icon-button.component.ts` chuỗi `readonly haspopup = input<'menu' \| null>(null);` và `readonly expanded = input<boolean \| null>(null);`; `icon-button.component.html` chuỗi `[attr.aria-haspopup]="haspopup()"` và `[attr.aria-expanded]="expanded() === null ? null : expanded()"` — `null` không sinh thuộc tính, đúng §API. Bằng chứng chạy: `topbar.component.spec.ts` (`aria-haspopup="menu"`, `aria-expanded="false"`, không `aria-pressed`) xanh 2026-10-06 | `IconButton` **không có spec riêng** (thư mục chỉ có `.ts`/`.html`/`.scss`); hai input chỉ được phủ gián tiếp qua test của `Topbar`. Hàng "API khớp đúng từng dòng" ở trên là bản trước khi thêm hai input, chưa đối chiếu lại |
 | `clicked` không phát khi `disabled`/`loading` | Có, chặn trong `onClick()` | — |
 | Bốn biến thể | Đủ, đúng token §Biến thể: `ghost` (nghỉ), `.icon-button--secondary`, `--primary`, `--danger` | — |
 | Ba cỡ | Đủ, và **cả ba chiều** khớp spec: cạnh `--size-control-*`, đệm `--sp-3`/`--sp-4`/`--sp-5`, icon `--icon-sm`/`--icon-md`/`--icon-lg` | — |
@@ -46,7 +56,7 @@ Kích hoạt một hành động bằng đúng một icon, kèm nhãn chữ mà 
 | Hành động lặp ở **mỗi hàng bảng**: sửa, xoá, mở menu hàng — nơi nhãn chữ nhân lên hàng chục lần sẽ nuốt mất bề rộng cột | 🛑 Hành động không có icon quy ước (Duyệt, Bàn giao, Kết chuyển) → [`Button.md`](./Button.md). Xem [`../Icons.md`](../Icons.md) §2 bước 3. 🛑 Mở chi tiết một hàng → `<a routerLink>` ở ô định danh ([`../Icons.md`](../Icons.md) §2), không phải nút xem |
 | Hành động phụ trong `Toolbar`, `Topbar`, đầu `Dialog` — nơi chỗ trống có hạn | 🛑 Hành động chính của một màn → [`Button.md`](./Button.md) biến thể `primary`, có chữ |
 | Nút đóng của một lớp nổi | 🛑 Xác nhận cuối cùng của thao tác phá huỷ — [`../Icons.md`](../Icons.md) §2 cấm: nút xoá cuối cùng luôn phải có chữ |
-| Nút mở/đóng menu ở màn nhỏ | 🛑 Bật/tắt một tuỳ chọn → [`Check.md`](./Check.md); chuyển giữa vài chế độ xem → [`SegmentedControl.md`](./SegmentedControl.md) |
+| Nút mở/đóng menu ở màn nhỏ | 🛑 Bật/tắt một tuỳ chọn → [`Checkbox.md`](./Checkbox.md); chuyển giữa vài chế độ xem → [`SegmentedControl.md`](./SegmentedControl.md) |
 
 **Bẫy đã biết — icon font vẽ chậm.** [`../Icons.md`](../Icons.md) §1 nói rõ: PrimeIcons là icon font, và trước khi font về thì nút có thể là một ô vuông trống. Với `IconButton` thì ô vuông trống đó là **toàn bộ** nội dung nút. Vì vậy `IconButton` không được là con đường duy nhất tới một hành động quan trọng — hành động đó phải còn một lối vào khác.
 

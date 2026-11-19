@@ -1,0 +1,15 @@
+<svg
+  class="core-icon__svg"
+  viewBox="0 0 24 24"
+  focusable="false"
+  [attr.aria-hidden]="label() ? null : 'true'"
+  [attr.role]="label() ? 'img' : null"
+  [attr.aria-label]="label() || null"
+>
+  @for (d of duLieu()?.paths; track $index) {
+    <path [attr.d]="d" />
+  }
+  @for (d of duLieu()?.fills; track $index) {
+    <path class="core-icon__dac" [attr.d]="d" />
+  }
+</svg>
