@@ -1,0 +1,56 @@
+<core-form-field [label]="'trungTam.receivables.filter.month' | translate">
+  <select
+    coreInput
+    id="receivable-filter-month"
+    [ngModel]="month()"
+    (ngModelChange)="monthChange.emit($event)"
+  >
+    <option value="">{{ 'trungTam.receivables.filter.allMonths' | translate }}</option>
+    @for (m of months(); track m.value) {
+      <option [value]="m.value">{{ m.label }}</option>
+    }
+  </select>
+</core-form-field>
+<core-form-field [label]="'trungTam.receivables.filter.class' | translate">
+  <core-combobox
+    searchMode="local"
+    clearable
+    [options]="classOptions()"
+    [value]="classId() || null"
+    [loading]="classesLoading()"
+    [placeholder]="'trungTam.receivables.filter.classPlaceholder' | translate"
+    (valueChange)="classChange.emit($event)"
+  />
+</core-form-field>
+<div class="receivable-filter-panel__field">
+  <core-form-field [label]="'trungTam.receivables.filter.student' | translate">
+    <core-combobox
+      searchMode="server"
+      clearable
+      [options]="studentOptions()"
+      [value]="studentId() || null"
+      [loading]="studentLoading()"
+      [placeholder]="'trungTam.receivables.filter.studentPlaceholder' | translate"
+      (query)="studentQuery.emit($event)"
+      (valueChange)="studentChange.emit($event)"
+    />
+  </core-form-field>
+  @if (studentError(); as message) {
+    <!-- Combobox.md hàng 16: khối lỗi của lần tìm là của màn, đặt cạnh ô, trong luồng. -->
+    <div class="receivable-filter-panel__error">
+      <p role="alert">{{ message }}</p>
+      <button coreButton variant="ghost" size="sm" type="button" (click)="studentRetry.emit()">
+        <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+      </button>
+    </div>
+  }
+</div>
+<core-checkbox-group [label]="'trungTam.receivables.filter.status' | translate">
+  @for (s of statuses; track s.value) {
+    <core-checkbox
+      [label]="s.labelKey | translate"
+      [checked]="status().includes(s.value)"
+      (checkedChange)="statusToggle.emit({ value: s.value, on: $event })"
+    />
+  }
+</core-checkbox-group>

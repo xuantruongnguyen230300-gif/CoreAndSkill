@@ -15,6 +15,7 @@ import { CoreDialogHost } from './dialog.component';
 import { DialogHarness } from '../dialog/dialog.harness';
 import type { DialogSeverity } from './dialog.types';
 import { OverlayStackService } from './overlay-stack.service';
+import { choChuyenDongXong, laDangRa } from '../chuyen-dong.testing';
 
 const BAN_DICH: TranslationObject = { chung: { dong: 'Đóng', huy: 'Huỷ' } };
 
@@ -78,6 +79,13 @@ describe('CoreDialogConfirm', () => {
     await TestBed.inject(ApplicationRef).whenStable();
     await tick();
     TestBed.tick();
+  }
+
+  /** Sau một lệnh đóng: chờ hết chiều ra (hộp gỡ, `closed` phát) rồi cho Angular dọn. */
+  async function nhipSauDong(): Promise<void> {
+    await nhip();
+    await choChuyenDongXong();
+    await nhip();
   }
 
   const harness = () => TestbedHarnessEnvironment.documentRootLoader(fixture);
@@ -167,12 +175,22 @@ describe('CoreDialogConfirm', () => {
         expect(trang.daHuy).toBe(1);
         expect(hoi()).not.toBeNull();
         trang.moHoi.set(false);
-        await nhip();
+        await nhipSauDong();
         expect(hoi()).toBeNull();
         expect(document.activeElement).toBe(nutGoc('xoa'));
         expect(trang.daHuy).toBe(1);
       });
     }
+
+    it('nơi dùng đặt open = false: hộp hỏi ra có chiều ra (còn trong DOM, inert), focus về nút đã mở ngay', async () => {
+      await moHoi();
+      trang.moHoi.set(false);
+      await nhip();
+      expect(hoi(), 'chiều ra giữ hộp').not.toBeNull();
+      expect(laDangRa(hoi()!.parentElement)).toBe(true);
+      expect(document.activeElement).toBe(nutGoc('xoa'));
+      await choChuyenDongXong();
+    });
 
     it('nút Huỷ cũng là cancelled', async () => {
       await moHoi();
@@ -224,7 +242,7 @@ describe('CoreDialogConfirm', () => {
       expect(nut('Huỷ')).toBeTruthy();
       trang.dangXuLy.set(false);
       trang.moHoi.set(false);
-      await nhip();
+      await nhipSauDong();
       expect(hoi()).toBeNull();
     });
   });
@@ -247,7 +265,10 @@ describe('CoreDialogConfirm', () => {
 
     it('chỗ của dòng lỗi giữ sẵn: hiện lỗi một dòng không đổi chiều cao hộp (DESIGN.md §9.1)', async () => {
       await moHoi();
-      const cao = () => hoi()!.closest('.cdk-dialog-container')!.getBoundingClientRect().height;
+      // Hộp còn đang phóng vào (transform + đường cong nảy vọt quá 1) thì getBoundingClientRect đo hộp đã biến đổi; ca hỏi về
+      // chiều cao BỐ CỤC nên chờ hết hoạt cảnh vào và đọc offsetHeight.
+      await choChuyenDongXong();
+      const cao = () => (hoi()!.closest('.cdk-dialog-container') as HTMLElement).offsetHeight;
       const truoc = cao();
       trang.loi.set('Không xoá được vai trò.');
       await nhip();
@@ -258,6 +279,8 @@ describe('CoreDialogConfirm', () => {
 
     it('chỗ giữ chưa có lỗi cao đúng MỘT dòng chữ (không cao cỡ dải Alert); lỗi một dòng là chữ danger kèm icon', async () => {
       await moHoi();
+      // Đo sau khi hộp vào xong: giữa chừng hộp đang phóng bằng transform nên mọi chiều cao đo được lệch.
+      await choChuyenDongXong();
       const cho = hoi()!.querySelector<HTMLElement>('.core-dialog__error')!;
       const dong = (() => {
         const thu = document.createElement('div');
@@ -307,7 +330,7 @@ describe('CoreDialogConfirm', () => {
       await nhip();
       expect(await (await xacNhan()).isDisabled()).toBe(false);
       trang.moHoi.set(false);
-      await nhip();
+      await nhipSauDong();
       await moHoi();
       expect(o().checked).toBe(false);
       expect(
@@ -344,7 +367,7 @@ describe('CoreDialogConfirm', () => {
       expect(trang.daHuy).toBe(1);
       expect(trang.soLanHoiRoiTrang).toBe(1);
       trang.moHoi.set(false);
-      await nhip();
+      await nhipSauDong();
       expect(hoi()).toBeNull();
       expect(document.querySelector<HTMLInputElement>('#ten')!.value).toBe('Kế toán');
     });

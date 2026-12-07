@@ -1,13 +1,14 @@
 // Ca hình thức của DatePicker theo Design/Components/DatePicker.md: ô `sm` cao đúng `--core-size-control-sm` (nút lịch thu
 // cho vừa khung), ô chỉ đọc — của chính picker hay của FormField — không nút lịch và không mở lịch, MỘT chỉ báo focus
-// một lúc (ô gõ → khung; nút lịch → chỉ nút), nền ô trên lớp nổi đọc bậc `-raised`. Đo trên Chromium thật.
+// một lúc (ô gõ → khung; nút lịch → chỉ nút), nền ô trên lớp nổi đọc bậc `-raised`. Đo trên Chromium thật. Phần cần `Tab` thật
+// (`:focus-visible` của nút lịch) đo ở `e2e/trung-bay/chi-bao-focus.spec.ts`.
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
 
 import { CoreFormField, CoreInput } from '../../form-field/public-api';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { batTheme, datVaoLopNoi } from '../../lop-noi.testing';
+import { guiPhim } from '../../phim.testing';
 import { CoreDatePicker, CoreDateRangePicker } from './date-picker';
 
 @Component({
@@ -73,50 +74,54 @@ describe('CoreDatePicker — hình thức', () => {
     expect(r.height).toBeGreaterThanOrEqual(24);
   });
 
-  it('chỉ đọc của FormField: không nút lịch trong DOM, Alt+↓ và bấm ô không mở lịch (ngày đơn và khoảng)', async () => {
+  // Alt+↓ tự phát mở lịch ở ô thường: không có ca này thì hai ca chỉ đọc bên dưới xanh cả khi sự kiện không tới được bộ lắng phím.
+  it('đối chứng: bấm ô rồi Alt+↓ mở lịch ở ô KHÔNG chỉ đọc', () => {
+    const { el } = dung();
+    const o = el.querySelector<HTMLInputElement>('#rieng input')!;
+    o.focus();
+    o.click();
+    guiPhim('ArrowDown', { alt: true });
+    expect(document.querySelector('.core-date-picker__panel')).not.toBeNull();
+  });
+
+  it('chỉ đọc của FormField: không nút lịch trong DOM, Alt+↓ và bấm ô không mở lịch (ngày đơn và khoảng)', () => {
     const { el } = dung();
     for (const id of ['ff-doc', 'ff-khoang-doc']) {
       expect(el.querySelector(`#${id} .core-date-picker__trigger`), id).toBeNull();
       const o = el.querySelector<HTMLInputElement>(`#${id} input`)!;
-      await userEvent.click(o);
-      await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+      o.focus();
+      o.click();
+      guiPhim('ArrowDown', { alt: true });
       expect(document.querySelector('.core-date-picker__panel'), id).toBeNull();
     }
   });
 
-  it('chỉ đọc của chính picker (đứng riêng): không nút lịch, không mở lịch', async () => {
+  it('chỉ đọc của chính picker (đứng riêng): không nút lịch, không mở lịch', () => {
     const { el } = dung();
     expect(el.querySelector('#rieng-doc .core-date-picker__trigger')).toBeNull();
-    await userEvent.click(el.querySelector<HTMLInputElement>('#rieng-doc input')!);
-    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    const o = el.querySelector<HTMLInputElement>('#rieng-doc input')!;
+    o.focus();
+    o.click();
+    guiPhim('ArrowDown', { alt: true });
     expect(document.querySelector('.core-date-picker__panel')).toBeNull();
   });
 
-  it('một chỉ báo focus một lúc: focus ở nút lịch thì khung giữ hình nghỉ, chỉ nút vẽ vòng; focus ở ô gõ thì khung vẽ', async () => {
+  it('một chỉ báo focus một lúc: focus ở ô gõ thì khung vẽ quầng (phần Tab sang nút lịch: e2e/trung-bay/chi-bao-focus.spec.ts)', () => {
     const { el } = dung();
     const khung = el.querySelector<HTMLElement>('#ff-md .core-form-field__control')!;
-    const nut = el.querySelector<HTMLElement>('#ff-md .core-date-picker__trigger')!;
-    const o = el.querySelector<HTMLInputElement>('#ff-md input')!;
-    const vong = giaTriToken('color', '--core-focus-ring-color');
-    const quang = giaTriToken('color', '--core-color-border-input-focus-halo');
-    o.focus();
-    expect(getComputedStyle(khung).boxShadow).toContain(quang);
-    await userEvent.keyboard('{Tab}');
-    expect(document.activeElement).toBe(nut);
-    expect(getComputedStyle(nut).boxShadow).toContain(vong);
-    expect(getComputedStyle(khung).boxShadow).toBe('none');
-    expect(getComputedStyle(khung).borderTopColor).toBe('rgba(0, 0, 0, 0)');
+    el.querySelector<HTMLInputElement>('#ff-md input')!.focus();
+    expect(getComputedStyle(khung).boxShadow).toContain(
+      giaTriToken('color', '--core-color-border-input-focus-halo'),
+    );
   });
 
-  it('một chỉ báo focus một lúc cũng đúng với ô đứng riêng', async () => {
+  it('một chỉ báo focus một lúc cũng đúng với ô đứng riêng: focus ở ô gõ thì khung vẽ quầng', () => {
     const { el } = dung();
     const rieng = el.querySelector<HTMLElement>('#rieng')!;
     el.querySelector<HTMLInputElement>('#rieng input')!.focus();
     expect(getComputedStyle(rieng).boxShadow).toContain(
       giaTriToken('color', '--core-color-border-input-focus-halo'),
     );
-    await userEvent.keyboard('{Tab}');
-    expect(getComputedStyle(rieng).boxShadow).toBe('none');
   });
 
   it('trên lớp nổi, theme tối: khung ô đọc bg-input-raised', () => {

@@ -117,11 +117,11 @@ describe('CoreSidenav', () => {
     expect(nhom.getAttribute('aria-expanded')).toBe('false');
     expect(nhom.hasAttribute('href')).toBe(false);
     const con = nhom.parentElement!.querySelector<HTMLElement>('[role="group"]')!;
-    expect(con.hidden).toBe(true);
+    expect(con.inert).toBe(true);
     nhom.click();
     await on();
     expect(nhom.getAttribute('aria-expanded')).toBe('true');
-    expect(con.hidden).toBe(false);
+    expect(con.inert).toBe(false);
     nhom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await on();
     expect(nhom.getAttribute('aria-expanded')).toBe('false');

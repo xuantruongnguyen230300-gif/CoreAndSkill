@@ -1,6 +1,7 @@
 // Design/Components/DataGrid.md — khung một viền, bo `--core-radius-container`, bóng thẻ; vùng cuộn dọc nằm trong
 // thẻ, giữ chỗ thanh cuộn; tiêu đề dính; cột chọn, định danh ghim trái, hành động ghim phải bằng `sticky`; chỉ vạch
-// ngang giữa hàng. Hàng và ô đổi nền tức thì; chuyển động duy nhất là `opacity` của thân khi tải lại (ADR-0146).
+// ngang giữa hàng. Hàng và ô đổi nền tức thì; chuyển động: `opacity` của thân khi tải lại (ADR-0146) và hàng hiện lần lượt ở lần
+// đầu dữ liệu về (ADR-0173, `data-grid.vao-dau.scss`).
 // Ô chọn ở `data-grid.o-chon.scss`, ô tiêu đề (sắp xếp, tay cầm đổi cỡ) ở `data-grid.tieu-de.scss` — hai tệp style riêng
 // của cùng component (ngân sách style của một tệp, F14); thân rỗng, lỗi ở `_trang-thai.scss`.
 //

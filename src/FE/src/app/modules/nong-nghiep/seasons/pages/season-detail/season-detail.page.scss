@@ -1,0 +1,13 @@
+// Trang đọc cuộn theo nội dung của `main` (không phải màn danh sách lấp chiều cao): khe giữa các khối là
+// `--core-space-section-sm` (spec màn 55, mục *Chi tiết mùa vụ*).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.season-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}

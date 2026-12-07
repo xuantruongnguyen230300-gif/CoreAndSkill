@@ -1,0 +1,52 @@
+@if (variant() === 'panel') {
+  <button
+    type="button"
+    class="dong__nut"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="expanded() ? bodyId() : null"
+    (click)="toggled.emit()"
+  >
+    <span class="dong__dau">
+      @if (!item().read) {
+        <span class="dong__cham" aria-hidden="true"></span>
+        <span class="core-visually-hidden">{{ 'khuThongBao.dong.chuaDoc' | translate }}</span>
+      }
+      <span class="dong__tieu-de">{{ title() }}</span>
+      <time class="dong__gio" [attr.datetime]="item().createdAt">{{
+        item().createdAt | coreDate: { time: true }
+      }}</time>
+    </span>
+    @if (!expanded()) {
+      <span class="dong__noi-dung dong__noi-dung--gon">{{ content() }}</span>
+    }
+  </button>
+  @if (expanded()) {
+    <p class="dong__noi-dung dong__noi-dung--du" [id]="bodyId()">{{ content() }}</p>
+  }
+} @else {
+  <div class="dong__dau">
+    @if (!item().read) {
+      <span class="dong__cham" aria-hidden="true"></span>
+      <span class="core-visually-hidden">{{ 'khuThongBao.dong.chuaDoc' | translate }}</span>
+    }
+    <h2 class="dong__tieu-de dong__tieu-de--trang">{{ title() }}</h2>
+    <time class="dong__gio" [attr.datetime]="item().createdAt">{{
+      item().createdAt | coreDate: { time: true }
+    }}</time>
+  </div>
+  <p class="dong__noi-dung dong__noi-dung--du">{{ content() }}</p>
+  @if (!item().read) {
+    <div class="dong__hanh-dong">
+      <button
+        coreButton
+        variant="ghost"
+        size="sm"
+        type="button"
+        [attr.aria-label]="'khuThongBao.dong.danhDauDaDocNhan' | translate: { title: title() }"
+        (click)="markRead.emit()"
+      >
+        {{ 'khuThongBao.dong.danhDauDaDoc' | translate }}
+      </button>
+    </div>
+  }
+}

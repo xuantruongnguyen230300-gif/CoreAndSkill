@@ -66,13 +66,13 @@ secretGroup = 1
 keywords = ["password", "pwd", "psw"]
 
   [[rules.allowlists]]
-  description = "Chuỗi kết nối dev công khai — localhost, coreandskill_dev, coreandskill_app (S23 vế (b))"
+  description = "Chuỗi kết nối dev công khai — localhost, manager_green_dev, manager_green_app (S23 vế (b))"
   condition = "AND"
   paths = ['''(^|[\\/])appsettings\.Development\.json$''']
   regexTarget = "line"
   # Ghim NGUYÊN dòng, không ghép theo mẩu: khoá Host lặp (Npgsql lấy giá trị sau cùng), hai
   # chuỗi kết nối trên một dòng, hay một khoá khác ConnectionStrings:Core đều không khớp.
-  regexes = ['''^\+?\s*"Core"\s*:\s*"Host=localhost;Port=5432;Database=coreandskill_dev;Username=coreandskill_app;Password=coreandskill_app"\s*,?\s*$''']
+  regexes = ['''^\+?\s*"Core"\s*:\s*"Host=localhost;Port=5432;Database=manager_green_dev;Username=manager_green_app;Password=manager_green_app"\s*,?\s*$''']
 
 [[allowlists]]
 description = "Placeholder rõ ràng trong tài liệu docs/ và spec/ — không phải bí mật"

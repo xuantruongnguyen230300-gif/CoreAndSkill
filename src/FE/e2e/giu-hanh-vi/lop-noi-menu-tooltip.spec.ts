@@ -86,7 +86,12 @@ test.describe('menu — lớp nổi neo: sát nút sau khi mở', () => {
     await page.goto('/quan-tri/vai-tro');
     // Menu tài khoản là lớp nổi có đầu và chân theo `ui5-user-menu` (AppShell.md): nút mở `aria-haspopup="dialog"`,
     // lớp nổi vai `dialog` chứa danh sách `role="menu"`.
-    const nut = page.getByRole('banner').locator('button[aria-haspopup="dialog"]');
+    // Chuông thông báo (A16, khe `[coreTopbarEnd]`) cũng mở một lớp nổi vai `dialog`, nên chỉ `aria-haspopup` không đủ phân biệt:
+    // nút tài khoản là nút có tên truy cập bắt đầu bằng "Tài khoản".
+    const nut = page
+      .getByRole('banner')
+      .locator('button[aria-haspopup="dialog"]')
+      .and(page.getByRole('button', { name: /^Tài khoản/ }));
 
     await nut.click();
 
@@ -110,7 +115,13 @@ test.describe('menu — lớp nổi neo: sát nút sau khi mở', () => {
   }) => {
     apiGia.khaiBao(...kb, danhSachVaiTroCoDuLieu());
     await page.goto('/quan-tri/vai-tro');
-    const nut = page.getByRole('banner').locator('button[aria-haspopup="menu"]').first();
+    // Từ 600px hành động của trang (có thể có menu ⋯) đứng trong `<header>` TRƯỚC nút theme (ADR-0172): bám vùng cuối của
+    // thanh đầu — nơi chỉ có nút theme và nút tài khoản —, không `.first()` của cả `<header>`.
+    const nut = page
+      .getByRole('banner')
+      .locator('.core-topbar__end')
+      .locator('button[aria-haspopup="menu"]');
+    await expect(nut).toHaveCount(1);
 
     await nut.click();
 
@@ -209,7 +220,12 @@ test.describe('tooltip — lớp nổi neo: sát chữ neo, và khi cuộn thì 
       for (const e of Array.from(document.querySelectorAll('[role="tooltip"]'))) {
         const r = e.getBoundingClientRect();
         const kieu = getComputedStyle(e);
-        if (r.width >= 8 && r.height >= 8 && kieu.visibility !== 'hidden' && parseFloat(kieu.opacity) >= 0.99) {
+        if (
+          r.width >= 8 &&
+          r.height >= 8 &&
+          kieu.visibility !== 'hidden' &&
+          parseFloat(kieu.opacity) >= 0.99
+        ) {
           return { x: r.x, y: r.y, width: r.width, height: r.height };
         }
       }

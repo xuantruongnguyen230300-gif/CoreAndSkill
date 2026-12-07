@@ -50,6 +50,9 @@ let nextId = 0;
   template: `
     <div class="core-tabs__bar">
       <div #list class="core-tabs__list" role="tablist" [attr.aria-label]="label()">
+        <!-- Núm chung của tab đang chọn: phần tử trang trí, aria-hidden, không thuộc thứ tự đọc. Vị trí, bề rộng do mã đo
+             từ tab đang chọn và ghi vào biến CSS (hàm datNum); trượt bằng transform — translate cộng scaleX. -->
+        <span #num class="core-tabs__thumb" aria-hidden="true"></span>
         @for (tab of tabs(); track tab.value(); let i = $index) {
           <button
             type="button"
@@ -152,11 +155,18 @@ export class CoreTabs {
   protected readonly overflow = signal<ReadonlySet<number>>(new Set());
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   private readonly more = viewChild.required<ElementRef<HTMLElement>>('more');
+  private readonly num = viewChild.required<ElementRef<HTMLElement>>('num');
+  /** Bề rộng gốc của núm: bề rộng tab được đo đầu tiên; mọi lần sau núm co giãn `scaleX` quanh nó. */
+  private rongGoc = 0;
 
   constructor() {
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(() => this.layout());
+      // Dải đổi cỡ (cửa sổ, phông tải xong): tab dời chỗ không do người dùng chọn — núm đặt thẳng vào chỗ, không trượt.
+      const observer = new ResizeObserver(() => {
+        this.layout();
+        this.datNum(true);
+      });
       observer.observe(this.host);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
@@ -169,6 +179,21 @@ export class CoreTabs {
       }
       this.current();
       untracked(() => this.layout());
+    });
+    // Núm theo tab đang chọn. Sau `layout` của effect trên (cùng lượt vẽ, khai báo sau) để tab đã rõ ẩn hay hiện. Chọn tab
+    // khác thì núm trượt; lần vẽ đầu, nhãn hay số đếm đổi bề rộng tab thì đặt thẳng vào chỗ.
+    let truocChon: string | undefined;
+    afterRenderEffect(() => {
+      const chon = this.current();
+      for (const t of this.tabs()) {
+        t.label();
+        t.count();
+      }
+      this.overflow();
+      untracked(() => {
+        this.datNum(truocChon === undefined || truocChon === chon);
+        truocChon = chon;
+      });
     });
   }
 
@@ -183,6 +208,32 @@ export class CoreTabs {
     setTimeout(() =>
       this.host.querySelector<HTMLElement>(`#${this.uid}-tab-${this.tabs().indexOf(tab)}`)?.focus(),
     );
+  }
+
+  /**
+   * Đặt núm chung lên tab đang chọn. `tucThi`: ghi thẳng, không chuyển tiếp — tắt `transition` của núm, ép tính lại style
+   * (`offsetWidth`) rồi trả `transition` về CSS, nên lần đổi kế tiếp mới trượt. `translate` cộng `scaleX` quanh bề rộng gốc:
+   * góc bo, bóng méo nhẹ lúc trượt (Tabs.md, *đổi tab*). Giảm chuyển động: thời lượng token về 0, núm nhảy thẳng.
+   */
+  private datNum(tucThi: boolean) {
+    const num = this.num().nativeElement;
+    const tab = this.list().nativeElement.querySelector<HTMLElement>(
+      ':scope > .core-tabs__tab[aria-selected="true"]',
+    );
+    if (!tab || tab.offsetWidth === 0) return;
+    if (!this.rongGoc) {
+      this.rongGoc = tab.offsetWidth;
+      num.style.setProperty('--_goc', `${this.rongGoc}px`);
+    }
+    if (tucThi) num.style.transition = 'none';
+    num.style.setProperty('--_x', `${tab.offsetLeft}px`);
+    num.style.setProperty('--_y', `${tab.offsetTop}px`);
+    num.style.setProperty('--_h', `${tab.offsetHeight}px`);
+    num.style.setProperty('--_sx', String(tab.offsetWidth / this.rongGoc));
+    if (tucThi) {
+      void num.offsetWidth;
+      num.style.removeProperty('transition');
+    }
   }
 
   /**

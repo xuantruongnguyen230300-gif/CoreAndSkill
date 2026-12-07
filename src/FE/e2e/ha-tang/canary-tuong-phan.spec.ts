@@ -31,7 +31,31 @@ test.describe('canary tương phản · hàm thuần', () => {
 
   test('chồng màu: đen alpha 0.5 trên trắng ra xám giữa; màu dạng lạ thì ném, không đoán', () => {
     expect(chong(docMau('rgba(0, 0, 0, 0.5)'), docMau('rgb(255, 255, 255)'))).toEqual([127.5, 127.5, 127.5, 1]);
-    expect(() => docMau('color(srgb 0 0 0)')).toThrow(/không ở dạng rgb/);
+    // Dạng thật sự chưa hỗ trợ: không gian màu khác sRGB, và các hàm màu không phải rgb — ném, không đoán.
+    expect(() => docMau('color(display-p3 0.5 0.5 0.5)')).toThrow(/không ở dạng rgb/);
+    expect(() => docMau('oklch(0.6 0.1 250)')).toThrow(/không ở dạng rgb/);
+    expect(() => docMau('lab(50 10 10)')).toThrow(/không ở dạng rgb/);
+    expect(() => docMau('color(srgb 0.5 0.5)')).toThrow(/không ở dạng rgb/);
+  });
+
+  test('color(srgb r g b [/ a]): đọc chính xác, kênh 0..1 đổi sang 0..255 không làm tròn; alpha tuỳ chọn', () => {
+    expect(docMau('color(srgb 0 0 0)')).toEqual([0, 0, 0, 1]);
+    expect(docMau('color(srgb 1 1 1)')).toEqual([255, 255, 255, 1]);
+    expect(docMau('color(srgb 0.5 0.25 0.75 / 0.4)')).toEqual([127.5, 63.75, 191.25, 0.4]);
+    expect(docMau('color(srgb 0.5 0.5 0.5 / 25%)')[3]).toBeCloseTo(0.25, 10);
+    // Giá trị lẻ của nền khung ngả sắc (ADR-0165): không làm tròn thô.
+    const m = docMau('color(srgb 0.850196 0.871961 0.920392)');
+    expect(m[0]).toBeCloseTo(216.8, 1);
+    expect(m[1]).toBeCloseTo(222.35, 1);
+    expect(m[2]).toBeCloseTo(234.7, 1);
+    expect(m[0]).not.toBe(Math.round(m[0]));
+  });
+
+  test('color(srgb …) vào phép đo cho đúng tỉ lệ: đen trên trắng 21:1; chồng alpha trên nền lẻ đúng số học', () => {
+    expect(tiLe(docMau('color(srgb 0 0 0)'), docMau('color(srgb 1 1 1)'))).toBeCloseTo(21, 5);
+    expect(tiLe(docMau('color(srgb 0.462745 0.462745 0.462745)'), docMau('rgb(255, 255, 255)'))).toBeCloseTo(4.54, 1);
+    const [r, g, b, a] = chong(docMau('color(srgb 0 0 0 / 0.5)'), docMau('color(srgb 1 1 1)'));
+    expect([r, g, b, a]).toEqual([127.5, 127.5, 127.5, 1]);
   });
 });
 
@@ -94,6 +118,16 @@ test.describe('canary tương phản · đo trên trang', () => {
     expect((await doCua(page, 'a')).tiLe).toBeGreaterThanOrEqual(NGUONG_CHU_THUONG);
     await moTrang(page, o('a', 'background-color:transparent', 'color:#131e29'), 'transparent', '/__canary-tuong-phan-trong');
     await expect(doCua(page, 'a')).rejects.toThrow(/không đục/);
+  });
+
+  test('XANH chữ đậm trên nền color-mix (trình duyệt trả color(srgb …)) / ĐỎ chữ nhạt cùng nền — nền ngả sắc đo được', async ({ page }) => {
+    const nen = 'background-color:color-mix(in srgb, #1e3a8a 8%, #d9d9d9)';
+    await moTrang(page, o('xanh', nen, 'color:#131e29') + o('do', nen, 'color:#9aa6b8'));
+    // Điều kiện của ca: nền thật sự ở dạng color(srgb …) — nếu trình duyệt trả rgb() thì ca không còn kiểm nhánh mới.
+    const dang = await page.locator('#xanh').evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(dang).toMatch(/^color\(srgb /);
+    expect((await doCua(page, 'xanh')).tiLe).toBeGreaterThanOrEqual(NGUONG_CHU_THUONG);
+    expect((await doCua(page, 'do')).tiLe).toBeLessThan(NGUONG_CHU_THUONG);
   });
 
   test('XANH ô có placeholder / ĐỎ đo chữ gợi ý ở ô không có placeholder — ném, không đo màu mặc định', async ({ page }) => {

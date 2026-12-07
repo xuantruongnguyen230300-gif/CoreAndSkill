@@ -1,6 +1,8 @@
 // Mặc định của token tầng component `app-shell` — khung, thanh đầu, dải điều hướng (DESIGN.md §6.5, §12.4; spec
 // Design/Components/AppShell.md mục Token dùng). Chỉ biến Sass, không phát CSS: mỗi token một dòng, mặc định là
-// `var()` tới token ngữ nghĩa; số đo cục bộ chưa có bậc ngữ nghĩa là giá trị của bảng §12.4.
+// `var()` tới token ngữ nghĩa; số đo cục bộ chưa có bậc ngữ nghĩa là giá trị của bảng §12.4 — gồm hình học nền chuyển
+// sắc của bộ Pastel (ADR-0170): hình, vị trí tâm, bán kính; màu từng điểm dừng là token ngữ nghĩa, ghép `linear-gradient`
+// và `radial-gradient` ở `_nen.scss`.
 // Stylesheet trong thư mục này `@use './token' as tp;`.
 
 // ---- Khung
@@ -9,25 +11,84 @@ $skip-bg: var(--core-app-shell-skip-bg, var(--core-color-bg-inverse));
 $skip-text: var(--core-app-shell-skip-text, var(--core-color-text-inverse));
 $brand-text: var(--core-app-shell-brand-text, var(--core-color-text-strong));
 $brand-subtitle-text: var(--core-app-shell-brand-subtitle-text, var(--core-color-text-subtle));
-// Ô logo của thương hiệu (AppShell.md mục *Thương hiệu*): vuông bo góc, nền màu nhấn, chữ viết tắt.
+// Ô logo của thương hiệu (AppShell.md mục *Thương hiệu*): vuông bo góc, nền màu chủ đạo, chữ viết tắt.
 $brand-mark-size: var(--core-app-shell-brand-mark-size, var(--core-size-control-sm));
 $brand-mark-radius: var(--core-app-shell-brand-mark-radius, var(--core-radius-control));
 $brand-mark-bg: var(--core-app-shell-brand-mark-bg, var(--core-color-bg-primary));
 $brand-mark-text: var(--core-app-shell-brand-mark-text, var(--core-color-text-on-primary));
+// Dải icon (cột 56px): ô logo thu nhỏ và nút ☰ cùng nằm gọn trong cột tối, không vắt mép. Số đo dùng bậc kích thước sẵn có
+// gần nhất (chưa có token riêng ở DESIGN.md §12.4): ☰ cỡ `control-sm` 28 + khe 4 + logo cỡ `icon-lg` 20 + hai đệm 2 = 56.
+$brand-mark-size-rail: var(--core-app-shell-brand-mark-size-rail, var(--core-size-icon-lg));
+// Thương hiệu nằm trên cột thanh bên tối (dải đầy đủ, từ 600px): chữ theo token của cột, không theo nền trang.
+$brand-text-on-sidebar: var(
+  --core-app-shell-brand-text-on-sidebar,
+  var(--core-color-text-on-sidebar)
+);
+$brand-subtitle-text-on-sidebar: var(
+  --core-app-shell-brand-subtitle-text-on-sidebar,
+  var(--core-color-text-on-sidebar-subtle)
+);
 
-// ---- Thanh đầu: cao cố định, tách khỏi vùng nội dung bằng vạch hairline, không bóng
-$topbar-bg: var(--core-topbar-bg, var(--core-color-bg-surface));
-$topbar-border: var(--core-topbar-border, var(--core-color-border-default));
+// ---- Nền trang trí của khung (§12.4 `Hình học chuyển sắc của bộ Pastel`): chỉ hình học; màu mỗi điểm dừng đọc thẳng
+// `--core-color-bg-deco-*` ở `_nen.scss`. Tâm theo phần trăm CỦA CẢ KHUNG, bán kính theo `rem` (luật F71: không `px`).
+$deco-orb: circle at 69.2% 28.5%;
+$deco-halo: circle at 69.2% 28.5%;
+$deco-back: ellipse 8.25rem 7.5rem at 79.5% 36.7%;
+$deco-corner: circle at 98% 103%;
+$deco-low: circle at 17% 92%;
+
+// ---- Nền cột thanh bên (§12.4): một nền liền từ đỉnh tới đáy, vẽ trên khung chung dưới cả phần đầu thanh đầu và dải.
+// Hai quầng mép phải (`glow-2`, `glow-3`) đã gỡ hẳn (người dùng chốt 2026-11-23, §10 câu 16).
+$cot-sheen-angle: 205deg;
+$cot-glow-1: ellipse 70% 16% at 100% 22%;
+$cot-glow-4: ellipse 70% 14% at 64% 66%;
+
+// ---- Thanh đầu: cao cố định, trong suốt (`--core-color-bg-header`, ADR-0170), nổi trên nền trang; phần đầu nằm trên
+// cột thanh bên tối. Vạch dưới giữ bề dày nhưng trong suốt để bố cục không dời khi một dự án đặt lại màu vạch. Không bóng.
+$topbar-bg: var(--core-topbar-bg, var(--core-color-bg-header));
+$topbar-border: var(--core-topbar-border, var(--core-color-bg-transparent));
+$topbar-toggle-text: var(--core-topbar-toggle-text, var(--core-color-text-on-sidebar));
+$topbar-toggle-bg-hover: var(--core-topbar-toggle-bg-hover, var(--core-color-bg-sidebar-hover));
 $topbar-height: var(--core-layout-header-height);
 $topbar-padding-inline-start: var(--core-topbar-padding-inline-start, var(--core-space-inset-md));
 $topbar-padding-inline-end: var(--core-topbar-padding-inline-end, var(--core-space-inset-md));
 $topbar-action-size: var(--core-topbar-action-size, var(--core-size-control-md));
 $topbar-gap: var(--core-topbar-gap, var(--core-space-gap-lg));
+$topbar-rail-action-size: var(--core-topbar-rail-action-size, var(--core-size-control-sm));
+$topbar-rail-padding-inline: var(--core-topbar-rail-padding-inline, var(--core-space-gap-xs));
+$topbar-rail-gap: var(--core-topbar-rail-gap, var(--core-space-gap-sm));
 $topbar-center-width: var(--core-topbar-center-width, var(--core-layout-header-search-width));
 
+// ---- Thẻ thanh đầu (AppShell.md mục *Thẻ thanh đầu*, ADR-0172; chỉ trên nhánh dự án): phần thanh đầu bên phải cột là một
+// thẻ đặc cùng nền, bo, bóng với khung `DataGrid`. Cao = `--core-layout-header-height` trừ khe trên; đáy thẻ là đáy thanh.
+// Khe hai mép ngang = đệm ngang của vùng nội dung, nên hai mép thẻ thẳng hai mép khung lưới. Không số đo cục bộ nào.
+$topbar-card-bg: var(--core-topbar-card-bg, var(--core-color-bg-surface));
+$topbar-card-radius: var(--core-topbar-card-radius, var(--core-radius-container));
+$topbar-card-shadow: var(--core-topbar-card-shadow, var(--core-elevation-card));
+$topbar-card-offset-block-start: var(
+  --core-topbar-card-offset-block-start,
+  var(--core-space-section-md)
+);
+$topbar-card-offset-inline: var(
+  --core-topbar-card-offset-inline,
+  var(--core-layout-page-padding-inline)
+);
+$topbar-card-padding-inline-start: var(
+  --core-topbar-card-padding-inline-start,
+  var(--core-space-inset-xl)
+);
+$topbar-card-padding-inline-end: var(
+  --core-topbar-card-padding-inline-end,
+  var(--core-space-inset-lg)
+);
+
 // ---- Dải điều hướng
+// Cột tối ở cả hai theme: `-bg` là đầu dải dọc và là nền đặc dự phòng, `-bg-end` là cuối dải dọc.
 $sidenav-bg: var(--core-sidenav-bg, var(--core-color-bg-sidebar));
-$sidenav-border: var(--core-sidenav-border, var(--core-color-border-default));
+$sidenav-bg-end: var(--core-sidenav-bg-end, var(--core-color-bg-sidebar-end));
+$sidenav-border: var(--core-sidenav-border, var(--core-color-bg-transparent));
+$sidenav-divider: var(--core-sidenav-divider, var(--core-color-border-sidebar));
+$sidenav-focus-ring: var(--core-sidenav-focus-ring, var(--core-focus-ring-color-sidebar));
 $sidenav-width: var(--core-layout-sidebar-width);
 $sidenav-width-collapsed: var(--core-layout-sidebar-width-collapsed);
 $sidenav-padding: var(--core-sidenav-padding, var(--core-space-inset-md));
@@ -35,17 +96,28 @@ $item-height: var(--core-sidenav-item-height, 2rem);
 $item-height-child: var(--core-sidenav-item-height-child, 1.875rem);
 $collapsed-item-width: var(--core-sidenav-collapsed-item-width, 2.25rem);
 $collapsed-item-height: var(--core-sidenav-collapsed-item-height, 2.125rem);
+// Flyout là lớp nổi SÁNG (menu của bộ), không nằm trên cột tối: mục đang chọn trong đó giữ chữ chủ đạo trên nền sáng.
+$flyout-active-text: var(
+  --core-sidenav-flyout-active-text,
+  var(--core-color-text-on-primary-subtle)
+);
 $flyout-min-width: var(--core-sidenav-flyout-min-width, 11.875rem);
 $child-indent: var(--core-sidenav-child-indent, 1rem);
 $item-gap: var(--core-sidenav-item-gap, var(--core-space-gap-xs));
 $item-radius: var(--core-sidenav-item-radius, var(--core-radius-control));
-$item-text: var(--core-sidenav-item-text, var(--core-color-text-default));
-$item-icon: var(--core-sidenav-item-icon, var(--core-color-icon-subtle));
+$item-text: var(--core-sidenav-item-text, var(--core-color-text-on-sidebar));
+$item-icon: var(--core-sidenav-item-icon, var(--core-color-icon-on-sidebar));
 $item-bg-hover: var(--core-sidenav-item-bg-hover, var(--core-color-bg-sidebar-hover));
-$item-active-bg: var(--core-sidenav-item-active-bg, var(--core-color-bg-primary-subtle));
-$item-active-text: var(--core-sidenav-item-active-text, var(--core-color-text-on-primary-subtle));
-$item-active-icon: var(--core-sidenav-item-active-icon, var(--core-color-icon-primary));
-$heading-text: var(--core-sidenav-heading-text, var(--core-color-text-subtle));
+// Mục đang chọn: dải ngang `-bg-sidebar-selected` → `-end`, chữ trắng, quầng dưới một mục (§12.4).
+$item-active-bg: var(--core-sidenav-item-active-bg, var(--core-color-bg-sidebar-selected));
+$item-active-bg-end: var(
+  --core-sidenav-item-active-bg-end,
+  var(--core-color-bg-sidebar-selected-end)
+);
+$item-active-text: var(--core-sidenav-item-active-text, var(--core-color-text-on-primary));
+$item-active-icon: var(--core-sidenav-item-active-icon, var(--core-color-text-on-primary));
+$item-active-shadow: var(--core-sidenav-item-active-shadow, var(--core-elevation-sidebar-selected));
+$heading-text: var(--core-sidenav-heading-text, var(--core-color-text-on-sidebar-subtle));
 $badge-bg: var(--core-sidenav-badge-bg, var(--core-color-bg-primary));
 $badge-text: var(--core-sidenav-badge-text, var(--core-color-text-on-primary));
-$badge-dot-size: var(--core-sidenav-badge-dot-size, var(--core-space-inset-md));
+$badge-dot-size: var(--core-sidenav-badge-dot-size, 0.5rem);

@@ -1,0 +1,113 @@
+<core-dialog
+  [open]="store().open()"
+  size="lg"
+  [title]="title()"
+  [loading]="store().copying()"
+  [loadingBlocksClose]="store().copying()"
+  (closed)="store().close()"
+>
+  <div class="library-dialog__error" coreLiveRegion="assertive">
+    @if (store().copyError(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <div class="library-dialog__filters">
+    <core-segmented
+      [label]="'nongNghiep.chung.tuHeThong.nhom' | translate"
+      showLabel
+      [options]="modeOptions()"
+      [value]="store().mode()"
+      (valueChange)="onMode($event)"
+    />
+    @if (filter(); as f) {
+      <core-combobox
+        class="library-dialog__filter"
+        searchMode="local"
+        clearable
+        [label]="f.label"
+        [placeholder]="f.label"
+        [options]="f.options"
+        [value]="store().filterValue(f.param)"
+        (valueChange)="onFilter(f.param, $event)"
+      />
+    }
+  </div>
+
+  @if (store().loadFailed()) {
+    <core-empty-state variant="error" [title]="'nongNghiep.chung.tuHeThong.loiTai' | translate">
+      <button coreEmptyActions coreButton type="button" (click)="store().reload()">
+        {{ 'chung.thuLai' | translate }}
+      </button>
+    </core-empty-state>
+  } @else if (store().nothingToAdd()) {
+    <core-empty-state variant="first-use" [title]="nothingToAddText()" />
+  } @else if (store().mode() === 'pending') {
+    <core-value-help
+      multiple
+      searchMode="server"
+      [debounce]="250"
+      [items]="store().items()"
+      [total]="store().total()"
+      [loading]="store().loading()"
+      [columns]="columns()"
+      [itemKey]="itemKey"
+      [itemLabel]="itemLabel"
+      [caption]="caption()"
+      [texts]="valueHelpTexts()"
+      [query]="store().search()"
+      (queryChange)="store().setSearch($event)"
+      [values]="store().selected().slice()"
+      (valuesChange)="store().setSelected($event)"
+    />
+  } @else {
+    <!-- Chế độ xem: bản đã kế thừa không chọn được nên là bảng chỉ đọc, không ô đánh dấu (K10). -->
+    <core-table-scroll class="library-dialog__scroll" [label]="caption()">
+      <table coreTable stickyHeader [attr.aria-label]="caption()" [loading]="store().loading()">
+        <thead>
+          <tr>
+            @for (c of columns(); track c.id) {
+              <th scope="col">{{ c.header }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of store().items(); track item.key) {
+            <tr>
+              @for (c of columns(); track c.id; let first = $first) {
+                @if (first) {
+                  <th scope="row">{{ c.value(item) || '—' }}</th>
+                } @else {
+                  <td>{{ c.value(item) || '—' }}</td>
+                }
+              }
+            </tr>
+          } @empty {
+            @if (!store().loading()) {
+              <tr>
+                <td [attr.colspan]="columns().length">
+                  {{ 'nongNghiep.chung.khongCoDuLieu' | translate }}
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </core-table-scroll>
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" [disabled]="store().copying()" (click)="store().close()">
+      {{ 'chung.huy' | translate }}
+    </button>
+    <button
+      coreButton
+      variant="primary"
+      type="button"
+      [loading]="store().copying()"
+      [disabled]="!store().canSubmit()"
+      (click)="store().submit()"
+    >
+      {{ 'nongNghiep.chung.tuHeThong.them' | translate }}
+    </button>
+  </ng-container>
+</core-dialog>

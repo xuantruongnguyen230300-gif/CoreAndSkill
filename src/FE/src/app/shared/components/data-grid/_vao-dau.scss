@@ -1,0 +1,46 @@
+// Chuyển động của lưới khi DỮ LIỆU VỀ LẦN ĐẦU (DataGrid.md hàng `loading`; DESIGN.md §7 hàng *Hàng lưới khi dữ liệu về lần
+// đầu* và *Skeleton → nội dung*; ADR-0173): hàng mờ vào, trượt lên, lần lượt; hàng giữ chỗ mờ ra chồng ở cùng chỗ. Chỉ
+// `opacity` và `transform`. Đổi trang, lọc, sắp xếp, tải lại vẫn tức thì — `tbody[data-vao]` do component gắn đúng quãng
+// lần đầu và gỡ sau đó. Nền hàng và ô khi rê vẫn tức thì (không chuyển tiếp nào ở đây). Partial của
+// `data-grid.vao-dau.scss`, gọi trong khối `core-data-grid` của tệp đó.
+
+// Tối đa mười hàng có bước trễ riêng; hàng thứ mười một trở đi hiện cùng hàng thứ mười (DESIGN.md §7 *Trần*).
+$so-hang-lan-luot: 10;
+
+@mixin vao-dau {
+  // Mặc định mọi hàng nhận bậc cuối (hàng thứ mười); chín hàng đầu ghi đè bậc của mình.
+  .than[data-vao] > tr[data-row] {
+    --_bac: #{$so-hang-lan-luot - 1};
+
+    animation: core-luoi-hang-vao var(--core-motion-duration-row-enter)
+      var(--core-motion-ease-row-enter) backwards;
+    animation-delay: calc(var(--_bac) * var(--core-motion-stagger-row));
+  }
+
+  @for $i from 1 through $so-hang-lan-luot - 1 {
+    .than[data-vao] > tr[data-row]:nth-child(#{$i}) {
+      --_bac: #{$i - 1};
+    }
+  }
+
+  // Hàng giữ chỗ đang ra (hàm `coreSkeletonRa` gắn `data-ra`, `inert`, đưa khỏi luồng): mờ ra chồng lên dòng thật ở cùng
+  // chỗ, không chiếm thêm chỗ. Bảng `table-layout: fixed` nên khối rời luồng giữ đúng bề rộng đã đo.
+  .than--giu-cho[data-ra] {
+    pointer-events: none;
+    animation: core-luoi-giu-cho-ra var(--core-motion-duration-skeleton-crossfade)
+      var(--core-motion-ease-standard) both;
+  }
+
+  @keyframes core-luoi-hang-vao {
+    from {
+      opacity: 0;
+      transform: translateY(var(--core-motion-distance-row-enter));
+    }
+  }
+
+  @keyframes core-luoi-giu-cho-ra {
+    to {
+      opacity: 0;
+    }
+  }
+}

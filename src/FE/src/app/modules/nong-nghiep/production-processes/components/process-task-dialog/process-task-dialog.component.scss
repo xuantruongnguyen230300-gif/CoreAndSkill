@@ -1,0 +1,28 @@
+.process-task__heading {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.process-task__hint,
+.process-task__empty {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.process-task__materials {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  margin-block-start: var(--core-space-section-sm);
+}
+
+.process-task__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--core-space-inset-sm);
+    text-align: start;
+  }
+}

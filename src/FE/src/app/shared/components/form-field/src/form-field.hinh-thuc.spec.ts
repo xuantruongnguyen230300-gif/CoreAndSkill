@@ -3,9 +3,8 @@
 // Đo trên Chromium thật, stylesheet toàn cục đã nạp.
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { batTheme, datVaoLopNoi } from '../../lop-noi.testing';
 import { CoreFormField, CoreInput } from './form-field';
 
@@ -75,14 +74,12 @@ describe('CoreFormField — hình thức', () => {
     );
   });
 
-  it('trong lớp nổi, theme tối: nền ô nghỉ và rê đọc bg-input-raised (ô nhìn thấy trên hộp thoại)', async () => {
+  it('trong lớp nổi, theme tối: nền ô nghỉ đọc bg-input-raised (ô nhìn thấy trên hộp thoại; phần rê: e2e/trung-bay/re-chuot-hinh-thuc.spec.ts)', () => {
     tra = batTheme('dark');
     const { fixture, khung } = dung();
     datVaoLopNoi(fixture.nativeElement);
     const raised = giaTriToken('backgroundColor', '--core-color-bg-input-raised');
     expect(raised).not.toBe(giaTriToken('backgroundColor', '--core-color-bg-input'));
-    expect(getComputedStyle(khung('sua')).backgroundColor).toBe(raised);
-    await userEvent.hover(khung('sua'));
     expect(getComputedStyle(khung('sua')).backgroundColor).toBe(raised);
   });
 

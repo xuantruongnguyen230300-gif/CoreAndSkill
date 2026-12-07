@@ -1,0 +1,142 @@
+<core-dialog
+  [open]="record() !== null"
+  size="lg"
+  [title]="title()"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (record(); as r) {
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription [label]="'nongNghiep.materialRequisitions.column.docNo' | translate">
+        {{ r.docNo }}
+      </div>
+      @if (!scoped()) {
+        <div coreDescription [label]="'nongNghiep.materialRequisitions.column.household' | translate">
+          {{ r.householdName }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.materialRequisitions.column.requestDate' | translate">
+        {{ r.requestDate | coreDate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.materialRequisitions.column.status' | translate">
+        <core-tag [tone]="tag().tone">{{ tag().labelKey | translate }}</core-tag>
+      </div>
+      @if (diaryLink(); as link) {
+        <div coreDescription [label]="'nongNghiep.materialRequisitions.detail.diary' | translate">
+          @if (canViewDiary()) {
+            <a [routerLink]="link">{{ 'nongNghiep.materialRequisitions.detail.diaryLink' | translate }}</a>
+          } @else {
+            {{ 'nongNghiep.materialRequisitions.detail.diaryLink' | translate }}
+          }
+        </div>
+      }
+      @if (r.status !== 'pending') {
+        <div coreDescription [label]="'nongNghiep.materialRequisitions.detail.processedBy' | translate">
+          {{ r.approvedBy | coreText }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.materialRequisitions.detail.processedAt' | translate">
+          {{ date(r.approvedAt) | coreText }}
+        </div>
+      }
+      @if (r.status === 'rejected') {
+        <div
+          coreDescription
+          [label]="'nongNghiep.materialRequisitions.detail.rejectReason' | translate"
+          [full]="true"
+          [multiline]="true"
+        >
+          {{ r.rejectReason | coreText }}
+        </div>
+      }
+      @if (r.status === 'approved' && issueLink(); as link) {
+        <div coreDescription [label]="'nongNghiep.materialRequisitions.detail.issue' | translate">
+          @if (canViewIssue()) {
+            <a [routerLink]="link">{{
+              'nongNghiep.materialRequisitions.detail.issueLink' | translate: { docNo: r.issueDocNo ?? '' }
+            }}</a>
+          } @else {
+            {{ r.issueDocNo | coreText }}
+          }
+        </div>
+      }
+    </dl>
+
+    <section class="requisition-view__group">
+      <h3 class="requisition-view__title">
+        {{ 'nongNghiep.materialRequisitions.form.lines' | translate }}
+      </h3>
+      <core-table-scroll [label]="'nongNghiep.materialRequisitions.form.lines' | translate">
+        <table coreTable>
+          <caption class="core-visually-hidden">
+            {{
+              'nongNghiep.materialRequisitions.form.lines' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">
+                {{ 'nongNghiep.materialRequisitions.form.field.item' | translate }}
+              </th>
+              <th scope="col" class="core-table__num">
+                {{ 'nongNghiep.materialRequisitions.form.field.quantity' | translate }}
+              </th>
+              <th scope="col">
+                {{ 'nongNghiep.materialRequisitions.form.field.unit' | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of r.lines; track line.id) {
+              <tr>
+                <th scope="row">{{ line.itemName }} ({{ line.itemCode }})</th>
+                <td class="core-table__num">
+                  {{ line.quantity | coreNumber: { maximumFractionDigits: 4 } }}
+                </td>
+                <td>{{ unit(line.unit) }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="3">{{ 'nongNghiep.chung.khongCoDuLieu' | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </core-table-scroll>
+    </section>
+
+    <section class="requisition-view__group">
+      <h3 class="requisition-view__title">{{ 'nongNghiep.chung.heThong.tieuDe' | translate }}</h3>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ r.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ r.createdBy | coreText }}
+        </div>
+      </dl>
+    </section>
+  }
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+    @if (canApprove() && pending()) {
+    <button coreButton type="button" (click)="rejectRequested.emit()">
+      <core-icon name="employee-rejections" />{{
+        'nongNghiep.materialRequisitions.action.reject' | translate
+      }}
+    </button>
+    <button
+      coreButton
+     
+      variant="primary"
+      type="button"
+      (click)="approveRequested.emit()"
+    >
+      <core-icon name="employee-approvals" />{{
+        'nongNghiep.materialRequisitions.action.approve' | translate
+      }}
+    </button>
+    }
+  </ng-container>
+</core-dialog>

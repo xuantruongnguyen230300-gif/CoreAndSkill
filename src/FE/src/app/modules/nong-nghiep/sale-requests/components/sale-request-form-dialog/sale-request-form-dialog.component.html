@@ -1,0 +1,168 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="md"
+  [title]="'nongNghiep.saleRequests.form.title' | translate"
+  [description]="'nongNghiep.saleRequests.form.hint.immutable' | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <span class="sr-only" role="status">{{ s.announcement() }}</span>
+  <form id="sale-request-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      @if (s.scoped()) {
+        <core-form-field
+          readonly
+          [coreSpan]="half"
+          [label]="'nongNghiep.saleRequests.form.field.household' | translate"
+        >
+          <input
+            coreInput
+            readonly
+            tabindex="-1"
+            id="sale-request-household"
+            [value]="s.scopeName()"
+          />
+        </core-form-field>
+      } @else {
+        <core-form-field
+          required
+          [coreSpan]="half"
+          [label]="'nongNghiep.saleRequests.form.field.household' | translate"
+          [error]="s.errors().householdId"
+        >
+          <core-combobox
+            id="sale-request-household"
+            searchMode="local"
+            formControlName="householdId"
+            [options]="s.householdOptions()"
+          />
+        </core-form-field>
+      }
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [label]="'nongNghiep.saleRequests.form.field.season' | translate"
+        [error]="s.errors().seasonId"
+      >
+        <core-combobox
+          id="sale-request-season"
+          searchMode="local"
+          formControlName="seasonId"
+          [options]="s.seasonOptions()"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [label]="'nongNghiep.saleRequests.form.field.plot' | translate"
+        [error]="s.errors().plotId"
+        [hint]="
+          s.seasonChosen() && s.householdChosen()
+            ? undefined
+            : ('nongNghiep.saleRequests.form.hint.chooseSeasonFirst' | translate)
+        "
+      >
+        <core-combobox
+          id="sale-request-plot"
+          searchMode="local"
+          formControlName="plotId"
+          [options]="s.plotOptions()"
+        />
+      </core-form-field>
+      <core-form-field
+        readonly
+        [coreSpan]="half"
+        [label]="'nongNghiep.saleRequests.form.field.group' | translate"
+      >
+        <input
+          coreInput
+          readonly
+          tabindex="-1"
+          id="sale-request-group"
+          [value]="s.groupName() | coreText"
+        />
+      </core-form-field>
+      <core-form-field
+        readonly
+        [coreSpan]="half"
+        [label]="'nongNghiep.saleRequests.form.field.product' | translate"
+      >
+        <input
+          coreInput
+          readonly
+          tabindex="-1"
+          id="sale-request-product"
+          [value]="s.productName() | coreText"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [label]="'nongNghiep.saleRequests.form.field.quantity' | translate"
+        [error]="s.errors().quantity"
+      >
+        <input
+          coreInput
+          inputmode="decimal"
+          autocomplete="off"
+          id="sale-request-quantity"
+          formControlName="quantity"
+        />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="half"
+        [label]="'nongNghiep.saleRequests.form.field.expectedDate' | translate"
+      >
+        <core-date-picker id="sale-request-expected" formControlName="expectedHarvestDate" />
+      </core-form-field>
+      <core-form-field
+        coreSpan="full"
+        counter
+        [label]="'nongNghiep.saleRequests.form.field.note' | translate"
+        [error]="s.errors().note"
+      >
+        <textarea
+          coreInput
+          id="sale-request-note"
+          rows="3"
+          [attr.maxlength]="s.max.note"
+          formControlName="note"
+        ></textarea>
+      </core-form-field>
+    </core-grid>
+  </form>
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="sale-request-form"
+    [loading]="s.saving()"
+  >
+    {{ 'nongNghiep.saleRequests.form.submit' | translate }}
+  </button>
+</core-dialog>

@@ -12,7 +12,7 @@ verified: chua-doi-chieu
 > | Có thật hôm nay | Sẽ thành |
 > | --- | --- |
 > | Schema đã có hai hiện thực trên đĩa: script DDL ở `database/scripts/core/` và model EF ở `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/Migrations/CoreDbContextModelSnapshot.cs`. Nhiều file trong `src/BE` trích file này làm chuẩn — đếm bằng `grep -rln schema-core src/BE --include=*.cs` | Từng mục lật sang nhãn đã đối chiếu, **riêng lẻ**, khi có người mở source ra so |
-> | 🛑 **Script ở `database/scripts/core/` mới chỉ được áp lên container test**: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/PostgresFixture.cs` áp từng tệp bằng `psql` với `ON_ERROR_STOP=1`, tài khoản `postgres` — chuỗi `SuperUser = "postgres"`. Cả nhóm `RequiresDocker` xanh: `dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18` — luật **T2** ở [`../RULES-BE.md`](../RULES-BE.md) §8. CI chưa chạy với bản này; job CI backend đã chạy bước nào, kết quả ra sao: [`../README.md`](../README.md) mục *Trạng thái repo*. Đường cài thật cũng chạy trên container test: lệnh cài database trống áp script dưới vai `coreandskill_owner`, cấp quyền, rồi chạy tệp nghiệm thu ở §11 — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsInstallScriptTests.cs`, chuỗi `AllTablesOwnedByOwner`; phiên chính báo xanh 2026-11-11 | Áp lần đầu lên database ngoài container test theo [`script-runbook.md`](script-runbook.md). Postgres nhận script **không** chứng minh mô tả ở file này khớp script — từng mục vẫn chờ đối chiếu như hàng trên |
+> | 🛑 **Script ở `database/scripts/core/` mới chỉ được áp lên container test**: `src/BE/Tests/Shared/PostgresFixture.cs` áp từng tệp bằng `psql` với `ON_ERROR_STOP=1`, tài khoản `postgres` — chuỗi `SuperUser = "postgres"`. Cả nhóm `RequiresDocker` xanh: `dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18` — luật **T2** ở [`../RULES-BE.md`](../RULES-BE.md) §8. CI chưa chạy với bản này; job CI backend đã chạy bước nào, kết quả ra sao: [`../README.md`](../README.md) mục *Trạng thái repo*. Đường cài thật cũng chạy trên container test: lệnh cài database trống áp script dưới vai `coreandskill_owner`, cấp quyền, rồi chạy tệp nghiệm thu ở §11 — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsInstallScriptTests.cs`, chuỗi `AllTablesOwnedByOwner`; phiên chính báo xanh 2026-11-11 | Áp lần đầu lên database ngoài container test theo [`script-runbook.md`](script-runbook.md). Postgres nhận script **không** chứng minh mô tả ở file này khớp script — từng mục vẫn chờ đối chiếu như hàng trên |
 >
 > **File chủ về schema `core`.** Ai sở hữu migration nào: [`migration-policy.md`](migration-policy.md).
 > Chạy script lên database thế nào: [`script-runbook.md`](script-runbook.md).
@@ -147,7 +147,7 @@ danh mục ở trên), hai bảng menu, hai bảng thông báo, `outbox_message`
 
 | Đối tượng | Quy tắc | Ví dụ |
 | --- | --- | --- |
-| Schema | snake_case, một từ | `core`, `banhang` |
+| Schema | snake_case. Schema của module là khoá module viết snake_case | `core`; khoá `banhang` → `banhang`; khoá `ban-hang` → `ban_hang` |
 | Bảng | **snake_case, SỐ ÍT** | `app_user`, `role_permission`, `menu_item` |
 | Cột | snake_case | `created_at`, `must_change_password` |
 | Cột khoá ngoại | `<bảng được trỏ>_id` | `role_id`, `menu_item_id` |
@@ -723,7 +723,6 @@ Ba ràng buộc khi thêm dòng:
 
 - **Thao tác chuẩn**, thao tác riêng: [`../contracts/permissions.md`](../contracts/permissions.md) §1. Mỗi tài nguyên cấp được qua vai trò có **đúng một** khoá `read` (luật B38).
 - Khoá đặc quyền `core.tenant.manage` — không cấp được qua vai trò: [`../contracts/permissions.md`](../contracts/permissions.md) §5, luật S33.
-- **Khoá của module ví dụ** `sample-catalog.students.*` — sáu thao tác chuẩn — vào database bằng script `database/scripts/modules/sample-catalog/0001__sample-catalog__seed-student-permissions.sql` ở vùng dự án, không nằm trong danh mục Core (ADR-0159 quyết định 7).
 
 Module khai khoá của mình theo cùng khuôn, với `resource_key` mang tiền tố của module — Core
 không biết chúng tồn tại.
@@ -1243,16 +1242,29 @@ quyết định 6). Lệnh cài database trống tự chạy tệp; trên databa
 lệch, nên `psql` thoát khác 0. Mục này giữ *kiểm cái gì, vì sao*; không chép câu SQL — một câu trả về dòng cho người đọc không
 dừng được lệnh cài, còn hai bản của cùng một câu thì lệch nhau.
 
+**Tầm:** phép (2), (3), (5), (6) chạy trên schema `core` và **mọi schema thuộc role chủ** — cùng cách
+`database/van-hanh/cap-quyen.sql` chọn schema ứng dụng. Tệp nghiệm thu không ghi tên module nào; module mới không sửa tệp
+([ADR-0167](../adr/0167-module-trung-tam-mot-khoa-ba-cach-viet-schema-trung-tam-bang-class-giu-ten-khoa-quyen-trong-migration-dau-fe-goi-http-go-module-vi-du-chua-cho-ngan-hang.md)
+quyết định 8). Hiện trạng mã: khối 🚧 cuối mục.
+
 | Phép | Mã trong tệp | Kiểm |
 | --- | --- | --- |
 | (1) | `S11-1-public-rong` | Schema `public` không có bảng nào — §1 |
-| (2) | `S11-2-cot-audit` | Mọi bảng `core` kế thừa `BaseEntity` đủ năm cột audit. Danh sách bảng nằm trong tệp: bảng tạo ở pha sau thêm vào tệp **cùng lượt** với script tạo nó — thêm sớm thì phép đỏ oan. `core.outbox_message` không có trong danh sách: nó không mang khối audit (§8) |
-| (3) | `S11-3-unique-loc-is-deleted` | Mọi unique index trên bảng có `is_deleted` lọc theo `is_deleted`, trừ ba ngoại lệ có tên: `uq_permission_resource_key` (§5.2); `UserNameIndex` — đủ dòng, tên đăng nhập của tài khoản đã xoá không dùng lại được — và `EmailIndex` — không đổi, xoá đặt email về `NULL` — của `core.app_user` (§4.1, ADR-0154 quyết định 3). Hai ngoại lệ của `app_user` khớp theo cặp bảng–tên, nên unique index thứ ba không lọc trên bảng đó vẫn đỏ: canary `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi `canary_app_user_phone`. Lọc theo **thuộc tính** — unique, bảng có cột `is_deleted` —, không theo tên: lọc theo tên thì index đặt tên lệch quy ước vô hình với phép kiểm. Khoá chính bị loại bằng `pg_index.indisprimary` |
+| (2) | `S11-2-cot-audit` | Bảng kế thừa `BaseEntity` đủ năm cột audit. Ở `core`: danh sách bảng nằm trong tệp — bảng tạo ở pha sau thêm vào tệp **cùng lượt** với script tạo nó, thêm sớm thì phép đỏ oan; `core.outbox_message` không có trong danh sách vì nó không mang khối audit (§8). Ở schema khác của role chủ: **mọi** bảng, trừ `__ef_migrations_history` |
+| (3) | `S11-3-unique-loc-is-deleted` | Mọi unique index trên bảng có `is_deleted` lọc theo `is_deleted`. Ngoại lệ của `core` là ba index khai trong tệp: `uq_permission_resource_key` (§5.2); `UserNameIndex` — đủ dòng, tên đăng nhập của tài khoản đã xoá không dùng lại được — và `EmailIndex` — không đổi, xoá đặt email về `NULL` — của `core.app_user` (§4.1, ADR-0154 quyết định 3). Ba ngoại lệ khớp theo bộ ba schema–bảng–index, nên index cùng tên ở schema khác, hay unique index thứ ba không lọc trên `app_user`, vẫn đỏ: canary `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi `canary_app_user_phone`. Lọc theo **thuộc tính** — unique, bảng có cột `is_deleted` —, không theo tên: lọc theo tên thì index đặt tên lệch quy ước vô hình với phép kiểm. Khoá chính bị loại bằng `pg_index.indisprimary`. Ngoại lệ ngoài `core`: index mang dấu miễn — đoạn dưới bảng |
 | (4) | `S11-4-fk-vuot-schema` | Không foreign key nào vượt ranh giới schema — luật E5 |
-| (5) | `S11-5-tenant-id` | Mọi bảng `core` có `tenant_id`, trừ danh sách miễn trừ ở §1.3. Lệch là một bảng dữ liệu đơn vị chưa được cách ly |
+| (5) | `S11-5-tenant-id` | Mọi bảng có `tenant_id`. Ở `core`: trừ danh sách miễn trừ ở §1.3. Ở schema khác của role chủ: mọi bảng, trừ `__ef_migrations_history` — danh sách miễn trừ không áp. Lệch là một bảng dữ liệu đơn vị chưa được cách ly |
 | (6) | `S11-6-unique-gom-tenant-id` | Mọi index duy nhất trên bảng có `tenant_id` gồm `tenant_id` — luật M3. Khoá chính bị loại như phép (3) |
 
-Phép (3) và (6) có nhánh **chốt tập đầu vào**: bộ lọc khớp 0 index thì tệp đỏ với `KHONG CO UNIQUE INDEX NAO…` — không phải xanh.
+Phép (3) và (6) có nhánh **chốt tập đầu vào**: tổng số index khớp bộ lọc bằng 0, **hoặc** số index khớp ở `core` bằng 0, thì
+tệp đỏ với `KHONG CO UNIQUE INDEX NAO…` — không phải xanh. Vế `core` đứng riêng vì schema module có ứng viên thì tổng khác 0
+ngay cả khi phép đã mất đầu vào ở chính `core`.
+
+**Dấu miễn phép (3) cho index ngoài `core` — định nghĩa gốc.** Unique index ở schema module cố ý không lọc `is_deleted` được
+miễn phép (3) **khi và chỉ khi** comment của chính index đó bắt đầu bằng `nghiem-thu:unique-khong-loc-is-deleted`, theo sau là lý
+do: `COMMENT ON INDEX <schema>.<index> IS 'nghiem-thu:unique-khong-loc-is-deleted - <lý do>'`. Module gắn dấu cùng lượt với
+index — migration và script của module mang cùng câu `COMMENT ON INDEX`. Comment không **bắt đầu** bằng chuỗi đó không phải dấu.
+Dấu trên index của `core` không có tác dụng: ngoại lệ của `core` chỉ là ba index khai trong tệp, Core không tự miễn qua comment.
 
 Danh sách miễn trừ của phép (5) là bản sao của bảng ở §1.3, nằm trong tệp nghiệm thu — **thêm một bảng vào một chỗ thì phải thêm
 vào chỗ kia cùng lượt**. Đây là chỗ duy nhất danh sách đó xuất hiện hai lần.
@@ -1265,5 +1277,7 @@ chúng ở runbook §3.3, §3.6.
 > `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi
 > `VerifyScript_AfterDeliberateBreakage_FailsNamingThePhaseAndTheObject` — phủ đủ sáu phép, phép (4) cả hai chiều vượt schema; ca đối chứng giữ xanh khi unique index có gom `tenant_id` và khi foreign key nằm trong một schema.
 > Phiên chính báo xanh 2026-11-11.
+
+> ✅ **CÓ THẬT** — tầm mọi schema thuộc role chủ, dấu miễn, chốt tập đầu vào theo hai vế (đọc mã 2026-11-22; `dotnet test` cả bộ IntegrationTests, gồm `RequiresDocker`, xanh 2026-11-22 trên Windows, Docker; nghiệm thu chạy xanh trên DB dev cùng ngày). Tệp `database/van-hanh/nghiem-thu.sql`: tầm — chuỗi `pg_catalog.pg_get_userbyid(n.nspowner) = vai_chu`; dấu miễn — chuỗi `starts_with(coalesce(pg_catalog.obj_description(`; ngoại lệ `core` theo bộ ba — chuỗi `('core', 'permission_resource', 'uq_permission_resource_key')`; chốt tập đầu vào — chuỗi `so_ung_vien = 0 OR so_ung_vien_core = 0`. Test ở `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`: chuỗi `VerifyScript_ANonCoreUniqueIndexWithoutIsDeletedFilter_StaysGreenOnlyWhenItCarriesTheMarker`, `VerifyScript_WithAnOwnerSchemaThatFollowsTheRules_StaysGreen`, `VerifyScript_AfterApplyingTheRepoModuleScripts_ExitsZero`; ba ca canary `canary_mod_name`, `canary_core_marked`, `canary_mod_wrong_marker` của `VerifyScript_AfterDeliberateBreakage_FailsNamingThePhaseAndTheObject`. CI chưa chạy với bản này.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`schema-core.md`](../wiki-core/be/ly-do/schema-core.md) §11

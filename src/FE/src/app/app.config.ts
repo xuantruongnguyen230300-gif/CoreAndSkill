@@ -15,6 +15,7 @@ import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { XsrfTokenStore } from './core/auth/xsrf-token.store';
 import { provideCoreBranding } from './core/config/core-branding';
+import { type CoreHomeLoader, provideCoreHome } from './core/config/core-home';
 import { CoreI18n, provideCoreI18n } from './core/config/core-i18n';
 import { provideCoreRoutes } from './core/config/core-routes';
 import { API_BASE_URL } from './core/http/api-base-url';
@@ -25,12 +26,12 @@ import { MultiSourceTranslateLoader } from './core/i18n/multi-source-translate-l
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
+import { provideChuyenTrang } from './core/navigation/chuyen-trang';
 import { LoiTaiPhanMaService } from './core/navigation/loi-tai-phan-ma';
 import { provideClientErrorOutput } from './core/observability/client-error-output';
 import { HttpClientErrorOutput } from './core/observability/http-client-error-output';
 import { provideCoreObservability } from './core/observability/provide-core-observability';
 import { HienLoiBangHopService } from './platform/shell/hien-loi/hien-loi-bang-hop.service';
-import { SAMPLE_CATALOG_I18N_SOURCES, SAMPLE_CATALOG_PROVIDERS } from './sample-catalog.assembly';
 import { environment } from '../environments/environment';
 
 /**
@@ -48,9 +49,17 @@ export const APP_I18N: CoreI18n = {
     },
   ],
   defaultLanguage: 'vi',
-  // Tầng Core, rồi nguồn chỉ-dev của module ví dụ (rỗng ở production, e2e — ADR-0155 quyết định 8, 11).
-  sources: ['/i18n/', ...SAMPLE_CATALOG_I18N_SOURCES],
+  // Tầng Core, rồi tầng dự án (khoá `trungTam.*` — ADR-0167 quyết định 7; `nongNghiep.*` — ADR-0176).
+  sources: ['/i18n/', '/i18n-app/'],
 };
+
+/**
+ * Hàm nạp LƯỜI trang chủ của dự án (seam CORE_HOME, ADR-0057) — không import tĩnh component, để thư viện biểu đồ và bảng
+ * tổng hợp không vào bundle khởi động (ngân sách F14, luật F20). Component trả về chọn trang Nông hộ, dashboard của đơn vị hay
+ * trang chào của Core theo phiên (Screens/79; ADR-0175 quyết định 3), nên hàm nạp không xét phiên. Tách ra để test nạp thật.
+ */
+export const TRANG_CHU_DU_AN: CoreHomeLoader = () =>
+  import('./modules/nong-nghiep/home/pages/home/home.page').then((m) => m.NongNghiepHomePage);
 
 /**
  * Đầu ra của bộ thu lỗi runtime theo môi trường (10-observability.md §4): bản production gửi báo cáo
@@ -71,8 +80,8 @@ export const appConfig: ApplicationConfig = {
     ...provideDauRaLoiTheoMoiTruong(environment.production),
     provideZonelessChangeDetection(),
     provideRouter(routes),
-    // Module ví dụ: menu bản dev thêm Danh mục › Học sinh; rỗng ở production, e2e (ADR-0155 quyết định 9).
-    ...SAMPLE_CATALOG_PROVIDERS,
+    // Chuyển trang, chỉ chiều vào (ADR-0173 phương án F): logic ở core/navigation/chuyen-trang.ts, một lời gọi ở đây.
+    provideChuyenTrang(),
     // Nghe Router.events từ lúc khởi động để bắt lần điều hướng hỏng vì không tải được phần mã
     // (quy-uoc/fe-routing-guard.md §8.1). Phải sống TRƯỚC lần điều hướng đầu tiên.
     provideAppInitializer(() => {
@@ -95,8 +104,12 @@ export const appConfig: ApplicationConfig = {
 
     // Tên sản phẩm — hậu tố <title> (CoreTitleStrategy) và vùng thương hiệu của AuthCard
     // (fe-architecture.md §2.5, Design/Screens/01-dang-nhap.md).
-    provideCoreBranding({ name: 'CoreAndSkill', shortName: 'CS' }),
+    provideCoreBranding({ name: 'Manager Green', shortName: 'MG' }),
     { provide: TitleStrategy, useClass: CoreTitleStrategy },
+
+    // Trang chủ của dự án (seam CORE_HOME, ADR-0057): trang chủ nông nghiệp của module `nong-nghiep` (dashboard đơn vị, trang
+    // Nông hộ) thay trang chào của Core. Trang chủ doanh thu của `trung-tam` vẫn nằm trong module đó, chỉ không còn được khai ở đây.
+    provideCoreHome(TRANG_CHU_DU_AN),
 
     // i18n — F0 chỉ có tầng Core (public/i18n/); tầng dự án và đổi ngôn ngữ lúc chạy thuộc F2+.
     // Mục ngôn ngữ mang theo dữ liệu locale của nó: seam vừa cấp mã locale của app vừa đăng ký

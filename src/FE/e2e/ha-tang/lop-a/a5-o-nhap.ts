@@ -258,7 +258,7 @@ export const a5ONhap = phepDo(
       'docs/Design/Components/FormField.md:110 (§Trạng thái hàng disabled — mờ --core-opacity-disabled; phạm vi mờ: chỉ khung điều khiển, nhãn/hướng dẫn/lỗi giữ nguyên — người dùng chốt 2026-11-16, mã `form-field.scss`)',
       'docs/Design/Components/FormField.md:112 (§Trạng thái hàng error — viền màu lỗi, không tô nền)',
       'docs/Design/Components/FormField.md:337 (§Cần chốt 5, viền màu trạng thái giữ cả khi focus)',
-      'docs/Design/DESIGN.md:236 (§5.1 Viền: hairline --core-border-width-default)',
+      'docs/Design/DESIGN.md:253 (§5.1 Viền: hairline --core-border-width-default)',
     ],
   },
   async (page: Page, nutGui: Locator, vung = 'main form', boChonO?: string) => {

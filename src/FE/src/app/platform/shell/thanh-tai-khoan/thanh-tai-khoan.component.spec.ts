@@ -8,6 +8,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
+import { choChuyenDongXong } from '../../../shared/components/chuyen-dong.testing';
 import {
   type AccountMenuItem,
   ThanhTaiKhoanComponent,
@@ -55,6 +56,7 @@ describe('ThanhTaiKhoanComponent — menu tài khoản theo ui5-user-menu', () =
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      animationsEnabled: true, // `animate.leave` tắt sẵn trong TestBed (ADR-0173 qđ 10)
       imports: [HostComponent],
       providers: [
         provideZonelessChangeDetection(),
@@ -126,8 +128,10 @@ describe('ThanhTaiKhoanComponent — menu tài khoản theo ui5-user-menu', () =
     await fixture.whenStable();
 
     expect(fixture.componentInstance.daChon()).toBe('ho-so');
-    expect(lopNoi()).toBeNull();
+    // Focus về nút NGAY lúc lệnh đóng; lớp nổi còn ở chiều ra tới hết hoạt cảnh rồi mới gỡ.
     expect(document.activeElement).toBe(nutTaiKhoan());
+    await choChuyenDongXong();
+    expect(lopNoi()).toBeNull();
   });
 
   it('mọi bề rộng: lớp nổi neo cạnh nút, không phủ màn hình, không modal, không nút "Đóng"; nội dung giữ: đầu, Hồ sơ, Đăng xuất cuối', async () => {
@@ -153,7 +157,8 @@ describe('ThanhTaiKhoanComponent — menu tài khoản theo ui5-user-menu', () =
     await fixture.whenStable();
 
     expect(fixture.componentInstance.daChon()).toBe('dang-xuat');
-    expect(lopNoi()).toBeNull();
     expect(document.activeElement).toBe(nutTaiKhoan());
+    await choChuyenDongXong();
+    expect(lopNoi()).toBeNull();
   });
 });

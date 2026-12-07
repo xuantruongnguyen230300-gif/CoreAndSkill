@@ -1,0 +1,63 @@
+// Khối xem trước câu hỏi (spec màn 74, CQ-AC-02.9): nền phụ, bo theo token; điều khiển chỉ là mẫu (luật F71).
+:host {
+  display: block;
+}
+
+.question-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  padding: var(--core-space-inset-lg);
+  border-radius: var(--core-radius-container);
+  background: var(--core-color-bg-subtle);
+}
+
+.question-preview__title {
+  margin: 0;
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-heading-xs-weight) var(--core-typography-heading-xs-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.question-preview__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question-preview__legend {
+  padding: 0;
+  color: var(--core-color-text-default);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.question-preview__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+  color: var(--core-color-text-default);
+}
+
+.question-preview__scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--core-space-gap-md);
+}
+
+.question-preview__text {
+  inline-size: 100%;
+  resize: none;
+  padding: var(--core-space-inset-sm);
+  border: 0;
+  border-radius: var(--core-radius-control);
+  background: var(--core-color-bg-input);
+  color: var(--core-color-text-default);
+  font: inherit;
+}

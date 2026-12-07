@@ -1,0 +1,148 @@
+@let f = store.form;
+<core-page-header
+  [title]="'nongNghiep.produceWarehouseConfig.title' | translate"
+  [description]="'nongNghiep.produceWarehouseConfig.description' | translate"
+>
+  @if (!store.canEdit()) {
+    <span corePageMeta>
+      <core-tag tone="none">{{ 'nongNghiep.materialWarehouseConfig.readOnly' | translate }}</core-tag>
+    </span>
+  }
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (store.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.produceWarehouseConfig.error.loadFailed' | translate"
+    [description]="loadError"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="store.load()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <div coreLiveRegion="assertive">
+    @if (store.error(); as message) {
+      <core-alert tone="warning">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.load()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+    @if (store.submitted() && store.invalidCount() > 0) {
+      <core-alert tone="danger">
+        {{
+          'nongNghiep.materialWarehouseConfig.notice.invalid'
+            | translate: { count: store.invalidCount(), tabs: invalidTabsText() }
+        }}
+      </core-alert>
+    }
+  </div>
+
+  @if (store.isDefault()) {
+    <core-alert tone="info">{{
+      'nongNghiep.produceWarehouseConfig.notice.defaults' | translate
+    }}</core-alert>
+  }
+
+  <div class="warehouse-config__body">
+    <form #formEl id="warehouse-config-form" [formGroup]="f" (ngSubmit)="store.save()" novalidate>
+      <core-object-page navigation="tabs">
+        <!-- Tab 1: Kiểu kho -->
+        <core-object-page-section
+          id="warehouse-config-warehouseType"
+          [title]="tabTitle('warehouseType')"
+          [busy]="quaNguongTai()"
+        >
+          <app-produce-config-type-tab [store]="store" />
+        </core-object-page-section>
+
+        <!-- Tab 2: Sinh mã tự động -->
+        <core-object-page-section
+          id="warehouse-config-numbering"
+          [title]="tabTitle('numbering')"
+          [busy]="quaNguongTai()"
+        >
+          <app-produce-config-numbering-tab [store]="store" />
+        </core-object-page-section>
+
+        <!-- Tab 3: Nghiệp vụ -->
+        <core-object-page-section
+          id="warehouse-config-business"
+          [title]="tabTitle('business')"
+          [busy]="quaNguongTai()"
+        >
+          <app-produce-config-business-tab [store]="store" />
+        </core-object-page-section>
+
+        <!-- Tab 4: Phân loại sản phẩm — cây là dữ liệu của cấu hình, lưu cùng [Lưu] chung -->
+        <core-object-page-section
+          id="warehouse-config-classification"
+          [title]="tabTitle('classification')"
+          [busy]="quaNguongTai()"
+        >
+          <app-produce-config-classification-tab
+            [store]="store"
+            (removeRequested)="askRemoveNode($event)"
+          />
+        </core-object-page-section>
+
+        @if (store.canEdit() && !store.loading()) {
+          <core-action-bar coreObjectPageFooter>
+            <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+              {{ 'chung.huy' | translate }}
+            </button>
+            <button
+              coreButton
+              variant="primary"
+              type="submit"
+              form="warehouse-config-form"
+              [loading]="store.saving()"
+              [disabled]="store.stale()"
+            >
+              {{ 'chung.luu' | translate }}
+            </button>
+          </core-action-bar>
+        }
+      </core-object-page>
+    </form>
+    <core-busy-indicator [busy]="quaNguongTai()" />
+  </div>
+}
+
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>
+<core-dialog-confirm
+  [open]="pendingRemove() !== null"
+  severity="danger"
+  [title]="
+    'nongNghiep.produceWarehouseConfig.classification.delete.title'
+      | translate: { name: pendingRemove()?.name ?? '' }
+  "
+  [message]="'nongNghiep.produceWarehouseConfig.classification.delete.message' | translate"
+  [confirmLabel]="'nongNghiep.chung.hanhDong.xoa' | translate"
+  [cancelLabel]="'chung.huy' | translate"
+  (confirmed)="confirmRemove()"
+  (cancelled)="pendingRemove.set(null)"
+/>

@@ -1,0 +1,176 @@
+<core-page-header
+  [title]="'nongNghiep.systemNotices.title' | translate"
+  [description]="'nongNghiep.systemNotices.description' | translate"
+/>
+
+<core-data-grid
+  [label]="'nongNghiep.systemNotices.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="filter.removableChips().length > 0 ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="recipients" [coreDataGridCellOf]="list.rows()" let-s>
+    @switch (s.recipientType) {
+      @case ('all') {
+        {{ 'nongNghiep.systemNotices.recipient.all' | translate }}
+      }
+      @case ('role') {
+        {{
+          'nongNghiep.systemNotices.recipient.roleCount' | translate: { count: s.recipientCount }
+        }}
+      }
+      @default {
+        {{
+          'nongNghiep.systemNotices.recipient.userCount' | translate: { count: s.recipientCount }
+        }}
+      }
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-s>
+    <core-tag [tone]="statusTags[s.status].tone">{{
+      statusTags[s.status].labelKey | translate
+    }}</core-tag>
+    @if (!s.active) {
+      <core-tag tone="none">{{ 'nongNghiep.chung.trangThai.inactive' | translate }}</core-tag>
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="sentAt" [coreDataGridCellOf]="list.rows()" let-s>
+    @if (s.sentAt) {
+      {{ s.sentAt | coreDate: { time: true } }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2, C1): `show`, `edit`, `overflow` — mục không áp dụng cho trạng thái của dòng hay thiếu khoá thì không vẽ. -->
+<ng-template #tplRowActions let-s>
+  <button
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    type="button"
+    [loading]="viewLoadingId() === s.id"
+    [attr.aria-label]="'nongNghiep.systemNotices.row.viewLabel' | translate: { name: s.title }"
+    [coreTooltip]="'nongNghiep.chung.hanhDong.xem' | translate"
+    (click)="openView(s)"
+  >
+    <core-icon name="show" />
+  </button>
+  @if (canEditRow()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [loading]="form.opening() === s.id"
+      [attr.aria-label]="'nongNghiep.systemNotices.row.editLabel' | translate: { name: s.title }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+      (click)="openEdit(s)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  <app-row-menu
+    [items]="menuItems(s)"
+    [ariaLabel]="'nongNghiep.systemNotices.row.moreLabel' | translate: { name: s.title }"
+    [tooltip]="'nongNghiep.systemNotices.row.more' | translate"
+    (selected)="onMenu($event, s)"
+  />
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.systemNotices.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="filter.open()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  <core-filter-chips
+    [chips]="filter.removableChips()"
+    (remove)="filter.removeChip($event)"
+    (clearAll)="filter.clearAll()"
+  />
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.systemNotices.empty.title' | translate"
+      [description]="'nongNghiep.systemNotices.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+          {{ 'nongNghiep.systemNotices.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.systemNotices.noResults.title' | translate"
+      [description]="'nongNghiep.systemNotices.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.systemNotices.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.systemNotices.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-system-notice-form-dialog [store]="form" [canSend]="canSend()" />
+<app-system-notice-detail-dialog
+  [notice]="viewing()"
+  [canEdit]="canUpdate()"
+  (closed)="closeView()"
+  (editRequested)="editFromView()"
+/>
+<app-confirm-action-dialog [store]="confirm" />

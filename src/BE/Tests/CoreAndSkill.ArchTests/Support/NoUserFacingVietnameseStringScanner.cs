@@ -6,13 +6,13 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace CoreAndSkill.ArchTests.Support;
 
 // Luật R8 (docs/RULES-BE.md) — định nghĩa gốc: docs/quy-uoc/be-cqrs-handler.md §7.2, "Ranh giới của luật R8 —
-// tiếng Việt chỉ ở tám hình dạng cú pháp". Người dùng chốt 2026-09-29, hình dạng 8 và mở rộng hình dạng 3 chốt
-// 2026-09-30. Lý do từng hình dạng an toàn, ví dụ đỏ hay gặp, hai điểm mù đã biết:
+// tiếng Việt chỉ ở các hình dạng cú pháp có tên". Người dùng chốt 2026-09-29, hình dạng 8 và mở rộng hình dạng 3 chốt
+// 2026-09-30, hình dạng 9 và tầm module chốt 2026-11-22. Lý do từng hình dạng an toàn, ví dụ đỏ hay gặp, hai điểm mù đã biết:
 // docs/wiki-core/be/ly-do/be-cqrs-handler.md §7.2 — đọc ở đó, không chép lại ở đây.
 //
-// BẢY BƯỚC của bộ dò (docs/quy-uoc/be-cqrs-handler.md §7.2, dưới bảng tám hình dạng):
+// BẢY BƯỚC của bộ dò (docs/quy-uoc/be-cqrs-handler.md §7.2, dưới bảng hình dạng):
 //   1. Phân tích cú pháp (Roslyn), không grep.
-//   2. Tầm quét ProductSourceFiles.Core() — khai ở NƠI GỌI, không ở đây.
+//   2. Tầm quét ProductSourceFiles.CoreAndModules() — khai ở NƠI GỌI, không ở đây.
 //   3. Chuỗi tiếng Việt: literal chuỗi (thường/verbatim/raw/UTF-8) và PHẦN VĂN BẢN của chuỗi nội suy — sau khi
 //      chuẩn hoá NFC chứa ít nhất một chữ riêng (đ ă â ê ô ơ ư, hoa lẫn thường) hay một chữ mang dấu thanh
 //      (sắc/huyền/hỏi/ngã/nặng). Literal KÝ TỰ đơn ('đ') nằm NGOÀI tầm (người dùng chốt 2026-10-01): một ký tự
@@ -29,14 +29,14 @@ namespace CoreAndSkill.ArchTests.Support;
 // hiển thị viết bằng TIẾNG ANH. Bắt được cả hai đòi hiểu nghĩa câu — review là lớp bắt, không phải cổng này.
 internal static class NoUserFacingVietnameseStringScanner
 {
-    // Một chỗ vi phạm — không khớp hình dạng nào trong tám hình dạng.
+    // Một chỗ vi phạm — không khớp hình dạng nào trong bảng hình dạng.
     internal sealed record Hit(string FilePath, int Line, string Literal);
 
     // Một literal tiếng Việt đã xét, và hình dạng nó khớp (null = vi phạm). Dùng cho cả Scan (lọc Shape == null)
     // lẫn T6 (đếm theo Shape) ở nơi gọi — một lượt duyệt cây, hai câu hỏi.
     internal sealed record Classification(string FilePath, int Line, string Literal, Shape? Shape);
 
-    // Đúng số thứ tự của bảng tám hình dạng ở docs/quy-uoc/be-cqrs-handler.md §7.2.
+    // Đúng số thứ tự của bảng hình dạng ở docs/quy-uoc/be-cqrs-handler.md §7.2.
     internal enum Shape
     {
         ErrorCatalogMessage = 1,
@@ -47,6 +47,7 @@ internal static class NoUserFacingVietnameseStringScanner
         HealthCheckDescription = 6,
         CommandOutput = 7,
         ConfigCheckMessage = 8,
+        ExportText = 9,
     }
 
     private static readonly string[] LoggerShapeMethodNames =
@@ -139,6 +140,7 @@ internal static class NoUserFacingVietnameseStringScanner
         if (IsHealthCheckDescriptionSlot(top)) return Shape.HealthCheckDescription;
         if (IsCommandOutputSlot(top, filePath)) return Shape.CommandOutput;
         if (IsConfigCheckMessageSlot(top)) return Shape.ConfigCheckMessage;
+        if (IsExportTextSlot(node, top, filePath)) return Shape.ExportText;
 
         return null;
     }
@@ -470,6 +472,50 @@ internal static class NoUserFacingVietnameseStringScanner
 
     private static bool IsOverrideFormatErrorMessage(MethodDeclarationSyntax method)
         => method.Identifier.Text == "FormatErrorMessage" && method.Modifiers.Any(SyntaxKind.OverrideKeyword);
+
+    // ===== Hình dạng 9 — chữ của tệp xuất, CHỈ mã module =====
+
+    // Tệp dưới src/BE/Modules/; lớp gần nhất bao literal là `static class …Export` / `…ExportText`; literal ở một trong
+    // hai chỗ: (a) bên trong danh sách đối số của `new ExportColumn<…>(…)` ở mọi độ sâu, (b) biểu thức kết quả của một
+    // nhánh `switch` biểu thức (không phải mẫu, không phải mệnh đề `when`).
+    private static bool IsExportTextSlot(SyntaxNode literal, SyntaxNode top, string filePath)
+    {
+        if (!IsUnderModulesDirectory(filePath))
+            return false;
+
+        var nearestClass = literal.Ancestors().OfType<ClassDeclarationSyntax>().FirstOrDefault();
+        if (nearestClass is null
+            || !nearestClass.Modifiers.Any(SyntaxKind.StaticKeyword)
+            || !(nearestClass.Identifier.Text.EndsWith("Export", StringComparison.Ordinal)
+                 || nearestClass.Identifier.Text.EndsWith("ExportText", StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        // (a) tổ tiên ở mọi độ sâu: ArgumentList của `new ExportColumn<…>(…)`.
+        foreach (var ancestor in literal.Ancestors())
+        {
+            if (ancestor is ArgumentListSyntax { Parent: ObjectCreationExpressionSyntax creation }
+                && LastIdentifier(creation.Type) == "ExportColumn")
+            {
+                return true;
+            }
+        }
+
+        // (b) nút không trong suốt đầu tiên là nhánh `switch` biểu thức, và literal nằm ở .Expression của nhánh.
+        return top.Parent is SwitchExpressionArmSyntax arm && arm.Expression == top;
+    }
+
+    // Đường dẫn tương đối so với src/BE mở đầu bằng `Modules/`. Nhận cả đường dẫn tuyệt đối của tệp thật lẫn đường dẫn
+    // giả `src/BE/Modules/…` của nguồn dựng sẵn — tìm mốc `src/BE/` đầu tiên.
+    private static bool IsUnderModulesDirectory(string filePath)
+    {
+        const string marker = "/src/BE/";
+        var normalized = "/" + filePath.Replace('\\', '/').TrimStart('/');
+        var at = normalized.IndexOf(marker, StringComparison.Ordinal);
+
+        return at >= 0 && normalized.AsSpan(at + marker.Length).StartsWith("Modules/", StringComparison.Ordinal);
+    }
 
     // ---- dùng chung ---------------------------------------------------------------------------------------
 

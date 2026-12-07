@@ -4,7 +4,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CheckboxGroupHarness, CheckboxHarness } from '../checkbox.harness';
 import { CoreCheckbox, CoreCheckboxGroup } from './checkbox';
 

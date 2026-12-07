@@ -157,24 +157,24 @@ Thứ tự Tab theo thứ tự đọc: [ô Đơn vị →] tên đăng nhập �
 
 ### Câu chữ
 
-Câu không ghi nguồn: người dùng duyệt 2026-09-15 ([Screen.md](../Templates/Screen.md) §2). Câu mới của lượt ADR-0162 mang *Chờ duyệt:* ([../CLAUDE.md](../CLAUDE.md) §8).
+Câu không ghi nguồn: người dùng duyệt 2026-09-15 ([Screen.md](../Templates/Screen.md) §2). Câu mới của lượt ADR-0162 mang ([../CLAUDE.md](../CLAUDE.md) §8).
 
 | Phần tử | Câu hiển thị | Khoá i18n | Nguồn |
 | --- | --- | --- | --- |
 | Tiêu đề trang (`title` tuyến) và `<h1>` | Đăng nhập | `xacThuc.dangNhap.tieuDe` | [AuthCard.md](../Components/AuthCard.md) §Accessibility |
 | Tên sản phẩm phía trên thẻ · tên từng ngôn ngữ | Dữ liệu, **không** qua khoá: trường `name` của seam `CORE_BRANDING` · tên viết bằng chính ngôn ngữ đó | — | [fe-architecture.md](../../quy-uoc/fe-architecture.md) §2.5 |
 | Nhãn ô Đơn vị · tên đăng nhập | Đơn vị · Tên đăng nhập | `xacThuc.dangNhap.donVi` · `xacThuc.dangNhap.tenDangNhap` | "Đơn vị": mẫu người dùng duyệt 2026-11-18 (ADR-0162) · [auth.md](../../contracts/auth.md) §3, bảng field |
-| Placeholder ô Đơn vị — gợi ý cách tìm, không lặp nhãn | *Chờ duyệt:* Gõ tên hoặc mã để tìm | `xacThuc.dangNhap.donViGoiY` | [Combobox.md](../Components/Combobox.md) mục *API*, dòng `placeholder` |
+| Placeholder ô Đơn vị — gợi ý cách tìm, không lặp nhãn | Gõ tên hoặc mã để tìm | `xacThuc.dangNhap.donViGoiY` | [Combobox.md](../Components/Combobox.md) mục *API*, dòng `placeholder` |
 | Mục của ô Đơn vị — nhãn · dòng phụ | Dữ liệu, **không** qua khoá: `name` · `code` của từng đơn vị | — | ADR-0162 quyết định 1, 3 — tên kèm mã |
-| Tiêu đề nhóm của mục đơn vị hệ thống trong ô Đơn vị | *Chờ duyệt:* Quản trị hệ thống | `xacThuc.dangNhap.nhomDonViHeThong` | ADR-0162 quyết định 1 — nhãn riêng; dùng lại chữ đã duyệt của liên kết cũ, ở vai mới |
+| Tiêu đề nhóm của mục đơn vị hệ thống trong ô Đơn vị | Quản trị hệ thống | `xacThuc.dangNhap.nhomDonViHeThong` | ADR-0162 quyết định 1 — nhãn riêng; dùng lại chữ đã duyệt của liên kết cũ, ở vai mới |
 | Nhãn ô mật khẩu · nút gửi | Mật khẩu · Đăng nhập | `xacThuc.dangNhap.matKhau` · `xacThuc.dangNhap.nutGui` | [D1](../../luong/D1-dang-nhap.md) §1 |
 | Nút thử lại tải danh sách đơn vị | Thử lại | `chung.thuLai` | Khoá dùng chung đã có |
 | Nút hiện/ẩn mật khẩu (dùng chung với màn đổi mật khẩu bắt buộc) | Hiện mật khẩu ↔ Ẩn mật khẩu | `xacThuc.matKhau.hien` · `xacThuc.matKhau.an` | [FormField.md](../Components/FormField.md) §Accessibility, dòng *Nút hiện/ẩn mật khẩu* |
 | Nhãn nhóm chọn ngôn ngữ | Ngôn ngữ | `chung.ngonNgu` | Chờ thiết kế — [AuthCard.md](../Components/AuthCard.md) *Cần chốt* 1 ([COMPONENTS.md](../COMPONENTS.md) §8 bước 1); khoá dùng chung với mục menu ở [00-khung-ung-dung.md](./00-khung-ung-dung.md) |
 | Tiêu đề khu lỗi (tiền tố vai) | Lỗi | `chung.thongBao.loi` | [AuthCard.md](../Components/AuthCard.md) §Trạng thái |
-| Khu lỗi — sai thông tin đăng nhập | *Chờ duyệt:* Đơn vị, tên đăng nhập hoặc mật khẩu không đúng. — **một** câu cho cả bốn ca, không chỉ ra phần nào sai | `loi.CORE.AUTH.INVALID_CREDENTIALS` | [D1](../../luong/D1-dang-nhap.md) §4 · [auth.md](../../contracts/auth.md) §3 · ADR-0162 quyết định 3 · lý do dưới bảng |
-| Khu lỗi — không tải được danh sách đơn vị | *Chờ duyệt:* Không tải được danh sách đơn vị. | `xacThuc.dangNhap.loiTaiDonVi` | ADR-0162 quyết định 3 |
-| Khu lỗi — danh sách đơn vị rỗng | *Chờ duyệt:* Chưa có đơn vị nào đang hoạt động. | `xacThuc.dangNhap.khongCoDonVi` | ADR-0162 quyết định 6 |
+| Khu lỗi — sai thông tin đăng nhập | Đơn vị, tên đăng nhập hoặc mật khẩu không đúng. — **một** câu cho cả bốn ca, không chỉ ra phần nào sai | `loi.CORE.AUTH.INVALID_CREDENTIALS` | [D1](../../luong/D1-dang-nhap.md) §4 · [auth.md](../../contracts/auth.md) §3 · ADR-0162 quyết định 3 · lý do dưới bảng |
+| Khu lỗi — không tải được danh sách đơn vị | Không tải được danh sách đơn vị. | `xacThuc.dangNhap.loiTaiDonVi` | ADR-0162 quyết định 3 |
+| Khu lỗi — danh sách đơn vị rỗng | Chưa có đơn vị nào đang hoạt động. | `xacThuc.dangNhap.khongCoDonVi` | ADR-0162 quyết định 6 |
 | Khu lỗi — tài khoản bị khoá | Tài khoản đang bị khoá. Liên hệ quản trị viên của đơn vị để được mở khoá. | `loi.CORE.AUTH.LOCKED_OUT` | duyệt · [D1](../../luong/D1-dang-nhap.md) §4 · [auth.md](../../contracts/auth.md) §3, Ghi chú |
 | Khu lỗi — gọi quá nhanh (429) | Bạn thao tác quá nhanh. Thử lại sau {{RetryAfterSeconds}} giây. — tham số trùng tên tham số BE gửi kèm | `loi.CORE.RATE_LIMIT.EXCEEDED` | duyệt · [auth.md](../../contracts/auth.md) §10 · [fe-api-client.md](../../quy-uoc/fe-api-client.md) §2.2 |
 | Khu lỗi — mất kết nối, phản hồi không hợp lệ, lỗi khác | Câu dịch theo mã; không có envelope thì chọn theo status: `0` hoặc lỗi không đến từ HTTP (timeout) → mất kết nối; ngoài 5xx (5xx đi lớp xuyên suốt, xem mục Trạng thái) → phản hồi không hợp lệ, kèm mã HTTP | `loi.<mã>` · `loi.CORE.CLIENT.NO_CONNECTION` · `loi.CORE.CLIENT.INVALID_RESPONSE` | [fe-api-client.md](../../quy-uoc/fe-api-client.md) §2.2 · [be-cqrs-handler.md](../../quy-uoc/be-cqrs-handler.md) §7.4 |
@@ -260,7 +260,7 @@ Chưa có ảnh nào — khu Design chưa có `Assets/` ([CLAUDE.md](../CLAUDE.m
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Duyệt các câu mang *Chờ duyệt:* của lượt ADR-0162 — câu `INVALID_CREDENTIALS` nhắc đơn vị, placeholder ô Đơn vị, tiêu đề nhóm đơn vị hệ thống, hai câu khu lỗi của danh sách đơn vị; lệnh tìm ở [../CLAUDE.md](../CLAUDE.md) §8 | Người dùng |
+| 1 | Duyệt các câu mang của lượt ADR-0162 — câu `INVALID_CREDENTIALS` nhắc đơn vị, placeholder ô Đơn vị, tiêu đề nhóm đơn vị hệ thống, hai câu khu lỗi của danh sách đơn vị; lệnh tìm ở [../CLAUDE.md](../CLAUDE.md) §8 | Người dùng |
 | 2 | Danh sách về **đúng một mục** thì ô Đơn vị biến mất và form ngắn đi một ô, một lần lúc mở màn — lệch luật bố cục không dịch ([DESIGN.md](../DESIGN.md) §9.1). Ca hiếm: chỉ khi mọi đơn vị nghiệp vụ đã ngưng (ADR-0162 quyết định 6). Chấp nhận, hay giữ ô ở dạng chỉ đọc cho ca đó? Khuyến nghị: chấp nhận — người dùng đã chốt ẩn ô | Người dùng |
 | 3 | Chỗ đổi ngôn ngữ ở khung xác thực — [AuthCard.md](../Components/AuthCard.md) *Cần chốt* 1 | Chủ ở spec khác |
 | 4 | Cách `Alert` đọc lên khu lỗi — [AuthCard.md](../Components/AuthCard.md) *Cần chốt* 4 | Chủ ở spec khác |

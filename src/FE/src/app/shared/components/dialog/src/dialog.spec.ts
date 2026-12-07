@@ -1,8 +1,9 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
+import { choChuyenDongXong, laDangRa } from '../../chuyen-dong.testing';
+import { guiPhim } from '../../phim.testing';
 import {
   CoreConfirmConfig,
   CoreConfirmResult,
@@ -34,6 +35,7 @@ describe('CoreDialog', () => {
   async function open(disableClose = false) {
     const ref = TestBed.inject(CoreDialog).open<string>(Content, { size: 'sm', disableClose });
     await tick();
+    await choChuyenDongXong();
     const pane = document.querySelector<HTMLElement>('.core-dialog-pane')!;
     return { ref, pane, dialog: pane.querySelector<HTMLElement>('[role="dialog"]')! };
   }
@@ -50,6 +52,7 @@ describe('CoreDialog', () => {
       .subscribe((r) => (result = r));
     await tick();
     await tick();
+    await choChuyenDongXong();
     const dialog = document.querySelector<HTMLElement>('.core-dialog-pane [role="alertdialog"]')!;
     const button = (text: string) =>
       [...dialog.querySelectorAll('button')].find((b) => b.textContent!.trim() === text)!;
@@ -71,10 +74,40 @@ describe('CoreDialog', () => {
     let closed = false;
     locked.ref.closed.subscribe(() => (closed = true));
     locked.pane.querySelector<HTMLButtonElement>('button[aria-label="Đóng"]')!.click();
+    await choChuyenDongXong();
     expect(closed).toBe(false);
     locked.ref.disableClose = false;
     locked.pane.querySelector<HTMLButtonElement>('button[aria-label="Đóng"]')!.click();
+    await choChuyenDongXong();
     expect(closed).toBe(true);
+  });
+
+  it('đóng có chiều ra: pane mang inert và dấu đang ra, closed chưa phát; hết hoạt cảnh pane gỡ và closed phát một lần', async () => {
+    const { ref, pane } = await open();
+    const phat: unknown[] = [];
+    ref.closed.subscribe((k) => phat.push(k));
+    pane.querySelector<HTMLButtonElement>('button[aria-label="Đóng"]')!.click();
+    await tick();
+    expect(pane.isConnected).toBe(true);
+    expect(laDangRa(pane)).toBe(true);
+    expect(phat).toEqual([]);
+    await choChuyenDongXong();
+    expect(pane.isConnected).toBe(false);
+    expect(phat).toHaveLength(1);
+  });
+
+  it('nền che hộp đọc nhịp của vai nền che: nền che đè transition 400 ms của CDK; chiều ra chạy keyframe đúng thời lượng --core-motion-duration-backdrop-exit', async () => {
+    const { ref } = await open();
+    const nen = ref.overlayRef.backdropElement!;
+    expect(getComputedStyle(nen).transitionDuration).toBe('0s');
+    ref.close('xong');
+    await tick();
+    const ra = nen.getAnimations().find((a) => (a as CSSAnimation).animationName.endsWith('-ra'));
+    expect(ra, 'nền che chạy keyframe ra').toBeDefined();
+    const ms =
+      parseFloat(giaTriToken('transitionDuration', '--core-motion-duration-backdrop-exit')) * 1000;
+    expect(ra!.effect!.getComputedTiming().duration).toBe(ms);
+    await choChuyenDongXong();
   });
 
   it('confirm: an alert dialog described by its message, without a close button', async () => {
@@ -93,7 +126,7 @@ describe('CoreDialog', () => {
     expect(document.activeElement).toBe(normal.button('Huỷ'));
     expect(normal.button('Lưu nháp').getAttribute('data-variant')).toBe('primary');
     normal.button('Huỷ').click();
-    await tick();
+    await choChuyenDongXong();
     const danger = await confirm({
       title: 'Xoá vĩnh viễn 3 hồ sơ?',
       confirmLabel: 'Xoá 3 hồ sơ',
@@ -110,16 +143,17 @@ describe('CoreDialog', () => {
   it('confirm: answers confirm, alternate, or cancel (Escape)', async () => {
     const a = await confirm({ alternateLabel: 'Bỏ thay đổi', cancelLabel: 'Ở lại' });
     a.button('Lưu nháp').click();
+    await choChuyenDongXong();
     expect(a.result()).toBe('confirm');
-    await tick();
 
     const b = await confirm({ alternateLabel: 'Bỏ thay đổi', cancelLabel: 'Ở lại' });
     b.button('Bỏ thay đổi').click();
+    await choChuyenDongXong();
     expect(b.result()).toBe('alternate');
-    await tick();
 
     const c = await confirm({ cancelLabel: 'Ở lại' });
     c.button('Ở lại').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await choChuyenDongXong();
     expect(c.result()).toBe('cancel');
   });
 
@@ -135,6 +169,7 @@ describe('CoreDialog', () => {
         .subscribe(() => closed++);
       await tick();
       await tick();
+      await choChuyenDongXong();
       const dialog = document.querySelector<HTMLElement>('.core-dialog-pane [role="alertdialog"]')!;
       const button = (text: string) =>
         [...dialog.querySelectorAll('button')].find((b) => b.textContent!.trim() === text)!;
@@ -162,7 +197,7 @@ describe('CoreDialog', () => {
         'info',
       );
       info.button('Đóng').click();
-      await tick();
+      await choChuyenDongXong();
       const danger = await notify({ tone: 'danger', closeLabel: 'Đã hiểu' });
       expect(danger.dialog.querySelector('.core-dialog__icon')!.getAttribute('data-tone')).toBe(
         'danger',
@@ -174,14 +209,62 @@ describe('CoreDialog', () => {
       const { dialog, button } = await notify({ details: 'Mã lỗi: HR-503 · 06/11/2026 09:42' });
       const toggle = button('Xem chi tiết');
       const region = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+      // `hidden` và `inert` nằm ở phần tử lưới bọc vùng (vùng mở rộng §7), không ở chính vùng.
+      const vung = region.closest<HTMLElement>('.core-dialog__details-grid')!;
       expect(toggle.getAttribute('aria-expanded')).toBe('false');
-      expect(region.hidden).toBe(true);
+      expect(vung.hidden).toBe(true);
       toggle.click();
       await tick();
+      await choChuyenDongXong();
       expect(toggle.getAttribute('aria-expanded')).toBe('true');
-      expect(region.hidden).toBe(false);
+      expect(vung.hidden).toBe(false);
+      expect(vung.hasAttribute('data-open')).toBe(true);
+      expect(vung.hasAttribute('inert')).toBe(false);
       expect(region.textContent).toContain('HR-503');
       expect(dialog.contains(region)).toBe(true);
+    });
+
+    it('"Xem chi tiết" thu lại: dấu mở gỡ và vùng mang inert NGAY; hidden chỉ đặt sau transitionend của grid-template-rows', async () => {
+      const { button } = await notify({ details: 'Mã lỗi: HR-503' });
+      const toggle = button('Xem chi tiết');
+      const vung = document
+        .getElementById(toggle.getAttribute('aria-controls')!)!
+        .closest<HTMLElement>('.core-dialog__details-grid')!;
+      toggle.click();
+      await tick();
+      await choChuyenDongXong();
+      // Vai `expand` hôm nay có thể là 0 ms (người dùng tắt): ép một chuyển tiếp dài để ca đo đường sự kiện.
+      vung.style.transition = 'grid-template-rows 5s';
+      toggle.click();
+      await tick();
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(vung.hasAttribute('data-open')).toBe(false);
+      expect(vung.hasAttribute('inert')).toBe(true);
+      expect(vung.hidden, 'chưa hết chuyển tiếp thì vùng chưa hidden').toBe(false);
+      // Sự kiện của thuộc tính khác (opacity của nội dung) không kết thúc việc thu.
+      vung.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'opacity' }));
+      TestBed.tick();
+      expect(vung.hidden).toBe(false);
+      vung.dispatchEvent(
+        new TransitionEvent('transitionend', { propertyName: 'grid-template-rows' }),
+      );
+      TestBed.tick();
+      expect(vung.hidden).toBe(true);
+    });
+
+    it('"Xem chi tiết" thu lại khi thời lượng hiệu lực là 0: hidden NGAY, không đợi hẹn dự phòng', async () => {
+      const { button } = await notify({ details: 'Mã lỗi: HR-503' });
+      const toggle = button('Xem chi tiết');
+      const vung = document
+        .getElementById(toggle.getAttribute('aria-controls')!)!
+        .closest<HTMLElement>('.core-dialog__details-grid')!;
+      toggle.click();
+      await tick();
+      await choChuyenDongXong();
+      vung.style.transition = 'none';
+      toggle.click();
+      await tick();
+      expect(vung.hidden).toBe(true);
     });
 
     it('no details: no disclosure', async () => {
@@ -192,12 +275,13 @@ describe('CoreDialog', () => {
     it('closes with the button and with Escape, emitting once', async () => {
       const a = await notify();
       a.button('Đóng').click();
+      await choChuyenDongXong();
       expect(a.closed()).toBe(1);
-      await tick();
       const b = await notify();
       b.button('Đóng').dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
+      await choChuyenDongXong();
       expect(b.closed()).toBe(1);
     });
   });
@@ -215,6 +299,8 @@ describe('CoreDialog — vòng icon và lớp nổi', () => {
       .subscribe();
     await tick();
     await tick();
+    // Đo hình khi hộp đã vào xong: giữa chừng hộp đang phóng từ `scale` nhỏ nên mọi bề rộng đo được sai.
+    await choChuyenDongXong();
     return document.querySelector<HTMLElement>(
       '.core-dialog-pane [role="alertdialog"] .core-dialog',
     )!;
@@ -259,6 +345,7 @@ describe('CoreDialog — vòng icon và lớp nổi', () => {
     TestBed.inject(CoreDialog).open(Content, { size: 'sm' });
     await tick();
     await tick();
+    await choChuyenDongXong();
     const khung = document.querySelector<HTMLElement>('.core-dialog-pane .core-dialog')!;
     expect(khung.getAttribute('data-tone')).toBeNull();
     expect(khung.querySelector('.core-dialog__icon')).toBeNull();
@@ -308,9 +395,9 @@ describe('CoreDialog.open — focus lúc mở và Escape', () => {
     expect(document.activeElement).not.toBeNull();
     expect(document.activeElement!.getAttribute('aria-label')).not.toBe('Đóng');
     expect(hop.contains(document.activeElement)).toBe(true);
-    // Bàn phím thật của Chromium: CDK đọc `keyCode` của Escape, sự kiện giả chỉ có `key`.
-    await userEvent.keyboard('{Escape}');
-    await tick();
+    // Phím tự phát phải mang `keyCode` — CDK đọc `keyCode` của Escape, không đọc `key` (`guiPhim` đặt cả hai).
+    guiPhim('Escape');
+    await choChuyenDongXong();
     expect(dong).toBe(true);
   });
 });

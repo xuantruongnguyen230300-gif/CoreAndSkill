@@ -1,10 +1,11 @@
 // Tag và Badge — hình iOS đơn giản (Design/Components/Tag.md, ADR-0143). Tag là viên thuốc nền nhạt chứa chữ và icon;
 // badge là viên số đếm. Cả hai không tương tác: không hover, không focus, không bóng, không chuyển động (ADR-0146).
 // Màu đọc qua `--_tag-*` / `--_badge-*`.
+@use 'sass:map';
 @use './token' as tp;
 
 @layer core.components {
-  .core-tag {
+  core-tag.core-tag {
     --_tag-bg: #{tp.$tag-none-bg};
     --_tag-text: #{tp.$tag-none-text};
     --core-icon-size: var(--core-size-icon-xs);
@@ -25,39 +26,53 @@
     vertical-align: middle;
   }
 
-  .core-tag[data-tone='info'] {
+  core-tag.core-tag[data-tone='info'] {
     --_tag-bg: #{tp.$tag-info-bg};
     --_tag-text: #{tp.$tag-info-text};
   }
 
-  .core-tag[data-tone='success'] {
+  core-tag.core-tag[data-tone='success'] {
     --_tag-bg: #{tp.$tag-success-bg};
     --_tag-text: #{tp.$tag-success-text};
   }
 
-  .core-tag[data-tone='warning'] {
+  core-tag.core-tag[data-tone='warning'] {
     --_tag-bg: #{tp.$tag-warning-bg};
     --_tag-text: #{tp.$tag-warning-text};
   }
 
-  .core-tag[data-tone='danger'] {
+  core-tag.core-tag[data-tone='danger'] {
     --_tag-bg: #{tp.$tag-danger-bg};
     --_tag-text: #{tp.$tag-danger-text};
   }
 
+  // Tông nhấn, tông phân loại: nền nhạt, chữ theo token nhấn hay phân loại; không mang nghĩa trạng thái (ADR-0165).
+  core-tag.core-tag[data-tone='accent'] {
+    --_tag-bg: #{tp.$tag-accent-bg};
+    --_tag-text: #{tp.$tag-accent-text};
+  }
+
+  @each $n in 1, 2, 3, 4, 5, 6 {
+    core-tag.core-tag[data-tone='cat-#{$n}'] {
+      --_tag-bg: #{map.get(tp.$tag-cat-bg, $n)};
+      --_tag-text: #{map.get(tp.$tag-cat-text, $n)};
+    }
+  }
+
   // Icon cùng màu chữ của tông: chữ đã nói trạng thái, icon là kênh thứ hai (DESIGN.md §2).
-  .core-tag > .core-icon {
+  core-tag.core-tag > .core-icon {
     flex: none;
     color: inherit;
   }
 
-  // Nhãn dài không cắt: xuống dòng trong viên, viên cao lên theo.
-  .core-tag__label {
-    min-inline-size: 0;
+  // Nhãn dài không cắt: xuống dòng trong viên, viên cao lên theo. Chữ là mục flex ẩn danh của viên (không bọc `<span>`:
+  // mỗi tag một phần tử bọc nhân với số hàng của lưới, ADR-0146 quyết định 2). `overflow-wrap: anywhere` hạ cả kích
+  // thước nội dung nhỏ nhất của chữ xuống một ký tự, nên mục flex ẩn danh co được như khi nó mang `min-inline-size: 0`.
+  core-tag.core-tag {
     overflow-wrap: anywhere;
   }
 
-  .core-badge {
+  core-badge.core-badge {
     --_badge-bg: #{tp.$badge-bg};
     --_badge-text: #{tp.$badge-text};
 
@@ -77,17 +92,22 @@
     vertical-align: middle;
   }
 
-  .core-badge[data-tone='neutral'] {
+  core-badge.core-badge[data-tone='neutral'] {
     --_badge-bg: #{tp.$badge-neutral-bg};
     --_badge-text: #{tp.$badge-neutral-text};
   }
 
-  .core-badge[data-tone='brand'] {
+  core-badge.core-badge[data-tone='brand'] {
     --_badge-bg: #{tp.$badge-brand-bg};
     --_badge-text: #{tp.$badge-brand-text};
   }
 
-  .core-badge[data-dot] {
+  core-badge.core-badge[data-tone='accent'] {
+    --_badge-bg: #{tp.$badge-accent-bg};
+    --_badge-text: #{tp.$badge-accent-text};
+  }
+
+  core-badge.core-badge[data-dot] {
     min-inline-size: 0;
     inline-size: tp.$badge-dot-size;
     block-size: tp.$badge-dot-size;
@@ -96,8 +116,8 @@
 
   // Chế độ màu cưỡng bức: nền bị bỏ, nên viền giữ ranh giới (Tag.md mục *Token dùng*).
   @media (forced-colors: active) {
-    .core-tag,
-    .core-badge {
+    core-tag.core-tag,
+    core-badge.core-badge {
       border: var(--core-border-width-default) solid CanvasText;
     }
   }

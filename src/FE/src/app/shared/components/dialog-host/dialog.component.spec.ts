@@ -13,6 +13,8 @@ import { type Observable, of } from 'rxjs';
 import { CoreDialogHost } from './dialog.component';
 import { DialogHarness } from '../dialog/dialog.harness';
 import { OverlayStackService } from './overlay-stack.service';
+import { choChuyenDongXong, laDangRa } from '../chuyen-dong.testing';
+import { guiPhim } from '../phim.testing';
 
 const BAN_DICH: TranslationObject = { chung: { dong: 'Đóng', huy: 'Huỷ' } };
 
@@ -157,9 +159,21 @@ describe('CoreDialogHost', () => {
     });
 
     for (const cach of ['pressEscape', 'clickClose'] as const) {
-      it(`${cach}: đóng, trả focus về nút đã mở, phát closed ĐÚNG MỘT LẦN, mở lại được`, async () => {
+      it(`${cach}: hộp có chiều ra — còn trong DOM mang inert, focus về nút đã mở NGAY, chưa phát closed`, async () => {
         const dialog = await moHop();
         await dialog[cach]();
+        await nhip();
+        expect(hop(), 'hộp phải còn tới hết chiều ra').not.toBeNull();
+        expect(laDangRa(hop()!.parentElement)).toBe(true);
+        expect(document.activeElement).toBe(nutMo());
+        expect(trang.soLanDong).toBe(0);
+        await choChuyenDongXong();
+      });
+
+      it(`${cach}: hết chiều ra thì hộp gỡ, phát closed ĐÚNG MỘT LẦN, mở lại được`, async () => {
+        const dialog = await moHop();
+        await dialog[cach]();
+        await choChuyenDongXong();
         await nhip();
         expect(hop()).toBeNull();
         expect(trang.soLanDong).toBe(1);
@@ -171,24 +185,57 @@ describe('CoreDialogHost', () => {
       });
     }
 
+    it('lệnh đóng thứ hai trong lúc hộp đang ra không phát closed lần hai', async () => {
+      const dialog = await moHop();
+      await dialog.pressEscape();
+      await nhip();
+      expect(hop()).not.toBeNull();
+      guiPhim('Escape');
+      await choChuyenDongXong();
+      await nhip();
+      expect(trang.soLanDong).toBe(1);
+    });
+
     it('closable=false chỉ ẩn nút Đóng; Escape vẫn đóng', async () => {
       trang.closable.set(false);
       const dialog = await moHop();
       expect(await dialog.hasCloseButton()).toBe(false);
       await dialog.pressEscape();
+      await choChuyenDongXong();
       await nhip();
       expect(hop()).toBeNull();
     });
   });
 
   describe('nơi dùng tự đặt open = false', () => {
-    it('hộp đóng, trả focus về nút đã mở và KHÔNG phát closed', async () => {
+    it('hộp có chiều ra (closeAnimated): còn trong DOM mang inert, focus về nút đã mở ngay', async () => {
       await moHop();
       trang.open.set(false);
       await nhip();
+      expect(hop(), 'open = false cũng có chiều ra, không gỡ trần').not.toBeNull();
+      expect(laDangRa(hop()!.parentElement)).toBe(true);
+      expect(document.activeElement).toBe(nutMo());
+      await choChuyenDongXong();
+    });
+
+    it('hết chiều ra thì hộp gỡ và KHÔNG phát closed', async () => {
+      await moHop();
+      trang.open.set(false);
+      await choChuyenDongXong();
+      await nhip();
       expect(hop()).toBeNull();
       expect(trang.soLanDong).toBe(0);
-      expect(document.activeElement).toBe(nutMo());
+    });
+
+    it('open = false lúc dirty: đóng luôn, không hỏi dirty (nơi dùng đã quyết, ví dụ sau khi lưu)', async () => {
+      await moHop();
+      trang.dirty.set(true);
+      await nhip();
+      trang.open.set(false);
+      await choChuyenDongXong();
+      await nhip();
+      expect(hop()).toBeNull();
+      expect(trang.soLanCoDong).toBe(0);
     });
 
     it('đặt open=false rồi huỷ chủ NGAY: không sót lớp phủ, hộp, khoá cuộn nền hay inert', async () => {
@@ -245,6 +292,7 @@ describe('CoreDialogHost', () => {
       trang.dirty.set(false);
       await nhip();
       await dialog.pressEscape();
+      await choChuyenDongXong();
       await nhip();
       expect(hop()).toBeNull();
       expect(trang.soLanDong).toBe(1);
@@ -280,6 +328,7 @@ describe('CoreDialogHost', () => {
       trang.loading.set(true);
       await nhip();
       await dialog.pressEscape();
+      await choChuyenDongXong();
       await nhip();
       expect(hop()).toBeNull();
     });

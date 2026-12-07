@@ -11,7 +11,8 @@ import {
 import { type Observable, of } from 'rxjs';
 
 import { DialogHarness } from '../dialog/dialog.harness';
-import { giaTriToken } from '../do-token.testing';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
+import { choChuyenDongXong } from '../chuyen-dong.testing';
 import { CoreToolbar } from './toolbar.component';
 import { ToolbarHarness } from './toolbar.harness';
 import {
@@ -301,12 +302,15 @@ describe('CoreToolbar', () => {
     expect(await (await hop.getFocusedElement())?.text()).toBe('Huỷ');
     await hop.pressEscape();
     expect(host.suKien).toEqual([]);
+    // Hộp huỷ còn ở chiều ra (còn trong DOM, inert): chờ gỡ rồi mới tìm hộp của lần bấm sau.
+    await choChuyenDongXong();
     await thanh.clickAction('khoa');
     hop = await goc2.getHarness(DialogHarness);
     const nut = await hop.getFooterButtons();
     const chu = await Promise.all(nut.map((b) => b.getText()));
     await nut[chu.indexOf('Khoá')].click();
-    await fixture.whenStable();
+    // Sự kiện phát khi hộp phát `closed` — sau chiều ra.
+    await choChuyenDongXong();
     expect(host.suKien).toEqual([{ id: 'khoa', scope: { kind: 'keys', keys: [1, 2, 3] } }]);
   });
 
@@ -342,7 +346,7 @@ describe('CoreToolbar', () => {
     expect(chu).toEqual(['Huỷ', 'Mở khoá']);
     expect(await nut[1].getVariant()).toBe('primary');
     await nut[1].click();
-    await fixture.whenStable();
+    await choChuyenDongXong();
     expect(host.suKien).toEqual([{ id: 'mo', scope: { kind: 'keys', keys: [1, 2] } }]);
   });
 

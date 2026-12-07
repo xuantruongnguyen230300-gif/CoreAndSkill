@@ -7,7 +7,7 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-table {
+  table[coreTable].core-table {
     // Bề rộng cột chọn, cũng là điểm bắt đầu của cột ghim đứng ngay sau nó.
     --_select-size: calc(
       var(--core-space-inset-lg) + var(--core-size-icon-lg) + var(--core-space-inset-md)
@@ -25,14 +25,14 @@
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-table:dir(rtl) {
+  table[coreTable].core-table:dir(rtl) {
     --_to-start: to left;
     --_to-end: to right;
   }
 
   // Ô xuống dòng, căn giữa dọc; hàng giãn theo ô cao nhất. Ba dải đánh dấu (tô sáng, đang mở, vạch ghim) là ảnh nền.
-  .core-table th,
-  .core-table td {
+  table[coreTable].core-table th,
+  table[coreTable].core-table td {
     box-sizing: border-box;
     padding-block: var(--core-space-inset-xs);
     padding-inline: var(--core-space-inset-lg);
@@ -45,7 +45,7 @@
     white-space: normal;
   }
 
-  .core-table thead th {
+  table[coreTable].core-table thead th {
     block-size: tp.$header-height;
     background-color: tp.$header-bg;
     color: tp.$header-text;
@@ -53,92 +53,92 @@
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-table[data-sticky] thead th {
+  table[coreTable].core-table[data-sticky] thead th {
     position: sticky;
     inset-block-start: 0;
     z-index: var(--core-z-sticky);
   }
 
-  .core-table tbody td,
-  .core-table tbody th {
+  table[coreTable].core-table tbody td,
+  table[coreTable].core-table tbody th {
     block-size: tp.$row-height;
   }
 
-  .core-table tbody th {
+  table[coreTable].core-table tbody th {
     font-weight: inherit;
   }
 
-  .core-table .core-table__wrap {
+  table[coreTable].core-table .core-table__wrap {
     min-inline-size: var(--core-layout-item-min-sm);
   }
 
   // Phần tử đang focus không bị tiêu đề dính che (WCAG 2.4.11).
-  .core-table[data-sticky] tbody :focus {
+  table[coreTable].core-table[data-sticky] tbody :focus {
     scroll-margin-block-start: tp.$header-height;
   }
 
   // Nền hàng nằm ở `--_nen` để ô ghim, ô thao tác vẽ cùng màu. Mọi đổi nền là tức thì (DESIGN.md §7).
-  .core-table tbody tr {
+  table[coreTable].core-table tbody tr {
     --_nen: #{tp.$bg};
 
     background-color: var(--_nen);
   }
 
-  .core-table tbody tr:last-child > * {
+  table[coreTable].core-table tbody tr:last-child > * {
     border-block-end: 0;
   }
 
   // Rê chuột chỉ ở thiết bị có chuột; hàng giữ focus bàn phím (cho biết Tab đang ở hàng nào) nhận cùng nền.
   @media (hover: hover) {
-    .core-table tbody tr:hover {
+    table[coreTable].core-table tbody tr:hover {
       --_nen: #{tp.$row-bg-hover};
     }
   }
 
-  .core-table tbody tr:has(:focus-visible) {
+  table[coreTable].core-table tbody tr:has(:focus-visible) {
     --_nen: #{tp.$row-bg-hover};
   }
 
   // Hàng đang mở ở ngăn chi tiết: nền trung tính (không dùng màu chọn) kèm dải đầu hàng.
-  .core-table tbody tr[aria-current='true'] {
+  table[coreTable].core-table tbody tr[aria-current='true'] {
     --_nen: #{tp.$row-bg-current};
   }
 
-  .core-table tbody tr[aria-selected='true'] {
+  table[coreTable].core-table tbody tr[aria-selected='true'] {
     --_nen: #{tp.$row-bg-selected};
   }
 
   @media (hover: hover) {
-    .core-table tbody tr[aria-selected='true']:hover {
+    table[coreTable].core-table tbody tr[aria-selected='true']:hover {
       --_nen: #{tp.$row-bg-selected-hover};
     }
   }
 
-  .core-table .core-table__num {
+  table[coreTable].core-table .core-table__num {
     font-variant-numeric: tabular-nums;
     text-align: end;
   }
 
   // Liên kết trong ô (lối vào chi tiết ở ô định danh, Table.md): chữ màu liên kết đậm vừa, không gạch chân — gạch chân
   // khi rê hoặc focus bàn phím. Liên kết mang hình nút (`a[coreButton]`) tự có kiểu riêng.
-  .core-table tbody :is(td, th) a:not(.core-button) {
+  table[coreTable].core-table tbody :is(td, th) a:not(.core-button) {
     color: tp.$link-text;
     font-weight: var(--core-typography-label-md-weight);
     text-decoration: none;
   }
 
-  .core-table tbody :is(td, th) a:not(.core-button):focus-visible {
+  table[coreTable].core-table tbody :is(td, th) a:not(.core-button):focus-visible {
     text-decoration: underline;
   }
 
   @media (hover: hover) {
-    .core-table tbody :is(td, th) a:not(.core-button):hover {
+    table[coreTable].core-table tbody :is(td, th) a:not(.core-button):hover {
       color: tp.$link-text-hover;
       text-decoration: underline;
     }
   }
 
-  .core-table .core-table__select {
+  table[coreTable].core-table .core-table__select {
     inline-size: var(--_select-size);
     min-inline-size: var(--_select-size);
     padding-inline-end: 0;
@@ -147,18 +147,18 @@
 
 // Vùng cuộn
 @layer core.components {
-  .core-table-scroll {
+  core-table-scroll.core-table-scroll {
     display: block;
     min-inline-size: 0;
     overflow: auto;
   }
 
-  .core-table-scroll[data-fill] {
+  core-table-scroll.core-table-scroll[data-fill] {
     flex: 1 1 0;
     min-block-size: tp.$scroll-min-height;
   }
 
-  .core-table-scroll:focus-visible {
+  core-table-scroll.core-table-scroll:focus-visible {
     outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
     outline-offset: calc(-1 * var(--core-focus-ring-width));
   }

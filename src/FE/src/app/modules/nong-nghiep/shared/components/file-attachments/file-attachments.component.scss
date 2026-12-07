@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+// Danh sách tệp một hàng một tệp, chữ thuần (K6: không xem trước ảnh ở bản đầu).
+.file-attachments__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  margin: var(--core-space-gap-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-attachments__item {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}
+
+// Tên dài cắt "…", dung lượng và nút Gỡ giữ nguyên chỗ.
+.file-attachments__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-attachments__size {
+  flex: none;
+  color: var(--core-color-text-subtle);
+}

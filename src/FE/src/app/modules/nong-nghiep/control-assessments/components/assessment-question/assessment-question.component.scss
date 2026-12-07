@@ -1,0 +1,53 @@
+// Một câu của phiếu đánh giá (spec màn 76). Chỉ token ngữ nghĩa (luật F71).
+:host {
+  display: block;
+}
+
+.assessment-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.assessment-question__legend {
+  padding: 0;
+  margin-block-end: var(--core-space-gap-xs);
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow-wrap: anywhere;
+}
+
+.assessment-question__required {
+  color: var(--core-color-text-required);
+}
+
+.assessment-question__hint {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.assessment-question__mark,
+.assessment-question__error {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-xs);
+  margin: 0;
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.assessment-question__mark {
+  color: var(--core-color-text-success);
+}
+
+.assessment-question__mark--bad,
+.assessment-question__error {
+  color: var(--core-color-text-danger);
+}

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { chieuRaLopNoi } from '../chuyen-dong-lop-noi';
 import { CoreIcon } from '../icon/public-api';
 import { CoreTooltip } from '../tooltip/public-api';
 import { CoreMenuItem } from '../menu/public-api';
@@ -57,8 +58,13 @@ interface MucDaXep {
   templateUrl: './menu-list.component.html',
   styleUrl: './menu-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Chủ là phần tử gốc của nội dung menu CDK gỡ bằng `detach()`: chủ giữ hộp tới hết chiều ra (ADR-0173 qđ 4.1) — hộp là
+  // con cháu nên không tự được Angular giữ. Hoạt cảnh vẽ ở hộp, theo dấu `data-ra` của chủ (menu.scss).
+  host: { '(animate.leave)': 'chieuRa($event)' },
 })
 export class CoreMenuList {
+  protected readonly chieuRa = chieuRaLopNoi;
+
   /** Mục. Rỗng thì hiện dòng chữ của trạng thái `empty`. */
   readonly items = input<readonly UiMenuItem[]>([]);
   /** Bắt buộc, không mặc định: một menu không nhãn là một menu vô danh với trình đọc màn hình. */

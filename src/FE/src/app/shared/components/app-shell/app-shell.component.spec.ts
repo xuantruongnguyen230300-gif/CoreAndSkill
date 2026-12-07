@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 
 import { TRUY_VAN_DUOI_BP_NAV } from '../../../core/theme/diem-ngat';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { CoreAppShell } from './app-shell.component';
 import type { CoreNavItem } from './nav-item';
 import { coreShellStateOf } from './shell-state';
@@ -89,7 +90,7 @@ describe('CoreAppShell', () => {
       await fixture.whenStable();
       await new Promise((r) => setTimeout(r));
     };
-    const menu = () => el.querySelector<HTMLButtonElement>('.core-topbar__bar > button')!;
+    const menu = () => el.querySelector<HTMLButtonElement>('.core-topbar__menu')!;
     const state = () => coreShellStateOf(el.querySelector('core-sidenav')!)!;
     const main = () => el.querySelector<HTMLElement>('main')!;
     return {
@@ -119,6 +120,41 @@ describe('CoreAppShell', () => {
       header.getBoundingClientRect().bottom - 1,
     );
     expect(el.querySelectorAll('main').length).toBe(1);
+    don();
+  });
+
+  it('thanh đầu trong suốt (--core-color-bg-header, ADR-0170): không còn nền riêng, nổi trên nền trang và khối trang trí', async () => {
+    const { el, don } = await setup();
+    const nen = getComputedStyle(el.querySelector('core-topbar')!).backgroundColor;
+    expect(nen).toBe(giaTriToken('backgroundColor', '--core-color-bg-header'));
+    expect(nen).toBe('rgba(0, 0, 0, 0)');
+    expect(nen).not.toBe(giaTriToken('backgroundColor', '--core-color-bg-surface'));
+    don();
+  });
+
+  it('nền khung: nền trang đặc, khối trang trí (::before) và cột thanh bên tối (::after) dưới nội dung; dải đọc trong suốt trên cột', async () => {
+    const { el, don } = await setup();
+    const khung = el.querySelector('core-app-shell')!;
+    expect(getComputedStyle(khung).backgroundColor).toBe(
+      giaTriToken('backgroundColor', '--core-color-bg-canvas'),
+    );
+    const trangTri = getComputedStyle(khung, '::before');
+    expect(trangTri.backgroundImage).toContain('radial-gradient');
+    expect(trangTri.pointerEvents).toBe('none');
+    const cot = getComputedStyle(khung, '::after');
+    expect(cot.backgroundColor).toBe(giaTriToken('backgroundColor', '--core-color-bg-sidebar'));
+    expect(cot.backgroundImage).toContain('linear-gradient');
+    expect(cot.width).toBe(giaTriToken('width', '--core-layout-sidebar-width'));
+    // Có khung từ 600px: cột do khung vẽ, dải để trong suốt để cột liền từ đỉnh tới đáy.
+    expect(getComputedStyle(el.querySelector('core-sidenav')!).backgroundImage).toBe('none');
+    don();
+  });
+
+  it('thanh đầu: nút ☰ và thương hiệu nằm trong phần đầu rộng đúng cột thanh bên', async () => {
+    const { el, don } = await setup();
+    const cot = el.querySelector<HTMLElement>('.core-topbar__cot')!;
+    expect(cot.contains(el.querySelector('.core-topbar__menu'))).toBe(true);
+    expect(getComputedStyle(cot).width).toBe(giaTriToken('width', '--core-layout-sidebar-width'));
     don();
   });
 
@@ -153,6 +189,81 @@ describe('CoreAppShell', () => {
     await on();
     expect(host.collapsed()).toBe(false);
     don();
+  });
+
+  describe('cờ doiDai (ADR-0173, vai sidebar): hoạt cảnh bề rộng dải chỉ khi người dùng bấm ☰', () => {
+    it('lúc khởi động và sau khi áp lựa chọn đã lưu: không cờ, dải không mang data-doi-dai', async () => {
+      const { host, el, on, state, don } = await setup();
+      state().mobile.set(false);
+      host.collapsed.set(true);
+      await on();
+      expect(state().doiDai()).toBe(false);
+      expect(el.querySelector('core-sidenav')!.hasAttribute('data-doi-dai')).toBe(false);
+      don();
+    });
+
+    it('bấm ☰ (từ 600px): cờ bật và dải mang data-doi-dai', async () => {
+      const { el, on, menu, state, don } = await setup();
+      state().mobile.set(false);
+      state().autoNarrow.set(false);
+      await on();
+      menu().click();
+      await on();
+      expect(state().doiDai()).toBe(true);
+      expect(el.querySelector('core-sidenav')!.hasAttribute('data-doi-dai')).toBe(true);
+      don();
+    });
+
+    it('hết hoạt cảnh mờ vào core-sidenav-vao thì cờ gỡ; hoạt cảnh khác không gỡ', async () => {
+      const { el, on, menu, state, don } = await setup();
+      state().mobile.set(false);
+      state().autoNarrow.set(false);
+      await on();
+      menu().click();
+      await on();
+      const khung = el.querySelector('core-app-shell')!;
+      khung.dispatchEvent(
+        new AnimationEvent('animationend', { animationName: 'khac-hoan-toan', bubbles: true }),
+      );
+      expect(state().doiDai()).toBe(true);
+      khung.dispatchEvent(
+        new AnimationEvent('animationend', { animationName: 'core-sidenav-vao', bubbles: true }),
+      );
+      expect(state().doiDai()).toBe(false);
+      don();
+    });
+
+    it('khung đổi khổ qua $bp-nav (tự thu hẹp, rộng trở lại) lúc cờ đang bật: cờ về false, đổi tức thì', async () => {
+      const { el, on, menu, state, don } = await setup();
+      state().mobile.set(false);
+      await on();
+      menu().click();
+      await on();
+      expect(state().doiDai()).toBe(true);
+      doiNav(true);
+      await on();
+      expect(state().autoNarrow()).toBe(true);
+      expect(state().doiDai()).toBe(false);
+      expect(el.querySelector('core-sidenav')!.hasAttribute('data-doi-dai')).toBe(false);
+      menu().click();
+      await on();
+      expect(state().doiDai()).toBe(true);
+      doiNav(false);
+      await on();
+      expect(state().doiDai()).toBe(false);
+      don();
+    });
+
+    it('dưới 600px: ☰ mở dải phủ, KHÔNG bật cờ (dải phủ không đổi bề rộng)', async () => {
+      const { on, menu, state, don } = await setup();
+      state().mobile.set(true);
+      await on();
+      menu().click();
+      await on();
+      expect(state().mobileOpen()).toBe(true);
+      expect(state().doiDai()).toBe(false);
+      don();
+    });
   });
 
   it('tự thu hẹp (600px tới dưới 1100px): dải về dải icon; ☰ chỉ đổi tạm, KHÔNG ghi lựa chọn đã lưu', async () => {

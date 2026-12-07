@@ -56,10 +56,12 @@ let soDai = 0;
     class: 'core-sidenav',
     '[attr.data-rail]': 'rail() || null',
     '[attr.data-mobile]': 'mobile() || null',
+    '[attr.data-trong-cot]': 'shell?.coCot() || null',
+    '[attr.data-doi-dai]': 'shell?.doiDai() || null',
   },
 })
 export class CoreSidenav {
-  private readonly shell = inject(CoreShellState, { optional: true });
+  protected readonly shell = inject(CoreShellState, { optional: true });
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   /** Cây tối đa hai cấp, nhãn đã dịch. Rỗng khi menu còn tải — khung dựng ngay. */

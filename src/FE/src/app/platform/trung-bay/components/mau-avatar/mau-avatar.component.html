@@ -11,8 +11,8 @@
     }
   </app-trung-bay-hang>
 
-  <app-trung-bay-hang tieuDe="Mười tên mẫu — cùng một màu, chỉ khác chữ cái đầu">
-    @for (t of muoiTong; track t.tong) {
+  <app-trung-bay-hang tieuDe="Sáu tông — mỗi tông một màu phân loại, chọn theo tên">
+    @for (t of sauTong; track t.tong) {
       <app-trung-bay-mau [nhan]="'tông ' + t.tong">
         <core-avatar [name]="t.ten" />
       </app-trung-bay-mau>

@@ -1,0 +1,139 @@
+<core-data-grid
+  [label]="'nongNghiep.managementBoards.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? 'householdName'"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="filter.removableChips().length > 0 ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+/>
+
+<!-- Cột hành động: `edit`, `delete` (gỡ) — chỉ vẽ nút có khoá; không `show` (dòng chỉ có ba trường, đã thấy đủ). -->
+<ng-template #tplRowActions let-m>
+  @if (canUpdate()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="
+        'nongNghiep.managementBoards.row.editLabel' | translate: { name: m.householdName }
+      "
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+      (click)="openEdit(m)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  @if (canDelete()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="
+        'nongNghiep.managementBoards.row.removeLabel' | translate: { name: m.householdName }
+      "
+      [coreTooltip]="'nongNghiep.managementBoards.remove.confirm' | translate"
+      (click)="askRemove(m)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.managementBoards.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  <core-filter-chips
+    [chips]="filter.removableChips()"
+    (remove)="filter.removeChip($event)"
+    (clearAll)="filter.clearAll()"
+  />
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.managementBoards.empty.title' | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+          {{ 'nongNghiep.managementBoards.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.managementBoards.noResults.title' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.chung.xoaTimKiemVaLoc' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.managementBoards.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-board-dialog [store]="dialog" />
+
+<core-dialog-confirm
+  [open]="confirm.request() !== null"
+  [severity]="confirm.request()?.severity ?? 'warning'"
+  [title]="confirm.request()?.title ?? ''"
+  [message]="confirm.request()?.message ?? ''"
+  [confirmLabel]="confirm.request()?.confirmLabel ?? ''"
+  [loading]="confirm.busy()"
+  [error]="confirm.error()"
+  (confirmed)="confirm.confirm()"
+  (cancelled)="confirm.cancel()"
+/>

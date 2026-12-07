@@ -129,6 +129,117 @@ public class RequiresDockerTraitTests
         ReadMarkers().CollectionNames.ShouldAllBe(name => !string.IsNullOrWhiteSpace(name));
     }
 
+    // Nguồn quét chung (T9, T10, T11) phải thấy thư mục test của MỌI module — ADR-0102 quyết định 4. Cây giả: hai module, một có
+    // Tests/, một không; tệp trong bin/ bị loại; tên module không được khai ở đâu trong bộ quét.
+    [Fact]
+    public void TestSourceFiles_IncludeEveryModuleTestsDirectory_AndNothingElseUnderModules()
+    {
+        using var sandbox = new TempSandbox();
+        sandbox.WriteFile("Tests/CoreAndSkill.Core.IntegrationTests/CoreTest.cs", "// core");
+        sandbox.WriteFile("Modules/Alpha/Tests/CoreAndSkill.Modules.Alpha.IntegrationTests/AlphaTest.cs", "// alpha");
+        sandbox.WriteFile("Modules/Alpha/Tests/CoreAndSkill.Modules.Alpha.IntegrationTests/bin/Debug/Generated.cs", "// bin");
+        sandbox.WriteFile("Modules/Alpha/CoreAndSkill.Modules.Alpha.Application/Product.cs", "// sản phẩm, không phải test");
+        sandbox.WriteFile("Modules/Beta/CoreAndSkill.Modules.Beta.Application/Product.cs", "// module không có Tests/");
+
+        var files = TestSourceFiles.All(Path.Combine(sandbox.Root, "Tests"), Path.Combine(sandbox.Root, "Modules"))
+            .Select(p => Path.GetRelativePath(sandbox.Root, p).Replace(Path.DirectorySeparatorChar, '/'))
+            .ToList();
+
+        files.ShouldBe(
+        [
+            "Modules/Alpha/Tests/CoreAndSkill.Modules.Alpha.IntegrationTests/AlphaTest.cs",
+            "Tests/CoreAndSkill.Core.IntegrationTests/CoreTest.cs",
+        ]);
+    }
+
+    [Fact]
+    public void TestSourceFiles_WithNoModulesDirectory_StillReturnsTheCoreFiles()
+    {
+        using var sandbox = new TempSandbox();
+        sandbox.WriteFile("Tests/CoreAndSkill.Core.UnitTests/CoreTest.cs", "// core");
+
+        TestSourceFiles.All(Path.Combine(sandbox.Root, "Tests"), Path.Combine(sandbox.Root, "Modules")).Count.ShouldBe(1);
+    }
+
+    // T6 cho TẦM QUÉT MODULE trên repo thật (ADR-0102 quyết định 4). Chốt `…_ScansAtLeastOneRealClass` chỉ cần tập chung khác rỗng, mà tập
+    // chung đã có test Core — nên `ModulesRoot()` lệch một cấp, hay thư mục `Tests` của module viết thường trên CI Linux, làm lối quét module
+    // bỏ qua mọi test module mà ArchTests vẫn xanh. Ca này đối chiếu với MỘT cách đi tới Modules/ khác (ProductSourceFiles) và khẳng định
+    // tập đã quét chứa tệp dưới Modules/<X>/Tests/ khi cây thật có thư mục đó. Cùng khuôn `scannedModuleFiles.ShouldBeGreaterThan(0` của R8.
+    [Fact]
+    public void TestSourceFiles_OnTheRealRepo_ReachTheModuleTestDirectories_WhenTheyExist()
+    {
+        var modulesRoot = ProductSourceFiles.ModulesDirectory();
+
+        ModuleTestsAreMissedByTheScan(TestSourceFiles.All(), modulesRoot).ShouldBeFalse(
+            "src/BE/Modules/<X>/Tests/ có tệp .cs mà tập TestSourceFiles.All() không có tệp nào dưới đó — tầm quét test module của T9, T10, T11 "
+          + "đã bị cắt mất (gốc Modules/ lệch cấp, hay tên thư mục Tests lệch hoa/thường trên hệ tệp phân biệt hoa/thường).");
+    }
+
+    // ===== Detector_* (T1) — tầm quét module của TestSourceFiles =====
+
+    // Ca ĐỎ của chốt trên: cùng cây giả có Modules/Alpha/Tests/*.cs, nhưng gốc Modules/ đưa vào bộ quét lệch một cấp → tập quét không có tệp
+    // module nào → chốt phải kêu.
+    [Fact]
+    public void Detector_T6_Catches_AModulesRootThatPointsOneLevelOff()
+    {
+        using var sandbox = new TempSandbox();
+        sandbox.WriteFile("Tests/CoreAndSkill.Core.UnitTests/CoreTest.cs", "// core");
+        sandbox.WriteFile("Modules/Alpha/Tests/CoreAndSkill.Modules.Alpha.IntegrationTests/AlphaTest.cs", "// alpha");
+
+        var scanned = TestSourceFiles.All(Path.Combine(sandbox.Root, "Tests"), Path.Combine(sandbox.Root, "Module"));
+
+        scanned.ShouldNotBeEmpty("tập chung vẫn có test Core — đúng thứ làm chốt T6 cũ xanh oan");
+        ModuleTestsAreMissedByTheScan(scanned, Path.Combine(sandbox.Root, "Modules")).ShouldBeTrue();
+    }
+
+    // Cặp xanh của ca trên: cùng cây giả, gốc đúng → chốt im.
+    [Fact]
+    public void Detector_T6_Ignores_AModulesRootThatPointsAtTheRealModules()
+    {
+        using var sandbox = new TempSandbox();
+        sandbox.WriteFile("Tests/CoreAndSkill.Core.UnitTests/CoreTest.cs", "// core");
+        sandbox.WriteFile("Modules/Alpha/Tests/CoreAndSkill.Modules.Alpha.IntegrationTests/AlphaTest.cs", "// alpha");
+
+        var modulesRoot = Path.Combine(sandbox.Root, "Modules");
+        var scanned = TestSourceFiles.All(Path.Combine(sandbox.Root, "Tests"), modulesRoot);
+
+        ModuleTestsAreMissedByTheScan(scanned, modulesRoot).ShouldBeFalse();
+    }
+
+    // Repo Core không có module (hay module không có Tests/) là hợp lệ — chốt không đỏ oan.
+    [Fact]
+    public void Detector_T6_Ignores_AModulesRootWithNoModuleTestsAtAll()
+    {
+        using var sandbox = new TempSandbox();
+        sandbox.WriteFile("Tests/CoreAndSkill.Core.UnitTests/CoreTest.cs", "// core");
+        sandbox.WriteFile("Modules/Beta/CoreAndSkill.Modules.Beta.Application/Product.cs", "// sản phẩm");
+
+        var modulesRoot = Path.Combine(sandbox.Root, "Modules");
+
+        ModuleTestsAreMissedByTheScan(TestSourceFiles.All(Path.Combine(sandbox.Root, "Tests"), modulesRoot), modulesRoot).ShouldBeFalse();
+    }
+
+    // Ca đỏ thứ hai — lệch hoa/thường: thư mục `tests` (chữ thường) có tệp mà bộ quét tìm `Tests`. Trên hệ tệp không phân biệt hoa/thường
+    // (Windows) `Directory.Exists` vẫn khớp nên chốt không tái hiện được bằng đường quét thật; ca này đưa thẳng một tập quét thiếu tệp module.
+    [Fact]
+    public void Detector_T6_Catches_AModuleTestsDirectoryWhoseFilesAreNotInTheScannedSet()
+    {
+        using var sandbox = new TempSandbox();
+        sandbox.WriteFile("Modules/Alpha/tests/CoreAndSkill.Modules.Alpha.IntegrationTests/AlphaTest.cs", "// alpha");
+
+        ModuleTestsAreMissedByTheScan(["Tests/CoreTest.cs"], Path.Combine(sandbox.Root, "Modules")).ShouldBeTrue();
+    }
+
+    // Thư mục Tests/ của module chỉ có bin/obj (không tệp nguồn) không tính là "có test module" — chốt không đỏ oan.
+    [Fact]
+    public void Detector_T6_Ignores_AModuleTestsDirectoryHoldingOnlyBinAndObjFiles()
+    {
+        using var sandbox = new TempSandbox();
+        sandbox.WriteFile("Modules/Alpha/Tests/CoreAndSkill.Modules.Alpha.IntegrationTests/obj/Generated.cs", "// obj");
+
+        ModuleTestsAreMissedByTheScan(["Tests/CoreTest.cs"], Path.Combine(sandbox.Root, "Modules")).ShouldBeFalse();
+    }
+
     // ===== Detector_* (T1) =====
 
     [Fact]
@@ -643,6 +754,26 @@ public class RequiresDockerTraitTests
             "Không khám phá được collection nào chứa fixture PostgreSQL (ICollectionFixture<fixture>) — cổng T9 mù với [Collection(...)].");
 
         return markers;
+    }
+
+    // true = dưới `modulesRoot` có ít nhất một thư mục `<X>/Tests` (so tên KHÔNG phân biệt hoa/thường, để bắt cả `tests`) chứa tệp .cs nguồn
+    // (không bin/obj) mà `scanned` không có tệp nào đi qua `<modulesRoot>/<X>/Tests/`. Không có thư mục Tests nào của module → false (hợp lệ).
+    private static bool ModuleTestsAreMissedByTheScan(IReadOnlyList<string> scanned, string modulesRoot)
+    {
+        if (!Directory.Exists(modulesRoot))
+            return false;
+
+        var separator = Path.DirectorySeparatorChar;
+        var moduleTestDirectories = Directory.GetDirectories(modulesRoot)
+            .SelectMany(module => Directory.GetDirectories(module)
+                .Where(d => string.Equals(Path.GetFileName(d), "Tests", StringComparison.OrdinalIgnoreCase)))
+            .Where(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)
+                .Any(p => !p.Contains($"{separator}bin{separator}", StringComparison.OrdinalIgnoreCase)
+                       && !p.Contains($"{separator}obj{separator}", StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+
+        return moduleTestDirectories.Count > 0
+            && !moduleTestDirectories.Any(d => scanned.Any(p => p.StartsWith(d + separator, StringComparison.Ordinal)));
     }
 
     // Mọi file .cs dưới src/BE/Tests, loại bin/obj — MỘT nguồn duy nhất cho cả T9, T10 và T11

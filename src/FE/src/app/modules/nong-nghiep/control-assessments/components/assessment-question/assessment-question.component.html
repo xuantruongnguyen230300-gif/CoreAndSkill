@@ -1,0 +1,96 @@
+@let q = question();
+@let g = group();
+@let locked = readonly() || g.controls.notApplicable.value;
+<fieldset class="assessment-question" [attr.data-question]="q.questionId" tabindex="-1">
+  <legend class="assessment-question__legend">
+    {{ number() }}. {{ q.content }}
+    <span class="assessment-question__required"
+      >({{ 'nongNghiep.controlAssessments.form.required' | translate }})</span
+    >
+  </legend>
+  @if (q.scoringGuide) {
+    <p class="assessment-question__hint">{{ q.scoringGuide }}</p>
+  }
+
+  @switch (q.type) {
+    @case ('single') {
+      <core-radio-group
+        hideLabel
+        [label]="q.content"
+        [value]="firstSelected()"
+        [readonly]="locked"
+        (valueChange)="pickSingle($event)"
+      >
+        @for (o of q.options; track $index) {
+          <core-radio [value]="$index" [label]="o.text" />
+        }
+      </core-radio-group>
+    }
+    @case ('multiple') {
+      <core-checkbox-group [label]="q.content" [readonly]="locked">
+        @for (o of q.options; track $index) {
+          <core-checkbox
+            [label]="o.text"
+            [readonly]="locked"
+            [checked]="g.controls.selected.value.includes($index)"
+            (checkedChange)="toggle($index, $event)"
+          />
+        }
+      </core-checkbox-group>
+    }
+    @case ('freeText') {
+      <core-form-field
+        [label]="q.content"
+        [hint]="'nongNghiep.controlAssessments.form.freeTextHint' | translate"
+        [readonly]="readonly()"
+      >
+        <textarea coreInput rows="3" [formControl]="g.controls.text"></textarea>
+      </core-form-field>
+    }
+    @default {
+      <core-radio-group
+        hideLabel
+        orientation="horizontal"
+        [label]="q.content"
+        [value]="g.controls.number.value"
+        [readonly]="locked"
+        (valueChange)="pickScale($event)"
+      >
+        @for (n of scale; track n) {
+          <core-radio [value]="n" [label]="'' + n" />
+        }
+      </core-radio-group>
+      <p class="assessment-question__hint">
+        {{ 'nongNghiep.controlAssessments.form.scaleHint' | translate }}
+      </p>
+    }
+  }
+
+  @if (q.scorable) {
+    <core-checkbox
+      [label]="'nongNghiep.controlAssessments.form.notApplicable' | translate"
+      [readonly]="readonly()"
+      [checked]="g.controls.notApplicable.value"
+      (checkedChange)="setNotApplicable($event)"
+    />
+  }
+
+  @if (completed() && q.correct !== null) {
+    <p class="assessment-question__mark" [class.assessment-question__mark--bad]="!q.correct">
+      <core-icon [name]="q.correct ? 'accept' : 'error'" />
+      {{
+        (q.correct
+          ? 'nongNghiep.controlAssessments.result.correct'
+          : 'nongNghiep.controlAssessments.result.wrong'
+        ) | translate
+      }}
+    </p>
+  }
+  @if (missing()) {
+    <p class="assessment-question__error" role="alert">
+      <core-icon name="error" />{{
+        'nongNghiep.controlAssessments.error.missingItem' | translate: { n: number() }
+      }}
+    </p>
+  }
+</fieldset>

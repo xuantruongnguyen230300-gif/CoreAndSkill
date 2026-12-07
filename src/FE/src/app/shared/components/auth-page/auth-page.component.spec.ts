@@ -8,6 +8,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { CoreAuthCard } from '../auth-card/auth-card.component';
 import { CoreFooter } from '../footer/footer.component';
 import { CoreAuthPage } from './auth-page.component';
@@ -191,7 +192,9 @@ describe('CoreAuthPage', () => {
         const { khung, el } = await dung(rong, 900);
         const cs = khung.getComputedStyle(el.querySelector('.auth-card') as HTMLElement);
         expect(cs.borderTopWidth, `${rong}`).toBe('0px');
-        expect(cs.borderTopLeftRadius, `${rong}`).toBe('14px');
+        expect(cs.borderTopLeftRadius, `${rong}`).toBe(
+          giaTriToken('borderTopLeftRadius', '--core-radius-container'),
+        );
         expect(cs.boxShadow, `${rong}`).not.toBe('none');
         iframe.remove();
       }

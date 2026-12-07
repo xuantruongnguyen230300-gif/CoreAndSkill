@@ -53,10 +53,6 @@
                 {
                   "replace": "src/app/trung-bay.routes.ts",
                   "with": "src/app/trung-bay.routes.production.ts"
-                },
-                {
-                  "replace": "src/app/sample-catalog.assembly.ts",
-                  "with": "src/app/sample-catalog.assembly.empty.ts"
                 }
               ],
               "budgets": [
@@ -86,10 +82,6 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.e2e.ts"
-                },
-                {
-                  "replace": "src/app/sample-catalog.assembly.ts",
-                  "with": "src/app/sample-catalog.assembly.empty.ts"
                 }
               ]
             },

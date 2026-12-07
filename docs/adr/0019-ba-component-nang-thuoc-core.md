@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0019 — Biểu đồ, lưới nhập liệu và chọn khoảng ngày thuộc Core
 
-> **Trạng thái:** Đã chấp nhận (2026-09-11)
+> **Trạng thái:** Đã chấp nhận (2026-09-11) · Sửa một phần bởi [ADR-0174](0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) (2026-11-27)
 >
 > **Quyết định này LẬT bốn luật đã có.** Danh sách chính xác ở mục *Cái bị lật*.
 

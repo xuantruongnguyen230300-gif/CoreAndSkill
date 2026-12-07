@@ -1,0 +1,61 @@
+<!-- Lưới không Toolbar, hai mươi dòng một trang, Pagination của `DataGrid`; trang số giữ trong store, không lên URL. -->
+<core-data-grid
+  [label]="'nongNghiep.households.detail.assessments.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="store.rows()"
+  [totalCount]="store.totalCount()"
+  [state]="store.state()"
+  [page]="store.page()"
+  [pageSize]="store.pageSize()"
+  [toolbarConfig]="null"
+  (pageStateChange)="store.setPaging($event)"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  (retry)="store.retry()"
+>
+  <ng-template coreDataGridCell="plan" [coreDataGridCellOf]="store.rows()" let-r>
+    <a [routerLink]="[plansRoute, r.controlPlanId, 'assessments', r.id]">{{ r.controlPlanName }}</a>
+  </ng-template>
+  <ng-template coreDataGridCell="date" [coreDataGridCellOf]="store.rows()" let-r>{{
+    r.completedAt | coreDate
+  }}</ng-template>
+  <ng-template coreDataGridCell="score" [coreDataGridCellOf]="store.rows()" let-r>
+    @if (r.scorePercent !== null) {
+      {{ r.scorePercent | coreNumber: { maximumFractionDigits: 2 } }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="result" [coreDataGridCellOf]="store.rows()" let-r>
+    @if (r.passed === true) {
+      <core-tag tone="success">{{
+        'nongNghiep.households.detail.assessments.result.passed' | translate
+      }}</core-tag>
+    } @else if (r.passed === false) {
+      <core-tag tone="danger">{{
+        'nongNghiep.households.detail.assessments.result.failed' | translate
+      }}</core-tag>
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+</core-data-grid>
+
+<ng-template #tplEmpty>
+  <core-empty-state
+    variant="first-use"
+    [title]="'nongNghiep.households.detail.assessmentsEmpty' | translate"
+  />
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.households.detail.assessments.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="store.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>

@@ -16,7 +16,7 @@ export const a1MotH1 = phepDo(
     ma: 'A1',
     ten: 'đúng một <h1> đang hiện',
     nguon: [
-      'docs/Design/Components/PageHeader.md:130 (§Accessibility — tiêu đề là <h1> duy nhất của trang)',
+      'docs/Design/Components/PageHeader.md:158 (§Accessibility — tiêu đề là <h1> duy nhất của trang)',
       'docs/Design/Components/AuthCard.md:138 (§Accessibility — tiêu đề là <h1> duy nhất, trong <main>)',
     ],
   },

@@ -1,0 +1,36 @@
+<div class="catalog-filter-panel">
+  @if (showSource()) {
+    <core-checkbox-group [label]="'nongNghiep.chung.nguon.nhan' | translate">
+      @for (s of sources; track s.value) {
+        <core-checkbox
+          [label]="s.labelKey | translate"
+          [checked]="listOf('source').includes(s.value)"
+          (checkedChange)="filterToggle.emit({ key: 'source', value: s.value, on: $event })"
+        />
+      }
+    </core-checkbox-group>
+  }
+
+  <core-checkbox-group [label]="'nongNghiep.chung.trangThai.nhan' | translate">
+    @for (s of actives; track s.value) {
+      <core-checkbox
+        [label]="s.labelKey | translate"
+        [checked]="listOf('isActive').includes(s.value)"
+        (checkedChange)="filterToggle.emit({ key: 'isActive', value: s.value, on: $event })"
+      />
+    }
+  </core-checkbox-group>
+
+  @for (def of defs(); track def.key) {
+    <core-form-field [label]="def.labelKey | translate">
+      <core-combobox
+        searchMode="local"
+        clearable
+        [disabled]="locked(def)"
+        [options]="options()[def.key] ?? []"
+        [value]="valueOf(def.key)"
+        (valueChange)="lookupChange.emit({ key: def.key, value: $event })"
+      />
+    </core-form-field>
+  }
+</div>

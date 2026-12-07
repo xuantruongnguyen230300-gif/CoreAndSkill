@@ -26,8 +26,8 @@ public class ExportUsersByIdsTests
     private readonly IAuditTrail _audit = Substitute.For<IAuditTrail>();
 
     private ExportUsersCommandHandler Handler()
-        => new(_users, _roles, new CapturingWriterFactory(), _audit, Options.Create(new CoreExportOptions { MaxRows = 50_000 }),
-            new FixedTimeProvider(Now));
+        => new(_users, _roles, new ExportExecutor(new CapturingWriterFactory(), _audit, Options.Create(new CoreExportOptions { MaxRows = 50_000 }),
+            new FixedTimeProvider(Now)));
 
     private static List<Guid> Ids(int count) => [.. Enumerable.Range(0, count).Select(_ => Guid.NewGuid())];
 

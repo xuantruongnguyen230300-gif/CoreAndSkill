@@ -1,0 +1,249 @@
+@let d = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="
+    !thayThan && d
+      ? (('nongNghiep.' + screen.i18n + '.detail.title') | translate: { docNo: d.docNo })
+      : (('nongNghiep.' + screen.i18n + '.title') | translate)
+  "
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (d && !thayThan) {
+    <span corePageMeta>
+      <core-tag [tone]="statusTag().tone">{{ statusTag().labelKey | translate }}</core-tag>
+      @if (d.isSystemGenerated) {
+        <core-tag tone="none">{{ 'nongNghiep.chung.chungTu.heThongSinh.tag' | translate }}</core-tag>
+      }
+    </span>
+  }
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.chungTu.khongTonTai.tieuDe' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.phamVi.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="('nongNghiep.' + screen.i18n + '.error.loadFailed') | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else if (d) {
+  @if (d.isSystemGenerated && screen.kind === 'opening') {
+    <core-alert tone="info">{{
+      ('nongNghiep.' + screen.i18n + '.notice.carryForward') | translate
+    }}</core-alert>
+  } @else if (d.isSystemGenerated) {
+    <core-alert tone="info">
+      {{ 'nongNghiep.chung.chungTu.heThongSinh.thongBao' | translate: { nguon: sourceName() } }}
+      @if (sourceLink(); as link) {
+        <a [routerLink]="link">{{ 'nongNghiep.chung.chungTu.heThongSinh.xemGoc' | translate }}</a>
+      }
+    </core-alert>
+  } @else if (d.status === 'pendingReceipt') {
+    <core-alert tone="info">{{
+      'nongNghiep.chung.nongSan.choDuyetKhoNhan.thongBao' | translate: { kho: d.warehouseName ?? '' }
+    }}</core-alert>
+  } @else if (d.status === 'rejected') {
+    <core-alert tone="warning">
+      {{
+        'nongNghiep.chung.nongSan.tuChoi.thongBao'
+          | translate: { kho: d.warehouseName ?? '', lyDo: d.rejectReason ?? '' }
+      }}
+      @if (reverseDoc(); as rev) {
+        <a [routerLink]="generatedLink(rev.docType, rev.id)">{{
+          'nongNghiep.chung.nongSan.tuChoi.xemNguoc' | translate
+        }}</a>
+      }
+    </core-alert>
+  } @else if (d.status === 'posted') {
+    <core-alert tone="info">{{ 'nongNghiep.chung.chungTu.khoa.thongBao' | translate }}</core-alert>
+  } @else if (lockedNotice) {
+    <core-alert tone="info">{{ 'nongNghiep.chung.chungTu.khoa.thongBao' | translate }}</core-alert>
+  }
+
+  <core-object-page navigation="anchors">
+    <core-object-page-section
+      id="stock-detail-general"
+      [title]="'nongNghiep.chung.chungTu.section.chung' | translate"
+    >
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="('nongNghiep.' + screen.i18n + '.form.field.docNo') | translate">
+          {{ d.docNo }}
+        </div>
+        @if (screen.kind === 'opening') {
+          <div coreDescription [label]="('nongNghiep.' + screen.i18n + '.form.field.warehouse') | translate">
+            {{ d.warehouseName | coreText }}
+          </div>
+          <div coreDescription [label]="('nongNghiep.' + screen.i18n + '.form.field.fiscalYear') | translate">
+            {{ d.fiscalYear }}
+          </div>
+        }
+        @if (typeLabelKey(); as key) {
+          <div coreDescription [label]="'nongNghiep.chung.chungTu.field.loaiNghiepVu' | translate">
+            {{ key | translate }}
+          </div>
+        } @else if (screen.businessTypes.length > 0) {
+          <div coreDescription [label]="'nongNghiep.chung.chungTu.field.loaiNghiepVu' | translate">
+            {{ d.businessType | coreText }}
+          </div>
+        }
+        <div coreDescription [label]="('nongNghiep.' + screen.i18n + '.form.field.docDate') | translate">
+          {{ d.docDate | coreDate }}
+        </div>
+        @if (produce && screen.kind !== 'transfer' && screen.kind !== 'opening') {
+          <div coreDescription [label]="('nongNghiep.' + screen.i18n + '.form.field.warehouse') | translate">
+            {{ d.warehouseName | coreText }}
+          </div>
+        }
+        @if (sourceParty(d); as sp) {
+          <div coreDescription [label]="('nongNghiep.' + screen.i18n + '.form.field.source') | translate">
+            {{ sp | translate }}
+          </div>
+        }
+        @if (produce && d.originType === 'PURCHASE_ORDER' && sourceLink(); as link) {
+          <div coreDescription [label]="('nongNghiep.' + screen.i18n + '.view.source') | translate">
+            <a [routerLink]="link">{{ d.sourceDocNo ?? ('nongNghiep.' + screen.i18n + '.view.sourceOpen') | translate }}</a>
+          </div>
+        }
+        @if (produce && d.status === 'rejected' && d.rejectReason) {
+          <div coreDescription [label]="'nongNghiep.chung.nongSan.tuChoi.lyDo' | translate" [full]="true" [multiline]="true">
+            {{ d.rejectReason }}
+          </div>
+        }
+        @if (screen.hasRecipient && d.recipientName) {
+          <div coreDescription [label]="'nongNghiep.materialIssues.form.field.recipient' | translate">
+            {{ d.recipientName }}
+          </div>
+        }
+        <div coreDescription [label]="'nongNghiep.chung.chungTu.field.ghiChu' | translate" [full]="true" [multiline]="true">
+          {{ d.note | coreText }}
+        </div>
+        @if (hasAttachments) {
+          <div coreDescription [label]="'nongNghiep.chung.chungTu.field.tep' | translate" [full]="true">
+            <app-attachment-links [files]="d.attachments" (download)="download($event)" />
+          </div>
+        }
+      </dl>
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="stock-detail-lines"
+      [title]="'nongNghiep.chung.chungTu.section.dong' | translate"
+    >
+      <app-stock-doc-lines-view
+        [lines]="d.lines"
+        [kind]="screen.kind"
+        [i18n]="screen.i18n"
+        [config]="config()"
+        [seasonName]="seasonName()"
+        [draft]="d.status === 'draft'"
+        [produce]="produce"
+        [receiveStatus]="receiveStatus()"
+      />
+    </core-object-page-section>
+
+    @if (d.generatedDocuments.length > 0 && d.status !== 'rejected') {
+      <core-object-page-section
+        id="stock-detail-generated"
+        [title]="generatedTitleKey() | translate"
+      >
+        @if (canGoApprove()) {
+          <core-alert tone="info">
+            {{ ('nongNghiep.' + screen.i18n + '.view.approveHint') | translate }}
+            @if (receiptDoc(); as r) {
+              <a [routerLink]="generatedLink(r.docType, r.id)">{{ ('nongNghiep.' + screen.i18n + '.view.approveLink') | translate }}</a>
+            }
+          </core-alert>
+        }
+        <ul>
+          @for (g of d.generatedDocuments; track g.id) {
+            <li>
+              <a [routerLink]="generatedLink(g.docType, g.id)">{{ g.docNo }}</a>
+            </li>
+          }
+        </ul>
+      </core-object-page-section>
+    }
+
+    <core-object-page-section
+      id="stock-detail-system"
+      [title]="'nongNghiep.chung.heThong.tieuDe' | translate"
+    >
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ d.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ d.createdBy | coreText }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+          {{ d.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+          {{ d.updatedBy | coreText }}
+        </div>
+        @if (d.status === 'posted') {
+          <div coreDescription [label]="'nongNghiep.chung.chungTu.heThong.nguoiGhiSo' | translate">
+            {{ d.postedBy | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.chungTu.heThong.ngayGhiSo' | translate">
+            {{ d.postedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+        }
+      </dl>
+    </core-object-page-section>
+
+    @if (hasFooter()) {
+      <core-action-bar coreObjectPageFooter>
+        @if (canApprove()) {
+          <button coreButton type="button" (click)="rejectDoc(d)">
+            <core-icon name="decline" />{{ 'nongNghiep.chung.nongSan.tuChoi.nut' | translate }}
+          </button>
+          <button coreButton variant="primary" type="button" (click)="approve(d)">
+            <core-icon name="accept" />{{ 'nongNghiep.chung.nongSan.duyet.nut' | translate }}
+          </button>
+        }
+        @if (canDelete()) {
+          <button coreButton type="button" (click)="openDelete(d)">
+            <core-icon name="delete" />{{ 'nongNghiep.chung.hanhDong.xoa' | translate }}
+          </button>
+        }
+        @if (canEdit()) {
+          <a coreButton [routerLink]="[listRoute, d.id, 'edit']" queryParamsHandling="preserve">
+            <core-icon name="edit" />{{ 'nongNghiep.chung.hanhDong.sua' | translate }}
+          </a>
+        }
+        @if (canPost()) {
+          <button coreButton variant="primary" type="button" (click)="openPost(d)">
+            <core-icon name="accept" />{{ screen.post.button | translate }}
+          </button>
+        }
+      </core-action-bar>
+    }
+  </core-object-page>
+}
+
+<app-confirm-action-dialog [store]="confirm" />
+<app-stock-post-dialog [store]="post" />
+<app-reason-dialog [store]="receive.reason" />

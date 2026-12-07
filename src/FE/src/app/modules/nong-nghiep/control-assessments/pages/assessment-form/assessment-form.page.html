@@ -1,0 +1,233 @@
+@if (store.planCancelled()) {
+  <core-alert tone="warning">{{
+    'nongNghiep.controlAssessments.form.planCancelled' | translate
+  }}</core-alert>
+}
+
+<core-page-header
+  [title]="'nongNghiep.controlAssessments.form.title' | translate"
+  [description]="subtitle()"
+  [breadcrumb]="breadcrumb()"
+  [loading]="store.loading()"
+>
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="planRoute"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.controlAssessments.form.back' | translate"
+  >
+    <core-icon name="nav-back" />
+  </a>
+  @if (store.assessment(); as a) {
+    <span corePageMeta>
+      <core-tag [tone]="statusTags[a.status].tone">{{
+        statusTags[a.status].labelKey | translate
+      }}</core-tag>
+      @if (a.passed !== null) {
+        <core-tag [tone]="resultTags[a.passed ? 'passed' : 'failed'].tone">{{
+          resultTags[a.passed ? 'passed' : 'failed'].labelKey | translate
+        }}</core-tag>
+      }
+    </span>
+  }
+</core-page-header>
+
+<span class="core-visually-hidden" role="status">{{
+  store.loading() ? ('chung.dangTai' | translate) : ''
+}}</span>
+
+@if (store.loading()) {
+  <div aria-busy="true">
+    @for (r of rows; track r) {
+      <core-skeleton variant="text" [lines]="2" />
+    }
+  </div>
+} @else if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.khongConTonTai.title' | translate"
+    [description]="'nongNghiep.chung.khongConTonTai.description' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="planRoute"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (store.failed()) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.form.loiTai' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="store.load()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else if (store.startFailed()) {
+  <!-- Lệnh bắt đầu hỏng: KHÔNG vẽ biểu mẫu, phiếu giữ Chưa làm (DG-AC-02.1c). -->
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.controlAssessments.form.startFailed' | translate"
+  >
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="store.retryStart()"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else if (store.assessment(); as a) {
+  <div coreLiveRegion="assertive">
+    @if (store.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+
+  <form
+    #formEl
+    id="assessment-form"
+    [formGroup]="store.form"
+    novalidate
+    (ngSubmit)="store.saveDraft()"
+  >
+    <div id="assessment-missing" tabindex="-1">
+      @if (store.missing().length > 0) {
+        <core-alert
+          tone="danger"
+          [title]="'nongNghiep.controlAssessments.error.missingTitle' | translate"
+        >
+          <ul>
+            @for (m of store.missing(); track m.questionId) {
+              <li>
+                <button
+                  coreButton
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  (click)="focusQuestion(m.questionId)"
+                >
+                  {{
+                    'nongNghiep.controlAssessments.error.missingItem' | translate: { n: m.number }
+                  }}
+                </button>
+              </li>
+            }
+          </ul>
+        </core-alert>
+      }
+    </div>
+
+    <core-object-page navigation="anchors">
+      <div coreObjectPageHeader class="assessment-header">
+        <span
+          >{{ 'nongNghiep.controlAssessments.form.plan' | translate }}:
+          {{ a.controlPlanName }}</span
+        >
+        <span
+          >{{ 'nongNghiep.controlAssessments.form.passThreshold' | translate }}:
+          {{ a.passThreshold }}%</span
+        >
+        <span role="status">{{
+          'nongNghiep.controlAssessments.form.progressValue'
+            | translate: { answered: store.answered(), total: store.total() }
+        }}</span>
+      </div>
+
+      @for (g of a.groups; track g.groupId; let gi = $index) {
+        <core-object-page-section [id]="'assessment-group-' + g.groupId" [title]="g.name">
+          <div class="assessment-group" formGroupName="answers">
+            @for (q of g.questions; track q.questionId; let qi = $index) {
+              @if (store.group(q.questionId); as group) {
+                <app-assessment-question
+                  [question]="q"
+                  [number]="gi + 1 + '.' + (qi + 1)"
+                  [group]="group"
+                  [readonly]="store.readonly()"
+                  [missing]="store.isMissing(q.questionId)"
+                  [completed]="a.status === 'completed'"
+                />
+              }
+            }
+          </div>
+        </core-object-page-section>
+      }
+
+      <core-object-page-section
+        id="assessment-note"
+        [title]="'nongNghiep.controlAssessments.form.section.note' | translate"
+      >
+        <core-form-field
+          counter
+          [readonly]="store.readonly()"
+          [label]="'nongNghiep.controlAssessments.form.note' | translate"
+        >
+          <textarea
+            coreInput
+            id="assessment-note-input"
+            rows="3"
+            [attr.maxlength]="store.noteMax"
+            formControlName="note"
+          ></textarea>
+        </core-form-field>
+      </core-object-page-section>
+
+      @if (a.status === 'completed') {
+        <core-object-page-section
+          id="assessment-result"
+          [title]="'nongNghiep.controlAssessments.result.title' | translate"
+        >
+          <core-card>
+            <core-stat
+              [label]="'nongNghiep.controlAssessments.result.score' | translate"
+              [value]="(a.scorePercent ?? 0) + '%'"
+              icon="accept"
+              [caption]="
+                'nongNghiep.controlAssessments.result.threshold' | translate: { n: a.passThreshold }
+              "
+            />
+            @let groupScores = visibleGroupScores(a);
+            @if (groupScores.length > 0) {
+              <app-assessment-group-scores [scores]="groupScores" />
+            }
+          </core-card>
+        </core-object-page-section>
+      }
+
+      @if (!store.readonly()) {
+        <core-action-bar coreObjectPageFooter>
+          <button coreButton type="button" [disabled]="store.saving()" (click)="back()">
+            {{ 'nongNghiep.controlAssessments.form.back' | translate }}
+          </button>
+          <span class="core-text-subtle" role="status">{{ savedText() }}</span>
+          <button coreButton type="submit" form="assessment-form" [loading]="store.saving()">
+            {{ 'nongNghiep.controlAssessments.form.saveDraft' | translate }}
+          </button>
+          <button
+            coreButton
+            variant="primary"
+            type="button"
+            [disabled]="store.saving()"
+            (click)="askComplete()"
+          >
+            {{ 'nongNghiep.controlAssessments.form.complete' | translate }}
+          </button>
+        </core-action-bar>
+      }
+    </core-object-page>
+  </form>
+}
+
+<app-confirm-action-dialog [store]="confirm" />

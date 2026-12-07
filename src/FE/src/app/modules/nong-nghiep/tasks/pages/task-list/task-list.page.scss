@@ -1,0 +1,33 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex dọc; host của
+// `core-data-grid` tự ăn phần còn lại. Khe giữa PageHeader, dải lọc nhanh và khối lưới do bố cục màn đặt.
+:host {
+  gap: var(--core-space-section-sm);
+}
+
+// Dải lọc nhanh: Segmented và Tabs một hàng, xuống dòng khi hẹp; dưới `$bp-md` xếp dọc (spec màn 57, *Responsive*).
+.task-list__quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-lg);
+}
+
+.task-list__tabs {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
+}
+
+// Liên kết ở ô tên mở hộp xem: nút trông như liên kết (màu link của DESIGN.md).
+.task-list__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: var(--core-color-text-link);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

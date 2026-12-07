@@ -19,6 +19,7 @@ verified: chua-doi-chieu
 | Hướng dẫn giới hạn | Hai khoá riêng `chung.nhapTep.luatDungLuong`, `chung.nhapTep.luatSoDong` (`import-dialog-loi.ts`, chuỗi `luatDungLuong: 'chung.nhapTep.luatDungLuong',`), thay khoá gộp `luatGioiHan` của bản spec đầu — mục *Khoá i18n* đã theo | — |
 | Harness | `import-dialog.harness.ts`, chuỗi `export class ImportDialogHarness` | — |
 | Nhãn cột trong câu lỗi; viền ô Tệp | `frontend-expert` đang sửa hai lỗi nhỏ (2026-11-18); chưa đối chiếu | Theo mục *Luồng trong hộp* và *Kích thước* của spec |
+| Chuyển động (🚧 đã chốt 2026-11-26, đang thi công — [ADR-0173](../../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md), chỉ trên nhánh dự án) | Khung là `Dialog`, chuyển động hôm nay của `Dialog` — [`Dialog.md`](./Dialog.md) bảng đầu tệp, hàng *Chuyển động, nền che* | Mở, đóng theo [`Dialog.md`](./Dialog.md) mục *Chuyển động*; hộp này không thêm nhịp riêng |
 
 Mục không có tên trong bảng thì chưa ai đối chiếu với mã.
 
@@ -151,17 +152,17 @@ Checklist [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-c
 
 | Khoá | Câu | Dùng ở |
 | --- | --- | --- |
-| `chung.nhapTep.tieuDe` | *Chờ duyệt:* Nhập từ tệp | Tiêu đề mặc định |
-| `chung.nhapTep.nhanTep` | *Chờ duyệt:* Tệp | Nhãn ô |
-| `chung.nhapTep.luatDuoi` · `.luatDungLuong` · `.luatSoDong` | *Chờ duyệt:* Nhận tệp {{duoi}}. · *Chờ duyệt:* Tối đa {{dungLuong}}. · *Chờ duyệt:* Tối đa {{soDong}} dòng. | Hướng dẫn của ô; `duoi` nối bằng hàm danh sách của `Format` |
-| `chung.nhapTep.keoTha` · `.chonTep` | *Chờ duyệt:* Kéo tệp vào đây, hoặc · *Chờ duyệt:* Chọn tệp… | Vùng thả |
-| `chung.nhapTep.daChon` · `.boTep` | *Chờ duyệt:* Đã chọn tệp {{ten}}. · *Chờ duyệt:* Bỏ tệp {{ten}} | Vùng `aria-live` · `aria-label` nút bỏ |
-| `chung.nhapTep.taiMau` | *Chờ duyệt:* Tải tệp mẫu | Nút ở chân |
-| `chung.nhapTep.nhap` · `.dangXuLy` | *Chờ duyệt:* Nhập · *Chờ duyệt:* Đang xử lý | Nút chính; chữ lúc đang nhập (phiên chính chọn, chờ duyệt) |
-| `chung.nhapTep.chuaChonTep` | *Chờ duyệt:* Chọn một tệp trước. | Lý do Nhập vô hiệu |
-| `chung.nhapTep.saiDuoi` | *Chờ duyệt:* Chỉ nhận tệp {{duoi}}. | Lỗi đuôi |
-| `chung.nhapTep.loiTaiMau` | *Chờ duyệt:* Không tải được tệp mẫu. Thử lại sau. | Lỗi tải mẫu không có mã |
-| `chung.nhapTep.matTheoDoi` | *Chờ duyệt:* Mất kết nối với việc nhập. Việc có thể vẫn đang chạy trên máy chủ. | Lỗi mất theo dõi |
+| `chung.nhapTep.tieuDe` | Nhập từ tệp | Tiêu đề mặc định |
+| `chung.nhapTep.nhanTep` | Tệp | Nhãn ô |
+| `chung.nhapTep.luatDuoi` · `.luatDungLuong` · `.luatSoDong` | Nhận tệp {{duoi}}. · Tối đa {{dungLuong}}. · Tối đa {{soDong}} dòng. | Hướng dẫn của ô; `duoi` nối bằng hàm danh sách của `Format` |
+| `chung.nhapTep.keoTha` · `.chonTep` | Kéo tệp vào đây, hoặc · Chọn tệp… | Vùng thả |
+| `chung.nhapTep.daChon` · `.boTep` | Đã chọn tệp {{ten}}. · Bỏ tệp {{ten}} | Vùng `aria-live` · `aria-label` nút bỏ |
+| `chung.nhapTep.taiMau` | Tải tệp mẫu | Nút ở chân |
+| `chung.nhapTep.nhap` · `.dangXuLy` | Nhập · Đang xử lý | Nút chính; chữ lúc đang nhập (phiên chính chọn, chờ duyệt) |
+| `chung.nhapTep.chuaChonTep` | Chọn một tệp trước. | Lý do Nhập vô hiệu |
+| `chung.nhapTep.saiDuoi` | Chỉ nhận tệp {{duoi}}. | Lỗi đuôi |
+| `chung.nhapTep.loiTaiMau` | Không tải được tệp mẫu. Thử lại sau. | Lỗi tải mẫu không có mã |
+| `chung.nhapTep.matTheoDoi` | Mất kết nối với việc nhập. Việc có thể vẫn đang chạy trên máy chủ. | Lỗi mất theo dõi |
 | `chung.huy` | Huỷ (có sẵn) | Nút Huỷ |
 
 Lỗi có mã dùng câu ở nhánh `loi.*`; câu `COLUMNS_MISMATCH` theo khối tuỳ chọn ở [`../../wiki-core/fe/08-i18n.md`](../../wiki-core/fe/08-i18n.md) §5.1. Câu toast kết quả ở [`Toolbar.md`](./Toolbar.md).
@@ -189,7 +190,7 @@ Chuẩn đo: `sheets`, `progress-indicators`, `feedback` đã dịch ([`../DESIG
 | Lỗi hiện, mất | Không, với lỗi một dòng | Dòng lỗi giữ chỗ của `FormField`; lỗi nhiều dòng giãn hộp như `Dialog` |
 | Nhập → *Đang xử lý* | Không | Nút giữ bề rộng nhãn dài hơn |
 
-Hiệu năng: không `backdrop-filter`; bóng của `Dialog`; đổi viền vùng thả tức thì. Hỏi tiến độ là việc của luồng nhập, ngừng khi hộp đóng.
+Hiệu năng: không `backdrop-filter`; bóng của `Dialog`; đổi viền vùng thả tức thì. Mở, đóng mang chuyển động của khung `Dialog` ([`Dialog.md`](./Dialog.md) mục *Chuyển động*), không nhịp riêng; nút trong hộp theo [`Button.md`](./Button.md). Hỏi tiến độ là việc của luồng nhập, ngừng khi hộp đóng.
 
 ## Do / Don't
 
@@ -204,5 +205,5 @@ Hiệu năng: không `backdrop-filter`; bóng của `Dialog`; đổi viền vùn
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Duyệt các câu `*Chờ duyệt:*` — gồm *Đang xử lý*. Tìm bằng `grep -n '\*Chờ duyệt:\*' docs/Design/Components/ImportDialog.md` | Người dùng |
-| 2 | Tệp lớn giữ hộp không đóng được tới khi xong (ngoại lệ 1). Có cần trần thời gian chờ, hay chỉ báo xác định cho tệp lớn, khi màn có máy chủ dùng hộp? Hôm nay chỉ module ví dụ dùng, việc chạy vài giây | Người dùng, khi có màn thật có máy chủ |
+| 1 | ~~Duyệt các câu chờ duyệt — gồm *Đang xử lý*~~ **Đã trả lời 2026-12-04 (người dùng): duyệt toàn bộ, tiền tố đã gỡ** | Đã trả lời |
+| 2 | Tệp lớn giữ hộp không đóng được tới khi xong (ngoại lệ 1). Có cần trần thời gian chờ, hay chỉ báo xác định cho tệp lớn, khi màn có máy chủ dùng hộp? Hôm nay chưa màn nào của repo mở hộp (đọc 2026-11-22; lệnh `grep -rln "NhapTepService" src/FE/src/app --include=*.html --include=*.page.ts` không in màn nào) | Người dùng, khi có màn thật có máy chủ |

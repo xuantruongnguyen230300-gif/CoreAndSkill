@@ -256,6 +256,9 @@ src/FE/playwright.config.ts
 # Bộ đo hiệu năng thời gian chạy, máy dev — nới một ngưỡng hay gỡ một phép đo là tắt cổng F82 (ADR-0146); tệp đo ở e2e/ phía trên
 src/FE/playwright.hieu-nang.config.ts
 
+# Phép đo chấp nhận kính, chỉ trên nhánh dự án — đổi chế độ kết xuất hay chế độ có giao diện là đổi điều kiện nghiệm thu của ADR-0171 quyết định 4; tệp đo ở e2e/ phía trên
+src/FE/playwright.do-kinh.config.ts
+
 # Script DDL của schema core — đổi tệp ở đây là đổi tập khoá quyền của Core
 database/scripts/core/
 

@@ -1,0 +1,216 @@
+@let s = store();
+@let c = s.form.controls;
+<div [formGroup]="s.form">
+  <div class="warehouse-config__stack">
+    <h3 class="warehouse-config__group-title">
+      {{ 'nongNghiep.materialWarehouseConfig.numbering.warehouse' | translate }}
+    </h3>
+    <!-- Kho công ty là Kho ảo: mục Mã kho vô hiệu, không ẩn (NSCH-AC-02.7) -->
+    <fieldset class="warehouse-config__fieldset" [disabled]="c.companyWarehouseType.value === 'VIRTUAL'">
+      @if (c.companyWarehouseType.value === 'VIRTUAL') {
+        <p class="warehouse-config__hint">
+          {{ 'nongNghiep.produceWarehouseConfig.codeOnlyPhysical' | translate }}
+        </p>
+      }
+      <core-radio-group
+        orientation="horizontal"
+        id="warehouse-config-code-mode"
+        [label]="'nongNghiep.materialWarehouseConfig.numbering.warehouse' | translate"
+        formControlName="warehouseCodeMode"
+      >
+        <core-radio
+          value="AUTO"
+          [label]="'nongNghiep.materialWarehouseConfig.numbering.auto' | translate"
+        />
+        <core-radio
+          value="MANUAL"
+          [label]="'nongNghiep.materialWarehouseConfig.numbering.manual' | translate"
+        />
+      </core-radio-group>
+      @if (c.warehouseCodeMode.value === 'AUTO') {
+        <core-grid gap="lg">
+          <core-form-field
+            required
+            [coreSpan]="half"
+            [label]="'nongNghiep.materialWarehouseConfig.field.prefix' | translate"
+            [error]="s.errorOf(c.warehouseCodePrefix)"
+          >
+            <input
+              coreInput
+              autocomplete="off"
+              id="warehouse-config-code-prefix"
+              [attr.maxlength]="s.limits.prefix"
+              formControlName="warehouseCodePrefix"
+            />
+          </core-form-field>
+          <core-form-field
+            required
+            [coreSpan]="half"
+            [label]="'nongNghiep.materialWarehouseConfig.field.separator' | translate"
+          >
+            <select
+              coreInput
+              id="warehouse-config-code-separator"
+              formControlName="warehouseCodeSeparator"
+            >
+              @for (sep of separators; track sep.key) {
+                <option [value]="sep.value">
+                  {{ 'nongNghiep.materialWarehouseConfig.separator.' + sep.key | translate }}
+                </option>
+              }
+            </select>
+          </core-form-field>
+          <core-form-field
+            required
+            [coreSpan]="half"
+            [label]="'nongNghiep.materialWarehouseConfig.field.digits' | translate"
+            [error]="s.errorOf(c.warehouseCodeDigits)"
+          >
+            <select coreInput id="warehouse-config-code-digits" formControlName="warehouseCodeDigits">
+              @for (d of digitOptions; track d) {
+                <option [value]="d">{{ d }}</option>
+              }
+            </select>
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.materialWarehouseConfig.field.preview' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="warehouse-config-code-preview"
+              [value]="s.warehouseCodePreview()"
+            />
+          </core-form-field>
+        </core-grid>
+      }
+    </fieldset>
+
+    <h3 class="warehouse-config__group-title">
+      {{ 'nongNghiep.materialWarehouseConfig.numbering.document' | translate }}
+    </h3>
+    <core-checkbox
+      [label]="'nongNghiep.materialWarehouseConfig.reset.label' | translate"
+      formControlName="resetEnabled"
+    />
+    <core-grid gap="lg">
+      <core-form-field
+        required
+        [coreSpan]="third"
+        [label]="'nongNghiep.materialWarehouseConfig.field.separator' | translate"
+      >
+        <select coreInput id="warehouse-config-doc-separator" formControlName="separator">
+          @for (sep of separators; track sep.key) {
+            <option [value]="sep.value">
+              {{ 'nongNghiep.materialWarehouseConfig.separator.' + sep.key | translate }}
+            </option>
+          }
+        </select>
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="third"
+        [label]="'nongNghiep.materialWarehouseConfig.field.digits' | translate"
+        [error]="s.errorOf(c.digits)"
+      >
+        <select coreInput id="warehouse-config-doc-digits" formControlName="digits">
+          @for (d of digitOptions; track d) {
+            <option [value]="d">{{ d }}</option>
+          }
+        </select>
+      </core-form-field>
+      @if (c.resetEnabled.value) {
+        <core-radio-group
+          orientation="horizontal"
+          required
+          [coreSpan]="third"
+          [label]="'nongNghiep.materialWarehouseConfig.field.cycle' | translate"
+          formControlName="resetPeriod"
+        >
+          <core-radio
+            value="MONTH"
+            [label]="'nongNghiep.materialWarehouseConfig.reset.cycle.month' | translate"
+          />
+          <core-radio
+            value="YEAR"
+            [label]="'nongNghiep.materialWarehouseConfig.reset.cycle.year' | translate"
+          />
+        </core-radio-group>
+        <core-form-field
+          required
+          [coreSpan]="third"
+          [label]="'nongNghiep.materialWarehouseConfig.field.cycleSeparator' | translate"
+        >
+          <select coreInput id="warehouse-config-cycle-separator" formControlName="cycleSeparator">
+            @for (sep of separators; track sep.key) {
+              <option [value]="sep.value">
+                {{ 'nongNghiep.materialWarehouseConfig.separator.' + sep.key | translate }}
+              </option>
+            }
+          </select>
+        </core-form-field>
+        <core-radio-group
+          orientation="horizontal"
+          required
+          [coreSpan]="third"
+          [label]="'nongNghiep.materialWarehouseConfig.field.yearFormat' | translate"
+          formControlName="yearFormat"
+        >
+          <core-radio
+            value="yyyy"
+            [label]="'nongNghiep.materialWarehouseConfig.reset.yearFormat.long' | translate"
+          />
+          <core-radio
+            value="yy"
+            [label]="'nongNghiep.materialWarehouseConfig.reset.yearFormat.short' | translate"
+          />
+        </core-radio-group>
+      }
+    </core-grid>
+
+    <!-- Bốn dòng cố định (không thêm, không xoá): tên · tiền tố · xem trước -->
+    <div class="warehouse-config__stack" [formGroup]="c.prefixes">
+      @for (type of docTypes; track type) {
+        <div class="warehouse-config__doc-row">
+          <p class="warehouse-config__doc-name">
+            <span class="core-visually-hidden"
+              >{{ 'nongNghiep.materialWarehouseConfig.docType.displayName' | translate }}: </span
+            >{{ docName(type) }}
+          </p>
+          <core-form-field
+            required
+            [label]="
+              ('nongNghiep.materialWarehouseConfig.field.prefix' | translate) + ' — ' + docName(type)
+            "
+            [error]="s.errorOf(c.prefixes.controls[type])"
+          >
+            <input
+              coreInput
+              autocomplete="off"
+              [id]="'warehouse-config-prefix-' + type"
+              [attr.maxlength]="s.limits.prefix"
+              [formControlName]="type"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [label]="
+              ('nongNghiep.materialWarehouseConfig.field.preview' | translate) + ' — ' + docName(type)
+            "
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              [id]="'warehouse-config-preview-' + type"
+              [value]="s.docPreviews()[type]"
+            />
+          </core-form-field>
+        </div>
+      }
+    </div>
+  </div>
+</div>

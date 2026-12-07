@@ -1,0 +1,21 @@
+.process-library__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  margin-block-start: var(--core-space-section-sm);
+}
+
+.process-library__heading {
+  margin: 0;
+}
+
+.process-library__hint {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+// Cây xem trước cuộn trong khối của nó, không kéo cao hộp.
+.process-library__tree {
+  max-block-size: 24rem;
+  overflow: auto;
+}

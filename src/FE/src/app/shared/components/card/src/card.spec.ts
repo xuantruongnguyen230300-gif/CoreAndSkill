@@ -8,7 +8,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CoreCard, CoreCardState, CoreStat } from './card';
 
 // Chữ mặc định của thẻ và chỉ số đi qua khoá `chung.card.*`, `chung.stat.*` (luật F8).
@@ -145,6 +145,166 @@ describe('CoreStat', () => {
     expect(delta.dataset['tone']).toBe('positive');
     expect(delta.querySelector('.core-visually-hidden')!.textContent).toBe('Giảm');
     expect(delta.textContent).toContain('0,4 điểm');
+  });
+});
+
+@Component({
+  imports: [CoreStat],
+  template: `
+    <core-stat
+      id="rut-gon"
+      label="Đã thu"
+      value="204,6"
+      unit="triệu ₫"
+      fullValue="204.612.345 đồng"
+    />
+    <core-stat id="thuong" label="Còn nợ" value="40.000" unit="₫" />
+    <core-stat id="chi-chu-thich" label="Học sinh đang học" value="100" caption="Số hiện tại" />
+  `,
+})
+class StatFullValueHost {}
+
+describe('CoreStat — fullValue (Card.md, input fullValue)', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(StatFullValueHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    return {
+      rutGon: root.querySelector<HTMLElement>('#rut-gon')!,
+      thuong: root.querySelector<HTMLElement>('#thuong')!,
+      chiChuThich: root.querySelector<HTMLElement>('#chi-chu-thich')!,
+    };
+  }
+
+  it('có fullValue: số rút gọn nhìn thấy là aria-hidden, chữ ẩn mang số đủ — trình đọc màn hình nghe số đủ (TC-AC-01.10)', () => {
+    const { rutGon } = setup();
+    const hienThi = rutGon.querySelector<HTMLElement>('.core-stat__figure > [aria-hidden="true"]')!;
+    expect(hienThi.textContent!.replace(/\s+/g, ' ').trim()).toBe('204,6 triệu ₫');
+    expect(
+      rutGon.querySelector('.core-stat__figure > .core-visually-hidden')!.textContent!.trim(),
+    ).toBe('204.612.345 đồng');
+  });
+
+  it('có fullValue: phần giá trị mang lời chú (coreTooltip) là chính số đủ', () => {
+    const { rutGon } = setup();
+    const figure = rutGon.querySelector<HTMLElement>('.core-stat__figure')!;
+    expect(figure.hasAttribute('data-core-tooltip')).toBe(true);
+  });
+
+  it('không fullValue: không lời chú, không chữ ẩn, giá trị đọc như cũ (TC-AC-01.11)', () => {
+    const { thuong } = setup();
+    expect(thuong.querySelector('.core-stat__figure')).toBeNull();
+    expect(thuong.querySelector('.core-stat__value [aria-hidden]')).toBeNull();
+    expect(
+      thuong.querySelector('.core-stat__value')!.textContent!.replace(/\s+/g, ' ').trim(),
+    ).toBe('40.000 ₫');
+  });
+
+  it('caption đứng một mình khi không có delta: chú thích dưới số, không icon xu hướng (TC-AC-01.6)', () => {
+    const { chiChuThich } = setup();
+    const dong = chiChuThich.querySelector<HTMLElement>('.core-stat__delta')!;
+    expect(dong.querySelector('.core-stat__caption')!.textContent).toBe('Số hiện tại');
+    expect(dong.querySelector('core-icon')).toBeNull();
+    expect(dong.hasAttribute('data-tone')).toBe(false);
+  });
+
+  it('không delta, không caption: không dòng nào dưới số', () => {
+    const { thuong } = setup();
+    expect(thuong.querySelector('.core-stat__delta')).toBeNull();
+  });
+});
+
+/**
+ * Chín tông ô biểu tượng của `core-stat` (Card.md bảng *Tông ô biểu tượng*, ADR-0170) và tông của dải nền: tên token ngữ nghĩa
+ * của đầu dải ô icon, cuối dải ô icon, đầu dải nền thẻ, cuối dải nền thẻ.
+ */
+const TONG_O_BIEU_TUONG: readonly (readonly [string, string, string, string, string])[] = [
+  'brand',
+  'accent',
+  'cat-1',
+  'cat-2',
+  'cat-3',
+  'cat-4',
+  'cat-5',
+  'cat-6',
+  'danger',
+].map(
+  (t) =>
+    [
+      t,
+      `--core-color-bg-stat-icon-${t}`,
+      `--core-color-bg-stat-icon-${t}-end`,
+      `--core-color-bg-stat-${t}`,
+      `--core-color-bg-stat-${t}-end`,
+    ] as const,
+);
+
+/** Màu đã tính của một cặp token, để so với dải `linear-gradient(…)` đã tính của component. */
+function mauCapDau(dau: string, cuoi: string): readonly [string, string] {
+  return [giaTriToken('backgroundColor', dau), giaTriToken('backgroundColor', cuoi)];
+}
+
+@Component({
+  imports: [CoreStat],
+  template: `
+    <core-stat label="Mặc định" value="1" icon="alert" />
+    <core-stat label="Accent" value="2" icon="alert" iconTone="accent" />
+    <core-stat label="Cat 1" value="3" icon="alert" iconTone="cat-1" />
+    <core-stat label="Cat 2" value="3" icon="alert" iconTone="cat-2" />
+    <core-stat label="Cat 3" value="3" icon="alert" iconTone="cat-3" />
+    <core-stat label="Cat 4" value="3" icon="alert" iconTone="cat-4" />
+    <core-stat label="Cat 5" value="3" icon="alert" iconTone="cat-5" />
+    <core-stat label="Cat 6" value="3" icon="alert" iconTone="cat-6" />
+    <core-stat label="Danger" value="4" icon="alert" iconTone="danger" />
+    <core-stat label="Không icon" value="5" iconTone="accent" />
+  `,
+})
+class StatToneHost {}
+
+describe('CoreStat — iconTone (Card.md, ADR-0170)', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(StatToneHost);
+    fixture.detectChanges();
+    return [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('core-stat')];
+  }
+
+  it('defaults to brand when iconTone is not given, and reflects every tone to data-icon-tone', () => {
+    const stats = setup();
+    expect(stats.slice(0, 9).map((e) => e.dataset['iconTone'])).toEqual(
+      TONG_O_BIEU_TUONG.map(([tong]) => tong),
+    );
+  });
+
+  for (const [tong, dau, cuoi] of TONG_O_BIEU_TUONG) {
+    it(`tone ${tong}: icon circle is a gradient from ${dau} to ${cuoi}, icon colour --core-color-icon-on-tone`, () => {
+      const stats = setup();
+      const e = stats[TONG_O_BIEU_TUONG.findIndex(([t]) => t === tong)];
+      const o = getComputedStyle(e.querySelector('.core-stat__icon')!);
+      const [mauDau, mauCuoi] = mauCapDau(dau, cuoi);
+      expect(o.backgroundImage).toContain('linear-gradient');
+      expect(o.backgroundImage).toContain(mauDau);
+      expect(o.backgroundImage).toContain(mauCuoi);
+      expect(o.color).toBe(giaTriToken('color', '--core-color-icon-on-tone'));
+    });
+  }
+
+  it('the icon circles draw as many different gradients as the tokens give (a tone that falls back to brand would repeat)', () => {
+    const ve = setup()
+      .slice(0, 9)
+      .map((e) => getComputedStyle(e.querySelector('.core-stat__icon')!).backgroundImage);
+    const mong = TONG_O_BIEU_TUONG.map(([, d, c]) => mauCapDau(d, c).join('|'));
+    expect(new Set(mong).size).toBeGreaterThan(1);
+    expect(new Set(ve).size).toBe(new Set(mong).size);
+  });
+
+  it('the icon circle is round, `--core-radius-pill`', () => {
+    const o = getComputedStyle(setup()[0].querySelector('.core-stat__icon')!);
+    expect(o.borderTopLeftRadius).toBe(giaTriToken('borderTopLeftRadius', '--core-radius-pill'));
+  });
+
+  it('without icon there is no icon circle, whatever the tone', () => {
+    const stats = setup();
+    expect(stats[9].querySelector('.core-stat__icon')).toBeNull();
   });
 });
 
@@ -494,6 +654,23 @@ class GiuChoHost {
   readonly state = signal<CoreCardState>('ready');
 }
 
+/** Chín thẻ số liệu đúng khuôn Card.md: `core-card` không `title`, thân chỉ một `core-stat`, mỗi tông một thẻ. */
+@Component({
+  imports: [CoreCard, CoreStat],
+  template: `
+    <core-card><core-stat value="1" icon="alert" /></core-card>
+    <core-card><core-stat value="2" icon="alert" iconTone="accent" /></core-card>
+    <core-card><core-stat value="3" icon="alert" iconTone="cat-1" /></core-card>
+    <core-card><core-stat value="3" icon="alert" iconTone="cat-2" /></core-card>
+    <core-card><core-stat value="3" icon="alert" iconTone="cat-3" /></core-card>
+    <core-card><core-stat value="3" icon="alert" iconTone="cat-4" /></core-card>
+    <core-card><core-stat value="3" icon="alert" iconTone="cat-5" /></core-card>
+    <core-card><core-stat value="3" icon="alert" iconTone="cat-6" /></core-card>
+    <core-card><core-stat value="4" icon="alert" iconTone="danger" /></core-card>
+  `,
+})
+class TheSoLieuHost {}
+
 describe('CoreCard — hình thức và giữ chỗ theo state', () => {
   async function dung() {
     const fixture = TestBed.createComponent(GiuChoHost);
@@ -503,7 +680,7 @@ describe('CoreCard — hình thức và giữ chỗ theo state', () => {
     return { fixture, card };
   }
 
-  it('không viền, bóng --core-elevation-card, bo --core-radius-container, nền --core-color-bg-surface', async () => {
+  it('thẻ thường: không viền, bóng --core-elevation-card, bo --core-radius-container, nền trong mờ có làm mờ', async () => {
     const { card } = await dung();
     const cs = getComputedStyle(card);
     expect(cs.borderTopWidth).toBe('0px');
@@ -511,8 +688,42 @@ describe('CoreCard — hình thức và giữ chỗ theo state', () => {
     expect(cs.borderTopLeftRadius).toBe(
       giaTriToken('borderTopLeftRadius', '--core-radius-container'),
     );
-    expect(cs.backgroundColor).toBe(giaTriToken('backgroundColor', '--core-color-bg-surface'));
-    expect(cs.backdropFilter).toBe('none');
+    expect(cs.backgroundColor).toBe(
+      giaTriToken('backgroundColor', '--core-color-bg-surface-translucent'),
+    );
+    expect(cs.backdropFilter).not.toBe('none');
+    expect(cs.backdropFilter).toContain('blur(');
+  });
+
+  it('kính chỉ ở phần tử chủ: đầu thẻ, thân không có backdrop-filter riêng', async () => {
+    const { card } = await dung();
+    for (const con of card.querySelectorAll<HTMLElement>('.core-card__header, .core-card__body')) {
+      expect(getComputedStyle(con).backdropFilter).toBe('none');
+    }
+  });
+
+  it('thẻ số liệu (không tiêu đề, thân chỉ một core-stat): không làm mờ, nền dải chuyển sắc đặc theo tông', () => {
+    const fixture = TestBed.createComponent(TheSoLieuHost);
+    fixture.detectChanges();
+    const cacThe = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('core-card'),
+    ];
+    for (const [i, [tong, , , dau, cuoi]] of TONG_O_BIEU_TUONG.entries()) {
+      const cs = getComputedStyle(cacThe[i]);
+      const [mauDau, mauCuoi] = mauCapDau(dau, cuoi);
+      expect(cs.backdropFilter, `tông ${tong}`).toBe('none');
+      expect(cs.backgroundImage, `tông ${tong}`).toContain('linear-gradient');
+      expect(cs.backgroundImage, `tông ${tong}`).toContain(mauDau);
+      expect(cs.backgroundImage, `tông ${tong}`).toContain(mauCuoi);
+    }
+  });
+
+  it('thẻ có tiêu đề chứa core-stat (coreCardKpi) là thẻ thường — vẫn mờ, không dải chuyển sắc', async () => {
+    const { card } = await dung();
+    expect(card.querySelector('core-stat')).not.toBeNull();
+    const cs = getComputedStyle(card);
+    expect(cs.backdropFilter).not.toBe('none');
+    expect(cs.backgroundImage).toBe('none');
   });
 
   it('padding="lg" dùng --core-space-inset-xl cho thân', async () => {
@@ -532,5 +743,117 @@ describe('CoreCard — hình thức và giữ chỗ theo state', () => {
       await fixture.whenStable();
       expect(cao(), `state=${s}`).toBeCloseTo(ready, 1);
     }
+  });
+});
+
+/**
+ * Mờ chéo skeleton → nội dung của thẻ (DESIGN.md §7 hàng *Skeleton → nội dung*, vai `skeleton-crossfade`; ADR-0173): thân
+ * mờ vào cùng lúc khối trạng thái mờ ra, khối đó rời luồng tại chỗ nên thẻ không đổi cao. `animate.leave` tắt sẵn trong
+ * TestBed nên bật `animationsEnabled` để hàm chiều ra của Core chạy thật. Đo thời gian bằng đồng hồ thật như các ca
+ * `loading` ở trên (ngưỡng trễ 1000 ms, giữ tối thiểu 500 ms của `coreDeferredLoading`).
+ */
+describe('CoreCard — mờ chéo skeleton → nội dung', () => {
+  beforeEach(() => TestBed.configureTestingModule({ animationsEnabled: true }));
+
+  const nghi = (ms: number): Promise<void> => new Promise((xong) => setTimeout(xong, ms));
+
+  async function dung() {
+    const fixture = TestBed.createComponent(GiuChoHost);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const card = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#giu-cho')!;
+    const body = () => card.querySelector<HTMLElement>('.core-card__body')!;
+    return { fixture, card, body, host: fixture.componentInstance };
+  }
+
+  /** Cho thẻ vào `loading` tới lúc thanh giữ chỗ đã hiện trên màn (sau ngưỡng 1000 ms). */
+  async function denLucCoThanh(fixture: { whenStable(): Promise<unknown> }, host: GiuChoHost) {
+    host.state.set('loading');
+    await fixture.whenStable();
+    await nghi(1050);
+    await fixture.whenStable();
+  }
+
+  it('lần dựng đầu (không qua loading): không dấu mờ chéo, không khối trạng thái', async () => {
+    const { card, fixture } = await dung();
+    expect(card.hasAttribute('data-crossfade')).toBe(false);
+    expect(card.querySelector('.core-card__state')).toBeNull();
+    fixture.nativeElement.remove();
+  });
+
+  // Đã sửa (2026-11-26): chú thích của `vuaTaiXong` ở card.ts nói loading ngắn hơn ngưỡng
+  // (chưa vẽ thanh nào) thì KHÔNG mờ chéo, nhưng nó đọc `view()` — mà `view()` trả `state()` ('loading') suốt quãng trễ vì
+  // `showSkeleton()` còn false. Nên loading → ready dưới 1000 ms vẫn bật `data-crossfade` và thân (đang hidden) mờ vào từ 0
+  // dù không có thanh nào mờ ra. Mong đợi theo chú thích: dấu chỉ bật khi thanh đã hiện.
+  it('đối chứng: loading ngắn hơn ngưỡng 1000 ms (chưa vẽ thanh nào) rồi ready — KHÔNG mờ chéo', async () => {
+    const { card, fixture, host } = await dung();
+    host.state.set('loading');
+    await fixture.whenStable();
+    host.state.set('ready');
+    await fixture.whenStable();
+    await nghi(1050);
+    await fixture.whenStable();
+    expect(card.hasAttribute('data-crossfade')).toBe(false);
+    fixture.nativeElement.remove();
+  });
+
+  it('đã vẽ thanh giữ chỗ rồi ready: dấu mờ chéo bật; thân mờ vào, khối trạng thái ra chồng lên (inert, rời luồng) — thẻ không đổi cao', async () => {
+    const { card, body, fixture, host } = await dung();
+    await denLucCoThanh(fixture, host);
+    const khoi = card.querySelector<HTMLElement>('.core-card__state')!;
+    expect(khoi).not.toBeNull();
+    const caoKhiTai = card.getBoundingClientRect().height;
+
+    host.state.set('ready');
+    await fixture.whenStable();
+    // `coreDeferredLoading` giữ thanh tối thiểu 500 ms: đợi tới lúc view đổi sang ready.
+    await nghi(520);
+    await fixture.whenStable();
+
+    expect(card.hasAttribute('data-crossfade')).toBe(true);
+    expect(body().hidden).toBe(false);
+    expect(khoi.isConnected, 'khối trạng thái còn tới hết mờ ra').toBe(true);
+    expect(khoi.hasAttribute('inert')).toBe(true);
+    expect(khoi.hasAttribute('data-ra')).toBe(true);
+    const cs = getComputedStyle(khoi);
+    expect(cs.position).toBe('absolute');
+    expect(cs.pointerEvents).toBe('none');
+    expect(khoi.style.getPropertyValue('--_ra-tren')).not.toBe('');
+    expect(khoi.style.getPropertyValue('--_ra-rong')).not.toBe('');
+    expect(card.getBoundingClientRect().height).toBeCloseTo(caoKhiTai, 0);
+    const vao = body()
+      .getAnimations()
+      .find((a) => (a as CSSAnimation).animationName?.endsWith('noi-dung-vao'));
+    expect(vao, 'thân chạy keyframe mờ vào').toBeDefined();
+    await Promise.allSettled(khoi.getAnimations().map((a) => a.finished));
+    await nghi(0);
+    expect(khoi.isConnected).toBe(false);
+    fixture.nativeElement.remove();
+  });
+
+  it('dấu mờ chéo gỡ khi view rời ready (loading lại): lần tải sau không mang dấu cũ', async () => {
+    const { card, fixture, host } = await dung();
+    await denLucCoThanh(fixture, host);
+    host.state.set('ready');
+    await fixture.whenStable();
+    await nghi(520);
+    await fixture.whenStable();
+    expect(card.hasAttribute('data-crossfade')).toBe(true);
+
+    host.state.set('loading');
+    await fixture.whenStable();
+    expect(card.hasAttribute('data-crossfade')).toBe(false);
+    fixture.nativeElement.remove();
+  });
+
+  it('đối chứng: chuyển từ empty sang ready không phải mờ chéo skeleton', async () => {
+    const { card, fixture, host } = await dung();
+    host.state.set('empty');
+    await fixture.whenStable();
+    host.state.set('ready');
+    await fixture.whenStable();
+    expect(card.hasAttribute('data-crossfade')).toBe(false);
+    fixture.nativeElement.remove();
   });
 });

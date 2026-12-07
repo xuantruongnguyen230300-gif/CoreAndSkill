@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.warehouse-config__body {
+  position: relative;
+}
+
+.warehouse-config__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-lg);
+}
+
+.warehouse-config__group-title {
+  margin: 0;
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  color: var(--core-color-text-strong);
+}
+
+.warehouse-config__hint {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.warehouse-config__doc-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--core-space-gap-lg);
+  align-items: end;
+}
+
+.warehouse-config__doc-name {
+  margin: 0;
+  color: var(--core-color-text-default);
+}

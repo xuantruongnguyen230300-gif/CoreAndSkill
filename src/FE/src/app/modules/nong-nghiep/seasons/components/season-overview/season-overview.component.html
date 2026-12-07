@@ -1,0 +1,129 @@
+@let s = season();
+<core-grid columns="auto" minItem="lg" gap="md">
+  <core-card [title]="'nongNghiep.seasons.detail.card.general' | translate">
+    <dl coreDescriptions columns="auto">
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.group' | translate">
+        {{ s.productionGroupName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.field' | translate">
+        {{ 'nongNghiep.chung.linhVuc.' + s.field | translate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.cropSpecies' | translate">
+        {{ s.cropSpeciesName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.variety' | translate">
+        {{ s.cropVarietyName | coreText }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.region' | translate">
+        {{ s.provinceName | coreText }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.seasonType' | translate">
+        {{
+          s.seasonType
+            ? ('nongNghiep.seasons.seasonType.' + s.seasonType | translate)
+            : ('' | coreText)
+        }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.mainProduct' | translate">
+        {{ s.mainProductName | coreText }}
+      </div>
+    </dl>
+  </core-card>
+
+  <core-card [title]="'nongNghiep.seasons.detail.card.process' | translate">
+    <dl coreDescriptions columns="auto">
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.process' | translate">
+        @if (processLink(); as link) {
+          <a class="season-overview__link" [routerLink]="link">{{ s.processName }}</a>
+        } @else {
+          {{ s.processName }}
+        }
+        <span class="season-overview__muted"> · {{ processVersionText(s) }}</span>
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.standard' | translate">
+        {{ standardKey(s.standard) | translate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.regulation' | translate">
+        {{ s.regulationName | coreText }}
+      </div>
+    </dl>
+  </core-card>
+
+  <core-card [title]="'nongNghiep.seasons.detail.card.time' | translate">
+    <dl coreDescriptions columns="auto">
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.startDate' | translate">
+        {{ date(s.startDate) }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.expectedEnd' | translate">
+        {{ date(s.expectedEndDate) }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.harvestRange' | translate">
+        {{ harvestText(s) }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.seasons.form.field.launchDeadline' | translate">
+        {{ date(s.lastLaunchDate) }}
+      </div>
+      <div
+        coreDescription
+        full
+        multiline
+        [label]="'nongNghiep.seasons.form.field.note' | translate"
+      >
+        {{ s.note | coreText }}
+      </div>
+    </dl>
+  </core-card>
+
+  <core-card [title]="'nongNghiep.seasons.detail.card.history' | translate">
+    <core-timeline>
+      @for (h of s.history; track $index) {
+        <core-timeline-item
+          [icon]="historyIcon(h.status)"
+          [tone]="
+            h.status === 'cancelled' ? 'danger' : h.status === 'running' ? 'success' : 'neutral'
+          "
+          [title]="historyTitle(h.status, h.reason)"
+          [time]="h.at | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' }"
+        />
+      }
+    </core-timeline>
+  </core-card>
+
+  @if (hasRelated()) {
+    <core-card [title]="'nongNghiep.seasons.detail.card.related' | translate">
+      <ul class="season-overview__links">
+        @if (related().productionPlan; as link) {
+          <li>
+            <a class="season-overview__link" [routerLink]="link">{{
+              'nongNghiep.seasons.detail.related.productionPlan' | translate
+            }}</a>
+          </li>
+        }
+        @if (related().costPlan; as link) {
+          <li>
+            <a class="season-overview__link" [routerLink]="link">{{
+              'nongNghiep.seasons.detail.related.costPlan' | translate
+            }}</a>
+          </li>
+        }
+      </ul>
+    </core-card>
+  }
+
+  <core-card [coreSpan]="'full'" [title]="'nongNghiep.chung.heThong.tieuDe' | translate">
+    <dl coreDescriptions columns="auto">
+      <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+        {{ s.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+        {{ s.createdBy | coreText }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+        {{ s.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+        {{ s.updatedBy | coreText }}
+      </div>
+    </dl>
+  </core-card>
+</core-grid>

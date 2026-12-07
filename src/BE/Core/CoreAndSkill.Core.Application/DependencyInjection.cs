@@ -2,6 +2,7 @@ using System.Reflection;
 using CoreAndSkill.Core.Application.Auth;
 using CoreAndSkill.Core.Application.Common.Behaviors;
 using CoreAndSkill.Core.Application.Common.Cqrs;
+using CoreAndSkill.Core.Application.Export;
 using CoreAndSkill.Core.Application.Files;
 using CoreAndSkill.Core.Application.Import;
 using CoreAndSkill.Core.Application.Jobs;
@@ -64,6 +65,9 @@ public static class DependencyInjection
         services.AddScoped<IJobExecutor, ImportJobExecutor>();
         services.AddScoped<IOutboxEventHandler, JobQueuedOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, JobFinishedOutboxHandler>();
+
+        // Xuất: phần dùng chung của mọi endpoint xuất — đếm, trần, nhật ký, dựng tệp (ADR-0158 quyết định 17). Mọi handler xuất, của Core hay của module, nhận nó qua constructor.
+        services.AddScoped<ExportExecutor>();
 
         // Thông báo: hai kênh, một bộ chọn (12-notifications.md §3.2). TryAdd cho hai hiện thực mặc định
         // để dự án đè bằng của mình — dòng đăng ký của module đứng TRƯỚC AddCore nên nó thắng.

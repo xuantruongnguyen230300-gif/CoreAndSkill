@@ -63,7 +63,7 @@ Khu `/he-thong` (quản trị đơn vị của tài khoản vận hành) gác b�
 | Không lồng sâu quá ba cấp | `/quan-tri/nguoi-dung/:id` là giới hạn |
 | Đoạn URL là **tiếng Việt không dấu**, khớp ngôn ngữ của miền nghiệp vụ | nhất quán với tên thư mục feature |
 
-**Ngoại lệ có tên:** module ví dụ `sample-catalog` — đoạn URL, thư mục và mọi định danh tiếng Anh, như `/sample-catalog/students` ([ADR-0155](../adr/0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md) quyết định 2). Module thật vẫn theo bảng trên.
+**Ngoại lệ có tên, chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`:** module của [ADR-0167](../adr/0167-module-trung-tam-mot-khoa-ba-cach-viet-schema-trung-tam-bang-class-giu-ten-khoa-quyen-trong-migration-dau-fe-goi-http-go-module-vi-du-chua-cho-ngan-hang.md) quyết định 7 — thư mục feature và đoạn URL tiếng Anh theo khoá tài nguyên, đoạn đầu là khoá module. Module thật khác vẫn theo bảng trên.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-routing-guard.md`](../wiki-core/fe/ly-do/fe-routing-guard.md) §1.1
 

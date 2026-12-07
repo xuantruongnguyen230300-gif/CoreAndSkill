@@ -1,0 +1,54 @@
+// Design/Components/Card.md mục *Trạng thái*, dòng `default` — kính mờ của thẻ thường (ADR-0171 quyết định 2, 3, 5), chỉ trên
+// nhánh dự án. Ba khối theo đúng thứ tự, một mixin gọi cuối khối `core-card` của card.scss để thắng nền đặc của nó:
+//   (1) nền đặc `tp.$bg` ngoài mọi `@supports` — ở card.scss: hình khi trình duyệt không làm mờ được, và đích lùi khi đo
+//       cuộn trượt;
+//   (2) trong `@supports` — nền trong mờ và `backdrop-filter` (độ mờ, độ bão hoà đọc thẳng `--core-surface-*`); thẻ bấm được
+//       rê chuột thì đặc lại;
+//   (3) `prefers-reduced-transparency: reduce` — về nền đặc, không làm mờ.
+// Kính CHỈ ở phần tử chủ: không phần tử con nào của thẻ mang `backdrop-filter`. Thẻ số liệu không làm mờ — khối riêng dưới đây
+// đặt `backdrop-filter: none` (nền chuyển sắc ở card.the-so-lieu.scss; nhận ra bằng `:has()` ở _the-so-lieu.scss). Cổng F79 canh khuôn
+// này (`scripts/fe-gate.sh`, section F79): lùi bề mặt về nền đặc = gỡ tệp này và dòng `@include` ở card.scss.
+@use '../token' as tp;
+@use './the-so-lieu' as sl;
+
+@mixin kinh {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    &.core-card {
+      background: tp.$bg-translucent;
+      -webkit-backdrop-filter: blur(var(--core-surface-blur)) saturate(var(--core-surface-saturate));
+      backdrop-filter: blur(var(--core-surface-blur)) saturate(var(--core-surface-saturate));
+    }
+
+    // Thẻ số liệu không làm mờ (ADR-0171 quyết định 2): nền chuyển sắc đặc của nó vẽ ở card.the-so-lieu.scss. Cùng chỗ với kính để lùi kính
+    // chỉ còn là gỡ tệp này và một dòng `@include` — không `backdrop-filter` nào còn lại ngoài thư mục được miễn.
+    &.core-card#{sl.$chon} {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    // Thẻ bấm được: rê chuột thì nền đặc lại (`$bg-hover` ở _trang-thai.scss, selector nặng hơn nền trong mờ) và thôi
+    // làm mờ — nền đặc che hết phía sau, giữ `backdrop-filter` chỉ tốn công.
+    @media (hover: hover) {
+      &.core-card[data-clickable]:hover {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    &.core-card {
+      background: tp.$bg;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  // Chế độ màu cưỡng bức: nền hệ thống, không làm mờ.
+  @media (forced-colors: active) {
+    &.core-card {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

@@ -8,6 +8,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
+import { choChuyenDongXong, laDangRa } from '../../../shared/components/chuyen-dong.testing';
 import { UnsavedChangesDialogComponent } from './unsaved-changes-dialog.component';
 import { UnsavedChangesService } from '../../../core/unsaved-changes/unsaved-changes.service';
 
@@ -77,6 +78,11 @@ describe('UnsavedChangesDialogComponent', () => {
     await veXong();
 
     expect(await cho).toBe(true);
+    // Hộp ra có chiều ra: còn trong DOM, mang inert, tới khi hết hoạt cảnh.
+    expect(hopDangMo()).toBe(true);
+    expect(laDangRa(hop()!.parentElement)).toBe(true);
+    await choChuyenDongXong();
+    await veXong();
     expect(hopDangMo()).toBe(false);
   });
 });

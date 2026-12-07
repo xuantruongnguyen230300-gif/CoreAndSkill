@@ -1,0 +1,82 @@
+@let s = store();
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="md"
+  [title]="'nongNghiep.tasks.form.titleEditDates' | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  @if (s.editing(); as t) {
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription full [label]="'nongNghiep.tasks.detail.field.name' | translate">
+        {{ t.name }}
+      </div>
+      @if (!scoped()) {
+        <div coreDescription [label]="'nongNghiep.tasks.detail.field.household' | translate">
+          {{ t.householdName }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.plot' | translate">
+        {{ t.plotName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.season' | translate">
+        {{ t.seasonName }}
+      </div>
+    </dl>
+  }
+  <form #formEl id="task-dates-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      <core-form-field
+        required
+        [label]="'nongNghiep.tasks.form.field.plannedStart' | translate"
+        [error]="s.errors().plannedStartDate"
+      >
+        <core-date-picker [id]="ids.plannedStartDate" formControlName="plannedStartDate" />
+      </core-form-field>
+      <core-form-field
+        required
+        [label]="'nongNghiep.tasks.form.field.plannedEnd' | translate"
+        [error]="s.errors().plannedEndDate"
+      >
+        <core-date-picker
+          [id]="ids.plannedEndDate"
+          [min]="s.minEnd()"
+          formControlName="plannedEndDate"
+        />
+      </core-form-field>
+    </core-grid>
+  </form>
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="task-dates-form"
+    [loading]="s.saving()"
+    [disabled]="s.stale()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

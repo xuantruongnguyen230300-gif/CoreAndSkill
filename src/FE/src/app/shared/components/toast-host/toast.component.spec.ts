@@ -6,7 +6,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideBenHienLoiGhiLai } from '../../../core/hien-loi/ben-hien-loi.testing';
 import type { ToastDismissReason } from '../../../core/toast/toast.model';
 import { ToastService } from '../../../core/toast/toast.service';
-import { giaTriToken } from '../do-token.testing';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { CoreToastList } from './toast.component';
 import { ToastHarness } from './toast.harness';
 
@@ -290,7 +290,7 @@ describe('CoreToastList', () => {
       expect(dangMo(cacToast()[0])).toBe(true);
     });
 
-    it('hết giờ → mờ ra theo chuyển tiếp opacity --core-motion-duration-normal; mờ xong mới rời, lý do "timeout"', async () => {
+    it('hết giờ → mờ ra và trượt sang phải theo vai toast: thời lượng --core-motion-duration-toast-exit, đường cong --core-motion-ease-toast-exit; mờ xong mới rời, lý do "timeout"', async () => {
       await dungDongHoGia();
       const ref = toast.thanhCong('Đã lưu.');
       const lyDo: ToastDismissReason[] = [];
@@ -302,20 +302,33 @@ describe('CoreToastList', () => {
       const el = cacToast()[0];
       expect(dangMo(el)).toBe(true);
       const cs = getComputedStyle(el);
-      expect(cs.transitionProperty).toBe('opacity');
-      const normal =
-        parseFloat(giaTriToken('transitionDuration', '--core-motion-duration-normal')) * 1000;
-      expect(moRaMs(el)).toBe(normal);
+      expect(cs.transitionProperty).toBe('opacity, transform');
+      const thoiLuong =
+        parseFloat(giaTriToken('transitionDuration', '--core-motion-duration-toast-exit')) * 1000;
+      expect(moRaMs(el)).toBe(thoiLuong);
       expect(cs.transitionTimingFunction).toBe(
-        giaTriToken('transitionTimingFunction', '--core-motion-ease-standard'),
+        `${giaTriToken('transitionTimingFunction', '--core-motion-ease-toast-exit')}, ${giaTriToken('transitionTimingFunction', '--core-motion-ease-toast-exit')}`,
       );
 
-      await chay(normal - 1);
+      await chay(thoiLuong - 1);
       expect(cacToast()).toHaveLength(1);
       await chay(1);
 
       expect(cacToast()).toHaveLength(0);
       expect(lyDo).toStrictEqual(['timeout']);
+    });
+
+    it('chiều ra KHÔNG đọc nhịp chung --core-motion-duration-normal (hai nhịp cùng lái một phần tử là lỗi cũ P1)', async () => {
+      await dungDongHoGia();
+      toast.thanhCong('Đã lưu.');
+      await ve();
+      await chay(4000);
+      const thoiLuong =
+        parseFloat(giaTriToken('transitionDuration', '--core-motion-duration-toast-exit')) * 1000;
+      const chung =
+        parseFloat(giaTriToken('transitionDuration', '--core-motion-duration-normal')) * 1000;
+      expect(thoiLuong, 'hai token phải khác nhau thì ca này mới phân biệt được').not.toBe(chung);
+      expect(moRaMs(cacToast()[0])).toBe(thoiLuong);
     });
 
     it('rê chuột lên toast → đồng hồ dừng; rời ra → đếm TIẾP phần còn lại, không đếm lại từ đầu', async () => {
@@ -416,6 +429,136 @@ describe('CoreToastList', () => {
 
       expect(cacToast()).toHaveLength(0);
       expect(lyDo).toStrictEqual(['dismiss']);
+    });
+  });
+
+  describe('chuyển động vào, ra, dồn chỗ (ADR-0173, vai toast)', () => {
+    /** Tạm dừng hoạt cảnh CSS vào của toast ở thời điểm 0 và đọc kiểu đã tính: khoảng trượt lúc bắt đầu. */
+    function trangThaiLucDauVao(el: HTMLElement) {
+      const vao = el.getAnimations().find((a) => (a as CSSAnimation).animationName?.endsWith('toast-vao'));
+      expect(vao, 'toast chạy keyframe toast-vao').toBeDefined();
+      vao!.pause();
+      vao!.currentTime = 0;
+      const cs = getComputedStyle(el);
+      return { vao: vao!, opacity: cs.opacity, m41: new DOMMatrixReadOnly(cs.transform).m41 };
+    }
+
+    it('vào: trượt NGANG từ bên phải một khoảng bằng token --core-motion-distance-toast, mờ từ 0; thời lượng --core-motion-duration-toast-enter', async () => {
+      await dung();
+      toast.thanhCong('Đã lưu.');
+      TestBed.tick();
+      fixture.detectChanges();
+
+      const { vao, opacity, m41 } = trangThaiLucDauVao(cacToast()[0]);
+
+      expect(opacity).toBe('0');
+      const khoang = parseFloat(giaTriToken('width', '--core-motion-distance-toast'));
+      expect(khoang).toBeGreaterThan(0);
+      expect(m41).toBeCloseTo(khoang, 0);
+      const ms =
+        parseFloat(giaTriToken('transitionDuration', '--core-motion-duration-toast-enter')) * 1000;
+      expect(vao.effect!.getComputedTiming().duration).toBe(ms);
+      vao.finish();
+    });
+
+    it('vào: không trượt dọc (translateY của keyframe vào bằng 0) — trục ngang, không phải lên từ dưới', async () => {
+      await dung();
+      toast.thanhCong('Đã lưu.');
+      TestBed.tick();
+      fixture.detectChanges();
+      const el = cacToast()[0];
+      const { vao } = trangThaiLucDauVao(el);
+      expect(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42).toBeCloseTo(0, 1);
+      vao.finish();
+    });
+
+    it('ra: toast đang ra mang inert, rời luồng bố cục (absolute) và trượt sang phải một khoảng token', async () => {
+      await dung();
+      toast.thanhCong('A.');
+      toast.thanhCong('B.');
+      await ve();
+      await Promise.allSettled(cacToast().flatMap((e) => e.getAnimations().map((a) => a.finished)));
+
+      cacToast()[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await ve();
+
+      const ra = cacToast()[1];
+      expect(dangMo(ra)).toBe(true);
+      expect(ra.hasAttribute('inert')).toBe(true);
+      expect(cacToast()[0].hasAttribute('inert')).toBe(false);
+      const cs = getComputedStyle(ra);
+      expect(cs.position).toBe('absolute');
+      expect(cs.pointerEvents).toBe('none');
+      // Đọc ĐÍCH của hai chuyển tiếp chiều ra từ keyframe của chúng, không đợi chúng chạy xong: hết giờ chuyển tiếp thì chính toast
+      // gỡ phần tử khỏi DOM (hẹn báo rời), nên kiểu đã tính của phần tử khi đó là chuỗi rỗng.
+      const dich = (prop: 'opacity' | 'transform'): string => {
+        const t = ra
+          .getAnimations()
+          .find((x): x is CSSTransition => x instanceof CSSTransition && x.transitionProperty === prop);
+        expect(t, `chuyển tiếp ${prop} của chiều ra`).toBeDefined();
+        return String((t!.effect as KeyframeEffect).getKeyframes().at(-1)![prop]);
+      };
+      expect(dich('opacity')).toBe('0');
+      const khoang = parseFloat(giaTriToken('width', '--core-motion-distance-toast'));
+      expect(new DOMMatrixReadOnly(dich('transform')).m41).toBeCloseTo(khoang, 0);
+    });
+
+    it('đối chứng: toast không bị tắt không mang inert và vẫn trong luồng bố cục', async () => {
+      await dung();
+      toast.thanhCong('A.');
+      await ve();
+      const el = cacToast()[0];
+      expect(el.hasAttribute('inert')).toBe(false);
+      expect(getComputedStyle(el).position).not.toBe('absolute');
+    });
+
+    it('toast đang ra không nhận bấm: bấm lần hai vào nó không làm gì thêm (không báo rời hai lần)', async () => {
+      await dung();
+      const rois: number[] = [];
+      toast.thanhCong('A.').afterDismissed.subscribe(() => rois.push(1));
+      await ve();
+      const el = cacToast()[0];
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await ve();
+      await new Promise((xong) => setTimeout(xong, 600));
+      await ve();
+      expect(rois).toHaveLength(1);
+    });
+
+    it('dồn chỗ: toast mới vào dưới đẩy toast cũ lên — toast cũ chạy FLIP bằng hoạt cảnh transform (không phải chuyển tiếp CSS)', async () => {
+      await dung();
+      toast.thanhCong('Một.');
+      await ve();
+      await Promise.allSettled(cacToast()[0].getAnimations().map((a) => a.finished));
+      const cu = cacToast()[0];
+
+      toast.thanhCong('Hai.');
+      await ve();
+
+      const flip = cu
+        .getAnimations()
+        .filter((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation));
+      expect(flip).toHaveLength(1);
+      const kf = (flip[0].effect as KeyframeEffect).getKeyframes();
+      expect(String(kf[0]['transform'])).toMatch(/^translateY\(-?[\d.]+px\)$/);
+      expect(kf[1]['transform']).toMatch(/^translateY\(0(px)?\)$/);
+      const ms =
+        parseFloat(giaTriToken('transitionDuration', '--core-motion-duration-toast-shift')) * 1000;
+      expect(flip[0].effect!.getComputedTiming().duration).toBe(ms);
+      flip[0].finish();
+    });
+
+    it('đối chứng: toast mới không tự chạy FLIP (nó có hoạt cảnh vào riêng)', async () => {
+      await dung();
+      toast.thanhCong('Một.');
+      toast.thanhCong('Hai.');
+      await ve();
+      const hai = cacToast()[1];
+      const flip = hai
+        .getAnimations()
+        .filter((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation));
+      expect(flip).toHaveLength(0);
     });
   });
 

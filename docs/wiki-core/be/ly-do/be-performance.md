@@ -37,8 +37,8 @@ thêm một tầng nữa để debug khi số liệu hiển thị sai.
 `IRepository<T>` tổng quát buộc mọi entity mang cùng một bề mặt, và phần lớn implementation sẽ có
 method không dùng.
 
-**Vì sao `AddNewAsync` của chế độ xem được tự lưu.** Luật giữ *điểm commit*, không giữ *thời điểm đẩy câu
-lệnh*. Trong transaction của `UnitOfWork`, `SaveChangesAsync` chỉ đẩy câu lệnh xuống database; commit hay
+**Vì sao các ngoại lệ có tên được tự lưu** — lần đầu là `AddNewAsync` của chế độ xem. Luật giữ *điểm commit*,
+không giữ *thời điểm đẩy câu lệnh*. Trong transaction của `UnitOfWork`, `SaveChangesAsync` chỉ đẩy câu lệnh xuống database; commit hay
 rollback vẫn do `TransactionBehavior` quyết theo `Result`. Thứ đổi là vi phạm ràng buộc hiện ra **trong**
 handler. Đó đúng là thứ cần: EF Core chỉ biết vi phạm chỉ mục duy nhất lúc câu lệnh chạy, và câu lệnh chạy ở
 bước commit thì ngoại lệ ra sau khi handler đã trả thành công — không còn chỗ nào đổi nó thành `Result`, lần
@@ -54,6 +54,31 @@ Cái giá: người đọc repository không còn suy được *"không reposito
 lệnh ghi sau `AddNewAsync` trong cùng handler phải biết dòng đầu đã xuống database, dù vẫn trong transaction.
 Cùng hình dạng đã có ở một dịch vụ hạ tầng không phải repository — `TenantProvisioningService` tự lưu dòng đơn
 vị để bắt `uq_tenant_code` — nên đây là lần thứ hai của một khuôn, không phải một khuôn mới.
+
+**Bốn ngoại lệ của module `trung-tam` — module tự bắt, Core không mở rộng** (người dùng chốt 2026-11-22). Ba lệnh
+tạo và đường mở lại ghi danh của module có phép kiểm trùng chạy trước, ngoài khoá; hai lượt đồng thời cùng qua phép
+kiểm, chỉ mục duy nhất chặn lượt sau ở bước commit, và lượt đó ra 500. Mã của lần thua, người dùng chốt: ghi danh mới giữ mã trùng
+riêng mà phép kiểm trước của nó trả; ba ca còn lại nhận `CORE.CONCURRENCY.CONFLICT`, như ngoại lệ đầu của Core. Đường hợp lệ duy nhất để trả đúng mã trùng là lưu sớm ở repository
+của module, vẫn trong transaction của `UnitOfWork` — đúng nguyên tắc dịch tại chỗ ghi của ADR-0089. Hai cách mở
+rộng Core — bộ xử lý ngoại lệ chung, hay `UnitOfWork` dịch lúc commit — bị loại: cả hai chỉ thấy vi phạm sau khi
+handler đã trả thành công, và không biết mã, `fieldErrors`, `messageParams` của từng endpoint (ADR-0089 phương án
+A). Thêm nữa, chỉ một module cần, chưa tới ngưỡng đưa code vào Core
+([`../../../kien-truc-core-module.md`](../../../kien-truc-core-module.md) §4.2).
+
+Cái giá riêng của các ngoại lệ này:
+
+- `UniqueViolations` của Core là `internal`, nên module giữ helper `UniqueViolations` của riêng nó — một bản thứ hai
+  của cùng phép so theo tên chỉ mục. Module thứ hai cũng cần thì đó là lúc xét đưa phép so lên Core.
+- Module chưa có project test: không test nào đối chiếu tên chỉ mục mà module bắt với tên trong script, và không
+  test PostgreSQL nào chạy ca đua. Đổi tên chỉ mục thì lần thua lặng lẽ quay về 500. Lưới đỡ tới khi chỗ đặt fixture
+  của module được quyết: người đọc diff.
+- Lưu sớm đẩy **mọi** thay đổi đang chờ của `DbContext` module, không riêng dòng mới. Handler nào sửa entity khác
+  của module trước lời gọi thì những thay đổi đó cũng xuống database lúc ấy, vẫn trong transaction.
+- Mỗi chỗ dịch `23505` mới là thêm một đường sinh lượt lưu hỏng —
+  [ADR-0092](../../../adr/0092-dong-interceptor-them-sau-luot-luu-hong-ghi-no-chua-don.md) mục *Dấu hiệu*. Điều kiện 3
+  giữ cho điều kiện kích hoạt (a) của ADR đó chưa xảy ra: handler dừng ngay, không lưu tiếp. Helper của module còn gọi
+  `ChangeTracker.Clear()` khi thua, nên dòng mà interceptor vừa thêm cho lượt hỏng cũng rời bộ theo dõi — cùng với mọi
+  thay đổi chưa lưu khác của `DbContext` module.
 
 ### 2.2 `IQueryable` không được rò ra khỏi Application
 

@@ -1,0 +1,16 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex dọc;
+// host của `core-data-grid` tự ăn phần còn lại. Khe giữa PageHeader và khối lưới do bố cục màn đặt
+// (`--core-space-section-sm`, K1).
+:host {
+  gap: var(--core-space-section-sm);
+}
+
+// Ô Giáo viên: chữ cái đầu rồi tên trên một dòng — ô của lưới tự cắt "…" và gắn lời chú khi tràn.
+.class-list__teacher {
+  margin-inline-start: var(--core-space-gap-sm);
+}
+
+// Liên kết ở ô Tên lớp: màu link của DESIGN.md.
+.class-list__link {
+  color: var(--core-color-text-link);
+}

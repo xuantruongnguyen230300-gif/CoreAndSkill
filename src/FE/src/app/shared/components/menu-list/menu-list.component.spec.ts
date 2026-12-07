@@ -12,7 +12,7 @@ import {
 import { Observable, of } from 'rxjs';
 
 import { CoreButton } from '../button/public-api';
-import { giaTriToken } from '../do-token.testing';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { CoreMenuList } from './menu-list.component';
 import { MenuTriggerHarness } from './menu.harness';
 import { MenuHarness } from './menu.harness';

@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.attachment-links__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachment-links__item {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}
+
+// Tên tệp là nút kiểu liên kết (tải về bằng `HttpClient`, không phải điều hướng); tên dài cắt "…".
+.attachment-links__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--core-color-text-link);
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.attachment-links__size {
+  flex: none;
+  color: var(--core-color-text-subtle);
+}

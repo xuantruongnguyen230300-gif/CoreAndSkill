@@ -10,7 +10,7 @@ namespace CoreAndSkill.Core.Application.Users;
 // giao dịch của TransactionBehavior. Việc ĐỌC và GHI TỆP diễn ra sau, ở hàm ExportFile.WriteToAsync.
 //
 // Columns: khoá cột sẽ ghi vào tệp, đúng thứ tự gửi (lặp khoá trên query: columns=userName&columns=email) —
-// ADR-0135, luật B37. Null hay rỗng = đủ cột theo thứ tự mặc định. Allowlist: UsersListAllowlists.ExportColumns.
+// ADR-0135, luật B37. Null hay rỗng = đủ cột theo thứ tự mặc định. Allowlist: ExportUsersCommandHandler.Definition.ColumnKeys.
 //
 // Ids: xuất ĐÚNG các tài khoản đã chọn (lặp khoá: ids=…&ids=…) — ADR-0154 quyết định 10, docs/contracts/exports.md §1. Null
 // hay rỗng = xuất theo bộ lọc. Có Ids thì KHÔNG nhận SearchText, RoleId, Status (validator); SortBy, SortDescending, Columns,

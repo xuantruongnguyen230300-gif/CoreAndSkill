@@ -1,0 +1,36 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex dọc;
+// host của `core-data-grid` tự ăn phần còn lại. Khe giữa các khối do bố cục màn đặt (`--core-space-section-sm`).
+:host {
+  gap: var(--core-space-section-sm);
+}
+
+// Ô Lớp đi liền với khối lỗi của lần tải danh sách lớp.
+.attendance__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+}
+
+// Câu lỗi và nút "Thử lại" cạnh ô, trong luồng (Combobox.md hàng 16).
+.attendance__error {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+  color: var(--core-color-text-danger);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Dải tóm tắt căn cuối hàng chọn buổi: cùng hàng với hai ô, thẳng với đáy ô nhập.
+.attendance__summary {
+  align-self: end;
+}
+
+// Ô Học sinh: chữ cái đầu rồi tên trên một dòng — ô của lưới tự cắt "…" và gắn lời chú khi tràn.
+.attendance__name {
+  margin-inline-start: var(--core-space-gap-sm);
+}

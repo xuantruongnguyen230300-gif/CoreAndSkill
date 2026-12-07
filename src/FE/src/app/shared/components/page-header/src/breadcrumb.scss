@@ -3,7 +3,7 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-breadcrumb__list {
+  core-breadcrumb .core-breadcrumb__list {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -16,7 +16,7 @@
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-breadcrumb__item {
+  core-breadcrumb .core-breadcrumb__item {
     --core-icon-size: var(--core-size-icon-sm);
 
     display: inline-flex;
@@ -26,12 +26,12 @@
   }
 
   // Mục cha giữ nguyên tên; chỉ trang hiện tại rút gọn bằng "…" khi cả hai mục cuối cũng không vừa.
-  .core-breadcrumb__item:not(:last-child) {
+  core-breadcrumb .core-breadcrumb__item:not(:last-child) {
     flex: none;
   }
 
   // Ô chọn gom mục đầu: một mục riêng ở đầu đường dẫn, chỉ có khi đường dẫn không vừa.
-  .core-breadcrumb__more {
+  core-breadcrumb .core-breadcrumb__more {
     --core-icon-size: var(--core-size-icon-sm);
 
     display: inline-flex;
@@ -40,24 +40,24 @@
     gap: var(--core-space-gap-sm);
   }
 
-  .core-breadcrumb__item[data-collapsed] {
+  core-breadcrumb .core-breadcrumb__item[data-collapsed] {
     display: none;
   }
 
   // Đo: mọi mục hiện đúng bề rộng tự nhiên, để đường dẫn rộng ra thì mục đã gom quay lại.
-  .core-breadcrumb__list[data-measure] > .core-breadcrumb__item {
+  core-breadcrumb .core-breadcrumb__list[data-measure] > .core-breadcrumb__item {
     display: inline-flex;
     flex: none;
   }
 
-  .core-breadcrumb__current {
+  core-breadcrumb .core-breadcrumb__current {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   // `a[routerLink]` và, với mục `navigable`, nút trông như liên kết. Cao tối thiểu 24px (WCAG 2.5.8).
-  .core-breadcrumb__link {
+  core-breadcrumb .core-breadcrumb__link {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--core-size-control-sm);
@@ -74,25 +74,25 @@
   }
 
   @media (hover: hover) {
-    .core-breadcrumb__link:hover {
+    core-breadcrumb .core-breadcrumb__link:hover {
       color: tp.$crumb-text-hover;
       text-decoration: underline;
     }
   }
 
-  .core-breadcrumb__link:focus-visible {
+  core-breadcrumb .core-breadcrumb__link:focus-visible {
     outline: none;
     box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
   }
 
-  .core-breadcrumb__current,
-  .core-breadcrumb__text,
-  .core-breadcrumb__sep {
+  core-breadcrumb .core-breadcrumb__current,
+  core-breadcrumb .core-breadcrumb__text,
+  core-breadcrumb .core-breadcrumb__sep {
     color: tp.$crumb-current-text;
   }
 
   @media (forced-colors: active) {
-    .core-breadcrumb__link:focus-visible {
+    core-breadcrumb .core-breadcrumb__link:focus-visible {
       outline: var(--core-focus-ring-width) solid Highlight;
     }
   }

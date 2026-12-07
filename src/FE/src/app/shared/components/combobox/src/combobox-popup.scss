@@ -1,8 +1,13 @@
-// Danh sách mở của Combobox (Design/Components/Combobox.md, ADR-0143): lớp nổi, mở và đóng tức thì, không bóng ngoài
-// `--core-elevation-pop`.
+// Danh sách mở của Combobox (Design/Components/Combobox.md, ADR-0143): lớp nổi, bung và thu theo DESIGN.md §7 *Lớp nổi
+// neo* (`_lop-noi-neo.scss`), không bóng ngoài `--core-elevation-pop`.
+// Danh sách dựng vào lớp phủ của CDK, ngoài cây DOM của `core-combobox`: không thể mở đầu bằng selector của component
+// (F55 không có lối đi), nên cả tệp giữ gốc ở lớp `.core-combobox__*` — loại (a).
 @use './token' as tp;
+@use '../../lop-noi-neo' as ln;
 
 @layer core.components {
+  @include ln.khung-chuyen-dong;
+
   .core-combobox__popup {
     --core-icon-size: var(--core-size-icon-sm);
 
@@ -18,6 +23,8 @@
     border-radius: tp.$popup-radius;
     background-color: tp.$popup-bg;
     box-shadow: var(--core-elevation-pop);
+
+    @include ln.lop-noi-neo;
   }
 
   .core-combobox__message {
@@ -65,6 +72,10 @@
     font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
     cursor: pointer;
+    // Rê, rời: đổi nền hai chiều theo vai `item-hover` (DESIGN.md §7, LW15); mục tô theo phím gõ đổi theo cùng nhịp.
+    transition-property: background-color;
+    transition-duration: var(--core-motion-duration-item-hover);
+    transition-timing-function: var(--core-motion-ease-standard);
   }
 
   @media (hover: hover) {

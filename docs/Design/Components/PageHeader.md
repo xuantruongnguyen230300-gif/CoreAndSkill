@@ -6,14 +6,14 @@ verified: chua-doi-chieu
 
 # PageHeader
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Hình thức viết lại ngày 2026-11-13 theo [ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) và bảng token của [`../DESIGN.md`](../DESIGN.md): tiêu đề nhỏ lại, nằm **cùng hàng** với mô tả một dòng; không dải nền tràn mép. Mã ở `src/FE/src/app/shared/components/page-header/` còn kiểu dải Dynamic Page và lệch spec ở vài chỗ (cột *Sẽ thành*). Bảng dưới khai từng khoản đã mở mã ra đọc ngày 2026-11-13; mục không có tên trong bảng chưa ai đối chiếu.
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Hình thức viết lại ngày 2026-11-13 theo [ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) và bảng token của [`../DESIGN.md`](../DESIGN.md): tiêu đề nhỏ lại, nằm **cùng hàng** với mô tả một dòng; không dải nền tràn mép. Mã ở `src/FE/src/app/shared/components/page-header/` còn kiểu dải Dynamic Page và lệch spec ở vài chỗ (cột *Sẽ thành*). Bảng dưới khai từng khoản đã mở mã ra đọc ngày 2026-11-13; mục không có tên trong bảng chưa ai đối chiếu. **Thẻ thanh đầu (người dùng duyệt bằng mắt 2026-11-23 một bản xem trước chụp từ màn thật, qua phiên chính) — mã chưa đổi:** từ 600px hàng chính — nút quay lại, tiêu đề, thẻ trạng thái, mô tả, hành động — hiện trong thẻ của thanh đầu ([`AppShell.md`](./AppShell.md) mục *Thẻ thanh đầu*); đường dẫn, nội dung mặc định ở lại đầu vùng nội dung; dưới 600px cả đầu trang vẽ tại chỗ như hôm nay — hàng *Thẻ thanh đầu* cuối bảng dưới. Chỉ trên nhánh dự án; cơ chế: [ADR-0172](../../adr/0172-nhanh-du-an-dau-trang-cap-mot-trong-khung-len-the-thanh-dau-bang-cach-doi-mot-view-core-page-header-giu-api-man-khong-sua.md) — API và màn không đổi.
 
 | Mục trong spec | Có thật hôm nay (đọc mã 2026-11-13) | Sẽ thành (— là khớp spec) |
 | --- | --- | --- |
 | Lớp | `src/FE/src/app/shared/components/page-header/src/page-header.ts`, chuỗi `export class CorePageHeader`, chuỗi `export class CoreBreadcrumb`, chuỗi `export interface CoreBreadcrumbItem` | — |
 | API của `core-page-header` | `page-header/src/page-header.ts`, chuỗi `readonly title = input.required<string>();`, chuỗi `readonly breadcrumb = input<CoreBreadcrumbItem[]>([]);`, chuỗi `readonly loading = input(false, { transform: booleanAttribute });`, chuỗi `focusTitle(options?: FocusOptions): void` | — |
 | `description`, `headingLevel` | `page-header/src/page-header.ts`, chuỗi `readonly description = input<string>();`, chuỗi `readonly headingLevel = input(1, { transform: numberAttribute });` | `description` mặc định `null`; `headingLevel` kiểu `1 \| 2` — mục *API* |
-| Input `placement` và đường vẽ lên thanh đầu | `page-header/src/page-header.ts`, chuỗi `readonly placement = input<`, chuỗi `protected readonly inTopbar = signal(false).asReadonly();`, chuỗi `shell.pageHeader.set(head);` | Gỡ `placement`, `inTopbar`, đường ghi `pageHeader`: thanh đầu không mang tiêu đề trang ([`AppShell.md`](./AppShell.md)) |
+| Input `placement` và đường vẽ lên thanh đầu | `page-header/src/page-header.ts`, chuỗi `readonly placement = input<`, chuỗi `protected readonly inTopbar = signal(false).asReadonly();`, chuỗi `shell.pageHeader.set(head);` | Gỡ `placement`, `inTopbar`, đường ghi `pageHeader`. Từ 2026-11-23 tiêu đề lại hiện ở thanh đầu, nhưng trong thẻ và theo đường của ADR-0172 (đầu trang cấp 1 trong khung, không input) — không quay lại `placement` (hàng *Thẻ thanh đầu*) |
 | Chữ của đường dẫn | `page-header/src/page-header.ts`, chuỗi `readonly label = input('Đường dẫn trang');`, chuỗi `readonly moreLabel = input('Thêm');` — chữ trần; `src/FE/public/i18n/vi.json` không có nhóm `"duongDan"` | Mặc định `null` đọc khoá `chung.duongDan.nhan`, `chung.duongDan.them` — mục *Khoá i18n* |
 | `queryParamsHandling` của mục đường dẫn | **Có.** `page-header/src/page-header.ts`, chuỗi `queryParamsHandling?: QueryParamsHandling;`, chuỗi `[queryParamsHandling]="item.queryParamsHandling ?? null"`; màn chi tiết người dùng truyền `'preserve'` — `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/chi-tiet/chi-tiet-nguoi-dung.page.ts`, chuỗi `queryParamsHandling: 'preserve',` | — |
 | Hết chỗ: mục đầu gom vào ô chọn | `page-header/src/page-header.ts`, chuỗi `@if (hidden()) {`, chuỗi `<core-icon name="slim-arrow-down" />`, chuỗi `[coreTooltip]="moreLabel()"`, chuỗi `[coreMenuTriggerFor]="more"` | — |
@@ -25,7 +25,9 @@ verified: chua-doi-chieu
 | Không dải nền, không đệm riêng; đệm ngang là của vùng nội dung | `src/FE/src/app/shared/components/page-header/src/page-header.scss`, chuỗi `đệm ngang là của vùng nội dung` | — |
 | Lề dưới của trang (viết 2026-11-17) | Có (đọc mã 2026-11-17): `page-header/src/page-header.scss`, chuỗi `padding-block-end: var(--core-space-section-md);` trong khối `main > :has(> .core-page-header) {` — thêm sau lần đo 2026-11-16 thấy khung lưới chạm đáy khung nhìn | Chưa đo lại bằng trình duyệt — `test-engineer` |
 | Quy tắc `data-placement='topbar'` ở CSS | `page-header/src/page-header.css`, chuỗi `.core-page-header[data-placement='topbar']` | Gỡ cùng `placement` |
-| Harness | **Không có** — `grep -rln PageHeaderHarness src/FE/src/app` không in tệp nào | Mục *Harness*; `test-engineer` quyết cần hay không |
+| Harness | **Có** (đọc mã 2026-11-23; dòng 2026-11-13 ghi *không có* đã cũ): `src/FE/src/app/shared/components/page-header/page-header.harness.ts`, chuỗi `export class PageHeaderHarness`, chuỗi `static hostSelector = 'core-page-header';`, chuỗi `async getBreadcrumb()`; `BreadcrumbHarness` cùng tệp, chuỗi `static hostSelector = 'core-breadcrumb';` | `hostSelector` → `.core-page-header__row`, bỏ `getBreadcrumb()` (ADR-0172 quyết định 7, chỉ trên nhánh dự án) — `frontend-expert`; mục *Harness* |
+| Thẻ thanh đầu (người dùng duyệt 2026-11-23; mục *Kích thước*, [`AppShell.md`](./AppShell.md) mục *Thẻ thanh đầu*) | **Chưa** (đọc mã 2026-11-23): hàng tiêu đề vẽ tại chỗ trong `<main>`, không nền — `src/FE/src/app/shared/components/page-header/src/page-header.ts`, chuỗi `<div class="core-page-header__row">`; đệm trang đặt theo nó — `page-header/src/page-header.scss`, chuỗi `main > :has(> .core-page-header) {`; mô tả xuống dòng khi vùng nội dung hẹp — cùng tệp, chuỗi `@container core-trang (max-width: #{s.$bp-md - 0.02px}) {` | Từ 600px, đầu trang cấp 1 trong khung: hàng chính hiện trong thẻ thanh đầu, mô tả một dòng cắt `…`; đường dẫn, nội dung mặc định ở đầu vùng nội dung; dưới 600px, cấp 2, ngoài khung: vẽ tại chỗ như hôm nay; vùng nội dung giữ đệm trên — cơ chế ADR-0172, dựng `frontend-expert`; tiêu đề dài, mô tả khi thẻ hẹp theo mục *Kích thước* (người dùng chốt 2026-11-23, *Cần chốt* 5, 6) |
+| Chuyển động khi chuyển trang (🚧 đã chốt 2026-11-26 — [ADR-0173](../../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md), chỉ trên nhánh dự án) | Chuyển trang phương án F đã về (đọc mã 2026-11-26), không View Transitions — neo ở [`../Screens/00-khung-ung-dung.md`](../Screens/00-khung-ung-dung.md), bảng *Có thật hôm nay*; chưa đo | Theo mục *Ổn định bố cục, hiệu năng*, gạch *Chuyển động*; component không thêm mã chuyển động riêng |
 
 **Nền:** tự dựng, bố cục thuần; giá trị của nó là **buộc mọi trang mở đầu giống nhau**. Hành vi khó duy nhất — gom mục đầu của đường dẫn vào ô chọn khi hết chỗ — đo bằng `ResizeObserver`, ô chọn dùng `Menu` của chính bộ. Thư mục `src/FE/src/app/shared/components/page-header/`: `CorePageHeader`, `CoreBreadcrumb`, `CoreBreadcrumbItem`, xuất từ `public-api.ts`.
 
@@ -35,13 +37,13 @@ verified: chua-doi-chieu
 
 ## Mục đích
 
-Mở đầu một trang bằng một hàng gọn — tiêu đề và mô tả một dòng — cho biết đang ở đâu, trang này là gì, và, ở trang không có lưới, hành động của trang.
+Mở đầu một trang bằng một hàng gọn — tiêu đề và mô tả một dòng, từ 600px hiện trong thẻ của thanh đầu — cho biết đang ở đâu, trang này là gì, và, ở trang không có lưới, hành động của trang.
 
 ## Khi nào dùng / khi nào KHÔNG dùng
 
 | Dùng | Không dùng |
 | --- | --- |
-| Mọi trang trong khung ứng dụng, đầu vùng nội dung | 🛑 Thao tác cấp ứng dụng, tài khoản (đăng xuất, đổi theme) → thanh đầu của [`AppShell.md`](./AppShell.md) |
+| Mọi trang trong khung ứng dụng — 🚧 từ 600px hàng chính hiện trong thẻ thanh đầu, dưới 600px ở đầu vùng nội dung ([`AppShell.md`](./AppShell.md) mục *Thẻ thanh đầu*; người dùng duyệt 2026-11-23, chỉ trên nhánh dự án; trước đó luôn ở đầu vùng nội dung) | 🛑 Thao tác cấp ứng dụng, tài khoản (đăng xuất, đổi theme) → `[coreTopbarEnd]` và khu tài khoản của [`AppShell.md`](./AppShell.md) |
 | Trang danh sách, trang chi tiết, trang cấu hình | 🛑 Tìm kiếm, lọc, sắp xếp, nút chính của danh sách → thanh công cụ của lưới: [`DataGrid.md`](./DataGrid.md), [`Toolbar.md`](./Toolbar.md) ([`../Templates/ListScreen.md`](../Templates/ListScreen.md) §2) |
 | Trang sâu từ hai cấp trở lên cần đường dẫn phân cấp | 🛑 Tiêu đề của một khối trong trang → phần đầu của [`Card.md`](./Card.md); tiêu đề hộp thoại → khung của nó |
 | Trang chi tiết một bản ghi: nút quay lại, nhãn trạng thái cạnh tiêu đề | 🛑 Màn xác thực → [`AuthCard.md`](./AuthCard.md) |
@@ -54,7 +56,7 @@ Mở đầu một trang bằng một hàng gọn — tiêu đề và mô tả m�
 | Loại màn | `PageHeader` chứa | Nút của màn nằm ở |
 | --- | --- | --- |
 | Màn **danh sách** ([`../Templates/ListScreen.md`](../Templates/ListScreen.md)) | Đường dẫn (nếu có), tiêu đề, mô tả — **không** nhóm hành động | Thanh công cụ của lưới ([`DataGrid.md`](./DataGrid.md)) — nút chính ở đó, không ở hàng tiêu đề (ADR-0143) |
-| Màn chi tiết, hồ sơ, cấu hình (không có lưới) | Như trên, **cộng** `[corePageActions]` | `PageHeader` |
+| Màn chi tiết, hồ sơ, cấu hình (không có lưới) | Như trên, **cộng** `[corePageActions]` | `PageHeader` — 🚧 từ 600px trong thẻ thanh đầu, trước nút giao diện (người dùng chấp nhận mặc định phiên chính đề xuất 2026-11-23) |
 
 ## Biến thể
 
@@ -82,22 +84,24 @@ Không thu gọn, không ghim: trang cần vùng thông tin thu gọn được d
 | Đường dẫn: cỡ chữ · khe phân cách | `--core-typography-body-sm-size`, `-weight` · `--core-space-gap-sm` |
 | Nút quay lại | Cỡ của `coreIconButton` |
 
-Hàng tiêu đề **không có nền, viền, bóng, đệm riêng**: nó nằm trong vùng nội dung, đệm ngang là `--core-layout-page-padding-inline` của vùng đó ([`AppShell.md`](./AppShell.md)). **Lề trên** của trang có `PageHeader` ở đầu là `--core-page-header-padding-block-start` (mặc định `--core-space-section-md` — đệm dọc của vùng nội dung theo [`AppShell.md`](./AppShell.md)) để tiêu đề không dính thanh trên — chuỗi `padding-block-start: tp.$page-padding-block-start;` ở `page-header/src/page-header.scss` (đọc mã 2026-11-16). **Lề dưới** của cùng phần tử gốc là `--core-space-section-md` dùng thẳng — đệm dọc của vùng nội dung ở cả hai đầu ([`AppShell.md`](./AppShell.md) mục *Kích thước*), để khối cuối của trang (khung lưới lấp chiều cao) không chạm đáy khung nhìn. Lề dưới đã vào mã — bảng đầu tệp.
+🚧 **Trong khung, từ 600px, hàng chính hiện trong thẻ thanh đầu** (người dùng duyệt 2026-11-23, chỉ trên nhánh dự án; mã chưa đổi; cơ chế [ADR-0172](../../adr/0172-nhanh-du-an-dau-trang-cap-mot-trong-khung-len-the-thanh-dau-bang-cach-doi-mot-view-core-page-header-giu-api-man-khong-sua.md) quyết định 2–4): hàng chính là nút quay lại, tiêu đề, thẻ trạng thái, mô tả, hành động. Nền, bo, bóng, khe và đệm ngang là **của thẻ** — [`AppShell.md`](./AppShell.md) mục *Thẻ thanh đầu*, *Kích thước*; `PageHeader` tự nó vẫn không vẽ nền, viền, bóng. Thẻ cao cố định ở mọi màn, nên hàng chính là **một dòng** căn giữa theo chiều dọc của thẻ; khe tiêu đề — mô tả `--core-space-gap-xl`. **Đường dẫn và nội dung mặc định ở lại đầu vùng nội dung** (người dùng chốt 2026-11-23): màn có đường dẫn mở đầu vùng nội dung bằng hàng đường dẫn; màn không có thì vùng nội dung không còn hàng nào của đầu trang. Phần tử chủ vẫn ở `<main>`, nên khối đệm trang ở đoạn dưới vẫn áp — đệm trên của vùng nội dung giữ `--core-space-section-md` ([`AppShell.md`](./AppShell.md) mục *Kích thước*). Dưới 600px, đầu trang cấp 2, ngoài khung: hàng chính vẽ tại chỗ, giữa đường dẫn và nội dung mặc định — hình ở đoạn dưới (ADR-0172 quyết định 3).
 
-**Tiêu đề dài tự xuống dòng** — ở mọi vị trí được, kể cả giữa một từ dài như địa chỉ email. Không cắt bằng `…`: đó là `<h1>`, cắt đi là mất thông tin (ngoại lệ #3).
+Vẽ tại chỗ — dưới 600px, cấp 2, ngoài khung; cũng là hình của mã hôm nay ở mọi khổ (bảng đầu tệp): hàng tiêu đề **không có nền, viền, bóng, đệm riêng**: nó nằm trong vùng nội dung, đệm ngang là `--core-layout-page-padding-inline` của vùng đó ([`AppShell.md`](./AppShell.md)). **Lề trên** của trang có `PageHeader` ở đầu là `--core-page-header-padding-block-start` (mặc định `--core-space-section-md` — đệm dọc của vùng nội dung theo [`AppShell.md`](./AppShell.md)) để tiêu đề không dính thanh trên — chuỗi `padding-block-start: tp.$page-padding-block-start;` ở `page-header/src/page-header.scss` (đọc mã 2026-11-16). **Lề dưới** của cùng phần tử gốc là `--core-space-section-md` dùng thẳng — đệm dọc của vùng nội dung ở cả hai đầu ([`AppShell.md`](./AppShell.md) mục *Kích thước*), để khối cuối của trang (khung lưới lấp chiều cao) không chạm đáy khung nhìn. Lề dưới đã vào mã — bảng đầu tệp.
 
-**Mô tả chiếm phần còn lại của hàng.** Ở bề rộng thường: một dòng, cắt bằng `…`, đủ chữ ở `Tooltip` ([`Tooltip.md`](./Tooltip.md)) và trong DOM. Khi vùng nội dung hẹp (dưới `$bp-md`, [`../DESIGN.md`](../DESIGN.md) §6.3): xuống dòng, không cắt (ngoại lệ #4).
+**Tiêu đề dài tự xuống dòng** — ở mọi vị trí được, kể cả giữa một từ dài như địa chỉ email. Không cắt bằng `…`: đó là `<h1>`, cắt đi là mất thông tin (ngoại lệ #3). 🚧 Luật giữ khi vẽ tại chỗ. **Trên thẻ thanh đầu** (từ 600px; thẻ cao cố định ở mọi màn) — người dùng chốt 2026-11-23, *Cần chốt* 5: hết chỗ thì **mô tả nhường chỗ trước** (co tới sàn rồi ẩn thị giác, đoạn dưới), **rồi tiêu đề co lại, một dòng cắt `…`**, đủ chữ trong DOM và ở `Tooltip` chỉ bật khi chữ thật sự bị cắt — như mô tả. Thẻ không giãn, cỡ tiêu đề không đổi. Nút quay lại, thẻ trạng thái, nhóm hành động giữ đủ bề rộng.
+
+**Mô tả chiếm phần còn lại của hàng.** Ở bề rộng thường: một dòng, cắt bằng `…`, đủ chữ ở `Tooltip` ([`Tooltip.md`](./Tooltip.md)) và trong DOM. Khi vùng nội dung hẹp (dưới `$bp-md`, [`../DESIGN.md`](../DESIGN.md) §6.3): xuống dòng, không cắt (ngoại lệ #4) — giữ khi vẽ tại chỗ. 🚧 Trên thẻ thanh đầu (người dùng duyệt 2026-11-23): một dòng cắt `…` kèm `Tooltip`, đủ chữ trong DOM, **không** xuống dòng; truy vấn vùng chứa `core-trang` không áp trên thanh đầu (ADR-0172 mục *Tiêu cực*). Mô tả giữ sàn bề rộng `--core-layout-item-min-sm`; còn ít chỗ hơn sàn — thẻ hẹp từ 600px tới dưới 1100px khi dải tự về dải icon, hay màn có nhiều hành động — thì **ẩn thị giác**, chữ đủ vẫn trong DOM cho trình đọc màn hình, không `display: none` (người dùng chốt 2026-11-23, *Cần chốt* 6).
 
 ## Trạng thái
 
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
-| `default` | Hàng trên: đường dẫn (nếu có). Hàng chính, căn theo đường cơ sở chữ: nút quay lại, tiêu đề, meta, mô tả (co giãn), hành động bên phải. Dưới hàng chính: nội dung mặc định. Màu: tiêu đề `--core-page-header-title-text` (mặc định `--core-color-text-strong`), mô tả `--core-page-header-description-text` (`--core-color-text-subtle`), liên kết đường dẫn `--core-page-header-crumb-text` (`--core-color-text-link`), mục hiện tại và dấu `/` `--core-page-header-crumb-current-text` (`--core-color-text-subtle`) | Có |
+| `default` | 🚧 Từ 600px trong khung: hàng chính trong thẻ thanh đầu — nút quay lại, tiêu đề, meta, mô tả, hành động; chữ trên nền thẻ `--core-color-bg-surface`; đường dẫn, nội dung mặc định ở đầu vùng nội dung. Vẽ tại chỗ (và mã hôm nay): Hàng trên: đường dẫn (nếu có). Hàng chính, căn theo đường cơ sở chữ: nút quay lại, tiêu đề, meta, mô tả (co giãn), hành động bên phải. Dưới hàng chính: nội dung mặc định. Màu: tiêu đề `--core-page-header-title-text` (mặc định `--core-color-text-strong`), mô tả `--core-page-header-description-text` (`--core-color-text-subtle`), liên kết đường dẫn `--core-page-header-crumb-text` (`--core-color-text-link`), mục hiện tại và dấu `/` `--core-page-header-crumb-current-text` (`--core-color-text-subtle`) | Có |
 | `hover` | **Không áp dụng ở mức component.** Liên kết của đường dẫn: gạch chân, màu giữ `--core-color-text-link-hover`, đổi **tức thì**; bọc `@media (hover: hover)` | Có (đường dẫn) |
 | `focus-visible` | Liên kết, ô chọn của đường dẫn và nút bên trong theo [`Button.md`](./Button.md): bóng `--core-focus-ring-width` màu `--core-focus-ring-color`. **Tiêu đề nhận focus bằng mã** (`focusTitle()`): vòng ôm sát chữ, chỉ hiện khi focus đến từ bàn phím | Có |
 | `active` | **Không áp dụng.** Không phải control | — |
 | `disabled` | **Không áp dụng ở mức component.** Từng nút có trạng thái riêng | — |
-| `loading` | `loading` bật: vùng tiêu đề giữ **đúng chiều cao** một dòng tiêu đề, trống, `aria-busy="true"`, không `<h1>`; **không** khung giữ chỗ. Đường dẫn, nút quay lại, nhóm hành động hiện bình thường nếu đã biết. Chỉ báo bận của trang do màn đặt | Có |
+| `loading` | `loading` bật: vùng tiêu đề giữ **đúng chiều cao** một dòng tiêu đề, trống, `aria-busy="true"`, không `<h1>`; **không** khung giữ chỗ. Sang tiêu đề thật **tức thì**, không mờ chéo — kể cả ở mức Rõ (người dùng chốt 2026-11-26; `page-header/src/page-header.scss` không có `transition`, `animation`, đọc mã 2026-11-26). Đường dẫn, nút quay lại, nhóm hành động hiện bình thường nếu đã biết. Chỉ báo bận của trang do màn đặt | Có |
 | `error` | **Không áp dụng.** Lỗi tải dữ liệu hiện ở vùng nội dung. `PageHeader` vẫn hiện để người dùng biết mình ở đâu và quay lại được | — |
 | `empty` | **Không áp dụng.** `title` bắt buộc | — |
 
@@ -112,6 +116,8 @@ Khe `[corePageActions]` dồn phải, ở hàng chính. Thứ tự theo [ADR-014
 3. **Nút chính ngoài cùng bên phải** — tối đa một (`coreButton` `variant="primary"`).
 
 Hành động là `Button` thật của nơi dùng, không mảng input kiểu chuỗi. Hết chỗ thì nhóm hành động xuống dưới khối chữ, không đè nút quay lại hay tiêu đề. Màn có lưới không đặt nút nào ở đây.
+
+🚧 **Trong thẻ thanh đầu** (người dùng chấp nhận mặc định phiên chính đề xuất 2026-11-23): nhóm hành động đứng bên phải thẻ, **trước** nút giao diện và nhóm toàn cục `[coreTopbarEnd]` ([`AppShell.md`](./AppShell.md) mục *Thẻ thanh đầu*), cùng thứ tự ba bậc ở trên. Thẻ cao cố định nên nhóm **không** xuống dòng: hết chỗ thì mô tả co trước. Dưới 600px nhóm về vùng nội dung cùng hàng chính, xuống dòng như đoạn trên.
 
 ## Đường dẫn
 
@@ -132,27 +138,30 @@ Tầng component `--core-page-header-*` đọc kèm mặc định ngữ nghĩa (
 | Lề trên của trang | `--core-page-header-padding-block-start` (`--core-space-section-md`) |
 | Đường dẫn | `--core-page-header-crumb-text` (`--core-color-text-link`) · `--core-page-header-crumb-text-hover` (`--core-color-text-link-hover`) · `--core-page-header-crumb-current-text` (`--core-color-text-subtle`) |
 
+🚧 **Bộ Pastel** ([ADR-0170](../../adr/0170-nhanh-du-an-thay-navy-dong-bang-bo-pastel-hai-che-do-nen-chu-trang-6e4efb-nen-trang-co-trang-tri-thanh-ben-chuyen-sac-vien-thuoc-component-giu-api.md), chỉ trên nhánh dự án): đầu trang không có nền riêng — tiêu đề, mô tả, đường dẫn, hành động đặt thẳng trên nền trang `--core-color-bg-canvas`. Khối trang trí của khung **không** nằm sau chữ của đầu trang (người dùng chốt 2026-11-23; vị trí khối: [`AppShell.md`](./AppShell.md) mục *Nền của khung*, *Cần chốt* 13), nên tương phản chữ đầu trang tính trên nền trang đặc. Token, hình của đầu trang không đổi. 🚧 Từ thẻ thanh đầu (2026-11-23), từ 600px: chữ của hàng chính nằm trên nền thẻ `--core-color-bg-surface`, tương phản tính trên `surface`; đường dẫn ở lại vùng nội dung, trên nền trang như cũ ([`../DESIGN.md`](../DESIGN.md) §12.6); token màu chữ của nhóm `--core-page-header-*` không đổi.
+
 Ngữ nghĩa dùng thẳng: `--core-size-control-md`, `--core-space-gap-{sm,xl}`, `--core-typography-{heading-lg,body-md,body-sm}-{size,weight}`, `--core-typography-leading`, `--core-typography-tracking-title`, `--core-focus-ring-{width,color}`, `--core-layout-page-padding-inline`.
 
 ## Responsive
 
 | Điều kiện | Hành vi |
 | --- | --- |
-| Mọi bề rộng | Đệm ngang theo vùng nội dung — `--core-layout-page-padding-inline`; hàng tiêu đề không có điểm ngắt riêng |
-| Hàng chính hết chỗ | Mô tả co lại trước (cắt `…` kèm tooltip); vùng nội dung dưới `$bp-md` thì mô tả xuống dòng, không cắt; nhóm hành động xuống dưới khối chữ (`flex-wrap`); tiêu đề xuống dòng |
+| Mọi bề rộng | Đệm ngang theo vùng nội dung — `--core-layout-page-padding-inline`; hàng tiêu đề không có điểm ngắt riêng. 🚧 Từ 600px, trong thẻ thanh đầu: đệm của hàng chính là của thẻ |
+| Hàng chính hết chỗ | Mô tả co lại trước (cắt `…` kèm tooltip); vùng nội dung dưới `$bp-md` thì mô tả xuống dòng, không cắt; nhóm hành động xuống dưới khối chữ (`flex-wrap`); tiêu đề xuống dòng. 🚧 Từ 600px, trong thẻ thanh đầu: mô tả co trước, một dòng, tới sàn `--core-layout-item-min-sm` rồi ẩn thị giác; sau đó tiêu đề co, một dòng cắt `…` kèm `Tooltip`; nhóm hành động không xuống dòng (mục *Kích thước*) |
+| 🚧 Dưới 600px | Đầu trang cấp 1 vẽ tại chỗ ở đầu vùng nội dung như hôm nay — các hàng trên (người dùng chốt 2026-11-23; ADR-0172 quyết định 3). Đổi khổ qua 600px: hàng chính dời tức thì, focus đang ở trong nó giữ trên đúng phần tử (quyết định 2) |
 | Đường dẫn hết chỗ | Gom mục đầu vào ô chọn — mục *Đường dẫn* |
 
 ## Accessibility
 
 | Khoản | Yêu cầu |
 | --- | --- |
-| Tiêu đề | `<h1>` mặc định: **mỗi trang đúng một `<h1>`**. `headingLevel="2"` khi `PageHeader` nằm trong vùng đã có `<h1>`. Thanh đầu không mang tiêu đề trang |
+| Tiêu đề | `<h1>` mặc định: **mỗi trang đúng một `<h1>`**. `headingLevel="2"` khi `PageHeader` nằm trong vùng đã có `<h1>`. 🚧 Từ 600px hiện trong thẻ thanh đầu, vẫn là `<h1>` của `PageHeader` — thanh đầu không dựng heading thứ hai; trong DOM nó nằm trong `<header>` của khung, dưới 600px ở `<main>` như hôm nay (ADR-0172 quyết định 6) |
 | Focus bằng mã | Tiêu đề `tabindex="-1"`: Tab không dừng ở đó, nhưng `focusTitle()` đưa focus lên. Dùng khi ứng dụng thay cả màn hình mà không đổi tuyến (WCAG 2.4.3) |
-| Mô tả bị cắt | Đủ chữ trong DOM nên trình đọc màn hình đọc trọn; ở bề rộng thường phần bị cắt xem đủ bằng `Tooltip` khi rê chuột; khi hẹp mô tả xuống dòng, người dùng bàn phím và cảm ứng không mất chữ (ngoại lệ #4) |
+| Mô tả bị cắt | Đủ chữ trong DOM nên trình đọc màn hình đọc trọn; ở bề rộng thường phần bị cắt xem đủ bằng `Tooltip` khi rê chuột; khi hẹp mô tả xuống dòng, người dùng bàn phím và cảm ứng không mất chữ (ngoại lệ #4). 🚧 Từ 600px, trong thẻ thanh đầu, mô tả không xuống dòng và ẩn thị giác khi thẻ hẹp hơn sàn; tiêu đề dài cắt `…`. Chữ đủ của cả hai trong DOM — trình đọc màn hình đọc trọn, `<title>` của tài liệu mang đủ tiêu đề; người dùng bàn phím, cảm ứng không xem được phần bị cắt hay ẩn — giá người dùng chấp nhận 2026-11-23 (*Cần chốt* 5, 6) |
 | Đường dẫn | `<nav>` có `aria-label` (khoá `chung.duongDan.nhan`), `<ol>`, mỗi mục một `<li>`; mục cuối mang `aria-current="page"`; dấu `/` `aria-hidden`; ô chọn "Thêm" là nút mở menu (`aria-haspopup="menu"`), các mục trong menu là liên kết thật |
 | Mục có `navigable` | `<button type="button">` trong `<li>`, trông như liên kết, phát `navigate`. Ưu tiên `link` khi có router |
 | Nút quay lại | `<a>` với `routerLink` trỏ tuyến cha, `aria-label` nêu **về đâu**, tooltip cùng chữ; vùng chạm ≥ 24×24px ([`../DESIGN.md`](../DESIGN.md) §5.2), không bị nhóm hành động đè |
-| Thứ tự DOM | Đường dẫn → nút quay lại → tiêu đề → meta → mô tả → hành động → nội dung mặc định. Thứ tự đọc: đang ở đâu → trang gì → làm được gì |
+| Thứ tự DOM | Đường dẫn → nút quay lại → tiêu đề → meta → mô tả → hành động → nội dung mặc định. Thứ tự đọc: đang ở đâu → trang gì → làm được gì. 🚧 Từ 600px trong khung: hàng chính (nút quay lại → tiêu đề → meta → mô tả → hành động) nằm trong `<header>`, trước nút giao diện; đường dẫn, nội dung mặc định ở `<main>` — đường dẫn đọc **sau** tiêu đề, thứ tự đọc thành *trang gì → làm được gì → đang ở đâu* (ADR-0172 quyết định 6; [`AppShell.md`](./AppShell.md) mục *Accessibility*) |
 | Meta | Nhãn trạng thái là chữ cộng icon, không chỉ màu ([`../DESIGN.md`](../DESIGN.md) §2.7) |
 | Đổi tiêu đề khi chuyển tuyến | `<title>` đổi theo — việc của `CoreTitleStrategy` |
 | Vai trò | Không gắn `role` cho `PageHeader` |
@@ -170,8 +179,8 @@ Bản đồ phím: `Tab`, `Shift+Tab` đi qua ô chọn và liên kết của đ
 | 4 | `input()`, `model()`, `output()` | Có | `input()` và `output()` (`navigate`); không `model()` |
 | 5 | Chuỗi ghi đè qua khoá dịch | Có | `chung.duongDan.nhan`, `chung.duongDan.them` — mục *Khoá i18n*; mọi chữ khác do nơi gọi truyền đã dịch |
 | 6 | Token tầng component | Có | Nhóm `--core-page-header-*` — mục *Token dùng* |
-| 7 | Harness | Có ở spec; chưa có ở mã | `PageHeaderHarness`, `BreadcrumbHarness` — mục *Harness* |
-| 8 | API công khai ổn định | Có | Phá vỡ của lượt này, ghi `CHANGELOG.md`: tên lớp `PageHeaderComponent`, `BreadcrumbComponent`, `BreadcrumbItem` → `CorePageHeader`, `CoreBreadcrumb`, `CoreBreadcrumbItem`; gỡ `placement`; `headingLevel` thành `1 \| 2`; bỏ `isInTopbar()` của harness |
+| 7 | Harness | Có | `PageHeaderHarness`, `BreadcrumbHarness` — mục *Harness* |
+| 8 | API công khai ổn định | Có | Phá vỡ của lượt này, ghi `CHANGELOG.md`: tên lớp `PageHeaderComponent`, `BreadcrumbComponent`, `BreadcrumbItem` → `CorePageHeader`, `CoreBreadcrumb`, `CoreBreadcrumbItem`; gỡ `placement`; `headingLevel` thành `1 \| 2`; bỏ `isInTopbar()` của harness. 🚧 Thẻ thanh đầu (chỉ trên nhánh dự án, ADR-0172 quyết định 5, 7): input, output, `focusTitle()`, bốn khe giữ nguyên — màn không sửa; phá vỡ duy nhất là của harness: `PageHeaderHarness` gắn vào `.core-page-header__row`, bỏ `getBreadcrumb()` |
 
 | Lớp | Selector | Vai |
 | --- | --- | --- |
@@ -217,7 +226,7 @@ Khe chiếu:
 | Khoá | Câu | Chỗ dùng |
 | --- | --- | --- |
 | `chung.duongDan.nhan` | Đường dẫn | `aria-label` của đường dẫn |
-| `chung.duongDan.them` | *Chờ duyệt:* Thêm | Tooltip, tên của ô chọn gom mục đầu |
+| `chung.duongDan.them` | Thêm | Tooltip, tên của ô chọn gom mục đầu |
 
 Mọi chữ khác do nơi gọi truyền đã dịch.
 
@@ -225,7 +234,7 @@ Mọi chữ khác do nơi gọi truyền đã dịch.
 
 | Lớp | `hostSelector` | Thành viên |
 | --- | --- | --- |
-| `PageHeaderHarness` (chưa có ở mã) | `core-page-header` | `with({ title? })`; `getTitle()`, `getHeadingLevel()`; `getDescription()`; `isLoading()`; `getBreadcrumb()`; `focusTitle()` |
+| `PageHeaderHarness` | `core-page-header` — 🚧 sẽ thành `.core-page-header__row`, gốc hàng chính, có mặt ở cả hai chỗ vẽ (ADR-0172 quyết định 7) | `with({ title? })`; `getTitle()`, `getHeadingLevel()`; `getDescription()`; `isLoading()`; `focusTitle()`; `isTitleFocused()` — đọc hàng chính, giữ nguyên. `getBreadcrumb()` — 🚧 **bỏ**: đường dẫn không nằm trong hàng chính; ca cần đường dẫn tìm thẳng `BreadcrumbHarness` |
 | `BreadcrumbHarness` | `core-breadcrumb` | `getItems()` trả `{ getLabel(), isCurrent(), click() }`; `getLabelText()`; `getOverflow()` |
 
 ## Ngoại lệ so với nguồn hình thức
@@ -234,16 +243,17 @@ Chuẩn đo là `toolbars` đã dịch ([`../DESIGN.md`](../DESIGN.md) §1.2, h�
 
 | # | Chỗ | Nguồn hình thức | CoreAndSkill | Lý do | Vì sao |
 | --- | --- | --- | --- | --- | --- |
-| 3 | Tiêu đề dài | `toolbars` — Titles: tiêu đề là một từ hay cụm ngắn, chừa chỗ cho control | Tiêu đề trang chi tiết là tên bản ghi, có thể dài; xuống dòng ở mọi vị trí, không cắt | `tro-nang` | Tên người dùng hay địa chỉ email dài không được mất chữ ở `<h1>` (WCAG 1.4.10). Người dùng duyệt 2026-11-16 |
-| 4 | Mô tả khi vùng nội dung hẹp | `toolbars` không nói về dòng mô tả dưới tiêu đề — hàng không còn là chỗ khác HIG; giữ để số #4 ở thân spec còn trỏ đúng | Xuống dòng, không cắt | `tro-nang` | Người dùng bàn phím, cảm ứng không rê chuột để xem phần bị cắt (WCAG 1.4.10). Người dùng duyệt 2026-11-16 |
+| 3 | Tiêu đề dài | `toolbars` — Titles: tiêu đề là một từ hay cụm ngắn, chừa chỗ cho control | Tiêu đề trang chi tiết là tên bản ghi, có thể dài; xuống dòng ở mọi vị trí, không cắt | `tro-nang` | Tên người dùng hay địa chỉ email dài không được mất chữ ở `<h1>` (WCAG 1.4.10). Người dùng duyệt 2026-11-16. 🚧 Từ 600px, trên thẻ thanh đầu cao cố định, tiêu đề dài cắt `…` một dòng (người dùng chốt 2026-11-23, *Cần chốt* 5); hàng này chỉ còn áp khi vẽ tại chỗ |
+| 4 | Mô tả khi vùng nội dung hẹp | `toolbars` không nói về dòng mô tả dưới tiêu đề — hàng không còn là chỗ khác HIG; giữ để số #4 ở thân spec còn trỏ đúng | Xuống dòng, không cắt | `tro-nang` | Người dùng bàn phím, cảm ứng không rê chuột để xem phần bị cắt (WCAG 1.4.10). Người dùng duyệt 2026-11-16. 🚧 Từ 600px, trong thẻ thanh đầu, mô tả không xuống dòng, ẩn thị giác khi hẹp hơn sàn (người dùng chốt 2026-11-23, *Cần chốt* 6): hàng này chỉ còn áp khi vẽ tại chỗ |
 
 - **Theo bảng dịch, không phải ngoại lệ:** nút quay lại đứng trước tiêu đề, nhóm hành động ở mép cuối, nút chính ngoài cùng (hàng 39 — `toolbars` mép đầu, mép cuối); tiêu đề nói trang chứa gì, không lấy tên ứng dụng (hàng 19).
 - **Hai hàng cũ đã gỡ** vì chúng đo khác bản xem trước, không đo khác HIG: ba khe quay lại, meta, hành động cùng hàng tiêu đề (#1, `nghiep-vu`) — `toolbars` đặt đúng các thứ đó trên cùng một thanh; đường dẫn phía trên hàng tiêu đề (#2, `nghiep-vu`) — `toolbars` không cấm điều khiển điều hướng thêm. Nội dung giữ ở mục *Biến thể*, *Hành động*, *Đường dẫn*.
 
 ## Ổn định bố cục, hiệu năng
 
-- **Bố cục:** hàng chính cao tối thiểu `--core-size-control-md`, nên `loading` (vùng tiêu đề trống giữ một dòng) và tiêu đề đã về cùng chiều cao; mô tả một dòng nên không thêm hàng; đường dẫn gom mục đầu thay vì xuống dòng. Chỉ tiêu đề dài mới tăng chiều cao hàng — do độ dài chữ, không do trạng thái.
-- **Hiệu năng:** theo [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): hàng tiêu đề không nền, không bóng, không chuyển động; `ResizeObserver` chỉ chạy khi có đường dẫn.
+- **Bố cục:** hàng chính cao tối thiểu `--core-size-control-md`, nên `loading` (vùng tiêu đề trống giữ một dòng) và tiêu đề đã về cùng chiều cao; mô tả một dòng nên không thêm hàng; đường dẫn gom mục đầu thay vì xuống dòng. Chỉ tiêu đề dài mới tăng chiều cao hàng — do độ dài chữ, không do trạng thái. 🚧 Từ 600px, trong thẻ thanh đầu: thẻ cao cố định ở mọi màn ([`AppShell.md`](./AppShell.md) mục *Ổn định bố cục, hiệu năng*), mọi trạng thái của `PageHeader` chỉ đổi nội dung trong thẻ; trên thẻ tiêu đề dài không tăng chiều cao — nó cắt `…` (mục *Kích thước*). Đổi khổ qua 600px thì hàng chính dời giữa thẻ và vùng nội dung — do khổ đổi, không do trạng thái.
+- **Hiệu năng:** theo [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): hàng tiêu đề không nền, không bóng, không tự chuyển động; `ResizeObserver` chỉ chạy khi có đường dẫn.
+- **Chuyển động** — đã chốt (ADR-0173 phương án F, người dùng chốt 2026-11-26): `PageHeader` không tự chuyển động; nó đi theo chuyển trang của [`../DESIGN.md`](../DESIGN.md) §7 — không View Transitions, chỉ chiều vào lúc dựng màn. Từ 600px, hàng chính trong thẻ thanh đầu đổi **tức thì** khi đổi màn (thẻ thanh đầu không thuộc vùng nội dung nên không trượt, không vào chuỗi); đường dẫn ở đầu vùng nội dung là khối đầu của chuỗi lần lượt khi chuyển trang. Dưới 600px, cả đầu trang là khối đầu. Hàng chính dời chỗ qua 600px không chạy chuyển động vào. Nút trong nhóm hành động theo [`Button.md`](./Button.md); liên kết đường dẫn đổi tức thì; tiêu đề lúc tải sang tiêu đề thật tức thì.
 
 ## Do / Don't
 
@@ -253,7 +263,8 @@ Chuẩn đo là `toolbars` đã dịch ([`../DESIGN.md`](../DESIGN.md) §1.2, h�
 - ✅ Truyền đường dẫn qua `breadcrumb` với nhãn đã dịch.
 - ❌ Không đặt nút nào vào `[corePageActions]` của màn có lưới — nút chính ở thanh công cụ của lưới.
 - ❌ Không đặt tìm kiếm hay bộ lọc vào `PageHeader`.
-- ❌ Không bọc `PageHeader` trong `Card`; không thêm nền hay đệm riêng.
+- ❌ Không bọc `PageHeader` trong `Card`; không thêm nền hay đệm riêng — thẻ ở thanh đầu là của `AppShell`, không phải của `PageHeader`.
+- ❌ Không dựng thêm một hàng tiêu đề trong vùng nội dung khi tiêu đề đã hiện trong thẻ thanh đầu.
 - ❌ Không tự dựng đường dẫn từ router.
 - ❌ Không đặt phần tử focus được vào `[corePageMeta]`.
 
@@ -261,8 +272,13 @@ Chuẩn đo là `toolbars` đã dịch ([`../DESIGN.md`](../DESIGN.md) §1.2, h�
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Câu "Thêm" của ô chọn đường dẫn mang tiền tố chờ duyệt | Người dùng |
+| 1 | ~~Câu "Thêm" của ô chọn đường dẫn mang tiền tố chờ duyệt~~ **Đã trả lời 2026-12-04 (người dùng): duyệt, tiền tố đã gỡ** | Đã trả lời |
 | 2 | Mã lệch spec: `placement`, `headingLevel`, `description`, chữ trần của đường dẫn, mô tả chưa vào hàng tiêu đề (bảng đầu tệp); harness chưa dựng | `frontend-expert`; `test-engineer` quyết harness |
+| 3 | **Đã chốt (người dùng 2026-11-23; ADR-0172 quyết định 2, 4):** đường dẫn ở lại đầu vùng nội dung, hàng chính lên thẻ, thẻ một chiều cao ở mọi màn — phương án (b) của lượt spec. Hệ quả: đường dẫn, một `<nav>` ở `<main>`, đứng sau `<h1>` theo thứ tự đọc (mục *Accessibility*) | Đã trả lời |
+| 4 | **Đã chốt (người dùng 2026-11-23; ADR-0172 quyết định 2, 4):** khe mặc định vẽ ở đầu vùng nội dung, cùng chỗ với đường dẫn; khe giữ ở API. Hôm nay không màn nào dùng khe này | Đã trả lời |
+| 5 | **Đã chốt (người dùng 2026-11-23) — phương án (a):** trên thẻ thanh đầu (từ 600px) tiêu đề dài không giãn thẻ, không đổi cỡ — mô tả nhường chỗ trước, rồi tiêu đề một dòng cắt `…`, đủ chữ trong DOM và `Tooltip`; ngoại lệ #3 chỉ còn áp khi vẽ tại chỗ. Giá đã nêu và được chấp nhận: người dùng bàn phím, cảm ứng không xem được phần bị cắt của `<h1>` — mục *Kích thước*, *Accessibility* | Đã trả lời |
+| 6 | **Đã chốt (người dùng 2026-11-23) — phương án (a):** trên thẻ thanh đầu mô tả giữ sàn `--core-layout-item-min-sm`; hẹp hơn thì ẩn thị giác, chữ đủ vẫn trong DOM. Ngoại lệ #4 chỉ còn áp khi vẽ tại chỗ — mục *Kích thước*, *Accessibility* | Đã trả lời |
+| 7 | **Đã chốt (ADR-0172 quyết định 3, 6; 2026-11-23 — trùng đề xuất của lượt spec):** màn không có đầu trang cấp 1 (trang lỗi trong khung) — chỗ neo trống, thẻ vẫn mang nút giao diện, tài khoản, `<h1>` của [`EmptyState.md`](./EmptyState.md) ở `<main>`; đầu trang cấp 2, ngoài khung, spec unit không dựng khung — vẽ tại chỗ | Đã trả lời |
 
 ## Danh sách hành vi của bản cũ và phân loại
 
@@ -300,3 +316,9 @@ Chuẩn đo là `toolbars` đã dịch ([`../DESIGN.md`](../DESIGN.md) §1.2, h�
 | Khung chờ tiêu đề (2026-11-11, ADR-0140) | Khung giữ chỗ → vùng giữ chiều cao, không khung |
 | Tên lớp (2026-11-12) | `PageHeaderComponent`, `BreadcrumbComponent`, `BreadcrumbItem` → `CorePageHeader`, `CoreBreadcrumb`, `CoreBreadcrumbItem`; thêm input `moreLabel` của `CoreBreadcrumb` |
 | 2026-11-12 | Chốt ba chỗ sửa: `queryParamsHandling` của mục đường dẫn, chữ đường dẫn qua khoá `chung.duongDan.*`, `headingLevel` `1 \| 2` và gỡ `placement`. Đọc mã 2026-11-13: `queryParamsHandling` có; hai chỗ kia chưa có ở mã — bảng đầu tệp |
+| Bộ Pastel (2026-11-23, người dùng chốt; chỉ trên nhánh dự án) | Đầu trang trên nền trang một màu → nền trang có khối trang trí của khung, nhưng khối không nằm sau chữ của đầu trang; token, hình đầu trang không đổi. Vì sao: người dùng chốt khối trang trí chỉ nằm sau bề mặt thẻ — chữ đặt thẳng trên nền trang giữ tương phản tính trên một màu |
+| Thẻ thanh đầu (2026-11-23, người dùng duyệt bằng mắt bản xem trước chụp từ màn Người dùng, qua phiên chính) | Hàng tiêu đề đầu vùng nội dung, không nền (khuôn 2026-11-11, ADR-0140; hình 2026-11-13) → từ 600px, đầu trang cấp 1 trong khung có hàng chính — nút quay lại, tiêu đề, thẻ trạng thái, mô tả, hành động — trong thẻ đặc ở thanh đầu ([`AppShell.md`](./AppShell.md) mục *Thẻ thanh đầu*); mô tả một dòng cắt `…`; hành động trước nút giao diện (người dùng chấp nhận mặc định phiên chính đề xuất). Người dùng chốt cùng ngày: đường dẫn, khe mặc định ở lại đầu vùng nội dung, thẻ một chiều cao ở mọi màn; dưới 600px đầu trang vẽ tại chỗ như hôm nay; chỉ trên nhánh dự án. Cơ chế, thứ tự DOM, harness: [ADR-0172](../../adr/0172-nhanh-du-an-dau-trang-cap-mot-trong-khung-len-the-thanh-dau-bang-cach-doi-mot-view-core-page-header-giu-api-man-khong-sua.md) — `<h1>` trong `<header>` từ 600px; `PageHeaderHarness` gắn `.core-page-header__row`, bỏ `getBreadcrumb()`. API với màn không đổi. Đóng *Cần chốt* 3, 4, 7; mở 5, 6. Vì sao: người dùng duyệt bản xem trước 2026-11-23 |
+| Thẻ thanh đầu — trả lời *Cần chốt* 5, 6 (2026-11-23, người dùng chốt theo đề xuất, qua phiên chính) | Tiêu đề dài trên thẻ cao cố định chưa có quy tắc (va ngoại lệ #3) → **(a)** mô tả nhường chỗ trước, rồi tiêu đề một dòng cắt `…` kèm `Tooltip`. Mô tả khi thẻ hẹp chưa có quy tắc (va ngoại lệ #4) → **(a)** giữ sàn `--core-layout-item-min-sm`, hẹp hơn thì ẩn thị giác. Ngoại lệ #3, #4 thu về phần vẽ tại chỗ. Vì sao: người dùng duyệt đề xuất của lượt spec |
+| Chuyển trang mức Rõ (2026-11-26, người dùng chốt; ADR-0173 qđ 5; chỉ trên nhánh dự án) | Hàng tiêu đề không chuyển động, đổi màn tức thì → đi theo chuyển trang của [`../DESIGN.md`](../DESIGN.md) §7: hàng chính trong thẻ thanh đầu đổi cùng chuyển cảnh gốc, đường dẫn hay cả đầu trang dưới 600px là khối đầu của chuỗi lần lượt; component không thêm mã chuyển động. Vì sao: người dùng chọn mức Rõ trên bản xem trước chuyển động |
+| Tiêu đề lúc tải (2026-11-26, người dùng chốt; ADR-0173; chỉ trên nhánh dự án) | Chưa nói nhịp lúc vùng tiêu đề trống sang tiêu đề thật → **tức thì**, không mờ chéo, kể cả ở mức Rõ. Vì sao: người dùng chốt sau lượt thi công; lời giao không ghi lý do riêng |
+| Chuyển trang phương án F (2026-11-26, người dùng chốt; ADR-0173) | Hàng chính trong thẻ thanh đầu đổi cùng chuyển cảnh gốc của View Transitions → đổi tức thì khi đổi màn; đường dẫn vẫn là khối đầu của chuỗi lần lượt khi chuyển trang. Vì sao: View Transitions nuốt cú bấm khoảng 250–450 ms sau đổi màn |

@@ -5,6 +5,7 @@
 import { effect, untracked } from '@angular/core';
 
 import type { ToolbarSelection } from '../toolbar/public-api';
+import type { DataGridState } from './data-grid.types';
 
 /** Thêm hay bỏ một khoá. */
 export function chonDong<K>(
@@ -73,6 +74,21 @@ export function khoangDangHien(
 ): { tu: string; den: string; tong: string } {
   const tu = (page - 1) * pageSize + 1;
   return { tu: so(tu), den: so(tu + soDong - 1), tong: so(tong) };
+}
+
+/** Khoá dịch của câu trong vùng báo kết quả theo trạng thái lưới; nhận tham số của `khoangDangHien` (chỉ câu kết quả dùng). */
+export function khoaKetQuaLuoi(state: DataGridState): string {
+  switch (state) {
+    case 'ready':
+      return 'chung.luoi.ketQua';
+    case 'error':
+      return 'chung.luoi.khongTaiDuoc';
+    case 'empty':
+    case 'empty-filtered':
+      return 'chung.luoi.khongCoKetQua';
+    default:
+      return 'chung.luoi.dangTai';
+  }
 }
 
 /** Nhãn truy cập ô chọn của từng dòng theo khoá — dựng một lần mỗi trang (DataGrid.md *Accessibility*). */

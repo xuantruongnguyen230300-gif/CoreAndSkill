@@ -1,0 +1,217 @@
+@let h = detail.item();
+@let thayThan = detail.notFound();
+@let laCuaToi = mine();
+<!-- Hộ Ngừng hoạt động: dải cảnh báo đứng ngoài ObjectPage, trên PageHeader (spec màn 51, NH-AC-05.10). -->
+@if (laCuaToi && h && h.status === 'inactive') {
+  <core-alert tone="warning">{{
+    'nongNghiep.households.mine.inactiveNotice' | translate
+  }}</core-alert>
+}
+<core-page-header
+  [title]="
+    laCuaToi
+      ? ('nongNghiep.households.mine.title' | translate)
+      : !thayThan && h
+        ? h.name
+        : ('nongNghiep.households.title' | translate)
+  "
+  [description]="laCuaToi && h ? h.name : null"
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (h && !thayThan) {
+    <core-tag corePageMeta [tone]="statusTone[h.status]">{{
+      statusLabel[h.status] | translate
+    }}</core-tag>
+  }
+  <div corePageActions>
+    @if (h && !thayThan) {
+      @if (canUpdate()) {
+        <a
+          coreButton
+          variant="secondary"
+          [routerLink]="[listRoute, h.id, 'edit']"
+          queryParamsHandling="preserve"
+          [state]="editState"
+        >
+          <core-icon name="edit" />{{
+            (laCuaToi
+              ? 'nongNghiep.households.mine.action.edit'
+              : 'nongNghiep.households.detail.action.edit'
+            ) | translate
+          }}
+        </a>
+      }
+      @if (menuItems().length > 0) {
+        <button
+          coreIconButton
+          variant="ghost"
+          type="button"
+          [coreMenuTriggerFor]="pageMenu"
+          [attr.aria-label]="'nongNghiep.households.row.more' | translate"
+          [coreTooltip]="'nongNghiep.households.row.more' | translate"
+        >
+          <core-icon name="overflow" />
+        </button>
+        <ng-template #pageMenu>
+          <core-menu-list
+            [items]="menuItems()"
+            [ariaLabel]="'nongNghiep.households.row.more' | translate"
+            (selected)="onMenu($event, h)"
+          />
+        </ng-template>
+      }
+    }
+  </div>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <!-- `CH-TB-11`: hộ đã xoá hay ngoài phạm vi (kể cả người liên kết hộ khác) — không nói "không có quyền" (NH-AC-05.6). -->
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="
+      (myRoute() ? 'nongNghiep.chung.phamVi.khongTonTai' : 'nongNghiep.households.detail.notFound')
+        | translate
+    "
+  >
+    @if (myRoute(); as mineRoute) {
+      <a coreEmptyActions coreButton variant="secondary" [routerLink]="mineRoute">
+        {{ 'nongNghiep.chung.phamVi.veHoSo' | translate }}
+      </a>
+    } @else {
+      <a
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        [routerLink]="[listRoute]"
+        queryParamsHandling="preserve"
+      >
+        {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+      </a>
+    }
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.households.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <div class="household-detail__body">
+    <core-object-page navigation="anchors">
+      @if (h) {
+        <app-household-summary coreObjectPageHeader [household]="h" [canSeeGroup]="canSeeGroup()" />
+      }
+
+      <core-object-page-section
+        id="household-detail-general"
+        [title]="'nongNghiep.households.detail.section.general' | translate"
+        [busy]="quaNguongTai()"
+      >
+        @if (h) {
+          <app-household-general-info [household]="h" />
+        }
+      </core-object-page-section>
+
+      @if (laCuaToi) {
+        <core-object-page-section
+          id="household-detail-group"
+          [title]="'nongNghiep.households.mine.section.group' | translate"
+          [busy]="quaNguongTai()"
+        >
+          @if (h) {
+            <app-household-my-group
+              [household]="h"
+              [group]="myGroup()"
+              [canSeeGroup]="canSeeGroup()"
+            />
+          }
+        </core-object-page-section>
+      } @else {
+        <core-object-page-section
+          id="household-detail-account"
+          [title]="'nongNghiep.households.detail.section.account' | translate"
+          [busy]="quaNguongTai()"
+        >
+          @if (h) {
+            <dl coreDescriptions>
+              <div coreDescription [label]="'nongNghiep.households.form.field.account' | translate">
+                @if (h.account; as account) {
+                  {{ account.userName }}{{ account.fullName ? ' — ' + account.fullName : '' }}
+                } @else {
+                  {{ 'nongNghiep.households.detail.noAccount' | translate }}
+                }
+              </div>
+            </dl>
+          }
+        </core-object-page-section>
+      }
+
+      @if (canSeePlots()) {
+        <core-object-page-section
+          id="household-detail-plots"
+          [title]="
+            (laCuaToi
+              ? 'nongNghiep.households.mine.section.plots'
+              : 'nongNghiep.households.detail.section.plots'
+            ) | translate
+          "
+        >
+          @if (canAddPlot()) {
+            <button
+              coreSectionActions
+              coreButton
+              variant="secondary"
+              size="sm"
+              type="button"
+              (click)="openAddPlot()"
+            >
+              <core-icon name="add" />{{ 'nongNghiep.plots.action.add' | translate }}
+            </button>
+          }
+          @if (h) {
+            <app-household-plots
+              [householdId]="h.id"
+              [canEdit]="canEditPlots()"
+              [groupName]="h.productionGroupName"
+            />
+          }
+        </core-object-page-section>
+      }
+
+      @if (canSeeAssessments()) {
+        <core-object-page-section
+          id="household-detail-assessments"
+          [title]="'nongNghiep.households.detail.section.assessments' | translate"
+        >
+          @if (h) {
+            <app-household-assessments [householdId]="h.id" />
+          }
+        </core-object-page-section>
+      }
+    </core-object-page>
+    <core-busy-indicator [busy]="quaNguongTai()" />
+  </div>
+}
+
+<app-board-dialog [store]="board" />
+
+<core-dialog-confirm
+  [open]="confirm.request() !== null"
+  [severity]="confirm.request()?.severity ?? 'danger'"
+  [title]="confirm.request()?.title ?? ''"
+  [message]="confirm.request()?.message ?? ''"
+  [confirmLabel]="confirm.request()?.confirmLabel ?? ''"
+  [loading]="confirm.busy()"
+  [error]="confirm.error()"
+  (confirmed)="confirm.confirm()"
+  (cancelled)="confirm.cancel()"
+/>

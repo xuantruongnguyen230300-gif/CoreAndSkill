@@ -1,21 +1,32 @@
 <header class="core-topbar__bar">
-  @if (state) {
-    <button
-      coreIconButton
-      class="core-topbar__menu"
-      variant="ghost"
-      type="button"
-      [attr.aria-label]="nhan()"
-      [attr.aria-expanded]="moRong()"
-      [attr.aria-controls]="state.navId()"
-      [coreTooltip]="nhan()"
-      coreTooltipPosition="bottom"
-      (click)="dao($event)"
-    >
-      <core-icon name="menu2" />
-    </button>
-  }
-  <div class="core-topbar__start"><ng-content select="[coreTopbarStart]" /></div>
-  <div class="core-topbar__center"><ng-content select="[coreTopbarCenter]" /></div>
-  <div class="core-topbar__end"><ng-content select="[coreTopbarEnd]" /></div>
+  <!-- Phần đầu: nút ☰ và thương hiệu. Khi khung có cột thanh bên (từ 600px) phần này rộng đúng cột và nằm trên nền cột
+       tối, căn theo dải của thẻ (cùng đường tâm với tiêu đề); dưới 600px hay đứng ngoài khung thì nằm trong thẻ phủ trọn
+       bề ngang, rộng theo nội dung. -->
+  <div class="core-topbar__cot">
+    @if (state) {
+      <ng-container [coreTopbarNhaNeo]="nhaNeo" />
+      <button
+        coreIconButton
+        class="core-topbar__menu"
+        variant="ghost"
+        type="button"
+        [attr.aria-label]="nhan()"
+        [attr.aria-expanded]="moRong()"
+        [attr.aria-controls]="state.navId()"
+        [coreTooltip]="nhan()"
+        coreTooltipPosition="bottom"
+        (click)="dao($event)"
+      >
+        <core-icon name="menu2" />
+      </button>
+    }
+    <div class="core-topbar__start"><ng-content select="[coreTopbarStart]" /></div>
+  </div>
+  <!-- Thẻ (ADR-0172): chỗ neo đầu trang đứng đầu thẻ — hàng chính của `core-page-header` cấp 1 được chèn ngay sau chú
+       thích này, trước `[coreTopbarCenter]` và `[coreTopbarEnd]`, nên thứ tự DOM trùng thứ tự nhìn. -->
+  <div class="core-topbar__the">
+    <ng-container #neo />
+    <div class="core-topbar__center"><ng-content select="[coreTopbarCenter]" /></div>
+    <div class="core-topbar__end"><ng-content select="[coreTopbarEnd]" /></div>
+  </div>
 </header>

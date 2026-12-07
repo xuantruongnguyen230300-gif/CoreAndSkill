@@ -3,24 +3,24 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-table-columns {
+  core-table-columns.core-table-columns {
     display: grid;
     gap: var(--core-space-gap-sm);
   }
 
-  .core-table-columns__tools,
-  .core-table-columns__footer {
+  core-table-columns .core-table-columns__tools,
+  core-table-columns .core-table-columns__footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--core-space-gap-xs);
   }
 
-  .core-table-columns__spacer {
+  core-table-columns .core-table-columns__spacer {
     flex: 1;
   }
 
-  .core-table-columns__list {
+  core-table-columns .core-table-columns__list {
     margin: 0;
     padding: var(--core-space-inset-xs);
     border: var(--core-border-width-default) solid tp.$row-border;
@@ -28,7 +28,7 @@
     list-style: none;
   }
 
-  .core-table-columns__item {
+  core-table-columns .core-table-columns__item {
     display: flex;
     align-items: center;
     gap: var(--core-space-gap-sm);
@@ -38,30 +38,30 @@
   }
 
   @media (hover: hover) {
-    .core-table-columns__item:hover {
+    core-table-columns .core-table-columns__item:hover {
       background-color: tp.$row-bg-hover;
     }
   }
 
   // Cột mà "Lên" / "Xuống" đang tác động.
-  .core-table-columns__item[data-active] {
+  core-table-columns .core-table-columns__item[data-active] {
     background-color: tp.$row-bg-selected;
   }
 
-  .core-table-columns__locked,
-  .core-table-columns__count,
-  .core-table-columns__empty {
+  core-table-columns .core-table-columns__locked,
+  core-table-columns .core-table-columns__count,
+  core-table-columns .core-table-columns__empty {
     color: var(--core-color-text-subtle);
     font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-table-columns__locked,
-  .core-table-columns__count {
+  core-table-columns .core-table-columns__locked,
+  core-table-columns .core-table-columns__count {
     margin-inline-start: auto;
   }
 
-  .core-table-columns__empty {
+  core-table-columns .core-table-columns__empty {
     padding: var(--core-space-inset-sm);
   }
 }

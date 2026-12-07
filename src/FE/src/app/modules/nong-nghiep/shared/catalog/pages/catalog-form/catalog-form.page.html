@@ -1,0 +1,151 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="listRoute"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+</core-page-header>
+
+<span class="core-visually-hidden" role="status">{{
+  quaNguongTai() ? ('chung.dangTai' | translate) : ''
+}}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.khongConTonTai.title' | translate"
+    [description]="'nongNghiep.chung.khongConTonTai.description' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="listRoute"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <!-- Vùng luôn có mặt: lỗi tải bản ghi, lỗi lưu không gắn được vào ô, bản ghi đã cũ (409). -->
+  <div coreLiveRegion="assertive">
+    @if (store.loadError()) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reloadPage()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="danger">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reloadPage()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (!store.loadError()) {
+    @if (store.form(); as form) {
+      <!-- Thân trang: lớp phủ bận ba chấm khi lần tải bản ghi đầu (Sửa) quá một giây. -->
+      <div class="catalog-form__body">
+        <form
+          #formEl
+          id="catalog-form"
+          [formGroup]="form"
+          (ngSubmit)="store.save(false)"
+          novalidate
+        >
+          <core-object-page navigation="anchors">
+            @for (section of screen.sections; track section.id) {
+              <core-object-page-section
+                [id]="'catalog-form-section-' + section.id"
+                [title]="section.titleKey ?? '' | translate"
+                [busy]="quaNguongTai()"
+              >
+                <app-catalog-form-fields
+                  [section]="section"
+                  [mode]="store.mode()"
+                  [form]="form"
+                  [errorOf]="errorOf"
+                  [options]="store.comboOptions()"
+                  [rowOptions]="store.rowOptions"
+                  [files]="store.files()"
+                  [derived]="store.derivedText()"
+                  [idPrefix]="idPrefix"
+                  (rowAdded)="store.addRowTo($event)"
+                  (rowRemoved)="store.removeRowAt($event.key, $event.index)"
+                  (filesChanged)="store.setFiles($event.key, $event.files)"
+                />
+              </core-object-page-section>
+            }
+
+            <!-- Thanh chân dính đáy: [Huỷ] [Lưu và tạo mới] (chỉ Thêm) [Lưu] ngoài cùng phải. -->
+            @if (ready()) {
+              <core-action-bar coreObjectPageFooter>
+                <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                  {{ 'chung.huy' | translate }}
+                </button>
+                @if (store.mode() === 'create') {
+                  <button
+                    coreButton
+                    type="button"
+                    [disabled]="store.saving() || store.stale()"
+                    (click)="store.save(true)"
+                  >
+                    {{ 'nongNghiep.chung.hanhDong.luuVaTaoMoi' | translate }}
+                  </button>
+                }
+                <button
+                  coreButton
+                  variant="primary"
+                  type="submit"
+                  form="catalog-form"
+                  [loading]="store.saving()"
+                  [disabled]="store.stale()"
+                >
+                  {{ 'chung.luu' | translate }}
+                </button>
+              </core-action-bar>
+            }
+          </core-object-page>
+        </form>
+        <core-busy-indicator [busy]="quaNguongTai()" />
+      </div>
+    }
+  }
+}
+
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

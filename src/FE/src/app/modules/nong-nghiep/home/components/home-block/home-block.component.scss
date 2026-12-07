@@ -1,0 +1,31 @@
+// Khối bảng: hàng đầu (tiêu đề, phụ đề, liên kết) cách bảng một khe; chữ như đầu thẻ (Screens/79, sơ đồ bố cục).
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.home-block {
+  display: grid;
+  gap: var(--core-space-gap-lg);
+  min-inline-size: 0;
+}
+
+.home-block__titles {
+  display: grid;
+  gap: var(--core-space-gap-xs);
+  min-inline-size: 0;
+}
+
+.home-block__title {
+  margin: 0;
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-heading-xs-weight) var(--core-typography-heading-xs-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.home-block__subtitle {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

@@ -14,6 +14,9 @@ import { vaoTrungBay } from './ca-trung-bay';
 
 const DO_DAY_VONG_BAN_PHIM_PX = 2;
 
+/** Biểu thức khớp nguyên văn chuỗi `s` (bóng đổ chứa màu `rgb(...)` — dấu ngoặc phải thoát). */
+const chua = (s: string): RegExp => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
 /** Mọi phần tử trong `vung` đang vẽ vòng focus đặc: bóng `0 0 0 <dày>` hoặc `outline` hiển thị, màu vòng focus. */
 async function vongTrongVung(page: Page, vung: Locator): Promise<string[]> {
   const mauVong = await docToken(page, 'color', 'var(--core-focus-ring-color)');
@@ -126,6 +129,80 @@ for (const theme of ['sang', 'toi'] as const satisfies readonly ThemeLuoi[]) {
         }
       });
     }
+
+    // MỘT chỉ báo focus một lúc (DatePicker.md mục *Trạng thái*, dòng `focus-visible`): focus ở ô gõ thì khung vẽ quầng; Tab sang
+    // nút lịch thì khung về hình nghỉ, chỉ nút vẽ vòng. Cũ: date-picker.hinh-thuc.spec.ts — hai ca `userEvent.keyboard('{Tab}')`
+    // (luật F66 cấm spec đơn vị dùng bàn phím thật; sự kiện tự phát không bật `:focus-visible` của nút).
+    test('DatePicker trong FormField: focus ở ô gõ thì khung vẽ quầng; Tab sang nút lịch thì khung về nghỉ, chỉ nút vẽ vòng', async ({
+      page,
+      apiGia,
+    }) => {
+      await vaoTrungBay(page, apiGia, theme, 'date-picker');
+      const vd = page.locator('#date-picker figure.mau').first();
+      const khung = vd.locator('.core-form-field__control');
+      const o = vd.locator('input');
+      const nut = vd.locator('.core-date-picker__trigger');
+      await o.scrollIntoViewIfNeeded();
+      await o.focus();
+      const quang = await docToken(page, 'color', 'var(--core-color-border-input-focus-halo)');
+      const vong = await docToken(page, 'color', 'var(--core-focus-ring-color)');
+      await expect(khung, 'khung vẽ quầng khi focus ở ô gõ').toHaveCSS(
+        'box-shadow',
+        chua(quang),
+      );
+      await page.keyboard.press('Tab');
+      await expect(nut).toBeFocused();
+      await expect(nut, 'nút lịch vẽ vòng focus').toHaveCSS('box-shadow', chua(vong));
+      await expect(khung, 'khung về hình nghỉ — không bóng').toHaveCSS('box-shadow', 'none');
+      await expect(khung, 'khung về hình nghỉ — viền trong suốt').toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    });
+
+    test('DatePicker đứng riêng: focus ở ô gõ thì khung vẽ quầng; Tab sang nút lịch thì khung về nghỉ', async ({
+      page,
+      apiGia,
+    }) => {
+      await vaoTrungBay(page, apiGia, theme, 'date-picker');
+      const rieng = page
+        .locator('#date-picker figure.mau')
+        .filter({ has: page.locator('figcaption', { hasText: /^\s*Đứng một mình \(label\)\s*$/ }) })
+        .locator('core-date-picker');
+      const o = rieng.locator('input');
+      const quang = await docToken(page, 'color', 'var(--core-color-border-input-focus-halo)');
+      await o.scrollIntoViewIfNeeded();
+      await o.focus();
+      await expect(rieng, 'khung vẽ quầng khi focus ở ô gõ').toHaveCSS(
+        'box-shadow',
+        chua(quang),
+      );
+      await page.keyboard.press('Tab');
+      await expect(rieng.locator('.core-date-picker__trigger')).toBeFocused();
+      await expect(rieng, 'khung về hình nghỉ — không bóng').toHaveCSS('box-shadow', 'none');
+    });
+
+    // Switch.md — công tắc chỉ đọc vẫn nhận focus và có vòng focus (bóng --core-focus-ring-color trên rãnh), rãnh vẫn nét đứt.
+    // Cũ: switch.hinh-thuc.spec.ts · «chỉ đọc vẫn nhận focus và có vòng focus» (`userEvent.keyboard('{Tab}')`).
+    test('Switch chỉ đọc: nhận focus bàn phím, :focus-visible khớp, rãnh vẽ vòng focus mà viền vẫn nét đứt', async ({
+      page,
+      apiGia,
+    }) => {
+      await vaoTrungBay(page, apiGia, theme, 'switch');
+      const cs = page
+        .locator('#switch figure.mau')
+        .filter({ has: page.locator('figcaption', { hasText: /^\s*readonly\s*$/ }) })
+        .locator('core-switch');
+      const nut = cs.locator('button');
+      const rang = cs.locator('.core-switch__track');
+      await nut.scrollIntoViewIfNeeded();
+      // Bàn phím thật: bấm vào nền của mẫu (không phải control) để đặt điểm xuất phát của thứ tự Tab, rồi Tab một lần —
+      // chỉ công tắc nằm trong thứ tự Tab mới nhận được focus ở đây.
+      await cs.locator('xpath=ancestor::figure').click({ position: { x: 2, y: 2 } });
+      await page.keyboard.press('Tab');
+      await expect(nut, 'Tab một lần từ nền mẫu phải rơi vào công tắc chỉ đọc').toBeFocused();
+      expect(await nut.evaluate((e) => e.matches(':focus-visible')), 'focus-visible khớp').toBe(true);
+      const vong = await docToken(page, 'color', 'var(--core-focus-ring-color)');
+      await expect(rang, 'rãnh vẽ vòng focus').toHaveCSS('box-shadow', chua(vong));
+      await expect(rang, 'viền rãnh vẫn nét đứt').toHaveCSS('border-top-style', 'dashed');
+    });
 
     const O_NHAP: readonly { ten: string; muc: string; khung: string; o: string }[] = [
       { ten: 'ô tìm', muc: 'search', khung: '.core-search__control', o: 'input' },

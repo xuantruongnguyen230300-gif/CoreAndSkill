@@ -1,0 +1,42 @@
+// src/styles/_chuyen-trang.scss — chiều VÀO của chuyển trang (DESIGN.md §7 hàng *Chuyển trang*; ADR-0173 phương án F): không
+// View Transitions, không chụp ảnh trang, không phần tử giả `::view-transition-*`. Logic đặt dấu nằm ở
+// `app/core/navigation/chuyen-trang.ts` (`provideChuyenTrang`); tệp này là phần nhìn thấy.
+//
+//   • Phần tử chủ của màn là anh em đứng sau `<router-outlet>` trong vùng nội dung của khung: nó trượt lên bằng `transform`
+//     lúc được dựng (một lần mỗi lần tuyến kích hoạt). Chỉ `transform`: `opacity` nhỏ hơn 1 trên tổ tiên của `core-card` mang
+//     kính biến tổ tiên thành gốc phông nền (ADR-0171). `transform` không tạo gốc phông nền.
+//   • Các KHỐI mờ vào lần lượt, tối đa mười: CHỈ phần tử mang `data-core-khoi-vao` — `core/navigation/chuyen-trang.ts`
+//     (`danhDauKhoiTrang`) đặt dấu và bậc `--_bac-khoi` đúng lúc tuyến kích hoạt rồi gỡ sau khi xong. Khối chèn vào sau đó
+//     (dữ liệu về, thông báo bật lên) không mang dấu nên không chạy lại. Dấu nằm trên khối thường hay trên từng thẻ của khối bọc
+//     thẻ, không bao giờ trên phần tử bọc thẻ (§7 *Kính*). Màn không phải sửa.
+//   • Lần tải trang đầu và điều hướng chỉ đổi query, fragment không có dấu: lần đầu chỉ trượt, lần sau không chạy gì.
+//   • Giảm chuyển động (người dùng chốt 2026-11-26: chỉ còn mờ 100 ms): khối mang thêm `data-core-fade` nên ra khỏi khối F63 và
+//     đọc token đã đổi — mờ ngắn, khoảng trượt và bước lần lượt về 0. Phần tử chủ chỉ trượt nên về 0 theo token, không mờ
+//     (`opacity` nhỏ hơn 1 trên tổ tiên của thẻ kính, §7 *Kính*).
+
+$chu-man: '.core-app-shell__main > router-outlet ~ *';
+
+@layer core.components {
+  #{$chu-man} {
+    animation: core-trang-truot var(--core-motion-duration-page-enter)
+      var(--core-motion-ease-standard) backwards;
+  }
+
+  .core-app-shell__main [data-core-khoi-vao] {
+    animation: core-trang-khoi var(--core-motion-duration-page-enter)
+      var(--core-motion-ease-page-block) backwards;
+    animation-delay: calc(var(--_bac-khoi, 0) * var(--core-motion-stagger-page-block));
+  }
+
+  @keyframes core-trang-truot {
+    from {
+      transform: translateY(var(--core-motion-distance-page-enter));
+    }
+  }
+
+  @keyframes core-trang-khoi {
+    from {
+      opacity: 0;
+    }
+  }
+}

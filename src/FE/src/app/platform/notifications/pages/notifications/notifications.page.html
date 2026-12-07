@@ -1,0 +1,108 @@
+<core-page-header
+  [title]="'khuThongBao.trang.tieuDe' | translate"
+  [description]="'khuThongBao.trang.moTa' | translate"
+>
+  @if (unreadCount() > 0) {
+    <button
+      corePageActions
+      coreButton
+      variant="secondary"
+      type="button"
+      [loading]="list.markingAll()"
+      (click)="list.markAllRead()"
+    >
+      {{ 'khuThongBao.panel.danhDauTatCa' | translate }}
+    </button>
+  }
+</core-page-header>
+
+<div class="trang">
+  <core-segmented
+    [label]="'khuThongBao.panel.loc' | translate"
+    [options]="[
+      { value: 'all', label: 'khuThongBao.panel.tatCa' | translate },
+      { value: 'unread', label: 'khuThongBao.panel.chuaDoc' | translate },
+    ]"
+    [value]="filter()"
+    (valueChange)="changeFilter($event)"
+  />
+
+  <!-- Lần tải đầu đi qua input `state` của Card: host của nó mang `aria-busy` và thanh giữ chỗ sau khoảng trễ LW14.
+       Các lần sau giữ dòng cũ, làm mờ; Pagination báo bận. -->
+  <core-card padding="none" [state]="list.state() === 'loading' ? 'loading' : 'ready'">
+    <div class="trang__than" [class.trang__than--mo]="list.state() === 'refreshing'">
+      @switch (list.state()) {
+        @case ('loading') {
+          <!-- Thân Card ẩn lúc này; không dựng gì để câu "chưa có" không bao giờ vào DOM. -->
+        }
+        @case ('error') {
+          <core-empty-state
+            variant="error"
+            [headingLevel]="2"
+            [title]="'khuThongBao.panel.loi' | translate"
+          >
+            <button
+              coreEmptyActions
+              coreButton
+              variant="secondary"
+              type="button"
+              (click)="reload()"
+            >
+              {{ 'chung.thuLai' | translate }}
+            </button>
+          </core-empty-state>
+        }
+        @default {
+          @if (views().length === 0) {
+            @if (filter() === 'unread') {
+              <core-empty-state
+                variant="no-results"
+                [headingLevel]="2"
+                [title]="'khuThongBao.panel.hetChuaDoc' | translate"
+              >
+                <button
+                  coreEmptyActions
+                  coreButton
+                  variant="secondary"
+                  type="button"
+                  (click)="changeFilter('all')"
+                >
+                  {{ 'khuThongBao.trang.xemTatCa' | translate }}
+                </button>
+              </core-empty-state>
+            } @else {
+              <core-empty-state
+                variant="first-use"
+                [headingLevel]="2"
+                [title]="'khuThongBao.trang.rong' | translate"
+              />
+            }
+          } @else {
+            <ul class="trang__ds">
+              @for (v of views(); track v.item.id) {
+                <li>
+                  <app-notification-row
+                    variant="page"
+                    [item]="v.item"
+                    [title]="v.title"
+                    [content]="v.content"
+                    (markRead)="list.markRead(v.item.id)"
+                  />
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </div>
+  </core-card>
+
+  <core-pagination
+    [totalCount]="list.total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    [busy]="list.state() === 'refreshing'"
+    [disabled]="list.state() === 'error'"
+    (pageStateChange)="changePaging($event)"
+  />
+</div>

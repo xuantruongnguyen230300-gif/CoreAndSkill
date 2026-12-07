@@ -30,6 +30,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { datFocusLucMo, roiOLaCham } from '../../../forms/focus-luc-mo';
+import { chieuRaLopNoi, goBanDangRa, themPhia } from '../../chuyen-dong-lop-noi';
 import { CoreBusyIndicator } from '../../busy-indicator/public-api';
 import { CoreFormField, CoreInput } from '../../form-field/public-api';
 import { CoreIcon } from '../../icon/public-api';
@@ -257,7 +258,13 @@ let nextId = 0;
 
     <ng-template #panel>
       <!-- mousedown is cancelled so a click on a choice never takes focus away from the box. -->
-      <div class="core-combobox__popup" [id]="popupId" (mousedown)="$event.preventDefault()">
+      <div
+        class="core-combobox__popup"
+        data-core-fade
+        [id]="popupId"
+        (animate.leave)="chieuRa($event)"
+        (mousedown)="$event.preventDefault()"
+      >
         @if (loading()) {
           <p class="core-combobox__message">
             <core-busy-indicator
@@ -503,6 +510,8 @@ export class CoreCombobox<K = string> implements ControlValueAccessor {
       .filter(Boolean)
       .join(', '),
   );
+  /** Chiều ra: danh sách đóng bằng `detach()` nên `animate.leave` giữ nó tới hết hoạt cảnh (ADR-0173 qđ 4.1). */
+  protected readonly chieuRa = chieuRaLopNoi;
   private overlayRef: OverlayRef | null = null;
   private portal: TemplatePortal | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -600,6 +609,8 @@ export class CoreCombobox<K = string> implements ControlValueAccessor {
     const origin = this.origin();
     const ref = this.ensureOverlay(origin);
     ref.updateSize({ width: origin.getBoundingClientRect().width });
+    // Mở lại lúc bản cũ còn đang ra: gỡ bản cũ ngay — một lớp nổi neo một lúc.
+    goBanDangRa(ref.overlayElement);
     ref.attach((this.portal ??= new TemplatePortal(this.panel(), this.vcr)));
     this.isOpen.set(true);
     this.ownByModal(true);
@@ -940,10 +951,14 @@ export class CoreCombobox<K = string> implements ControlValueAccessor {
         .flexibleConnectedTo(origin)
         .withFlexibleDimensions(false)
         .withPush(false)
-        .withPositions([
-          { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
-          { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
-        ]),
+        .withPositions(
+          themPhia([
+            { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+            { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+          ]),
+        )
+        // Gốc phóng theo phía neo, kể cả khi lật (DESIGN.md §7).
+        .withTransformOriginOn('.core-combobox__popup'),
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       panelClass: 'core-combobox-pane',
     });

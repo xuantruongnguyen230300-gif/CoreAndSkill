@@ -56,7 +56,7 @@
         <span class="chu">{{ 'chung.phanTrang.truoc' | translate }}</span>
       </button>
 
-      <span class="day">
+      <span class="day" [style.--so-chu-so]="digits()">
         @for (o of cells(); track o.key) {
           @if (o.page === null) {
             <span class="o o--luoc" aria-hidden="true">…</span>

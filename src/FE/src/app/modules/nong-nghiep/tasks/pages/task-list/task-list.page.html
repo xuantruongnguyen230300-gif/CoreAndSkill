@@ -1,0 +1,259 @@
+<core-page-header
+  [title]="'nongNghiep.tasks.title' | translate"
+  [description]="'nongNghiep.tasks.description' | translate"
+/>
+
+@if (householdInactive()) {
+  <core-alert tone="warning">{{
+    'nongNghiep.households.mine.inactiveNotice' | translate
+  }}</core-alert>
+}
+
+<!-- Dải lọc nhanh (ngoại lệ 2 của spec màn 52): nguồn bằng Segmented, trạng thái bằng Tabs lọc có số đếm; cộng với panel lọc. -->
+<div class="task-list__quick">
+  <core-segmented
+    [label]="'nongNghiep.tasks.source.label' | translate"
+    [options]="sourceOptions()"
+    [value]="source()"
+    (selected)="setSource($event)"
+  />
+  <core-tabs
+    class="task-list__tabs"
+    [label]="'nongNghiep.tasks.statusTabs.label' | translate"
+    [panels]="false"
+    [value]="status()"
+    (valueChange)="setStatus($event)"
+  >
+    <core-tab
+      value="all"
+      [label]="'nongNghiep.tasks.statusTabs.all' | translate"
+      [count]="tabCount('all')"
+    />
+    <core-tab
+      value="pending"
+      [label]="'nongNghiep.tasks.statusTabs.pending' | translate"
+      [count]="tabCount('pending')"
+    />
+    <core-tab
+      value="rework"
+      [label]="'nongNghiep.tasks.statusTabs.rework' | translate"
+      [count]="tabCount('rework')"
+    />
+    <core-tab
+      value="overdue"
+      [label]="'nongNghiep.tasks.statusTabs.overdue' | translate"
+      [count]="tabCount('overdue')"
+    />
+    <core-tab
+      value="done"
+      [label]="'nongNghiep.tasks.statusTabs.done' | translate"
+      [count]="tabCount('done')"
+    />
+  </core-tabs>
+</div>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không Nhập, Xuất (spec màn 57). -->
+<core-data-grid
+  [label]="'nongNghiep.tasks.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns()"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActionsTpl()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-t
+    ><button
+      type="button"
+      class="task-list__link"
+      [attr.aria-busy]="openingId() === t.id || null"
+      (click)="openDetail(t)"
+    >
+      {{ t.name }}
+    </button>
+  </ng-template>
+  <ng-template coreDataGridCell="household" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.householdName
+  }}</ng-template>
+  <ng-template coreDataGridCell="plot" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.plotName
+  }}</ng-template>
+  <ng-template coreDataGridCell="season" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.seasonName
+  }}</ng-template>
+  <ng-template coreDataGridCell="plannedEndDate" [coreDataGridCellOf]="list.rows()" let-t>{{
+    planned(t)
+  }}</ng-template>
+  <ng-template coreDataGridCell="actualDate" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.actualDate ? date(t.actualDate) : '—'
+  }}</ng-template>
+  <ng-template coreDataGridCell="techCheck" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.needsTechnicalCheck ? ('nongNghiep.tasks.flag.yes' | translate) : '—'
+  }}</ng-template>
+  <ng-template coreDataGridCell="required" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.isRequired ? ('nongNghiep.tasks.flag.yes' | translate) : '—'
+  }}</ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-t>
+    <core-tag [tone]="statusTags[t.displayStatus].tone">{{
+      statusTags[t.displayStatus].labelKey | translate
+    }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2, C1): MỘT nút theo trạng thái (Báo hoàn thành hay Duyệt) và `overflow` (Yêu cầu làm lại, Sửa) — mục không áp dụng thì không vẽ. -->
+<ng-template #tplRowActions let-t>
+  @let a = actionsOf(t);
+  @if (a.report) {
+    <button
+      type="button"
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="'nongNghiep.tasks.row.reportLabel' | translate: { name: t.name }"
+      [coreTooltip]="'nongNghiep.tasks.row.report' | translate"
+      (click)="startReport(t)"
+    >
+      <core-icon name="accept" />
+    </button>
+  } @else if (a.approve) {
+    <button
+      type="button"
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="'nongNghiep.tasks.row.approveLabel' | translate: { name: t.name }"
+      [coreTooltip]="'nongNghiep.tasks.row.approve' | translate"
+      (click)="startApprove(t)"
+    >
+      <core-icon name="employee-approvals" />
+    </button>
+  }
+  <app-row-menu
+    [items]="menuItems(t)"
+    [ariaLabel]="'nongNghiep.tasks.row.moreLabel' | translate: { name: t.name }"
+    [tooltip]="'nongNghiep.tasks.row.more' | translate"
+    (selected)="onMenu($event, t)"
+  />
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.tasks.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip chỉ đọc của tài khoản liên kết nông hộ đứng trước; chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". -->
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="clearFilters()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty' && !isFiltered()) {
+    @if (scoped()) {
+      <core-empty-state
+        variant="first-use"
+        [title]="'nongNghiep.tasks.empty.householdTitle' | translate"
+        [description]="'nongNghiep.tasks.empty.householdDescription' | translate"
+      >
+        @if (source() === 'extra' && canCreate()) {
+          <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+            {{ 'nongNghiep.tasks.action.add' | translate }}
+          </button>
+        }
+      </core-empty-state>
+    } @else if (source() === 'extra') {
+      <core-empty-state
+        variant="first-use"
+        [title]="'nongNghiep.tasks.empty.extraTitle' | translate"
+        [description]="'nongNghiep.tasks.empty.extraDescription' | translate"
+      >
+        @if (canCreate()) {
+          <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+            {{ 'nongNghiep.tasks.action.add' | translate }}
+          </button>
+        }
+      </core-empty-state>
+    } @else {
+      <core-empty-state
+        variant="first-use"
+        [title]="'nongNghiep.tasks.empty.processTitle' | translate"
+        [description]="'nongNghiep.tasks.empty.processDescription' | translate"
+      />
+    }
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.tasks.noResults.title' | translate"
+      [description]="'nongNghiep.tasks.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="clearFilters()"
+      >
+        {{ 'nongNghiep.tasks.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'nongNghiep.tasks.error.loadFailed' | translate">
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-task-detail-dialog
+  [task]="viewing()"
+  [actions]="viewingActions()"
+  [scoped]="scoped()"
+  (closed)="closeDetail()"
+  (reportRequested)="fromDetail('report')"
+  (approveRequested)="fromDetail('approve')"
+  (reworkRequested)="fromDetail('rework')"
+  (editRequested)="fromDetail('edit')"
+/>
+<app-task-report-dialog [store]="report" />
+<app-task-form-dialog [store]="form" />
+<app-task-dates-dialog [store]="dates" [scoped]="scoped()" />
+<app-reason-dialog [store]="reason" />
+<app-confirm-action-dialog [store]="confirm" />

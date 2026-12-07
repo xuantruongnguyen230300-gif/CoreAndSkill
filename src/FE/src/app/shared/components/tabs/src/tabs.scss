@@ -5,22 +5,23 @@
 @use '../token' as tp;
 
 @layer core.components {
-  .core-tabs {
+  core-tabs.core-tabs {
     display: block;
     min-inline-size: 0;
   }
 
-  .core-tabs__bar {
+  core-tabs .core-tabs__bar {
     display: flex;
     align-items: center;
     gap: var(--core-space-gap-xs);
   }
 
   // Bề rộng nội tại bằng 0: tab không bao giờ làm trang rộng ra; phần không vừa vào "Xem thêm".
-  .core-tabs__list {
+  core-tabs .core-tabs__list {
     display: flex;
     flex: 1 1 0;
     gap: var(--core-space-gap-xs);
+    position: relative;
     inline-size: 0;
     min-inline-size: 0;
     padding: var(--core-space-gap-xs);
@@ -29,17 +30,34 @@
     background: tp.$track-bg;
   }
 
+  // Núm chung (vai `thumb`, DESIGN.md §7, LW15): nằm dưới các tab (tab có `position: relative`, đứng sau trong cây). `tabs.ts`
+  // đo tab đang chọn rồi ghi `--_x`, `--_y`, `--_h` (chỗ đứng), `--_goc` (bề rộng gốc), `--_sx` (tỉ lệ bề rộng tab so với gốc).
+  // Trượt bằng `transform` — `translate` cộng `scaleX` quanh mép trái; đường cong nảy chỉ cho `transform`. Chưa đo thì rộng 0.
+  core-tabs .core-tabs__thumb {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: var(--_goc, 0);
+    block-size: var(--_h, 0);
+    border-radius: var(--core-radius-segment-thumb);
+    background: tp.$thumb-bg;
+    box-shadow: var(--core-elevation-xs);
+    pointer-events: none;
+    transform: translate(var(--_x, 0), var(--_y, 0)) scaleX(var(--_sx, 1));
+    transform-origin: 0 50%;
+    transition: transform var(--core-motion-duration-thumb) var(--core-motion-ease-thumb);
+  }
+
   // Tab không vừa nằm ở "Xem thêm"; chỉ hiện lại lúc đo.
-  .core-tabs__tab[data-overflow] {
+  core-tabs .core-tabs__tab[data-overflow] {
     display: none;
   }
 
-  .core-tabs[data-measuring] .core-tabs__tab[data-overflow],
-  .core-tabs[data-measuring] .core-tabs__more[data-hidden] {
+  core-tabs.core-tabs[data-measuring] .core-tabs__tab[data-overflow],
+  core-tabs.core-tabs[data-measuring] .core-tabs__more[data-hidden] {
     display: inline-flex;
   }
 
-  .core-tabs__more {
+  core-tabs .core-tabs__more {
     --core-icon-size: var(--core-size-icon-sm);
 
     display: inline-flex;
@@ -60,13 +78,14 @@
   }
 
   // Không dùng [hidden]: quy tắc [hidden] toàn cục là !important và thắng lúc đo.
-  .core-tabs__more[data-hidden] {
+  core-tabs .core-tabs__more[data-hidden] {
     display: none;
   }
 
-  .core-tabs__tab {
+  core-tabs .core-tabs__tab {
     --core-icon-size: var(--core-size-icon-sm);
 
+    position: relative;
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -82,39 +101,34 @@
       var(--core-typography-leading) var(--core-font-family-sans);
     white-space: nowrap;
     cursor: pointer;
+    // Chữ đổi màu cùng nhịp núm; đường cong chuẩn, không nảy: màu không vượt đích.
+    transition: color var(--core-motion-duration-thumb) var(--core-motion-ease-standard);
   }
 
   @media (hover: hover) {
-    .core-tabs__tab:hover:not(:disabled),
-    .core-tabs__more:hover {
+    core-tabs .core-tabs__tab:hover:not(:disabled),
+    core-tabs .core-tabs__more:hover {
       color: tp.$text-hover;
     }
   }
 
-  .core-tabs__tab[aria-selected='true'] {
-    background: tp.$thumb-bg;
+  // Tab đang chọn: chữ đậm màu hơn; nền, bóng nằm ở núm chung (`.core-tabs__thumb`).
+  core-tabs .core-tabs__tab[aria-selected='true'] {
     color: tp.$text-selected;
-    box-shadow: var(--core-elevation-xs);
   }
 
-  .core-tabs__tab:focus-visible,
-  .core-tabs__more:focus-visible {
+  core-tabs .core-tabs__tab:focus-visible,
+  core-tabs .core-tabs__more:focus-visible {
     outline: none;
     box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
   }
 
-  .core-tabs__tab[aria-selected='true']:focus-visible {
-    box-shadow:
-      var(--core-elevation-xs),
-      inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
-
-  .core-tabs__tab:disabled {
+  core-tabs .core-tabs__tab:disabled {
     opacity: var(--core-opacity-disabled);
     cursor: not-allowed;
   }
 
-  .core-tabs__count {
+  core-tabs .core-tabs__count {
     box-sizing: border-box;
     min-inline-size: tp.$count-height;
     padding-inline: var(--core-space-inset-xs);
@@ -127,22 +141,22 @@
     text-align: center;
   }
 
-  .core-tabs__tab[aria-selected='true'] .core-tabs__count {
+  core-tabs .core-tabs__tab[aria-selected='true'] .core-tabs__count {
     background: tp.$count-bg-selected;
     color: tp.$count-text-selected;
   }
 
-  .core-tabs__panel {
+  core-tabs .core-tabs__panel {
     padding-block-start: var(--core-space-gap-lg);
   }
 
-  .core-tabs__panel:focus-visible {
+  core-tabs .core-tabs__panel:focus-visible {
     outline: none;
     box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
   }
 
   @media (forced-colors: active) {
-    .core-tabs__tab[aria-selected='true'] {
+    core-tabs .core-tabs__tab[aria-selected='true'] {
       border: var(--core-border-width-default) solid Highlight;
     }
   }

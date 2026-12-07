@@ -3,7 +3,7 @@
  * `shared/components/toast-host/` đọc các kiểu này, không ngược lại.
  */
 
-/** Bốn tone: xanh lá, xanh dương, vàng, đỏ. Tone quyết màu, icon, thời gian hiện và mức đọc của trình đọc màn hình. */
+/** Bốn tone: xanh lá, màu chủ đạo, vàng, đỏ. Tone quyết màu, icon, thời gian hiện và mức đọc của trình đọc màn hình. */
 export type ToastTone = 'thanhCong' | 'thongTin' | 'canhBao' | 'loi';
 
 /**

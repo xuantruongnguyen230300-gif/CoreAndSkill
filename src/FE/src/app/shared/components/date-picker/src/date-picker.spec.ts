@@ -2,6 +2,7 @@ import { Component, Type, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CoreDateRange } from '../../calendar/public-api';
+import { choChuyenDongXong, laDangRa } from '../../chuyen-dong.testing';
 import { CoreFormField } from '../../form-field/public-api';
 import { CoreDatePicker, CoreDateRangePicker } from './date-picker';
 
@@ -281,6 +282,9 @@ describe('CoreDatePicker', () => {
       await settle(fixture);
       expect(host.ctrl.value).toBe('2026-11-07');
       expect(input.value).toBe('07/11/2026');
+      // Focus trả ngay lúc lệnh đóng chạy, không đợi chiều ra.
+      expect(document.activeElement).toBe(input);
+      await choChuyenDongXong();
       expect(dialog()).toBeNull();
       expect(document.activeElement).toBe(input);
     });
@@ -296,9 +300,56 @@ describe('CoreDatePicker', () => {
       await key(document.activeElement as HTMLElement, 'ArrowLeft');
       await key(document.activeElement as HTMLElement, 'Escape', { keyCode: 27 }); // CDK reads keyCode
       await settle(fixture);
-      expect(dialog()).toBeNull();
       expect(host.ctrl.value).toBe('2026-11-06');
       expect(document.activeElement).toBe(button());
+      await choChuyenDongXong();
+      expect(dialog()).toBeNull();
+    });
+
+    it('lệnh đóng (Alt+ArrowUp → close()) đổi trạng thái NGAY: aria-expanded=false trong khi bảng còn ở chiều ra mang inert', async () => {
+      const { fixture, button, dialog, key } = harness(SingleHost);
+      button()!.focus();
+      button()!.click();
+      await settle(fixture);
+      expect(button()!.getAttribute('aria-expanded')).toBe('true');
+      await key(document.activeElement as HTMLElement, 'ArrowUp', { altKey: true });
+      expect(button()!.getAttribute('aria-expanded')).toBe('false');
+      expect(dialog(), 'bảng còn trong DOM tới hết chiều ra').not.toBeNull();
+      expect(laDangRa(dialog()!.parentElement)).toBe(true);
+      await choChuyenDongXong();
+      expect(dialog()).toBeNull();
+    });
+
+    it('mở lại lúc bản cũ còn đang ra (sau close()): bản cũ gỡ ngay, chỉ còn một bảng đang mở, không inert', async () => {
+      const { fixture, button, key } = harness(SingleHost);
+      button()!.focus();
+      button()!.click();
+      await settle(fixture);
+      await key(document.activeElement as HTMLElement, 'ArrowUp', { altKey: true });
+      expect(document.querySelectorAll('.cdk-dialog-container')).toHaveLength(1);
+      button()!.click();
+      await settle(fixture);
+      const bang = [...document.querySelectorAll('.cdk-dialog-container')];
+      expect(bang).toHaveLength(1);
+      expect(laDangRa(bang[0].parentElement)).toBe(false);
+      expect(button()!.getAttribute('aria-expanded')).toBe('true');
+      await choChuyenDongXong();
+      expect(document.querySelectorAll('.cdk-dialog-container')).toHaveLength(1);
+    });
+
+    it('Escape cũng đổi trạng thái NGAY và cho mở lại ngay lúc bảng đang ra', async () => {
+      const { fixture, button, key } = harness(SingleHost);
+      button()!.focus();
+      button()!.click();
+      await settle(fixture);
+      await key(document.activeElement as HTMLElement, 'Escape', { keyCode: 27 });
+      expect(button()!.getAttribute('aria-expanded')).toBe('false');
+      button()!.click();
+      await settle(fixture);
+      expect(button()!.getAttribute('aria-expanded')).toBe('true');
+      const bang = [...document.querySelectorAll('.cdk-dialog-container')];
+      expect(bang).toHaveLength(1);
+      expect(laDangRa(bang[0].parentElement)).toBe(false);
     });
 
     it('Alt+ArrowUp inside the panel closes it', async () => {
@@ -306,6 +357,7 @@ describe('CoreDatePicker', () => {
       input.focus();
       await key(input, 'ArrowDown', { altKey: true });
       await key(document.activeElement as HTMLElement, 'ArrowUp', { altKey: true });
+      await choChuyenDongXong();
       expect(dialog()).toBeNull();
     });
 
@@ -320,6 +372,7 @@ describe('CoreDatePicker', () => {
       today.click();
       await settle(fixture);
       expect(host.ctrl.value).toBe('2026-11-06');
+      await choChuyenDongXong();
       expect(dialog()).toBeNull();
     });
 
@@ -377,6 +430,7 @@ describe('CoreDateRangePicker', () => {
     cell('2026-11-16').click();
     await settle(fixture);
     expect(host.ctrl.value).toEqual({ start: '2026-11-16', end: '2026-11-20' });
+    await choChuyenDongXong();
     expect(dialog()).toBeNull();
   });
 

@@ -23,6 +23,7 @@ import { ApiFailure, ApiFailureError } from '../../../../core/http/api-result.mo
 import { errorInterceptor } from '../../../../core/interceptors/error.interceptor';
 import { BenHienLoiGhiLai, provideBenHienLoiGhiLai } from '../../../../core/hien-loi/ben-hien-loi.testing';
 import { UnsavedChangesService } from '../../../../core/unsaved-changes/unsaved-changes.service';
+import { choChuyenDongXong } from '../../../../shared/components/chuyen-dong.testing';
 import { HoSo } from '../../models/ho-so.model';
 import { HoSoService } from '../../services/ho-so.service';
 import { HoSoPage } from './ho-so.page';
@@ -787,6 +788,9 @@ describe('HoSoPage — từ bỏ cờ hỏng với PERMISSION_BYPASS_NOT_HELD: �
     if (!nutHuy) throw new Error('Không thấy nút Huỷ của hộp xác nhận');
     nutHuy.click();
     await veLai();
+    // `closed` (nên gọi lại GET hồ sơ) phát SAU chiều ra của hộp: chờ hoạt cảnh xong rồi vẽ lại.
+    await choChuyenDongXong();
+    await veLai();
   }
 
   it('NOT_HELD → hộp giữ mở, CHƯA tải lại; đóng hộp → gọi lại GET, banner nhắc và Card cờ biến mất', async () => {
@@ -1068,6 +1072,9 @@ describe('HoSoPage — từ bỏ cờ: làm mới phiên (me) VÀ nạp lại me
     );
     if (!nutHuy) throw new Error('Không thấy nút Huỷ của hộp xác nhận');
     nutHuy.click();
+    await veLai();
+    // `closed` (nên gọi lại GET hồ sơ) phát SAU chiều ra của hộp: chờ hoạt cảnh xong rồi vẽ lại.
+    await choChuyenDongXong();
     await veLai();
   }
 

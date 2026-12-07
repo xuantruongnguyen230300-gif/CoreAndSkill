@@ -1,0 +1,188 @@
+<core-page-header
+  [title]="k('title') | translate"
+  [description]="k('description') | translate"
+/>
+
+<core-data-grid
+  [label]="k('title') | translate"
+  [rowKey]="rowKey"
+  [columns]="columns()"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="code" [coreDataGridCellOf]="list.rows()" let-w>{{
+    w.code
+  }}</ng-template>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-w>{{
+    w.name
+  }}</ng-template>
+  <ng-template coreDataGridCell="type" [coreDataGridCellOf]="list.rows()" let-w>
+    @let type = w.physical ? typeTags.physical : typeTags.virtual;
+    <core-tag [tone]="type.tone">{{ type.labelKey | translate }}</core-tag>
+  </ng-template>
+  <ng-template coreDataGridCell="address" [coreDataGridCellOf]="list.rows()" let-w>{{
+    address(w) | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="manager" [coreDataGridCellOf]="list.rows()" let-w>{{
+    w.responsibleUserName | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="area" [coreDataGridCellOf]="list.rows()" let-w>
+    @if (w.areaM2 !== null) {
+      {{ w.areaM2 | coreNumber: { maximumFractionDigits: 2 } }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="capacity" [coreDataGridCellOf]="list.rows()" let-w>
+    @if (w.capacityTons !== null) {
+      {{ w.capacityTons | coreNumber: { maximumFractionDigits: 2 } }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="level" [coreDataGridCellOf]="list.rows()" let-w>
+    {{ (w.productionGroupId === null ? k('level.company') : k('level.group')) | translate }}
+    @if (w.productionGroupName) {
+      · {{ w.productionGroupName }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-w>
+    @let status = w.isActive ? statusTags.active : statusTags.inactive;
+    <core-tag [tone]="status.tone">{{ status.labelKey | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2): `show` · `edit` · `delete`; nút thiếu quyền hay không áp cho dòng thì không vẽ. -->
+<ng-template #tplRowActions let-w>
+  <button
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    type="button"
+    [attr.aria-label]="k('row.viewLabel') | translate: { name: w.name }"
+    [coreTooltip]="'nongNghiep.chung.hanhDong.xem' | translate"
+    (click)="viewing.set(w)"
+  >
+    <core-icon name="show" />
+  </button>
+  @if (canUpdate()) {
+    <a
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [routerLink]="[route, w.id, 'edit']"
+      queryParamsHandling="preserve"
+      [attr.aria-label]="k('row.editLabel') | translate: { name: w.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+    >
+      <core-icon name="edit" />
+    </a>
+  }
+  @if (canDelete() && !w.hasStock) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="k('row.deleteLabel') | translate: { name: w.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.xoa' | translate"
+      (click)="openDelete(w)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.chung.chungTu.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="filter.setRange($event.from, $event.to)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="k('empty.title') | translate"
+      [description]="k('empty.description') | translate"
+    >
+      @if (canCreate()) {
+        <a
+          coreEmptyActions
+          coreButton
+          variant="primary"
+          [routerLink]="[route, 'new']"
+          queryParamsHandling="preserve"
+        >
+          {{ k('action.add') | translate }}
+        </a>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="k('noResults.title') | translate"
+      [description]="'nongNghiep.chung.chungTu.noResults.moTa' | translate"
+    >
+      <button coreEmptyActions coreButton variant="secondary" type="button" (click)="filter.clearAll()">
+        {{ 'nongNghiep.chung.chungTu.noResults.xoaLoc' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="k('error.loadFailed') | translate">
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-warehouse-view-dialog
+  [record]="viewing()"
+  [canEdit]="canUpdate()"
+  (closed)="viewing.set(null)"
+  (editRequested)="openEdit(viewing()!)"
+/>
+<app-confirm-action-dialog [store]="confirm" />

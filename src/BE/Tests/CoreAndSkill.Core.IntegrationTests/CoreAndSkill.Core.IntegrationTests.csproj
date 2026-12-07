@@ -33,6 +33,19 @@
        hai project, và trình biên dịch chỉ báo khi build cả hai. Khai tay từng tệp, không ký tự đại diện. -->
   <ItemGroup>
     <Compile Include="..\Shared\MeterProbe.cs" Link="Support\MeterProbe.cs" />
+    <Compile Include="..\Shared\PostgresFixture.cs" Link="Support\PostgresFixture.cs" />
+    <Compile Include="..\Shared\PostgresCollection.cs" Link="Support\PostgresCollection.cs" />
+    <Compile Include="..\Shared\B4DockerHost.cs" Link="Support\B4DockerHost.cs" />
+    <Compile Include="..\Shared\CoreWebApplicationFactory.cs" Link="Support\CoreWebApplicationFactory.cs" />
+    <Compile Include="..\Shared\FakeTenantSeedSource.cs" Link="Support\FakeTenantSeedSource.cs" />
+    <Compile Include="..\Shared\ProvisioningInTransaction.cs" Link="Support\ProvisioningInTransaction.cs" />
+    <Compile Include="..\Shared\CookieBrowser.cs" Link="Support\CookieBrowser.cs" />
+  </ItemGroup>
+
+  <!-- Bảy tệp trên đổi sang namespace CoreAndSkill.Tests.Shared (cùng MeterProbe) khi dời về Tests/Shared/ — một dòng này giữ
+       nguyên mọi tệp test của project, khỏi phải sửa `using` từng tệp. -->
+  <ItemGroup>
+    <Using Include="CoreAndSkill.Tests.Shared" />
   </ItemGroup>
 
 </Project>

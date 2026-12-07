@@ -1,0 +1,30 @@
+@if (coreWelcome()) {
+  <app-trang-chu />
+} @else {
+  @switch (scope.status()) {
+    @case ('ready') {
+      @if (farmer()) {
+        <app-nong-nghiep-home-farmer (unlinked)="onUnlinked()" />
+      } @else {
+        <app-nong-nghiep-home-dashboard />
+      }
+    }
+    @case ('error') {
+      <core-page-header [title]="'nongNghiep.trangChu.title' | translate" />
+      <core-empty-state
+        variant="error"
+        [headingLevel]="2"
+        [title]="'nongNghiep.trangChu.error.block' | translate"
+      >
+        <button coreEmptyActions coreButton variant="secondary" type="button" (click)="retry()">
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-empty-state>
+    }
+    @default {
+      <!-- Chưa biết phiên liên kết nông hộ nào: một khung chờ chung. -->
+      <core-page-header [title]="'nongNghiep.trangChu.title' | translate" />
+      <core-card state="loading" />
+    }
+  }
+}

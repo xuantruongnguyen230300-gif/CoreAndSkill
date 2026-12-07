@@ -1,0 +1,197 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="backLink()"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.households.detail.notFound' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <!-- Vùng luôn có mặt: lỗi tải bản ghi, lỗi lưu không gắn được vào ô, bản ghi đã cũ (409). -->
+  <div coreLiveRegion="assertive">
+    @if (store.loadError(); as loadError) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        @if (loadError.message) {
+          {{ loadError.message }}
+        }
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="danger">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (store.loadError() === null) {
+    <div class="household-form__body">
+      <form #formEl id="household-form" [formGroup]="store.form" (ngSubmit)="save()" novalidate>
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="household-form-basic"
+            [title]="'nongNghiep.households.form.section.basic' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-household-basic-fields [store]="store" />
+          </core-object-page-section>
+
+          @if (!store.mine()) {
+            <core-object-page-section
+              id="household-form-group"
+              [title]="'nongNghiep.households.form.section.group' | translate"
+              [busy]="quaNguongTai()"
+            >
+              <core-grid gap="lg">
+                <core-form-field
+                  required
+                  [coreSpan]="half"
+                  [label]="'nongNghiep.households.form.field.group' | translate"
+                  [hint]="
+                    store.isEdit()
+                      ? ('nongNghiep.households.form.hint.changeGroup' | translate)
+                      : undefined
+                  "
+                  [error]="store.errors().productionGroupId"
+                >
+                  <core-combobox
+                    [id]="ids.productionGroupId"
+                    searchMode="local"
+                    formControlName="productionGroupId"
+                    [options]="store.groupOptions()"
+                    [loading]="store.optionsLoading()"
+                  />
+                </core-form-field>
+              </core-grid>
+            </core-object-page-section>
+          }
+
+          <core-object-page-section
+            id="household-form-address"
+            [title]="'nongNghiep.households.form.section.address' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <core-grid gap="lg">
+              <app-address-field
+                coreSpan="full"
+                idPrefix="household-form-address"
+                [state]="store.address"
+              />
+            </core-grid>
+          </core-object-page-section>
+
+          @if (!store.mine()) {
+            <core-object-page-section
+              id="household-form-account"
+              [title]="'nongNghiep.households.form.section.account' | translate"
+              [busy]="quaNguongTai()"
+            >
+              <core-grid gap="lg">
+                <core-form-field
+                  [coreSpan]="half"
+                  [label]="'nongNghiep.households.form.field.accountLink' | translate"
+                  [hint]="'nongNghiep.households.form.hint.account' | translate"
+                  [error]="store.errors().userId"
+                >
+                  <core-combobox
+                    [id]="ids.userId"
+                    searchMode="server"
+                    clearable
+                    formControlName="userId"
+                    [options]="store.userOptions()"
+                    [readonly]="!store.canListAccounts()"
+                    (query)="store.searchAccounts($event)"
+                  />
+                </core-form-field>
+              </core-grid>
+            </core-object-page-section>
+          }
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter [messages]="store.messages()">
+              <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              @if (!store.isEdit()) {
+                <button
+                  coreButton
+                  type="button"
+                  [disabled]="store.saving() || store.stale()"
+                  (click)="saveAndNew()"
+                >
+                  {{ 'nongNghiep.chung.hanhDong.luuVaTaoMoi' | translate }}
+                </button>
+              }
+              <button
+                coreButton
+                variant="primary"
+                type="submit"
+                form="household-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale()"
+              >
+                {{ 'chung.luu' | translate }}
+              </button>
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

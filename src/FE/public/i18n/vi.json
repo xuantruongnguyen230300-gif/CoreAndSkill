@@ -148,6 +148,18 @@
       "trong": "Chưa có dữ liệu",
       "loi": "Không tải được dữ liệu. Hãy thử lại sau."
     },
+    "chart": {
+      "loi": "Không tải được biểu đồ.",
+      "chuaCoDuLieu": "Chưa có dữ liệu",
+      "chuGiai": {
+        "nhan": "Chú giải"
+      },
+      "bang": {
+        "xem": "Xem bảng số",
+        "cotDau": "Mục",
+        "tomTat": "{{ten}}: {{soDiem}} điểm; nhỏ nhất {{nhoNhat}}; lớn nhất {{lonNhat}}; đầu {{dau}}; cuối {{cuoi}}."
+      }
+    },
     "stat": {
       "tang": "Tăng",
       "giam": "Giảm",
@@ -393,7 +405,14 @@
       "daDoi": "đã đổi, chưa lưu",
       "dangTaiLai": "Đang tải lại dữ liệu.",
       "tuBat": "{{cot}} của {{hang}} cũng được bật.",
-      "tuBoHang": "Mọi ô của {{hang}} cũng được bỏ."
+      "tuBoHang": "Mọi ô của {{hang}} cũng được bỏ.",
+      "chonTatCa": "Chọn tất cả các ô",
+      "chonCot": "Chọn cột {{cot}} cho mọi hàng",
+      "chonHang": "Chọn mọi ô của {{hang}}",
+      "chonNhom": "Chọn mọi ô của nhóm {{nhom}}",
+      "khongDoiDuoc": "Không có ô nào đổi được.",
+      "chonNhieu": "Đã chọn {{soO}} ô ({{phamVi}}).",
+      "boNhieu": "Đã bỏ {{soO}} ô ({{phamVi}})."
     }
   },
   "permission": {
@@ -553,6 +572,7 @@
     "lamViec": {
       "dang": "Đang làm việc trong đơn vị {{tenDonVi}} ({{maDonVi}}). Mọi thao tác ghi vào dữ liệu của đơn vị này.",
       "thoat": "Thoát",
+      "thoatNhan": "Thoát khỏi đơn vị {{tenDonVi}}",
       "daVao": "Đã vào làm việc trong đơn vị {{tenDonVi}}.",
       "daThoat": "Đã thoát khỏi đơn vị {{tenDonVi}}."
     },
@@ -1167,6 +1187,58 @@
       },
       "SYSTEM": {
         "UNEXPECTED": "Lỗi hệ thống. Vui lòng thử lại; nếu lặp lại, báo mã theo dõi cho quản trị."
+      }
+    }
+  },
+  "khuThongBao": {
+    "chuong": {
+      "nhan": "Thông báo",
+      "nhanChuaDoc": "Thông báo, {{count}} chưa đọc",
+      "nhieu": "99+",
+      "moi": "Bạn có {{count}} thông báo chưa đọc."
+    },
+    "panel": {
+      "tieuDe": "Thông báo",
+      "danhDauTatCa": "Đánh dấu tất cả đã đọc",
+      "loc": "Lọc thông báo",
+      "tatCa": "Tất cả",
+      "chuaDoc": "Chưa đọc",
+      "xemTatCa": "Xem tất cả",
+      "coMoi": "Có thông báo mới.",
+      "taiLai": "Tải lại",
+      "rong": "Chưa có thông báo nào.",
+      "hetChuaDoc": "Bạn đã đọc hết thông báo.",
+      "loi": "Không tải được thông báo."
+    },
+    "dong": {
+      "chuaDoc": "Chưa đọc",
+      "danhDauDaDoc": "Đánh dấu đã đọc",
+      "danhDauDaDocNhan": "Đánh dấu đã đọc: {{title}}"
+    },
+    "trang": {
+      "tieuDe": "Thông báo",
+      "moTa": "Thông báo gửi cho bạn.",
+      "rong": "Chưa có thông báo nào. Thông báo gửi cho bạn sẽ hiện ở đây.",
+      "xemTatCa": "Xem tất cả thông báo"
+    },
+    "mau": {
+      "khongRo": {
+        "tieuDe": "Thông báo mới",
+        "noiDung": "Bạn có một thông báo mới."
+      },
+      "core": {
+        "job": {
+          "succeeded": {
+            "tieuDe": "Việc nền đã hoàn thành",
+            "noiDung": "Việc {{JobType}} đã chạy xong.",
+            "noiDungKhongTen": "Việc nền đã chạy xong."
+          },
+          "failed": {
+            "tieuDe": "Việc nền không thành công",
+            "noiDung": "Việc {{JobType}} gặp lỗi và chưa hoàn thành.",
+            "noiDungKhongTen": "Việc nền gặp lỗi và chưa hoàn thành."
+          }
+        }
       }
     }
   }

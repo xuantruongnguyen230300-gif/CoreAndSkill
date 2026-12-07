@@ -1,0 +1,108 @@
+@let s = store();
+<core-grid gap="lg" [formGroup]="s.form">
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.group' | translate"
+    [error]="s.errors().productionGroupId"
+  >
+    <core-combobox
+      [id]="ids.productionGroupId"
+      searchMode="local"
+      formControlName="productionGroupId"
+      [options]="s.groupOptions()"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.season' | translate"
+    [error]="s.errors().seasonId"
+    [hint]="seasonHint()"
+  >
+    <core-combobox
+      [id]="ids.seasonId"
+      searchMode="local"
+      formControlName="seasonId"
+      [options]="s.seasonOptions()"
+    />
+  </core-form-field>
+  <core-form-field
+    readonly
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.name' | translate"
+    [hint]="'nongNghiep.procurementPlans.form.hint.auto' | translate"
+  >
+    <input coreInput readonly tabindex="-1" id="plan-form-name" [value]="s.editing()?.name ?? ''" />
+  </core-form-field>
+  <core-form-field
+    readonly
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.forecastBasis' | translate"
+  >
+    <input
+      coreInput
+      readonly
+      tabindex="-1"
+      id="plan-form-basis"
+      [value]="s.forecastBasis() | coreText"
+    />
+  </core-form-field>
+  <core-form-field
+    readonly
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.product' | translate"
+  >
+    <input
+      coreInput
+      readonly
+      tabindex="-1"
+      id="plan-form-product"
+      [value]="s.productName() | coreText"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.startDate' | translate"
+    [error]="s.errors().startDate"
+  >
+    <core-date-picker [id]="ids.startDate" formControlName="startDate" />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.endDate' | translate"
+    [error]="s.errors().endDate"
+  >
+    <core-date-picker [id]="ids.endDate" formControlName="endDate" />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="half"
+    [label]="'nongNghiep.procurementPlans.form.field.delayDays' | translate"
+    [hint]="'nongNghiep.procurementPlans.form.hint.delayDays' | translate"
+    [error]="s.errors().delayDays"
+  >
+    <input
+      coreInput
+      inputmode="numeric"
+      autocomplete="off"
+      id="plan-form-delay"
+      formControlName="delayDays"
+    />
+  </core-form-field>
+  <core-form-field
+    coreSpan="full"
+    counter
+    [label]="'nongNghiep.procurementPlans.form.field.note' | translate"
+    [error]="s.errors().note"
+  >
+    <textarea
+      coreInput
+      id="plan-form-note"
+      rows="3"
+      [attr.maxlength]="s.max.note"
+      formControlName="note"
+    ></textarea>
+  </core-form-field>
+</core-grid>

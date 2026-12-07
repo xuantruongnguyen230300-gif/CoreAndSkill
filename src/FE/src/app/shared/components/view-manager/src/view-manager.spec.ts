@@ -9,6 +9,7 @@ import {
 import { Observable, of } from 'rxjs';
 import { CoreFilterState } from '../../filter/public-api';
 import { CoreColumnsState, CoreSortState } from '../../table/public-api';
+import { choChuyenDongXong } from '../../chuyen-dong.testing';
 import { CoreViewManager } from './view-manager';
 import {
   CoreMemoryViewStore,
@@ -395,6 +396,8 @@ describe('CoreViewManager', () => {
     dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
     dialogButton('Lưu').click();
     await settle();
+    // Hộp ra có chiều ra: còn trong DOM (inert) tới hết hoạt cảnh rồi mới gỡ.
+    await choChuyenDongXong();
     expect(document.querySelector('.core-dialog-pane')).toBeNull();
     expect(p.views.selected().name).toBe('Kế toán');
     expect(p.views.defaultId()).toBe(p.views.selectedId());
@@ -451,5 +454,17 @@ describe('CoreViewManager', () => {
     dialogButton('Huỷ').click();
     await settle();
     expect(p.views.views().map((v) => v.name)).toEqual(['Tiêu chuẩn', 'A']);
+  });
+
+  it('"Quản lý…": cột "Mặc định" căn giữa ở cả tiêu đề lẫn ô — luật của hộp thắng `text-align: start` của bảng', async () => {
+    const { p, openMenu, menuItem, dialog, settle } = await setup();
+    await p.views.saveAs('A');
+    await openMenu();
+    menuItem('Quản lý chế độ xem').click();
+    await settle();
+    const tieuDe = dialog().querySelector<HTMLElement>('thead th.core-view-dialog__default')!;
+    const o = dialog().querySelector<HTMLElement>('tbody td.core-view-dialog__default')!;
+    expect(getComputedStyle(tieuDe).textAlign).toBe('center');
+    expect(getComputedStyle(o).textAlign).toBe('center');
   });
 });

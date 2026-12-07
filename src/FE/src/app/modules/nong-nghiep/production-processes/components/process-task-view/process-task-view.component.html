@@ -1,0 +1,81 @@
+@let s = store();
+@let v = s.form.getRawValue();
+<dl coreDescriptions [columns]="2">
+  <div
+    coreDescription
+    [label]="'nongNghiep.productionProcesses.task.field.name' | translate"
+    [full]="true"
+  >
+    {{ v.name || '—' }}
+  </div>
+  <div
+    coreDescription
+    [label]="'nongNghiep.productionProcesses.task.field.instructions' | translate"
+    [full]="true"
+    [multiline]="true"
+  >
+    {{ v.instruction || '—' }}
+  </div>
+  <div
+    coreDescription
+    [label]="'nongNghiep.productionProcesses.task.group.flags' | translate"
+    [full]="true"
+  >
+    {{ viewFlags() }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.task.field.dayStart' | translate">
+    {{ v.startDay || '—' }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.task.field.dayEnd' | translate">
+    {{ v.endDay || '—' }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.task.field.laborType' | translate">
+    {{ v.laborCostType || '—' }}
+  </div>
+  <div
+    coreDescription
+    [label]="
+      'nongNghiep.productionProcesses.task.field.laborNorm' | translate: { unit: s.baseUnit() }
+    "
+  >
+    {{ v.laborNorm || '—' }}
+  </div>
+</dl>
+<section class="process-task__materials">
+  <h3 class="process-task__heading">
+    {{ 'nongNghiep.productionProcesses.task.tab.materials' | translate }}
+  </h3>
+  @let rows = s.viewMaterials();
+  @if (rows.length === 0) {
+    <p class="process-task__empty">{{ 'nongNghiep.chung.dongLap.trong' | translate }}</p>
+  } @else {
+    <table class="process-task__table">
+      <caption class="core-visually-hidden">
+        {{
+          'nongNghiep.productionProcesses.task.tab.materials' | translate
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'nongNghiep.productionProcesses.task.material.item' | translate }}</th>
+          <th scope="col">{{ 'nongNghiep.productionProcesses.task.material.unit' | translate }}</th>
+          <th scope="col">
+            {{
+              'nongNghiep.productionProcesses.task.material.norm'
+                | translate: { unit: s.baseUnit() }
+            }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track $index) {
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.unit }}</td>
+            <td>{{ row.norm }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

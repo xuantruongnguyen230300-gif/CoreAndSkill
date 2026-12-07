@@ -4,7 +4,7 @@
 @use '../token' as tp;
 
 @layer core.components {
-  .core-progress {
+  core-progress.core-progress {
     --_fill: #{tp.$fill};
 
     display: block;
@@ -14,19 +14,19 @@
     background: tp.$track;
   }
 
-  .core-progress[data-tone='success'] {
+  core-progress.core-progress[data-tone='success'] {
     --_fill: #{tp.$fill-success};
   }
 
-  .core-progress[data-tone='warning'] {
+  core-progress.core-progress[data-tone='warning'] {
     --_fill: #{tp.$fill-warning};
   }
 
-  .core-progress[data-tone='danger'] {
+  core-progress.core-progress[data-tone='danger'] {
     --_fill: #{tp.$fill-danger};
   }
 
-  .core-progress__fill {
+  core-progress .core-progress__fill {
     display: block;
     block-size: 100%;
     border-radius: inherit;
@@ -36,17 +36,17 @@
     transition: transform var(--core-motion-duration-normal) var(--core-motion-ease-standard);
   }
 
-  .core-progress:dir(rtl) .core-progress__fill {
+  core-progress.core-progress:dir(rtl) .core-progress__fill {
     transform-origin: right center;
   }
 
   // Chế độ màu cưỡng bức: rãnh có viền `CanvasText`, phần đã đạt dùng `Highlight`.
   @media (forced-colors: active) {
-    .core-progress {
+    core-progress.core-progress {
       border: var(--core-border-width-default) solid CanvasText;
     }
 
-    .core-progress__fill {
+    core-progress .core-progress__fill {
       background: Highlight;
     }
   }

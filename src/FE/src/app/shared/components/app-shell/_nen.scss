@@ -1,0 +1,60 @@
+// Nền chuyển sắc của khung (Design/Components/AppShell.md mục *Nền của khung — bộ Pastel*; DESIGN.md §12.1 bảng
+// *Chuyển sắc, nhiều lớp*, §12.4 hàng *Hình học chuyển sắc*). Partial chỉ chứa mixin, không phát CSS khi `@use`.
+//
+// Ba phần chia theo DESIGN.md §12.1: màu từng điểm dừng là token ngữ nghĩa (đọc bằng `var()` ở đây), hình học là biến
+// Sass ở `_token.scss`, cú pháp ghép `linear-gradient`/`radial-gradient` là việc của file này. Mọi nền là `background`
+// tĩnh: không `backdrop-filter`, không ảnh, không chuyển động (ADR-0146).
+@use './token' as tp;
+
+$-trong: var(--core-color-bg-transparent);
+
+// Khối trang trí chồng lên nền trang: khối tròn, quầng quanh nó, khối sau, hai quầng góc. Từ trên xuống dưới. Màu nền
+// đặc `tp.$bg` do phần tử chủ của khung giữ — mixin này chỉ phát các lớp chuyển sắc.
+@mixin nen-trang-tri {
+  background-image:
+    radial-gradient(
+      tp.$deco-orb,
+      var(--core-color-bg-deco-orb-center) 0,
+      var(--core-color-bg-deco-orb) 2.75rem,
+      var(--core-color-bg-deco-orb) 5rem,
+      var(--core-color-bg-deco-orb-rim) 5.375rem,
+      $-trong 5.875rem
+    ),
+    radial-gradient(
+      tp.$deco-halo,
+      var(--core-color-bg-deco-halo) 0,
+      var(--core-color-bg-deco-halo-end) 6.875rem,
+      $-trong 10rem
+    ),
+    radial-gradient(
+      tp.$deco-back,
+      var(--core-color-bg-deco-back) 0,
+      var(--core-color-bg-deco-back-end) 5rem,
+      $-trong 100%
+    ),
+    radial-gradient(
+      tp.$deco-corner,
+      var(--core-color-bg-deco-corner) 0,
+      var(--core-color-bg-deco-corner-mid) 6.875rem,
+      var(--core-color-bg-deco-corner-end) 10.625rem,
+      $-trong 15.625rem
+    ),
+    radial-gradient(tp.$deco-low, var(--core-color-bg-deco-low) 0, $-trong 8.75rem);
+}
+
+// Cột thanh bên: vệt sáng chéo, hai quầng (ánh mép phải phần trên, quầng giữa nửa dưới), dải dọc `-bg-sidebar` →
+// `-bg-sidebar-end`; dưới cùng là nền đặc `-bg-sidebar` — cũng là hình khi trình duyệt bỏ các lớp trên. Hộp vẽ là cả cột
+// (cao bằng khung), nên phần trăm của quầng đọc theo chiều cao của cả cột chứ không theo từng phần tử.
+@mixin nen-cot-thanh-ben {
+  background-color: tp.$sidenav-bg;
+  background-image:
+    linear-gradient(
+      tp.$cot-sheen-angle,
+      $-trong 22%,
+      var(--core-color-bg-sidebar-sheen) 32%,
+      $-trong 46%
+    ),
+    radial-gradient(tp.$cot-glow-1, var(--core-color-bg-sidebar-glow-1) 0, $-trong 100%),
+    radial-gradient(tp.$cot-glow-4, var(--core-color-bg-sidebar-glow-4) 0, $-trong 100%),
+    linear-gradient(180deg, tp.$sidenav-bg 0%, tp.$sidenav-bg-end 100%);
+}

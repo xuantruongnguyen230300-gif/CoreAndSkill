@@ -1,0 +1,12 @@
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}
+
+.plot-picker__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--core-space-gap-lg);
+  margin-block-end: var(--core-space-gap-lg);
+}

@@ -5,10 +5,11 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
-import { userEvent } from 'vitest/browser';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
+import { choChuyenDongXong } from '../../chuyen-dong.testing';
 import { batTheme, datVaoLopNoi } from '../../lop-noi.testing';
+import { guiPhim } from '../../phim.testing';
 import { CoreFormField, CoreInput } from '../../form-field/public-api';
 import { ComboboxHarness } from '../combobox.harness';
 import { CoreCombobox, CoreComboboxOption } from './combobox';
@@ -47,7 +48,10 @@ class Host {
 
 describe('CoreCombobox — hình thức', () => {
   async function dung() {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.configureTestingModule({
+      animationsEnabled: true, // `animate.leave` tắt sẵn trong TestBed (ADR-0173 qđ 10)
+      providers: [provideTranslateService()],
+    });
     const fixture = TestBed.createComponent(Host);
     document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
@@ -85,33 +89,32 @@ describe('CoreCombobox — hình thức', () => {
     const { el, loader } = await dung();
     const [trongField, , dung1] = await loader.getAllHarnesses(ComboboxHarness);
     await trongField.open();
-    const popup = document.querySelector<HTMLElement>('.core-combobox__popup')!;
+    // Đo bề rộng khi danh sách đã vào xong: giữa chừng nó đang phóng từ `scale` nhỏ, bề rộng đo được nhỏ hơn thật.
+    await choChuyenDongXong();
+    const popup = document.querySelector<HTMLElement>('.core-combobox__popup:not([data-ra])')!;
     const khung = el.querySelector<HTMLElement>('#ff-md .core-form-field__control')!;
     expect(popup.getBoundingClientRect().width).toBeGreaterThanOrEqual(
       khung.getBoundingClientRect().width - 0.5,
     );
-    await userEvent.keyboard('{Escape}');
+    // Harness mở danh sách bằng `click` mà không đặt focus, nên phím phải nhắm thẳng vào ô — gửi vào `activeElement` thì rơi vào `<body>`.
+    guiPhim('Escape', {}, el.querySelector<HTMLElement>('#ff-md input')!);
+    expect(await trongField.isOpen(), 'Escape đóng danh sách đang mở').toBe(false);
+    await choChuyenDongXong();
     await dung1.open();
-    const popup2 = document.querySelector<HTMLElement>('.core-combobox__popup')!;
+    await choChuyenDongXong();
+    const popup2 = document.querySelector<HTMLElement>('.core-combobox__popup:not([data-ra])')!;
     expect(popup2.getBoundingClientRect().width).toBeGreaterThanOrEqual(
       el.querySelector<HTMLElement>('#don')!.getBoundingClientRect().width - 0.5,
     );
   });
 
-  it('trên lớp nổi, theme tối: ô đứng một mình đọc bg-input-raised, mục khi rê đọc bg-surface-raised-hover', async () => {
+  it('trên lớp nổi, theme tối: ô đứng một mình đọc bg-input-raised (phần rê mục: e2e/trung-bay/re-chuot-hinh-thuc.spec.ts)', async () => {
     tra = batTheme('dark');
-    const { fixture, el, loader } = await dung();
+    const { fixture, el } = await dung();
     datVaoLopNoi(fixture.nativeElement);
     const o = el.querySelector<HTMLElement>('#don')!;
     expect(getComputedStyle(o).backgroundColor).toBe(
       giaTriToken('backgroundColor', '--core-color-bg-input-raised'),
-    );
-    const [, , don] = await loader.getAllHarnesses(ComboboxHarness);
-    await don.open();
-    const muc = document.querySelector<HTMLElement>('.core-combobox__option:not([data-active])')!;
-    await userEvent.hover(muc);
-    expect(getComputedStyle(muc).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-surface-raised-hover'),
     );
   });
 

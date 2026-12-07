@@ -125,7 +125,9 @@ describe('ChiTietNguoiDungPage — Xoá ở menu đầu trang', () => {
     return thay;
   }
 
-  const hopXacNhan = (): HTMLElement | null => document.querySelector('[role="alertdialog"]');
+  /** Hộp xác nhận ĐANG MỞ: hộp đang ở chiều ra (pane mang `data-ra`, `inert`) coi như đã đóng — chỉ còn chờ hoạt cảnh gỡ. */
+  const hopXacNhan = (): HTMLElement | null =>
+    document.querySelector('.cdk-overlay-pane:not([data-ra]) [role="alertdialog"]');
   const page = (): PageTest => fixture.componentInstance as unknown as PageTest;
 
   async function chonXoa(): Promise<void> {

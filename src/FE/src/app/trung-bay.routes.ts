@@ -20,3 +20,20 @@ export const TRUNG_BAY_ROUTES: Routes = [
       import('./platform/trung-bay/pages/trung-bay/trung-bay.page').then((m) => m.TrungBayPage),
   },
 ];
+
+/**
+ * Tuyến của trang đo kính mờ ở thẻ — ADR-0171 quyết định 4, luật F68 (chỉ trên nhánh dự án). Khác `TRUNG_BAY_ROUTES`:
+ * `app.routes.ts` trải mảng này vào `children` của NHÁNH KHUNG (`ShellComponent`), nên trang chạy trong khung ứng
+ * dụng thật — thanh bên, thanh trên, nền trang trí — và nằm SAU `authGuard`, vì chi phí làm mờ phụ thuộc thứ nằm sau
+ * bề mặt. Đường dẫn đều chứa `trung-bay` để lệnh kiểm 1 của ADR-0131 phủ luôn nó. Không va `/trung-bay` ở trên:
+ * tuyến đó là lá, không có `children`, nên `/trung-bay/do-the` không khớp nó mà rơi xuống nhánh khung. Bản `production`
+ * xuất mảng rỗng. `title` chữ thẳng, cùng lý do như trên.
+ */
+export const TRUNG_BAY_DO_ROUTES: Routes = [
+  {
+    path: 'trung-bay/do-the',
+    title: 'Đo kính mờ — thẻ',
+    loadComponent: () =>
+      import('./platform/trung-bay/pages/do-the/do-the.page').then((m) => m.DoThePage),
+  },
+];

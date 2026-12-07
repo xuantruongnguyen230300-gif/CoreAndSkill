@@ -24,7 +24,7 @@ import {
   type CorePageSize,
   type CorePageState,
 } from '../pagination/public-api';
-import { CoreSkeleton, coreDeferredLoading } from '../skeleton/public-api';
+import { CoreSkeleton, coreDeferredLoading, coreSkeletonRa } from '../skeleton/public-api';
 import {
   CoreToolbar,
   TOOLBAR_NO_SELECTION,
@@ -35,6 +35,7 @@ import {
 import { CoreTooltip } from '../tooltip/public-api';
 import { CoreDataGridCell } from './data-grid-cell.directive';
 import { CoreDataGridColResize } from './data-grid-resize.directive';
+import { lanDauVe } from './data-grid-vao-dau';
 import {
   type DataGridColumnWidths,
   ariaSort,
@@ -53,6 +54,7 @@ import {
   chonDong,
   dayGiuCho,
   chonTrang,
+  khoaKetQuaLuoi,
   khoangDangHien,
   luaChonChoToolbar,
   nhanCacDong,
@@ -92,7 +94,12 @@ import type {
     CoreTooltip,
   ],
   templateUrl: './data-grid.component.html',
-  styleUrls: ['./data-grid.component.scss', './data-grid.o-chon.scss', './data-grid.tieu-de.scss'],
+  styleUrls: [
+    './data-grid.component.scss',
+    './data-grid.o-chon.scss',
+    './data-grid.tieu-de.scss',
+    './data-grid.vao-dau.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -214,6 +221,14 @@ export class CoreDataGrid<T, K extends string | number = string | number> {
     beRongCot(c, this.columnWidths());
   protected readonly ariaSort = (c: DataGridColumn): string | null =>
     ariaSort(c, this.sortBy(), this.sortDescending());
+
+  /** Dữ liệu về lần đầu — hàng hiện lần lượt, hàng giữ chỗ mờ ra (ADR-0173); đổi trang, lọc, tải lại không đặt nó. */
+  protected readonly vaoDau = lanDauVe(
+    this.state,
+    computed(() => this.coDong() && !this.hienGiuCho()),
+  );
+  protected readonly chieuRaGiuCho = coreSkeletonRa;
+  protected readonly khoaKetQua = khoaKetQuaLuoi;
 
   constructor() {
     // Phạm vi chọn đổi (lọc, từ khoá): bỏ chọn và báo số dòng bị bỏ. Không chạy ở giá trị đầu.

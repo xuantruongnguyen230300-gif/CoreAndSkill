@@ -744,11 +744,19 @@ cận kề.
 
 ```
 src/BE/Tests/                          ← chỉ của Core; test của module ở src/BE/Modules/<X>/Tests/
-├── CoreAndSkill.ArchTests/            ← luật kiến trúc; chạy trong mọi `dotnet test`; quét module: 📐 ADR-0102
+├── CoreAndSkill.ArchTests/            ← luật kiến trúc; chạy trong mọi `dotnet test`; quét module: một phần, bảng dưới
 ├── CoreAndSkill.Core.UnitTests/       ← Domain + Application; không DB, không HTTP
 ├── CoreAndSkill.Core.IntegrationTests/ ← endpoint thật + PostgreSQL thật (Testcontainers)
 └── Shared/                            ← tệp nguồn test dùng chung (ADR-0070)
 ```
+
+**ArchTests quét module tới đâu** ([ADR-0102](../adr/0102-module-o-src-be-modules-test-canh-module.md) quyết định 4) — đối chiếu mã 2026-11-24; ArchTests xanh cùng ngày theo báo cáo của `backend-expert`, CI chưa chạy:
+
+| Đầu vào | Hôm nay | Neo |
+| --- | --- | --- |
+| Mã sản phẩm module — `src/BE/Modules/<X>/` trừ `Tests/` | ✅ CÓ THẬT 2026-11-24 — chỉ cổng R8; mọi cổng quét cú pháp khác giữ tầm Core và host | `src/BE/Tests/CoreAndSkill.ArchTests/Support/ProductSourceFiles.cs`, chuỗi `public static IReadOnlyList<string> CoreAndModules()` |
+| Test module — `src/BE/Modules/<X>/Tests/` | ✅ CÓ THẬT 2026-11-24 — T9, T10 vế (1), T11 qua nguồn quét test chung; T10 vế (2) lọc theo tiền tố project test của Core nên không đọc test module. Chốt T6 cho tầm module trên repo thật: `TestSourceFiles_OnTheRealRepo_ReachTheModuleTestDirectories_WhenTheyExist`, canary `Detector_T6_*` — `src/BE/Tests/CoreAndSkill.ArchTests/RequiresDockerTraitTests.cs` | `src/BE/Tests/CoreAndSkill.ArchTests/Support/TestSourceFiles.cs`, chuỗi `ScanRoots(testsRoot, modulesRoot)` |
+| Assembly module | ✅ CÓ THẬT 2026-11-24 cho B17 vế lệnh xuất: nạp mọi `CoreAndSkill.Modules.*.dll` nằm cạnh ArchTests lúc chạy, theo tệp, không theo tên module. 📐 ĐÍCH ĐẾN — CHƯA THI CÔNG cho phần còn lại: đồ thị ArchUnit chỉ nạp năm assembly Core; A3 nhận module theo tiền tố namespace, chưa theo thư mục; A4 chưa có cổng | `src/BE/Tests/CoreAndSkill.ArchTests/Support/ExportCommandTransactionScanner.cs`, chuỗi `public static IReadOnlyList<Assembly> ModuleAssemblies()`; `src/BE/Tests/CoreAndSkill.ArchTests/ArchitectureFixture.cs`, chuỗi `.LoadAssemblies(DomainAssembly, ApplicationAssembly, InfrastructureAssembly, WebAssembly, ContractsAssembly)` |
 
 | Tầng test | Test gì | Không test gì |
 | --- | --- | --- |

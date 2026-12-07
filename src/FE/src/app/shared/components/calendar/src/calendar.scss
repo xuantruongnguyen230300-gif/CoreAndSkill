@@ -2,227 +2,229 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-calendar {
-    --_cell: #{tp.$cell-size};
-    --core-icon-size: var(--core-size-icon-sm);
+  core-calendar {
+    &.core-calendar {
+      --_cell: #{tp.$cell-size};
+      --core-icon-size: var(--core-size-icon-sm);
 
-    display: inline-flex;
-    flex-direction: column;
-    gap: var(--core-space-gap-sm);
-    inline-size: calc(7 * var(--_cell));
-    max-inline-size: 100%;
-    color: tp.$cell-text;
-    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  // Cột số tuần: thêm một ô mỗi hàng.
-  .core-calendar[data-week-numbers] {
-    inline-size: calc(8 * var(--_cell));
-  }
-
-  .core-calendar[data-disabled] {
-    opacity: var(--core-opacity-disabled);
-  }
-
-  // ---------- đầu: ‹ tiêu đề › ----------
-  .core-calendar__header {
-    display: flex;
-    align-items: center;
-    gap: var(--core-space-gap-xs);
-  }
-
-  .core-calendar__title {
-    flex: 1;
-    min-inline-size: 0;
-    min-block-size: var(--core-size-control-sm);
-    padding-block: 0;
-    padding-inline: var(--core-space-inset-sm);
-    border: 0;
-    border-radius: tp.$cell-radius;
-    background: transparent;
-    color: tp.$title-text;
-    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  @media (hover: hover) {
-    .core-calendar__title:hover {
-      background-color: tp.$cell-bg-hover;
-    }
-  }
-
-  .core-calendar__title:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
-
-  // ---------- lưới ----------
-  .core-calendar__grid {
-    inline-size: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    table-layout: fixed;
-  }
-
-  .core-calendar__weekday {
-    block-size: var(--_cell);
-    padding: 0;
-    color: tp.$weekday-text;
-    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-    text-align: center;
-  }
-
-  .core-calendar__cell {
-    block-size: var(--_cell);
-    padding: 0;
-    text-align: center;
-    vertical-align: middle;
-    cursor: pointer;
-    // Focus vẽ trên hình ô ngày (bên dưới).
-    outline: none;
-  }
-
-  // Lưới tháng (4 × 3) và năm (5 × 4) cao bằng lưới ngày (hàng tên thứ + 6 tuần = 7 hàng): đổi mức xem không nhảy.
-  .core-calendar__periods {
-    --_cols: 3;
-    --_rows: 4;
-
-    display: grid;
-  }
-
-  .core-calendar__periods[data-level='year'] {
-    --_cols: 4;
-    --_rows: 5;
-  }
-
-  .core-calendar__row {
-    display: grid;
-    grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
-  }
-
-  .core-calendar__periods .core-calendar__cell {
-    display: grid;
-    align-items: center;
-    block-size: calc(var(--_cell) * 7 / var(--_rows));
-  }
-
-  // Hình ô ngày: vuông, viền luôn có chỗ (trong suốt) nên hôm nay, chọn không đổi cỡ.
-  .core-calendar__day {
-    position: relative;
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    inline-size: var(--_cell);
-    block-size: var(--_cell);
-    margin-inline: auto;
-    border: var(--core-border-width-default) solid transparent;
-    border-radius: tp.$cell-radius;
-  }
-
-  .core-calendar__periods .core-calendar__day {
-    inline-size: auto;
-    margin-inline: var(--core-space-gap-xs);
-  }
-
-  // Rê chuột đổi nền tức thì (không transition, không transform).
-  @media (hover: hover) {
-    .core-calendar__cell:hover:not([aria-disabled='true'], [data-selected]) .core-calendar__day {
-      background-color: tp.$cell-bg-hover;
+      display: inline-flex;
+      flex-direction: column;
+      gap: var(--core-space-gap-sm);
+      inline-size: calc(7 * var(--_cell));
+      max-inline-size: 100%;
+      color: tp.$cell-text;
+      font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
     }
 
-    // Trong lớp nổi (mọi lớp nổi đi qua CDK): cùng luật, nền rê bậc `-raised`; đứng sau hai luật rê nên thắng ở cùng độ đặc hiệu.
-    :where(.cdk-overlay-container) .core-calendar__title:hover,
-    :where(.cdk-overlay-container)
-      .core-calendar__cell:hover:not([aria-disabled='true'], [data-selected])
-      .core-calendar__day {
-      background-color: tp.$cell-bg-hover-raised;
+    // Cột số tuần: thêm một ô mỗi hàng.
+    &.core-calendar[data-week-numbers] {
+      inline-size: calc(8 * var(--_cell));
     }
-  }
 
-  // Vòng focus là bóng quanh hình ô ngày; còn thấy được trên ngày đã chọn (nền đặc).
-  .core-calendar__cell:focus-visible .core-calendar__day {
-    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
+    &.core-calendar[data-disabled] {
+      opacity: var(--core-opacity-disabled);
+    }
 
-  // ---------- trạng thái ô ngày ----------
-  .core-calendar__cell[data-outside] {
-    color: tp.$cell-text-muted;
-  }
+    // ---------- đầu: ‹ tiêu đề › ----------
+    .core-calendar__header {
+      display: flex;
+      align-items: center;
+      gap: var(--core-space-gap-xs);
+    }
 
-  .core-calendar__cell[data-non-working] .core-calendar__day {
-    background-color: tp.$non-working-bg;
-  }
+    .core-calendar__title {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: var(--core-size-control-sm);
+      padding-block: 0;
+      padding-inline: var(--core-space-inset-sm);
+      border: 0;
+      border-radius: tp.$cell-radius;
+      background: transparent;
+      color: tp.$title-text;
+      font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+      white-space: nowrap;
+      cursor: pointer;
+    }
 
-  .core-calendar__cell[data-holiday] {
-    color: tp.$holiday-text;
-  }
+    @media (hover: hover) {
+      .core-calendar__title:hover {
+        background-color: tp.$cell-bg-hover;
+      }
+    }
 
-  // Khoảng chọn: một dải liền trên các ô, bo ở hai đầu và ở mép mỗi tuần.
-  .core-calendar__cell[data-in-range] {
-    background-color: tp.$range-bg;
-    color: tp.$range-text;
-  }
+    .core-calendar__title:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+    }
 
-  .core-calendar__cell[data-in-range]:is([data-range-start], :first-child) {
-    border-start-start-radius: tp.$cell-radius;
-    border-end-start-radius: tp.$cell-radius;
-  }
+    // ---------- lưới ----------
+    .core-calendar__grid {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
 
-  .core-calendar__cell[data-in-range]:is([data-range-end], :last-child) {
-    border-start-end-radius: tp.$cell-radius;
-    border-end-end-radius: tp.$cell-radius;
-  }
+    .core-calendar__weekday {
+      block-size: var(--_cell);
+      padding: 0;
+      color: tp.$weekday-text;
+      font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+      text-align: center;
+    }
 
-  .core-calendar__cell[data-in-range] .core-calendar__day {
-    background: transparent;
-  }
+    .core-calendar__cell {
+      block-size: var(--_cell);
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      // Focus vẽ trên hình ô ngày (bên dưới).
+      outline: none;
+    }
 
-  .core-calendar__cell[data-today] .core-calendar__day {
-    border-color: tp.$today-border;
-    color: tp.$today-text;
-    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
+    // Lưới tháng (4 × 3) và năm (5 × 4) cao bằng lưới ngày (hàng tên thứ + 6 tuần = 7 hàng): đổi mức xem không nhảy.
+    .core-calendar__periods {
+      --_cols: 3;
+      --_rows: 4;
 
-  // Đã chọn: hình đặc và chữ đậm — không chỉ đổi màu.
-  .core-calendar__cell[data-selected] .core-calendar__day {
-    background-color: tp.$selected-bg;
-    color: tp.$selected-text;
-    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
+      display: grid;
+    }
 
-  .core-calendar__cell[aria-disabled='true'] {
-    color: tp.$cell-text-disabled;
-    cursor: not-allowed;
-  }
+    .core-calendar__periods[data-level='year'] {
+      --_cols: 4;
+      --_rows: 5;
+    }
 
-  .core-calendar__footer {
-    display: flex;
-    justify-content: center;
-  }
+    .core-calendar__row {
+      display: grid;
+      grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+    }
 
-  @media (forced-colors: active) {
-    .core-calendar__cell[data-selected] .core-calendar__day {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      color: HighlightText;
+    .core-calendar__periods .core-calendar__cell {
+      display: grid;
+      align-items: center;
+      block-size: calc(var(--_cell) * 7 / var(--_rows));
+    }
+
+    // Hình ô ngày: vuông, viền luôn có chỗ (trong suốt) nên hôm nay, chọn không đổi cỡ.
+    .core-calendar__day {
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      inline-size: var(--_cell);
+      block-size: var(--_cell);
+      margin-inline: auto;
+      border: var(--core-border-width-default) solid transparent;
+      border-radius: tp.$cell-radius;
+    }
+
+    .core-calendar__periods .core-calendar__day {
+      inline-size: auto;
+      margin-inline: var(--core-space-gap-xs);
+    }
+
+    // Rê chuột đổi nền tức thì (không transition, không transform).
+    @media (hover: hover) {
+      .core-calendar__cell:hover:not([aria-disabled='true'], [data-selected]) .core-calendar__day {
+        background-color: tp.$cell-bg-hover;
+      }
+
+      // Trong lớp nổi (mọi lớp nổi đi qua CDK): cùng luật, nền rê bậc `-raised`; đứng sau hai luật rê nên thắng ở cùng độ đặc hiệu.
+      :where(.cdk-overlay-container) & .core-calendar__title:hover,
+      :where(.cdk-overlay-container)
+        & .core-calendar__cell:hover:not([aria-disabled='true'], [data-selected])
+        .core-calendar__day {
+        background-color: tp.$cell-bg-hover-raised;
+      }
+    }
+
+    // Vòng focus là bóng quanh hình ô ngày; còn thấy được trên ngày đã chọn (nền đặc).
+    .core-calendar__cell:focus-visible .core-calendar__day {
+      box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+    }
+
+    // ---------- trạng thái ô ngày ----------
+    .core-calendar__cell[data-outside] {
+      color: tp.$cell-text-muted;
+    }
+
+    .core-calendar__cell[data-non-working] .core-calendar__day {
+      background-color: tp.$non-working-bg;
+    }
+
+    .core-calendar__cell[data-holiday] {
+      color: tp.$holiday-text;
+    }
+
+    // Khoảng chọn: một dải liền trên các ô, bo ở hai đầu và ở mép mỗi tuần.
+    .core-calendar__cell[data-in-range] {
+      background-color: tp.$range-bg;
+      color: tp.$range-text;
+    }
+
+    .core-calendar__cell[data-in-range]:is([data-range-start], :first-child) {
+      border-start-start-radius: tp.$cell-radius;
+      border-end-start-radius: tp.$cell-radius;
+    }
+
+    .core-calendar__cell[data-in-range]:is([data-range-end], :last-child) {
+      border-start-end-radius: tp.$cell-radius;
+      border-end-end-radius: tp.$cell-radius;
     }
 
     .core-calendar__cell[data-in-range] .core-calendar__day {
-      border-color: Highlight;
+      background: transparent;
     }
 
     .core-calendar__cell[data-today] .core-calendar__day {
-      border-color: CanvasText;
+      border-color: tp.$today-border;
+      color: tp.$today-text;
+      font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
     }
 
-    .core-calendar__cell:focus-visible .core-calendar__day {
-      outline: var(--core-focus-ring-width) solid Highlight;
+    // Đã chọn: hình đặc và chữ đậm — không chỉ đổi màu.
+    .core-calendar__cell[data-selected] .core-calendar__day {
+      background-color: tp.$selected-bg;
+      color: tp.$selected-text;
+      font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    .core-calendar__cell[aria-disabled='true'] {
+      color: tp.$cell-text-disabled;
+      cursor: not-allowed;
+    }
+
+    .core-calendar__footer {
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (forced-colors: active) {
+      .core-calendar__cell[data-selected] .core-calendar__day {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+
+      .core-calendar__cell[data-in-range] .core-calendar__day {
+        border-color: Highlight;
+      }
+
+      .core-calendar__cell[data-today] .core-calendar__day {
+        border-color: CanvasText;
+      }
+
+      .core-calendar__cell:focus-visible .core-calendar__day {
+        outline: var(--core-focus-ring-width) solid Highlight;
+      }
     }
   }
 }

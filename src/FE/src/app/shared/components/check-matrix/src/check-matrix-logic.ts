@@ -1,7 +1,10 @@
 import type {
   CheckMatrixAnnouncement,
+  CheckMatrixBulkState,
   CheckMatrixCell,
   CheckMatrixColumn,
+  CheckMatrixEntry,
+  CheckMatrixGroup,
   CheckMatrixRow,
 } from './check-matrix.types';
 
@@ -78,4 +81,102 @@ export function toggleCell(
 /** Ô khác giá trị mốc → dấu "đã đổi". */
 export function isChanged(cell: CheckMatrixCell, value: ReadonlySet<string>): boolean {
   return value.has(cell.key) !== cell.baseline;
+}
+
+/** Mọi ô của các hàng, kèm hàng của chúng — phạm vi của ô "Chọn tất cả" hay của một nhóm. */
+export function entriesOfRows(rows: readonly CheckMatrixRow[]): readonly CheckMatrixEntry[] {
+  return rows.flatMap((row) => cellsOfRow(row).map((cell) => ({ row, cell })));
+}
+
+/** Mọi ô của các nhóm. */
+export function entriesOfGroups(groups: readonly CheckMatrixGroup[]): readonly CheckMatrixEntry[] {
+  return entriesOfRows(groups.flatMap((g) => g.rows));
+}
+
+/** Ô của một cột chung trong mọi hàng — hàng không có ô ở cột đó (ô vắng) bị bỏ qua. */
+export function entriesOfColumn(
+  groups: readonly CheckMatrixGroup[],
+  columnKey: string,
+): readonly CheckMatrixEntry[] {
+  return groups
+    .flatMap((g) => g.rows)
+    .flatMap((row) => {
+      const cell = row.cells[columnKey];
+      return cell ? [{ row, cell }] : [];
+    });
+}
+
+/** Ô trong phạm vi mà người dùng đổi được: không khoá riêng, không bị ô khoá cùng hàng giữ (`ownLockReason`). */
+function changeable(
+  entries: readonly CheckMatrixEntry[],
+  value: ReadonlySet<string>,
+  requiredColumn: string | null,
+): readonly CheckMatrixEntry[] {
+  return entries.filter((e) => ownLockReason(e.row, e.cell, value, requiredColumn) === null);
+}
+
+/**
+ * Trạng thái của ô tổng, tính trên ô đổi được của phạm vi: ô khoá không làm ô tổng kẹt ở "một phần" — nó không tham gia.
+ * Không còn ô đổi được thì `none`.
+ */
+export function bulkState(
+  entries: readonly CheckMatrixEntry[],
+  value: ReadonlySet<string>,
+  requiredColumn: string | null,
+): CheckMatrixBulkState {
+  const doiDuoc = changeable(entries, value, requiredColumn);
+  if (doiDuoc.length === 0) return 'none';
+  const bat = doiDuoc.filter((e) => value.has(e.cell.key)).length;
+  if (bat === 0) return 'unchecked';
+  return bat === doiDuoc.length ? 'checked' : 'mixed';
+}
+
+export interface BulkResult {
+  readonly value: readonly string[];
+  /** `true`: lượt này bật; `false`: tắt. */
+  readonly on: boolean;
+  /** Số ô thật sự đổi (kể cả ô cột bắt buộc tự kéo theo); 0 thì lượt này không đổi gì. */
+  readonly count: number;
+}
+
+/**
+ * Bấm ô tổng: còn ô đổi được chưa bật → bật hết ô đổi được trong phạm vi (rồi mỗi hàng có ô vừa bật tự bật ô cột bắt
+ * buộc, như `toggleCell`); không còn → tắt hết ô đổi được (tắt ô cột bắt buộc kéo theo cả hàng, trừ ô khoá, như
+ * `toggleCell`). Ô khoá không bao giờ đổi, nên bật tắt hàng loạt không làm vỡ luật cột bắt buộc.
+ */
+export function applyBulk(
+  entries: readonly CheckMatrixEntry[],
+  value: readonly string[],
+  requiredColumn: string | null,
+): BulkResult {
+  const goc = new Set(value);
+  const doiDuoc = changeable(entries, goc, requiredColumn);
+  const set = new Set(value);
+  const on = doiDuoc.some((e) => !goc.has(e.cell.key));
+  if (on) {
+    const hangBat = new Map<string, CheckMatrixRow>();
+    for (const e of doiDuoc) {
+      if (!set.has(e.cell.key)) {
+        set.add(e.cell.key);
+        hangBat.set(e.row.key, e.row);
+      }
+    }
+    for (const row of hangBat.values()) {
+      const required = requiredCellOf(row, requiredColumn);
+      if (required && !required.lockedReason) set.add(required.key);
+    }
+  } else {
+    for (const e of doiDuoc) {
+      set.delete(e.cell.key);
+      if (requiredCellOf(e.row, requiredColumn)?.key === e.cell.key) {
+        for (const c of cellsOfRow(e.row)) {
+          if (!c.lockedReason) set.delete(c.key);
+        }
+      }
+    }
+  }
+  let count = 0;
+  for (const k of set) if (!goc.has(k)) count++;
+  for (const k of goc) if (!set.has(k)) count++;
+  return { value: [...set], on, count };
 }

@@ -1,0 +1,113 @@
+@let s = store();
+<div [formGroup]="s.form">
+  <core-grid gap="lg">
+    <div class="set-general__code" [coreSpan]="half">
+      <core-form-field
+        class="set-general__code-field"
+        required
+        [readonly]="s.locked()"
+        [label]="'nongNghiep.questionSets.form.field.code' | translate"
+        [error]="s.errors().code"
+      >
+        <input
+          coreInput
+          id="set-form-code"
+          autocomplete="off"
+          [attr.maxlength]="s.max.code"
+          formControlName="code"
+        />
+      </core-form-field>
+      <!-- Nút phụ trợ căn đáy với ô, KHÔNG phải nút lưu (spec màn 75). -->
+      @if (!s.locked()) {
+        <button coreButton type="button" [loading]="s.suggesting()" (click)="s.suggestCode()">
+          {{ 'nongNghiep.questionSets.form.autoCode' | translate }}
+        </button>
+      }
+    </div>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.questionSets.form.field.name' | translate"
+      [error]="s.errors().name"
+    >
+      <input
+        coreInput
+        id="set-form-name"
+        autocomplete="off"
+        [attr.maxlength]="s.max.name"
+        formControlName="name"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="s.locked()"
+      [label]="'nongNghiep.questionSets.form.field.controlType' | translate"
+      [error]="s.errors().controlType"
+    >
+      <select coreInput id="set-form-control-type" formControlName="controlType">
+        <option value="">{{ 'nongNghiep.chung.chon.chonGiaTri' | translate }}</option>
+        @for (t of controlTypes; track t) {
+          <option [value]="t">{{ 'nongNghiep.questionSets.controlType.' + t | translate }}</option>
+        }
+      </select>
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="s.locked()"
+      [label]="'nongNghiep.questionSets.form.field.passThreshold' | translate"
+      [error]="s.errors().passThreshold"
+    >
+      <input
+        coreInput
+        id="set-form-threshold"
+        inputmode="numeric"
+        autocomplete="off"
+        formControlName="passThreshold"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="s.locked()"
+      [label]="'nongNghiep.questionSets.form.field.scoringMethod' | translate"
+      [hint]="s.method() === '' ? ('nongNghiep.questionSets.scoring.hint' | translate) : undefined"
+      [error]="s.errors().scoringMethod"
+    >
+      <select coreInput id="set-form-scoring" formControlName="scoringMethod">
+        <option value="">{{ 'nongNghiep.chung.chon.chonGiaTri' | translate }}</option>
+        @for (m of methods; track m) {
+          <option [value]="m">{{ 'nongNghiep.questionSets.scoring.' + m | translate }}</option>
+        }
+      </select>
+    </core-form-field>
+    <!-- Khối công thức: đọc công thức mới khi đổi cách tính (aria-live polite). -->
+    <div coreSpan="full" coreLiveRegion="polite">
+      @if (s.method(); as m) {
+        <core-alert tone="info" [title]="'nongNghiep.questionSets.scoring.' + m | translate">
+          {{ 'nongNghiep.questionSets.scoring.formula.' + m | translate }}
+        </core-alert>
+      }
+    </div>
+    <core-form-field
+      coreSpan="full"
+      counter
+      [label]="'nongNghiep.questionSets.form.field.note' | translate"
+      [error]="s.errors().note"
+    >
+      <textarea
+        coreInput
+        id="set-form-note"
+        rows="3"
+        [attr.maxlength]="s.max.note"
+        formControlName="note"
+      ></textarea>
+    </core-form-field>
+    <core-checkbox
+      coreSpan="full"
+      formControlName="isActive"
+      [label]="'nongNghiep.chung.trangThai.active' | translate"
+    />
+  </core-grid>
+</div>

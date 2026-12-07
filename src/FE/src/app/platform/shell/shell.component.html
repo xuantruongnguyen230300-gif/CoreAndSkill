@@ -11,6 +11,28 @@
         [subtitle]="nguoiDung()?.tenantName ?? null"
       />
     </a>
+    <!-- Nút "Thoát" khỏi đơn vị đang làm việc (Screens/00-khung-ung-dung.md, vùng cuối thanh đầu): đứng trước nút theme, chỉ
+         hiện theo `workingTenant` của phiên, không theo cờ `isSystemOperator`. Cỡ `md` bằng nút theme (`--core-size-control-md`).
+         Tên truy cập nêu đơn vị; lời chú nêu đơn vị và việc ghi dữ liệu để người dùng vẫn biết mình đang ghi vào đâu. -->
+    <!-- Chuông thông báo (Screens/78): đứng TRƯỚC "Thoát" và nhóm tài khoản; mọi người dùng đã đăng nhập đều có. -->
+    <app-notification-bell coreTopbarEnd />
+    @if (lamViec(); as lv) {
+      <button
+        coreTopbarEnd
+        coreButton
+        class="thoat-don-vi"
+        variant="secondary"
+        size="md"
+        type="button"
+        [loading]="dangThoatDonVi()"
+        [attr.aria-label]="'khung.lamViec.thoatNhan' | translate: { tenDonVi: lv.ten }"
+        [coreTooltip]="'khung.lamViec.dang' | translate: { tenDonVi: lv.ten, maDonVi: lv.ma }"
+        coreTooltipPosition="bottom"
+        (click)="thoatDonVi()"
+      >
+        {{ 'khung.lamViec.thoat' | translate }}
+      </button>
+    }
     <app-thanh-tai-khoan
       coreTopbarEnd
       [user]="nguoiDungTopbar()"
@@ -22,34 +44,18 @@
     />
   </core-topbar>
 
-  <!-- Dải "Đang làm việc trong đơn vị" (Screens/00-khung-ung-dung.md, ADR-0159 quyết định 19): hàng riêng dưới thanh đầu,
-       ngoài vùng cuộn nên luôn thấy; hiện theo `workingTenant` của phiên, không theo cờ `isSystemOperator`. Tông `warning`:
-       mọi thao tác lúc này ghi vào dữ liệu của một đơn vị khác. Không dismissible. Câu `khung.lamViec.*` còn chờ duyệt. -->
-  @if (lamViec(); as lv) {
-    <div coreShellBanner class="dai-lam-viec">
-      <core-alert tone="warning">
-        {{ 'khung.lamViec.dang' | translate: { tenDonVi: lv.ten, maDonVi: lv.ma } }}
-        <button
-          coreAlertActions
-          coreButton
-          variant="secondary"
-          size="sm"
-          type="button"
-          [loading]="dangThoatDonVi()"
-          (click)="thoatDonVi()"
-        >
-          {{ 'khung.lamViec.thoat' | translate }}
-        </button>
-      </core-alert>
-    </div>
-  }
-
   <core-sidenav [items]="navItems()" [collapsed]="thuGon()" (collapsedChange)="datThuGon($event)">
     <!-- Trạng thái tải menu (AppShell.md, dải điều hướng — loading, error, empty; luồng P3): khung của sản phẩm vẽ
          vào khe đầu dải; cây menu rỗng trong lúc đó. -->
     @switch (menu.state()) {
       @case ('loading') {
-        <div coreSidenavTop class="trang-thai-menu" aria-busy="true">
+        <!-- Menu về thì khung giữ chỗ rời luồng, mờ ra chồng lên nội dung thay nó (mờ chéo, vai `skeleton-crossfade`). -->
+        <div
+          coreSidenavTop
+          class="trang-thai-menu"
+          aria-busy="true"
+          (animate.leave)="coreSkeletonRa($event)"
+        >
           <span class="sr-only">{{ 'chung.dangTai' | translate }}</span>
           @if (hienKhungChoMenu()) {
             @for (i of dongGiuCho; track i) {
@@ -59,7 +65,7 @@
         </div>
       }
       @case ('error') {
-        <div coreSidenavTop class="trang-thai-menu">
+        <div coreSidenavTop class="trang-thai-menu" (animate.enter)="coreNoiDungVao($event)">
           <p>{{ 'khung.dieuHuong.loiTai' | translate }}</p>
           <button coreButton variant="secondary" size="sm" type="button" (click)="thuLaiTaiMenu()">
             {{ 'chung.thuLai' | translate }}
@@ -67,7 +73,7 @@
         </div>
       }
       @case ('empty') {
-        <div coreSidenavTop class="trang-thai-menu">
+        <div coreSidenavTop class="trang-thai-menu" (animate.enter)="coreNoiDungVao($event)">
           <p>{{ 'khung.dieuHuong.trong' | translate }}</p>
         </div>
       }

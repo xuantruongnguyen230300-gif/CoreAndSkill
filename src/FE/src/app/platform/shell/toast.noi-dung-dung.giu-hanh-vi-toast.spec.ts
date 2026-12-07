@@ -21,6 +21,7 @@ import { errorInterceptor } from '../../core/interceptors/error.interceptor';
 import { ApiFailure, MAN_TU_HIEN_LOI } from '../../core/http/api-result.model';
 import { LoiTaiPhanMaService } from '../../core/navigation/loi-tai-phan-ma';
 import { ToastService } from '../../core/toast/toast.service';
+import { choChuyenDongXong } from '../../shared/components/chuyen-dong.testing';
 import { OverlayStackService } from '../../shared/components/dialog-host/overlay-stack.service';
 import { HienLoiBangHopService } from './hien-loi/hien-loi-bang-hop.service';
 
@@ -85,11 +86,13 @@ async function veXong(): Promise<void> {
   TestBed.tick();
 }
 
-/** Đóng hộp trên cùng bằng nút Đóng ở chân. */
+/** Đóng hộp trên cùng bằng nút Đóng ở chân, rồi chờ hết chiều ra: hộp gỡ khỏi DOM, hộp xếp hàng kế mới mở. */
 async function dongHop(): Promise<void> {
   nutChan(cacHop().at(-1)!)
     .find((n) => tenNut(n) === 'Đóng')!
     .click();
+  await veXong();
+  await choChuyenDongXong();
   await veXong();
 }
 
@@ -334,6 +337,9 @@ describe('Toast — nơi dùng: "Tải lại trang" khi tải phần mã hỏng'
     await veXong();
     nut.click();
     nut.click();
+    // Hành động chạy khi hộp phát `closed` — sau chiều ra.
+    await choChuyenDongXong();
+    await veXong();
 
     expect(taiLai).toHaveBeenCalledTimes(1);
   });

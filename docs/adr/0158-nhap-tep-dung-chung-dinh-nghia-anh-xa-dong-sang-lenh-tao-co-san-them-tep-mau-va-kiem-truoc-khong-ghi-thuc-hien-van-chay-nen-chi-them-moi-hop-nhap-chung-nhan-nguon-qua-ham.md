@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0158 — Nhập tệp dùng chung cho mọi màn có lưới: mỗi tài nguyên khai một định nghĩa ánh xạ một dòng sang lệnh tạo đang có; khuôn nhập thêm tệp mẫu; chọn tệp là nhập ngay, không bước kiểm trước — lỗi cả tệp về ngay request, dòng đúng vào qua việc nền mỗi dòng một transaction, chỉ thêm mới, dòng lỗi về người dùng bằng một tệp `.xlsx` sửa xong nhập lại được; khung BE và luồng nhập FE dựng sẵn, chưa màn Core nào dùng; người dùng duy nhất lượt này là module ví dụ, đọc ghi CSV, `.xlsx`, `.xls` bằng SheetJS chỉ ở bản dev; khung xuất chung trích ra khi tài nguyên thứ hai xuất
 
-> **Trạng thái:** Đã chấp nhận (2026-11-17) · Sửa một phần bởi [ADR-0163](0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md) (2026-11-18)
+> **Trạng thái:** Đã chấp nhận (2026-11-17) · Sửa một phần bởi [ADR-0163](0163-toast-goc-phai-duoi-bon-tone-moi-toast-tu-tat-loi-thuong-ve-toast-loi-nang-giu-hop-thong-bao-hop-theo-tone-o-chua-luu-la-cham-tron.md) (2026-11-18) · Sửa một phần bởi [ADR-0169](0169-tep-xlsx-xuat-co-cot-so-o-so-chi-khi-gia-tri-la-so-thap-phan-chuan-invariant-con-lai-van-ban-khong-bao-gio-ghi-cong-thuc.md) (2026-11-22)
 
 > **Sửa tại chỗ cùng ngày, trước khi có dòng mã nào** — tiền lệ [ADR-0155](0155-repo-core-chua-mot-module-mau-giao-dien-chi-fe-chi-ban-dev-du-lieu-trong-bo-nho-menu-them-bang-tep-lap-rap-chi-dev.md). Người dùng trả lời ba câu hỏi mở (mục *Câu trả lời của người dùng*); quyết định 20, 26, 27, 28, 29, 30 viết theo câu trả lời, quyết định 31–34 thêm; dòng trạng thái ADR-0147 nhận *Sửa một phần*.
 >

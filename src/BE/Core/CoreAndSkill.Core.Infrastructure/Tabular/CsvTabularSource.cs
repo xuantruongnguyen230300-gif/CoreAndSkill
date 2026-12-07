@@ -149,8 +149,10 @@ internal sealed class CsvTabularSource : ITabularSource
         return best;
     }
 
+    // Dòng trống hoàn toàn: mọi ô trống sau khi cắt khoảng trắng — dòng rỗng thật, dòng chỉ có dấu phân tách (`,,,,`) hay khoảng trắng.
+    // Cùng luật với bộ đọc `.xlsx` (hàng mà mọi ô đều trống); contracts/exports.md §2 luật 6.
     private static bool IsBlank(List<string> fields)
-        => fields.Count == 1 && fields[0].Length == 0;
+        => fields.All(f => f.Trim().Length == 0);
 
     private static Dictionary<string, string?> ToValues(IReadOnlyList<string> names, List<string> fields)
     {

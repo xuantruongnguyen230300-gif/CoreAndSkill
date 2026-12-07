@@ -3,55 +3,55 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-descriptions {
+  dl[coreDescriptions] {
     display: grid;
     // `auto-fit`, không `auto-fill`: cột trống không giữ chỗ, nên ít mục hơn số cột vừa chỗ thì các mục chia đều cả
     // bề rộng (email không gãy dòng chỉ vì cột tối thiểu hẹp hơn nó).
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--core-layout-item-min-sm)), 1fr));
     gap: var(--core-space-gap-md) var(--core-space-gap-lg);
     margin: 0;
-  }
 
-  .core-descriptions[data-columns='1'] {
-    grid-template-columns: minmax(0, 1fr);
-  }
+    &[data-columns='1'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
-  .core-descriptions[data-columns='2'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+    &[data-columns='2'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-  .core-descriptions[data-columns='3'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+    &[data-columns='3'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
-  .core-descriptions__item {
-    display: grid;
-    align-content: start;
-    gap: var(--core-space-gap-xs);
-    min-inline-size: 0;
-  }
+    .core-descriptions__item {
+      display: grid;
+      align-content: start;
+      gap: var(--core-space-gap-xs);
+      min-inline-size: 0;
+    }
 
-  .core-descriptions__item[data-full] {
-    grid-column: 1 / -1;
-  }
+    .core-descriptions__item[data-full] {
+      grid-column: 1 / -1;
+    }
 
-  .core-descriptions__label {
-    color: tp.$label-text;
-    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
+    .core-descriptions__label {
+      color: tp.$label-text;
+      font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
 
-  // Xuống dòng ở mọi vị trí, kể cả giữa một mã dài: không cắt chữ, không kéo giãn cột.
-  .core-descriptions__value {
-    margin: 0;
-    overflow-wrap: anywhere;
-    color: tp.$value-text;
-    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
+    // Xuống dòng ở mọi vị trí, kể cả giữa một mã dài: không cắt chữ, không kéo giãn cột.
+    .core-descriptions__value {
+      margin: 0;
+      overflow-wrap: anywhere;
+      color: tp.$value-text;
+      font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
 
-  // `multiline`: giữ chỗ xuống dòng có sẵn trong chữ (ghi chú), như hộp thông báo và toast; khoảng trắng liên tiếp vẫn gộp.
-  .core-descriptions__item[data-multiline] .core-descriptions__value {
-    white-space: pre-line;
+    // `multiline`: giữ chỗ xuống dòng có sẵn trong chữ (ghi chú), như hộp thông báo và toast; khoảng trắng liên tiếp vẫn gộp.
+    .core-descriptions__item[data-multiline] .core-descriptions__value {
+      white-space: pre-line;
+    }
   }
 }

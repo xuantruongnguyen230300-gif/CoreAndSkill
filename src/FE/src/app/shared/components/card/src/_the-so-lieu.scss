@@ -1,0 +1,8 @@
+// Nhận dạng thẻ số liệu và hằng chung của hai stylesheet (card.scss, _kinh.scss, stat.scss). Chỉ biến Sass, không phát CSS.
+// Thẻ số liệu (Card.md mục *`core-stat`*, ADR-0170 quyết định 5): `core-card` không tiêu đề mà thân chỉ chứa MỘT `core-stat`,
+// nhận ra bằng `:has()` — không thêm input. Thẻ nhiều `core-stat`, hay stat bọc thêm phần tử, vẽ như thẻ thường.
+$chon: ':not(:has(> .core-card__header)):has(> .core-card__body > core-stat:only-child)';
+
+// Tông ô biểu tượng (`iconTone`, card.ts `type StatIconTone`); một hướng dải 135deg cho cả chín tông, ở nền thẻ lẫn ô icon.
+$tones: brand, accent, cat-1, cat-2, cat-3, cat-4, cat-5, cat-6, danger;
+$angle: 135deg;

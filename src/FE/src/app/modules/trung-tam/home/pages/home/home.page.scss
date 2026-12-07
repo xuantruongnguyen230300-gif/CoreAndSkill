@@ -1,0 +1,9 @@
+// Khung ngoài của trang chủ. Đệm của trang có PageHeader ở đầu (`main > :has(> .core-page-header)`, page-header.scss) chỉ
+// bám phần tử con TRỰC TIẾP của `main` mà trong đó PageHeader là con trực tiếp — ở đây PageHeader nằm sâu một lớp (trong
+// trang doanh thu hay trang chào của Core), nên khung ngoài đặt lại đúng ba đệm đó, cùng token, thay cho luật không bám tới.
+:host {
+  display: block;
+  padding-block-start: var(--core-page-header-padding-block-start, var(--core-space-section-md));
+  padding-block-end: var(--core-space-section-md);
+  padding-inline: var(--core-layout-page-padding-inline);
+}

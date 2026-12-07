@@ -16,14 +16,32 @@ export const NGUONG_CHU_THUONG = 4.5;
 /** Dải ảnh nền cao tối đa (px) coi là vạch đáy — vạch Horizon 1px, 2px ở trạng thái giá trị. */
 export const DAI_DAY_TOI_DA_PX = 3;
 
-/** Đọc màu đã tính của trình duyệt: `rgb()`, `rgba()`, `transparent`. Dạng khác thì ném — không đoán. */
+/**
+ * Đọc màu đã tính của trình duyệt: `rgb()`, `rgba()`, `color(srgb r g b [/ a])`, `transparent`. Dạng khác (`color(display-p3 …)`,
+ * `oklch()`, `lab()`…) thì ném — không đoán.
+ *
+ * `color(srgb …)` là dạng trình duyệt trả cho mọi màu suy ra từ `color-mix()` (nền trung tính ngả sắc của ADR-0165): ba
+ * kênh trong 0..1, đổi sang 0..255 KHÔNG làm tròn — làm tròn thô lệch tỉ lệ tương phản ở hàng thập phân thứ hai.
+ */
 export function docMau(s: string): Rgba {
   const v = s.trim();
   if (v === 'transparent') return [0, 0, 0, 0];
-  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(v);
-  if (!m) throw new Error(`tương phản: màu "${s}" không ở dạng rgb()/rgba() — phép đo không đọc được`);
-  const a = m[4] === undefined ? 1 : m[4].endsWith('%') ? Number(m[4].slice(0, -1)) / 100 : Number(m[4]);
-  return [Number(m[1]), Number(m[2]), Number(m[3]), a];
+  const so = '([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?)';
+  const alpha = (t: string | undefined): number =>
+    t === undefined ? 1 : t.endsWith('%') ? Number(t.slice(0, -1)) / 100 : Number(t);
+  const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(v);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alpha(rgb[4])];
+  const srgb = new RegExp(
+    `^color\\(\\s*srgb\\s+${so}\\s+${so}\\s+${so}(?:\\s*/\\s*([\\d.]+%?))?\\s*\\)$`,
+    'i',
+  ).exec(v);
+  if (srgb) {
+    const k = (t: string | undefined): number => Math.min(255, Math.max(0, Number(t) * 255));
+    return [k(srgb[1]), k(srgb[2]), k(srgb[3]), alpha(srgb[4])];
+  }
+  throw new Error(
+    `tương phản: màu "${s}" không ở dạng rgb()/rgba()/color(srgb …) — phép đo không đọc được`,
+  );
 }
 
 /** Chồng `tren` lên `duoi` (source-over, màu không nhân trước). */

@@ -1,0 +1,7 @@
+// Cột hành động có ba nút chỉ-icon `show`, `edit`, `overflow` (K2): ba nút 28 + đệm ô 2 + 2 = 88 → 5.5rem. Chỉ lưới của màn
+// này; token mặc định của Core (4.75rem, vừa hai nút) giữ nguyên cho các lưới khác.
+@layer core.components {
+  core-data-grid {
+    --core-data-grid-actions-width: 5.5rem;
+  }
+}

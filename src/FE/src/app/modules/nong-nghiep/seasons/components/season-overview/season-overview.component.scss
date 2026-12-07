@@ -1,0 +1,17 @@
+// Liên kết trong thẻ: màu link của DESIGN.md.
+.season-overview__link {
+  color: var(--core-color-text-link);
+}
+
+.season-overview__muted {
+  color: var(--core-color-text-subtle);
+}
+
+.season-overview__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+}

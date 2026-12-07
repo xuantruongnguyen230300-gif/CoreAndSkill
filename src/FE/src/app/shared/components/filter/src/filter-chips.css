@@ -1,13 +1,40 @@
 /* Hàng chip điều kiện đang áp (Design/Components/Filter.md). MỘT dòng, không xuống dòng, không cuộn ngang: chip tràn
    gộp thành chip "+N" (`filter-chips.ts`, `tinhLai`). Chip là viên thuốc nền `--core-filter-chip-bg`, nút gỡ tròn ở
-   cuối; rê chuột đổi nền tức thì (DESIGN.md §7). */
+   cuối; rê chuột đổi nền tức thì (DESIGN.md §7). Popover "+N" bung và thu theo §7 *Lớp nổi neo*. */
 @layer core.components {
-  .core-filter-chips-host {
+  /* F55, loại (a): lớp phía neo và keyframe dùng chung của lớp nổi neo — gốc là lớp `.core-lop-noi--*` và `@keyframes`.
+     Cùng nội dung `_lop-noi-neo.scss` (stylesheet CSS thuần không dùng được mixin). */
+  .core-lop-noi--duoi {
+    --core-lop-noi-huong: -1;
+  }
+
+  .core-lop-noi--tren {
+    --core-lop-noi-huong: 1;
+  }
+
+  @keyframes core-lop-noi-vao {
+    from {
+      opacity: 0;
+      transform: translateY(
+          calc(var(--core-lop-noi-huong, -1) * var(--core-motion-distance-anchored-enter))
+        )
+        scale(var(--core-motion-scale-anchored-enter));
+    }
+  }
+
+  @keyframes core-lop-noi-ra {
+    to {
+      opacity: 0;
+      transform: scale(var(--core-motion-scale-anchored-exit));
+    }
+  }
+
+  core-filter-chips.core-filter-chips-host {
     display: block;
     min-inline-size: 0;
   }
 
-  .core-filter-chips {
+  core-filter-chips .core-filter-chips {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -17,7 +44,7 @@
     overflow: hidden;
   }
 
-  .core-filter-chips__list {
+  core-filter-chips .core-filter-chips__list {
     display: flex;
     flex: 0 1 auto;
     flex-wrap: nowrap;
@@ -28,25 +55,31 @@
     list-style: none;
   }
 
-  .core-filter-chips__item {
+  core-filter-chips .core-filter-chips__item {
     display: flex;
     flex: none;
     max-inline-size: 100%;
   }
 
   /* Đang đo bề rộng tự nhiên của chip (`tinhLai`): bỏ trần theo hàng. */
-  .core-filter-chips[data-do] .core-filter-chips__item,
-  .core-filter-chips[data-do] .core-filter-chip {
+  core-filter-chips .core-filter-chips[data-do] .core-filter-chips__item,
+  core-filter-chips .core-filter-chips[data-do] .core-filter-chip {
     max-inline-size: none;
   }
 
-  .core-filter-chips__item[hidden],
-  .core-filter-chips__more[hidden] {
+  core-filter-chips .core-filter-chips__item[hidden],
+  core-filter-chips .core-filter-chips__more[hidden] {
     display: none;
   }
 
-  .core-filter-chip,
-  .core-filter-chips__more {
+  /* F55, loại (a): vế đầu của mỗi luật chip dưới đây (`.core-filter-chips__pane .core-filter-chip…`, tới hết
+     `.core-filter-chip__go`) là chip ở pane của "+N" — `core-filter-chips-con-lai` dựng bằng `ComponentPortal` vào lớp
+     phủ CDK (`panelClass: 'core-filter-chips-pane'`), ngoài cây DOM của `core-filter-chips`; gốc là lớp
+     `.core-filter-chips__pane` ở phần tử gốc của nội dung đó, chỉ có trong pane. Vế sau, mở đầu bằng
+     `core-filter-chips`, là chip ở hàng chính trong cây DOM của phần tử chủ. Hai vế cùng hình. */
+  .core-filter-chips__pane .core-filter-chip,
+  core-filter-chips .core-filter-chip,
+  core-filter-chips .core-filter-chips__more {
     display: inline-flex;
     align-items: center;
     gap: var(--core-space-gap-xs);
@@ -66,25 +99,33 @@
     cursor: pointer;
   }
 
-  .core-filter-chip {
+  /* F55, loại (a): vế đầu là chip ở pane "+N" — xem chú thích ở luật chip đầu tiên. */
+  .core-filter-chips__pane .core-filter-chip,
+  core-filter-chips .core-filter-chip {
     --core-icon-size: var(--core-size-icon-xs);
     max-inline-size: 100%;
     padding-inline-end: var(--core-space-gap-xs);
   }
 
   /* Phần tên điều kiện giữ nguyên, phần giá trị cắt bằng dấu ba chấm; `title` mang chữ đầy đủ. */
-  .core-filter-chip__ten {
+  /* F55, loại (a): vế đầu là chip ở pane "+N" — xem chú thích ở luật chip đầu tiên. */
+  .core-filter-chips__pane .core-filter-chip__ten,
+  core-filter-chips .core-filter-chip__ten {
     flex: none;
   }
 
-  .core-filter-chip__gia-tri {
+  /* F55, loại (a): vế đầu là chip ở pane "+N" — xem chú thích ở luật chip đầu tiên. */
+  .core-filter-chips__pane .core-filter-chip__gia-tri,
+  core-filter-chips .core-filter-chip__gia-tri {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   /* Nút gỡ tròn: vùng bấm là cả chip (một điểm dừng Tab, cao tối thiểu 24px). */
-  .core-filter-chip__go {
+  /* F55, loại (a): vế đầu là chip ở pane "+N" — xem chú thích ở luật chip đầu tiên. */
+  .core-filter-chips__pane .core-filter-chip__go,
+  core-filter-chips .core-filter-chip__go {
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -95,14 +136,14 @@
     color: var(--core-color-icon-subtle);
   }
 
-  .core-filter-chips__more {
+  core-filter-chips .core-filter-chips__more {
     flex: none;
     justify-content: center;
     min-inline-size: 2.5ch;
     font-variant-numeric: tabular-nums;
   }
 
-  .core-filter-chips__clear {
+  core-filter-chips .core-filter-chips__clear {
     flex: none;
     block-size: var(--core-size-control-sm);
     padding-inline: var(--core-space-inset-sm);
@@ -119,27 +160,35 @@
   }
 
   @media (hover: hover) {
-    .core-filter-chip:hover .core-filter-chip__go {
+    /* F55, loại (a): vế đầu là chip ở pane "+N" trong lớp phủ CDK, ngoài cây DOM của `core-filter-chips`; gốc
+       `.core-filter-chips__pane`. Vế sau là chip ở hàng chính. */
+    .core-filter-chips__pane .core-filter-chip:hover .core-filter-chip__go,
+    core-filter-chips .core-filter-chip:hover .core-filter-chip__go {
       background: var(--core-color-bg-subtle-hover);
     }
 
-    .core-filter-chips__more:hover {
+    core-filter-chips .core-filter-chips__more:hover {
       background: var(--core-color-bg-subtle-hover);
     }
 
-    .core-filter-chips__clear:hover {
+    core-filter-chips .core-filter-chips__clear:hover {
       text-decoration: underline;
     }
   }
 
-  .core-filter-chip:focus-visible,
-  .core-filter-chips__more:focus-visible,
-  .core-filter-chips__clear:focus-visible {
+  /* F55, loại (a): selector đầu của dãy là chip ở pane "+N" trong lớp phủ CDK, ngoài cây DOM của
+     `core-filter-chips`, gốc `.core-filter-chips__pane`; các selector sau trong dãy mở đầu bằng `core-filter-chips`. */
+  .core-filter-chips__pane .core-filter-chip:focus-visible,
+  core-filter-chips .core-filter-chip:focus-visible,
+  core-filter-chips .core-filter-chips__more:focus-visible,
+  core-filter-chips .core-filter-chips__clear:focus-visible {
     outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
     outline-offset: calc(-1 * var(--core-focus-ring-width));
   }
 
-  /* Popover danh sách chip còn lại của "+N": lớp nổi bo --core-radius-overlay, một bóng, không lớp nền. */
+  /* F55, loại (a): từ đây tới hết khối là phần tử gốc của `core-filter-chips-con-lai`, dựng bằng `ComponentPortal` vào
+     lớp phủ CDK (`panelClass: 'core-filter-chips-pane'`) — ngoài cây DOM của `core-filter-chips`.
+     Popover danh sách chip còn lại của "+N": lớp nổi bo --core-radius-overlay, một bóng, không lớp nền. */
   .core-filter-chips__pane {
     display: flex;
     max-inline-size: calc(100vw - 2 * var(--core-space-inset-lg));
@@ -148,6 +197,14 @@
     border-radius: var(--core-radius-overlay);
     background: var(--core-color-bg-surface-raised);
     box-shadow: var(--core-elevation-pop);
+    animation: core-lop-noi-vao var(--core-motion-duration-anchored-enter)
+      var(--core-motion-ease-anchored-enter) both;
+  }
+
+  /* Chủ `core-filter-chips-con-lai` mang `data-ra` (chuyen-dong-lop-noi.ts); pane là phần tử con. */
+  [data-ra] > .core-filter-chips__pane {
+    animation: core-lop-noi-ra var(--core-motion-duration-anchored-exit)
+      var(--core-motion-ease-anchored-exit) both;
   }
 
   .core-filter-chips__pane:focus {
@@ -171,12 +228,15 @@
   }
 
   @media (forced-colors: active) {
+    /* F55, loại (a): cùng pane lớp phủ CDK ở trên, gốc `.core-filter-chips__pane`. */
     .core-filter-chips__pane {
       outline: var(--core-border-width-default) solid CanvasText;
     }
 
-    .core-filter-chip,
-    .core-filter-chips__more {
+    /* F55, loại (a): vế đầu là chip trong pane đó; các vế sau mở đầu bằng `core-filter-chips`. */
+    .core-filter-chips__pane .core-filter-chip,
+    core-filter-chips .core-filter-chip,
+    core-filter-chips .core-filter-chips__more {
       outline: var(--core-border-width-default) solid CanvasText;
     }
   }

@@ -4,7 +4,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { provideTranslateService } from '@ngx-translate/core';
 
 import { CoreBusyIndicator } from './busy-indicator.component';
-import { giaTriToken } from '../do-token.testing';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { BusyIndicatorHarness } from './busy-indicator.harness';
 
 @Component({

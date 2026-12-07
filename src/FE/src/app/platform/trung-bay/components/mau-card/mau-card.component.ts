@@ -76,4 +76,16 @@ export class MauCardComponent {
       tone: 'neutral',
     },
   ];
+  /** Tông ô biểu tượng `iconTone` (Card.md bảng *Tông ô biểu tượng*, ADR-0165); `brand` là mặc định. */
+  protected readonly tongIcon = [
+    'brand',
+    'accent',
+    'cat-1',
+    'cat-2',
+    'cat-3',
+    'cat-4',
+    'cat-5',
+    'cat-6',
+    'danger',
+  ] as const;
 }

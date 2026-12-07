@@ -6,22 +6,26 @@ verified: chua-doi-chieu
 
 # Tag
 
-🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Mã `Tag` đã về ngày 2026-11-12 (lô 2, đọc mã): hai component `core-tag`, `core-badge`, thay `Badge` cũ ([ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10); mã chịu mọi luật như mã viết tay ([ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 8). Spec `Badge` đã rút ngày 2026-11-10 theo [`../COMPONENTS.md`](../COMPONENTS.md) §8. Chưa có người mở tệp này ra đối chiếu trọn với mã nên `verified:` giữ `chua-doi-chieu`. Nhãn còn `🚧` vì nợ ở cột *Còn nợ → sẽ thành*: hình viên thuốc nền nhạt chưa về mã, chưa harness, `CHANGELOG.md` chưa ghi.
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Mã `Tag` đã về ngày 2026-11-12 (lô 2, đọc mã): hai component `core-tag`, `core-badge`, thay `Badge` cũ ([ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10); mã chịu mọi luật như mã viết tay ([ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 8). Spec `Badge` đã rút ngày 2026-11-10 theo [`../COMPONENTS.md`](../COMPONENTS.md) §8. Chưa có người mở tệp này ra đối chiếu trọn với mã nên `verified:` giữ `chua-doi-chieu`. **Đọc lại mã 2026-11-19 sau lượt W2 của `frontend-expert`:** hình viên thuốc nền nhạt, tông nhấn `accent`, sáu tông phân loại `cat-1` … `cat-6` (thêm 2026-11-19, [ADR-0165](../../adr/0165-nhanh-du-an-dat-navy-dong-nen-vua-lam-mac-dinh-bang-token-core-them-token-nhan-va-phan-loai-cho-tag-badge-avatar-the-so-lieu-khong-gop-ve-main.md) — chỉ trên nhánh dự án), tên token `--core-tag-none-*` và harness đã về mã. Ca đo tông mới ở `tag.spec.ts` (W3) chạy xanh 2026-11-22. Nhãn còn `🚧` vì nợ ở cột *Còn nợ → sẽ thành*: `TagHarness.isWrapped()` chưa có, `CHANGELOG.md` chưa ghi việc gỡ `size`, `dot`, `wrap` của tag. **Bộ Pastel (2026-11-23, [ADR-0170](../../adr/0170-nhanh-du-an-thay-navy-dong-bang-bo-pastel-hai-che-do-nen-chu-trang-6e4efb-nen-trang-co-trang-tri-thanh-ben-chuyen-sac-vien-thuoc-component-giu-api.md), chỉ trên nhánh dự án):** hình tag, badge không đổi — viên thuốc nền nhạt, cùng tên token tông; chỉ **giá trị** các tông đổi ở bảng token: trạng thái và phân loại lấy năm màu sắc của khách (`info`, `cat-1` lam; `success`, `cat-3` lục; `warning`, `cat-4` cam; `cat-5` hồng; `cat-6` tím chủ đạo; `cat-2` tạm trộn lam với lục), tông nhấn từ đồng sang hồng — `accent` của `core-badge` nền hồng, chữ tối. CSS sinh đã mang giá trị Pastel (đọc mã 2026-11-23) — hàng *Bộ Pastel* của bảng dưới. **Hướng "tông phân loại lưu trên bản ghi"** (mục *Ô chọn tông phân loại trong form*, *Cần chốt* 9) **tạm dừng** từ 2026-11-23, chưa bỏ: mục đó mang `📐`, không ai dựng.
 
-| Mục trong spec | Có thật hôm nay (đọc mã 2026-11-12) | Còn nợ → sẽ thành |
+| Mục trong spec | Có thật hôm nay (đọc mã 2026-11-12; hàng ghi 2026-11-19, 2026-12-07 đã đọc lại) | Còn nợ → sẽ thành |
 | --- | --- | --- |
 | Hai lớp và selector | `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `selector: 'core-tag'`, chuỗi `export class CoreTag`, chuỗi `selector: 'core-badge'`, chuỗi `export class CoreBadge`; xuất từ `src/FE/src/app/shared/components/tag/public-api.ts` | Không còn nợ |
-| `core-tag` — năm tông, icon mặc định theo tông, xuống dòng | `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `export type CoreTone = 'none' \| 'info' \| 'success' \| 'warning' \| 'danger';`, chuỗi `const TONE_ICON`, chuỗi `readonly tone = input<CoreTone>('none');`, chuỗi `readonly icon = input<CoreIconName \| null \| undefined>(undefined);`; `src/FE/src/app/shared/components/tag/src/tag.css`, chuỗi `overflow-wrap: break-word;` | Không còn nợ |
-| Hình viên thuốc nền nhạt theo spec này (ADR-0143) | Chưa về: `src/FE/src/app/shared/components/tag/src/tag.css`, chuỗi `no fill, no pill, no padding` — hình chữ màu không nền | **Nợ FE W4** — viết lại hình thức theo spec này |
-| `inverted` | **Có ở mã.** `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `readonly inverted = input(false, { transform: booleanAttribute });`, chuỗi `'[attr.data-inverted]': 'inverted() \| null',`; hình: `src/FE/src/app/shared/components/tag/src/tag.css`, chuỗi `.core-tag[data-inverted] {`. Màn chi tiết người dùng dùng (đọc spec màn `10`) | **Nợ FE W4:** vẽ như tag thường (người dùng chốt 2026-11-13) |
-| Không tương tác | `src/FE/src/app/shared/components/tag/src/tag.spec.ts`, ca `coloured text only: no fill, no pill, no padding; wraps like text and is never a tab stop` | **Nợ FE W4:** phép đo hình chữ màu không nền đổi theo spec này |
-| Style | `src/FE/src/app/shared/components/tag/src/tag.css`, chuỗi `@layer core.components`; tag đọc `--core-tag-<tông>-text` và `--core-tag-<tông>-dot` (màu icon), tông `none` đọc `--core-tag-neutral-*`; badge đọc `--core-badge-*` | Tên token khác bảng *Token dùng* — *Cần chốt* 6 |
-| Harness | **Không có** — entry point sinh không mang harness (`grep -rln TagHarness src/FE/src/app` không in tệp nào) | **Nợ FE:** harness mã riêng theo mục *Harness*, hay gỡ mục đó — *Cần chốt* 6 |
-| Mặc định tông của `core-badge` | `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `readonly tone = input<'danger' \| 'neutral' \| 'brand'>('neutral');` | Không còn nợ |
-| Nơi dùng `core-tag` — tông theo Q4 | "Đã khoá" `warning`: `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.html`, chuỗi `<core-tag tone="warning">`; cùng cách ở `chi-tiet-nguoi-dung.page.html`, `the-thong-tin-nguoi-dung.component.html`. "Ngưng hoạt động" `none`: `src/FE/src/app/platform/he-thong/don-vi/pages/danh-sach/danh-sach-don-vi.page.html`, chuỗi `<core-tag tone="none">`. Tên vai trò, nhãn loại không khai tông (mặc định `none`) | Không còn nợ |
+| `core-tag` — năm tông trạng thái, icon mặc định theo tông, xuống dòng | `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `export type CoreTone =`, chuỗi `const TONE_ICON`, chuỗi `readonly tone = input<CoreTone>('none');`, chuỗi `readonly icon = input<CoreIconName \| null \| undefined>(undefined);`; `src/FE/src/app/shared/components/tag/src/tag.scss`, chuỗi `overflow-wrap: anywhere;` (đọc mã 2026-11-19; stylesheet nay là `tag.scss`, không còn `tag.css`) | Không còn nợ |
+| Hình viên thuốc nền nhạt theo spec này (ADR-0143) | **Đã về** (đọc mã 2026-11-19): `src/FE/src/app/shared/components/tag/src/tag.scss`, chuỗi `border-radius: tp.$tag-radius;`, chuỗi `background-color: var(--_tag-bg);`, chuỗi `padding-inline: var(--core-space-inset-sm);`; ca `src/FE/src/app/shared/components/tag/src/tag.spec.ts`, ca `a pill with the light fill of its tone, the height of the tag token, and never a tab stop` | Không còn nợ |
+| `inverted` | **Có ở mã.** `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `readonly inverted = input(false, { transform: booleanAttribute });`, chuỗi `'[attr.data-inverted]': 'inverted() \|\| null',`. Không còn quy tắc CSS riêng: `tag.scss` không có chuỗi `data-inverted` — vẽ như tag thường; ca `tag.spec.ts`, ca `inverted is drawn like a plain tag: same fill, same padding, same weight`. Màn chi tiết người dùng dùng (đọc spec màn `10`) | Không còn nợ — vẽ như tag thường (người dùng chốt 2026-11-13); mẫu hình đặc chờ duyệt (*Cần chốt* 5) |
+| Không tương tác | `src/FE/src/app/shared/components/tag/src/tag.spec.ts`, ca `a pill with the light fill of its tone, the height of the tag token, and never a tab stop` (không `tabindex`, không `data-size`, không `data-wrap`); ca `a long label wraps inside the pill, is never cut with an ellipsis` | Không còn nợ |
+| Nhãn đứng thẳng trong viên, không `<span>` bọc | **Có** (đọc mã 2026-12-07): `src/FE/src/app/shared/components/tag/src/tag.ts`, mẫu của `core-tag` — chuỗi `<core-icon [name]="name" />` rồi chuỗi `<ng-content />`, không phần tử bọc nhãn; nhãn là mục flex ẩn danh của viên. `src/FE/src/app/shared/components/tag/src/tag.scss`, chuỗi `core-tag.core-tag {` mang `overflow-wrap: anywhere;` — hạ kích thước nội dung nhỏ nhất của chữ xuống một ký tự, nên mục ẩn danh co được khi nhãn dài (hàng *xuống dòng* ở trên). Vì sao: một `<span>` bọc mỗi tag nhân với số hàng của lưới ([ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md) quyết định 2). Ca `tag.spec.ts`, ca `chữ đứng thẳng trong viên, không bọc phần tử nào` — không icon: không phần tử con; có icon: đúng một phần tử con, chính `core-icon` | Không còn nợ |
+| Style, tên token | `src/FE/src/app/shared/components/tag/src/tag.scss`, chuỗi `@layer core.components`; `src/FE/src/app/shared/components/tag/src/_token.scss`, chuỗi `$tag-none-bg: var(--core-tag-none-bg, var(--core-color-bg-subtle));`, chuỗi `$tag-none-text: var(--core-tag-none-text, var(--core-color-text-subtle));`. Mã đọc `--core-tag-<tông>-bg`, `--core-tag-<tông>-text` cho mọi tông, tông `none` là `--core-tag-none-*` — khớp bảng *Token dùng*; icon đọc màu chữ (`tag.scss`, chuỗi `color: inherit;`), không còn token `-dot`; badge đọc `--core-badge-*` | Không còn nợ |
+| Harness | **Có ở mã** (đọc 2026-11-19): `src/FE/src/app/shared/components/tag/tag.harness.ts`, chuỗi `export class TagHarness`, chuỗi `export class BadgeHarness`; ca `tag.spec.ts`, ca `harness reads text, tone and icon`. Thiếu: `TagHarness.isWrapped()` (mã có `getText`, `getTone`, `hasIcon`); `public-api.ts` không xuất harness | **Nợ:** `isWrapped()` hay gỡ khỏi mục *Harness* — *Cần chốt* 6 — `frontend-expert` |
+| Mặc định tông của `core-badge` | `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `readonly tone = input<'danger' \| 'neutral' \| 'brand' \| 'accent'>('neutral');` | Không còn nợ |
+| `core-tag` — tông `accent`, `cat-1` … `cat-6` (ADR-0165) | **Đã về** (đọc mã 2026-11-19): `src/FE/src/app/shared/components/tag/src/tag.ts`, chuỗi `export type CoreTone =`, chuỗi `'accent'`, chuỗi `'cat-6'`; không icon mặc định (`const TONE_ICON`: `accent`, `cat-<n>` là `null`); `src/FE/src/app/shared/components/tag/src/_token.scss`, chuỗi `$tag-accent-bg: var(--core-tag-accent-bg, var(--core-color-bg-accent-subtle));`, chuỗi `$tag-cat-bg: (`, chuỗi `$tag-cat-text: (`; `tag.scss`, chuỗi `.core-tag[data-tone='accent'] {`, chuỗi `.core-tag[data-tone='cat-#{$n}'] {`. Trang trưng bày: `src/FE/src/app/platform/trung-bay/components/mau-tag/mau-tag.component.ts`, chuỗi `{ tone: 'cat-1', chu: 'Nhóm A' },` | Không còn nợ. Ca W3 xanh 2026-11-22: `tag.spec.ts`, `describe('CoreTag — accent and category tones (Tag.md, ADR-0165)'`, ca `the seven new tones draw seven different fills (a tone that fell back to none would repeat)`, ca `accent and category tones carry no default icon; an explicit icon is still drawn`, ca `harness finds a tag by its category tone and reads the tone back` |
+| `core-badge` — tông `accent` (ADR-0165) | **Đã về** (đọc mã 2026-11-19): cùng chuỗi `tone` của `core-badge` ở hàng trên; `src/FE/src/app/shared/components/tag/src/_token.scss`, chuỗi `$badge-accent-bg: var(--core-badge-accent-bg, var(--core-color-bg-accent));`; `tag.scss`, chuỗi `.core-badge[data-tone='accent'] {`. Trưng bày: `mau-tag.component.html`, chuỗi `<core-badge value="Mới" tone="accent" />` | Không còn nợ. Ca W3 xanh 2026-11-22: `tag.spec.ts`, ca `badge accent: solid accent fill and its on-accent text; brand and danger keep their own`, ca `badge harness filters by the accent tone` |
+| Bộ Pastel — giá trị tông trạng thái, nhấn, phân loại ([ADR-0170](../../adr/0170-nhanh-du-an-thay-navy-dong-bang-bo-pastel-hai-che-do-nen-chu-trang-6e4efb-nen-trang-co-trang-tri-thanh-ben-chuyen-sac-vien-thuoc-component-giu-api.md)) | **Có** (đọc mã 2026-11-23): `src/FE/src/styles/sinh-ngu-nghia.css`, chuỗi `--core-color-bg-accent: var(--core-color-pastel-pink-light);`, chuỗi `--core-color-cat-1: var(--core-color-pastel-blue-light);`; tệp không còn chuỗi `navy`, `bronze`. Tag, badge đọc tên token ngữ nghĩa qua `tag/src/_token.scss` — không đổi | Ca đo tông (W3) chạy lại trên giá trị mới — `test-engineer` |
+| Nơi dùng `core-tag` — tông theo Q4 | "Đã khoá" `warning`: `src/FE/src/app/platform/quan-tri/nguoi-dung/pages/danh-sach/danh-sach-nguoi-dung.page.html`, chuỗi `<core-tag tone="warning">`; cùng cách ở `the-thong-tin-nguoi-dung.component.html`; `chi-tiet-nguoi-dung.page.html` dùng `<core-tag tone="warning" inverted>`. "Ngưng hoạt động" `none`: `src/FE/src/app/platform/he-thong/don-vi/pages/danh-sach/danh-sach-don-vi.page.html`, chuỗi `<core-tag tone="none">`. Tên vai trò, nhãn loại không khai tông (mặc định `none`) | Không còn nợ |
 | Nơi dùng `core-badge` | Chỉ trang trưng bày — `src/FE/src/app/platform/trung-bay/components/mau-tag/mau-tag.component.html`, chuỗi `<core-badge`. `Toolbar` đã rút | — |
 | Bản cũ | Không còn thư mục `shared/components/badge/`; không còn `<core-badge variant=` dưới `src/FE` | Không còn nợ |
-| `CHANGELOG.md` | Chưa ghi (`grep -n core-badge CHANGELOG.md` không in dòng nào) | Mục *Dự án phải làm gì*: selector `core-badge` đổi nghĩa, `variant` thành `tone`, tông `neutral` → `none`, bỏ `size`, `dot`, `wrap` của tag — checklist API mục 8 |
+| `CHANGELOG.md` | Đã ghi một phần (đọc 2026-11-19): `CHANGELOG.md`, chuỗi `` `core-badge` từ nay là **số đếm** việc chờ ``, chuỗi `` `core-tag` thêm tông `accent`, `cat-1` … `cat-6` ``; mục *Dự án phải làm gì* nêu `variant` thành `tone`, `none`, và bảy tông mới của `CoreTone`. Chưa thấy dòng gỡ `size`, `dot`, `wrap` của tag: các dòng `wrap`, `dot` của `CHANGELOG.md` nói về `TableColumnDef`, `core-badge`, token `stepper`, `timeline`, không phải `core-tag` | **Nợ:** thêm dòng gỡ `size`, `dot`, `wrap` của `core-tag` vào mục *Dự án phải làm gì* — checklist API mục 8 — `frontend-expert` |
 
 **Nền:** tự dựng — `core-tag` là viên thuốc nền nhạt chứa chữ (và icon), `core-badge` là một `<span>` có nền; không hành vi. Không bọc thư viện, không cần CDK. Thư mục `src/FE/src/app/shared/components/tag/`, chứa **hai** component: `core-tag` (nhãn trạng thái hay phân loại) và `core-badge` (số đếm hay chấm báo) — cùng một thư mục `tag`.
 
@@ -46,17 +50,21 @@ Gắn một nhãn chữ ngắn vào một đối tượng để nói **trạng t
 
 ## Biến thể
 
-### `core-tag` — năm tông
+### `core-tag` — năm tông trạng thái, tông nhấn, sáu tông phân loại
 
 | Tông | Nền · chữ | Icon mặc định (tên ổn định, hình ở [`../Icons.md`](../Icons.md)) | Dùng khi |
 | --- | --- | --- | --- |
-| `none` | `--core-color-bg-subtle` · `--core-color-text-subtle` — **mặc định** | không icon | Trạng thái không cần chú ý: "Ngưng hoạt động", "Nháp"; tên loại, tên vai trò |
+| `none` | `--core-color-bg-subtle` · `--core-color-text-subtle` — **mặc định** | không icon | Trạng thái không cần chú ý: "Ngưng hoạt động", "Nháp"; tên loại, tên vai trò không cần phân biệt bằng màu. **Nhãn môn học và nhãn vai trò dùng `none`** trong lúc hướng *tông lưu trên bản ghi* tạm dừng (người dùng chốt 2026-11-23; mục *Ô chọn tông phân loại trong form*) |
 | `info` | `--core-color-bg-info-subtle` · `--core-color-text-info` | `information` | Đang xử lý, thông tin |
 | `success` | `--core-color-bg-success-subtle` · `--core-color-text-success` | `sys-enter-2` | Hoàn tất tốt, đang dùng được: "Hoạt động", "Đã duyệt" |
 | `warning` | `--core-color-bg-warning-subtle` · `--core-color-text-warning` | `alert` | Hợp lệ nhưng cần chú ý, khắc phục được: "Đã khoá", "Sắp hết hạn" |
 | `danger` | `--core-color-bg-danger-subtle` · `--core-color-text-danger` | `error` | Lỗi, bị từ chối, quá hạn |
+| `accent` | `--core-color-bg-accent-subtle` · `--core-color-text-on-accent-subtle` | không icon | Nhấn **một** nhãn không mang nghĩa tốt xấu: "Mới", "Nổi bật". Ít dùng — nhấn mọi nhãn là không nhấn gì |
+| `cat-1` … `cat-6` | `--core-color-cat-<n>-subtle` · `--core-color-cat-<n>-text` | không icon | Định danh cần phân biệt bằng màu: loại, nhóm, danh mục, vai trò. Mỗi giá trị **một tông cố định** ở mọi màn; cách chọn `n`: [`../DESIGN.md`](../DESIGN.md) §2, đoạn *Chọn `n`*. Môn học, vai trò **chưa** dùng tông này — hàng `none`. Tag chỉ đọc nền nhạt `-subtle` và chữ `-text`, không đọc màu đặc `--core-color-cat-<n>`: màu đặc phân loại không đứng một mình làm đồ hoạ ([`../DESIGN.md`](../DESIGN.md) §2) |
 
-Icon mặc định khớp bộ icon trạng thái của [`Alert.md`](./Alert.md) và [`Dialog.md`](./Dialog.md) — cùng nghĩa cùng icon; hình vẽ bằng Lucide. Bản xem trước chỉ có hai tông `success`, `warning` và không icon: ba tông còn lại và icon mặc định theo tông là suy ra từ token trạng thái của [`../DESIGN.md`](../DESIGN.md) §2; người dùng chốt giữ (2026-11-13).
+Icon mặc định khớp bộ icon trạng thái của [`Alert.md`](./Alert.md) và [`Dialog.md`](./Dialog.md) — cùng nghĩa cùng icon; hình vẽ bằng Lucide. Bản xem trước chỉ có hai tông `success`, `warning` và không icon: ba tông còn lại và icon mặc định theo tông là suy ra từ token trạng thái của [`../DESIGN.md`](../DESIGN.md) §2; người dùng chốt giữ (2026-11-13). Tông `accent`, `cat-<n>` theo bản xem trước bộ màu đã duyệt 2026-11-19 ([ADR-0165](../../adr/0165-nhanh-du-an-dat-navy-dong-nen-vua-lam-mac-dinh-bang-token-core-them-token-nhan-va-phan-loai-cho-tag-badge-avatar-the-so-lieu-khong-gop-ve-main.md) quyết định 4); nơi gọi muốn icon thì truyền `icon`.
+
+🛑 **Tông nhấn, tông phân loại không mang nghĩa trạng thái** ([`../DESIGN.md`](../DESIGN.md) §2): tốt, xấu, cần chú ý, lỗi chỉ nói bằng `success`, `warning`, `danger`, `info`. Không chọn `cat-<n>` cho một trạng thái chỉ vì màu "hợp".
 
 | Công tắc | Dùng khi |
 | --- | --- |
@@ -65,13 +73,42 @@ Icon mặc định khớp bộ icon trạng thái của [`Alert.md`](./Alert.md)
 
 🛑 **Màu không bao giờ là kênh duy nhất** — [`../DESIGN.md`](../DESIGN.md) §2. Nhãn luôn có **chữ**; icon là kênh thứ hai. Không có chấm, không có tông `brand` cho tag.
 
+### Ô chọn tông phân loại trong form
+
+📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG, TẠM DỪNG (2026-11-23).** Mục này thuộc hướng *tông phân loại lưu trên bản ghi* của môn học, vai trò. Hướng đó **tạm dừng, chưa bỏ**: nó chạm hợp đồng API và schema của module nên cần quyết riêng, ngoài [ADR-0170](../../adr/0170-nhanh-du-an-thay-navy-dong-bang-bo-pastel-hai-che-do-nen-chu-trang-6e4efb-nen-trang-co-trang-tri-thanh-ben-chuyen-sac-vien-thuoc-component-giu-api.md). Không ai dựng mục này, không màn nào ghép nó, tới khi người dùng mở lại hướng đó. Trong lúc tạm dừng, nhãn môn học và nhãn vai trò dùng tông **`none`** (người dùng chốt 2026-11-23; mục *Biến thể*, hàng `none`); cách chọn `n` cho giá trị khác: [`../DESIGN.md`](../DESIGN.md) §2, đoạn *Chọn `n`*. Ba quyết định người dùng đã chốt cùng ngày **không** phụ thuộc hướng này và vẫn hiệu lực: nhiều vai trò thì hiện nhãn đầu kèm "+n" ([`Tooltip.md`](./Tooltip.md), [`DataGrid.md`](./DataGrid.md) mục *Kích thước*); nhãn dài xuống dòng (*Cần chốt* 8); nhãn trạng thái giữ tông trạng thái (mục *Biến thể*, đoạn 🛑).
+
+Khi hướng đó mở lại: bản ghi mang tông lưu sẵn — môn học, vai trò — cho chọn tông ở form của chính nó bằng **`RadioGroup` có sẵn**, ghép với `core-tag`; không component mới, không thêm input cho component nào:
+
+- `core-radio-group` hướng dọc (mặc định), `label` là `chung.mauPhanLoai.nhan`; sáu `core-radio` theo thứ tự `cat-1` … `cat-6`, giá trị là số `1` … `6` — đúng giá trị trường tông của bản ghi.
+- Nhãn mỗi phương án là nội dung chiếu của `core-radio`: một `core-tag` tông `cat-<n>`, không icon, chữ là tên màu ở bảng dưới. Người dùng thấy đúng viên nhãn sẽ hiện ở danh sách; tên truy cập của phương án là tên màu.
+- Phương án đang chọn: nút tròn của `RadioGroup` — màu không là kênh duy nhất ([`../DESIGN.md`](../DESIGN.md) §2).
+- Bàn phím, thứ tự `Tab`, đọc lên, lỗi, chỉ đọc, vô hiệu: theo [`RadioGroup.md`](./RadioGroup.md) — cả nhóm một điểm dừng `Tab`, mũi tên đổi phương án.
+- **Form tạo:** không phương án nào chọn sẵn; gợi ý `chung.mauPhanLoai.goiYTao` (`hint` của nhóm) nói để trống thì hệ thống tự chọn màu; máy chủ cấp lúc lưu. Form không đoán trước tông sẽ cấp: đoán ở FE thì hai người tạo cùng lúc sẽ thấy cùng một màu mà nhận hai màu khác. Không bắt buộc. Đã chọn thì không bỏ chọn được — muốn để hệ thống tự chọn lại thì Huỷ form.
+- **Form sửa:** chọn sẵn tông đang lưu; luôn có giá trị.
+- Tương phản: chữ trên nền nhạt của sáu tông đã đo trên bề mặt và lớp nổi ([`../DESIGN.md`](../DESIGN.md) §12.6, hàng *Chữ phân loại trên nền nhạt*) — hộp thoại là lớp nổi.
+- Trần sáu phương án của nhóm: *Cần chốt* 9.
+
+| Tông | Tên màu | Khoá i18n |
+| --- | --- | --- |
+| `cat-1` | Xanh dương | `chung.mauPhanLoai.cat1` |
+| `cat-2` | Xanh ngọc | `chung.mauPhanLoai.cat2` |
+| `cat-3` | Xanh lá | `chung.mauPhanLoai.cat3` |
+| `cat-4` | Cam | `chung.mauPhanLoai.cat4` |
+| `cat-5` | Hồng | `chung.mauPhanLoai.cat5` |
+| `cat-6` | Tím | `chung.mauPhanLoai.cat6` |
+| Nhãn nhóm | Màu | `chung.mauPhanLoai.nhan` |
+| Gợi ý dưới nhóm — chỉ form tạo | Để trống thì hệ thống tự chọn màu. | `chung.mauPhanLoai.goiYTao` |
+
+Tên màu đặt theo dải phân loại của bộ Pastel (ADR-0170; bảng token ở [`../DESIGN.md`](../DESIGN.md) §12.3) — bản trước đặt theo dải Navy + Đồng đã thay. `cat-2` còn là màu tạm trộn lam với lục, chờ màu thứ sáu của khách (ADR-0170 mục *Câu hỏi còn treo*): tên của nó đổi theo màu được chọn. Người dùng chưa duyệt các tên này làm chữ giao diện. Khoá ở nhóm `chung.*` vì màn Core (vai trò) và màn module (môn học) cùng dùng; `core-tag` không tự đọc khoá nào — nơi ghép truyền chữ đã dịch (mục *API* hàng 5 giữ *Không áp dụng*).
+
 ### `core-badge` — số đếm
 
 | Tông | Dùng khi |
 | --- | --- |
 | `danger` | Việc cần xử lý, thông báo chưa đọc |
 | `neutral` | **Mặc định.** Số đếm thông tin: số mục trong tab, số điều kiện lọc đang bật |
-| `brand` | Số đếm nhấn mạnh theo thương hiệu |
+| `brand` | Số đếm nhấn mạnh theo thương hiệu — nền `--core-color-bg-primary`, chữ `--core-color-text-on-primary` |
+| `accent` | Huy hiệu nhấn không đòi xử lý: "Mới" cạnh một mục, số liệu nổi bật — nền `--core-color-bg-accent`, chữ `--core-color-text-on-accent` (ADR-0165). Việc cần xử lý vẫn là `danger` |
 
 Mặc định `neutral` — sai theo hướng an toàn: quên khai thì ra số đếm thông tin, không ra số đếm đỏ. Số lớn hơn `max` hiện `max+` ("99+").
 
@@ -82,7 +119,7 @@ Mặc định `neutral` — sai theo hướng an toàn: quên khai thì ra số 
 | Khoản (`core-badge`) | Token |
 | --- | --- |
 | Chiều cao, bề rộng tối thiểu | `--core-badge-height` |
-| Chấm khi `dot` | `--core-badge-dot-size` |
+| Chấm khi `dot` | `--core-badge-dot-size` — mặc định là số đo cục bộ ở [`../DESIGN.md`](../DESIGN.md) §12.4, không đọc token đệm |
 | Đệm ngang | `--core-space-inset-xs` |
 | Chữ | `--core-typography-caption-sm-*`, `tabular-nums` |
 
@@ -103,20 +140,20 @@ Sáu dòng "không áp dụng" là **điểm mạnh có chủ đích**: một ta
 
 ## Token dùng
 
-Token riêng của tag và badge, mặc định đọc ở `_token.scss` ([`../DESIGN.md`](../DESIGN.md) §6.5); số đo `--core-tag-height` ở §12.4:
+Token riêng của tag và badge, mặc định đọc ở `_token.scss` ([`../DESIGN.md`](../DESIGN.md) §6.5); số đo `--core-tag-height`, `--core-badge-dot-size` ở §12.4:
 
 | Nhóm | Token |
 | --- | --- |
-| Tag — màu theo tông | Nền `--core-tag-<tông>-bg`, chữ và icon `--core-tag-<tông>-text`, tông `none`, `info`, `success`, `warning`, `danger`; mặc định là token ngữ nghĩa ở bảng *Biến thể*. Tên token của mã hôm nay khác (`--core-tag-neutral-*`, `-dot`) — *Cần chốt* 6 |
+| Tag — màu theo tông | Nền `--core-tag-<tông>-bg`, chữ và icon `--core-tag-<tông>-text`, tông `none`, `info`, `success`, `warning`, `danger`, `accent`, `cat-1` … `cat-6` (ví dụ `--core-tag-cat-3-bg`); mặc định là token ngữ nghĩa ở bảng *Biến thể*. Mã đọc đúng tên này (đọc 2026-11-19; tông `none` là `--core-tag-none-*`); icon đọc màu chữ, không có token riêng |
 | Tag — hình | `--core-tag-height`, `--core-tag-radius` |
-| Badge — màu | `--core-badge-bg`, `--core-badge-text`, `--core-badge-neutral-bg`, `--core-badge-neutral-text`, `--core-badge-brand-bg`, `--core-badge-brand-text` |
+| Badge — màu | `--core-badge-bg`, `--core-badge-text`, `--core-badge-neutral-bg`, `--core-badge-neutral-text`, `--core-badge-brand-bg`, `--core-badge-brand-text`, `--core-badge-accent-bg`, `--core-badge-accent-text` |
 | Badge — hình | `--core-badge-radius`, `--core-badge-height`, `--core-badge-dot-size` |
 
 Tầng ngữ nghĩa đọc thẳng ([ADR-0133](../../adr/0133-css-component-doc-moi-token-ngu-nghia-khong-doc-nguyen-thuy-khong-doc-token-component-khac.md)):
 
 | Nhóm | Token |
 | --- | --- |
-| Màu | `--core-color-bg-{subtle,info-subtle,success-subtle,warning-subtle,danger-subtle}`, `--core-color-text-{subtle,info,success,warning,danger}`; badge: `--core-color-bg-primary`, `--core-color-text-on-primary`, `--core-color-bg-danger`, `--core-color-text-on-danger` |
+| Màu | `--core-color-bg-{subtle,info-subtle,success-subtle,warning-subtle,danger-subtle,accent-subtle}`, `--core-color-text-{subtle,info,success,warning,danger,on-accent-subtle}`, `--core-color-cat-{1…6}-subtle`, `--core-color-cat-{1…6}-text`; badge: `--core-color-bg-primary`, `--core-color-text-on-primary`, `--core-color-bg-danger`, `--core-color-text-on-danger`, `--core-color-bg-accent`, `--core-color-text-on-accent` |
 | Khoảng cách | `--core-space-gap-xs`, `--core-space-inset-xs`, `--core-space-inset-sm` |
 | Kích thước | `--core-size-icon-xs` (icon trong tag, qua `--core-icon-size`) |
 | Chữ | `--core-typography-label-xs-*` (tag); `--core-typography-caption-sm-*` (badge) |
@@ -150,7 +187,7 @@ Component không có ngưỡng `$bp-*` riêng.
 
 ## API
 
-Hai lớp cùng tệp `shared/components/tag/src/tag.ts`: `CoreTag` (`core-tag`) và `CoreBadge` (`core-badge`); kiểu `CoreTone` xuất cùng — `shared/components/tag/public-api.ts`. Checklist [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §6.1, luật F70:
+Hai lớp cùng tệp `shared/components/tag/src/tag.ts`: `CoreTag` (`core-tag`) và `CoreBadge` (`core-badge`); kiểu `CoreTone` xuất cùng — `shared/components/tag/public-api.ts`. `CoreTone` thêm `'accent'`, `'cat-1'` … `'cat-6'` (ADR-0165): thêm thành viên vào kiểu không phá nơi gọi đang có, nhưng `Record<…, CoreTone>` và `switch` vét cạn trên kiểu phải thêm nhánh — mục *Dự án phải làm gì* của `CHANGELOG.md` ghi. Checklist [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §6.1, luật F70:
 
 | # | Mục | Có / không áp dụng | Tên input, output, slot, khoá dịch, token hoặc lý do |
 | --- | --- | --- | --- |
@@ -167,7 +204,7 @@ Hai lớp cùng tệp `shared/components/tag/src/tag.ts`: `CoreTag` (`core-tag`)
 
 | Tên | Chiều | Kiểu | Mặc định | Ghi chú |
 | --- | --- | --- | --- | --- |
-| `tone` | `input` | `'none' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'none'` | Sai theo hướng an toàn — quên khai ra nhãn trung tính |
+| `tone` | `input` | `CoreTone` = `'none' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'accent' \| 'cat-1' \| 'cat-2' \| 'cat-3' \| 'cat-4' \| 'cat-5' \| 'cat-6'` | `'none'` | Sai theo hướng an toàn — quên khai ra nhãn trung tính. Phản ánh ra `data-tone` |
 | `inverted` | `input` | `boolean` | `false` | Nhãn nổi hẳn; có ở mã; vẽ như tag thường tới khi duyệt mẫu hình đặc |
 | `icon` | `input` | `CoreIconName \| null \| undefined` | `undefined` | `undefined`: icon mặc định theo tông (bảng *Biến thể*); `null`: không icon; tên icon ổn định: icon đó |
 | `size`, `dot`, `wrap` | — | — | — | **Đã gỡ** — một cỡ, không chấm, luôn xuống dòng |
@@ -179,7 +216,7 @@ Hai lớp cùng tệp `shared/components/tag/src/tag.ts`: `CoreTag` (`core-tag`)
 | --- | --- | --- | --- | --- |
 | `value` | `input` | `number \| string \| undefined` | `undefined` | Số đếm. Không có thì vẽ viên rỗng — nơi dùng ẩn badge khi bằng 0 |
 | `max` | `input` | `number` | `99` | Số lớn hơn `max` hiện `max+`; chỉ áp khi `value` là `number` |
-| `tone` | `input` | `'danger' \| 'neutral' \| 'brand'` | `'neutral'` | Sai theo hướng an toàn |
+| `tone` | `input` | `'danger' \| 'neutral' \| 'brand' \| 'accent'` | `'neutral'` | Sai theo hướng an toàn |
 | `dot` | `input` | `boolean` | `false` | Chỉ chấm, không số |
 | `label` | `input` | `string \| undefined` | `undefined` | Câu đọc cho trình đọc màn hình, có đơn vị: "12 đơn chờ duyệt" |
 
@@ -191,20 +228,20 @@ Nhãn của `core-tag` là nội dung chiếu `<ng-content>` — chứa được
 
 ### Harness
 
-Dựng trên `@angular/cdk/testing`. **Chưa có ở mã** — *Cần chốt* 6.
+Dựng trên `@angular/cdk/testing`. **Có ở mã** (`shared/components/tag/tag.harness.ts`, đọc 2026-11-19); thiếu `isWrapped()` — *Cần chốt* 6.
 
 | Lớp | `hostSelector` | Thành viên |
 | --- | --- | --- |
-| `TagHarness` | `core-tag` | `with({ text?, tone? })`; `getText()`, `getTone()`, `getSize()`, `hasDot()`, `hasIcon()`, `isWrapped()` |
+| `TagHarness` | `core-tag` | `with({ text?, tone? })`; `getText()`, `getTone()`, `hasIcon()`, `isWrapped()` (**chưa có ở mã**) |
 | `BadgeHarness` | `core-badge` | `with({ tone? })`; `getText()` (số hiển thị), `getLabel()` (câu cho trình đọc), `getTone()`, `isDot()` |
 
 ## Ngoại lệ so với nguồn hình thức
 
-Không có. HIG không có trang cho nhãn trạng thái hay số đếm; chuẩn đo là hàng 11, 12, 13 của bảng dịch ở [`../DESIGN.md`](../DESIGN.md) §1.2. Năm tông, icon mặc định theo tông, chữ luôn có: hàng 11 — trạng thái luôn có kênh thứ hai ngoài màu (từng là ngoại lệ #2, `tro-nang`, người dùng chốt giữ 2026-11-13). Mặc định tông `neutral` của `core-badge` là chọn mặc định của component, không là chỗ khác trang nguồn (từng là ngoại lệ #1, `nghiep-vu`). Tông `info` suy ra từ màu chủ đạo là điểm va chờ người dùng ở hàng 12 — [`../DESIGN.md`](../DESIGN.md) §10 câu 5; hiện trạng giữ.
+Không có. HIG không có trang cho nhãn trạng thái hay số đếm; chuẩn đo là hàng 11, 12, 13 của bảng dịch ở [`../DESIGN.md`](../DESIGN.md) §1.2. Năm tông, icon mặc định theo tông, chữ luôn có: hàng 11 — trạng thái luôn có kênh thứ hai ngoài màu (từng là ngoại lệ #2, `tro-nang`, người dùng chốt giữ 2026-11-13). Mặc định tông `neutral` của `core-badge` là chọn mặc định của component, không là chỗ khác trang nguồn (từng là ngoại lệ #1, `nghiep-vu`). Tông `info` suy ra từ màu chủ đạo là điểm va chờ người dùng ở hàng 12 — [`../DESIGN.md`](../DESIGN.md) §10 câu 5; trên nhánh dự án bộ Pastel lấy `info` từ màu lam của khách, không còn suy ra từ màu chủ đạo (ADR-0170), nên điểm va đó hết đối tượng ở nhánh này. Tông `accent`, `cat-<n>`: theo hàng 11 (luôn có chữ) và hàng 12 (không mang nghĩa trạng thái, mỗi giá trị một tông cố định) — không là chỗ khác nguồn; chỗ trùng sắc giữa tông phân loại và tông trạng thái ở *Cần chốt* 7.
 
 ## Ổn định bố cục, hiệu năng
 
-Không trạng thái nào đổi kích thước hay vị trí của component liền kề: tag và badge không có trạng thái tải, lỗi, chọn hay mở lớp nổi; nơi dùng ẩn badge khi bằng 0 thì chỗ trống do nơi dùng giữ. Nhãn dài làm viên cao lên chỉ trong ô chứa nó. Luật CSS của [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): không `backdrop-filter`, không bóng, không chuyển động. Ngân sách DOM: không áp dụng — không phải component danh sách.
+Không trạng thái nào đổi kích thước hay vị trí của component liền kề: tag và badge không có trạng thái tải, lỗi, chọn hay mở lớp nổi; nơi dùng ẩn badge khi bằng 0 thì chỗ trống do nơi dùng giữ. Nhãn dài làm viên cao lên chỉ trong ô chứa nó. Luật CSS của [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): không `backdrop-filter`, không bóng, không chuyển động. Ngân sách DOM: tag nằm trong hàng lưới nên mỗi phần tử thừa nhân với số hàng — nhãn đứng thẳng trong viên, không `<span>` bọc (hàng *Nhãn đứng thẳng trong viên* ở bảng đầu tệp); tag không phải component danh sách nên không có ngân sách riêng.
 
 ## Do / Don't
 
@@ -216,7 +253,9 @@ Không trạng thái nào đổi kích thước hay vị trí của component li
 - ✅ Ẩn badge khi đếm bằng 0; `@if` quanh tag khi nhãn rỗng.
 - ❌ Không chấm màu thay chữ; không dùng nền đặc cho nhãn trạng thái thường.
 - ❌ Không cho tag bấm được — đó là chip lọc.
-- ❌ Không dùng màu trạng thái cho một định danh (không `success` cho "Quản trị").
+- ❌ Không dùng màu trạng thái cho một định danh (không `success` cho "Quản trị") — định danh cần màu thì dùng `cat-<n>`.
+- ❌ Không dùng `accent` hay `cat-<n>` để nói tốt, xấu, cần chú ý, lỗi.
+- ✅ Một giá trị phân loại — một tông `cat-<n>` cố định ở mọi màn.
 - ❌ Không đặt `tabindex` cho tag.
 - ❌ Không dùng `core-badge` làm nhãn trạng thái.
 
@@ -229,7 +268,10 @@ Không trạng thái nào đổi kích thước hay vị trí của component li
 | 3 | Số điều kiện lọc của nút lọc dùng `core-badge` — spec của nút đó thuộc lượt `filter`; tông và cách đọc ("3 điều kiện đang bật" nằm ở tên nút hay ở `label` của badge) do lượt đó quyết | `design-expert`, lượt `filter` |
 | 4 | **Đã chốt 2026-11-11: `core-badge` giữ API đang có.** Hình theo khối số đếm của bản xem trước; chuyển `core-badge` thành huy hiệu của nút và đếm của tab là việc của spec `Filter`, `Tabs` khi cần | Người dùng, khi spec đó cần |
 | 5 | **Đã chốt 2026-11-13 (người dùng):** giữ input `inverted` nhưng vẽ như tag thường tới khi người dùng duyệt mẫu hình đặc; giữ năm tông và icon mặc định theo tông | Đã trả lời. Mẫu hình đặc: người dùng, khi cần |
-| 6 | Hai chỗ mã khác spec: **(a)** không harness — spec khai `TagHarness`, `BadgeHarness`; **(b)** tên token: tông `none` đọc `--core-tag-neutral-*` và `-dot`, spec khai `--core-tag-<tông>-bg`, `-text`. Mặc định tông `core-badge` đã về `neutral` ở mã, khớp spec. Khuyến nghị: (a) harness mã riêng theo mục *Harness*; (b) đổi tên token theo spec ở lượt W4 | `frontend-expert` |
+| 6 | **Còn một chỗ mã khác spec (đọc mã 2026-11-19):** `TagHarness` thiếu `isWrapped()` (nhãn đang xuống dòng hay không); `BadgeHarness` khớp. Hai chỗ kia đã hết: harness đã về mã; tên token `--core-tag-none-*` khớp spec. Khuyến nghị: thêm `isWrapped()` vào harness — hoặc gỡ khỏi mục *Harness* nếu không ca nào cần đo | `frontend-expert` |
+| 7 | Tông phân loại trùng sắc tông trạng thái. Câu hỏi gốc (bộ Navy + Đồng): `cat-1` xanh thép gần sắc `info` nền nhạt chủ đạo. **Bộ Pastel (ADR-0170) làm điểm này nặng hơn:** năm màu sắc của khách gánh cả trạng thái lẫn phân loại — `info` và `cat-1` cùng lam, `success` và `cat-3` cùng lục, `warning` và `cat-4` cùng cam; nền nhạt và chữ của mỗi cặp chỉ khác vài phần trăm trộn ([`../DESIGN.md`](../DESIGN.md) §12.3). Một cột có cả hai thì nhãn trạng thái và nhãn phân loại khác nhau ở chữ và icon (tông trạng thái có icon mặc định, tông phân loại không). ADR-0170 nhận cái giá này (*Tiêu cực*, hàng *Tông trạng thái và tông phân loại dùng chung sắc*). Còn mở: một màn có được đặt nhãn `cat-1`, `cat-3`, `cat-4` cạnh nhãn trạng thái cùng sắc trong một cột không. Đề xuất: được — chữ là kênh bắt buộc, icon là kênh thứ hai; nhãn trạng thái **giữ tông trạng thái** (người dùng chốt 2026-11-23) | Người dùng, khi màn đầu tiên dùng `cat-<n>` |
+| 8 | **Đã chốt 2026-11-23 (người dùng): xuống dòng.** Nhãn dài trong ô lưới — tên môn, tên vai trò do người dùng nhập — xuống dòng trong viên như mọi nơi, hàng lưới cao lên; không cắt `…`. Cột chứa nhãn đó khai `wrap` ([`DataGrid.md`](./DataGrid.md) mục *Kích thước*, đoạn *Ngoại lệ — cột `wrap`*). Mã hôm nay chưa theo: ô lưới `white-space: nowrap` (`src/FE/src/app/shared/components/data-grid/data-grid.component.scss`, chuỗi `white-space: nowrap;`) | Đã trả lời; `frontend-expert` dựng |
+| 9 | 📐 **Tạm dừng cùng hướng *tông lưu trên bản ghi* (2026-11-23) — chỉ trả lời khi hướng đó mở lại.** **Ô chọn tông phân loại trong form** (mục cùng tên, thêm 2026-11-23). (a) Nhóm có sáu phương án, vượt trần năm mà [`RadioGroup.md`](./RadioGroup.md) *Cần chốt* 7 đang để mặc định (chưa duyệt; mục *Khi nào dùng* của spec đó còn ghi tới tám). Đề xuất: cho nhóm chọn tông sáu phương án — mỗi phương án là một viên nhãn ngắn, phải thấy cả sáu cùng lúc mới so được màu; ô chọn thả xuống giấu màu đi. (b) ~~Duyệt các câu mang tiền tố chờ duyệt ở bảng của mục đó — tên màu, nhãn nhóm, gợi ý form tạo~~ **đã trả lời 2026-12-04 (người dùng): duyệt toàn bộ, tiền tố đã gỡ** | Người dùng |
 
 ## Danh sách hành vi của bản cũ và phân loại
 
@@ -267,3 +309,11 @@ Việc cho `test-engineer` ở lượt thay: ca hàng 3 và 11 đổi phép đo 
 | 2026-11-12 | `inverted` từ "chưa có, nợ token" → **có**; mặc định tông `core-badge` `danger` → `neutral`; còn harness | Mã đã về (đợt 1 component); phiên chính chốt theo uỷ quyền 2026-11-12 |
 | 2026-11-13 | `core-tag` chữ màu kèm icon không nền (`ObjectStatus`) → viên thuốc nền nhạt theo token trạng thái; dòng *Nguồn gốc*, *Mốc Fiori*, hai bảng ngoại lệ → *Mốc nguồn*, *Ngoại lệ so với nguồn hình thức* | ADR-0143: Fiori, NXT thôi là nguồn; khối huy hiệu của bản xem trước đã duyệt |
 | 2026-11-16 | Dòng *Mốc nguồn* theo bản xem trước → trỏ HIG `labels`, `color` (suy diễn); hai hàng ngoại lệ gỡ vì đã là hàng 11 của bảng dịch và chọn mặc định của component | ADR-0153 quyết định 11, 12 |
+| 2026-11-19 | `core-tag` năm tông trạng thái → thêm `accent` và `cat-1` … `cat-6` (nền nhạt, chữ theo token nhấn, phân loại; không icon mặc định); `core-badge` ba tông → thêm `accent` (nền nhấn đặc). Chỉ trên nhánh dự án | Người dùng chốt đưa token nhấn, phân loại vào Core trên nhánh này và cho component dùng ngay; `design-expert` chốt tên tông theo tông có sẵn — [ADR-0165](../../adr/0165-nhanh-du-an-dat-navy-dong-nen-vua-lam-mac-dinh-bang-token-core-them-token-nhan-va-phan-loai-cho-tag-badge-avatar-the-so-lieu-khong-gop-ve-main.md) quyết định 4 |
+| 2026-11-19 | Bảng đầu tệp: hình viên thuốc nền nhạt, tông `accent`, `cat-1` … `cat-6`, tông `accent` của `core-badge`, harness từ "chưa về" → "đã về mã"; stylesheet `tag.css` → `tag.scss`; neo `inverted` và tông mặc định của `core-badge` đổi theo mã; mục *Harness* gỡ `getSize()`, `hasDot()` (hết đối tượng sau khi `size`, `dot` đã gỡ); mục *Token dùng* gỡ câu "tên token của mã khác"; *Cần chốt* 6 còn lại `isWrapped()` | Đọc lại mã 2026-11-19 sau lượt W2 của `frontend-expert`; tên `--core-tag-none-*` của mã khớp `--core-tag-<tông>-*` của spec nên spec không đổi tên token. Giá trị thiết kế không đổi; nhãn giữ `🚧` vì còn `isWrapped()`, kết quả ca W3 (ca đã viết, đang chạy), dòng `CHANGELOG.md` |
+| 2026-11-23 | Chọn tông `cat-<n>`: "nơi gọi giữ bảng giá trị → tông" → trỏ luật *Chọn `n`* ở [`../DESIGN.md`](../DESIGN.md) §2; thêm *Cần chốt* 8 (nhãn dài trong ô lưới) | Spec màn bắt đầu đặt tag phân loại cho môn học, vai trò — dữ liệu do người dùng tạo, không có bảng viết sẵn; luật dùng màu có chủ ở `DESIGN.md` §2, tệp này chỉ trỏ tới |
+| 2026-11-23 (sau) | *Cần chốt* 8 nhãn dài trong ô lưới: đề xuất cắt `…` → **xuống dòng**, hàng cao hơn (cột `wrap` của `DataGrid.md`); thêm mục *Ô chọn tông phân loại trong form* (`RadioGroup` ghép `core-tag`, sáu tên màu chờ duyệt) và *Cần chốt* 9 | Người dùng chốt 2026-11-23: tông của môn học, vai trò lưu trên bản ghi, đổi được ở form ([`../DESIGN.md`](../DESIGN.md) §2, đoạn *Chọn `n`*); nhãn dài trong ô lưới xuống dòng |
+| 2026-11-23 (bộ Pastel) | Giá trị tông theo Navy + Đồng → bộ Pastel ([ADR-0170](../../adr/0170-nhanh-du-an-thay-navy-dong-bang-bo-pastel-hai-che-do-nen-chu-trang-6e4efb-nen-trang-co-trang-tri-thanh-ben-chuyen-sac-vien-thuoc-component-giu-api.md)): `info`, `success`, `warning` lấy lam, lục, cam của khách; `cat-1` … `cat-6` dựng từ năm màu sắc của khách; `accent` đồng → hồng. Hình, tên token, API không đổi. *Cần chốt* 7 viết lại theo cặp trùng sắc mới; tên màu chờ duyệt của mục *Ô chọn tông* đổi theo dải Pastel. Chỉ trên nhánh dự án | Khách không nhận Navy + Đồng; người dùng duyệt bản xem trước Pastel 2026-11-23, tag nền nhạt theo bộ Pastel |
+| 2026-11-23 (tạm dừng) | Mục *Ô chọn tông phân loại trong form* và *Cần chốt* 9 từ "đề xuất chờ duyệt" → `📐` **tạm dừng**; ba quyết định cùng ngày giữ hiệu lực: nhãn đầu kèm "+n", nhãn dài xuống dòng, nhãn trạng thái giữ tông trạng thái | Người dùng tạm dừng hướng tông phân loại lưu trên bản ghi — chạm hợp đồng API và schema của module, quyết riêng ngoài ADR-0170; hướng đó chưa bỏ nên mục giữ nguyên nội dung, chỉ đổi nhãn |
+| 2026-11-23 (lượt chốt sau) | Nhãn môn học, vai trò "tông `cat-<n>` lưu trên bản ghi" → tông `none` trong lúc hướng đó tạm dừng; hàng `cat-<n>` ghi rõ tag không đọc màu đặc phân loại | Người dùng chốt 2026-11-23; luật *màu đặc phân loại không đứng một mình làm đồ hoạ* ở [`../DESIGN.md`](../DESIGN.md) §2 |
+| 2026-12-07 | Không đổi hình hay API. Mẫu `core-tag`: nhãn bọc `<span class="core-tag__label">` → đứng thẳng trong viên, không bọc; thêm hàng *Nhãn đứng thẳng trong viên* ở bảng đầu tệp; mục *Ổn định bố cục, hiệu năng* bỏ câu "ngân sách DOM: không áp dụng" | Mã đổi để đạt ngân sách DOM của lưới ([ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md) quyết định 2): tag lặp ở mỗi hàng lưới. Phiên chính giao sửa spec theo mã đọc 2026-12-07 |

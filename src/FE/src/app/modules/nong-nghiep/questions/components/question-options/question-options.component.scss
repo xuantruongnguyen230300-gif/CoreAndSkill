@@ -1,0 +1,74 @@
+// Khối đáp án của form câu hỏi (spec màn 74, K5). Chỉ token ngữ nghĩa (luật F71).
+:host {
+  display: block;
+}
+
+.question-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-lg);
+}
+
+.question-options__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question-options__legend {
+  padding: 0;
+  color: var(--core-color-text-label);
+  font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.question-options__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Dòng đáp án: ô chữ co giãn, điều khiển đúng và nút xoá giữ cỡ; hẹp thì xuống một cột (K13).
+.question-options__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--core-space-gap-md);
+}
+
+.question-options__text {
+  flex: 1 1 var(--core-layout-item-min-sm);
+  min-inline-size: 0;
+}
+
+.question-options__empty,
+.question-options__limit {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.question-options__error {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-xs);
+  margin: 0;
+  color: var(--core-color-text-danger);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.question-options__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}

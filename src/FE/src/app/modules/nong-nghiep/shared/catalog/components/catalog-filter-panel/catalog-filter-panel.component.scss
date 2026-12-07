@@ -1,0 +1,6 @@
+// Các nhóm của panel xếp dọc, khe `--core-space-gap-lg` như các panel lọc khác của repo.
+.catalog-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-lg);
+}

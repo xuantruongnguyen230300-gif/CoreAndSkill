@@ -1,0 +1,9 @@
+<core-checkbox-group [label]="'trungTam.students.filter.status' | translate">
+  @for (s of statuses; track s.value) {
+    <core-checkbox
+      [label]="s.labelKey | translate"
+      [checked]="status().includes(s.value)"
+      (checkedChange)="statusToggle.emit({ value: s.value, on: $event })"
+    />
+  }
+</core-checkbox-group>

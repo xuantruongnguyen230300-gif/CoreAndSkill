@@ -6,20 +6,28 @@
  * Sáng/tối chọn bằng `data-core-color` trên `<html>` — đường tường minh của DESIGN.md §8.
  */
 
+import { giaTriToken } from './do-token.testing';
+
 const GOC = document.documentElement;
 
-/** Giải một token màu ra `rgb(...)` bằng cách gán nó cho `color` của một phần tử. */
-function mau(token: string): string {
-  const p = document.createElement('div');
-  p.style.color = `var(${token})`;
-  document.body.appendChild(p);
-  const kq = getComputedStyle(p).color;
-  p.remove();
-  return kq;
-}
+/**
+ * Giải một token màu ra `rgb(...)` qua hàm dò dùng chung: ném lỗi khi token không có giá trị khai (xanh giả: `var()` không
+ * giải được thì `color` kế thừa màu của `:root`).
+ */
+const mau = (token: string): string => giaTriToken('color', token);
 
 function giaTri(token: string): string {
   return getComputedStyle(GOC).getPropertyValue(token).trim();
+}
+
+/** Màu của `token` khi gán tạm `ten` = `giaTriTam` trên `:root` (style nội tuyến thắng khai báo của tệp sinh). */
+function mauKhiGan(token: string, ten: string, giaTriTam: string): string {
+  GOC.style.setProperty(ten, giaTriTam);
+  try {
+    return mau(token);
+  } finally {
+    GOC.style.removeProperty(ten);
+  }
 }
 
 describe('token --core-* — ngữ nghĩa theo theme (DESIGN.md §12.3, §8)', () => {
@@ -30,18 +38,46 @@ describe('token --core-* — ngữ nghĩa theo theme (DESIGN.md §12.3, §8)', (
     else GOC.setAttribute('data-core-color', truoc);
   });
 
-  it('sáng: nền canvas, chữ mặc định trỏ đúng bậc nguyên thuỷ của bảng; color-scheme light', () => {
+  it('đối chứng: token không có giá trị khai làm phép dò ném lỗi, không trả màu kế thừa', () => {
+    expect(() => mau('--core-color-khong-co')).toThrow(/không có giá trị khai/);
+  });
+
+  // Bộ màu Pastel (ADR-0170): nền trang và chữ mặc định là hai màu của bảng màu khách, trỏ thẳng bậc nguyên thuỷ
+  // `pastel` của từng theme (DESIGN.md §12.3 hàng `-bg-canvas`, `-text-default`). Đo đúng điều đó, không chép mã màu.
+  it('sáng: nền canvas và chữ mặc định trỏ màu Background, Text của bộ Pastel; color-scheme light', () => {
     GOC.setAttribute('data-core-color', 'light');
-    expect(mau('--core-color-bg-canvas')).toBe(mau('--core-color-neutral-150'));
-    expect(mau('--core-color-text-default')).toBe(mau('--core-color-neutral-950'));
+    expect(mau('--core-color-bg-canvas')).toBe(mau('--core-color-pastel-background-light'));
+    expect(mau('--core-color-text-default')).toBe(mau('--core-color-pastel-text-light'));
     expect(getComputedStyle(GOC).colorScheme).toBe('light');
   });
 
-  it('tối: nền canvas, chữ mặc định trỏ đúng bậc nguyên thuỷ của bảng; color-scheme dark', () => {
+  it('tối: nền canvas và chữ mặc định trỏ màu Background, Text tối của bộ Pastel; color-scheme dark', () => {
     GOC.setAttribute('data-core-color', 'dark');
-    expect(mau('--core-color-bg-canvas')).toBe(mau('--core-color-neutral-1000'));
-    expect(mau('--core-color-text-default')).toBe(mau('--core-color-neutral-100'));
+    expect(mau('--core-color-bg-canvas')).toBe(mau('--core-color-pastel-background-dark'));
+    expect(mau('--core-color-text-default')).toBe(mau('--core-color-pastel-text-dark'));
     expect(getComputedStyle(GOC).colorScheme).toBe('dark');
+  });
+
+  // Thanh trên trong suốt (ADR-0170): nổi trên nền trang và khối trang trí, ở cả hai theme.
+  it('thanh trên trong suốt ở cả hai theme: bg-header có alpha 0', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      GOC.setAttribute('data-core-color', theme);
+      expect(mau('--core-color-bg-header'), theme).toMatch(/^rgba\(0, 0, 0, 0\)$/);
+    }
+  });
+
+  // Màu gốc nền (`--core-color-tint-base`) vẫn là đầu vào của nền lớp thứ hai (nút xám, ô nhập, đường trượt): đổi nó thì
+  // nền lớp thứ hai đổi theo, còn nền trang thì không (nền trang trỏ thẳng bậc `pastel`).
+  it('nền lớp thứ hai trộn từ màu gốc nền; nền trang không phụ thuộc nó', () => {
+    GOC.setAttribute('data-core-color', 'light');
+    const canvas = mau('--core-color-bg-canvas');
+    const subtle = mau('--core-color-bg-subtle');
+    expect(
+      mauKhiGan('--core-color-bg-subtle', '--core-color-tint-base', 'rgb(255, 0, 0)'),
+    ).not.toBe(subtle);
+    expect(mauKhiGan('--core-color-bg-canvas', '--core-color-tint-base', 'rgb(255, 0, 0)')).toBe(
+      canvas,
+    );
   });
 
   it('token màu, vòng focus và bóng đổi theo theme', () => {
@@ -65,15 +101,23 @@ describe('token --core-* — ngữ nghĩa theo theme (DESIGN.md §12.3, §8)', (
     const hover = mau('--core-color-bg-primary-hover');
     expect(hover).toMatch(/^(rgb|color)\(/);
     expect(hover).not.toBe(mau('--core-color-bg-primary'));
-    expect(mau('--core-color-text-link')).toBe(mau('--core-color-bg-primary'));
+    // Liên kết trộn từ màu chủ đạo gốc (`--core-color-primary-base`) với màu Text để giữ 4.5 (ADR-0170): khác nền chủ
+    // đạo đặc, và đi theo màu chủ đạo gốc.
+    const link = mau('--core-color-text-link');
+    expect(link).toMatch(/^(rgb|color)\(/);
+    expect(link).not.toBe(mau('--core-color-bg-primary'));
+    expect(
+      mauKhiGan('--core-color-text-link', '--core-color-primary-base', 'rgb(255, 0, 0)'),
+    ).not.toBe(link);
     expect(mau('--core-color-bg-selected-hover')).toBe(mau('--core-color-bg-selected'));
   });
 
-  it('mật độ gọn: control 32 · nhỏ 28, hàng 32, thanh trên 42, menu thu hẹp 56, chữ nền 13 (DESIGN.md §5.1)', () => {
+  it('mật độ gọn: control 32 · nhỏ 28, hàng 32, thanh trên 68 (khe trên 12 + thẻ 56), thanh công cụ lưới 52, menu thu hẹp 56, chữ nền 13 (DESIGN.md §5.1)', () => {
     expect(giaTri('--core-size-control-md')).toBe('2rem');
     expect(giaTri('--core-size-control-sm')).toBe('1.75rem');
     expect(giaTri('--core-size-row-md')).toBe('2rem');
-    expect(giaTri('--core-layout-header-height')).toBe('2.625rem');
+    expect(giaTri('--core-layout-header-height')).toBe('4.25rem');
+    expect(giaTri('--core-layout-toolbar-height')).toBe('3.25rem');
     expect(giaTri('--core-layout-sidebar-width-collapsed')).toBe('3.5rem');
     expect(giaTri('--core-typography-body-md-size')).toBe('0.8125rem');
   });

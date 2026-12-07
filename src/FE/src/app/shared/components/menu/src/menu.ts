@@ -7,15 +7,22 @@ import {
   CdkMenuTrigger,
 } from '@angular/cdk/menu';
 import {
+  type ConnectedPosition,
+  type OverlayRef,
+  STANDARD_DROPDOWN_BELOW_POSITIONS,
+} from '@angular/cdk/overlay';
+import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   Directive,
   ElementRef,
   ViewEncapsulation,
+  effect,
   input,
   inject,
 } from '@angular/core';
+import { chieuRaLopNoi, goBanDangRa, themPhia } from '../../chuyen-dong-lop-noi';
 
 /**
  * Menus on top of Angular CDK Menu (WAI-ARIA menu pattern: arrow keys, type-ahead, Escape returns focus).
@@ -33,7 +40,7 @@ import {
   hostDirectives: [
     {
       directive: CdkMenuTrigger,
-      inputs: ['cdkMenuTriggerFor: coreMenuTriggerFor', 'cdkMenuPosition: coreMenuPosition'],
+      inputs: ['cdkMenuTriggerFor: coreMenuTriggerFor'],
     },
   ],
   // Escape đóng menu kể cả khi focus còn ở nút mở: menu không có mục focus được (đang tải) thì phím không đi qua menu.
@@ -41,6 +48,25 @@ import {
 })
 export class CoreMenuTrigger {
   private readonly trigger = inject(CdkMenuTrigger);
+
+  /** Vị trí ưu tiên; thiếu thì vị trí mặc định của CDK. Lớp phía neo (hướng trượt) do `themPhia` gắn vào mọi vị trí. */
+  readonly coreMenuPosition = input<readonly ConnectedPosition[]>();
+
+  constructor() {
+    // Gốc phóng theo phía neo, kể cả khi lật: CDK ghi `transform-origin` lên hộp menu (DESIGN.md §7 *Lớp nổi neo*).
+    this.trigger.transformOriginSelector = '.core-menu';
+    effect(() => {
+      this.trigger.menuPosition = themPhia(
+        this.coreMenuPosition() ?? STANDARD_DROPDOWN_BELOW_POSITIONS,
+      );
+    });
+    // Mở lại lúc bản cũ còn đang ra: gỡ bản cũ ngay — một lớp nổi neo một lúc. `opened` phát TRƯỚC khi CDK gắn nội dung.
+    this.trigger.opened.subscribe(() =>
+      goBanDangRa(
+        (this.trigger as unknown as { overlayRef: OverlayRef | null }).overlayRef?.overlayElement,
+      ),
+    );
+  }
 
   protected dongKhiEsc(event: Event): void {
     if (!this.trigger.isOpen()) return;
@@ -59,9 +85,19 @@ export class CoreMenuTrigger {
   // CdkMenu does not provide its own selection dispatcher (only CdkMenuGroup does), so without this every
   // radio item in the app would share one root dispatcher and uncheck items in other menus.
   providers: [{ provide: UniqueSelectionDispatcher, useClass: UniqueSelectionDispatcher }],
-  host: { class: 'core-menu' },
+  host: {
+    class: 'core-menu',
+    // Nhánh mờ thiết kế sẵn khi giảm chuyển động (ADR-0173 qđ 6): hộp ra khỏi khối F63, đọc token đã đổi.
+    'data-core-fade': '',
+    // Menu CDK đóng bằng `detach()` từ nhiều đường nội bộ (Esc, bấm ngoài, bấm mục): `animate.leave` giữ hộp tới hết chiều
+    // ra mà không phải chặn từng đường (ADR-0173 qđ 4.1). Hàm này chỉ chạy khi hộp là phần tử gốc của nội dung bị gỡ;
+    // hộp nằm trong `core-menu-list` thì host của nó mang cùng hàm.
+    '(animate.leave)': 'chieuRa($event)',
+  },
 })
-export class CoreMenu {}
+export class CoreMenu {
+  protected readonly chieuRa = chieuRaLopNoi;
+}
 
 /**
  * Groups radio items into one single-choice set (role="group"). Use one group per setting:

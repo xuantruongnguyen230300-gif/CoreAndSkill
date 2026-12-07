@@ -42,8 +42,8 @@ public sealed class FileStorageRegistrationTests : IDisposable
 
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["ConnectionStrings:Core"] = Support.CoreWebApplicationFactory.UnreachableConnectionString,
-            [Support.CoreWebApplicationFactory.AllowedOriginsKey + ":0"] = Support.CoreWebApplicationFactory.TestAllowedOrigin,
+            ["ConnectionStrings:Core"] = CoreWebApplicationFactory.UnreachableConnectionString,
+            [CoreWebApplicationFactory.AllowedOriginsKey + ":0"] = CoreWebApplicationFactory.TestAllowedOrigin,
         });
 
         if (config is not null)

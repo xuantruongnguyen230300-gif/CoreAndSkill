@@ -1,0 +1,215 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="backLink"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+  <span corePageMeta class="production-process-form__meta">
+    <core-tag [tone]="statusTags[status()].tone">{{
+      statusTags[status()].labelKey | translate
+    }}</core-tag>
+    @if (store.editing(); as p) {
+      @if (p.publishedVersionNo > 0) {
+        <core-tag tone="none">{{
+          'nongNghiep.productionProcesses.version.label' | translate: { n: p.publishedVersionNo }
+        }}</core-tag>
+      }
+      @if (p.hasUnpublishedChanges) {
+        <core-tag [tone]="unpublishedTag.tone">{{ unpublishedTag.labelKey | translate }}</core-tag>
+      }
+    }
+  </span>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.productionProcesses.detail.notFound' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="backLink"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <!-- Vùng luôn có mặt: lỗi tải bản ghi, lỗi lưu không gắn được vào ô, bản đang soạn đã cũ (409, C9). -->
+  <div coreLiveRegion="assertive">
+    @if (store.loadError(); as loadError) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        @if (loadError.message) {
+          {{ loadError.message }}
+        }
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="warning">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (showEditNotice() && store.loadError() === null) {
+    <core-alert tone="info">
+      {{ 'nongNghiep.productionProcesses.form.editActiveNotice' | translate }}
+    </core-alert>
+  }
+
+  @if (store.loadError() === null) {
+    <div class="production-process-form__body">
+      <form
+        #formEl
+        id="production-process-form"
+        [formGroup]="store.form"
+        (ngSubmit)="saveDraft()"
+        novalidate
+      >
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="production-process-form-basic"
+            [title]="'nongNghiep.productionProcesses.form.section.basic' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-process-basic-fields [store]="store" [baseUnitText]="baseUnitText()" />
+          </core-object-page-section>
+
+          <core-object-page-section
+            id="production-process-form-structure"
+            [title]="'nongNghiep.productionProcesses.form.section.structure' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-process-structure
+              [tree]="store.tree()"
+              [collapsed]="store.collapsed()"
+              [issues]="store.issues()"
+              [focus]="store.focus()"
+              [announcement]="store.announcement()"
+              (toggleNode)="store.toggle($event)"
+              (rename)="store.rename($event.path, $event.name)"
+              (addContainer)="store.addContainer($event)"
+              (addTask)="addTask($event)"
+              (openTask)="openTask($event)"
+              (move)="store.move($event.path, $event.delta)"
+              (remove)="onRemove($event)"
+              (levelsRequested)="onLevels($event)"
+              (focusDone)="store.clearFocus()"
+            />
+          </core-object-page-section>
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter [messages]="store.messages()">
+              <button coreButton type="button" [disabled]="busy()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              <button
+                coreButton
+                type="submit"
+                form="production-process-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale() || store.publishing()"
+              >
+                {{ 'nongNghiep.productionProcesses.form.action.saveDraft' | translate }}
+              </button>
+              @if (canPublish()) {
+                <button
+                  coreButton
+                  variant="primary"
+                  type="button"
+                  [loading]="store.publishing()"
+                  [disabled]="store.stale() || store.saving()"
+                  (click)="startPublish()"
+                >
+                  <core-icon name="upload-to-cloud" />{{
+                    'nongNghiep.productionProcesses.form.action.publish' | translate
+                  }}
+                </button>
+              }
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<app-process-task-dialog [store]="task" />
+
+<!-- Xác nhận xuất bản (C6, mức `ask`): đã lưu và đọc lại `version` mới nhất; xác nhận mới gọi `publish`. -->
+<core-dialog-confirm
+  [open]="store.confirmPublish()"
+  severity="ask"
+  [title]="
+    'nongNghiep.productionProcesses.publish.confirmTitle'
+      | translate: { name: store.editing()?.name ?? '' }
+  "
+  [message]="
+    (store.editing()?.status === 'stopped'
+      ? 'nongNghiep.productionProcesses.publish.confirmMessageReactivate'
+      : 'nongNghiep.productionProcesses.publish.confirmMessage'
+    ) | translate
+  "
+  [confirmLabel]="'nongNghiep.productionProcesses.publish.confirmAction' | translate"
+  [loading]="store.publishing()"
+  [error]="store.publishError()"
+  (confirmed)="publish()"
+  (cancelled)="store.cancelPublish()"
+/>
+
+<!-- Đổi số cấp khi cây đã có nội dung (QT-AC-02.4) và xoá nút có nhánh con (QT-AC-02.6): hộp `danger`, [Huỷ] có focus. -->
+@let pend = pendingTexts();
+<core-dialog-confirm
+  [open]="pend !== null"
+  severity="danger"
+  [title]="pend?.title ?? ''"
+  [message]="pend?.message ?? ''"
+  [confirmLabel]="pend?.confirmLabel ?? ''"
+  [cancelLabel]="pend?.cancelLabel ?? ''"
+  (confirmed)="confirmStructure()"
+  (cancelled)="cancelStructure()"
+/>
+
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

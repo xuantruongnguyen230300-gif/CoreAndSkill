@@ -1,18 +1,45 @@
 /* Filter — nút lọc và bảng điều kiện lọc (Design/Components/Filter.md). Chỉ đọc `--core-filter-*` của chính nó cùng
    token ngữ nghĩa (ADR-0133). Bảng là popover nổi: bo `--core-radius-overlay`, một bóng `--core-elevation-pop`, không
-   viền, không lớp nền; bung và thu tức thì (DESIGN.md §7). */
+   viền, không lớp nền; bung và thu theo DESIGN.md §7 *Lớp nổi neo* (nhịp một chủ ở đó, token `--core-motion-*-anchored-*`). */
 @layer core.components {
-  .core-filter {
+  /* F55, loại (a): lớp phía neo và keyframe dùng chung của lớp nổi neo — gốc là lớp `.core-lop-noi--*` và `@keyframes`,
+     không phải phần tử của `core-filter`. Cùng nội dung `_lop-noi-neo.scss` (stylesheet CSS thuần không dùng được mixin). */
+  .core-lop-noi--duoi {
+    --core-lop-noi-huong: -1;
+  }
+
+  .core-lop-noi--tren {
+    --core-lop-noi-huong: 1;
+  }
+
+  @keyframes core-lop-noi-vao {
+    from {
+      opacity: 0;
+      transform: translateY(
+          calc(var(--core-lop-noi-huong, -1) * var(--core-motion-distance-anchored-enter))
+        )
+        scale(var(--core-motion-scale-anchored-enter));
+    }
+  }
+
+  @keyframes core-lop-noi-ra {
+    to {
+      opacity: 0;
+      transform: scale(var(--core-motion-scale-anchored-exit));
+    }
+  }
+
+  core-filter.core-filter {
     display: inline-flex;
     flex: none;
   }
 
   /* Nút lọc không đổi màu khi đang lọc: chỉ số điều kiện nổi ở góc. */
-  .core-filter__trigger {
+  core-filter .core-filter__trigger {
     position: relative;
   }
 
-  .core-filter__count {
+  core-filter .core-filter__count {
     position: absolute;
     inset-block-start: calc(-1 * var(--core-space-gap-md));
     inset-inline-end: calc(-1 * var(--core-space-gap-md));
@@ -32,7 +59,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Hộp của bảng: không vòng focus (nhận focus bằng mã khi không có trường nào), co theo khung nhìn. */
+  /* F55, loại (a): từ đây tới hết khối là phần tử gốc của nội dung `ng-template` đưa vào lớp phủ CDK qua
+     `TemplatePortal` (`panelClass: 'core-filter-pane'`) — nằm ngoài cây DOM của `core-filter`, nên không mở đầu bằng
+     `core-filter` được. Hộp của bảng: không vòng focus (nhận focus bằng mã khi không có trường nào), co theo khung nhìn. */
   .core-filter__surface {
     display: flex;
     margin-block: var(--core-space-gap-xs);
@@ -40,6 +69,13 @@
     border-radius: var(--core-filter-panel-radius, var(--core-radius-overlay));
     background: var(--core-filter-panel-bg, var(--core-color-bg-surface-raised));
     box-shadow: var(--core-elevation-pop);
+    animation: core-lop-noi-vao var(--core-motion-duration-anchored-enter)
+      var(--core-motion-ease-anchored-enter) both;
+  }
+
+  .core-filter__surface[data-ra] {
+    animation: core-lop-noi-ra var(--core-motion-duration-anchored-exit)
+      var(--core-motion-ease-anchored-exit) both;
   }
 
   .core-filter__surface:focus {

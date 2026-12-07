@@ -1,0 +1,75 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="md"
+  [title]="'nongNghiep.tasks.report.title' | translate"
+  [description]="s.task()?.name ?? null"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form #formEl id="task-report-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      @if (s.onBehalf(); as household) {
+        <p role="note" class="task-report__behalf" coreSpan="full">
+          {{ 'nongNghiep.tasks.report.onBehalf' | translate: { household } }}
+        </p>
+      }
+      <core-form-field
+        required
+        coreSpan="full"
+        [label]="'nongNghiep.tasks.report.field.doneDate' | translate"
+        [error]="s.errors().doneDate"
+      >
+        <core-date-picker [id]="ids.doneDate" [max]="s.today" formControlName="doneDate" />
+      </core-form-field>
+      <core-form-field
+        coreSpan="full"
+        counter
+        [label]="'nongNghiep.tasks.report.field.note' | translate"
+        [error]="s.errors().note"
+      >
+        <textarea
+          coreInput
+          id="task-report-note"
+          rows="3"
+          [attr.maxlength]="s.max.note"
+          formControlName="note"
+        ></textarea>
+      </core-form-field>
+    </core-grid>
+  </form>
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="task-report-form"
+    [loading]="s.saving()"
+    [disabled]="s.stale()"
+  >
+    {{ 'nongNghiep.tasks.report.confirmAction' | translate }}
+  </button>
+</core-dialog>

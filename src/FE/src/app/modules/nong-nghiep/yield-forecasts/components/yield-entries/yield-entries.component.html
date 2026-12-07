@@ -1,0 +1,106 @@
+<core-data-grid
+  [label]="'nongNghiep.yieldForecasts.detail.households.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="enterable() ? tplRowActions : null"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="household" [coreDataGridCellOf]="list.rows()" let-e>{{
+    e.householdName
+  }}</ng-template>
+  <ng-template coreDataGridCell="forecast" [coreDataGridCellOf]="list.rows()" let-e>
+    @if (e.quantity !== null) {
+      {{ e.quantity | coreUnit: unit(e.unit ?? period().unit) : { maximumFractionDigits: 4 } }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="updatedAt" [coreDataGridCellOf]="list.rows()" let-e>
+    @if (e.updatedAt) {
+      {{ e.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động: MỘT nút `edit` ("Nhập dự báo…" khi chưa có số, "Sửa dự báo…" khi đã có). -->
+<ng-template #tplRowActions let-e>
+  <button
+    type="button"
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    [attr.aria-label]="
+      (e.quantity === null
+        ? 'nongNghiep.yieldForecasts.detail.row.enterLabel'
+        : 'nongNghiep.yieldForecasts.detail.row.editLabel'
+      ) | translate: { household: e.householdName }
+    "
+    [coreTooltip]="
+      (e.quantity === null
+        ? 'nongNghiep.yieldForecasts.detail.row.enter'
+        : 'nongNghiep.yieldForecasts.detail.row.edit'
+      ) | translate
+    "
+    (click)="open(e)"
+  >
+    <core-icon name="edit" />
+  </button>
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.yieldForecasts.detail.households.emptyTitle' | translate"
+      [description]="'nongNghiep.yieldForecasts.detail.households.emptyDescription' | translate"
+    />
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.yieldForecasts.noResults.title' | translate"
+      [description]="'nongNghiep.yieldForecasts.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="list.applyQuery({ searchText: '', filters: {} })"
+      >
+        {{ 'nongNghiep.yieldForecasts.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.yieldForecasts.error.loadFailed' | translate"
+  >
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-yield-entry-dialog [store]="entry" />

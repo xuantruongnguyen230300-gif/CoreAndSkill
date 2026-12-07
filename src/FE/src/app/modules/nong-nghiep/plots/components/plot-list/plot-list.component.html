@@ -1,0 +1,195 @@
+<core-data-grid
+  [label]="'nongNghiep.plots.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns()"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="address" [coreDataGridCellOf]="list.rows()" let-p>
+    {{ addressText(p) | coreText }}
+    @if (!p.address.inCatalog) {
+      <core-tag tone="none">{{
+        'nongNghiep.chung.diaChi.khongConTrongDanhMuc' | translate
+      }}</core-tag>
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="area" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.areaHa | coreUnit: ('nongNghiep.chung.donVi.ha' | translate) : { maximumFractionDigits: 4 }
+  }}</ng-template>
+  <ng-template coreDataGridCell="household" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.householdName
+  }}</ng-template>
+  <ng-template coreDataGridCell="group" [coreDataGridCellOf]="list.rows()" let-p>{{
+    groupName(p) | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="capacity" [coreDataGridCellOf]="list.rows()" let-p>
+    @if (p.productionCapacity !== null) {
+      {{
+        p.productionCapacity
+          | coreUnit: ('nongNghiep.chung.donVi.tanHa' | translate) : { maximumFractionDigits: 2 }
+      }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-p>
+    <core-tag [tone]="statusTone[p.status]">{{ statusLabel[p.status] | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2): `show` luôn có, `edit` theo khoá Sửa, `overflow` (Ngừng hoạt động / Kích hoạt lại, Xoá) khi có mục. -->
+<ng-template #tplRowActions let-p>
+  <button
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    type="button"
+    [attr.aria-label]="'nongNghiep.plots.row.viewLabel' | translate: { name: p.name }"
+    [coreTooltip]="'nongNghiep.chung.hanhDong.xem' | translate"
+    (click)="viewing.set(p)"
+  >
+    <core-icon name="show" />
+  </button>
+  @if (canUpdate()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'nongNghiep.plots.row.editLabel' | translate: { name: p.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+      (click)="openEdit(p)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  @let items = menuItems(p);
+  @if (items.length > 0) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [coreMenuTriggerFor]="rowMenu"
+      [attr.aria-label]="'nongNghiep.plots.row.moreLabel' | translate: { name: p.name }"
+      [coreTooltip]="'nongNghiep.plots.row.more' | translate"
+    >
+      <core-icon name="overflow" />
+    </button>
+    <ng-template #rowMenu>
+      <core-menu-list
+        [items]="items"
+        [ariaLabel]="'nongNghiep.plots.row.moreLabel' | translate: { name: p.name }"
+        (selected)="onMenu($event, p)"
+      />
+    </ng-template>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.plots.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="panelDefs()"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.plots.empty.title' | translate"
+      [description]="'nongNghiep.plots.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+          {{ 'nongNghiep.plots.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.plots.noResults.title' | translate"
+      [description]="'nongNghiep.plots.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.chung.xoaTimKiemVaLoc' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'nongNghiep.plots.error.loadFailed' | translate">
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-plot-dialog [store]="dialog" />
+
+<app-plot-view-dialog
+  [plot]="viewing()"
+  [groupName]="viewing() ? groupName(viewing()!) : null"
+  [canEdit]="canUpdate()"
+  (closed)="viewing.set(null)"
+  (editRequested)="editFromView()"
+/>
+
+<core-dialog-confirm
+  [open]="confirm.request() !== null"
+  [severity]="confirm.request()?.severity ?? 'danger'"
+  [title]="confirm.request()?.title ?? ''"
+  [message]="confirm.request()?.message ?? ''"
+  [confirmLabel]="confirm.request()?.confirmLabel ?? ''"
+  [loading]="confirm.busy()"
+  [error]="confirm.error()"
+  (confirmed)="confirm.confirm()"
+  (cancelled)="confirm.cancel()"
+/>

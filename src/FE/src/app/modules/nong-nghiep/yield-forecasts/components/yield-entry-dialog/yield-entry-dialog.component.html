@@ -1,0 +1,66 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="sm"
+  [title]="
+    'nongNghiep.yieldForecasts.enter.title'
+      | translate: { household: s.entry()?.householdName ?? '' }
+  "
+  [description]="
+    'nongNghiep.yieldForecasts.enter.description' | translate: { period: s.period()?.name ?? '' }
+  "
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form #formEl id="yield-entry-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-form-field
+      required
+      [label]="'nongNghiep.yieldForecasts.enter.field.amount' | translate: { unit: s.unit() }"
+      [hint]="'nongNghiep.yieldForecasts.enter.hint' | translate"
+      [error]="s.errorText()"
+    >
+      <input
+        coreInput
+        numeric
+        id="yield-entry-quantity"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="quantity"
+      />
+    </core-form-field>
+  </form>
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="yield-entry-form"
+    [loading]="s.saving()"
+    [disabled]="s.stale()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

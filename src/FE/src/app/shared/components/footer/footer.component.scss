@@ -73,13 +73,17 @@
     }
   }
 
-  // Biến thể `sidebar`: hai dòng, căn trái; tự vẽ vạch hairline phía trên bằng `--core-footer-border` của chính nó (dải
-  // điều hướng không vẽ vạch, không đọc token của Footer) và đệm cỡ `sm`.
+  // Biến thể `sidebar`: hai dòng, căn trái; bộ Pastel (ADR-0170): MỘT HỘP trên cột tối — nền trong mờ (không
+  // `backdrop-filter`), viền quanh và bo góc thay vạch trên, chữ `--core-footer-sidebar-text` cho cả hai dòng. Hộp nằm
+  // trong đệm do khe chân của dải vẽ (`sidenav.component.scss`), không chạm mép. Đệm trong hộp cỡ `sm`.
   .footer--sidebar {
     --footer-padding-block: #{tp.$padding-block-sm};
     --footer-padding-inline: #{tp.$padding-inline-sm};
 
-    border-block-start: var(--core-border-width-default) solid tp.$border;
+    border: var(--core-border-width-default) solid tp.$sidebar-border;
+    border-radius: tp.$sidebar-radius;
+    background: tp.$sidebar-bg;
+    color: tp.$sidebar-text;
 
     flex-flow: column nowrap;
     align-items: flex-start;

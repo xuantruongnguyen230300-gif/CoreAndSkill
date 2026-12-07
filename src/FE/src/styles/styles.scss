@@ -14,15 +14,23 @@
 @use 'sinh-lop';
 @use 'font';
 @use 'spacing';
+@use 'chuyen-trang';
+@use 'mo-cheo';
 
 // ================================================================== Giảm chuyển động — luật F63, DESIGN.md §7
 // Một khối toàn cục trong lớp `core.reset`: `!important` của lớp ĐẦU thắng mọi khai báo thường và `!important` của các
 // lớp sau — nên phủ cả chuyển động của component (hộp thoại, lớp nổi, công tắc, toast) lẫn CSS không lớp của CDK. Về `0.01ms`, không `0s`, để
-// `transitionend`, `animationend` vẫn bắn — mã riêng hoãn gỡ lớp nổi tới hết hoạt ảnh vẫn đóng được ngay. Chỉ báo chờ
-// lặp mang `data-core-loop` ra khỏi khối: chậm lại theo `--core-motion-duration-loop` thay vì đứng yên.
+// `transitionend`, `animationend` vẫn bắn — mã riêng hoãn gỡ lớp nổi tới hết hoạt ảnh vẫn đóng được ngay. Hai dấu ra khỏi khối:
+//   • `data-core-loop` — chỉ báo chờ lặp, cùng con cháu và `::before`, `::after`: chậm lại theo `--core-motion-duration-loop`
+//     thay vì đứng yên;
+//   • `data-core-fade` — nhánh mờ thiết kế sẵn của ADR-0173 quyết định 6 (lớp nổi, hộp thoại, nền che, toast, chuyển
+//     trang, skeleton → nội dung, nội dung mở rộng, hàng lần lượt): RIÊNG phần tử mang dấu, KHÔNG con cháu, không
+//     `::before`, `::after` của nó. Phần tử đó đọc token mà bộ sinh đã đổi trong `sinh-chuyen-dong.css` (mờ 100 ms, không
+//     phóng, trượt, nảy, trễ lần lượt), nên không cần khối này ép; con cháu của nó vẫn trong khối. Chỉ gắn cho phần tử có
+//     nhánh mờ thiết kế sẵn — thứ khác để khối ép (F63).
 @layer core.reset {
   @media (prefers-reduced-motion: reduce) {
-    *:not([data-core-loop], [data-core-loop] *),
+    *:not([data-core-loop], [data-core-loop] *, [data-core-fade]),
     *:not([data-core-loop], [data-core-loop] *)::before,
     *:not([data-core-loop], [data-core-loop] *)::after {
       animation-duration: 0.01ms !important;
@@ -30,6 +38,19 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+// ================================================================== Đổi theme — ADR-0173 quyết định 7
+// `ThemeService` gắn `data-core-theme-switching` lên gốc đúng quãng đổi `data-core-color` rồi gỡ ở khung kế: trong quãng
+// đó mọi `transition` về `none`, để các control mang chuyển tiếp màu không đổi màu chậm hơn phần còn lại. Cùng lớp
+// `core.reset` với khối giảm chuyển động nên `!important` của lớp đầu thắng chuyển tiếp ở mọi lớp sau. Không đụng
+// `animation`: vòng lặp chỉ báo chờ không dính tới màu theme.
+@layer core.reset {
+  :root[data-core-theme-switching] *,
+  :root[data-core-theme-switching] *::before,
+  :root[data-core-theme-switching] *::after {
+    transition: none !important;
   }
 }
 

@@ -31,8 +31,8 @@ import { type InitialFocus, OverlayStackService } from './overlay-stack.service'
  * 2. `dirty`: hộp ở lại THẬT, phát `dismissAttempted`;
  * 3. còn lại: đóng, trả focus, phát `closed` đúng một lần.
  *
- * Nơi dùng đặt `open = false` thì hộp đóng, trả focus, KHÔNG phát `closed`. Chủ bị huỷ thì hộp gỡ ngay, kể
- * cả khi `dirty` hay đang ghi. Thân vào qua `<ng-content>`; chân qua phần tử mang `coreDialogFooter`; nút
+ * Nơi dùng đặt `open = false` thì hộp đóng — có chiều ra, không hỏi `dirty` (đã lưu rồi) —, trả focus, KHÔNG phát
+ * `closed`. Chủ bị huỷ thì hộp gỡ ngay, không chiều ra, kể cả khi `dirty` hay đang ghi. Thân vào qua `<ng-content>`; chân qua phần tử mang `coreDialogFooter`; nút
  * dạt trái mang `coreDialogStart`. Bề rộng chốt lúc mở.
  */
 @Component({
@@ -80,8 +80,8 @@ export class CoreDialogHost {
 
   private readonly noiDung = viewChild.required<TemplateRef<unknown>>('noiDung');
   private ref: DialogRef<unknown, unknown> | null = null;
-  /** Nơi dùng đặt `open = false` (hay chủ bị huỷ): việc đóng này không phải của người dùng. */
-  private dongBoiChu = false;
+  /** Hộp mà nơi dùng đã đóng (`open = false`, hay chủ bị huỷ): việc đóng đó không phải của người dùng, không phát `closed`. */
+  private readonly dongBoiChu = new WeakSet<object>();
   /** Đang thử đóng lại sau lượt render mà đường đóng của người dùng đã hoãn tới (`choPhepDong`). */
   private quyetSauRender = false;
 
@@ -93,11 +93,11 @@ export class CoreDialogHost {
     });
     effect(() => {
       const mo = this.open();
-      // Nơi dùng đặt `open = false` (lưu xong, Huỷ ở chân): hộp gỡ tức thì, không phát `closed`.
-      untracked(() => (mo ? this.mo() : this.dong()));
+      // Nơi dùng đặt `open = false` (lưu xong, Huỷ ở chân): hộp đóng có chiều ra, không phát `closed`.
+      untracked(() => (mo ? this.mo() : this.dong(true)));
     });
     // Chủ bị huỷ (đổi tuyến, Back): gỡ ngay, không để lại lớp phủ trên màn mới.
-    this.destroyRef.onDestroy(() => this.dong());
+    this.destroyRef.onDestroy(() => this.dong(false));
   }
 
   private mo(): void {
@@ -111,20 +111,20 @@ export class CoreDialogHost {
     this.ref = ref;
     this.datBan();
     ref.closed.subscribe(() => {
-      this.ref = null;
-      if (!this.dongBoiChu) this.closed.emit();
+      // Phát sau chiều ra (đóng bởi người dùng) nên so theo chính hộp này, không theo `this.ref` — nơi dùng có thể đã mở lại.
+      if (this.ref === ref) this.ref = null;
+      if (!this.dongBoiChu.has(ref)) this.closed.emit();
     });
   }
 
-  private dong(): void {
+  /** `chieuRa`: đóng có chiều ra (`open = false`); không thì gỡ ngay (chủ bị huỷ). Hộp coi như đã đóng về mặt logic ngay. */
+  private dong(chieuRa: boolean): void {
     const ref = this.ref;
     if (!ref) return;
-    this.dongBoiChu = true;
-    try {
-      this.stack.forceClose(ref);
-    } finally {
-      this.dongBoiChu = false;
-    }
+    this.dongBoiChu.add(ref);
+    this.ref = null;
+    if (chieuRa) this.stack.closeAnimated(ref);
+    else this.stack.forceClose(ref);
   }
 
   /**

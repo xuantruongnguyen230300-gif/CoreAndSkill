@@ -52,14 +52,50 @@ Khoá quyền của module nằm trong hai bảng của schema `core`, nhưng ch
 
 | Migration của module **được** | Migration của module **không được** |
 | --- | --- |
-| `INSERT … ON CONFLICT … DO NOTHING` vào `core.permission_resource` và `core.permission`, cho khoá mà module khai qua `IPermissionCatalogSource` | `UPDATE`, `DELETE`, `TRUNCATE` trên hai bảng đó; chạm bất kỳ bảng `core` nào khác; đổi cấu trúc schema `core` |
+| `INSERT … ON CONFLICT … DO NOTHING` vào `core.permission_resource` và `core.permission`, cho khoá mà module khai qua `IPermissionCatalogSource` | `UPDATE`, `TRUNCATE` trên bảng `core`; `DELETE` ngoài đúng ca ở hàng dưới; chạm bất kỳ bảng `core` nào khác; đổi cấu trúc schema `core` |
+| **Chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`:** `DELETE` dòng của **chính module** ở `core.menu_item`, `core.role_permission`, `core.permission`, `core.permission_resource` khi gỡ một màn đã bỏ — đoạn *Gỡ dòng của chính module* dưới đây | Xoá dòng của Core (`module_key` `NULL`) hay của module khác |
 
 | Ràng buộc | Vì sao |
 | --- | --- |
-| **Chỉ ghi thêm, bỏ qua khi đã có** | Migration của module không bao giờ sửa hay xoá dòng mà Core ghi, nên bản vá Core về sau không đè lên thứ module ghi — và ngược lại. Đó chính là ca hai chủ sở hữu mà §1.1 mô tả, thu hẹp về một thao tác không xung đột được |
+| **Chỉ ghi thêm, bỏ qua khi đã có** — trừ ca gỡ dòng của chính module | Migration của module không bao giờ sửa hay xoá dòng mà Core ghi, nên bản vá Core về sau không đè lên thứ module ghi — và ngược lại. Đó chính là ca hai chủ sở hữu mà §1.1 mô tả, thu hẹp về một thao tác không xung đột được. Ca gỡ chỉ xoá dòng chính module đã ghi, nên điều đó vẫn đúng |
 | Cùng năm điều kiện của phần seed ở §4.1 | Định danh cố định, không xoá tự động, không phụ thuộc dữ liệu có sẵn — áp như với khoá của Core |
 | Module mang **cổng đối chiếu hai chiều** của riêng nó — cổng B7 của Core **không** phủ khoá của module | Khoá có trong code module mà thiếu trong migration module thì deny-by-default trả 403 cho mọi người. Cổng B7 của Core quét đúng một assembly, `Core.Infrastructure`, nên nó không nhìn thấy nguồn khoá nào của module: đo bằng cách thêm một `IPermissionCatalogSource` ngoài assembly đó khai một khoá không có dòng seed — cổng xanh nguyên (2026-09-20). Chỗ trống này là luật **B9** ([`../RULES-BE.md`](../RULES-BE.md)) |
 | Script của module áp **sau** script của Core ([`script-runbook.md`](script-runbook.md) §3.3 bước 2) | Bảng đích phải có trước khi module ghi vào |
+
+**Gỡ dòng của chính module — chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`**
+([ADR-0168](../adr/0168-migration-cua-module-duoc-xoa-dong-cua-chinh-module-o-bon-bang-core-khi-go-man-da-bo-theo-id-co-dinh-kem-module-key-xoa-cung-chi-tren-nhanh-du-an.md)).
+Một màn của module bị bỏ theo quyết định đã ghi ở spec hay ADR thì một migration viết tay của chính
+module gỡ tài nguyên, khoá, mục menu và gán quyền của màn đó. Thiếu một điều kiện thì không được:
+
+1. Chỉ `DELETE`, xoá cứng, trên đúng bốn bảng ấy.
+2. Mỗi câu xoá mang hai vị từ, không `LIKE`, không câu con:
+
+   | Bảng | Vị từ |
+   | --- | --- |
+   | `core.permission_resource` | `id` cố định mà migration của chính module đã seed **và** `module_key = '<khoá module>'` |
+   | `core.permission` | `id` cố định mà migration của chính module đã seed **và** `resource_key` là khoá tài nguyên đang gỡ |
+   | `core.role_permission` | `permission_id` thuộc đúng tập id khoá đang gỡ |
+   | `core.menu_item` | `code` của mục **và** `module_key = '<khoá module>'` — id của mục sinh theo đơn vị, không cố định |
+
+3. Thứ tự `menu_item` → `role_permission` → `permission` → `permission_resource`: khoá ngoại
+   `RESTRICT` ở [`schema-core.md`](schema-core.md) §5.2, §6.1.
+4. Cùng lượt, khoá rời `IPermissionCatalogSource`, mục rời `ITenantSeedSource`. Migration seed cũ
+   và script của nó giữ nguyên. Cặp đối chiếu của luật **B9** là **tập ròng**: khoá các migration
+   của module ghi, trừ khoá các migration gỡ xoá.
+5. Comment của migration nêu quyết định bỏ màn, trỏ ADR-0168, và ghi câu xoá `core.menu_item`,
+   `core.role_permission` là ca *toàn hệ có chủ đích* của luật M6
+   ([`../wiki-core/be/17-multi-tenant.md`](../wiki-core/be/17-multi-tenant.md) §8).
+6. Nghiệm thu sau khi áp: đếm dòng còn lại theo khoá tài nguyên ở `core.permission_resource`,
+   `core.permission`, theo mã mục và `module_key` ở `core.menu_item` — cả ba ra 0. Id chép sai làm
+   câu xoá không trúng dòng nào mà không báo.
+7. `Down()` theo §6: chỉ dựng lại tài nguyên, khoá cho máy dev; mục menu, gán quyền không khôi phục.
+
+Ép: review — E6 chưa có cổng (hàng E6, [`../RULES-BE.md`](../RULES-BE.md)); ArchTest của M6 chỉ
+quét assembly Core. Có mã (đọc 2026-11-21):
+`src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/Persistence/Migrations/20261121153803_GoPhongHocVaChoPhepTrungTenMon.cs`,
+chuỗi `DELETE FROM core.menu_item WHERE code = 'trung-tam-rooms' AND module_key = 'trung-tam';` —
+viết trước điều kiện 2: câu xoá `core.permission_resource`, `core.permission` chỉ theo id. Giữ
+nguyên vì đã áp — ADR-0168 quyết định 6.
 
 Hai đường khác cho khoá của module đều đã bị chặn: migration của **Core** ghi khoá của module là Core
 biết module tồn tại (luật A3); tiến trình ứng dụng tự ghi danh mục là hướng đã khoá — §4.1.
@@ -202,7 +238,9 @@ tự nghĩ ra là một cột không có gì đối chiếu, và test B7 sẽ kh
 2. **Định danh cố định** — cùng một khoá mang cùng một `id` ở mọi môi trường, không sinh ngẫu
    nhiên lúc chạy.
 3. **Không xoá tự động.** Khoá bỏ khỏi code không kéo theo `DELETE` trong migration: dòng phân
-   quyền trỏ tới nó sẽ thành rác âm thầm. Bỏ một khoá là một bước có chủ đích.
+   quyền trỏ tới nó sẽ thành rác âm thầm. Bỏ một khoá là một bước có chủ đích — với khoá của
+   module, chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`: migration gỡ ở §1, đoạn *Gỡ
+   dòng của chính module*.
 4. **Không phụ thuộc dữ liệu có sẵn.** Một câu `UPDATE … WHERE role_id = (SELECT … WHERE name =
    'Admin')` sẽ **im lặng không làm gì** trên database chưa có vai trò đó — và không ai biết.
 5. **Đo được bằng mắt sau khi chạy.** Câu nghiệm thu `core.permission` ở
@@ -222,7 +260,8 @@ trên chúng — luật **M13**, bảng quyền ở [`script-runbook.md`](script
 **Khoá của module** khai qua cùng seam, và vào database bằng migration của **chính module** — ngoại lệ
 có tên của luật E6 ở §1, cùng năm điều kiện trên. **Cổng** B7 thì không dùng chung được: cổng của Core
 chỉ quét assembly `Core.Infrastructure`, nên module phải mang cổng đối chiếu của riêng nó (luật **B9**,
-[`../RULES-BE.md`](../RULES-BE.md)).
+[`../RULES-BE.md`](../RULES-BE.md)). Gỡ khoá của module — chỉ trên nhánh dự án: §1, đoạn *Gỡ dòng
+của chính module*.
 
 **Không bao giờ nằm trong migration:**
 
@@ -232,6 +271,8 @@ chỉ quét assembly `Core.Infrastructure`, nên module phải mang cổng đố
 | Dữ liệu của một đơn vị — vai trò mặc định, ánh xạ vai trò → quyền, menu | Mang `tenant_id`, sinh ra cùng đơn vị: service tạo đơn vị ghi — [`../adr/0023-dich-vu-tao-don-vi-dung-chung.md`](../adr/0023-dich-vu-tao-don-vi-dung-chung.md) |
 
 **Ngoại lệ có tên — chỉ một migration:** migration dịch khoá quyền của [ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 9 ghi `core.role_permission`, `core.menu_item` của mọi đơn vị. Nó không sinh dữ liệu cho đơn vị nào — việc đó vẫn của service tạo đơn vị —, chỉ dịch dòng đang có theo mã quyền, mã mục, giữ `tenant_id` của từng dòng; điều kiện 4 giữ. Với luật M6 đó là ca *backfill toàn hệ có chủ đích* ([`../wiki-core/be/17-multi-tenant.md`](../wiki-core/be/17-multi-tenant.md) §8). Migration khác ghi dữ liệu đơn vị cần quyết định riêng. Có mã (đọc 2026-11-18): `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/Migrations/20261118033500_DichQuyenSangManHinhVaThaoTac.cs`, chuỗi `NGOẠI LỆ CÓ TÊN`.
+
+**Chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`, quyết định riêng thứ hai:** migration gỡ của module xoá `core.role_permission`, `core.menu_item` của chính module trên mọi đơn vị — [ADR-0168](../adr/0168-migration-cua-module-duoc-xoa-dong-cua-chinh-module-o-bon-bang-core-khi-go-man-da-bo-theo-id-co-dinh-kem-module-key-xoa-cung-chi-tren-nhanh-du-an.md), điều kiện ở §1, đoạn *Gỡ dòng của chính module*. Nó không sinh dữ liệu cho đơn vị nào.
 
 ### 4.2 Backfill lớn KHÔNG nằm trong migration — bốn lý do
 

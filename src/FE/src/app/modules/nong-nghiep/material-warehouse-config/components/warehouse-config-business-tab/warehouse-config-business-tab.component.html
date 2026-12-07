@@ -1,0 +1,105 @@
+@let s = store();
+@let c = s.form.controls;
+<div [formGroup]="s.form">
+    <div class="warehouse-config__stack">
+      <core-card [title]="'nongNghiep.materialWarehouseConfig.business.fiscalYear' | translate">
+        <p class="warehouse-config__hint">
+          {{ 'nongNghiep.materialWarehouseConfig.hint.fiscalYear' | translate }}
+        </p>
+        <core-grid gap="lg">
+          <core-form-field
+            [coreSpan]="half"
+            [label]="'nongNghiep.materialWarehouseConfig.field.fiscalDay' | translate"
+          >
+            <select coreInput id="warehouse-config-fiscal-day" formControlName="fiscalYearStartDay">
+              @for (d of days; track d) {
+                <option [value]="d">{{ d }}</option>
+              }
+            </select>
+          </core-form-field>
+          <core-form-field
+            [coreSpan]="half"
+            [label]="'nongNghiep.materialWarehouseConfig.field.fiscalMonth' | translate"
+          >
+            <select coreInput id="warehouse-config-fiscal-month" formControlName="fiscalYearStartMonth">
+              @for (m of months; track m) {
+                <option [value]="m">{{ m }}</option>
+              }
+            </select>
+          </core-form-field>
+        </core-grid>
+      </core-card>
+
+      <core-card [title]="'nongNghiep.materialWarehouseConfig.business.stock' | translate">
+        <core-checkbox
+          [label]="'nongNghiep.materialWarehouseConfig.switch.allowNegative' | translate"
+          [hint]="'nongNghiep.materialWarehouseConfig.hint.negative' | translate"
+          formControlName="allowNegativeStock"
+        />
+      </core-card>
+
+      <core-card [title]="'nongNghiep.materialWarehouseConfig.business.season' | translate">
+        <div class="warehouse-config__stack">
+          <core-checkbox
+            [label]="'nongNghiep.materialWarehouseConfig.switch.trackSeason' | translate"
+            [hint]="
+              lockedHint('trackBySeason')
+                ? ('nongNghiep.materialWarehouseConfig.hint.locked' | translate)
+                : undefined
+            "
+            formControlName="trackBySeason"
+          />
+          <core-checkbox
+            [label]="'nongNghiep.materialWarehouseConfig.switch.allowNegativeSeason' | translate"
+            [hint]="
+              !c.trackBySeason.value
+                ? ('nongNghiep.materialWarehouseConfig.hint.needsParent' | translate)
+                : undefined
+            "
+            formControlName="allowNegativeBySeason"
+          />
+        </div>
+      </core-card>
+
+      <core-card [title]="'nongNghiep.materialWarehouseConfig.business.lot' | translate">
+        <div class="warehouse-config__stack">
+          <core-checkbox
+            [label]="'nongNghiep.materialWarehouseConfig.switch.trackLot' | translate"
+            [hint]="
+              lockedHint('trackByLot')
+                ? ('nongNghiep.materialWarehouseConfig.hint.locked' | translate)
+                : undefined
+            "
+            formControlName="trackByLot"
+          />
+          <core-checkbox
+            [label]="'nongNghiep.materialWarehouseConfig.switch.trackExpiry' | translate"
+            formControlName="trackExpiry"
+          />
+          @if (c.trackExpiry.value) {
+            <core-form-field
+              required
+              [label]="'nongNghiep.materialWarehouseConfig.field.expiryWarnDays' | translate"
+              [error]="s.errorOf(c.expiryWarningDays)"
+            >
+              <input
+                coreInput
+                inputmode="numeric"
+                id="warehouse-config-expiry-days"
+                formControlName="expiryWarningDays"
+              />
+            </core-form-field>
+          }
+          <core-checkbox
+            [label]="'nongNghiep.materialWarehouseConfig.switch.allowNegativeLot' | translate"
+            [hint]="
+              !c.trackByLot.value
+                ? ('nongNghiep.materialWarehouseConfig.hint.needsParent' | translate)
+                : undefined
+            "
+            formControlName="allowNegativeByLot"
+          />
+        </div>
+      </core-card>
+    </div>
+</div>

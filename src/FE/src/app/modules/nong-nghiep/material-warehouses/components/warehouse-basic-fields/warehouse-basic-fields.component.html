@@ -1,0 +1,149 @@
+@let s = store();
+<core-grid gap="lg" [formGroup]="s.form">
+  @if (s.codeReadonly()) {
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="s.k('form.field.code') | translate"
+    >
+      <input
+        coreInput
+        readonly
+        tabindex="-1"
+        [id]="ids.code"
+        [value]="
+          s.isEdit()
+            ? s.codeText()
+            : ('nongNghiep.chung.chungTu.soPhieu.tuSinh' | translate)
+        "
+      />
+    </core-form-field>
+  } @else {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="s.k('form.field.code') | translate"
+      [error]="s.errors().code"
+    >
+      <input
+        coreInput
+        autocomplete="off"
+        [id]="ids.code"
+        [attr.maxlength]="s.max.code"
+        formControlName="code"
+      />
+    </core-form-field>
+  }
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="s.k('form.field.name') | translate"
+    [error]="s.errors().name"
+  >
+    <input
+      coreInput
+      autocomplete="off"
+      [id]="ids.name"
+      [attr.maxlength]="s.max.name"
+      formControlName="name"
+    />
+  </core-form-field>
+  <core-form-field
+    readonly
+    [coreSpan]="half"
+    [label]="s.k('form.field.type') | translate"
+  >
+    <input
+      coreInput
+      readonly
+      tabindex="-1"
+      id="warehouse-form-type"
+      [value]="
+        (s.physical()
+          ? 'nongNghiep.materialWarehouseConfig.type.physical'
+          : 'nongNghiep.materialWarehouseConfig.type.virtual'
+        ) | translate
+      "
+    />
+  </core-form-field>
+  @if (s.showGroup()) {
+    <core-form-field
+      [coreSpan]="half"
+      [label]="s.k('form.field.group') | translate"
+      [hint]="s.groupLocked() ? (s.k('form.groupLocked') | translate) : undefined"
+      [error]="s.errors().productionGroupId"
+    >
+      <core-combobox
+        [id]="ids.group"
+        searchMode="local"
+        clearable
+        formControlName="productionGroupId"
+        [options]="s.groupOptions()"
+        [disabled]="s.groupLocked()"
+      />
+    </core-form-field>
+  }
+  <core-form-field
+    [required]="s.physical()"
+    [coreSpan]="half"
+    [label]="s.k('form.field.manager') | translate"
+    [error]="s.errors().responsibleUserId"
+  >
+    <core-combobox
+      [id]="ids.manager"
+      searchMode="server"
+      clearable
+      formControlName="responsibleUserId"
+      [options]="s.userOptions()"
+      (query)="s.searchUsers($event)"
+    />
+  </core-form-field>
+  <core-form-field
+    [required]="s.physical()"
+    [coreSpan]="half"
+    [label]="s.k('form.field.area') | translate"
+    [error]="s.errors().area"
+  >
+    <input
+      coreInput
+      inputmode="decimal"
+      autocomplete="off"
+      [id]="ids.area"
+      formControlName="area"
+    />
+  </core-form-field>
+  <core-form-field
+    [required]="s.physical()"
+    [coreSpan]="half"
+    [label]="s.k('form.field.capacity') | translate"
+    [hint]="s.k('form.hint.capacity') | translate"
+    [error]="s.errors().capacity"
+  >
+    <input
+      coreInput
+      inputmode="decimal"
+      autocomplete="off"
+      [id]="ids.capacity"
+      formControlName="capacity"
+    />
+  </core-form-field>
+  <core-form-field
+    counter
+    coreSpan="full"
+    [label]="s.k('form.field.description') | translate"
+    [error]="s.errors().description"
+  >
+    <textarea
+      coreInput
+      rows="3"
+      [id]="ids.description"
+      [attr.maxlength]="s.max.description"
+      formControlName="description"
+    ></textarea>
+  </core-form-field>
+  <core-checkbox
+    coreSpan="full"
+    [label]="'nongNghiep.chung.trangThai.active' | translate"
+    formControlName="isActive"
+  />
+</core-grid>

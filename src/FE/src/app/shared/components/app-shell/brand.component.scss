@@ -28,6 +28,13 @@
     line-height: 1;
   }
 
+  // Dải icon: ô logo thu nhỏ để nằm gọn trong cột tối cùng nút ☰ (AppShell.md `Cần chốt` 10, người dùng chốt 2026-11-23).
+  :host([data-compact]) .core-brand__mark {
+    inline-size: tp.$brand-mark-size-rail;
+    block-size: tp.$brand-mark-size-rail;
+    font-size: var(--core-typography-caption-sm-size);
+  }
+
   // Có ảnh: ô không tô nền — ảnh tự mang hình của nó.
   :host([data-logo]) .core-brand__mark {
     background: transparent;
@@ -74,6 +81,15 @@
     @include s.duoi-man-hinh(s.$bp-sm) {
       display: none;
     }
+  }
+
+  // Trên cột thanh bên tối (từ 600px, có khung): tên và dòng phụ đọc token của cột (AppShell.md mục *Nền của khung*, phần 2).
+  :host([data-tren-cot]) .core-brand__name {
+    color: tp.$brand-text-on-sidebar;
+  }
+
+  :host([data-tren-cot]) .core-brand__subtitle {
+    color: tp.$brand-subtitle-text-on-sidebar;
   }
 
   // Dải ở dạng dải icon: chỉ còn ô logo. Chữ ẩn thị giác (không `display: none`) để liên kết bọc còn tên truy cập.

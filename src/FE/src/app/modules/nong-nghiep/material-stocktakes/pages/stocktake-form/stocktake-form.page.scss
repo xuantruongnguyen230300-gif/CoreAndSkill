@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.stocktake-form__body {
+  position: relative;
+}
+
+.stocktake-form__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--core-space-gap-lg);
+  margin-block-end: var(--core-space-gap-lg);
+}
+
+.stocktake-form__search {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.stocktake-form__empty,
+.stocktake-form__footer-text {
+  margin: var(--core-space-gap-md) 0 0;
+  color: var(--core-color-text-subtle);
+}
+
+.stocktake-form__error {
+  margin: 0 0 var(--core-space-gap-md);
+  color: var(--core-color-text-danger);
+}
+
+.stocktake-form__row-error {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-xs);
+  margin-block-start: var(--core-space-gap-xs);
+  color: var(--core-color-text-danger);
+}

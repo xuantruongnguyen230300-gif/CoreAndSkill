@@ -3,7 +3,11 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-button {
+  // Một `:is()` thay danh sách selector: Sass nhân danh sách ra từng luật lồng (`&[…]`, `&:hover`…), nên gọn một lần ở đây
+  // cắt gần hết dung lượng stylesheet (trần `anyComponentStyle`, F14). Chủ thể là lớp `core-button` mà host binding của
+  // `CoreButton` đặt trên mọi `button`, `a` mang `coreButton`, `coreIconButton` — ngắn hơn bốn selector thuộc tính, cùng độ đặc
+  // hiệu (0,1,1) như `button[coreButton]`.
+  :is(button, a).core-button {
     --_bg: #{tp.$secondary-bg};
     --_bg-hover: #{tp.$secondary-bg-hover};
     --_text: #{tp.$secondary-text};
@@ -36,154 +40,223 @@
     vertical-align: middle;
     cursor: pointer;
     user-select: none;
-    // Rê chuột đổi nền tức thì: chỉ nhấn (scale, opacity) có chuyển tiếp — DESIGN.md §7.
-    transition-property: transform, opacity;
-    transition-duration: var(--core-motion-duration-fast);
-    transition-timing-function: var(--core-motion-ease-standard);
-  }
+    // Vai rê nút (DESIGN.md §7, LW15; ADR-0173): `transform` nổi lên rồi nảy về theo đường cong nảy; nền, chữ, viền đổi
+    // theo đường cong chuẩn; nhấn thu bằng `opacity` và `transform` nhanh (khối `:active` đè danh sách này). Không
+    // `transition: all`. `--_lift`, `--_glow`: độ nổi và độ hiện của bóng khi rê — nút trong khung ô nhập về 0.
+    --_lift: var(--core-motion-distance-button-hover);
+    --_glow: 1;
+    // Thời lượng đổi nền, chữ, viền khi rê, nhấn — nút trong hàng lưới về tức thì.
+    --_mau: var(--core-motion-duration-button-hover);
+    transition:
+      transform var(--core-motion-duration-button-hover) var(--core-motion-ease-button-hover),
+      opacity var(--core-motion-duration-fast) var(--core-motion-ease-standard),
+      background-color var(--_mau) var(--core-motion-ease-standard),
+      color var(--_mau) var(--core-motion-ease-standard),
+      border-color var(--_mau) var(--core-motion-ease-standard);
 
-  .core-button[data-variant='primary'] {
-    --_bg: #{tp.$primary-bg};
-    --_bg-hover: #{tp.$primary-bg-hover};
-    --_text: #{tp.$primary-text};
-    --_border: #{tp.$primary-border};
-  }
-
-  // Trong lớp nổi: nền xám của nút `secondary` và nền rê của `ghost` lên bậc `-raised`. Mọi lớp nổi đi qua CDK nên là
-  // con của `.cdk-overlay-container`; nút không cần biết hộp nào bao nó và cha không ghi token của nút (ADR-0133).
-  // Biến thể `primary`, `danger` khai bên dưới/trên với độ đặc hiệu cao hơn nên không bị ảnh hưởng.
-  :where(.cdk-overlay-container) .core-button {
-    --_bg: #{tp.$secondary-bg-raised};
-    --_bg-hover: #{tp.$secondary-bg-hover-raised};
-  }
-
-  .core-button[data-variant='ghost'] {
-    --_bg: #{tp.$ghost-bg};
-    --_bg-hover: #{tp.$ghost-bg-hover};
-    --_text: #{tp.$ghost-text};
-    --_text-hover: var(--core-color-text-default);
-    --_border: #{tp.$ghost-border};
-  }
-
-  :where(.cdk-overlay-container) .core-button[data-variant='ghost'] {
-    --_bg: #{tp.$ghost-bg};
-    --_bg-hover: #{tp.$ghost-bg-hover-raised};
-  }
-
-  .core-button[data-variant='danger'] {
-    --_bg: #{tp.$danger-bg};
-    --_bg-hover: #{tp.$danger-bg-hover};
-    --_text: #{tp.$danger-text};
-    --_border: #{tp.$danger-border};
-  }
-
-  .core-button[data-size='sm'] {
-    --_height: #{tp.$height-sm};
-    --_padding: #{tp.$padding-inline-sm};
-    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  // Nút bật/tắt đang bật (secondary, ghost): nền chọn kèm viền, không chỉ khác ở màu (WCAG 1.4.1). Viền luôn có chỗ
-  // (trong suốt khi tắt) nên bật/tắt không đổi cỡ.
-  .core-button[data-pressed]:is([data-variant='secondary'], [data-variant='ghost']) {
-    --_bg: #{tp.$pressed-bg};
-    --_bg-hover: #{tp.$pressed-bg};
-    --_text: #{tp.$pressed-text};
-    --_text-hover: var(--_text);
-    --_border: #{tp.$pressed-border};
-  }
-
-  :where(.cdk-overlay-container)
-    .core-button[data-pressed]:is([data-variant='secondary'], [data-variant='ghost']) {
-    --_bg: #{tp.$pressed-bg-raised};
-    --_bg-hover: #{tp.$pressed-bg-raised};
-  }
-
-  // Nút chỉ có icon: vuông, bề rộng bằng chiều cao.
-  .core-button[data-icon-only] {
-    inline-size: var(--_height);
-    padding-inline: 0;
-  }
-
-  @media (hover: hover) {
-    .core-button:hover:not([aria-disabled='true']) {
-      background-color: var(--_bg-hover);
-      color: var(--_text-hover);
+    // Lớp giả mang bóng rê: bóng hiện, ẩn chỉ bằng `opacity` (không chuyển tiếp `box-shadow`, ADR-0146 quyết định 8).
+    // Bóng ngoài chỉ vẽ ngoài mép hộp nên lớp giả phủ đúng hộp nút không che nhãn, không cần `z-index`.
+    &::before {
+      position: absolute;
+      inset: calc(-1 * var(--core-border-width-default));
+      border-radius: inherit;
+      box-shadow: var(--core-elevation-button-hover);
+      content: '';
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--core-motion-duration-button-hover) var(--core-motion-ease-standard);
     }
-  }
 
-  .core-button:active:not([aria-disabled='true']) {
-    transform: scale(var(--core-motion-scale-pressed));
-    opacity: var(--core-opacity-pressed);
-  }
+    &[data-variant='primary'] {
+      --_bg: #{tp.$primary-bg};
+      --_bg-hover: #{tp.$primary-bg-hover};
+      --_text: #{tp.$primary-text};
+      --_border: #{tp.$primary-border};
+    }
 
-  // Vòng focus là bóng quanh nút, không outline.
-  .core-button:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
+    // Trong lớp nổi: nền xám của nút `secondary` và nền rê của `ghost` lên bậc `-raised`. Mọi lớp nổi đi qua CDK nên là
+    // con của `.cdk-overlay-container`; nút không cần biết hộp nào bao nó và cha không ghi token của nút (ADR-0133).
+    // Biến thể `primary`, `danger` khai bên dưới/trên với độ đặc hiệu cao hơn nên không bị ảnh hưởng.
+    :where(.cdk-overlay-container) & {
+      --_bg: #{tp.$secondary-bg-raised};
+      --_bg-hover: #{tp.$secondary-bg-hover-raised};
+    }
 
-  // Vô hiệu giữ focus (aria-disabled): cả nút mờ, con trỏ cấm.
-  .core-button[aria-disabled='true'] {
-    opacity: var(--core-opacity-disabled);
-    cursor: not-allowed;
-  }
+    &[data-variant='ghost'] {
+      --_bg: #{tp.$ghost-bg};
+      --_bg-hover: #{tp.$ghost-bg-hover};
+      --_text: #{tp.$ghost-text};
+      --_text-hover: var(--core-color-text-default);
+      --_border: #{tp.$ghost-border};
+    }
 
-  .core-button[data-loading] {
-    opacity: var(--core-opacity-loading);
-    cursor: progress;
-  }
+    :where(.cdk-overlay-container) &[data-variant='ghost'] {
+      --_bg: #{tp.$ghost-bg};
+      --_bg-hover: #{tp.$ghost-bg-hover-raised};
+    }
 
-  .core-button__content {
-    display: inline-flex;
-    align-items: center;
-    gap: inherit;
-  }
+    &[data-variant='danger'] {
+      --_bg: #{tp.$danger-bg};
+      --_bg-hover: #{tp.$danger-bg-hover};
+      --_text: #{tp.$danger-text};
+      --_border: #{tp.$danger-border};
+    }
 
-  // Nhãn còn trong cây truy cập và trong luồng (giữ bề rộng); chỉ ẩn thị giác khi tải.
-  .core-button[data-loading] .core-button__content {
-    opacity: 0;
-  }
+    &[data-size='sm'] {
+      --_height: #{tp.$height-sm};
+      --_padding: #{tp.$padding-inline-sm};
+      font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
 
-  .core-button svg {
-    flex: none;
-    inline-size: tp.$icon-size;
-    block-size: tp.$icon-size;
-  }
+    // Nút bật/tắt đang bật (secondary, ghost): nền chọn kèm viền, không chỉ khác ở màu (WCAG 1.4.1). Viền luôn có chỗ
+    // (trong suốt khi tắt) nên bật/tắt không đổi cỡ.
+    &[data-pressed]:is([data-variant='secondary'], [data-variant='ghost']) {
+      --_bg: #{tp.$pressed-bg};
+      --_bg-hover: #{tp.$pressed-bg};
+      --_text: #{tp.$pressed-text};
+      --_text-hover: var(--_text);
+      --_border: #{tp.$pressed-border};
+    }
 
-  .core-button__spinner {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    inline-size: tp.$icon-size;
-    block-size: tp.$icon-size;
-    border: tp.$spinner-width solid currentcolor;
-    border-inline-end-color: transparent;
-    border-radius: tp.$spinner-radius;
-    // Vòng quay chậm lại (không dừng) khi giảm chuyển động: `--core-motion-duration-loop` đổi theo (DESIGN.md §7).
-    animation: core-button-spin var(--core-motion-duration-loop) var(--core-motion-ease-linear)
-      infinite;
+    :where(.cdk-overlay-container)
+      &[data-pressed]:is([data-variant='secondary'], [data-variant='ghost']) {
+      --_bg: #{tp.$pressed-bg-raised};
+      --_bg-hover: #{tp.$pressed-bg-raised};
+    }
+
+    // Nút chỉ có icon: vuông, bề rộng bằng chiều cao.
+    &[data-icon-only] {
+      inline-size: var(--_height);
+      padding-inline: 0;
+    }
+
+    // Nút nằm trong khung ô nhập — nút lịch của DatePicker, nút hiện mật khẩu — không nổi, không bóng, chỉ đổi màu: nó
+    // nổi lên khỏi khung thì thành hai lớp chồng nhau (người dùng chốt 2026-11-26). Khung ô là `core-form-field__control`;
+    // ô ngày đứng riêng mang `core-date-picker` — cả hai cùng khai ở `form-field-khung`.
+    :where(.core-form-field__control, .core-date-picker) & {
+      --_lift: 0px;
+      --_glow: 0;
+    }
+
+    // Nút trong hàng của `core-data-grid`: rê chỉ đổi màu, tức thì — không nổi, không bóng, không chuyển tiếp màu. Cuộn
+    // lưới khi con trỏ đứng trên cột hành động làm rơi khung nếu mỗi nút trong ô đổi trạng thái rê có chuyển động (đo trên
+    // màn thật, người dùng chốt 2026-11-26). Nhấn vẫn lún như nút thường.
+    :where(core-data-grid) & {
+      --_lift: 0px;
+      --_glow: 0;
+      --_mau: var(--core-motion-duration-instant);
+
+      // Không chuyển tiếp `transform` lúc rê: bước `none` → `translateY(0)` không xê dịch điểm ảnh nào nhưng vẫn dựng hoạt
+      // cảnh compositor cho từng nút khi rê qua cột hành động. Khối `:active` có danh sách riêng nên nhấn vẫn thu nhỏ.
+      transition:
+        opacity var(--core-motion-duration-fast) var(--core-motion-ease-standard),
+        background-color var(--_mau) var(--core-motion-ease-standard),
+        color var(--_mau) var(--core-motion-ease-standard),
+        border-color var(--_mau) var(--core-motion-ease-standard);
+    }
+
+    @media (hover: hover) {
+      &:hover:not([aria-disabled='true']) {
+        background-color: var(--_bg-hover);
+        color: var(--_text-hover);
+        transform: translateY(calc(-1 * var(--_lift)));
+      }
+
+      &:hover:not([aria-disabled='true'])::before {
+        opacity: var(--_glow);
+      }
+    }
+
+    // Nhấn: thu nhanh, không nổi, không bóng; nhả thì quay về khối trên với đường cong nảy của vai rê nút.
+    &:active:not([aria-disabled='true']) {
+      transform: scale(var(--core-motion-scale-pressed));
+      opacity: var(--core-opacity-pressed);
+      transition:
+        transform var(--core-motion-duration-fast) var(--core-motion-ease-standard),
+        opacity var(--core-motion-duration-fast) var(--core-motion-ease-standard),
+        background-color var(--_mau) var(--core-motion-ease-standard),
+        color var(--_mau) var(--core-motion-ease-standard),
+        border-color var(--_mau) var(--core-motion-ease-standard);
+    }
+
+    &:active:not([aria-disabled='true'])::before {
+      opacity: 0;
+    }
+
+    // Vòng focus là bóng quanh nút, không outline.
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+    }
+
+    // Vô hiệu giữ focus (aria-disabled): cả nút mờ, con trỏ cấm.
+    &[aria-disabled='true'] {
+      opacity: var(--core-opacity-disabled);
+      cursor: not-allowed;
+    }
+
+    &[data-loading] {
+      opacity: var(--core-opacity-loading);
+      cursor: progress;
+    }
+
+    .core-button__content {
+      display: inline-flex;
+      align-items: center;
+      gap: inherit;
+    }
+
+    // Nhãn còn trong cây truy cập và trong luồng (giữ bề rộng); chỉ ẩn thị giác khi tải.
+    &[data-loading] .core-button__content {
+      opacity: 0;
+    }
+
+    // Nút chỉ-icon không có `.core-button__content` (xem `button.ts`): icon là con trực tiếp, ẩn y hệt — còn trong
+    // luồng và trong cây truy cập, chỉ mờ đi.
+    &[data-loading][data-icon-only] > :not(.core-button__spinner) {
+      opacity: 0;
+    }
+
+    & svg {
+      flex: none;
+      inline-size: tp.$icon-size;
+      block-size: tp.$icon-size;
+    }
+
+    .core-button__spinner {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      inline-size: tp.$icon-size;
+      block-size: tp.$icon-size;
+      border: tp.$spinner-width solid currentcolor;
+      border-inline-end-color: transparent;
+      border-radius: tp.$spinner-radius;
+      // Vòng quay chậm lại (không dừng) khi giảm chuyển động: `--core-motion-duration-loop` đổi theo (DESIGN.md §7).
+      animation: core-button-spin var(--core-motion-duration-loop) var(--core-motion-ease-linear)
+        infinite;
+    }
+
+    @media (forced-colors: active) {
+      & {
+        border-color: ButtonText;
+      }
+
+      &:focus-visible {
+        outline: var(--core-focus-ring-width) solid Highlight;
+      }
+
+      &[aria-disabled='true'] {
+        color: GrayText;
+        border-color: GrayText;
+      }
+    }
   }
 
   @keyframes core-button-spin {
     to {
       transform: rotate(1turn);
-    }
-  }
-
-  @media (forced-colors: active) {
-    .core-button {
-      border-color: ButtonText;
-    }
-
-    .core-button:focus-visible {
-      outline: var(--core-focus-ring-width) solid Highlight;
-    }
-
-    .core-button[aria-disabled='true'] {
-      color: GrayText;
-      border-color: GrayText;
     }
   }
 }

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>CoreAndSkill.Modules.TrungTam.Endpoints</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- ADR-0167 quyết định 2: Endpoints → Application, Infrastructure, Core.Web. Infrastructure chỉ để ĐĂNG KÝ trong
+       AddTrungTamModule(); controller không dùng kiểu nào của Infrastructure. -->
+  <ItemGroup>
+    <ProjectReference Include="..\CoreAndSkill.Modules.TrungTam.Application\CoreAndSkill.Modules.TrungTam.Application.csproj" />
+    <ProjectReference Include="..\CoreAndSkill.Modules.TrungTam.Infrastructure\CoreAndSkill.Modules.TrungTam.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Core\CoreAndSkill.Core.Web\CoreAndSkill.Core.Web.csproj" />
+  </ItemGroup>
+
+</Project>

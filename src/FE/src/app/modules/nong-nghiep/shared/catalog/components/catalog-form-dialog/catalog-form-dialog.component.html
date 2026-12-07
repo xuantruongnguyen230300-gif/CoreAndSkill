@@ -1,0 +1,81 @@
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discardConfirmed.emit()"
+  (cancelled)="discardCancelled.emit()"
+/>
+
+<core-dialog
+  [open]="open()"
+  [size]="size()"
+  [title]="title()"
+  initialFocus="first-field"
+  [dirty]="dirty()"
+  [loading]="saving()"
+  [loadingBlocksClose]="saving()"
+  (closed)="closed.emit()"
+  (dismissAttempted)="dismissAttempted.emit()"
+>
+  <div class="catalog-form-dialog__error" coreLiveRegion="assertive">
+    @if (error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form
+    #formEl
+    id="catalog-form"
+    [formGroup]="form()"
+    (ngSubmit)="submitted.emit(false)"
+    novalidate
+  >
+    @for (section of sections(); track section.id) {
+      <app-catalog-form-fields
+        [section]="section"
+        [mode]="mode()"
+        [form]="form()"
+        [errorOf]="errorOf()"
+        [options]="options()"
+        [rowOptions]="rowOptions()"
+        [files]="files()"
+        [derived]="derived()"
+        idPrefix="catalog-form"
+        (rowAdded)="rowAdded.emit($event)"
+        (rowRemoved)="rowRemoved.emit($event)"
+        (filesChanged)="filesChanged.emit($event)"
+      />
+    }
+  </form>
+  <span class="core-visually-hidden" role="status" aria-live="polite">{{ announcement() }}</span>
+
+  <!-- Chân dồn phải, nút chính ngoài cùng phải: [Huỷ] [Lưu và tạo mới] (chỉ hộp Thêm) [Lưu] (K3). -->
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" [disabled]="saving()" (click)="cancelled.emit()">
+      {{ 'chung.huy' | translate }}
+    </button>
+    @if (mode() === 'create') {
+      <button
+        coreButton
+        type="button"
+        [disabled]="saving() || stale()"
+        (click)="submitted.emit(true)"
+      >
+        {{ 'nongNghiep.chung.hanhDong.luuVaTaoMoi' | translate }}
+      </button>
+    }
+    <button
+      coreButton
+      variant="primary"
+      type="submit"
+      form="catalog-form"
+      [loading]="saving()"
+      [disabled]="stale()"
+    >
+      {{ 'chung.luu' | translate }}
+    </button>
+  </ng-container>
+</core-dialog>

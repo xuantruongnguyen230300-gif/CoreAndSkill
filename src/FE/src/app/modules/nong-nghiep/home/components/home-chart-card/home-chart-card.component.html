@@ -1,0 +1,21 @@
+@let b = block();
+<core-card
+  [title]="b.title"
+  [subtitle]="b.subtitle"
+  [headingLevel]="2"
+  [state]="state()"
+  [emptyText]="b.emptyText"
+>
+  @if (!b.empty) {
+    <core-chart
+      [label]="b.label"
+      [summary]="b.summary"
+      [categories]="b.categories"
+      [series]="b.series"
+      [legend]="b.legend"
+      [valueFormat]="b.valueFormat"
+      [axisFormat]="b.axisFormat"
+      [legendValues]="b.legendValues"
+    />
+  }
+</core-card>

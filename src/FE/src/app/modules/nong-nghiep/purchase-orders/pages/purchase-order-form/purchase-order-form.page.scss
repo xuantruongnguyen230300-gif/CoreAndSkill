@@ -1,0 +1,10 @@
+// Trang form cuộn theo nội dung của `main`; thanh chân dính đáy do `ObjectPage` lo (spec màn 68, mục *Trang form*).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.po-form__body {
+  position: relative;
+}

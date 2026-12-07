@@ -10,6 +10,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
+import { choChuyenDongXong } from '../../../../../shared/components/chuyen-dong.testing';
 import { DialogHarness } from '../../../../../shared/components/dialog/dialog.harness';
 import {
   KhoiPhucForm,
@@ -163,6 +164,8 @@ describe('HopQuanTriDonViComponent — hai hộp thoại: "Tạo quản trị m�
         await dung('tao-quan-tri');
         await dong(await harness());
         await nhip();
+        // `closed` phát SAU chiều ra của hộp.
+        await choChuyenDongXong();
         expect(soLanDong, `cách đóng thứ ${i + 1}`).toBe(1);
         expect(soLanHoi, `cách đóng thứ ${i + 1} không hỏi`).toBe(0);
       }

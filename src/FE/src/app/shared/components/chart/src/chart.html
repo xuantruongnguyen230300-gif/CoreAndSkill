@@ -1,0 +1,159 @@
+<span class="core-chart__label core-visually-hidden" [id]="labelId">{{ label() }}</span>
+@if (summary() !== null) {
+  <span class="core-chart__summary core-visually-hidden" [id]="summaryId">{{ summary() }}</span>
+}
+
+<div class="core-chart__plot">
+  <!-- Canvas: đồ hoạ thuần, không có phần tử con để trình đọc bám vào — aria-hidden; chú thích nổi của thư viện nằm trong đây. -->
+  <div
+    #canvas
+    class="core-chart__canvas"
+    data-core-fade
+    aria-hidden="true"
+    [attr.data-ready]="drawn() || null"
+    [attr.data-hidden]="state() !== 'ready' || null"
+  ></div>
+  <div class="core-chart__center" [attr.data-hidden]="state() !== 'ready' || null">
+    <ng-content select="[coreChartCenter]" />
+  </div>
+  @switch (state()) {
+    @case ('loading') {
+      @if (showSkeleton()) {
+        <core-skeleton variant="block" class="core-chart__skeleton" />
+      }
+    }
+    @case ('error') {
+      <div class="core-chart__message" role="alert">
+        @if (errorTemplate(); as template) {
+          <ng-container [ngTemplateOutlet]="template" />
+        } @else {
+          <core-icon name="error" />
+          <p>{{ 'chung.chart.loi' | translate }}</p>
+          <button coreButton variant="secondary" size="sm" type="button" (click)="retryLoad()">
+            {{ 'chung.thuLai' | translate }}
+          </button>
+        }
+      </div>
+    }
+    @case ('empty') {
+      <div class="core-chart__message">
+        @if (emptyTemplate(); as template) {
+          <ng-container [ngTemplateOutlet]="template" />
+        } @else {
+          <p>{{ 'chung.chart.chuaCoDuLieu' | translate }}</p>
+        }
+      </div>
+    }
+  }
+  <!-- Phần tử dò của cầu nối token (chart-tokens.ts): vô hình, không vào cây trợ năng. -->
+  <span #probe class="core-chart__probe" aria-hidden="true"></span>
+</div>
+
+@if (state() !== 'empty') {
+  @if (legend() === 'list') {
+    <ul class="core-chart__legend" [attr.aria-label]="'chung.chart.chuGiai.nhan' | translate">
+      @for (item of legendItems(); track item.id) {
+        <li class="core-chart__legend-item">
+          <span class="core-chart__dot" [attr.data-tone]="item.tone" aria-hidden="true"></span>
+          <span class="core-chart__legend-label">{{ item.label }}</span>
+          @if (item.value) {
+            <span class="core-chart__legend-value">{{ item.value }}</span>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (legend() === 'toggle') {
+    <div
+      class="core-chart__legend"
+      role="group"
+      [attr.aria-label]="'chung.chart.chuGiai.nhan' | translate"
+    >
+      @for (item of legendItems(); track item.id) {
+        <button
+          type="button"
+          class="core-chart__legend-item"
+          [attr.aria-pressed]="!item.hidden"
+          (click)="toggle(item.id)"
+        >
+          <span class="core-chart__dot" [attr.data-tone]="item.tone" aria-hidden="true"></span>
+          <span class="core-chart__legend-label">{{ item.label }}</span>
+          @if (item.value) {
+            <span class="core-chart__legend-value">{{ item.value }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Bảng số tương đương: ẩn thị giác bằng lớp chỉ-cho-trình-đọc (không display: none). -->
+  <div class="core-chart__table core-visually-hidden">
+    <ng-container [ngTemplateOutlet]="tableContent" />
+  </div>
+  <div class="core-chart__footer">
+    <button coreButton variant="ghost" size="sm" type="button" (click)="openTable()">
+      <core-icon name="chart-table-view" />
+      {{ 'chung.chart.bang.xem' | translate }}
+    </button>
+  </div>
+}
+
+<ng-template #tableContent>
+  @let model = table();
+  <table coreTable>
+    <caption class="core-visually-hidden">
+      {{
+        label()
+      }}
+    </caption>
+    @if (model.kind === 'rows') {
+      <thead>
+        <tr>
+          <th scope="col">{{ 'chung.chart.bang.cotDau' | translate }}</th>
+          @for (column of model.columns; track $index) {
+            <th scope="col" class="core-table__num">{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of model.rows; track $index) {
+          <tr>
+            <th scope="row">{{ row.header }}</th>
+            @for (cell of row.cells; track $index) {
+              <td class="core-table__num">{{ cell }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    } @else {
+      <tbody>
+        @for (item of model.items; track $index) {
+          <tr>
+            <td>
+              {{
+                'chung.chart.bang.tomTat'
+                  | translate
+                    : {
+                        ten: item.label,
+                        soDiem: item.count,
+                        nhoNhat: item.min,
+                        lonNhat: item.max,
+                        dau: item.first,
+                        cuoi: item.last,
+                      }
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    }
+  </table>
+</ng-template>
+
+<!-- Bảng số NHÌN THẤY: mở bằng nút "Xem bảng số", trong hộp thoại để không đẩy nội dung liền kề; đóng trả focus về nút. -->
+<ng-template #tableDialog>
+  <core-dialog-layout [title]="label()">
+    <core-table-scroll [label]="label()">
+      <ng-container [ngTemplateOutlet]="tableContent" />
+    </core-table-scroll>
+  </core-dialog-layout>
+</ng-template>

@@ -1,0 +1,11 @@
+// Khu vực: ô chọn nhiều, dưới là hộp "Chọn tất cả khu vực" (tick hỗn hợp khi chọn một phần) và chữ phụ.
+.process-basic-fields__regions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  min-width: 0;
+}
+
+.process-basic-fields__hint {
+  color: var(--core-color-text-subtle);
+}

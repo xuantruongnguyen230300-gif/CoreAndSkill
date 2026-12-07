@@ -111,7 +111,7 @@ jobs:
           cay "$d/$src" 's/Host=localhost/Host=db.canary.internal/' 'Host=db.canary.internal'
           phai_bat "$d" "mật khẩu công khai trỏ máy khác máy cục bộ" appsettings-connection-password
           d=$(ca do-mat-khau-khac appsettings.Development.json)
-          cay "$d/$src" 's/Password=coreandskill_app/Password=Canary-Khac-9/' 'Password=Canary-Khac-9'
+          cay "$d/$src" 's/Password=manager_green_app/Password=Canary-Khac-9/' 'Password=Canary-Khac-9'
           phai_bat "$d" "mật khẩu khác trên máy cục bộ" appsettings-connection-password
           d=$(ca do-sai-tep appsettings.json)
           phai_bat "$d" "giá trị dev công khai nằm ngoài appsettings.Development.json" \

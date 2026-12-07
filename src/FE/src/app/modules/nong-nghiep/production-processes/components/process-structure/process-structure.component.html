@@ -1,0 +1,253 @@
+<section
+  class="process-structure"
+  [attr.aria-label]="'nongNghiep.productionProcesses.structure.title' | translate"
+>
+  <!-- Hàng điều khiển: số cấp, số công việc, nút Thêm ở tầng trên cùng (chế độ sửa); chỉ đọc có "Mở rộng tất cả" / "Thu gọn tất cả". -->
+  <div class="process-structure__controls">
+    @if (!readonly() && showLevels()) {
+      <core-segmented
+        size="sm"
+        [label]="'nongNghiep.productionProcesses.structure.levelsLabel' | translate"
+        [options]="levelOptions()"
+        [value]="shownLevel()"
+        (selected)="selectLevel($event)"
+      />
+    }
+    <span class="process-structure__count" role="status">{{
+      'nongNghiep.productionProcesses.structure.taskCount' | translate: { count: taskTotal() }
+    }}</span>
+    @if (readonly()) {
+      <button coreButton size="sm" type="button" (click)="expandAll.emit()">
+        {{ 'nongNghiep.productionProcesses.structure.expandAll' | translate }}
+      </button>
+      <button coreButton size="sm" type="button" (click)="collapseAll.emit()">
+        {{ 'nongNghiep.productionProcesses.structure.collapseAll' | translate }}
+      </button>
+    } @else {
+      <button
+        coreButton
+        size="sm"
+        type="button"
+        class="process-structure__add-top"
+        data-add-for="root"
+        data-role="add-top"
+        [disabled]="topAddDisabled()"
+        (click)="addTop()"
+      >
+        <core-icon name="add" />{{ topAddKey() | translate }}
+      </button>
+    }
+  </div>
+
+  @if (!readonly() && topAddDisabled()) {
+    <p class="process-structure__hint">
+      {{ 'nongNghiep.productionProcesses.structure.limitReached' | translate }}
+    </p>
+  }
+
+  <div coreLiveRegion="assertive">
+    @if (issueLinks().length > 0) {
+      <core-alert
+        tone="danger"
+        [title]="'nongNghiep.productionProcesses.structure.publishBlockedTitle' | translate"
+      >
+        <ul class="process-structure__issues">
+          @for (link of issueLinks(); track $index) {
+            <li>
+              <button type="button" class="process-structure__issue-link" (click)="goTo(link)">
+                {{ link.text }}
+              </button>
+            </li>
+          }
+        </ul>
+      </core-alert>
+    }
+  </div>
+
+  @if (views().length === 0) {
+    <p class="process-structure__empty">{{ topEmptyKey() | translate }}</p>
+  } @else {
+    <ol
+      class="process-structure__list"
+      [attr.aria-label]="'nongNghiep.productionProcesses.structure.title' | translate"
+    >
+      <ng-container *ngTemplateOutlet="branch; context: { $implicit: views() }" />
+    </ol>
+  }
+
+  <!-- Lời đọc lên khi thêm, đổi chỗ, xoá (QT-AC-02): vùng luôn có mặt, rỗng thì không đọc gì. -->
+  <span class="core-visually-hidden" role="status" aria-live="polite">{{ announcement() }}</span>
+</section>
+
+<!-- Một bậc của cây: mỗi nút một <li>; nhánh con chỉ có trong DOM khi nút đang mở. -->
+<ng-template #branch let-list>
+  @for (v of list; track v.key) {
+    <li class="process-structure__item" [attr.data-node-key]="v.key" [attr.data-kind]="v.kind">
+      <div class="process-structure__row" role="group" [attr.aria-label]="v.label">
+        @if (v.kind !== 'task') {
+          <button
+            coreIconButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            data-role="toggle"
+            [attr.aria-expanded]="v.expanded"
+            [attr.aria-controls]="v.expanded && v.children.length > 0 ? listId(v) : null"
+            [attr.aria-label]="
+              (v.expanded
+                ? 'nongNghiep.productionProcesses.structure.collapse'
+                : 'nongNghiep.productionProcesses.structure.expand'
+              ) | translate
+            "
+            [coreTooltip]="
+              (v.expanded
+                ? 'nongNghiep.productionProcesses.structure.collapse'
+                : 'nongNghiep.productionProcesses.structure.expand'
+              ) | translate
+            "
+            (click)="toggleNode.emit(v.key)"
+          >
+            <core-icon [name]="v.expanded ? 'navigation-down-arrow' : 'navigation-right-arrow'" />
+          </button>
+        } @else {
+          <span class="process-structure__toggle-gap" aria-hidden="true"></span>
+        }
+        <span class="process-structure__number" aria-hidden="true">{{ v.number }}</span>
+
+        @if (v.kind === 'task') {
+          @if (readonly() && viewTasks()) {
+            <button
+              type="button"
+              class="process-structure__task-name process-structure__task-link"
+              data-role="primary"
+              [coreTooltip]="v.shownName"
+              (click)="openTask.emit(v.path)"
+            >
+              {{ v.shownName }}
+            </button>
+          } @else {
+            <span class="process-structure__task-name" [coreTooltip]="v.shownName">{{
+              v.shownName
+            }}</span>
+          }
+          <span class="process-structure__tags">
+            @for (flag of v.flags; track flag) {
+              <core-tag tone="none">{{ flag }}</core-tag>
+            }
+          </span>
+          <span class="process-structure__days">{{ v.dayText }}</span>
+          @if (v.node.id !== null && extraText().get(v.node.id); as extra) {
+            <span class="process-structure__days">{{ extra }}</span>
+          }
+          @if (!readonly()) {
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              data-role="primary"
+              [attr.aria-label]="v.editLabel"
+              [coreTooltip]="v.editLabel"
+              (click)="openTask.emit(v.path)"
+            >
+              <core-icon name="edit" />
+            </button>
+          }
+        } @else {
+          @if (readonly()) {
+            <span class="process-structure__name">{{ v.shownName }}</span>
+          } @else {
+            <core-form-field
+              class="process-structure__name"
+              hideLabel
+              size="sm"
+              [label]="nameLabelKey(v) | translate"
+              [error]="v.nameError"
+            >
+              <input
+                coreInput
+                autocomplete="off"
+                data-role="primary"
+                maxlength="200"
+                [value]="v.node.name"
+                [attr.aria-label]="v.label"
+                (input)="nameChanged(v, $event)"
+              />
+            </core-form-field>
+          }
+          <span class="process-structure__tags">
+            @if (v.kind === 'stage') {
+              <core-tag tone="none">{{
+                'nongNghiep.productionProcesses.structure.phaseCount'
+                  | translate: { count: v.childCount }
+              }}</core-tag>
+              <core-tag tone="none">{{
+                v.node.days === null
+                  ? '—'
+                  : ('nongNghiep.productionProcesses.structure.dayCount'
+                    | translate: { count: v.node.days })
+              }}</core-tag>
+            } @else {
+              <core-tag tone="none">{{
+                'nongNghiep.productionProcesses.structure.taskCount'
+                  | translate: { count: v.childCount }
+              }}</core-tag>
+            }
+          </span>
+        }
+
+        @if (!readonly()) {
+          <app-process-node-actions
+            [view]="v"
+            (move)="move.emit($event)"
+            (remove)="remove.emit($event)"
+          />
+        }
+      </div>
+
+      @for (issue of v.issues; track issue) {
+        <p class="process-structure__issue"><core-icon name="error" />{{ issue }}</p>
+      }
+      @if (v.kind === 'task' && v.nameError) {
+        <p class="process-structure__issue"><core-icon name="error" />{{ v.nameError }}</p>
+      }
+
+      @if (v.kind !== 'task' && v.expanded) {
+        @if (v.children.length > 0) {
+          <ol class="process-structure__list process-structure__list--nested" [id]="listId(v)">
+            <ng-container *ngTemplateOutlet="branch; context: { $implicit: v.children }" />
+          </ol>
+        } @else {
+          <p class="process-structure__empty process-structure__empty--nested">
+            {{
+              (v.addKind === 'task'
+                ? 'nongNghiep.productionProcesses.structure.emptyTask'
+                : 'nongNghiep.productionProcesses.structure.emptyPhase'
+              ) | translate
+            }}
+          </p>
+        }
+        @if (!readonly() && v.addKind !== null) {
+          <div class="process-structure__add">
+            <button
+              coreButton
+              size="sm"
+              type="button"
+              data-role="add"
+              [attr.data-add-for]="v.key"
+              [disabled]="v.addDisabled"
+              (click)="add(v)"
+            >
+              <core-icon name="add" />{{ addLabelKey(v.addKind) | translate }}
+            </button>
+            @if (v.addDisabled) {
+              <span class="process-structure__hint">{{
+                'nongNghiep.productionProcesses.structure.limitReached' | translate
+              }}</span>
+            }
+          </div>
+        }
+      }
+    </li>
+  }
+</ng-template>

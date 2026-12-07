@@ -5,12 +5,13 @@ import { provideTranslateService } from '@ngx-translate/core';
 
 import { TRUY_VAN_DUOI_BP_NAV } from '../../../core/theme/diem-ngat';
 import { CoreAppShell } from './app-shell.component';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { CoreBrand } from './brand.component';
 import { CoreSidenav } from './sidenav.component';
 import { CoreTopbar } from './topbar.component';
 
 /**
- * Design/Components/AppShell.md mục *Thương hiệu* (người dùng chốt 2026-11-17): ô logo vuông bo góc nền màu nhấn chữ
+ * Design/Components/AppShell.md mục *Thương hiệu* (người dùng chốt 2026-11-17): ô logo vuông bo góc nền màu chủ đạo chữ
  * viết tắt + tên sản phẩm đậm + tên đơn vị nhỏ bên dưới; `logoUrl` thay ô chữ; dải icon chỉ còn ô logo.
  */
 @Component({
@@ -77,14 +78,18 @@ describe('CoreBrand', () => {
       );
     });
 
-    it('ô logo là hình vuông bo góc theo token, nền màu nhấn, chữ trên nền nhấn', () => {
+    it('ô logo là hình vuông bo góc theo token, nền màu chủ đạo (không phải màu nhấn đồng), chữ trên nền chủ đạo', () => {
       const o = goc().querySelector<HTMLElement>('.core-brand__mark')!;
       const r = o.getBoundingClientRect();
       expect(r.width).toBeGreaterThan(0);
       expect(r.width).toBe(r.height);
       const kieu = getComputedStyle(o);
       expect(parseFloat(kieu.borderTopLeftRadius)).toBeGreaterThan(0);
-      expect(kieu.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+      expect(kieu.backgroundColor).toBe(giaTriToken('backgroundColor', '--core-color-bg-primary'));
+      expect(kieu.backgroundColor).not.toBe(
+        giaTriToken('backgroundColor', '--core-color-bg-accent'),
+      );
+      expect(kieu.color).toBe(giaTriToken('color', '--core-color-text-on-primary'));
     });
 
     it('không có tên đơn vị: không vẽ dòng phụ', async () => {

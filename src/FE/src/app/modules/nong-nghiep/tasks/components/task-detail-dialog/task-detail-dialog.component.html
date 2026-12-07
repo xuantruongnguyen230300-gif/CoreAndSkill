@@ -1,0 +1,201 @@
+<core-dialog
+  [open]="task() !== null"
+  size="lg"
+  [title]="'nongNghiep.tasks.detail.title' | translate"
+  [description]="task()?.name ?? null"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (task(); as t) {
+    @if (t.status === 'rework' && t.reworkReason) {
+      <core-alert tone="warning">
+        {{ 'nongNghiep.tasks.detail.reworkAlert' | translate: { reason: t.reworkReason } }}
+      </core-alert>
+    }
+    @if (scoped() && t.status === 'pendingExtra') {
+      <core-alert tone="info">
+        {{ 'nongNghiep.tasks.detail.pendingExtraNotice' | translate }}
+      </core-alert>
+    }
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription full [label]="'nongNghiep.tasks.detail.field.name' | translate">
+        {{ t.name }}
+      </div>
+      @if (!scoped()) {
+        <div coreDescription [label]="'nongNghiep.tasks.detail.field.household' | translate">
+          {{ t.householdName }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.plot' | translate">
+        {{ t.plotName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.season' | translate">
+        {{ t.seasonName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.source' | translate">
+        <core-tag tone="none">{{
+          (t.source === 'extra'
+            ? 'nongNghiep.tasks.source.tag.extra'
+            : 'nongNghiep.tasks.source.tag.process'
+          ) | translate
+        }}</core-tag>
+      </div>
+      @if (t.reason) {
+        <div coreDescription [label]="'nongNghiep.tasks.detail.field.reason' | translate">
+          {{ reasonText() }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.plannedDate' | translate">
+        {{ planned() }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.doneDate' | translate">
+        {{ t.actualDate | coreDate }}
+      </div>
+      <div
+        coreDescription
+        full
+        multiline
+        [label]="'nongNghiep.tasks.detail.field.instructions' | translate"
+      >
+        {{ t.instruction | coreText }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.required' | translate">
+        {{ (t.isRequired ? 'nongNghiep.tasks.flag.yes' : 'nongNghiep.tasks.flag.no') | translate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.techCheck' | translate">
+        {{
+          (t.needsTechnicalCheck ? 'nongNghiep.tasks.flag.yes' : 'nongNghiep.tasks.flag.no')
+            | translate
+        }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.needApproval' | translate">
+        {{
+          (t.needsApproval ? 'nongNghiep.tasks.flag.yes' : 'nongNghiep.tasks.flag.no') | translate
+        }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.laborType' | translate">
+        {{ t.laborCostType | coreText }}
+      </div>
+      <div
+        coreDescription
+        [label]="'nongNghiep.tasks.detail.field.laborNorm' | translate: { unit: unit() }"
+      >
+        {{ t.laborNorm | coreNumber }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.tasks.detail.field.status' | translate">
+        <core-tag [tone]="statusTags[t.displayStatus].tone">{{
+          statusTags[t.displayStatus].labelKey | translate
+        }}</core-tag>
+      </div>
+      @if (t.reportedBy) {
+        <div coreDescription [label]="'nongNghiep.tasks.detail.field.reportedBy' | translate">
+          {{ t.reportedBy }}
+        </div>
+      }
+      @if (t.approvedBy) {
+        <div coreDescription [label]="'nongNghiep.tasks.detail.field.approvedBy' | translate">
+          {{ t.approvedBy }}
+        </div>
+      }
+      @if (t.approvedAt) {
+        <div coreDescription [label]="'nongNghiep.tasks.detail.field.approvedAt' | translate">
+          {{ t.approvedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+      }
+      @if (t.reportNote) {
+        <div
+          coreDescription
+          full
+          multiline
+          [label]="'nongNghiep.tasks.detail.field.reportNote' | translate"
+        >
+          {{ t.reportNote }}
+        </div>
+      }
+    </dl>
+
+    <section class="task-detail__group">
+      <h3 class="task-detail__group-title">
+        {{ 'nongNghiep.tasks.detail.materials.title' | translate }}
+      </h3>
+      <table coreTable>
+        <caption class="core-visually-hidden">
+          {{
+            'nongNghiep.tasks.detail.materials.title' | translate
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'nongNghiep.tasks.detail.materials.column.item' | translate }}</th>
+            <th scope="col">{{ 'nongNghiep.tasks.detail.materials.column.unit' | translate }}</th>
+            <th scope="col" class="core-table__num">
+              {{ 'nongNghiep.tasks.detail.materials.column.norm' | translate: { unit: unit() } }}
+            </th>
+            <th scope="col" class="core-table__num">
+              {{ 'nongNghiep.tasks.detail.materials.column.need' | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of t.materials; track m.materialGroup + m.materialId) {
+            <tr>
+              <th scope="row">{{ m.materialName }}</th>
+              <td>{{ unitOf(m.unit) }}</td>
+              <td class="core-table__num">{{ m.norm | coreNumber }}</td>
+              <td class="core-table__num">
+                {{ m.requirement | coreNumber: { maximumFractionDigits: 4 } }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">{{ 'nongNghiep.chung.khongCoDuLieu' | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="task-detail__group">
+      <h3 class="task-detail__group-title">{{ 'nongNghiep.chung.heThong.tieuDe' | translate }}</h3>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ t.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ t.createdBy | coreText }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+          {{ t.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+          {{ t.updatedBy | coreText }}
+        </div>
+      </dl>
+    </section>
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+    @if (showEdit()) {
+      <button coreButton type="button" (click)="editRequested.emit()">
+        {{ 'nongNghiep.tasks.detail.action.edit' | translate }}
+      </button>
+    }
+    @if (actions().rework) {
+      <button coreButton type="button" (click)="reworkRequested.emit()">
+        {{ 'nongNghiep.tasks.detail.action.rework' | translate }}
+      </button>
+    }
+    @if (actions().approve) {
+      <button coreButton variant="primary" type="button" (click)="approveRequested.emit()">
+        {{ 'nongNghiep.tasks.detail.action.approve' | translate }}
+      </button>
+    } @else if (actions().report) {
+      <button coreButton variant="primary" type="button" (click)="reportRequested.emit()">
+        {{ 'nongNghiep.tasks.detail.action.report' | translate }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

@@ -11,6 +11,7 @@ import { Observable, of } from 'rxjs';
 
 import { BEN_HIEN_LOI } from '../../core/hien-loi/ben-hien-loi';
 import { ToastService } from '../../core/toast/toast.service';
+import { choChuyenDongXong } from '../../shared/components/chuyen-dong.testing';
 import { OverlayStackService } from '../../shared/components/dialog-host/overlay-stack.service';
 import { CoreToastList } from '../../shared/components/toast-host/toast.component';
 import { HienLoiBangHopService } from './hien-loi/hien-loi-bang-hop.service';
@@ -224,6 +225,9 @@ describe('Toast — hành vi nơi dùng (MessageToast; lỗi, cảnh báo sang h
       nut.click();
       await veXong();
       nut.click();
+      // Hành động chạy khi hộp phát `closed`, tức SAU chiều ra — bấm lần hai trong lúc hộp đang ra không chạy lại.
+      await choChuyenDongXong();
+      await veXong();
 
       expect(chay).toHaveBeenCalledTimes(1);
     });

@@ -14,7 +14,7 @@ import { CoreButton } from './button/public-api';
 import { CoreIcon } from './icon/public-api';
 import { CorePopover } from './popover/public-api';
 import { CorePopoverTrigger } from './popover/public-api';
-import { giaTriToken } from './do-token.testing';
+import { giaTriToken } from '../../core/theme/do-token.testing';
 
 /**
  * ADR-0138 quyết định 5: đường ghi đè token tầng component của dự án hạ nguồn vẫn chạy sau khi Core không còn khai
@@ -170,13 +170,13 @@ describe('ADR-0138 quyết định 5 — ghi đè token tầng component khi Cor
       },
     );
 
-    it('nút: khe, bo góc và chiều cao tối thiểu đã tính bằng đúng bí danh ngữ nghĩa', async () => {
+    it('nút: khe, bo góc viên thuốc và chiều cao tối thiểu đã tính bằng đúng bí danh ngữ nghĩa', async () => {
       await dung();
       expect(daTinh(lay('nut-phu'), 'columnGap')).toBe(
         giaTriToken('columnGap', '--core-space-gap-md'),
       );
       expect(daTinh(lay('nut-phu'), 'borderTopLeftRadius')).toBe(
-        giaTriToken('borderTopLeftRadius', '--core-radius-control'),
+        giaTriToken('borderTopLeftRadius', '--core-radius-pill'),
       );
       expect(daTinh(lay('nut-phu'), 'minHeight')).toBe(
         giaTriToken('minHeight', '--core-size-control-md'),

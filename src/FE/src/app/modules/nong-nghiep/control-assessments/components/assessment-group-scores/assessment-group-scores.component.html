@@ -1,0 +1,33 @@
+<table coreTable class="assessment-group-scores">
+  <caption>
+    {{
+      'nongNghiep.controlAssessments.result.groupScores' | translate
+    }}
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">
+        {{ 'nongNghiep.controlAssessments.result.col.group' | translate }}
+      </th>
+      <th scope="col" class="core-table__num">
+        {{ 'nongNghiep.controlAssessments.result.col.weight' | translate }}
+      </th>
+      <th scope="col" class="core-table__num">
+        {{ 'nongNghiep.controlAssessments.result.col.rate' | translate }}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (s of scores(); track s.groupId) {
+      <tr>
+        <th scope="row">{{ s.name }}</th>
+        <td class="core-table__num">
+          {{ s.weight === null ? '—' : s.weight + '%' }}
+        </td>
+        <td class="core-table__num">
+          {{ s.scorePercent === null ? '—' : s.scorePercent + '%' }}
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

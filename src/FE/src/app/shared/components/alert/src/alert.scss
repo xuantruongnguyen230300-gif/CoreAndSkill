@@ -4,85 +4,87 @@
 @use '../token' as tp;
 
 @layer core.components {
-  .core-alert {
-    --core-icon-size: var(--core-size-icon-md);
-    --_bg: #{tp.$bg-info};
-    --_icon: #{tp.$icon-info};
+  core-alert {
+    &.core-alert {
+      --core-icon-size: var(--core-size-icon-md);
+      --_bg: #{tp.$bg-info};
+      --_icon: #{tp.$icon-info};
 
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--core-space-gap-xs) var(--core-space-gap-sm);
-    box-sizing: border-box;
-    padding: var(--core-space-inset-sm) var(--core-space-inset-md);
-    border: var(--core-border-width-default) solid tp.$border;
-    border-radius: var(--core-radius-control);
-    background: var(--_bg);
-    color: tp.$text;
-    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--core-space-gap-xs) var(--core-space-gap-sm);
+      box-sizing: border-box;
+      padding: var(--core-space-inset-sm) var(--core-space-inset-md);
+      border: var(--core-border-width-default) solid tp.$border;
+      border-radius: var(--core-radius-control);
+      background: var(--_bg);
+      color: tp.$text;
+      font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
 
-  .core-alert[data-tone='success'] {
-    --_bg: #{tp.$bg-success};
-    --_icon: #{tp.$icon-success};
-  }
+    &.core-alert[data-tone='success'] {
+      --_bg: #{tp.$bg-success};
+      --_icon: #{tp.$icon-success};
+    }
 
-  .core-alert[data-tone='warning'] {
-    --_bg: #{tp.$bg-warning};
-    --_icon: #{tp.$icon-warning};
-  }
+    &.core-alert[data-tone='warning'] {
+      --_bg: #{tp.$bg-warning};
+      --_icon: #{tp.$icon-warning};
+    }
 
-  .core-alert[data-tone='danger'] {
-    --_bg: #{tp.$bg-danger};
-    --_icon: #{tp.$icon-danger};
-  }
+    &.core-alert[data-tone='danger'] {
+      --_bg: #{tp.$bg-danger};
+      --_icon: #{tp.$icon-danger};
+    }
 
-  .core-alert__icon {
-    flex: none;
-    // Căn quang học theo dòng đầu của chữ.
-    margin-block-start: calc((1lh - var(--core-size-icon-md)) / 2);
-    color: var(--_icon);
-  }
+    .core-alert__icon {
+      flex: none;
+      // Căn quang học theo dòng đầu của chữ.
+      margin-block-start: calc((1lh - var(--core-size-icon-md)) / 2);
+      color: var(--_icon);
+    }
 
-  // Chữ chiếm dòng; hành động theo sau khi đủ chỗ, xuống dòng riêng khi hẹp. Giữ ngắt dòng của chuỗi (`pre-line`),
-  // câu dài xuống dòng chứ không cắt.
-  .core-alert__content {
-    flex: 1 1 var(--core-layout-item-min-sm);
-    min-inline-size: 0;
-  }
+    // Chữ chiếm dòng; hành động theo sau khi đủ chỗ, xuống dòng riêng khi hẹp. Giữ ngắt dòng của chuỗi (`pre-line`),
+    // câu dài xuống dòng chứ không cắt.
+    .core-alert__content {
+      flex: 1 1 var(--core-layout-item-min-sm);
+      min-inline-size: 0;
+    }
 
-  .core-alert__message {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
+    .core-alert__message {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
 
-  .core-alert__title {
-    color: tp.$title;
-    font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
+    .core-alert__title {
+      color: tp.$title;
+      font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
 
-  .core-alert__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--core-space-gap-xs);
-    margin-block: calc(-1 * var(--core-space-gap-xs));
-  }
+    .core-alert__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--core-space-gap-xs);
+      margin-block: calc(-1 * var(--core-space-gap-xs));
+    }
 
-  .core-alert__actions:empty {
-    display: none;
-  }
+    .core-alert__actions:empty {
+      display: none;
+    }
 
-  .core-alert__close {
-    flex: none;
-    margin-block: calc(-1 * var(--core-space-gap-xs));
-  }
+    .core-alert__close {
+      flex: none;
+      margin-block: calc(-1 * var(--core-space-gap-xs));
+    }
 
-  @media (forced-colors: active) {
-    .core-alert {
-      border-color: CanvasText;
+    @media (forced-colors: active) {
+      &.core-alert {
+        border-color: CanvasText;
+      }
     }
   }
 }

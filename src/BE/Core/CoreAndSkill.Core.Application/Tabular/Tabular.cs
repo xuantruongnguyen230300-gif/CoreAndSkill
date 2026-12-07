@@ -8,10 +8,16 @@ public enum TabularFormat
 
 // Định dạng của MỘT cột khi ghi — ADR-0158 quyết định 6. Chỉ bảng tính có khái niệm này; CSV bỏ qua.
 // Text: cột định dạng VĂN BẢN, để mã có số 0 đầu hay số dài không bị phần mềm bảng tính đổi sang số (wiki 15 §2.2).
+//
+// Number: cột SỐ — chỉ phía XUẤT dùng. Ô `.xlsx` có giá trị là số thập phân chuẩn dạng invariant (không dấu nghìn, không khoảng trắng,
+// không ký hiệu khoa học, không số 0 đầu, không đuôi 0 ở phần thập phân) được ghi kiểu số để cộng được; giá trị khác, kể cả rỗng, vẫn ghi
+// văn bản. Không bao giờ ghi công thức. CSV bỏ qua định dạng này: chuỗi ra CSV giữ nguyên. Chuỗi do chỗ gọi quyết định, nên cột Number
+// chỉ hợp cho giá trị mà chỗ gọi ĐÃ định dạng invariant.
 public enum TabularColumnFormat
 {
     General,
     Text,
+    Number,
 }
 
 // Một dòng dữ liệu đã đọc. Number là SỐ DÒNG TRONG TỆP GỐC như người dùng nhìn thấy, KỂ CẢ dòng tiêu

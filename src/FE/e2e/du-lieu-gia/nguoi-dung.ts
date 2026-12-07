@@ -117,6 +117,18 @@ export function danhSachNguoiDungCoDuLieu(): CaGia {
   return caDanhSachTheoTrang(DUONG_DAN, tatCa);
 }
 
+/**
+ * Danh sách có `tong` người (đọc `page`, `pageSize` như `danhSachNguoiDungCoDuLieu`), để dựng số trang tuỳ ý: cỡ 20 thì
+ * 1980 người là 99 trang, 2000 người là 100 trang — hai bên ranh giới nút số trang tròn ↔ viên thuốc (Pagination.md
+ * *Kích thước*).
+ */
+export function danhSachNguoiDungTheoTong(tong: number): CaGia {
+  return caDanhSachTheoTrang(
+    DUONG_DAN,
+    Array.from({ length: tong }, (_, i) => nguoiDung(i)),
+  );
+}
+
 /** Danh sách rỗng lần đầu dùng — chưa người dùng nào (ca `first-use` của EmptyState). */
 export function danhSachNguoiDungRong(): CaGia {
   return {

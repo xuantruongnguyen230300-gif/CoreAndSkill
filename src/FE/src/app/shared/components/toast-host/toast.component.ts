@@ -22,6 +22,7 @@ import type { ToastItem, ToastTone } from '../../../core/toast/toast.model';
 import { CoreButton } from '../button/public-api';
 import { CoreIcon } from '../icon/public-api';
 import { type NguonGiu, ToastDongHo } from './toast-dong-ho';
+import { ToastDonCho, msLonNhat } from './toast-don-cho';
 
 /** Lý do một toast rời đi, do component quyết: hết giờ, hay người dùng tắt (bấm thân toast, `Esc`). */
 export type ToastLyDoRoi = 'timeout' | 'close';
@@ -46,18 +47,6 @@ export interface ToastDismissed {
   readonly reason: ToastLyDoRoi;
 }
 
-/** `"1s, 0.5s"` / `"150ms"` → mili-giây lớn nhất. */
-function msLonNhat(chuoi: string): number {
-  return Math.max(
-    0,
-    ...chuoi.split(',').map((x) => {
-      const v = parseFloat(x);
-      if (!Number.isFinite(v)) return 0;
-      return x.trim().endsWith('ms') ? v : v * 1000;
-    }),
-  );
-}
-
 /**
  * Design/Components/Toast.md. Mã riêng, không bọc thư viện, không CDK Overlay. Component **dumb**: vẽ `items`, giữ đồng
  * hồ hiện của từng toast, báo `dismissed` khi toast đã mờ xong; danh sách nằm ở `ToastService` (`core/`), nơi ghép ứng
@@ -68,8 +57,9 @@ function msLonNhat(chuoi: string): number {
  *   câu đọc lên không lẫn tên nút. Phần tử chủ mang `aria-live` ngay từ lúc dựng, RỖNG — vùng đọc có mặt trước toast đầu
  *   tiên. Toast không lấy focus khi hiện.
  * - MỌI toast tự tắt: `thoiGianHienMs(tone, coNut)`. Rê chuột lên toast hay focus vào toast thì đồng hồ dừng, rời ra thì
- *   đếm tiếp PHẦN CÒN LẠI. Hết giờ thì mờ ra theo chuyển tiếp `opacity` của CSS (`--core-motion-duration-normal`) rồi mới
- *   báo `dismissed`.
+ *   đếm tiếp PHẦN CÒN LẠI. Hết giờ thì mờ ra và trượt sang phải theo chuyển tiếp của vai toast (CSS), rồi mới báo
+ *   `dismissed`. Toast đang ra rời luồng bố cục ngay và mang `inert`; các toast còn lại dồn chỗ bằng FLIP trên `transform`
+ *   (`ToastDonCho`) — nhịp `--core-motion-duration-toast-shift`, về 0 khi giảm chuyển động nên không chạy.
  * - Bấm vào thân toast (ngoài nút) tắt toast ngay; `Esc` khi focus đang trong toast tắt toast đó. Bấm ra ngoài toast không
  *   làm gì.
  * - Góc phải dưới khung nhìn, nhiều toast xếp cột, toast mới ở dưới cùng (CSS).
@@ -126,6 +116,8 @@ export class CoreToastList {
   /** Hẹn báo `dismissed` lúc chuyển tiếp mờ ra xong. */
   private readonly henRoi = new Map<number, ReturnType<typeof setTimeout>>();
   private idCaoNhat = 0;
+  /** Dồn chỗ bằng FLIP cho các toast còn lại khi một toast vào hay ra (ADR-0173, vai `toast-shift`). */
+  private readonly donCho = new ToastDonCho(this.host);
 
   constructor() {
     effect(() => this.dongBo(this.items()));
@@ -140,6 +132,13 @@ export class CoreToastList {
           this.lenDauTopLayer();
         }
       });
+    });
+
+    // Danh sách hay toast đang ra đổi → các toast còn lại có thể đã đổi chỗ: dồn chỗ bằng FLIP.
+    afterRenderEffect(() => {
+      this.items();
+      this.dangMo();
+      untracked(() => this.donCho.chay());
     });
 
     // Lớp `toast--dong` đã vào DOM: đọc thời lượng chuyển tiếp THẬT của toast (giảm chuyển động đưa nó về gần 0) rồi
@@ -173,6 +172,7 @@ export class CoreToastList {
       this.doc.removeEventListener('toggle', khiPopoverMo, true);
       this.dongHo.forEach((d) => d.huy());
       this.henRoi.forEach((h) => clearTimeout(h));
+      this.donCho.huy();
     });
   }
 
@@ -241,6 +241,7 @@ export class CoreToastList {
     }
     this.dongHo.get(id)?.huy();
     this.dongHo.delete(id);
+    this.donCho.chotChoDung(id);
     this.dangMo.update((m) => new Map(m).set(id, lyDo));
   }
 

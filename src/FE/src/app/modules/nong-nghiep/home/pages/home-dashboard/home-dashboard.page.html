@@ -1,0 +1,46 @@
+@if (nothingToShow()) {
+  <app-trang-chu />
+} @else {
+  <core-page-header
+    [title]="'nongNghiep.trangChu.title' | translate"
+    [description]="'nongNghiep.trangChu.description' | translate"
+  />
+
+  <div class="home">
+    @switch (store.view()) {
+      @case ('loading') {
+        <!-- Chưa biết khối nào được vẽ (quyền do máy chủ quyết): một khung chờ chung, không vẽ rồi bỏ. -->
+        <core-card state="loading" />
+      }
+      @case ('error') {
+        <core-card state="error" [errorText]="'nongNghiep.trangChu.error.block' | translate">
+          <button
+            coreCardStateAction
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.retry()"
+          >
+            <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+          </button>
+        </core-card>
+      }
+      @default {
+        @if (stats().length > 0) {
+          <app-home-stat-cards [items]="stats()" />
+        }
+        @if (charts().length > 0) {
+          <core-grid [columns]="12" gap="md">
+            @for (block of charts(); track block.id) {
+              <app-home-chart-card [coreSpan]="span(block.id)" [block]="block" />
+            }
+          </core-grid>
+        }
+        @if (overdue(); as tasks) {
+          <app-home-overdue-block [tasks]="tasks" />
+        }
+      }
+    }
+  </div>
+}

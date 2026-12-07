@@ -4,10 +4,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { batTheme, datVaoLopNoi } from '../../lop-noi.testing';
-import { userEvent } from 'vitest/browser';
-
 import { CoreSearch } from './search';
 
 @Component({
@@ -53,29 +51,19 @@ describe('CoreSearch — hình thức', () => {
     );
   });
 
-  it('nút xoá: nghỉ nền trong suốt, rê thì nền bg-subtle-hover (tức thì), icon lên text-default', async () => {
+  it('nút xoá: nghỉ nền trong suốt (phần rê: e2e/trung-bay/re-chuot-hinh-thuc.spec.ts)', () => {
     const el: HTMLElement = dung().nativeElement;
     const nut = el.querySelector<HTMLElement>('.core-search__clear')!;
     expect(getComputedStyle(nut).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-    await userEvent.hover(nut);
-    expect(getComputedStyle(nut).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-subtle-hover'),
-    );
-    expect(getComputedStyle(nut).color).toBe(giaTriToken('color', '--core-color-text-default'));
   });
 
-  it('trong lớp nổi, theme tối: nút xoá rê đọc bg-subtle-raised-hover (khác nền ô để thấy được)', async () => {
+  it('trong lớp nổi, theme tối: bậc nền rê của nút xoá (bg-subtle-raised-hover) khác nền ô đang nghỉ', () => {
     tra = batTheme('dark');
     const fixture = dung();
     datVaoLopNoi(fixture.nativeElement);
-    const nut = fixture.nativeElement.querySelector('.core-search__clear') as HTMLElement;
-    await userEvent.hover(nut);
-    expect(getComputedStyle(nut).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-subtle-raised-hover'),
-    );
-    expect(getComputedStyle(nut).backgroundColor).not.toBe(
-      getComputedStyle(fixture.nativeElement.querySelector('.core-search__control'))
-        .backgroundColor,
+    const o = fixture.nativeElement.querySelector('.core-search__control') as HTMLElement;
+    expect(giaTriToken('backgroundColor', '--core-color-bg-subtle-raised-hover')).not.toBe(
+      getComputedStyle(o).backgroundColor,
     );
   });
 });

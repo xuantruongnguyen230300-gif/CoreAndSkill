@@ -1,0 +1,9 @@
+// Tệp style thứ tư của `core-data-grid` (`styleUrls` ở `data-grid.component.ts`) — cùng đóng gói `None`, mọi selector cấp
+// cao nhất mở đầu bằng `core-data-grid` (F55). Phần nội dung ở `_vao-dau.scss`.
+@use './vao-dau';
+
+@layer core.components {
+  core-data-grid {
+    @include vao-dau.vao-dau;
+  }
+}

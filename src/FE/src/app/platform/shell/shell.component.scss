@@ -7,9 +7,9 @@
     block-size: 100dvh;
   }
 
-  // Dải làm việc trong đơn vị (khe `[coreShellBanner]` của khung): `Alert` nằm trong hàng riêng, đệm theo khe của khung.
-  .dai-lam-viec {
-    padding: var(--core-space-inset-sm) var(--core-space-inset-md);
+  // Nút "Thoát" khỏi đơn vị đang làm việc, vùng cuối thanh đầu: giữ nguyên chữ, không bị co khi thanh đầu hẹp.
+  .thoat-don-vi {
+    flex: none;
   }
 
   // Thương hiệu ở đầu thanh đầu (AppShell.md hành vi 13, mục *Thương hiệu*): liên kết về trang đầu bọc `core-brand`
@@ -21,6 +21,11 @@
     padding-inline: var(--core-space-inset-xs);
     border-radius: var(--core-radius-control);
     text-decoration: none;
+  }
+
+  // Dải icon: ô logo thu nhỏ vừa cột tối 56px cùng nút ☰, nên liên kết bỏ đệm ngang (`core-brand` mang `data-compact`).
+  .thuong-hieu:has(core-brand[data-compact]) {
+    padding-inline: 0;
   }
 
   .thuong-hieu:focus-visible {

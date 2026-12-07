@@ -1,13 +1,19 @@
 // Design/Components/Popover.md — panel nổi neo vào nút mở: không viền, không đường kẻ giữa đầu, thân, chân; bung và
-// thu TỨC THÌ (DESIGN.md §7 *Lớp nổi neo*); không `backdrop-filter`; một bóng `--core-elevation-pop`.
+// thu theo DESIGN.md §7 *Lớp nổi neo* (`_lop-noi-neo.scss`); không `backdrop-filter`; một bóng `--core-elevation-pop`.
 @use '../token' as tp;
+@use '../../lop-noi-neo' as ln;
 
 @layer core.components {
+  // F55, loại (a): keyframe và lớp phía neo dùng chung — gốc là lớp `.core-lop-noi--*` và `@keyframes`, không phải phần tử.
+  @include ln.khung-chuyen-dong;
+
   // Phần tử chủ chỉ khai nội dung; panel dựng ở lớp nổi CDK.
-  .core-popover-host {
+  core-popover.core-popover-host {
     display: none;
   }
 
+  // F55, loại (a): từ đây tới hết khối là phần tử gốc `.core-popover` và các phần tử con của nội dung `ng-template #panel`,
+  // đưa vào lớp phủ CDK qua `TemplatePortal` (`panelClass: 'core-popover-pane'`) — ngoài cây DOM của `core-popover`.
   .core-popover {
     display: flex;
     flex-direction: column;
@@ -23,6 +29,8 @@
     font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
     box-shadow: var(--core-elevation-pop);
+
+    @include ln.lop-noi-neo;
   }
 
   // Không có phần tử focus được: chính panel nhận focus và hiện vòng. Vòng vẽ bằng `outline`, không cộng vào
@@ -88,6 +96,7 @@
 
   // Chế độ màu cưỡng bức: không bóng thì viền bằng màu hệ thống để thấy khung (Popover.md mục *Accessibility*).
   @media (forced-colors: active) {
+    // F55, loại (a): cùng panel lớp phủ CDK ở trên.
     .core-popover {
       border: var(--core-border-width-default) solid CanvasText;
     }

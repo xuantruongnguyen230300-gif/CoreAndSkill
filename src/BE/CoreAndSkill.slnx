@@ -6,6 +6,20 @@
     <Project Path="Core/CoreAndSkill.Core.Infrastructure/CoreAndSkill.Core.Infrastructure.csproj" />
     <Project Path="Core/CoreAndSkill.Core.Web/CoreAndSkill.Core.Web.csproj" />
   </Folder>
+  <Folder Name="/Modules/NongNghiep/">
+    <Project Path="Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Application/CoreAndSkill.Modules.NongNghiep.Application.csproj" />
+    <Project Path="Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Domain/CoreAndSkill.Modules.NongNghiep.Domain.csproj" />
+    <Project Path="Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Endpoints/CoreAndSkill.Modules.NongNghiep.Endpoints.csproj" />
+    <Project Path="Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Infrastructure/CoreAndSkill.Modules.NongNghiep.Infrastructure.csproj" />
+    <Project Path="Modules/NongNghiep/Tests/CoreAndSkill.Modules.NongNghiep.IntegrationTests/CoreAndSkill.Modules.NongNghiep.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/Modules/TrungTam/">
+    <Project Path="Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Application/CoreAndSkill.Modules.TrungTam.Application.csproj" />
+    <Project Path="Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Domain/CoreAndSkill.Modules.TrungTam.Domain.csproj" />
+    <Project Path="Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Endpoints/CoreAndSkill.Modules.TrungTam.Endpoints.csproj" />
+    <Project Path="Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/CoreAndSkill.Modules.TrungTam.Infrastructure.csproj" />
+    <Project Path="Modules/TrungTam/Tests/CoreAndSkill.Modules.TrungTam.IntegrationTests/CoreAndSkill.Modules.TrungTam.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/CoreAndSkill.ArchTests/CoreAndSkill.ArchTests.csproj" />
     <Project Path="Tests/CoreAndSkill.Core.IntegrationTests/CoreAndSkill.Core.IntegrationTests.csproj" />

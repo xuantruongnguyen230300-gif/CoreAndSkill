@@ -1,0 +1,29 @@
+/*
+ * Chỉ có trong mã test (ADR-0173 quyết định 10) — KHÔNG nằm trong `src/`, không có móc nào trong mã sản phẩm.
+ * Fixture chung (`fixture.ts`, auto fixture `tatChuyenDong`) nạp tệp này trước khi trang chạy ở mọi spec của lưới.
+ *
+ * Vì sao cần: lưới giữ `reducedMotion: 'reduce'` (playwright.config.ts), nhưng giảm chuyển động nay còn mờ 100 ms (phần tử
+ * mang `data-core-fade` ra khỏi khối F63), nên phép đo màu, tương phản của lớp A có thể bắt giữa lúc mờ. Tệp đưa thời lượng
+ * và độ trễ của `animation`, `transition` về `0.01ms` cho MỌI phần tử, trừ phần tử mang `data-core-loop` cùng con cháu
+ * (chỉ báo chờ lặp, như F63). Giữ `0.01ms`, không `0s`, để `animationend`, `transitionend` vẫn bắn: mã giữ phần tử tới hết
+ * hoạt cảnh (`chuyen-dong-lop-noi.ts`) vẫn đóng được ngay.
+ *
+ * `animation-iteration-count: 1` và `scroll-behavior: auto` đi cùng, đúng như khối F63 của sản phẩm: không ép số lần lặp thì một
+ * hoạt cảnh lặp vô hạn của phần tử không mang `data-core-loop` (skeleton) thành vòng 0,01 ms vô tận, bắn `animationiteration`
+ * hàng nghìn lần mỗi giây. Ca nào ĐO chính nhịp lặp (chi-bao-cho-lap.spec.ts) đặt `test.use({ tatChuyenDong: false })`.
+ *
+ * `!important` không lớp: thắng mọi khai báo thường ở mọi lớp của sản phẩm (kể cả phần tử mang `data-core-fade`, vốn ra khỏi
+ * khối F63); với phần tử còn trong khối F63 thì hai bên cùng đặt `0.01ms`.
+ *
+ * Ca chuyển động riêng (e2e/chuyen-dong/) đặt `test.use({ tatChuyenDong: false })` để KHÔNG nạp tệp này.
+ */
+*:not([data-core-loop], [data-core-loop] *),
+*:not([data-core-loop], [data-core-loop] *)::before,
+*:not([data-core-loop], [data-core-loop] *)::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}

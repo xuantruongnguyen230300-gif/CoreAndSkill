@@ -1,0 +1,11 @@
+// Chữ phụ dưới tên vườn: tên nông hộ (Screens/79, cột Vườn).
+.home-overdue__plot,
+.home-overdue__household {
+  display: block;
+}
+
+.home-overdue__household {
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

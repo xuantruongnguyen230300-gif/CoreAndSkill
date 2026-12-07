@@ -15,9 +15,10 @@
   // MỘT viền: viền nét đứt của vùng thả (ImportDialog.md mục *Kích thước*). `FormField` chỉ cho nhãn, hướng dẫn, dòng lỗi —
   // khung ô của nó (viền, nền, quầng focus) bỏ đi, kể cả lúc rê và focus (hai luật đó có độ đặc hiệu cao hơn khung nghỉ nên
   // nhắc lại cùng điều kiện). Trạng thái lỗi đổi màu chính viền nét đứt.
-  core-import-dialog .core-form-field__control,
-  core-import-dialog .core-form-field__control:focus-within,
+  core-import-dialog core-form-field .core-form-field__control,
+  core-import-dialog core-form-field .core-form-field__control:focus-within,
   core-import-dialog
+    core-form-field
     .core-form-field__control:hover:not(
       :focus-within,
       [data-readonly],
@@ -103,15 +104,19 @@
     );
   }
 
-  core-import-dialog .nut-nhap[data-loading] {
+  // Ba luật dưới ghi đè luật của `button.scss` cùng lớp `core.components`: `button[coreButton][data-loading]` (0,2,1),
+  // `… [data-loading] .core-button__content` (0,3,1) và `button[coreButton] .core-button__spinner` (0,2,1). Thêm
+  // `[coreButton]` để lên (0,3,1), (0,4,1), (0,4,1), vượt hẳn thay vì hoà theo thứ tự nạp style (hộp nhập có thể mở trước
+  // khi có nút nào dựng, khi đó `<style>` của `Button` chèn sau).
+  core-import-dialog .nut-nhap[coreButton][data-loading] {
     opacity: 1;
   }
 
-  core-import-dialog .nut-nhap[data-loading] .core-button__content {
+  core-import-dialog .nut-nhap[coreButton][data-loading] .core-button__content {
     opacity: 1;
   }
 
-  core-import-dialog .nut-nhap[data-loading] .core-button__spinner {
+  core-import-dialog .nut-nhap[coreButton][data-loading] .core-button__spinner {
     inset-inline: var(--_padding) auto;
     margin-inline: 0;
   }

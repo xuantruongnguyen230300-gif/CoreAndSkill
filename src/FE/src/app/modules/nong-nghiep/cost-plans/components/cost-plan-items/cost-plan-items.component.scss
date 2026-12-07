@@ -1,0 +1,8 @@
+// Cột flex dọc: `Segmented` đứng TRÊN khối lưới (spec màn 56), cách nhau `--core-space-gap-lg`; host của `core-data-grid` ăn phần còn lại.
+:host {
+  gap: var(--core-space-gap-lg);
+}
+
+.cost-plan-items__kind {
+  align-self: flex-start;
+}

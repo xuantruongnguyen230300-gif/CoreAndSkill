@@ -1,0 +1,40 @@
+<core-dialog [open]="open()" size="lg" [title]="title()" (closed)="cancelled.emit()">
+  @if (failed()) {
+    <core-empty-state variant="error" [title]="errorText()">
+      <button coreEmptyActions coreButton type="button" (click)="retry.emit()">
+        {{ 'chung.thuLai' | translate }}
+      </button>
+    </core-empty-state>
+  } @else if (empty()) {
+    <core-empty-state variant="first-use" [title]="emptyText()" />
+  } @else {
+    <core-value-help
+      multiple
+      searchMode="local"
+      [items]="items()"
+      [loading]="loading()"
+      [columns]="columns()"
+      [itemKey]="itemKey()"
+      [itemLabel]="itemLabel()"
+      [caption]="caption()"
+      [texts]="texts()"
+      [values]="selected()"
+      (valuesChange)="selected.set($event)"
+    />
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="cancelled.emit()">
+      {{ 'chung.huy' | translate }}
+    </button>
+    <button
+      coreButton
+      variant="primary"
+      type="button"
+      [disabled]="selected().length === 0"
+      (click)="submit()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </ng-container>
+</core-dialog>

@@ -41,7 +41,7 @@ Danh sách này sinh ra từ nhu cầu thật của hệ quản trị, không ph
 
 > **Component khó thì thành component của CoreAndSkill; hiện thực bên trong được bọc một thư viện chuyên dụng.** Màn chỉ thấy API của CoreAndSkill — kiểu, sự kiện, tên slot của thư viện không lọt ra ngoài. Mỗi ca một ADR, vì đó là thêm phụ thuộc ngoài; ADR của ca đó chốt thư mục của component và luật giới hạn chỗ import thư viện, bằng mã luật mới ([ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 6).
 
-> 📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Chưa ca nào: mục `dependencies` của `src/FE/package.json` không khai thư viện UI nào ngoài `@angular/cdk` (đối chiếu 2026-11-10). Component dùng chung hôm nay đều tự dựng trên Angular CDK hoặc HTML thuần — §3. Luật bọc PrimeNG cũ, F5, hết áp dụng ngày 2026-11-10.
+> 📐 **ĐÍCH ĐẾN — CHƯA THI CÔNG.** Ca đầu đã chốt, chưa thi công: biểu đồ `core-chart` bọc Apache ECharts — [ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md), thư mục `shared/components/chart/`, luật import F88. Mục `dependencies` của `src/FE/package.json` chưa khai thư viện UI nào ngoài `@angular/cdk` (đối chiếu 2026-11-27). Component dùng chung hôm nay đều tự dựng trên Angular CDK hoặc HTML thuần — §3. Luật bọc PrimeNG cũ, F5, hết áp dụng ngày 2026-11-10.
 
 ### 2.2 Bốn lý do, xếp theo sức nặng
 

@@ -1,0 +1,177 @@
+<core-page-header
+  [title]="plan()?.name ?? ('nongNghiep.controlPlans.title' | translate)"
+  [description]="plan()?.code ?? null"
+  [breadcrumb]="breadcrumb()"
+  [loading]="loading()"
+>
+  @if (plan(); as p) {
+    <span corePageMeta>
+      <core-tag [tone]="planTags[p.status].tone">{{
+        planTags[p.status].labelKey | translate
+      }}</core-tag>
+    </span>
+  }
+  @if (plan(); as p) {
+    <div corePageActions>
+      @if (canEdit()) {
+        <a coreButton [routerLink]="[listRoute, p.id, 'edit']" queryParamsHandling="preserve">
+          <core-icon name="edit" />{{ 'nongNghiep.controlPlans.action.edit' | translate }}
+        </a>
+      }
+      @if (canLock()) {
+        <button coreButton variant="primary" type="button" (click)="askLock()">
+          {{ 'nongNghiep.controlPlans.action.lock' | translate }}
+        </button>
+      }
+      <app-row-menu
+        [items]="menu()"
+        [ariaLabel]="'nongNghiep.controlPlans.row.moreLabel' | translate: { name: p.name }"
+        [tooltip]="'nongNghiep.controlPlans.row.more' | translate"
+        (selected)="onMenu($event)"
+      />
+    </div>
+  }
+</core-page-header>
+
+@if (notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.khongConTonTai.title' | translate"
+    [description]="'nongNghiep.chung.khongConTonTai.description' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (failed()) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.form.loiTai' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="load()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else if (plan(); as p) {
+  <div class="control-plan-detail">
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription [label]="'nongNghiep.controlPlans.detail.questionSet' | translate">
+        {{ p.questionSetName }} ({{ p.questionSetCode }})
+      </div>
+      <div coreDescription [label]="'nongNghiep.controlPlans.detail.frequency' | translate">
+        {{ 'nongNghiep.controlPlans.frequency.' + p.frequency | translate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.controlPlans.detail.period' | translate">
+        {{ period(p) }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.controlPlans.detail.assessors' | translate">
+        {{ assessorNames(p) }}
+      </div>
+      <div
+        coreDescription
+        full
+        multiline
+        [label]="'nongNghiep.controlPlans.detail.note' | translate"
+      >
+        {{ p.note ?? '' }}
+      </div>
+    </dl>
+
+    @if (showAssessments()) {
+      <app-summary-strip
+        [label]="'nongNghiep.controlPlans.detail.progress' | translate"
+        [items]="summaryItems()"
+        [state]="summaryState()"
+        (retry)="reloadAll()"
+      />
+      <h2 class="control-plan-detail__title">
+        {{ 'nongNghiep.controlAssessments.listTitle' | translate }}
+      </h2>
+      <core-data-grid
+        [label]="'nongNghiep.controlAssessments.listTitle' | translate"
+        [rowKey]="rowKey"
+        [columns]="columns"
+        [rows]="list.rows()"
+        [totalCount]="list.totalCount()"
+        [state]="list.gridState()"
+        [page]="list.page()"
+        [pageSize]="list.pageSize()"
+        (pageStateChange)="list.setPaging($event)"
+        [toolbarConfig]="null"
+        [emptyTemplate]="tplEmpty"
+        [errorTemplate]="tplError"
+        [rowActionsTemplate]="tplRow"
+        (retry)="reloadAll()"
+      >
+        <ng-template coreDataGridCell="household" [coreDataGridCellOf]="list.rows()" let-r>
+          <a [routerLink]="assessmentRoute(r)">{{ r.householdName }}</a>
+          <span class="core-text-subtle"> {{ r.householdCode }}</span>
+        </ng-template>
+        <ng-template coreDataGridCell="group" [coreDataGridCellOf]="list.rows()" let-r>{{
+          r.groupName ?? ''
+        }}</ng-template>
+        <ng-template coreDataGridCell="plannedDate" [coreDataGridCellOf]="list.rows()" let-r>{{
+          date(r.plannedDate)
+        }}</ng-template>
+        <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-r>
+          <core-tag [tone]="statusTags[r.status].tone">{{
+            statusTags[r.status].labelKey | translate
+          }}</core-tag>
+        </ng-template>
+        <ng-template coreDataGridCell="score" [coreDataGridCellOf]="list.rows()" let-r>{{
+          r.scorePercent === null ? '' : r.scorePercent + '%'
+        }}</ng-template>
+        <ng-template coreDataGridCell="result" [coreDataGridCellOf]="list.rows()" let-r>
+          @if (r.passed !== null) {
+            <core-tag [tone]="resultTags[r.passed ? 'passed' : 'failed'].tone">{{
+              resultTags[r.passed ? 'passed' : 'failed'].labelKey | translate
+            }}</core-tag>
+          }
+        </ng-template>
+      </core-data-grid>
+    } @else if (p.status === 'new') {
+      <p class="control-plan-detail__hint">
+        {{ 'nongNghiep.controlAssessments.emptyNew' | translate }}
+      </p>
+    }
+  </div>
+}
+
+<ng-template #tplRow let-r>
+  <a coreButton variant="ghost" size="sm" [routerLink]="assessmentRoute(r)">
+    {{
+      (canPerformRow(r)
+        ? 'nongNghiep.controlAssessments.action.perform'
+        : 'nongNghiep.controlAssessments.action.view'
+      ) | translate
+    }}
+  </a>
+</ng-template>
+
+<ng-template #tplEmpty>
+  <core-empty-state
+    variant="no-results"
+    [title]="'nongNghiep.controlAssessments.empty' | translate"
+  />
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.controlPlans.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reloadAll()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-confirm-action-dialog [store]="confirm" />

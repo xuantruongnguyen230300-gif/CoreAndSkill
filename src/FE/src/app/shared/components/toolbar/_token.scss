@@ -3,9 +3,13 @@
 
 $height: var(--core-toolbar-height, var(--core-layout-toolbar-height));
 $bg: var(--core-toolbar-bg, var(--core-color-bg-surface));
+// Gắn vào khung `DataGrid` (`attached`) không vẽ nền: kính của khung lộ qua (Toolbar.md, ADR-0171). `standalone` giữ `$bg`.
+$attached-bg: var(--core-toolbar-attached-bg, var(--core-color-bg-transparent));
 $selected-bg: var(--core-toolbar-selected-bg, var(--core-color-bg-selected));
 $gap: var(--core-toolbar-gap, var(--core-space-gap-md));
 $padding-inline: var(--core-toolbar-padding-inline, 0.625rem);
+// Đệm dọc (Toolbar.md *Kích thước*, DESIGN.md §12.4 `toolbar-padding-block`): trên và dưới bằng nhau, khung = đệm + control + đệm.
+$padding-block: var(--core-toolbar-padding-block, 0.625rem);
 $chip-height: var(--core-toolbar-chip-height, 1.5rem);
 // Trần bề rộng vùng chế độ xem: tên dài cắt `…` ở trần này (ViewManager.md, Toolbar.md); cùng bậc với ô tìm.
 $view-max-width: var(--core-toolbar-view-max-width, var(--core-layout-toolbar-search-width));

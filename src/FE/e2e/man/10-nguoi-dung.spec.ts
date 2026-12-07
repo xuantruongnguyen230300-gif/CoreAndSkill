@@ -17,6 +17,7 @@ import {
   danhSachNguoiDungKhongCoQuyen,
   danhSachNguoiDungLoiTai,
   danhSachNguoiDungRong,
+  danhSachNguoiDungTheoTong,
   danhSachNguoiDungTimKhongRa,
   ID_NGUOI_DUNG_BI_KHOA,
   ID_NGUOI_DUNG_BUOC_DOI_MAT_KHAU,
@@ -35,6 +36,7 @@ import { meQuanTriDonVi, QUYEN_QUAN_TRI_DON_VI } from '../du-lieu-gia/phien';
 import { danhSachVaiTroCoDuLieu, danhSachVaiTroRong } from '../du-lieu-gia/vai-tro';
 import { docDo } from '../ha-tang/lop-a/chung';
 import { hopLoi, moiHopThongBao, nutDaHieuHop, nutDongHop } from './ca-hop-thong-bao';
+import { HANG_CHINH, NUT_TRONG_DAU_TRANG } from './ca-dau-trang';
 import { vaoVaKiemMotH1 } from './ca-khoi';
 import { phuDialogTao } from './ca-dialog-tao';
 import { t } from './dich';
@@ -48,6 +50,7 @@ import {
   kiemFocusLucMo,
   kiemKhoiLien,
   kiemNutSoTrang,
+  kiemNutSoTrangVienThuoc,
   kiemSanVungCuon,
   kiemTaiLanDau,
   kiemVungBamNutSapXep,
@@ -204,7 +207,8 @@ phuManTrongKhung('10-nguoi-dung', [
     // lớp phủ bận ba chấm trên thân trang — không khung giữ chỗ; chờ chính lớp phủ đó hiện.
     mo: moManDangTai(`${DS}/${ID_NGUOI_DUNG_MAU}`, kb, chiTietNguoiDungMau(), {
       coH1: false,
-      chiBao: 'core-page-header [data-loading]',
+      // Gốc hàng chính, không phải phần tử chủ: từ 600px hàng chính nằm ở thanh đầu (ADR-0172).
+      chiBao: `${HANG_CHINH} [data-loading]`,
       khung: '.chi-tiet-nguoi-dung__than core-busy-indicator[data-shown]',
     }),
   },
@@ -231,6 +235,23 @@ phuManTrongKhung('10-nguoi-dung', [
   },
 ]);
 
+// Pagination.md *Kích thước* (2026-11-23): bề rộng nút số trang theo số chữ số của TỔNG số trang. Cỡ trang mặc định 20,
+// nên 1980 người = 99 trang, 2000 người = 100 trang — hai bên ranh giới tròn ↔ viên thuốc. Mỗi ca tự khai dữ liệu giả.
+test.describe('người dùng — phân trang — bề rộng nút số theo số chữ số của tổng số trang', () => {
+  test('phân trang: 99 trang, mọi nút số trang tròn, rộng bằng cao', async ({ page, apiGia }) => {
+    await apiGia.khaiBao(...kb, danhSachNguoiDungTheoTong(1980));
+    await kiemNutSoTrang(page, DS);
+  });
+
+  test('phân trang: 100 trang, mọi nút cùng viên thuốc đủ chứa ba chữ số; lật trang không đổi bề rộng', async ({
+    page,
+    apiGia,
+  }) => {
+    await apiGia.khaiBao(...kb, danhSachNguoiDungTheoTong(2000));
+    await kiemNutSoTrangVienThuoc(page, DS, 100);
+  });
+});
+
 // Khối danh sách liền (ListScreen.md §2–§4, DataGrid.md bảng *Vai cột*, ADR-0152) — đo trên trình duyệt, project `rong-sang`.
 test.describe('người dùng — danh sách — khối liền và cột hành động', () => {
   test.beforeEach(({ apiGia }) => apiGia.khaiBao(...kb, danhSachNguoiDungCoDuLieu()));
@@ -241,8 +262,8 @@ test.describe('người dùng — danh sách — khối liền và cột hành �
     await kiemKhoiLien(page, DS);
   });
 
-  // Pagination.md *Kích thước*: nút số trang vuông theo cỡ control; ô Tới trang (dùng chung bề rộng) không chật.
-  test('phân trang: nút số trang rộng bằng cỡ control; ô Tới trang chứa số bốn chữ số', async ({
+  // Pagination.md *Kích thước* (2026-11-23): dưới 100 trang mọi nút tròn (rộng bằng cao); ô Tới trang không chật.
+  test('phân trang: nút số trang dưới 100 trang tròn, rộng bằng cao; ô Tới trang chứa số bốn chữ số', async ({
     page,
   }) => {
     await kiemNutSoTrang(page, DS);
@@ -1382,10 +1403,12 @@ const nutMenuChiTiet = (page: Page, tenDangNhap: string): Locator =>
  * ngắn đi một hộp nên khung cũ chỉ còn cuộn được 137px, dưới ngưỡng 150px của ca thanh neo dính. 300 thay 320 sau lô 3
  * (đầu trang Fiori gọn hơn, đo 2026-11-12: `main` cao 268, nội dung 415 — chỉ cuộn được 147px): chỉ đổi khung để đủ
  * chỗ cuộn, mọi khẳng định của các ca giữ nguyên. 220 thay 300 sau đợt đổi giao diện iOS gọn (ADR-0143, mật độ gọn:
- * hàng, thanh công cụ thấp hơn — đo 2026-11-16: ở 300 `main` chỉ cuộn được 94px, dưới ngưỡng 150px): cùng lý do.
+ * hàng, thanh công cụ thấp hơn — đo 2026-11-16: ở 300 `main` chỉ cuộn được 94px, dưới ngưỡng 150px): cùng lý do. 200 thay
+ * 220 khi hàng chính của đầu trang lên thẻ thanh đầu (ADR-0172; đo 2026-11-23: ở 220 `main` chỉ cuộn được 146px, vùng nội
+ * dung hết hàng tiêu đề): cùng lý do, mọi khẳng định giữ nguyên.
  */
 async function khungThap(page: Page): Promise<void> {
-  await page.setViewportSize({ width: 1280, height: 220 });
+  await page.setViewportSize({ width: 1280, height: 200 });
 }
 
 async function mainCuonDuoc(page: Page): Promise<number> {
@@ -1455,7 +1478,10 @@ test.describe('người dùng — chi tiết — Object Page', () => {
     expect(
       yNghi - yCuoi,
       'thanh phải đã lên cao hơn chỗ nghỉ — tức là dính lại, không cuộn mất',
-    ).toBeGreaterThan(50);
+      // 40 thay 50: hàng chính của đầu trang lên thẻ thanh đầu (ADR-0172) nên trên thanh neo chỉ còn đường dẫn và đệm —
+      // đo 2026-11-23: thanh chỉ cách đỉnh vùng cuộn đúng 50px lúc nghỉ. Ngưỡng vẫn nói "đã lên rõ rệt"; vị trí dính
+      // đúng đỉnh vùng cuộn do hai khẳng định ngay dưới canh.
+    ).toBeGreaterThanOrEqual(40);
     // Chừa tối đa đệm của main phía trên (trình duyệt tính đệm của vùng cuộn vào vị trí dính): không trôi khỏi đỉnh.
     expect(yCuoi - dinhMain, 'thanh dính không sát đỉnh vùng cuộn').toBeLessThanOrEqual(32);
     expect(yCuoi, 'thanh không được tụt ra khỏi khung nhìn').toBeGreaterThanOrEqual(dinhMain);
@@ -1582,11 +1608,11 @@ test.describe('người dùng — chi tiết — trạng thái của tài khoả
     const phan = phanTu(page, 'thong-tin');
     await expect(phan).toContainText(t('nguoiDung.chiTietTrang.khoa'));
     await expect(phan).toContainText(t('nguoiDung.khoa.boiQuanTri'));
-    await expect(page.locator('core-page-header core-tag')).toHaveText(
+    await expect(page.locator(`${HANG_CHINH} core-tag`)).toHaveText(
       t('nguoiDung.trangThai.daKhoa'),
     );
     // Screens/10 sơ đồ chi tiết: Tag ở đầu trang là ObjectStatus `inverted`.
-    await expect(page.locator('core-page-header core-tag')).toHaveAttribute('data-inverted');
+    await expect(page.locator(`${HANG_CHINH} core-tag`)).toHaveAttribute('data-inverted');
   });
 
   test('mustChangePassword: Alert warning ngay dưới PageHeader, phần Vai trò rỗng hiện câu "Chưa có vai trò" và không có nút gán riêng (vai trò sửa trong hộp Sửa)', async ({
@@ -1621,7 +1647,7 @@ test.describe('người dùng — chi tiết — menu ⋯ ở đầu trang', () 
     await expect(page.locator('h1')).toBeVisible();
     await expect(
       page
-        .locator('core-page-header')
+        .locator(HANG_CHINH)
         .getByRole('button', { name: t('nguoiDung.hanhDong.sua'), exact: true }),
     ).toBeVisible();
     const nut = nutMenuChiTiet(page, 'nguoi.dung.1');
@@ -1851,7 +1877,10 @@ test.describe('người dùng — chi tiết — 404 và 403 thay thân trang', 
       t('nguoiDung.chiTietTrang.khongTimThayMoTa'),
     );
     await expect(page.locator('core-object-page')).toHaveCount(0);
-    await expect(page.locator('core-page-header button')).toHaveCount(0);
+    // Ca dương cùng phạm vi: hàng chính có mặt (tiêu đề, nút quay lại) — ca đếm 0 không xanh rỗng khi hàng chính vắng.
+    await expect(page.locator(`${HANG_CHINH} h1`)).toHaveCount(1);
+    await expect(page.locator(`${HANG_CHINH} a`)).toHaveCount(1);
+    await expect(page.locator(NUT_TRONG_DAU_TRANG)).toHaveCount(0);
     const lienKet = page.getByRole('link', { name: t('nguoiDung.chiTietTrang.veDanhSach') });
     await expect(lienKet).toHaveAttribute('href', DS);
     // Nút quay lại của PageHeader vẫn còn.
@@ -1893,7 +1922,9 @@ test.describe('người dùng — chi tiết — 404 và 403 thay thân trang', 
     await expect(trong).toContainText(t('nguoiDung.chiTietTrang.khongCoQuyenMoTa'));
     await expect(trong.locator('button, a')).toHaveCount(0);
     await expect(page.locator('core-object-page')).toHaveCount(0);
-    await expect(page.locator('core-page-header button')).toHaveCount(0);
+    await expect(page.locator(`${HANG_CHINH} h1`)).toHaveCount(1);
+    await expect(page.locator(`${HANG_CHINH} a`)).toHaveCount(1);
+    await expect(page.locator(NUT_TRONG_DAU_TRANG)).toHaveCount(0);
     await expect(
       page.getByRole('link', { name: t('nguoiDung.chiTietTrang.quayLai') }),
     ).toBeVisible();

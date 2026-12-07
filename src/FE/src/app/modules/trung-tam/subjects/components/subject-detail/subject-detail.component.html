@@ -1,0 +1,15 @@
+@if (subject(); as s) {
+  <dl coreDescriptions [columns]="1">
+    <div coreDescription [label]="'trungTam.subjects.form.field.name' | translate">
+      {{ s.name }}
+    </div>
+  </dl>
+  <section class="subject-detail__system">
+    <h3 class="subject-detail__group-title">{{ 'trungTam.chiTiet.heThong' | translate }}</h3>
+    <dl coreDescriptions [columns]="1">
+      <div coreDescription [label]="'trungTam.chiTiet.ngayTao' | translate">
+        {{ s.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+      </div>
+    </dl>
+  </section>
+}

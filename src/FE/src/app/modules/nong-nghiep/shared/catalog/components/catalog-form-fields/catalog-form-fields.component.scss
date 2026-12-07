@@ -1,0 +1,11 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-lg);
+}
+
+// Lỗi của cả khối dòng lặp (chưa có dòng nào, quá số dòng): chữ cạnh icon lỗi của form dùng tông chữ lỗi.
+.catalog-form-fields__rows-error {
+  margin: 0;
+  color: var(--core-color-text-danger);
+}

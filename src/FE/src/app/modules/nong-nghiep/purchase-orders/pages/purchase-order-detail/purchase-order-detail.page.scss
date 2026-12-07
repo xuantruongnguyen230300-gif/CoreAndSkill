@@ -1,0 +1,18 @@
+// Trang đọc cuộn theo nội dung của `main` (không phải màn danh sách lấp chiều cao): khe giữa các khối là
+// `--core-space-section-sm` (spec màn 68, mục *Trang xem*).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.po-detail__files {
+  margin-top: var(--core-space-gap-md);
+}
+
+.po-detail__subtitle {
+  margin: var(--core-space-gap-lg) 0 var(--core-space-gap-md);
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  color: var(--core-color-text-strong);
+}

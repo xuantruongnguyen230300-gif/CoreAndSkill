@@ -133,6 +133,139 @@ public class XlsxTabularTests
         zip.Entries.Select(e => e.FullName).ShouldNotContain("xl/styles.xml");
     }
 
+    // ---- Cột số (TabularColumnFormat.Number) ------------------------------------------------------
+
+    private static async Task<(string Sheet, string Styles)> NumberSheetAsync(params string?[] values)
+    {
+        var bytes = await WriteFormattedAsync(["so"], [TabularColumnFormat.Number], [.. values.Select(v => new[] { v })]);
+
+        using var zip = new ZipArchive(new MemoryStream(bytes));
+        using var sheet = new StreamReader(zip.GetEntry("xl/worksheets/sheet1.xml")!.Open());
+        using var styles = new StreamReader(zip.GetEntry("xl/styles.xml")!.Open());
+        return (await sheet.ReadToEndAsync(), await styles.ReadToEndAsync());
+    }
+
+    [Fact]
+    public async Task Write_NumberColumn_PlainDecimalValuesAreNumericCells_WithAThousandsStyle()
+    {
+        var (sheet, styles) = await NumberSheetAsync("1500000", "0", "-12", "0.5", "1234.25");
+
+        // Ô số: không `t`, giá trị ở <v>; số nguyên dùng xf 2 (`#,##0`), số có phần thập phân dùng xf 3 (`#,##0.00`).
+        sheet.ShouldContain("<c r=\"A2\" s=\"2\"><v>1500000</v></c>");
+        sheet.ShouldContain("<c r=\"A3\" s=\"2\"><v>0</v></c>");
+        sheet.ShouldContain("<c r=\"A4\" s=\"2\"><v>-12</v></c>");
+        sheet.ShouldContain("<c r=\"A5\" s=\"3\"><v>0.5</v></c>");
+        sheet.ShouldContain("<c r=\"A6\" s=\"3\"><v>1234.25</v></c>");
+        sheet.ShouldNotContain("<f>", Case.Sensitive, "không bao giờ ghi công thức");
+
+        // Tiêu đề của cột Number vẫn là văn bản.
+        sheet.ShouldContain("<c r=\"A1\" t=\"inlineStr\">");
+
+        styles.ShouldContain("numFmtId=\"3\"", Case.Sensitive, "#,##0 dựng sẵn");
+        styles.ShouldContain("numFmtId=\"4\"", Case.Sensitive, "#,##0.00 dựng sẵn");
+        styles.ShouldContain("<cellXfs count=\"4\">");
+    }
+
+    [Fact]
+    public async Task Write_NumberColumn_NumericCellsReadBackAsTheSameInvariantText()
+    {
+        var bytes = await WriteFormattedAsync(["so"], [TabularColumnFormat.Number], ["1500000"], ["0.5"], ["-12"]);
+
+        var (_, rows) = await ReadAsync(bytes);
+
+        rows.Select(r => r.Values["so"]).ShouldBe(["1500000", "0.5", "-12"]);
+    }
+
+    [Theory]
+    [InlineData("=1+1")]
+    [InlineData("@SUM(A1)")]
+    [InlineData("1e5")]
+    [InlineData("1E5")]
+    [InlineData("1.000")]
+    [InlineData("1.250")]
+    [InlineData("1,500")]
+    [InlineData("1.500.000")]
+    [InlineData("1 500")]
+    [InlineData(" 12")]
+    [InlineData("12 ")]
+    [InlineData("+5")]
+    [InlineData("007")]
+    [InlineData("00.5")]
+    [InlineData("-0")]
+    [InlineData("1.")]
+    [InlineData(".5")]
+    [InlineData("--1")]
+    [InlineData("90%")]
+    [InlineData("abc")]
+    [InlineData("1234567890123456")]
+    public async Task Write_NumberColumn_AnythingThatIsNotAPlainDecimal_StaysAnInlineString(string value)
+    {
+        var (sheet, _) = await NumberSheetAsync(value);
+
+        sheet.ShouldContain("<c r=\"A2\" t=\"inlineStr\">");
+        sheet.ShouldNotContain("<v>", Case.Sensitive, "không có ô số nào");
+        sheet.ShouldNotContain("<f>", Case.Sensitive, "không bao giờ ghi công thức");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task Write_NumberColumn_AnEmptyValue_WritesNoNumericCell_AsBefore(string? value)
+    {
+        var (sheet, _) = await NumberSheetAsync(value);
+
+        sheet.ShouldNotContain("r=\"A2\"", Case.Sensitive, "ô trống không được ghi ra — như mọi cột");
+        sheet.ShouldNotContain("<v>", Case.Sensitive);
+    }
+
+    [Fact]
+    public async Task Write_OnlyNumberColumnsGetNumericCells_OtherColumnsStayInlineStrings()
+    {
+        var bytes = await WriteFormattedAsync(
+            ["ma", "chung", "tien"],
+            [TabularColumnFormat.Text, TabularColumnFormat.General, TabularColumnFormat.Number],
+            ["123", "456", "789"]);
+
+        using var zip = new ZipArchive(new MemoryStream(bytes));
+        using var reader = new StreamReader(zip.GetEntry("xl/worksheets/sheet1.xml")!.Open());
+        var sheet = await reader.ReadToEndAsync();
+
+        sheet.ShouldContain("<c r=\"A2\" t=\"inlineStr\">");
+        sheet.ShouldContain("<c r=\"B2\" t=\"inlineStr\">");
+        sheet.ShouldContain("<c r=\"C2\" s=\"2\"><v>789</v></c>");
+        sheet.ShouldContain("<col min=\"1\" max=\"1\"");
+        sheet.ShouldNotContain("<col min=\"3\"", Case.Sensitive, "cột Number không mang kiểu mặc định của cột — kiểu nằm ở từng ô số");
+    }
+
+    [Fact]
+    public async Task Write_OnlyANumberColumn_StillWritesAStylesPart_AndNoCols()
+    {
+        var bytes = await WriteFormattedAsync(["tien"], [TabularColumnFormat.Number], ["1"]);
+
+        using var zip = new ZipArchive(new MemoryStream(bytes));
+        zip.Entries.Select(e => e.FullName).ShouldContain("xl/styles.xml");
+        using var reader = new StreamReader(zip.GetEntry("xl/worksheets/sheet1.xml")!.Open());
+        (await reader.ReadToEndAsync()).ShouldNotContain("<cols>");
+    }
+
+    [Fact]
+    public async Task Write_Csv_IgnoresTheNumberFormat_AndKeepsTheStringsAsTheyAre()
+    {
+        using var output = new MemoryStream();
+        await using (var writer = await new TabularWriterFactory().CreateAsync(
+            TabularFormat.Csv, output, ["tien"], [TabularColumnFormat.Number], default))
+        {
+            await writer.WriteRowAsync(["1500000"], default);
+            await writer.WriteRowAsync(["1.000"], default);
+            await writer.CompleteAsync(default);
+        }
+
+        var text = Encoding.UTF8.GetString(output.ToArray());
+        text.ShouldContain("1500000");
+        text.ShouldContain("1.000");
+        text.ShouldNotContain("1,500");
+    }
+
     [Fact]
     public async Task ATemplate_ReadBackByTheSameReader_GivesTheHeadersAndNoDataRow()
     {
@@ -358,6 +491,37 @@ public class XlsxTabularTests
         rows[0].Values["b"].ShouldBeNull();
         rows[0].Values["c"].ShouldBe("z");
         rows[1].Values["a"].ShouldBe("y");
+    }
+
+    // Người dùng chốt 2026-11-23 (contracts/exports.md §2 luật 6): hàng mà mọi ô đều trống — không có ô, ô không giá trị, ô chỉ có khoảng trắng — là
+    // "dòng trống hoàn toàn", bị bỏ qua; hàng có một ô có giá trị vẫn là dòng dữ liệu.
+    [Fact]
+    public async Task Read_ARowWhereEveryCellIsEmpty_IsSkipped_AndARowWithOneValueIsNot()
+    {
+        var sheet =
+            "<row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t>a</t></is></c><c r=\"B1\" t=\"inlineStr\"><is><t>b</t></is></c></row>" +
+            "<row r=\"2\"><c r=\"A2\"/><c r=\"B2\"/></row>" +
+            "<row r=\"3\"><c r=\"A3\" t=\"inlineStr\"><is><t>   </t></is></c><c r=\"B3\" t=\"inlineStr\"><is><t></t></is></c></row>" +
+            "<row r=\"4\"><c r=\"A4\"/><c r=\"B4\" t=\"inlineStr\"><is><t>y</t></is></c></row>";
+
+        var (_, rows) = await ReadAsync(BuildWorkbook(sheet));
+
+        rows.Select(r => r.Number).ShouldBe([4]);
+        rows.Single().Values["b"].ShouldBe("y");
+    }
+
+    // Tệp ngắn hơn một bản ghi cuối thư mục trung tâm (22 byte) mà mang chữ ký nén: ZipArchive ném ArgumentOutOfRangeException (đọc lùi quá đầu tệp),
+    // không phải InvalidDataException — phải ra cùng lỗi tệp hỏng, không phải 500.
+    [Theory]
+    [InlineData(4)]
+    [InlineData(7)]
+    [InlineData(21)]
+    public async Task Open_ATinyFileWithAZipSignature_IsAFileError_NotAnUnexpectedException(int length)
+    {
+        var bytes = new byte[length];
+        new byte[] { 0x50, 0x4B, 0x03, 0x04, 0x01, 0x02, 0x03 }.AsSpan(0, Math.Min(7, length)).CopyTo(bytes);
+
+        await Should.ThrowAsync<TabularFormatException>(() => ReadAsync(bytes));
     }
 
     [Fact]

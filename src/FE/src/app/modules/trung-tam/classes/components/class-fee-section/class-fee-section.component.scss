@@ -1,0 +1,30 @@
+// Phần Học phí đứng trong thân của một phần ObjectPage: các khối xếp dọc, khe giữa chúng theo token khoảng cách.
+:host {
+  display: block;
+}
+
+// Câu chữ thường (chưa có mức, chưa đặt mức nào): chữ phụ.
+.class-fee-section__text {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+// Tra cứu tháng khác chỉ làm mờ khối kết quả (spec, trạng thái đang tải).
+.class-fee-section__result[data-loading] {
+  opacity: 0.6;
+}
+
+// Dòng phụ "Kế thừa từ mức đặt cho tháng …" nằm dưới số tiền.
+.class-fee-section__inherited {
+  display: block;
+  color: var(--core-color-text-subtle);
+}
+
+.class-fee-section__subtitle {
+  margin: var(--core-space-gap-lg) 0 var(--core-space-gap-sm);
+  color: var(--core-color-text-strong);
+}
+
+.class-fee-section__actions {
+  margin-block-start: var(--core-space-gap-lg);
+}

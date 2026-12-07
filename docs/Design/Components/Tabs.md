@@ -8,7 +8,7 @@ verified: chua-doi-chieu
 
 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Mã `Tabs` đã về ngày 2026-11-10 — `core-tabs`, `core-tab`; không thay component cũ nào ([ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10, pha 3, lượt C); spec viết đè hình thức ngày 2026-11-13 theo [ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md). Chưa có người mở tệp này ra đối chiếu trọn với mã nên `verified:` giữ `chua-doi-chieu`; nhãn còn `🚧` vì nợ ở cột *Còn nợ → sẽ thành*.
 
-**Hình đích (ADR-0143):** dải tab là đường trượt `--core-color-bg-track` bo `--core-radius-segment`; tab đang chọn là núm `--core-color-bg-thumb` bo `--core-radius-segment-thumb` nổi `--core-elevation-xs`; rê chuột đổi chữ **tức thì**; vòng focus là bóng quanh tab; bỏ vạch dưới (người dùng chốt 2026-11-16). Tab nào có ở màn nào và điều kiện quyền của từng tab giữ nguyên.
+**Hình đích (ADR-0143):** dải tab là đường trượt `--core-color-bg-track` bo `--core-radius-segment`; tab đang chọn là núm `--core-color-bg-thumb` bo `--core-radius-segment-thumb` nổi `--core-elevation-xs`; rê chuột đổi chữ; đổi tab thì núm trượt tới tab mới, chữ đổi màu cùng nhịp (mức Rõ, [`../DESIGN.md`](../DESIGN.md) §7, LW15, chỉ trên nhánh dự án); vòng focus là bóng quanh tab; bỏ vạch dưới (người dùng chốt 2026-11-16). Tab nào có ở màn nào và điều kiện quyền của từng tab giữ nguyên.
 
 Đọc mã 2026-11-13, chỉ bằng đọc mã (không chạy ứng dụng). Neo bằng chuỗi tìm được trong tệp; thư mục `src/FE/src/app/shared/components/tabs/`.
 
@@ -22,6 +22,7 @@ verified: chua-doi-chieu
 | Hình thức | `tabs/src/tabs.css`, chuỗi `.core-tabs__tab[aria-selected='true']::after` (vạch dưới), chuỗi `var(--core-border-width-strong)` và `var(--core-size-control-lg)` (hai token đã gỡ), chuỗi `opacity: 0.5;` (tab khoá) | CSS đường trượt, núm theo bảng *Token dùng*; tab khoá mờ `--core-opacity-disabled` — `frontend-expert` |
 | Harness, test | Không tệp `*.harness.ts` dưới `tabs/`; `tabs/src/tabs.spec.ts`, chuỗi `describe('CoreTabs'` | `test-engineer` quyết cần harness hay không |
 | Nơi dùng | `<core-tabs` chỉ ở `src/FE/src/app/platform/trung-bay/components/mau-tabs/mau-tabs.component.html` và `mau-page-header` (trang trưng bày); luật `tab=<key>` ở trang cha chưa có trang nào | Không còn nợ |
+| Chuyển động (🚧 đã chốt 2026-11-26, đang thi công — ADR-0173) | Đổi tab, rê chuột tức thì: `tabs/src/tabs.scss` không có quy tắc `transition` hay `animation` (đọc mã 2026-11-26) | Núm chung trượt, chữ chuyển màu — dòng *đổi tab* ở mục *Trạng thái* — `frontend-expert` |
 
 **Nền:** tự dựng, không thư viện UI. Ngữ nghĩa `tablist`, `tab`, `tabpanel` và bản đồ phím theo APG dựng trên `<button role="tab">` gốc cộng một vòng nghe phím ngắn. Phần "Xem thêm" dựng trên [`Menu.md`](./Menu.md) (`coreMenuTriggerFor`). Thư mục `src/FE/src/app/shared/components/tabs/`; hai component cùng thư mục — `core-tabs` và `core-tab`.
 
@@ -71,7 +72,8 @@ Một cỡ: chiều cao một tab `--core-tabs-height` → mặc định `--core
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
 | `default` | Đường trượt `--core-tabs-track-bg` → `--core-color-bg-track`, bo `--core-radius-segment`. Tab chưa chọn: chữ `--core-tabs-text`, kiểu `--core-typography-label-sm-size`/`-weight`. Tab đang chọn: núm `--core-tabs-thumb-bg` → `--core-color-bg-thumb`, bo `--core-radius-segment-thumb`, bóng `--core-elevation-xs`, chữ `--core-tabs-text-selected` | Có |
-| `hover` | Tab chưa bị khoá: chữ `--core-tabs-text-hover`. Đổi **tức thì**, không chuyển tiếp. **Bọc trong `@media (hover: hover)`** | Có |
+| `hover` | Tab chưa bị khoá: chữ `--core-tabs-text-hover`, chuyển màu cùng nhịp núm — hàng *Núm* của [`../DESIGN.md`](../DESIGN.md) §7 (🚧 mã hôm nay tức thì). **Bọc trong `@media (hover: hover)`** | Có |
+| *đổi tab* (thêm) | 🚧 Đã chốt, đang thi công ([ADR-0173](../../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md)). Núm của tab đang chọn vẽ bằng **một núm chung** — phần tử trang trí `aria-hidden`, định vị tuyệt đối dưới các tab, cùng nền, bo, bóng của dòng `default`; tab đang chọn bỏ nền riêng. Đổi tab: núm trượt bằng `transform` tới tab mới, thêm `scaleX` theo bề rộng tab — góc bo và bóng méo nhẹ trong lúc trượt; chữ đổi màu cùng nhịp — hàng *Núm* của §7, spec không đặt số. Panel đổi tức thì. Lần vẽ đầu và khi dải đổi cỡ: núm đặt thẳng vào chỗ. Giảm chuyển động: núm nhảy thẳng (§7 *Giảm chuyển động*) | Có |
 | `focus-visible` | Bóng `--core-focus-ring-width` màu `--core-focus-ring-color` quanh tab; chỉ `:focus-visible`. Panel cũng nhận vòng khi người dùng `Tab` vào nó | Có |
 | `active` | **Không áp dụng riêng.** Kích hoạt tự động: bấm hay mũi tên là chọn luôn, nên "đang nhấn" trùng "đang chọn"; không `scale` | — |
 | `disabled` | Thuộc tính `disabled` gốc của `<button>`: không chọn được, không nhận focus, **bị bỏ qua** khi mũi tên hay `Tab`; cả tab mờ `--core-opacity-disabled`, con trỏ `not-allowed`. Tab vĩnh viễn không dùng được thì bỏ hẳn khỏi danh sách | Có |
@@ -88,6 +90,7 @@ Tab đang chọn mang `aria-selected="true"`; không phải trạng thái thứ 
 | Nhóm | Token |
 | --- | --- |
 | Đường trượt, núm, chữ | `--core-tabs-track-bg`, `--core-tabs-thumb-bg`, `--core-tabs-text`, `--core-tabs-text-hover`, `--core-tabs-text-selected` — mặc định `--core-color-bg-track`, `--core-color-bg-thumb`, `--core-color-text-subtle`, `--core-color-text-default`, `--core-color-text-default` |
+| Chuyển động núm, chữ | `--core-motion-duration-thumb`, `--core-motion-ease-thumb` ([`../DESIGN.md`](../DESIGN.md) §7, §12.3) |
 | Kích thước | `--core-tabs-height` → `--core-size-control-sm` |
 | Viên số đếm | `--core-tabs-count-height`, `-count-radius`, `-count-bg`, `-count-text`, `-count-bg-selected`, `-count-text-selected` — mặc định `--core-size-icon-md`, `--core-radius-pill`, `--core-color-bg-muted`, `--core-color-text-default`, `--core-color-bg-primary`, `--core-color-text-on-primary` |
 
@@ -129,7 +132,7 @@ Mẫu WAI-ARIA APG *Tabs*, kích hoạt tự động, hướng ngang.
 | Panel | `tabindex="0"` để nhận focus khi `Tab` vào, kể cả khi bên trong không có control nào |
 | `panels` tắt | Không có `tabpanel`, không có `aria-controls` — lệch APG, xem `Cần chốt` #1 |
 | Chế độ màu cưỡng bức | Tab đang chọn có viền màu hệ thống `Highlight` |
-| Chuyển tab | Chỉ đổi núm và hiện panel; **không** trượt núm hay panel ([`../DESIGN.md`](../DESIGN.md) §7) |
+| Chuyển tab | Núm trượt, panel hiện tức thì, không trượt panel ([`../DESIGN.md`](../DESIGN.md) §7); núm chung `aria-hidden`, không đổi thứ tự đọc hay vai `tab` |
 | Chữ | "Xem thêm" và tên nút đi qua khoá dịch; nhãn tab do nơi dùng truyền đã dịch |
 
 ### Bản đồ phím
@@ -243,8 +246,9 @@ Không có hàng đã chốt. Chuẩn đo là `tab-views` đã dịch ([`../DESI
 
 ## Ổn định bố cục, hiệu năng
 
-- **Bố cục:** đổi tab chỉ đổi núm và nội dung panel; dải tab không đổi cao hay rộng (bề rộng nội tại bằng 0, cao cố định `--core-tabs-height`). Số đếm đổi giá trị chỉ đổi bề rộng tab trong dải; không đổi chỗ component ngoài dải. Panel `aria-busy` giữ chỗ bằng `skeleton` của nơi dùng.
-- **Hiệu năng:** [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md) — không `backdrop-filter`; bóng một khai báo `--core-elevation-xs`; không chuyển động.
+- **Bố cục:** đổi tab chỉ đổi núm và nội dung panel; dải tab không đổi cao hay rộng (bề rộng nội tại bằng 0, cao cố định `--core-tabs-height`). Số đếm đổi giá trị chỉ đổi bề rộng tab trong dải; không đổi chỗ component ngoài dải. Panel `aria-busy` giữ chỗ bằng `skeleton` của nơi dùng. Núm chung định vị tuyệt đối, không chiếm chỗ; trượt bằng `transform`, không đổi hộp bố cục của tab nào.
+- **Hiệu năng:** [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md) — không `backdrop-filter`; bóng một khai báo `--core-elevation-xs`. Chuyển động: `transform` của núm, `color` của chữ (§7); ô đo *đổi lựa chọn `Segmented` và `Tabs`* của ADR-0173 qđ 9.
+- **Núm chung đổi DOM:** harness, ảnh ghim, ca màu cưỡng bức phải theo; ở chế độ màu cưỡng bức, tab đang chọn vẫn có kênh không chỉ bằng nền (bảng dịch hàng 11) — `frontend-expert`, `test-engineer`.
 
 ## Do / Don't
 
@@ -277,3 +281,5 @@ Không có hàng đã chốt. Chuẩn đo là `tab-views` đã dịch ([`../DESI
 | 2026-11-13 | Vạch dưới `IconTabBar`, hover tức thì, ngoại lệ phông `phap-ly` → đường trượt `--core-color-bg-track` cộng núm `--core-color-bg-thumb`, tab khoá mờ `--core-opacity-disabled`; dòng *Mốc nguồn* thay *Nguồn gốc*, *Mốc Fiori* | ADR-0143 — hình theo khối "tab nhỏ" của bản xem trước; `Cần chốt` 1 |
 | 2026-11-16 | Hình dải tab và núm dưới 3:1 từ "chờ chốt" → theo bản xem trước; cặp `bg-thumb` / `bg-track` vào DESIGN.md §12.6, ngoại lệ 6 ở §12.7 | Người dùng chốt `Cần chốt` 1, 2 |
 | 2026-11-16 | Dòng *Mốc nguồn* trỏ bản xem trước → HIG `tab-views` (giá trị vẫn từ bản xem trước); bảng ngoại lệ "Không có" → "Không có hàng đã chốt" đo theo `tab-views`, kèm hai điểm va chưa chốt (số tab, `panels` tắt). Giá trị, hành vi không đổi | ADR-0153 quyết định 11, 12; [`../DESIGN.md`](../DESIGN.md) §10 câu 6 |
+| 2026-11-26 | Đổi tab chỉ đổi núm, không trượt; rê đổi chữ tức thì → một núm chung trượt (`translateX` cộng `scaleX`), chữ chuyển màu cùng nhịp; panel vẫn tức thì (hàng *Núm* của [`../DESIGN.md`](../DESIGN.md) §7); đường cong nảy của núm — người dùng chốt giữ cùng ngày | Người dùng chọn mức Rõ trên bản xem trước chuyển động; ADR-0173, LW15; chỉ trên nhánh dự án |
+| 2026-11-26 (giảm theo đo) | Núm, chữ: `--core-motion-duration-thumb` 350ms → 250ms; `--core-motion-ease-thumb` `--core-ease-overshoot` → `--core-ease-overshoot-soft` (giảm về mức Vừa theo đo hiệu năng — [`../DESIGN.md`](../DESIGN.md) §12.3) | Người dùng chốt 2026-11-26 sau phép đo; ADR-0173 qđ 9 |

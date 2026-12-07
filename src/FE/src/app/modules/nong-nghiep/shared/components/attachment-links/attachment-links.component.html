@@ -1,0 +1,21 @@
+@if (files().length > 0) {
+  <ul class="attachment-links__list">
+    @for (f of files(); track f.id) {
+      <li class="attachment-links__item" data-role="attachment-link">
+        <core-icon name="document" />
+        <button
+          type="button"
+          class="attachment-links__name"
+          data-role="download-file"
+          [attr.aria-label]="'nongNghiep.chung.tep.taiVe' | translate: { tenTep: f.name }"
+          (click)="download.emit(f.id)"
+        >
+          {{ f.name }}
+        </button>
+        <span class="attachment-links__size">{{ f.size | coreFileSize }}</span>
+      </li>
+    }
+  </ul>
+} @else {
+  <span data-role="no-attachment">{{ 'nongNghiep.chung.tep.khongCo' | translate }}</span>
+}

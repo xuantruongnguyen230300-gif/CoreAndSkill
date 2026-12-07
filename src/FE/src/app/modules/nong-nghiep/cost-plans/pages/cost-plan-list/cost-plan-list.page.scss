@@ -1,0 +1,10 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex dọc; host của
+// `core-data-grid` tự ăn phần còn lại. Khe giữa PageHeader, dải tổng và khối lưới do bố cục màn đặt (`--core-space-section-sm`).
+:host {
+  gap: var(--core-space-section-sm);
+}
+
+// Liên kết ở ô Tên kế hoạch chi phí: màu link của DESIGN.md.
+.cost-plan-list__link {
+  color: var(--core-color-text-link);
+}

@@ -24,6 +24,47 @@ internal static class ProductSourceFiles
             .ToList();
     }
 
+    // Core() cộng mọi tệp .cs SẢN PHẨM của module dưới src/BE/Modules/ — tầm quét riêng của cổng R8
+    // (docs/quy-uoc/be-cqrs-handler.md §7.2 bước 2; người dùng chốt 2026-11-22). Cổng khác vẫn dùng Core().
+    public static IReadOnlyList<string> CoreAndModules()
+        => Core()
+            .Concat(Modules())
+            .OrderBy(p => p, StringComparer.Ordinal)
+            .ToList();
+
+    // Mọi tệp .cs sản phẩm dưới src/BE/Modules/: loại bin/, obj/ và thư mục test của module
+    // src/BE/Modules/<X>/Tests/ (docs/adr/0102-module-o-src-be-modules-test-canh-module.md, quyết định 2). Không loại
+    // thư mục nào khác, kể cả Migrations/. Thư mục vắng là hợp lệ (repo Core) — trả rỗng.
+    public static IReadOnlyList<string> Modules()
+    {
+        var modulesRoot = ModulesDirectory();
+        if (!Directory.Exists(modulesRoot))
+            return [];
+
+        return Directory.EnumerateFiles(modulesRoot, "*.cs", SearchOption.AllDirectories)
+            .Where(p => !IsBinOrObj(p) && !IsModuleTestPath(p))
+            .OrderBy(p => p, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    public static string ModulesDirectory() => Path.Combine(BackendRoot(), "Modules");
+
+    // Đường dẫn nằm dưới src/BE/Modules/<X>/Tests/ — thư mục test cạnh module, không phải mã sản phẩm.
+    public static bool IsModuleTestPath(string absolutePath)
+    {
+        var relative = Path.GetRelativePath(ModulesDirectory(), absolutePath)
+            .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+        return relative.Length >= 3 && string.Equals(relative[1], "Tests", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsBinOrObj(string path)
+    {
+        var separator = Path.DirectorySeparatorChar;
+        return path.Contains($"{separator}bin{separator}", StringComparison.OrdinalIgnoreCase)
+               || path.Contains($"{separator}obj{separator}", StringComparison.OrdinalIgnoreCase);
+    }
+
     // Thư mục project host — composition root (docs/quy-uoc/be-architecture.md §3). Một chỗ khai, để cổng A7 và tầm quét
     // ở trên không giữ hai bản của cùng một đường dẫn.
     public static string HostDirectory() => Path.Combine(BackendRoot(), "CoreAndSkill.Api");

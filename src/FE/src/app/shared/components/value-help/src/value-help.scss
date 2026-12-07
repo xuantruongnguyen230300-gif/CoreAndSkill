@@ -3,7 +3,7 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-value-help {
+  core-value-help.core-value-help {
     display: flex;
     flex-direction: column;
     gap: var(--core-space-gap-sm);
@@ -12,12 +12,12 @@
   }
 
   // Một bước trong ngăn kéo lấp đầy thân ngăn kéo; bảng nhận phần còn lại.
-  .core-value-help[data-step] {
+  core-value-help.core-value-help[data-step] {
     block-size: 100%;
   }
 
-  .core-value-help__hint,
-  .core-value-help__summary {
+  core-value-help .core-value-help__hint,
+  core-value-help .core-value-help__summary {
     margin: 0;
     color: tp.$summary-text;
     font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
@@ -25,7 +25,7 @@
   }
 
   // Thanh tóm tắt có chiều cao cố định bằng nút nhỏ: hiện nút "Xoá chọn" không làm thanh cao thêm (Cần chốt 8).
-  .core-value-help__bar {
+  core-value-help .core-value-help__bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -34,7 +34,7 @@
     min-block-size: var(--core-size-control-sm);
   }
 
-  .core-value-help__selection {
+  core-value-help .core-value-help__selection {
     display: inline-flex;
     align-items: center;
     gap: var(--core-space-gap-xs);
@@ -46,24 +46,24 @@
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-value-help__selection:not(:has(button)) {
+  core-value-help .core-value-help__selection:not(:has(button)) {
     padding-block: var(--core-space-inset-xs);
     padding-inline-end: var(--core-space-inset-sm);
   }
 
   // Cao cố định trong hộp thoại: gõ lọc không làm hộp nhảy.
-  .core-value-help__scroll {
+  core-value-help .core-value-help__scroll {
     block-size: calc(10 * #{tp.$row-height});
   }
 
-  .core-value-help[data-step] .core-value-help__scroll {
+  core-value-help.core-value-help[data-step] .core-value-help__scroll {
     flex: 1 1 0;
     block-size: auto;
     min-block-size: var(--core-layout-scroll-region-min);
   }
 
   // Chọn một: tên ở hàng là nút trông như liên kết.
-  .core-value-help__pick {
+  core-value-help .core-value-help__pick {
     padding: 0;
     border: 0;
     border-radius: tp.$radius;
@@ -75,38 +75,37 @@
   }
 
   @media (hover: hover) {
-    .core-value-help__pick:hover {
+    core-value-help .core-value-help__pick:hover {
       color: tp.$pick-text-hover;
       text-decoration: underline;
     }
   }
 
-  .core-value-help__pick:focus-visible {
+  core-value-help .core-value-help__pick:focus-visible {
     outline: none;
     box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
   }
 
-  .core-value-help tbody tr[data-row] {
+  core-value-help.core-value-help tbody tr[data-row] {
     cursor: pointer;
   }
 
   // Ô tick của chọn nhiều: vùng bấm 28 nằm gọn trong hàng 32 — bỏ đệm dọc của ô để ô tick không phình hàng (Checkbox.md
   // *Ổn định bố cục*, như ô chọn của DataGrid).
-  .core-value-help td.core-table__select {
+  core-value-help.core-value-help table[coreTable] td.core-table__select {
     padding-block: 0;
   }
 
   // Giá trị hiện tại của trường (chọn một): nền chọn + dấu ✓ + dải đầu hàng của bảng, không chỉ màu. Bảng tô nền hàng bằng
   // `--_nen` (không phải `--_row-bg`); thêm một lớp chọn cho thắng luật `aria-current` của bảng.
-  .core-value-help .core-table tbody tr[aria-current='true'] {
+  core-value-help.core-value-help table[coreTable].core-table tbody tr[aria-current='true'] {
     --_nen: #{tp.$current-bg};
   }
 
   // Hộp chọn luôn nằm trong lớp nổi (hộp thoại, ngăn kéo — qua CDK): hàng rê lên bậc `-raised` để theme tối nhìn thấy trên
   // nền hộp. Hàng đang chọn, đang hiện tại giữ nền của chúng (đặc hiệu cao hơn / loại trừ ở đây).
   @media (hover: hover) {
-    :where(.cdk-overlay-container)
-      .core-value-help
+    core-value-help.core-value-help:where(.cdk-overlay-container *)
       .core-table
       tbody
       tr:hover:not([aria-selected='true'], [aria-current='true']) {
@@ -114,7 +113,7 @@
     }
   }
 
-  .core-value-help__current {
+  core-value-help .core-value-help__current {
     --core-icon-size: var(--core-size-icon-sm);
 
     margin-inline-start: var(--core-space-gap-xs);
@@ -122,13 +121,13 @@
     vertical-align: middle;
   }
 
-  .core-value-help__match {
+  core-value-help .core-value-help__match {
     color: tp.$match-text;
     font-weight: bolder;
   }
 
   // Trạng thái rỗng được xuống dòng (ô bảng thì không).
-  .core-value-help .core-value-help__empty td {
+  core-value-help.core-value-help .core-value-help__empty td {
     white-space: normal;
   }
 }

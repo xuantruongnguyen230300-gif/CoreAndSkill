@@ -1,0 +1,41 @@
+<app-home-block
+  [title]="'nongNghiep.trangChu.farmer.todo.title' | translate"
+  [link]="listRoute"
+  [viewAllLabel]="'nongNghiep.trangChu.overdue.viewAll' | translate"
+  [showLink]="tasks().length > 0"
+>
+  <core-data-grid
+    [label]="'nongNghiep.trangChu.farmer.todo.title' | translate"
+    [rowKey]="rowKey"
+    [columns]="columns"
+    [rows]="tasks()"
+    [totalCount]="tasks().length"
+    [state]="state()"
+    [page]="1"
+    [pageSize]="20"
+    [toolbarConfig]="null"
+    [emptyTemplate]="tplEmpty"
+  >
+    <ng-template coreDataGridCell="name" [coreDataGridCellOf]="tasks()" let-r>{{
+      r.name
+    }}</ng-template>
+    <ng-template coreDataGridCell="plotName" [coreDataGridCellOf]="tasks()" let-r>{{
+      r.plotName
+    }}</ng-template>
+    <ng-template coreDataGridCell="plannedEndDate" [coreDataGridCellOf]="tasks()" let-r>{{
+      r.plannedEndDate | coreDate
+    }}</ng-template>
+    <ng-template coreDataGridCell="status" [coreDataGridCellOf]="tasks()" let-r>
+      <core-tag [tone]="statusTag[r.status].tone">{{
+        statusTag[r.status].labelKey | translate
+      }}</core-tag>
+    </ng-template>
+  </core-data-grid>
+</app-home-block>
+
+<ng-template #tplEmpty>
+  <core-empty-state
+    variant="first-use"
+    [title]="'nongNghiep.trangChu.farmer.empty.todo' | translate"
+  />
+</ng-template>

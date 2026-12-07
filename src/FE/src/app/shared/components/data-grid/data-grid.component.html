@@ -106,10 +106,18 @@
         coreTooltip
         coreTooltipDelegate="td.o, th.o"
         [attr.data-ban]="state() === 'loading' || null"
+        [attr.data-vao]="vaoDau() ? '' : null"
       >
         @for (row of dongHien(); track khoa(row)) {
           @let chon = coChon && dangChon(row);
-          <tr data-row [attr.aria-selected]="coChon ? chon : null" [class.da-chon]="chon">
+          <!-- `data-core-fade`: hàng mang nhánh mờ thiết kế sẵn của hoạt cảnh lần đầu (ADR-0173 quyết định 6) — giảm chuyển động
+               chỉ còn mờ ngắn; hàng không có chuyển động nào khác. -->
+          <tr
+            data-row
+            data-core-fade
+            [attr.aria-selected]="coChon ? chon : null"
+            [class.da-chon]="chon"
+          >
             @if (coChon) {
               <td class="o-chon ghim-dau">
                 <input
@@ -166,7 +174,13 @@
       </tbody>
     } @else if (state() === 'loading-first' || hienGiuCho()) {
       <!-- Trước trễ LW14: thân trống (không hàng nào); sau trễ: hàng giữ chỗ. Còn hiện tối thiểu một lúc dù dữ liệu đã về. -->
-      <tbody class="than than--giu-cho" data-core-loop aria-hidden="true">
+      <!-- Dữ liệu về: khối rời luồng, mờ ra chồng lên dòng thật (mờ chéo, vai `skeleton-crossfade`) rồi mới bị gỡ. -->
+      <tbody
+        class="than than--giu-cho"
+        data-core-loop
+        aria-hidden="true"
+        (animate.leave)="chieuRaGiuCho($event)"
+      >
         @if (hienGiuCho()) {
           @for (i of hangGiuCho(); track i) {
             <tr>
@@ -232,23 +246,7 @@
 
 <!-- Vùng báo kết quả DUY NHẤT (DataGrid.md *Accessibility*): Toolbar, Pagination không mang aria-live. -->
 <div class="core-visually-hidden" role="status">
-  @switch (state()) {
-    @case ('ready') {
-      {{ 'chung.luoi.ketQua' | translate: khoang() }}
-    }
-    @case ('error') {
-      {{ 'chung.luoi.khongTaiDuoc' | translate }}
-    }
-    @case ('empty') {
-      {{ 'chung.luoi.khongCoKetQua' | translate }}
-    }
-    @case ('empty-filtered') {
-      {{ 'chung.luoi.khongCoKetQua' | translate }}
-    }
-    @default {
-      {{ 'chung.luoi.dangTai' | translate }}
-    }
-  }
+  {{ khoaKetQua(state()) | translate: khoang() }}
   @if (luaChon().count > 0) {
     <span>{{ 'chung.thanhCongCu.daChon' | translate: { n: so(luaChon().count) } }}</span>
   }

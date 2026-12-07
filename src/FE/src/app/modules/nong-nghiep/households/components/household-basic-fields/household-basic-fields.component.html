@@ -1,0 +1,122 @@
+@let s = store();
+<core-grid gap="lg" [formGroup]="s.form">
+  @if (!s.mine()) {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.households.form.field.code' | translate"
+      [error]="s.errors().code"
+    >
+      <input
+        coreInput
+        id="household-form-code"
+        autocomplete="off"
+        [attr.maxlength]="max.householdCode"
+        formControlName="code"
+      />
+    </core-form-field>
+  }
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.households.form.field.name' | translate"
+    [error]="s.errors().name"
+  >
+    <input
+      coreInput
+      id="household-form-name"
+      autocomplete="off"
+      [attr.maxlength]="max.householdName"
+      formControlName="name"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="half"
+    [label]="'nongNghiep.households.form.field.phone' | translate"
+    [error]="s.errors().phone"
+  >
+    <input
+      coreInput
+      id="household-form-phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="off"
+      [attr.maxlength]="max.phone"
+      formControlName="phone"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="half"
+    [label]="'nongNghiep.households.form.field.email' | translate"
+    [error]="s.errors().email"
+  >
+    <input
+      coreInput
+      id="household-form-email"
+      type="email"
+      autocomplete="off"
+      [attr.maxlength]="max.email"
+      formControlName="email"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="half"
+    [label]="'nongNghiep.households.form.field.gender' | translate"
+    [error]="s.errors().gender"
+  >
+    <core-combobox
+      [id]="ids.gender"
+      searchMode="local"
+      clearable
+      formControlName="gender"
+      [options]="s.genderOptions()"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="half"
+    [label]="'nongNghiep.households.form.field.birthDate' | translate"
+    [error]="s.errors().dateOfBirth"
+  >
+    <core-date-picker [id]="ids.dateOfBirth" [max]="s.today" formControlName="dateOfBirth" />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="third"
+    [label]="'nongNghiep.households.form.field.idNumber' | translate"
+    [error]="s.errors().idNumber"
+  >
+    <input
+      coreInput
+      id="household-form-id-number"
+      autocomplete="off"
+      [attr.maxlength]="max.idNumber"
+      formControlName="idNumber"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="third"
+    [label]="'nongNghiep.households.form.field.idIssuePlace' | translate"
+    [error]="s.errors().idIssuePlace"
+  >
+    <input
+      coreInput
+      id="household-form-id-issue-place"
+      autocomplete="off"
+      [attr.maxlength]="max.idIssuePlace"
+      formControlName="idIssuePlace"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="third"
+    [label]="'nongNghiep.households.form.field.idIssueDate' | translate"
+    [error]="s.errors().idIssueDate"
+  >
+    <core-date-picker [id]="ids.idIssueDate" [max]="s.today" formControlName="idIssueDate" />
+  </core-form-field>
+  @if (!s.mine()) {
+    <core-checkbox
+      coreSpan="full"
+      [label]="'nongNghiep.chung.trangThai.active' | translate"
+      formControlName="isActive"
+    />
+  }
+</core-grid>

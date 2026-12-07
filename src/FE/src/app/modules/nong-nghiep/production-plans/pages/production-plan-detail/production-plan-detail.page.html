@@ -1,0 +1,178 @@
+@let p = detail.item();
+@let thayThan = detail.notFound();
+<!-- Kế hoạch không có trạng thái riêng (KHSX-BR-04): không meta, không nút (chỉ đọc). -->
+<core-page-header
+  [title]="!thayThan && p ? p.name : ('nongNghiep.productionPlans.title' | translate)"
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+/>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.productionPlans.detail.notFound' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.productionPlans.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <div class="production-plan-detail__body">
+    <core-alert tone="info">
+      {{ 'nongNghiep.productionPlans.detail.readonlyNotice' | translate }}
+      @if (p && canOpenSeason()) {
+        <a
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          [routerLink]="[seasonsRoute, p.seasonId]"
+        >
+          {{ 'nongNghiep.productionPlans.detail.openSeason' | translate }}
+        </a>
+      }
+    </core-alert>
+
+    <core-grid [columns]="12" gap="md">
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.productionPlans.detail.stat.households' | translate"
+          [value]="p?.householdCount ?? 0 | coreNumber"
+          icon="people-connected"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.productionPlans.detail.stat.plots' | translate"
+          [value]="p?.plotCount ?? 0 | coreNumber"
+          icon="map-fill"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.productionPlans.detail.stat.area' | translate"
+          [value]="p?.areaHa ?? 0 | coreNumber: { maximumFractionDigits: 4 }"
+          [unit]="'nongNghiep.chung.donVi.ha' | translate"
+          icon="map-2"
+          iconTone="brand"
+        />
+      </core-card>
+    </core-grid>
+
+    @if (p) {
+      <core-tabs
+        [label]="'nongNghiep.productionPlans.detail.tabs.label' | translate"
+        [value]="activeTab()"
+        (valueChange)="setTab($event)"
+      >
+        <core-tab value="info" [label]="'nongNghiep.productionPlans.detail.tabs.info' | translate">
+          @if (activeTab() === 'info') {
+            <core-card>
+              <dl coreDescriptions columns="auto">
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.productionPlans.detail.field.name' | translate"
+                >
+                  {{ p.name }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.productionPlans.detail.field.season' | translate"
+                >
+                  @if (canOpenSeason()) {
+                    <a
+                      class="production-plan-detail__link"
+                      [routerLink]="[seasonsRoute, p.seasonId]"
+                      >{{ p.seasonName }}</a
+                    >
+                  } @else {
+                    {{ p.seasonName }}
+                  }
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.productionPlans.detail.field.process' | translate"
+                >
+                  {{ p.processName }} ·
+                  {{
+                    'nongNghiep.productionProcesses.version.label'
+                      | translate: { n: p.processVersionNo }
+                  }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.productionPlans.detail.field.startDate' | translate"
+                >
+                  {{ date(p.startDate) }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.productionPlans.detail.field.expectedEnd' | translate"
+                >
+                  {{ date(p.expectedEndDate) }}
+                </div>
+              </dl>
+            </core-card>
+          }
+        </core-tab>
+        <core-tab
+          value="plots"
+          [label]="'nongNghiep.productionPlans.detail.tabs.plots' | translate"
+        >
+          @if (activeTab() === 'plots') {
+            <app-season-plots-tab
+              [plots]="p.plots"
+              emptyTitleKey="nongNghiep.productionPlans.detail.plots.empty"
+              searchKey="nongNghiep.productionPlans.detail.plots.search"
+            />
+          }
+        </core-tab>
+        <core-tab
+          value="tasks"
+          [label]="'nongNghiep.productionPlans.detail.tabs.tasks' | translate"
+        >
+          @if (activeTab() === 'tasks') {
+            @if (p.process?.tree; as tree) {
+              <app-process-structure
+                readonly
+                idPrefix="production-plan"
+                [showLevels]="false"
+                [tree]="tree"
+                [collapsed]="detail.tree.collapsed()"
+                [extraText]="taskDateTexts()"
+                (toggleNode)="detail.tree.toggle($event)"
+                (expandAll)="detail.tree.expandAll()"
+                (collapseAll)="collapseAll()"
+                (openTask)="openTask($event)"
+              />
+            }
+          }
+        </core-tab>
+      </core-tabs>
+    }
+  </div>
+}
+
+<app-process-task-dialog [store]="task" />

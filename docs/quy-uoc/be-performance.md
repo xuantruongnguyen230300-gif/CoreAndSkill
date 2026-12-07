@@ -52,9 +52,29 @@ mọi truy vấn trong đơn vị hiện hành ([`be-entity-domain.md`](be-entit
 
 - Interface khai ở **Application**, cạnh feature dùng nó
 - **Không** `IRepository<T>` tổng quát
-- Repository **không** tự `SaveChangesAsync`. **Ngoại lệ có tên duy nhất:** `AddNewAsync` của `EfUserListViewRepository` ghi ngay dòng đầu tiên của một khoá danh sách, để hai lần ghi đầu tiên cùng lúc vỡ chỉ mục duy nhất ngay trong handler và lần thua nhận 409 `CORE.CONCURRENCY.CONFLICT` ([ADR-0134](../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md) quyết định 4), thay vì 500 ở bước commit. Ngoại lệ giữ ba điều kiện: lệnh chạy trong transaction của `TransactionBehavior` — không mang `INoTransaction` —, nên commit hay rollback vẫn do behavior quyết; chỉ bắt vi phạm của **một** chỉ mục nêu tên, lỗi lưu khác đi tiếp ra 500; lượt hỏng gỡ dòng của nó khỏi bộ theo dõi và handler trả `Result` thất bại ngay, không ghi gì sau đó ([`be-cqrs-handler.md`](be-cqrs-handler.md) §4.1). ✅ CÓ THẬT (đối chiếu 2026-11-10): `src/BE/Core/CoreAndSkill.Core.Infrastructure/ListViews/EfUserListViewRepository.cs`, chuỗi `catch (DbUpdateException ex) when (UniqueViolations.IsOn(ex, UniqueViolations.UserListViewKey))`; test trên PostgreSQL thật: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/ListViews/ListViewsEndpointDatabaseTests.cs`, chuỗi `TwoFirstWrites_TheOneThatWaitsGets409_ConcurrencyConflict_AfterTheOtherCommits`. Repository thứ hai cần cùng hình dạng thì qua `architect` thêm tên vào đây, không tự áp
+- Repository **không** tự `SaveChangesAsync`, trừ các **ngoại lệ có tên** ở bảng ngay dưới
 - Method trả về **entity** hoặc **DTO đã projection**, không trả `IQueryable`
 - `Remove` là `void`
+
+**Ngoại lệ có tên của luật *repository không tự `SaveChangesAsync`*.** Phương thức ở bảng lưu ngay dòng nó vừa thêm hay vừa sửa, để hai lần ghi cùng lúc vỡ chỉ mục duy nhất ngay trong handler và lần thua nhận đúng mã ở cột *Lần thua nhận*, thay vì 500 ở bước commit — nguyên tắc dịch `23505` tại chỗ ghi của [ADR-0089](../adr/0089-trung-unique-khi-ghi-dong-thoi-dich-o-kho-identity.md) quyết định 1. Mỗi ngoại lệ giữ ba điều kiện:
+
+1. Lệnh chạy trong transaction của `TransactionBehavior` — không mang `INoTransaction` —, nên commit hay rollback vẫn do behavior quyết.
+2. Chỉ bắt vi phạm của chỉ mục nêu tên ở bảng; lỗi lưu khác đi tiếp ra 500.
+3. Lượt hỏng gỡ dòng của nó khỏi bộ theo dõi và handler trả `Result` thất bại ngay, không ghi gì sau đó ([`be-cqrs-handler.md`](be-cqrs-handler.md) §4.1).
+
+Repository khác cần cùng hình dạng thì qua `architect` thêm tên vào bảng, không tự áp.
+
+| Phương thức | Chỉ mục bắt | Lần thua nhận | Trạng thái |
+| --- | --- | --- | --- |
+| `EfUserListViewRepository.AddNewAsync` — Core | Chỉ mục của khoá danh sách | 409 `CORE.CONCURRENCY.CONFLICT` ([ADR-0134](../adr/0134-che-do-xem-va-tuy-bien-cot-luu-o-may-chu-mot-tai-lieu-json-mo-moi-nguoi-dung-moi-danh-sach-ghi-de-ca-tai-lieu.md) quyết định 4) | ✅ CÓ THẬT (đối chiếu 2026-11-10): `src/BE/Core/CoreAndSkill.Core.Infrastructure/ListViews/EfUserListViewRepository.cs`, chuỗi `catch (DbUpdateException ex) when (UniqueViolations.IsOn(ex, UniqueViolations.UserListViewKey))`; test trên PostgreSQL thật: `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/ListViews/ListViewsEndpointDatabaseTests.cs`, chuỗi `TwoFirstWrites_TheOneThatWaitsGets409_ConcurrencyConflict_AfterTheOtherCommits` |
+| `EfEnrollmentRepository.AddAsync` — module `trung-tam` | `ux_enrollment_tenant_student_class_active` | 409 `TRUNGTAM.ENROLLMENT.DUPLICATE_OPEN` — đúng mã phép kiểm trước trả ([`../contracts/du-an/enrollments.md`](../contracts/du-an/enrollments.md) §3) | 🚧 ĐÃ CHỐT — ĐANG THI CÔNG (người dùng chốt 2026-11-22; đọc mã 2026-11-22). Có thật hôm nay: có mã, build theo bàn giao, **test chưa chạy** — module chưa có project test. `src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/Enrollments/EfEnrollmentRepository.cs`, chuỗi `public async Task<bool> AddAsync(Enrollment enrollment, CancellationToken ct)`. Sẽ thành: test xanh |
+| `EfEnrollmentRepository.FlushReopenAsync` — đường mở lại ghi danh, module `trung-tam` | `ux_enrollment_tenant_student_class_active` | 409 `CORE.CONCURRENCY.CONFLICT` | 🚧 ĐÃ CHỐT — ĐANG THI CÔNG (người dùng chốt 2026-11-22; đọc mã 2026-11-22). Có thật hôm nay: có mã, build theo bàn giao, **test chưa chạy** — module chưa có project test. Cùng tệp, chuỗi `public Task<bool> FlushReopenAsync(CancellationToken ct)`. Sẽ thành: test xanh |
+| `EfAttendanceRepository.AddAsync` — module `trung-tam` | `ux_class_session_tenant_class_date_active` | 409 `CORE.CONCURRENCY.CONFLICT` | 🚧 ĐÃ CHỐT — ĐANG THI CÔNG (người dùng chốt 2026-11-22; đọc mã 2026-11-22). Có thật hôm nay: có mã, build theo bàn giao, **test chưa chạy** — module chưa có project test. `src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/Attendances/EfAttendanceRepository.cs`, chuỗi `public async Task<bool> AddAsync(ClassSession session, CancellationToken ct)`. Sẽ thành: test xanh |
+| `EfReceivableRepository.AddRangeAsync` — module `trung-tam` | `ux_receivable_tenant_enrollment_month_active`. Chỉ mục `ux_receivable_tenant_reference_code` của cùng bảng không bắt — trùng mã tham chiếu vẫn ra 500 | 409 `CORE.CONCURRENCY.CONFLICT` | 🚧 ĐÃ CHỐT — ĐANG THI CÔNG (người dùng chốt 2026-11-22; đọc mã 2026-11-22). Có thật hôm nay: có mã, build theo bàn giao, **test chưa chạy** — module chưa có project test. `src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/Receivables/EfReceivableRepository.cs`, chuỗi `public async Task<bool> AddRangeAsync(IReadOnlyCollection<Receivable> receivables, CancellationToken ct)`. Sẽ thành: test xanh |
+
+Bốn phương thức của module trả `Task<bool>`: `false` là lượt thua đúng chỉ mục nêu tên, handler trả `Result` thất bại ngay. Phép
+bắt nằm ở một helper riêng của module, gọi `ChangeTracker.Clear()` khi thua — điều kiện 3 —: `src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/Persistence/UniqueViolations.cs`,
+chuỗi `public static async Task<bool> TrySaveAsync(DbContext db, string constraintName, CancellationToken ct)`.
 
 ### 2.2 `IQueryable` không được rò ra khỏi Application
 
@@ -363,8 +383,8 @@ nhật ký, không có sự kiện outbox. `ExecuteDeleteAsync` là **xoá cứn
 
 ### 7.2 Cấu hình `UseNpgsql`
 
-Cấu hình của `CoreDbContext` đọc ở mã: `src/BE/Core/CoreAndSkill.Core.Infrastructure/DependencyInjection/CoreInfrastructureServiceCollectionExtensions.cs`,
-chuỗi `services.AddDbContext<CoreDbContext>`. Đủ cấu hình là **sáu** thứ: `DbConnection` dùng chung ·
+Cấu hình của mọi `DbContext` — Core và module — đọc ở mã: `src/BE/Core/CoreAndSkill.Core.Infrastructure/DependencyInjection/CoreInfrastructureServiceCollectionExtensions.cs`,
+chuỗi `private static void ConfigureSharedDbContextOptions`. Đủ cấu hình là **sáu** thứ: `DbConnection` dùng chung ·
 `CoreExecutionStrategy` · `CommandTimeout(30)` · bảng lịch sử migration trong schema của phía nó ·
 `UseSnakeCaseNamingConvention()` · bốn interceptor đúng thứ tự dưới. Lý do từng thứ, và bẫy transaction tự
 mở: [`ly-do/be-performance.md`](../wiki-core/be/ly-do/be-performance.md) §7.2.
@@ -372,8 +392,12 @@ mở: [`ly-do/be-performance.md`](../wiki-core/be/ly-do/be-performance.md) §7.2
 **Thứ tự interceptor — định nghĩa gốc:** `AuditInterceptor` → `TenantAssignmentInterceptor` →
 `AuditLogInterceptor` → `OutboxInterceptor` — nhật ký và dòng outbox đọc `TenantId` **đã gán** của entity.
 
-> 📐 **`DbContext` của module: chưa hỗ trợ** — chưa có hàm `public` đăng ký đủ sáu thứ, và
-> `CoreExecutionStrategy` là `internal`. Tự dựng thì hỏng im lặng: luật B22 ở [`../RULES-BE.md`](../RULES-BE.md).
+> ✅ **CÓ THẬT** (đối chiếu 2026-11-21, đọc tệp) — **`DbContext` của module đăng ký qua `AddModuleDbContext<TContext>(schema)`** ([ADR-0166](../adr/0166-dbcontext-cua-module-dang-ky-qua-ham-cong-khai-cua-core-infrastructure-dung-chung-cau-hinh-voi-coredbcontext-unitofwork-lay-chien-luoc-tu-coredbcontext.md)):
+> cùng tệp trên, chuỗi `public static IServiceCollection AddModuleDbContext<TContext>` — hàm đi qua đúng hàm dựng sáu thứ của
+> `CoreDbContext`, rồi đăng ký lại dưới kiểu `DbContext`. `UnitOfWork` lấy chiến lược từ `CoreDbContext`, không từ `DbContext`
+> đăng ký đầu tiên: `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/UnitOfWork.cs`, chuỗi
+> `var strategy = CoreContext().Database.CreateExecutionStrategy();`. Module tự `AddDbContext` thay vì gọi hàm: phần test bắt
+> được và phần còn hở ở luật B22 của [`../RULES-BE.md`](../RULES-BE.md).
 
 #### Lỗi KHÔNG được thử lại — định nghĩa gốc
 
@@ -383,7 +407,7 @@ mở: [`ly-do/be-performance.md`](../wiki-core/be/ly-do/be-performance.md) §7.2
 > (chuỗi `npgsql.ExecutionStrategy(dependencies => new CoreExecutionStrategy(`). Bọc lỗi commit:
 > `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/UnitOfWork.cs` (chuỗi
 > `catch (Exception ex) when (ex is not PostgresException)`). Host test không database:
-> `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/CoreWebApplicationFactory.cs` (chuỗi
+> `src/BE/Tests/Shared/CoreWebApplicationFactory.cs` (chuỗi
 > `NonRetryingExecutionStrategy`).
 >
 > **Đã thấy trên PostgreSQL thật** (`dotnet test` 2026-11-03 ở máy Windows, Docker `postgres:18`; CI chưa

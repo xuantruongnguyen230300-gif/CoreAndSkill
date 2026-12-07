@@ -1,0 +1,8 @@
+<core-inline gap="sm">
+  <core-tag [tone]="saved() ? 'success' : 'none'">{{
+    (saved() ? 'trungTam.attendance.session.saved' : 'trungTam.attendance.session.new') | translate
+  }}</core-tag>
+  @for (s of statuses; track s) {
+    <core-tag [tone]="tone[s]">{{ labelKey[s] | translate: { count: counts()[s] } }}</core-tag>
+  }
+</core-inline>

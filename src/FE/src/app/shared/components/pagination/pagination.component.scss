@@ -1,6 +1,7 @@
 // Design/Components/Pagination.md — thanh cao tối thiểu cố định, nút số bề rộng cố định, dãy đúng bảy ô từ tám
 // trang: đổi trang không dời thanh. Gộp theo truy vấn vùng chứa (hằng của component, DESIGN.md §6.3). Chuyển động
-// chỉ `transform`, `opacity`; hover đổi nền tức thì (ADR-0146 quyết định 9, ADR-0149 quyết định 8).
+// `transform`, `opacity`, và màu nền, chữ khi rê, nhấn (vai rê nút, LW15; ADR-0173): nút số trang chỉ đổi màu, KHÔNG nổi,
+// không bóng; nhấn lún cùng mức nút thường (người dùng chốt 2026-11-26).
 @use './token' as tp;
 
 @layer core.components {
@@ -61,6 +62,7 @@
   }
 
   .nut {
+    border-radius: tp.$item-radius;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -71,9 +73,11 @@
     border: 0;
     background-color: var(--core-color-bg-subtle);
     cursor: pointer;
-    transition-property: transform, opacity;
-    transition-duration: var(--core-motion-duration-fast);
-    transition-timing-function: var(--core-motion-ease-standard);
+    transition:
+      transform var(--core-motion-duration-button-hover) var(--core-motion-ease-button-hover),
+      opacity var(--core-motion-duration-fast) var(--core-motion-ease-standard),
+      background-color var(--core-motion-duration-button-hover) var(--core-motion-ease-standard),
+      color var(--core-motion-duration-button-hover) var(--core-motion-ease-standard);
   }
 
   .nut--icon {
@@ -81,8 +85,23 @@
     padding-inline: 0;
   }
 
+  // Dãy số: mọi ô cùng một cột rộng, tính MỘT lần theo số chữ số của TỔNG số trang (`--so-chu-so`, từ component), không theo
+  // trang đang xem — đổi trang không làm thanh xô (DESIGN.md §9.1 luật 4, §10 câu 24). Dưới 100 trang cột là hình tròn
+  // `$item-size`; từ 100 trang cột giãn thành viên thuốc đủ chứa số dài nhất. `ch` đo bằng chữ của chính `.day`, cùng vai chữ
+  // với `.nut` và chưa đậm: nút trang hiện hành in đậm nhưng không rộng hơn các nút khác.
+  .day {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max(
+      tp.$item-size,
+      calc(var(--so-chu-so, 1) * 1ch + 2 * var(--core-space-inset-xs))
+    );
+    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+      var(--core-typography-leading) var(--core-font-family-sans);
+  }
+
   .o {
-    inline-size: tp.$item-width;
+    min-inline-size: 0;
     padding-inline: 0;
   }
 
@@ -106,9 +125,15 @@
     }
   }
 
+  // Nhấn như nút thường: thu nhanh; nhả thì nảy về theo đường cong của khối `.nut`.
   .nut:not([aria-disabled='true']):active {
     transform: scale(var(--core-motion-scale-pressed));
     opacity: var(--core-opacity-pressed);
+    transition:
+      transform var(--core-motion-duration-fast) var(--core-motion-ease-standard),
+      opacity var(--core-motion-duration-fast) var(--core-motion-ease-standard),
+      background-color var(--core-motion-duration-button-hover) var(--core-motion-ease-standard),
+      color var(--core-motion-duration-button-hover) var(--core-motion-ease-standard);
   }
 
   .nut[aria-disabled='true'] {

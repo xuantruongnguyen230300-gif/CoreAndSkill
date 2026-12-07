@@ -16,14 +16,36 @@ $tag-warning-bg: var(--core-tag-warning-bg, var(--core-color-bg-warning-subtle))
 $tag-warning-text: var(--core-tag-warning-text, var(--core-color-text-warning));
 $tag-danger-bg: var(--core-tag-danger-bg, var(--core-color-bg-danger-subtle));
 $tag-danger-text: var(--core-tag-danger-text, var(--core-color-text-danger));
+// Tông nhấn và sáu tông phân loại — không mang nghĩa trạng thái, không icon mặc định (Tag.md, ADR-0165).
+$tag-accent-bg: var(--core-tag-accent-bg, var(--core-color-bg-accent-subtle));
+$tag-accent-text: var(--core-tag-accent-text, var(--core-color-text-on-accent-subtle));
+$tag-cat-bg: (
+  1: var(--core-tag-cat-1-bg, var(--core-color-cat-1-subtle)),
+  2: var(--core-tag-cat-2-bg, var(--core-color-cat-2-subtle)),
+  3: var(--core-tag-cat-3-bg, var(--core-color-cat-3-subtle)),
+  4: var(--core-tag-cat-4-bg, var(--core-color-cat-4-subtle)),
+  5: var(--core-tag-cat-5-bg, var(--core-color-cat-5-subtle)),
+  6: var(--core-tag-cat-6-bg, var(--core-color-cat-6-subtle)),
+);
+$tag-cat-text: (
+  1: var(--core-tag-cat-1-text, var(--core-color-cat-1-text)),
+  2: var(--core-tag-cat-2-text, var(--core-color-cat-2-text)),
+  3: var(--core-tag-cat-3-text, var(--core-color-cat-3-text)),
+  4: var(--core-tag-cat-4-text, var(--core-color-cat-4-text)),
+  5: var(--core-tag-cat-5-text, var(--core-color-cat-5-text)),
+  6: var(--core-tag-cat-6-text, var(--core-color-cat-6-text)),
+);
 
 // Badge
 $badge-radius: var(--core-badge-radius, var(--core-radius-pill));
 $badge-height: var(--core-badge-height, var(--core-size-icon-md));
-$badge-dot-size: var(--core-badge-dot-size, var(--core-space-2));
+$badge-dot-size: var(--core-badge-dot-size, 0.5rem);
 $badge-bg: var(--core-badge-bg, var(--core-color-bg-danger));
 $badge-text: var(--core-badge-text, var(--core-color-text-on-danger));
 $badge-neutral-bg: var(--core-badge-neutral-bg, var(--core-color-bg-muted));
 $badge-neutral-text: var(--core-badge-neutral-text, var(--core-color-text-default));
 $badge-brand-bg: var(--core-badge-brand-bg, var(--core-color-bg-primary));
 $badge-brand-text: var(--core-badge-brand-text, var(--core-color-text-on-primary));
+// Nền nhấn đặc: huy hiệu "Mới", số đếm nhấn không đòi xử lý (Tag.md, ADR-0165).
+$badge-accent-bg: var(--core-badge-accent-bg, var(--core-color-bg-accent));
+$badge-accent-text: var(--core-badge-accent-text, var(--core-color-text-on-accent));

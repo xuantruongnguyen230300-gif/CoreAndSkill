@@ -16,6 +16,10 @@ public sealed class UnitOfWork(DbConnection connection, IEnumerable<DbContext> c
 {
     private readonly IReadOnlyList<DbContext> _contexts = contexts.ToList();
 
+    private CoreDbContext CoreContext() => _contexts.OfType<CoreDbContext>().FirstOrDefault()
+        ?? throw new InvalidOperationException(
+            "IUnitOfWork không thấy CoreDbContext trong tập DbContext đã đăng ký — chiến lược thực thi lấy từ đó (ADR-0166).");
+
     public async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
         var total = 0;
@@ -29,9 +33,10 @@ public sealed class UnitOfWork(DbConnection connection, IEnumerable<DbContext> c
         Func<CancellationToken, Task<TransactionOutcome<T>>> operation,
         CancellationToken ct = default)
     {
-        // Dùng execution strategy của context ĐẦU TIÊN — mọi context trỏ vào cùng một provider/kết
-        // nối (Npgsql), nên chiến lược thử lại giống nhau cho cả nhóm.
-        var strategy = _contexts[0].Database.CreateExecutionStrategy();
+        // Chiến lược thực thi lấy từ CoreDbContext, KHÔNG từ phần tử đầu của danh sách — thứ tự đăng ký DbContext (dòng
+        // của module đứng trước AddCore) không được đổi hành vi (luật B22, ADR-0166). Mọi context cùng một kết nối Npgsql
+        // và cùng cấu hình qua AddModuleDbContext, nên chiến lược của Core đúng cho cả nhóm.
+        var strategy = CoreContext().Database.CreateExecutionStrategy();
 
         return await strategy.ExecuteAsync(async () =>
         {

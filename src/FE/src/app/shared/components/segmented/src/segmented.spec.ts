@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CoreSegmented, CoreSegmentedOption } from './segmented';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 
 type Theme = 'light' | 'dark' | 'auto';
 
@@ -95,6 +96,102 @@ class CanhBao {
   ];
 }
 
+describe('CoreSegmented — núm chung (.core-segmented__thumb)', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const nhom = el.querySelectorAll<HTMLElement>('core-segmented')[0];
+    return {
+      fixture,
+      host: fixture.componentInstance,
+      nhom,
+      thumb: () => nhom.querySelector<HTMLElement>('.core-segmented__thumb'),
+      options: () => [...nhom.querySelectorAll<HTMLElement>('.core-segmented__option')],
+    };
+  }
+
+  it('đúng một núm trong đường trượt, aria-hidden, không nhận chuột, không chứa chữ', () => {
+    const { nhom, thumb } = setup();
+    expect(nhom.querySelectorAll('.core-segmented__thumb')).toHaveLength(1);
+    expect(thumb()!.closest('.core-segmented__track')).not.toBeNull();
+    expect(thumb()!.getAttribute('aria-hidden')).toBe('true');
+    expect(getComputedStyle(thumb()!).pointerEvents).toBe('none');
+    expect(thumb()!.textContent).toBe('');
+  });
+
+  it('ghi số option và chỉ số đang chọn vào biến CSS của núm; chọn lại thì chỉ số đổi', async () => {
+    const { fixture, host, thumb } = setup();
+    expect(thumb()!.style.getPropertyValue('--_n')).toBe('3');
+    expect(thumb()!.style.getPropertyValue('--_i')).toBe('0');
+    host.theme.set('auto');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(thumb()!.style.getPropertyValue('--_i')).toBe('2');
+  });
+
+  it('núm nằm đúng dưới option đang chọn: cùng bề rộng, cùng mép trái (sau khi trượt xong)', async () => {
+    const { fixture, host, thumb, options } = setup();
+    for (const [gt, chiSo] of [['dark', 1], ['auto', 2], ['light', 0]] as const) {
+      host.theme.set(gt);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await Promise.allSettled(thumb()!.getAnimations().map((a) => a.finished));
+      const o = options()[chiSo].getBoundingClientRect();
+      const n = thumb()!.getBoundingClientRect();
+      expect(n.left, gt).toBeCloseTo(o.left, 0);
+      expect(n.width, gt).toBeCloseTo(o.width, 0);
+    }
+  });
+
+  it('trượt bằng transform (chỉ transform có chuyển tiếp); nền đặc đọc --core-color-bg-primary, bóng --core-elevation-xs', () => {
+    const { thumb } = setup();
+    const cs = getComputedStyle(thumb()!);
+    expect(cs.transitionProperty).toBe('transform');
+    expect(cs.boxShadow).toBe(giaTriToken('boxShadow', '--core-elevation-xs'));
+    expect(cs.backgroundColor).toBe(giaTriToken('backgroundColor', '--core-color-bg-primary'));
+  });
+
+  it('chưa chọn gì thì không vẽ núm (lần vẽ đầu không có núm trượt từ đâu đó)', () => {
+    const fixture = TestBed.createComponent(KhongChon);
+    fixture.detectChanges();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.core-segmented__thumb'),
+    ).toBeNull();
+  });
+
+  it('option đang chọn bị khoá: núm mờ như option của nó', () => {
+    const fixture = TestBed.createComponent(ChonDaKhoa);
+    fixture.detectChanges();
+    const n = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '.core-segmented__thumb',
+    )!;
+    expect(getComputedStyle(n).opacity).toBe(giaTriToken('opacity', '--core-opacity-disabled'));
+  });
+});
+
+@Component({
+  imports: [CoreSegmented],
+  template: `<core-segmented label="Chưa chọn" [options]="ky" />`,
+})
+class KhongChon {
+  readonly ky: CoreSegmentedOption[] = [
+    { value: 'a', label: 'A' },
+    { value: 'b', label: 'B' },
+  ];
+}
+
+@Component({
+  imports: [CoreSegmented],
+  template: `<core-segmented label="Khoá" [options]="ky" value="b" />`,
+})
+class ChonDaKhoa {
+  readonly ky: CoreSegmentedOption[] = [
+    { value: 'a', label: 'A' },
+    { value: 'b', label: 'B', disabled: true },
+  ];
+}
+
 describe('CoreSegmented iconOnly — cảnh báo bản dev khi option thiếu icon (Segmented.md *Cần chốt* 7)', () => {
   it('chỉ nhóm iconOnly có option thiếu icon mới cảnh báo, nêu đúng giá trị option thiếu', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -137,7 +234,11 @@ describe('CoreSegmented showLabel', () => {
     expect(legends[0].textContent?.trim()).toBe('Cách duyệt');
     // The only other text is the option labels: the group name is not repeated anywhere.
     expect(host.textContent!.match(/Cách duyệt/g)).toHaveLength(1);
-    expect(host.querySelectorAll('[aria-hidden="true"]:not(svg)')).toHaveLength(0);
+    // Núm chung là phần tử trang trí duy nhất được phép aria-hidden (không mang chữ).
+    expect(
+      host.querySelectorAll('[aria-hidden="true"]:not(svg):not(.core-segmented__thumb)'),
+    ).toHaveLength(0);
+    expect(host.querySelector('.core-segmented__thumb')!.textContent).toBe('');
     expect(host.querySelectorAll('.core-segmented__track input[type="radio"]')).toHaveLength(2);
   });
 });

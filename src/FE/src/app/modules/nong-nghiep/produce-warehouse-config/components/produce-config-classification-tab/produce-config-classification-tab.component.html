@@ -1,0 +1,181 @@
+@let s = store();
+@let t = s.classification;
+<section class="cls" [attr.aria-label]="'nongNghiep.produceWarehouseConfig.classification.tree.title' | translate">
+  <p class="cls__text">
+    {{ 'nongNghiep.produceWarehouseConfig.classification.tree.description' | translate }}
+  </p>
+  @if (!s.form.controls.trackByGrade.value) {
+    <p class="cls__text cls__text--subtle">
+      {{ 'nongNghiep.produceWarehouseConfig.classification.offHint' | translate }}
+    </p>
+  }
+
+  <div class="cls__controls">
+    <span class="cls__count" role="status">{{
+      'nongNghiep.produceWarehouseConfig.classification.count' | translate: { count: t.count() }
+    }}</span>
+    @if (editable() && t.canAdd()) {
+      <button coreButton size="sm" type="button" class="cls__add-top" data-role="add-top" (click)="t.addRoot()">
+        <core-icon name="add" />{{ 'nongNghiep.produceWarehouseConfig.classification.addRoot' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (t.loadError(); as loadError) {
+    <core-alert tone="danger">
+      {{ loadError }}
+      <button coreAlertActions coreButton variant="secondary" size="sm" type="button" (click)="t.load()">
+        {{ 'chung.thuLai' | translate }}
+      </button>
+    </core-alert>
+  } @else if (!t.loading() && t.roots().length === 0) {
+    <p class="cls__text cls__text--subtle">
+      {{ 'nongNghiep.produceWarehouseConfig.classification.empty' | translate }}
+    </p>
+  } @else {
+    <ol class="cls__list" [attr.aria-busy]="t.loading() ? 'true' : null">
+      <ng-container *ngTemplateOutlet="branch; context: { $implicit: t.roots(), level: 1 }" />
+    </ol>
+  }
+
+  <span class="core-visually-hidden" role="status" aria-live="polite">{{ t.announcement() }}</span>
+</section>
+
+<!-- Một bậc của cây: mỗi nút một <li>; nhánh con chỉ có trong DOM khi nút đang mở. -->
+<ng-template #branch let-list let-level="level">
+  @for (n of list; track n.key) {
+    <li class="cls__item" [attr.data-node-key]="n.key">
+      <div class="cls__row" role="group" [attr.aria-label]="nameLabel(n.key)">
+        @if (level === 1 && n.children.length > 0) {
+          <button
+            coreIconButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            [attr.aria-expanded]="!t.collapsed().has(n.key)"
+            [attr.aria-label]="
+              (t.collapsed().has(n.key)
+                ? 'nongNghiep.produceWarehouseConfig.classification.expand'
+                : 'nongNghiep.produceWarehouseConfig.classification.collapse'
+              ) | translate
+            "
+            [coreTooltip]="
+              (t.collapsed().has(n.key)
+                ? 'nongNghiep.produceWarehouseConfig.classification.expand'
+                : 'nongNghiep.produceWarehouseConfig.classification.collapse'
+              ) | translate
+            "
+            (click)="t.toggleCollapsed(n.key)"
+          >
+            <core-icon [name]="t.collapsed().has(n.key) ? 'navigation-right-arrow' : 'navigation-down-arrow'" />
+          </button>
+        } @else {
+          <span class="cls__gap" aria-hidden="true"></span>
+        }
+        <span class="cls__number" aria-hidden="true">{{ nameLabel(n.key) }}</span>
+
+        <core-form-field
+          class="cls__name"
+          hideLabel
+          size="sm"
+          [label]="'nongNghiep.produceWarehouseConfig.classification.name' | translate"
+          [error]="t.errorOf(n.key)"
+        >
+          <input
+            coreInput
+            autocomplete="off"
+            data-role="name"
+            [attr.maxlength]="nameMax"
+            [attr.aria-label]="
+              ('nongNghiep.produceWarehouseConfig.classification.name' | translate) + ' ' + nameLabel(n.key)
+            "
+            [readOnly]="!editable() || !t.canChange()"
+            [value]="n.name"
+            (input)="onName(n.key, $event)"
+            (blur)="t.touch(n.key)"
+            (keydown.enter)="$event.preventDefault()"
+          />
+        </core-form-field>
+
+        <core-checkbox
+          [label]="'nongNghiep.produceWarehouseConfig.classification.active' | translate"
+          [checked]="n.isActive"
+          [disabled]="!editable() || !t.canChange()"
+          (checkedChange)="t.setActive(n.key, $event)"
+        />
+
+        @if (editable()) {
+          @if (level === 1 && t.canAdd()) {
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              data-role="add"
+              [attr.aria-label]="'nongNghiep.produceWarehouseConfig.classification.addChild' | translate"
+              [coreTooltip]="'nongNghiep.produceWarehouseConfig.classification.addChild' | translate"
+              (click)="t.addChild(n.key)"
+            >
+              <core-icon name="add" />
+            </button>
+          }
+          @if (t.canChange()) {
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              data-role="up"
+              [disabled]="!t.canMove(n.key, 'up')"
+              [attr.aria-label]="'nongNghiep.produceWarehouseConfig.classification.moveUp' | translate"
+              [coreTooltip]="'nongNghiep.produceWarehouseConfig.classification.moveUp' | translate"
+              (click)="t.move(n.key, 'up')"
+            >
+              <core-icon name="arrow-top" />
+            </button>
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              data-role="down"
+              [disabled]="!t.canMove(n.key, 'down')"
+              [attr.aria-label]="'nongNghiep.produceWarehouseConfig.classification.moveDown' | translate"
+              [coreTooltip]="'nongNghiep.produceWarehouseConfig.classification.moveDown' | translate"
+              (click)="t.move(n.key, 'down')"
+            >
+              <core-icon name="arrow-bottom" />
+            </button>
+          }
+          @if (t.canDelete() && !n.inUse) {
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              data-role="delete"
+              [attr.aria-label]="
+                'nongNghiep.produceWarehouseConfig.classification.delete.label'
+                  | translate: { so: nameLabel(n.key) }
+              "
+              [coreTooltip]="'nongNghiep.chung.hanhDong.xoa' | translate"
+              (click)="askRemove(n)"
+            >
+              <core-icon name="delete" />
+            </button>
+          }
+        }
+      </div>
+      @if (n.inUse) {
+        <p class="cls__note">
+          {{ 'nongNghiep.produceWarehouseConfig.classification.inUseHint' | translate }}
+        </p>
+      }
+      @if (level === 1 && n.children.length > 0 && !t.collapsed().has(n.key)) {
+        <ol class="cls__list cls__list--nested">
+          <ng-container *ngTemplateOutlet="branch; context: { $implicit: n.children, level: 2 }" />
+        </ol>
+      }
+    </li>
+  }
+</ng-template>

@@ -79,6 +79,20 @@
         </div>
       </ng-template>
     </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="Mục liên kết · a[routerLink]">
+      <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuLienKet">
+        Mở menu
+        <core-icon name="slim-arrow-down" />
+      </button>
+      <ng-template #menuLienKet>
+        <div coreMenu aria-label="Lối tắt">
+          <a coreMenuItem routerLink="/trung-bay" fragment="button">{{
+            'chung.xemChiTiet' | translate
+          }}</a>
+          <button coreMenuItem type="button">{{ 'chung.thuLai' | translate }}</button>
+        </div>
+      </ng-template>
+    </app-trung-bay-mau>
     <app-trung-bay-mau nhan="loading · aria-busy">
       <button coreButton variant="secondary" type="button" [coreMenuTriggerFor]="menuTai">
         Mở menu

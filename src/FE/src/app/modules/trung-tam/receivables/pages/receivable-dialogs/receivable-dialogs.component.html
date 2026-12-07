@@ -1,0 +1,112 @@
+<!-- H1 — Tạo phiếu thu tháng; chạy xong thì cùng hộp đổi sang chế độ kết quả. -->
+<app-receivable-create-dialog
+  [open]="create.flow.open()"
+  [form]="create.form"
+  [errors]="create.errors()"
+  [error]="create.flow.error()"
+  [saving]="create.flow.saving()"
+  [stale]="create.flow.stale()"
+  [failedSubmits]="create.flow.failedSubmits()"
+  [confirmDiscard]="create.flow.confirmDiscard()"
+  [months]="create.months()"
+  [classOptions]="create.classOptions()"
+  [classesLoading]="create.classesLoading()"
+  [result]="create.result()"
+  (submitted)="create.save()"
+  (cancelled)="create.cancel()"
+  (closed)="create.close()"
+  (dismissAttempted)="create.cancel()"
+  (discardConfirmed)="create.discard()"
+  (discardCancelled)="create.flow.keepEditing()"
+/>
+
+<!-- H2 — Ghi nhận thu tiền. -->
+<app-receivable-payment-dialog
+  [open]="payment.flow.open()"
+  [form]="payment.form"
+  [errors]="payment.errors()"
+  [error]="payment.flow.error()"
+  [saving]="payment.flow.saving()"
+  [stale]="payment.flow.stale()"
+  [failedSubmits]="payment.flow.failedSubmits()"
+  [confirmDiscard]="payment.flow.confirmDiscard()"
+  [receivable]="payment.target()"
+  [maxHint]="payment.maxHint()"
+  [preview]="payment.preview()"
+  (submitted)="payment.save()"
+  (cancelled)="payment.flow.cancel()"
+  (closed)="payment.flow.close()"
+  (dismissAttempted)="payment.flow.cancel()"
+  (discardConfirmed)="payment.flow.discard()"
+  (discardCancelled)="payment.flow.keepEditing()"
+/>
+
+<!-- H3 — Sửa số phải thu. -->
+<app-receivable-edit-dialog
+  [open]="edit.flow.open()"
+  [form]="edit.form"
+  [errors]="edit.errors()"
+  [error]="edit.flow.error()"
+  [saving]="edit.flow.saving()"
+  [stale]="edit.flow.stale()"
+  [failedSubmits]="edit.flow.failedSubmits()"
+  [confirmDiscard]="edit.flow.confirmDiscard()"
+  [receivable]="edit.target()"
+  [preview]="edit.preview()"
+  [scopeHint]="'trungTam.receivables.edit.amountHint' | translate"
+  (submitted)="edit.save()"
+  (cancelled)="edit.flow.cancel()"
+  (closed)="edit.flow.close()"
+  (dismissAttempted)="edit.flow.cancel()"
+  (discardConfirmed)="edit.flow.discard()"
+  (discardCancelled)="edit.flow.keepEditing()"
+/>
+
+<!-- H4 — Đánh dấu đã thanh toán và H5 — Huỷ giao dịch thu: chung một store lý do, mỗi lần chỉ một hộp mở. -->
+<app-receivable-mark-paid-dialog
+  [open]="reason.markPaidOpen()"
+  [form]="reason.form"
+  [errors]="reason.errors()"
+  [error]="reason.flow.error()"
+  [saving]="reason.flow.saving()"
+  [stale]="reason.flow.stale()"
+  [failedSubmits]="reason.flow.failedSubmits()"
+  [confirmDiscard]="reason.flow.confirmDiscard() && reason.markPaidOpen()"
+  [message]="reason.markPaidMessage()"
+  (submitted)="reason.save()"
+  (cancelled)="reason.flow.cancel()"
+  (closed)="reason.flow.close()"
+  (dismissAttempted)="reason.flow.cancel()"
+  (discardConfirmed)="reason.flow.discard()"
+  (discardCancelled)="reason.flow.keepEditing()"
+/>
+<app-receivable-cancel-payment-dialog
+  [open]="reason.cancelOpen()"
+  [form]="reason.form"
+  [errors]="reason.errors()"
+  [error]="reason.flow.error()"
+  [saving]="reason.flow.saving()"
+  [stale]="reason.flow.stale()"
+  [failedSubmits]="reason.flow.failedSubmits()"
+  [confirmDiscard]="reason.flow.confirmDiscard() && reason.cancelOpen()"
+  [payment]="reason.payment()"
+  (submitted)="reason.save()"
+  (cancelled)="reason.flow.cancel()"
+  (closed)="reason.flow.close()"
+  (dismissAttempted)="reason.flow.cancel()"
+  (discardConfirmed)="reason.flow.discard()"
+  (discardCancelled)="reason.flow.keepEditing()"
+/>
+
+<!-- H6 — Xoá khoản chưa có giao dịch: hộp xác nhận mức `danger`; đã có giao dịch thì hộp thông báo `warning`. -->
+<core-dialog-confirm
+  [open]="del.target() !== null"
+  severity="danger"
+  [title]="del.title()"
+  [message]="del.message()"
+  [confirmLabel]="'trungTam.receivables.action.delete' | translate"
+  [loading]="del.busy()"
+  [error]="del.error()"
+  (confirmed)="del.confirm()"
+  (cancelled)="del.cancel()"
+/>

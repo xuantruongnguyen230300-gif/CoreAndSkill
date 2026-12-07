@@ -12,27 +12,39 @@
         type="button"
         class="core-dialog__details-toggle"
         [id]="idChiTiet + '-nut'"
-        [attr.aria-expanded]="moChiTiet()"
+        [attr.aria-expanded]="vung.dich()"
         [attr.aria-controls]="idChiTiet"
-        (click)="moChiTiet.set(!moChiTiet())"
+        (click)="vung.toggle(vungLuoi)"
       >
         <core-icon
           name="slim-arrow-right"
           class="core-dialog__details-chevron"
-          [attr.data-expanded]="moChiTiet() || null"
+          [attr.data-expanded]="vung.dich() || null"
         />
         {{ cauHinh.detailsLabel ?? ('chung.xemChiTiet' | translate) }}
       </button>
-      <!-- Vùng giữ khoảng trắng (pre-wrap): chữ gán qua textContent để định dạng template không chèn dòng trống. -->
+      <!-- Vùng mở rộng (DESIGN.md §7): grid-template-rows 0fr ↔ 1fr; hidden khi thu xong, inert lúc thu. -->
       <div
-        class="core-dialog__details"
-        role="region"
-        tabindex="0"
-        [id]="idChiTiet"
-        [attr.aria-labelledby]="idChiTiet + '-nut'"
-        [hidden]="!moChiTiet()"
-        [textContent]="cauHinh.details"
-      ></div>
+        #vungLuoi
+        class="core-dialog__details-grid"
+        [hidden]="!vung.hien()"
+        [attr.data-open]="vung.mo() || null"
+        [attr.inert]="vung.mo() ? null : ''"
+        (transitionend)="vung.khiChuyenXong($event)"
+      >
+        <div class="core-dialog__details-clip">
+          <!-- Vùng giữ khoảng trắng (pre-wrap): chữ gán qua textContent để định dạng template không chèn dòng trống. -->
+          <div
+            class="core-dialog__details"
+            data-core-fade
+            role="region"
+            tabindex="0"
+            [id]="idChiTiet"
+            [attr.aria-labelledby]="idChiTiet + '-nut'"
+            [textContent]="cauHinh.details"
+          ></div>
+        </div>
+      </div>
     </div>
   }
   <ng-container ngProjectAs="[coreDialogFooter]">

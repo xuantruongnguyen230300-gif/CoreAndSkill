@@ -1,0 +1,203 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+<!-- Gửi: chỉ là hộp XÁC NHẬN chồng lên hộp soạn, mức `warning` (spec màn 77): gửi ngay, không hẹn giờ, không rút lại. -->
+<core-dialog-confirm
+  [open]="s.confirmSend()"
+  severity="warning"
+  [title]="
+    'nongNghiep.systemNotices.send.title' | translate: { title: s.form.controls.title.value }
+  "
+  [message]="'nongNghiep.systemNotices.send.message' | translate"
+  [confirmLabel]="'nongNghiep.systemNotices.send.confirm' | translate"
+  [cancelLabel]="'chung.huy' | translate"
+  (confirmed)="s.confirmSendNow()"
+  (cancelled)="s.cancelSend()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="lg"
+  [title]="
+    (s.isEdit()
+      ? 'nongNghiep.systemNotices.form.titleEdit'
+      : 'nongNghiep.systemNotices.form.titleCreate'
+    ) | translate
+  "
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  @if (s.sentLocked()) {
+    <core-alert tone="info">{{
+      'nongNghiep.systemNotices.form.sentLocked' | translate
+    }}</core-alert>
+  }
+  <!-- Đọc lên khi đổi đối tượng nhận làm xoá người nhận đã chọn. -->
+  <p class="core-visually-hidden" role="status">{{ s.notice() ?? '' }}</p>
+  <form #formEl id="notice-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [readonly]="s.sentLocked()"
+        [label]="'nongNghiep.systemNotices.form.field.code' | translate"
+        [error]="s.errors().code"
+      >
+        <input
+          coreInput
+          id="notice-form-code"
+          autocomplete="off"
+          [attr.maxlength]="s.max.code"
+          formControlName="code"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [readonly]="s.sentLocked()"
+        [label]="'nongNghiep.systemNotices.form.field.title' | translate"
+        [error]="s.errors().title"
+      >
+        <input
+          coreInput
+          id="notice-form-title"
+          autocomplete="off"
+          [attr.maxlength]="s.max.title"
+          formControlName="title"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        coreSpan="full"
+        counter
+        [readonly]="s.sentLocked()"
+        [label]="'nongNghiep.systemNotices.form.field.content' | translate"
+        [hint]="'nongNghiep.systemNotices.form.contentHint' | translate"
+        [error]="s.errors().content"
+      >
+        <textarea coreInput id="notice-form-content" rows="5" formControlName="content"></textarea>
+      </core-form-field>
+      <core-form-field
+        required
+        coreSpan="full"
+        [readonly]="s.sentLocked()"
+        [label]="'nongNghiep.systemNotices.form.field.recipientType' | translate"
+      >
+        <select coreInput id="notice-form-recipient-type" formControlName="recipientType">
+          <option value="all">{{ 'nongNghiep.systemNotices.recipient.all' | translate }}</option>
+          <option value="role">{{ 'nongNghiep.systemNotices.recipient.role' | translate }}</option>
+          <option value="user">{{ 'nongNghiep.systemNotices.recipient.user' | translate }}</option>
+        </select>
+      </core-form-field>
+      @if (s.recipientType() === 'role') {
+        <core-form-field
+          required
+          coreSpan="full"
+          [readonly]="s.sentLocked()"
+          [label]="'nongNghiep.systemNotices.form.field.roles' | translate"
+          [hint]="
+            s.roleOptions().length === 0 && !s.optionsLoading()
+              ? ('nongNghiep.chung.khongCoDuLieu' | translate)
+              : undefined
+          "
+          [error]="s.errors().roleIds"
+        >
+          <core-combobox
+            id="notice-form-roles"
+            searchMode="local"
+            multiple
+            formControlName="roleIds"
+            [options]="s.roleOptions()"
+            [loading]="s.optionsLoading()"
+          />
+        </core-form-field>
+      }
+      @if (s.recipientType() === 'user') {
+        <core-form-field
+          required
+          coreSpan="full"
+          [readonly]="s.sentLocked()"
+          [label]="'nongNghiep.systemNotices.form.field.users' | translate"
+          [hint]="
+            s.userOptions().length === 0 && !s.optionsLoading()
+              ? ('nongNghiep.chung.khongCoDuLieu' | translate)
+              : undefined
+          "
+          [error]="s.errors().userIds"
+        >
+          <core-combobox
+            id="notice-form-users"
+            searchMode="local"
+            multiple
+            formControlName="userIds"
+            [options]="s.userOptions()"
+            [loading]="s.optionsLoading()"
+          />
+        </core-form-field>
+      }
+      <core-checkbox
+        coreSpan="full"
+        formControlName="isActive"
+        [label]="'nongNghiep.chung.trangThai.active' | translate"
+      />
+    </core-grid>
+  </form>
+  <!-- Chân dồn phải: [Huỷ] TRƯỚC, [Lưu nháp] kiểu mặc định, [Gửi…] SAU, ngoài cùng phải (chỉ khi có quyền Gửi; thông báo đã gửi chỉ có [Lưu]). -->
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  @if (s.sentLocked()) {
+    <button
+      coreButton
+      coreDialogFooter
+      variant="primary"
+      type="submit"
+      form="notice-form"
+      [loading]="s.saving()"
+      [disabled]="s.stale()"
+    >
+      {{ 'chung.luu' | translate }}
+    </button>
+  }
+  @if (!s.sentLocked()) {
+    <button
+      coreButton
+      coreDialogFooter
+      [variant]="canSend() ? 'secondary' : 'primary'"
+      type="submit"
+      form="notice-form"
+      [disabled]="s.saving() || s.stale()"
+    >
+      {{ 'nongNghiep.systemNotices.form.saveDraft' | translate }}
+    </button>
+  }
+  @if (canSend() && !s.sentLocked()) {
+    <button
+      coreButton
+      coreDialogFooter
+      variant="primary"
+      type="button"
+      [disabled]="s.saving() || s.stale()"
+      (click)="s.askSend()"
+    >
+      {{ 'nongNghiep.systemNotices.form.send' | translate }}
+    </button>
+  }
+</core-dialog>

@@ -1,0 +1,21 @@
+{
+  "version": "2026-11-28",
+  "items": [
+    {
+      "key": "crop-group.tt01.02",
+      "code": "TT01.02",
+      "name": "Cây rau",
+      "field": "CROP",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-group.tt01.04",
+      "code": "TT01.04",
+      "name": "Cây củ và cây có thân, rễ, củ làm lương thực/thực phẩm",
+      "field": "CROP",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    }
+  ]
+}

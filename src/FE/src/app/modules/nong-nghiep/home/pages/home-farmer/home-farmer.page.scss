@@ -1,0 +1,10 @@
+// Trang là một cột nhiều khối, khe giữa các khối `--core-space-section-sm` (Screens/79, sơ đồ bố cục).
+:host {
+  display: block;
+}
+
+.home {
+  display: grid;
+  gap: var(--core-space-section-sm);
+  min-inline-size: 0;
+}

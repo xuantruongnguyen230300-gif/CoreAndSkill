@@ -2,9 +2,8 @@
 // nút bật/tắt có viền khi bật (ngoại lệ trợ năng) mà không đổi cỡ. Đo trên Chromium thật, stylesheet toàn cục đã nạp.
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { batTheme, datVaoLopNoi } from '../../lop-noi.testing';
 import { CoreButton } from './button';
 
@@ -102,7 +101,7 @@ describe('CoreButton — hình thức', () => {
 })
 class HostMau {}
 
-describe('CoreButton — rê chuột và lớp nổi', () => {
+describe('CoreButton — biến thể và lớp nổi (phần rê chuột đo ở e2e)', () => {
   function dung() {
     const fixture = TestBed.createComponent(HostMau);
     document.body.appendChild(fixture.nativeElement);
@@ -117,42 +116,29 @@ describe('CoreButton — rê chuột và lớp nổi', () => {
     document.body.innerHTML = '';
   });
 
-  it('ghost: nghỉ chữ text-subtle, rê thì nền lên và chữ lên text-default (Button.md bảng Biến thể)', async () => {
+  it('ghost: nghỉ chữ text-subtle (Button.md bảng Biến thể; phần rê: e2e/trung-bay/re-chuot-hinh-thuc.spec.ts)', () => {
     const { nut } = dung();
-    const g = nut('ghost');
-    expect(getComputedStyle(g).color).toBe(giaTriToken('color', '--core-color-text-subtle'));
-    await userEvent.hover(g);
-    expect(getComputedStyle(g).color).toBe(giaTriToken('color', '--core-color-text-default'));
-    expect(getComputedStyle(g).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-subtle'),
+    expect(getComputedStyle(nut('ghost')).color).toBe(
+      giaTriToken('color', '--core-color-text-subtle'),
     );
   });
 
-  it('trong lớp nổi, theme tối: secondary dùng bg-subtle-raised, rê dùng bg-subtle-raised-hover (nút "Huỷ" nhìn thấy)', async () => {
+  it('trong lớp nổi, theme tối: secondary nghỉ dùng bg-subtle-raised, khác bg-subtle (nút "Huỷ" nhìn thấy)', () => {
     tra = batTheme('dark');
     const { fixture, nut } = dung();
     datVaoLopNoi(fixture.nativeElement);
-    const phu = nut('phu');
     expect(giaTriToken('backgroundColor', '--core-color-bg-subtle-raised')).not.toBe(
       giaTriToken('backgroundColor', '--core-color-bg-subtle'),
     );
-    expect(getComputedStyle(phu).backgroundColor).toBe(
+    expect(getComputedStyle(nut('phu')).backgroundColor).toBe(
       giaTriToken('backgroundColor', '--core-color-bg-subtle-raised'),
-    );
-    await userEvent.hover(phu);
-    expect(getComputedStyle(phu).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-subtle-raised-hover'),
     );
   });
 
-  it('trong lớp nổi, theme tối: ghost rê và nút bật dùng bậc raised; primary không đổi', async () => {
+  it('trong lớp nổi, theme tối: nút bật dùng bg-subtle-raised-hover; primary không đổi', () => {
     tra = batTheme('dark');
     const { fixture, nut } = dung();
     datVaoLopNoi(fixture.nativeElement);
-    await userEvent.hover(nut('ghost'));
-    expect(getComputedStyle(nut('ghost')).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-subtle-raised'),
-    );
     expect(getComputedStyle(nut('bat-ghost')).backgroundColor).toBe(
       giaTriToken('backgroundColor', '--core-color-bg-subtle-raised-hover'),
     );

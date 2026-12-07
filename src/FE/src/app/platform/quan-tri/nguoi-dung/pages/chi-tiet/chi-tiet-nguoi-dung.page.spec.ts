@@ -23,6 +23,7 @@ import {
 } from '../../../../../core/hien-loi/ben-hien-loi.testing';
 import { ToastService } from '../../../../../core/toast/toast.service';
 import { VaiTroService } from '../../../vai-tro/services/vai-tro.service';
+import { choChuyenDongXong } from '../../../../../shared/components/chuyen-dong.testing';
 import { NguoiDung } from '../../models/nguoi-dung.model';
 import { HopSuaNguoiDungComponent } from '../../components/hop-sua-nguoi-dung/hop-sua-nguoi-dung.component';
 import { NguoiDungService } from '../../services/nguoi-dung.service';
@@ -245,7 +246,9 @@ describe('ChiTietNguoiDungPage — lỗi của hộp thoại phải HIỆN trên
     page = fixture.componentInstance as unknown as PageTest;
   }
 
-  const hopXacNhan = (): HTMLElement | null => document.querySelector('[role="alertdialog"]');
+  /** Hộp xác nhận ĐANG MỞ: hộp đang ở chiều ra (pane mang `data-ra`, `inert`) coi như đã đóng — chỉ còn chờ hoạt cảnh gỡ. */
+  const hopXacNhan = (): HTMLElement | null =>
+    document.querySelector('.cdk-overlay-pane:not([data-ra]) [role="alertdialog"]');
 
   it('Đặt lại mật khẩu (form MỘT ô): Enter hai lần liên tiếp = hai sự kiện submit → chỉ MỘT request', async () => {
     service.datLaiMatKhau.mockReturnValue(new Subject<void>());
@@ -306,6 +309,9 @@ describe('ChiTietNguoiDungPage — lỗi của hộp thoại phải HIỆN trên
     nut('chung.huy', hopXacNhan()!).click();
     await veLai();
     expect(hopXacNhan()).toBeNull();
+    // Hộp ra có chiều ra: còn trong DOM tới hết hoạt cảnh rồi mới gỡ.
+    await choChuyenDongXong();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
 
     nut('nguoiDung.hanhDong.sua').click();
     await veLai();

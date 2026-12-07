@@ -5,6 +5,7 @@
 export { CoreAppShell } from './app-shell.component';
 export { CoreBrand } from './brand.component';
 export { CoreShellState, coreShellStateOf } from './shell-state';
+export type { CoreDauTrangMuc } from './shell-state';
 export { CoreSidenav } from './sidenav.component';
 export { CoreTopbar } from './topbar.component';
 export type { CoreNavItem } from './nav-item';

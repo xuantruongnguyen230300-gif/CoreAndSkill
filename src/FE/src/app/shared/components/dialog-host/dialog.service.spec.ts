@@ -23,7 +23,8 @@ import { DialogHarness } from '../dialog/dialog.harness';
 import { DialogService } from './dialog.service';
 import type { DialogConfirmResult, DialogSeverity } from './dialog.types';
 import { OverlayStackService } from './overlay-stack.service';
-import { giaTriToken } from '../do-token.testing';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
+import { choChuyenDongXong, laDangRa } from '../chuyen-dong.testing';
 
 // Bản dịch inline — ba khoá của Dialog.md mục *Khoá i18n*.
 const BAN_DICH: TranslationObject = {
@@ -122,6 +123,13 @@ describe('DialogService', () => {
     TestBed.tick();
   }
 
+  /** Sau một lệnh đóng: chờ hết chiều ra (hộp gỡ, `closed` phát) rồi cho Angular dọn. */
+  async function nhipSauDong(): Promise<void> {
+    await nhip();
+    await choChuyenDongXong();
+    await nhip();
+  }
+
   function harness() {
     return TestbedHarnessEnvironment.documentRootLoader(fixture);
   }
@@ -210,9 +218,11 @@ describe('DialogService', () => {
       ref.closed.subscribe(() => (daDong = true));
       const dialog = await harness().getHarness(DialogHarness);
       await dialog.clickClose();
+      await choChuyenDongXong();
       expect(daDong).toBe(false);
       ref.disableClose = false;
       await dialog.clickClose();
+      await choChuyenDongXong();
       expect(daDong).toBe(true);
     });
 
@@ -248,7 +258,34 @@ describe('DialogService', () => {
       ref.closed.subscribe((k) => (ketQua = k));
       hop().querySelector<HTMLButtonElement>('.core-dialog__footer button')!.click();
       expect(hoi).toBe(0);
+      await choChuyenDongXong();
       expect(ketQua).toBe('ok');
+    });
+
+    it('closed phát SAU chiều ra: ngay lúc đóng hộp còn trong DOM mang inert và chưa phát; hết hoạt cảnh mới phát đúng một lần', async () => {
+      const ref = dialogs.open<string>(NoiDungComponent);
+      await nhip();
+      const phat: unknown[] = [];
+      ref.closed.subscribe((k) => phat.push(k));
+      hop().querySelector<HTMLButtonElement>('.core-dialog__footer button')!.click();
+      await nhip();
+      expect(hop(), 'hộp còn tới hết chiều ra').not.toBeNull();
+      expect(laDangRa(hop().parentElement)).toBe(true);
+      expect(phat).toEqual([]);
+      await choChuyenDongXong();
+      expect(phat).toEqual(['ok']);
+      expect(document.querySelector('.cdk-dialog-container')).toBeNull();
+    });
+
+    it('nền che cũng ra cùng hộp: mang inert và dấu đang ra ngay lúc lệnh đóng, gỡ khi hết hoạt cảnh', async () => {
+      const ref = dialogs.open<string>(NoiDungComponent);
+      await nhip();
+      const nen = ref.overlayRef.backdropElement!;
+      hop().querySelector<HTMLButtonElement>('.core-dialog__footer button')!.click();
+      await nhip();
+      expect(laDangRa(nen)).toBe(true);
+      await choChuyenDongXong();
+      expect(nen.isConnected).toBe(false);
     });
   });
 
@@ -281,7 +318,7 @@ describe('DialogService', () => {
       document.activeElement!.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
-      await nhip();
+      await nhipSauDong();
       expect(ketQua).toEqual(['close']);
       expect(document.querySelector('.cdk-dialog-container')).toBeNull();
     });
@@ -300,7 +337,7 @@ describe('DialogService', () => {
       expect(nutChan()[0].getAttribute('data-variant')).toBe('secondary');
       expect(nutChan()[1].getAttribute('data-variant')).toBe('primary');
       nutChan()[0].click();
-      await nhip();
+      await nhipSauDong();
 
       dialogs
         .notify({
@@ -350,11 +387,11 @@ describe('DialogService', () => {
       expect(document.activeElement).toBe(dong);
 
       (document.querySelector('.cdk-overlay-backdrop') as HTMLElement).click();
-      await nhip();
+      await nhipSauDong();
       expect(ketQua).toEqual([]);
 
       hanhDong.click();
-      await nhip();
+      await nhipSauDong();
       expect(ketQua).toEqual(['tai-lai']);
     });
   });
@@ -408,6 +445,10 @@ describe('DialogService', () => {
       expect(document.activeElement).not.toBe(nutMo());
       await (await harness().getHarness(DialogHarness)).pressEscape();
       await nhip();
+      // Focus về nút đã mở NGAY lúc lệnh đóng chạy, không đợi chiều ra.
+      expect(document.activeElement).toBe(nutMo());
+      expect(document.querySelector('.cdk-dialog-container')).not.toBeNull();
+      await nhipSauDong();
       expect(document.activeElement).toBe(nutMo());
       expect(document.querySelector('.cdk-dialog-container')).toBeNull();
       expect(document.querySelector('[data-lop-noi]')).toBeNull();
@@ -429,6 +470,7 @@ describe('DialogService', () => {
         await (await harness().getHarness(DialogHarness))[cach]();
         await nhip();
         expect(document.activeElement, cach).toBe(nutMo());
+        await nhipSauDong();
       }
     });
 
@@ -439,7 +481,7 @@ describe('DialogService', () => {
       fixture.componentInstance.conNutPhu.set(false);
       await nhip();
       await (await harness().getHarness(DialogHarness)).pressEscape();
-      await nhip();
+      await nhipSauDong();
       expect(document.activeElement).toBe(fixture.nativeElement.querySelector('main'));
     });
 
@@ -452,10 +494,11 @@ describe('DialogService', () => {
         .openDialogs.slice()
         .forEach((r) => r.close());
       await nhip();
-      await tick(60);
+      // Hộp ra có chiều ra (lệnh `ref.close()` đã chạy trước khi chủ bị huỷ): chờ hết hoạt cảnh rồi mới đếm.
+      await choChuyenDongXong();
       expect(document.querySelector('.cdk-dialog-container')).toBeNull();
       expect(document.querySelector('.cdk-overlay-backdrop')).toBeNull();
-      // Hộp ra tức thì (DESIGN.md §7): không bóng, không sót `inert`.
+      // Hết chiều ra: không sót `inert`.
       expect(document.querySelector('[inert]')).toBeNull();
       expect(document.documentElement.classList).not.toContain('cdk-global-scrollblock');
     });
@@ -469,6 +512,7 @@ describe('DialogService', () => {
         await nhip();
         expect(document.documentElement.classList).toContain('cdk-global-scrollblock');
         ref.close();
+        await nhipSauDong();
         expect(document.documentElement.classList).not.toContain('cdk-global-scrollblock');
       } finally {
         dem.remove();
@@ -495,6 +539,7 @@ describe('DialogService', () => {
       let daDong = false;
       ref.closed.subscribe(() => (daDong = true));
       await (await harness().getHarness(DialogHarness)).pressEscape();
+      await choChuyenDongXong();
       expect(daDong).toBe(true);
     });
   });
@@ -544,7 +589,7 @@ describe('DialogService', () => {
         expect(document.activeElement).toBe(nutChan()[0]);
 
         nutChan()[1].click();
-        await nhip();
+        await nhipSauDong();
         expect(ketQua).toBe('confirm');
         expect(document.querySelector('.cdk-dialog-container')).toBeNull();
       },
@@ -563,7 +608,7 @@ describe('DialogService', () => {
       await nhip();
       expect(nutChan().map((n) => n.textContent!.trim())).toEqual(['Huỷ', 'Không lưu', 'Lưu']);
       nutChan()[1].click();
-      await nhip();
+      await nhipSauDong();
       dialogs
         .confirm({ title: 'Rời trang?', message: 'Chữ đã gõ sẽ mất.', confirmLabel: 'Rời đi' })
         .subscribe((k) => ketQua.push(k));
@@ -571,7 +616,7 @@ describe('DialogService', () => {
       document.activeElement!.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
-      await nhip();
+      await nhipSauDong();
       expect(ketQua).toEqual(['alternate', 'cancel']);
     });
   });
@@ -605,12 +650,24 @@ describe('DialogService', () => {
       const { hoiDuoi, ketQua } = await moHaiLop();
       const tren = (await harness().getAllHarnesses(DialogHarness)).at(-1)!;
       await tren.pressEscape();
-      await nhip();
+      await nhipSauDong();
       expect(ketQua()).toBe('cancel');
       expect(hoiDuoi()).toBe(0);
       expect(document.querySelectorAll('.cdk-dialog-container').length).toBe(1);
-      // Hộp ra tức thì (DESIGN.md §7): không bóng, không sót `inert`.
+      // Hết chiều ra: không sót `inert` nào.
       expect(document.querySelector('[inert]')).toBeNull();
+    });
+
+    it('lớp trên bắt đầu ra thì lớp dưới hết inert NGAY (không đợi hết chiều ra), lớp đang ra mang inert', async () => {
+      await moHaiLop();
+      const [duoi, tren] = [...document.querySelectorAll<HTMLElement>('.cdk-dialog-container')];
+      const harnessTren = (await harness().getAllHarnesses(DialogHarness)).at(-1)!;
+      await harnessTren.pressEscape();
+      await nhip();
+      expect(document.querySelectorAll('.cdk-dialog-container')).toHaveLength(2);
+      expect(duoi.closest('[inert]'), 'hộp dưới nhận tương tác ngay').toBeNull();
+      expect(laDangRa(tren.parentElement)).toBe(true);
+      await choChuyenDongXong();
     });
 
     it('hộp hỏi đóng thì focus trở lại ĐÚNG ô đã giữ focus trong hộp bên dưới', async () => {
@@ -627,6 +684,7 @@ describe('DialogService', () => {
       await tren.pressEscape();
       await nhip();
       expect(document.activeElement).toBe(oDangGiu);
+      await choChuyenDongXong();
     });
   });
 
@@ -638,6 +696,7 @@ describe('DialogService', () => {
       ref.closed.subscribe(() => (daDong = true));
       await TestBed.inject(Router).navigateByUrl('/khac');
       await nhip();
+      // Đóng cưỡng bức khi điều hướng: gỡ ngay, không chiều ra.
       expect(daDong).toBe(true);
       expect(document.querySelector('.cdk-dialog-container')).toBeNull();
     });

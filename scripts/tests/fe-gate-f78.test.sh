@@ -75,9 +75,10 @@ doi_bang DESIGN 's/(<!-- token:nguyen-thuy:bat-dau -->\n).*?(<!-- token:nguyen-t
 <!-- token:nguyen-thuy:ket-thuc"
 ca "bảng nguyên thuỷ 0 hàng -> FAIL, không xanh rỗng (bộ sinh thoát 2)" do "không chạy được"
 
-# Cặp xanh: ca "bản sao nguyên vẹn". Đổi giá trị ngữ nghĩa sáng thành một tên nguyên thuỷ không có → bí danh lạ.
+# Cặp xanh: ca "bản sao nguyên vẹn". Đổi giá trị ngữ nghĩa sáng thành một tên nguyên thuỷ không có → bí danh lạ. Hàng
+# `--core-color-text-default`: ô sáng là tên trần, không `mix()` — khuôn `[a-z0-9-]+` khớp được.
 bo_bang; dung_ban_sao
-doi_bang DESIGN 's/^(\| `--core-color-bg-canvas` \| )`[a-z0-9-]+`/$1`--core-khong-co-that`/m' "--core-khong-co-that"
+doi_bang DESIGN 's/^(\| `--core-color-text-default` \| )`[a-z0-9-]+`/$1`--core-khong-co-that`/m' "--core-khong-co-that"
 ca "bí danh ngữ nghĩa trỏ tên nguyên thuỷ lạ -> FAIL (bộ sinh thoát 2)" do "không chạy được"
 
 bo_bang; dung_ban_sao

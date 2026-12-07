@@ -1,0 +1,142 @@
+@let nhan =
+  count() > 0
+    ? ('khuThongBao.chuong.nhanChuaDoc' | translate: { count: count() })
+    : ('khuThongBao.chuong.nhan' | translate);
+
+<button
+  coreIconButton
+  class="chuong__nut"
+  variant="ghost"
+  type="button"
+  [attr.aria-label]="nhan"
+  [coreTooltip]="'khuThongBao.chuong.nhan' | translate"
+  coreTooltipPosition="bottom"
+  [corePopoverTriggerFor]="panel"
+>
+  <core-icon name="bell" />
+  <!-- Badge là trang trí (`aria-hidden`): số đã nằm trong tên nút. Chồng lên góc nút, không đổi cỡ nút; ẩn khi 0 hay chưa biết. -->
+  @if (count() > 0) {
+    <core-badge class="chuong__badge" tone="danger" aria-hidden="true" [value]="count()" />
+  }
+</button>
+
+<core-popover
+  #panel
+  [title]="'khuThongBao.panel.tieuDe' | translate"
+  (opened)="onOpened()"
+  (closed)="onClosed()"
+>
+  @if (open()) {
+    <div class="panel">
+      <div class="panel__dieu-khien">
+        <core-segmented
+          size="sm"
+          [label]="'khuThongBao.panel.loc' | translate"
+          [options]="[
+            { value: 'all', label: 'khuThongBao.panel.tatCa' | translate },
+            { value: 'unread', label: 'khuThongBao.panel.chuaDoc' | translate },
+          ]"
+          [value]="list.filter()"
+          (valueChange)="changeFilter($event)"
+        />
+        @if (count() > 0) {
+          <button
+            coreButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            [loading]="list.markingAll()"
+            (click)="list.markAllRead()"
+          >
+            {{ 'khuThongBao.panel.danhDauTatCa' | translate }}
+          </button>
+        }
+      </div>
+
+      @if (hasNew()) {
+        <p class="panel__moi" role="status">
+          <span>{{ 'khuThongBao.panel.coMoi' | translate }}</span>
+          <button coreButton variant="ghost" size="sm" type="button" (click)="reload()">
+            {{ 'khuThongBao.panel.taiLai' | translate }}
+          </button>
+        </p>
+      }
+
+      <div
+        class="panel__than"
+        role="region"
+        [attr.aria-label]="'khuThongBao.panel.tieuDe' | translate"
+        [attr.aria-busy]="list.state() === 'loading' || list.state() === 'refreshing' || null"
+        [class.panel__than--mo]="list.state() === 'refreshing'"
+      >
+        @switch (list.state()) {
+          @case ('loading') {
+            @if (showPlaceholder()) {
+              @for (r of rows; track r) {
+                <core-skeleton variant="text" [lines]="2" />
+              }
+            }
+          }
+          @case ('error') {
+            <core-empty-state
+              variant="error"
+              [headingLevel]="3"
+              [title]="'khuThongBao.panel.loi' | translate"
+            >
+              <button
+                coreEmptyActions
+                coreButton
+                variant="secondary"
+                size="sm"
+                type="button"
+                (click)="reload()"
+              >
+                {{ 'chung.thuLai' | translate }}
+              </button>
+            </core-empty-state>
+          }
+          @default {
+            @if (views().length === 0) {
+              <core-empty-state
+                [variant]="list.filter() === 'unread' ? 'no-results' : 'first-use'"
+                [headingLevel]="3"
+                [title]="
+                  (list.filter() === 'unread'
+                    ? 'khuThongBao.panel.hetChuaDoc'
+                    : 'khuThongBao.panel.rong'
+                  ) | translate
+                "
+              />
+            } @else {
+              <ul class="panel__ds">
+                @for (v of views(); track v.item.id) {
+                  <li>
+                    <app-notification-row
+                      variant="panel"
+                      [item]="v.item"
+                      [title]="v.title"
+                      [content]="v.content"
+                      [expanded]="expanded().has(v.item.id)"
+                      (toggled)="toggleRow(v.item.id)"
+                    />
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      </div>
+    </div>
+  }
+  <a
+    corePopoverFooter
+    coreButton
+    variant="ghost"
+    size="sm"
+    routerLink="/thong-bao"
+    (click)="panel.close({ restoreFocus: false })"
+  >
+    {{ 'khuThongBao.panel.xemTatCa' | translate }}
+    <core-icon name="slim-arrow-right" />
+  </a>
+</core-popover>

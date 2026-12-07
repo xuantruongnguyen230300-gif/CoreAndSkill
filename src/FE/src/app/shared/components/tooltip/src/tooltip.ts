@@ -98,18 +98,9 @@ export class CoreTooltipPanel {
  */
 @Directive({
   selector: '[coreTooltip]',
-  host: {
-    // Dấu cho `coreIconButton` (cảnh báo bản dev khi nút chỉ-icon thiếu tooltip) — Button không phụ thuộc Tooltip.
-    'data-core-tooltip': '',
-    '(mouseenter)': 'onMouseEnter()',
-    '(mouseleave)': 'scheduleHide()',
-    '(pointerover)': 'onPointerOver($event)',
-    // Focus shows synchronously, so aria-describedby is in place when the screen reader announces the control.
-    '(focusin)': 'onFocusIn($event)',
-    '(focusout)': 'hide()',
-    '(keydown.escape)': 'hide()',
-    '(click)': 'hide()',
-  },
+  // Dấu cho `coreIconButton` (cảnh báo bản dev khi nút chỉ-icon thiếu tooltip) — Button không phụ thuộc Tooltip.
+  // Bộ nghe sự kiện KHÔNG khai ở `host` mà gắn bằng `addEventListener` trong constructor (xem ở đó).
+  host: { 'data-core-tooltip': '' },
 })
 export class CoreTooltip {
   /** Lời chú đang hiện — luôn nhiều nhất một (hàng 65 bảng dịch: một lớp nổi neo cùng loại một lúc). */
@@ -155,7 +146,29 @@ export class CoreTooltip {
   };
 
   constructor() {
+    // Bộ nghe DOM thuần, không qua `host: { '(sự kiện)': … }`. Ứng dụng chạy không zone: mỗi bộ nghe do Angular dựng đánh dấu
+    // view bẩn và hẹn một lượt tính lại cả cây, dù bộ nghe không đổi gì. `pointerover` của thân bảng bắn mỗi lần chuột
+    // sang ô khác — lúc cuộn lưới 100 hàng, chuột đứng yên mà hàng trượt qua dưới nó, nên cứ vài khung lại tính lại
+    // 100 hàng chỉ để bộ nghe thấy "không có ô bị cắt" (đo vết 2026-12-06, ADR-0146 quyết định 4). Mọi thứ bộ nghe làm
+    // — mở, đóng lớp nổi, đặt `aria-describedby` — đã tự vẽ lại bằng `detectChanges` hay thao tác DOM trực tiếp.
+    const nghe = new AbortController();
+    const gan = <K extends keyof HTMLElementEventMap>(
+      ten: K,
+      viec: (e: HTMLElementEventMap[K]) => void,
+    ): void => this.host.addEventListener(ten, viec, { signal: nghe.signal });
+    gan('mouseenter', () => this.onMouseEnter());
+    gan('mouseleave', () => this.scheduleHide());
+    gan('pointerover', (e) => this.onPointerOver(e));
+    // Focus shows synchronously, so aria-describedby is in place when the screen reader announces the control.
+    gan('focusin', (e) => this.onFocusIn(e));
+    gan('focusout', () => this.hide());
+    // Như `(keydown.escape)` của Angular: đúng phím Escape, không kèm phím bổ trợ.
+    gan('keydown', (e) => {
+      if (e.key === 'Escape' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) this.hide();
+    });
+    gan('click', () => this.hide());
     inject(DestroyRef).onDestroy(() => {
+      nghe.abort();
       clearTimeout(this.timer);
       this.hide();
       this.overlayRef?.dispose();

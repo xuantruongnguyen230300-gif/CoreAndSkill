@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0155 — Repo Core chứa đúng một module ví dụ, `sample-catalog`, ở `modules/` thuộc vùng dự án: chỉ FE, chỉ bản dev, không bao giờ có BE trong repo Core, dự án thật phải xoá nó; lắp vào app qua một tệp lắp ráp chỉ-dev mà `production` và `e2e` thay bằng bản rỗng; menu *Danh mục › Học sinh* thêm bằng lớp con `MenuService` trong tệp đó; khoá dịch ở nguồn riêng chỉ-dev; dữ liệu trong bộ nhớ sau chữ ký service như màn thật; không kiểm quyền; định danh tiếng Anh; Core không đổi dòng nào ngoài một tên trong `BUSINESS_MODULES`
 
-> **Trạng thái:** Đã chấp nhận (2026-11-17) · Sửa một phần bởi ADR-0159 (2026-11-18)
+> **Trạng thái:** Đã chấp nhận (2026-11-17) · Sửa một phần bởi ADR-0159 (2026-11-18) · Sửa một phần bởi [ADR-0167](0167-module-trung-tam-mot-khoa-ba-cach-viet-schema-trung-tam-bang-class-giu-ten-khoa-quyen-trong-migration-dau-fe-goi-http-go-module-vi-du-chua-cho-ngan-hang.md) (2026-11-21)
+>
+> Sửa một phần bởi ADR-0167, chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`: quyết định 2 vế *định danh tiếng Anh chỉ cho module ví dụ* — module thật của nhánh cũng dùng định danh tiếng Anh; câu hỏi mở 3 đóng theo hướng đó cho nhánh. Trên `main` ADR này giữ nguyên.
 >
 > Sửa một phần bởi [`0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md`](0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md): quyết định 3, 10 — module ví dụ có khoá quyền `sample-catalog.students.*` vào database bằng một script SQL ở vùng dự án, và kiểm quyền ở tuyến, nút, menu; vẫn không có BE.
 

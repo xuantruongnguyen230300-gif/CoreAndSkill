@@ -1,0 +1,170 @@
+<core-page-header
+  [title]="'trungTam.teachers.title' | translate"
+  [description]="'trungTam.teachers.description' | translate"
+/>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không bộ lọc, không cột chọn (K1). -->
+<core-data-grid
+  [label]="'trungTam.teachers.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [toolbarBusy]="toolbarBusy()"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="fullName" [coreDataGridCellOf]="list.rows()" let-t
+    ><core-avatar [name]="t.fullName" /><span class="teacher-list__name">{{
+      t.fullName
+    }}</span></ng-template
+  >
+  <ng-template coreDataGridCell="phone" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.phone | coreText
+  }}</ng-template>
+  <!-- Tên các môn nối bằng dấu phẩy trong một ô; chữ dài cắt "…" và Tooltip uỷ quyền của lưới liệt kê đủ. -->
+  <ng-template coreDataGridCell="subjects" [coreDataGridCellOf]="list.rows()" let-t>{{
+    subjectsText(t) | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-t>
+    <app-teacher-status-tag [status]="t.status" />
+  </ng-template>
+  <ng-template coreDataGridCell="note" [coreDataGridCellOf]="list.rows()" let-t>{{
+    t.note | coreText
+  }}</ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2): ba nút chỉ-icon ghost `show`, `edit`, `delete`; `show` luôn có, hai nút kia theo khoá (CH-BR-04). -->
+<ng-template #tplRowActions let-t>
+  <button
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    type="button"
+    [loading]="viewingId() === t.id"
+    [attr.aria-label]="'trungTam.teachers.row.viewLabel' | translate: { name: t.fullName }"
+    [coreTooltip]="'trungTam.teachers.action.view' | translate"
+    (click)="openView(t)"
+  >
+    <core-icon name="show" />
+  </button>
+  @if (canUpdate()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'trungTam.teachers.row.editLabel' | translate: { name: t.fullName }"
+      [coreTooltip]="'trungTam.teachers.action.edit' | translate"
+      (click)="openEdit(t)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  @if (canDelete()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'trungTam.teachers.row.deleteLabel' | translate: { name: t.fullName }"
+      [coreTooltip]="'trungTam.teachers.action.delete' | translate"
+      (click)="askDelete(t)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'trungTam.teachers.empty.title' | translate"
+      [description]="'trungTam.teachers.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openCreate()">
+          {{ 'trungTam.teachers.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'trungTam.teachers.noResults.title' | translate"
+      [description]="'trungTam.teachers.noResults.description' | translate"
+    >
+      <button coreEmptyActions coreButton variant="secondary" type="button" (click)="clearSearch()">
+        {{ 'trungTam.teachers.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'trungTam.teachers.error.loadFailed' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<!-- Hộp Thêm / Sửa (K3): store giữ trạng thái, hộp nhận giá trị. -->
+<app-teacher-form-dialog
+  [open]="form.open()"
+  [title]="form.titleKey() | translate"
+  [viewing]="form.viewing()"
+  [teacher]="form.editing()"
+  [canEdit]="canUpdate()"
+  [form]="form.form"
+  [editing]="form.editing() !== null"
+  [errors]="form.errors()"
+  [subjectOptions]="form.subjectOptions()"
+  [optionsLoading]="form.optionsLoading()"
+  [error]="form.error()"
+  [saving]="form.saving()"
+  [stale]="form.stale()"
+  [failedSubmits]="form.failedSubmits()"
+  [confirmDiscard]="form.confirmDiscard()"
+  (submitted)="form.save()"
+  (editRequested)="form.startEdit()"
+  (cancelled)="form.cancel()"
+  (closed)="form.close()"
+  (dismissAttempted)="form.onDismissAttempted()"
+  (discardConfirmed)="form.discard()"
+  (discardCancelled)="form.keepEditing()"
+/>
+
+<core-dialog-confirm
+  [open]="deleting() !== null"
+  severity="danger"
+  [title]="
+    'trungTam.teachers.delete.confirmTitle' | translate: { name: deleting()?.fullName ?? '' }
+  "
+  [message]="'trungTam.teachers.delete.confirmMessage' | translate"
+  [confirmLabel]="'trungTam.teachers.action.delete' | translate"
+  [loading]="deleteBusy()"
+  [error]="deleteError()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

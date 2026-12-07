@@ -18,6 +18,8 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 
+import { chieuRaLopNoi, giuKheCach, goBanDangRa, themPhia } from '../../chuyen-dong-lop-noi';
+
 /** Preferred side of the trigger; the panel flips to the opposite side when there is no room. */
 export type CorePopoverPosition = 'bottom' | 'top' | 'start' | 'end';
 
@@ -55,11 +57,12 @@ const before: ConnectedPosition = {
   panelClass: 'core-popover-pane--start',
 };
 
+// `themPhia`: lớp phía neo cho hướng trượt của chiều vào (DESIGN.md §7 *Lớp nổi neo*).
 const POSITIONS: Record<CorePopoverPosition, ConnectedPosition[]> = {
-  bottom: [below('start'), below('end'), above('start'), above('end')],
-  top: [above('start'), above('end'), below('start'), below('end')],
-  end: [after, before, below('start'), above('start')],
-  start: [before, after, below('end'), above('end')],
+  bottom: themPhia([below('start'), below('end'), above('start'), above('end')]),
+  top: themPhia([above('start'), above('end'), below('start'), below('end')]),
+  end: themPhia([after, before, below('start'), above('start')]),
+  start: themPhia([before, after, below('end'), above('end')]),
 };
 
 let nextId = 0;
@@ -82,8 +85,10 @@ const TAB_DUOC =
     <ng-template #panel>
       <div
         class="core-popover"
+        data-core-fade
         role="dialog"
         tabindex="-1"
+        (animate.leave)="chieuRa($event)"
         [id]="id"
         [attr.aria-labelledby]="title() ? titleId : null"
         [attr.aria-label]="title() ? null : label() || null"
@@ -115,6 +120,8 @@ export class CorePopover {
   readonly closed = output<void>();
 
   readonly id = `core-popover-${nextId++}`;
+  /** Chiều ra: popover đóng bằng `detach()` nên `animate.leave` giữ panel tới hết hoạt cảnh (ADR-0173 qđ 4.1). */
+  protected readonly chieuRa = chieuRaLopNoi;
   protected readonly titleId = `${this.id}-title`;
   /** @internal */
   readonly template = viewChild.required<TemplateRef<unknown>>('panel');
@@ -161,7 +168,12 @@ export class CorePopoverTrigger {
   private subscriptions = new Subscription();
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.close({ restoreFocus: false }));
+    inject(DestroyRef).onDestroy(() => {
+      this.close({ restoreFocus: false });
+      // Chủ bị huỷ: gỡ ngay, không chiều ra. `close()` chỉ `detach()` — pane sống để lần mở sau dùng lại.
+      this.overlayRef?.dispose();
+      this.overlayRef = null;
+    });
   }
 
   toggle() {
@@ -175,17 +187,26 @@ export class CorePopoverTrigger {
     if (this.isOpen()) return;
     const popover = this.corePopoverTriggerFor();
     popover.trigger?.close({ restoreFocus: false });
-    const ref = this.overlay.create({
-      positionStrategy: this.overlay
-        .position()
-        .flexibleConnectedTo(this.host)
-        .withPush(true)
-        .withPositions(POSITIONS[this.corePopoverPosition()]),
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-      panelClass: 'core-popover-pane',
-    });
+    // Giữ `OverlayRef` tới khi chủ bị huỷ (như menu CDK): `detach()` để pane sống tới khi panel đang ra rời DOM.
+    const strategy = this.overlay
+      .position()
+      .flexibleConnectedTo(this.host)
+      .withPush(true)
+      .withPositions(POSITIONS[this.corePopoverPosition()])
+      // Gốc phóng theo phía neo, kể cả khi lật (DESIGN.md §7).
+      .withTransformOriginOn('.core-popover');
+    const ref =
+      this.overlayRef ??
+      this.overlay.create({
+        positionStrategy: strategy,
+        scrollStrategy: this.overlay.scrollStrategies.reposition(),
+        panelClass: 'core-popover-pane',
+      });
+    if (this.overlayRef) ref.updatePositionStrategy(strategy);
     this.overlayRef = ref;
     popover.trigger = this;
+    // Mở lại lúc bản cũ còn đang ra: gỡ bản cũ ngay — một lớp nổi neo một lúc.
+    goBanDangRa(ref.overlayElement);
     const view = ref.attach(new TemplatePortal(popover.template(), this.vcr));
     // Render now: ids, title and aria-* must be in place before focus moves into the panel.
     view.detectChanges();
@@ -241,14 +262,15 @@ export class CorePopoverTrigger {
 
   close(options: CorePopoverCloseOptions = {}) {
     const ref = this.overlayRef;
-    if (!ref) return;
+    if (!ref || !this.isOpen()) return;
     const popover = this.corePopoverTriggerFor();
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     this.focusTrap?.destroy();
     this.focusTrap = null;
-    ref.dispose();
-    this.overlayRef = null;
+    // CDK `detach()` xoá lớp phía khỏi pane ngay — lề của panel (khe với nút neo) phải được giữ cho tới hết chiều ra.
+    giuKheCach(ref.overlayElement.querySelector<HTMLElement>('.core-popover'));
+    ref.detach();
     if (popover.trigger === this) popover.trigger = null;
     this.isOpen.set(false);
     if (options.restoreFocus !== false) this.host.focus();

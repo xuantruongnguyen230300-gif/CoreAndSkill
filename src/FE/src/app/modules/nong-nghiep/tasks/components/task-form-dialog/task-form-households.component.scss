@@ -1,0 +1,9 @@
+.task-form__note {
+  margin: 0 0 var(--core-space-gap-md);
+  color: var(--core-color-text-subtle);
+}
+
+.task-form__error {
+  margin: var(--core-space-gap-md) 0 0;
+  color: var(--core-color-text-danger);
+}

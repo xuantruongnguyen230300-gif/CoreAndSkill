@@ -1,0 +1,130 @@
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discardConfirmed.emit()"
+  (cancelled)="discardCancelled.emit()"
+/>
+
+@let r = result();
+<core-dialog
+  [open]="open()"
+  size="md"
+  [title]="
+    r
+      ? ('trungTam.receivables.create.result.title' | translate: { month: resultMonth() })
+      : ('trungTam.receivables.create.title' | translate)
+  "
+  [description]="r ? null : ('trungTam.receivables.create.description' | translate)"
+  [dirty]="form().dirty"
+  [loading]="saving()"
+  [loadingBlocksClose]="saving()"
+  (closed)="closed.emit()"
+  (dismissAttempted)="dismissAttempted.emit()"
+>
+  <div class="receivable-create-dialog__error" coreLiveRegion="assertive">
+    @if (error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  @if (r) {
+    <!-- Chế độ kết quả (HP-TB-02): dòng có số 0 vẫn hiện — "tạo 0, đã có sẵn N" (HP-AC-01.2). -->
+    <core-alert [tone]="r.skippedClasses.length === 0 ? 'success' : 'warning'">
+      <p>
+        {{ 'trungTam.receivables.create.result.created' | translate: { count: r.createdCount } }}
+      </p>
+      <p>
+        {{ 'trungTam.receivables.create.result.existing' | translate: { count: r.existingCount } }}
+      </p>
+      <p>
+        {{
+          'trungTam.receivables.create.result.failedClasses'
+            | translate: { count: r.skippedClasses.length }
+        }}
+      </p>
+    </core-alert>
+    @if (r.skippedClasses.length > 0) {
+      <ul class="receivable-create-dialog__skipped">
+        @for (c of r.skippedClasses; track c.classId) {
+          <li>
+            {{
+              'trungTam.receivables.create.result.classNotCreated'
+                | translate: { className: c.className, month: resultMonth() }
+            }}
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <form
+      #formEl
+      id="receivable-create-form"
+      [formGroup]="form()"
+      (ngSubmit)="submitted.emit()"
+      novalidate
+    >
+      <div class="receivable-create-dialog__fields">
+        <core-form-field
+          required
+          [label]="'trungTam.receivables.create.field.month' | translate"
+          [error]="errors().month"
+        >
+          <select coreInput id="receivable-create-month" formControlName="month">
+            @for (m of months(); track m.value) {
+              <option [value]="m.value">{{ m.label }}</option>
+            }
+          </select>
+        </core-form-field>
+        <core-form-field
+          [label]="'trungTam.receivables.create.field.class' | translate"
+          [error]="errors().classId"
+        >
+          <core-combobox
+            id="receivable-create-classId"
+            searchMode="local"
+            clearable
+            formControlName="classId"
+            [options]="classOptions()"
+            [loading]="classesLoading()"
+            [placeholder]="'trungTam.receivables.create.classPlaceholder' | translate"
+          />
+        </core-form-field>
+      </div>
+    </form>
+  }
+  <!-- Chân dồn phải: [Huỷ] kiểu mặc định TRƯỚC, [Tạo phiếu thu] primary SAU, ngoài cùng phải (K3); chế độ kết quả chỉ có [Đóng]. Mỗi
+       nút một khối điều kiện riêng: khe chân chỉ nhận nút đứng MỘT mình ở gốc của khối (NG8011). -->
+  @if (r) {
+    <button coreButton coreDialogFooter type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+  }
+  @if (!r) {
+    <button
+      coreButton
+      coreDialogFooter
+      type="button"
+      [disabled]="saving()"
+      (click)="cancelled.emit()"
+    >
+      {{ 'chung.huy' | translate }}
+    </button>
+  }
+  @if (!r) {
+    <button
+      coreButton
+      coreDialogFooter
+      variant="primary"
+      type="submit"
+      form="receivable-create-form"
+      [loading]="saving()"
+      [disabled]="stale()"
+    >
+      {{ 'trungTam.receivables.create.submit' | translate }}
+    </button>
+  }
+</core-dialog>

@@ -1,0 +1,97 @@
+<core-dialog
+  [open]="plot() !== null"
+  size="md"
+  [title]="'nongNghiep.plots.detail.title' | translate"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (plot(); as p) {
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription [label]="'nongNghiep.plots.form.field.code' | translate">
+        {{ p.code }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.form.field.household' | translate">
+        {{ p.householdName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.column.group' | translate">
+        {{ groupName() | coreText }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.form.field.name' | translate">
+        {{ p.name }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.form.field.field' | translate">
+        {{ 'nongNghiep.chung.linhVuc.crop' | translate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.form.field.area' | translate">
+        {{ p.areaHa | coreNumber: { maximumFractionDigits: 4 } }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.form.field.productionArea' | translate">
+        @if (p.productionAreaHa !== null) {
+          {{ p.productionAreaHa | coreNumber: { maximumFractionDigits: 4 } }}
+        } @else {
+          {{ '' | coreText }}
+        }
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.column.productionCapacity' | translate">
+        @if (p.productionCapacity !== null) {
+          {{
+            p.productionCapacity
+              | coreUnit
+                : ('nongNghiep.chung.donVi.tanHa' | translate)
+                : { maximumFractionDigits: 2 }
+          }}
+        } @else {
+          {{ '' | coreText }}
+        }
+      </div>
+      <div coreDescription full [label]="'nongNghiep.plots.column.address' | translate">
+        {{ addressText(p) | coreText }}
+        @if (!p.address.inCatalog) {
+          <core-tag tone="none">{{
+            'nongNghiep.chung.diaChi.khongConTrongDanhMuc' | translate
+          }}</core-tag>
+        }
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.form.field.landTenure' | translate">
+        {{ p.landTenure | coreText }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.plots.form.field.leaseExpiresOn' | translate">
+        {{ p.leaseExpiresOn | coreDate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.chung.trangThai.nhan' | translate">
+        <core-tag [tone]="statusTone[p.status]">{{ statusLabel[p.status] | translate }}</core-tag>
+      </div>
+    </dl>
+
+    <section class="plot-view-dialog__group">
+      <h3 class="plot-view-dialog__group-title">
+        {{ 'nongNghiep.chung.heThong.tieuDe' | translate }}
+      </h3>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ p.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ p.createdBy | coreText }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+          {{ p.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+          {{ p.updatedBy | coreText }}
+        </div>
+      </dl>
+    </section>
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+    @if (canEdit()) {
+      <button coreButton variant="primary" type="button" (click)="editRequested.emit()">
+        {{ 'nongNghiep.chung.hanhDong.suaTuChiTiet' | translate }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

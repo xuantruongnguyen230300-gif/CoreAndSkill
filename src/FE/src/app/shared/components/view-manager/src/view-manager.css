@@ -1,6 +1,6 @@
 @layer core.components {
   /* ---------- core-view-manager: the head of a list ---------- */
-  .core-view-manager {
+  core-view-manager.core-view-manager {
     display: inline-flex;
     flex-wrap: nowrap;
     max-inline-size: 100%;
@@ -14,12 +14,12 @@
      Nút KHÔNG đặt `max-inline-size: 100%`: lề đầu âm kéo bề rộng của khối chứa xuống nhỏ hơn nút, phần trăm vòng đó cắt
      nút ngắn đi vài px và tên ngắn hiện "Tiêu ch…". Co lại là việc của `flex-shrink` trong khối `.core-view-manager`,
      còn trần do khối chứa đặt (Toolbar: `--core-toolbar-view-max-width`). */
-  .core-view-manager__trigger {
+  core-view-manager .core-view-manager__trigger {
     min-inline-size: 0;
     margin-inline-start: calc(-1 * var(--core-space-inset-sm));
   }
 
-  .core-view-manager__trigger .core-button__content {
+  core-view-manager .core-view-manager__trigger .core-button__content {
     min-inline-size: 0;
   }
 
@@ -28,14 +28,18 @@
      tên truy cập của nút; tên đầy đủ ở chú giải Tooltip (rê và focus). Ngoài thanh công cụ không có vùng chứa này nên
      truy vấn không khớp. */
   @container core-toolbar (max-width: 520px) {
-    .core-view-manager__trigger {
+    /* `[coreButton]` thêm một bậc để `padding-inline: 0` vượt luật nền `button[coreButton]` của `button.scss` (0,1,1),
+       không hoà theo thứ tự nạp style. */
+    core-view-manager .core-view-manager__trigger[coreButton] {
       inline-size: var(--core-size-control-md);
       margin-inline-start: 0;
       padding-inline: 0;
       justify-content: center;
     }
 
-    .core-view-manager__trigger :is(.core-view-manager__name, .core-view-manager__modified) {
+    core-view-manager
+      .core-view-manager__trigger
+      :is(.core-view-manager__name, .core-view-manager__modified) {
       position: absolute;
       inline-size: 1px;
       block-size: 1px;
@@ -46,7 +50,7 @@
     }
   }
 
-  .core-view-manager__name {
+  core-view-manager .core-view-manager__name {
     min-inline-size: 0;
     overflow: hidden;
     color: var(--core-view-manager-name-text, var(--core-color-text-default));
@@ -58,7 +62,10 @@
     white-space: nowrap;
   }
 
-  .core-view-manager__modified,
+  /* F55, loại (a): selector đầu mở đầu bằng `core-view-manager`; selector sau, `.core-view-manager__default`, là chữ
+     "mặc định" trong mục của menu — nội dung `ng-template #menu` mở qua `coreMenuTriggerFor` vào lớp phủ CDK, ngoài cây
+     DOM của `core-view-manager`. */
+  core-view-manager .core-view-manager__modified,
   .core-view-manager__default {
     color: var(--core-view-manager-meta-text, var(--core-color-text-subtle));
     font-family: var(--core-font-family-sans);
@@ -68,14 +75,18 @@
     white-space: nowrap;
   }
 
-  .core-view-manager__modified {
+  core-view-manager .core-view-manager__modified {
     flex: none;
     padding-inline-start: var(--core-space-gap-xs);
     border-inline-start: var(--core-border-width-default) solid var(--core-color-border-default);
   }
 
-  /* Menu: the default view says so at the end of its row. */
-  .core-view-manager__menu .core-menu__item--radio {
+  /* F55, loại (a): từ đây tới hết `.core-view-manager__item` là phần tử của nội dung `ng-template #menu` mở qua
+     `coreMenuTriggerFor` vào lớp phủ CDK — `.core-view-manager__menu` là phần tử gốc của nội dung đó, ngoài cây DOM của
+     `core-view-manager`.
+     Menu: the default view says so at the end of its row. Lặp lớp `.core-menu__item` để hơn một bậc luật mục của `menu.scss`
+     (nay bọc `[coreMenu]`), không hoà theo thứ tự nạp style. */
+  .core-view-manager__menu .core-menu__item.core-menu__item--radio {
     gap: var(--core-space-gap-md);
   }
 
@@ -83,27 +94,33 @@
     flex: 1;
   }
 
-  /* ---------- dialogs: save as, manage ---------- */
+  /* F55, loại (a): từ đây tới hết khối là nội dung của `core-view-save-dialog` và `core-view-manage-dialog` (hai
+     component không có `styleUrl`), mở bằng `CoreDialog.open` — `ComponentPortal` vào lớp phủ CDK, ngoài cây DOM của
+     `core-view-manager`; lớp `.core-view-dialog__…` do template của hai component đó gắn.
+     ---------- dialogs: save as, manage ---------- */
   .core-view-dialog__form {
     display: grid;
     gap: var(--core-space-gap-md);
   }
 
+  /* Bảng của hộp là `table[coreTable]`: ô `th`, `td` của nó nhận `text-align: start` từ `table.scss` ở độ ưu tiên
+     (0,2,2). Ba luật ô dưới thêm `[coreTable]` sau lớp gốc, lên (0,3,0), để vượt hẳn luật đó chứ không hoà theo thứ tự
+     nạp style. */
   .core-view-dialog__table {
     inline-size: 100%;
   }
 
-  .core-view-dialog__table .core-view-dialog__default {
+  .core-view-dialog__table[coreTable] .core-view-dialog__default {
     inline-size: 1%;
     text-align: center;
   }
 
-  .core-view-dialog__table .core-view-dialog__name {
+  .core-view-dialog__table[coreTable] .core-view-dialog__name {
     inline-size: 100%;
     white-space: normal;
   }
 
-  .core-view-dialog__table .core-view-dialog__actions {
+  .core-view-dialog__table[coreTable] .core-view-dialog__actions {
     inline-size: 1%;
   }
 

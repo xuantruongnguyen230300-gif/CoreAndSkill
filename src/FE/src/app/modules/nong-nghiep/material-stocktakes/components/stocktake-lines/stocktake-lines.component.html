@@ -1,0 +1,191 @@
+@let s = store();
+<div class="stocktake-form__tools">
+  <button
+    coreButton
+    type="button"
+    [id]="ids.loadBook"
+    [loading]="s.loadingBook()"
+    [disabled]="s.form.controls.warehouseId.value === null || s.saving()"
+    (click)="loadBookRequested.emit()"
+  >
+    <core-icon name="refresh" />{{ s.k('form.action.loadBook') | translate }}
+  </button>
+  <core-form-field class="stocktake-form__search" [label]="s.k('form.search.label') | translate">
+    <input
+      coreInput
+      type="search"
+      autocomplete="off"
+      id="stocktake-form-search"
+      [value]="s.search()"
+      (input)="s.setSearch($any($event.target).value)"
+      (keydown.enter)="$event.preventDefault()"
+    />
+  </core-form-field>
+  @if (!s.produce) {
+    <core-form-field class="stocktake-form__type" [label]="s.k('form.filter.itemType') | translate">
+      <core-combobox
+        id="stocktake-form-item-type"
+        searchMode="local"
+        clearable
+        [options]="typeOptions()"
+        [value]="s.itemType()"
+        (valueChange)="setItemType($event)"
+      />
+    </core-form-field>
+  }
+</div>
+
+@if (s.bookError(); as bookError) {
+  <core-alert tone="danger">
+    {{ bookError }}
+    <button
+      coreAlertActions
+      coreButton
+      variant="secondary"
+      size="sm"
+      type="button"
+      (click)="s.loadBook()"
+    >
+      {{ 'chung.thuLai' | translate }}
+    </button>
+  </core-alert>
+}
+@if (s.linesError(); as linesError) {
+  <p class="stocktake-form__error" role="alert">{{ linesError }}</p>
+}
+@if (s.submitted() && s.invalidRowCount() > 0) {
+  <p class="stocktake-form__error">
+    {{ s.k('form.invalidSummary') | translate: { count: s.invalidRowCount() } }}
+  </p>
+}
+
+@if (s.rows().length === 0) {
+  <p class="stocktake-form__empty">
+    {{
+      (s.form.controls.warehouseId.value === null
+        ? s.k('form.hint.pickWarehouseFirst')
+        : s.k('form.table.empty')
+      ) | translate
+    }}
+  </p>
+} @else {
+  <core-table-scroll [label]="s.k('form.section.lines') | translate">
+    <table coreTable>
+      <caption class="core-visually-hidden">
+        {{
+          s.k('form.section.lines') | translate
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ s.k('form.line.item') | translate }}</th>
+          @if (s.showGrade()) {
+            <th scope="col">{{ s.k('form.line.classification') | translate }}</th>
+          }
+          @if (s.showLot()) {
+            <th scope="col">{{ s.k('form.line.lot') | translate }}</th>
+          }
+          @if (s.showSeason()) {
+            <th scope="col">{{ s.k('form.line.season') | translate }}</th>
+          }
+          @if (s.showExpiry()) {
+            <th scope="col">{{ s.k('form.line.expiry') | translate }}</th>
+          }
+          <th scope="col">{{ s.k('form.line.unit') | translate }}</th>
+          <th scope="col" class="core-table__num">
+            {{ s.k('form.line.book') | translate }}
+          </th>
+          <th scope="col">{{ s.k('form.line.actual') | translate }}</th>
+          <th scope="col">{{ s.k('form.line.diff') | translate }}</th>
+          <th scope="col">{{ s.k('form.line.reason') | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of s.pageIndices(); track i) {
+          @let r = row(i);
+          @let e = s.rowErrors(i);
+          <tr>
+            <th scope="row">{{ r.itemName }} ({{ r.itemCode }})</th>
+            @if (s.showGrade()) {
+              <td>{{ grade(r) | coreText }}</td>
+            }
+            @if (s.showLot()) {
+              <td>{{ r.lotNo | coreText }}</td>
+            }
+            @if (s.showSeason()) {
+              <td>{{ s.seasonName(r.seasonId) | coreText }}</td>
+            }
+            @if (s.showExpiry()) {
+              <td>{{ date(r.expiryDate) | coreText }}</td>
+            }
+            <td>{{ unit(r.baseUnit) }}</td>
+            <td class="core-table__num">
+              {{ r.bookQuantity | coreNumber: { maximumFractionDigits: 4 } }}
+            </td>
+            <td>
+              <input
+                coreInput
+                inputmode="decimal"
+                autocomplete="off"
+                [id]="rowId(i, 'actual')"
+                [value]="r.actual"
+                [attr.aria-label]="actualLabel(r)"
+                [attr.aria-invalid]="e.actual !== null || e.line !== null ? 'true' : null"
+                [attr.aria-describedby]="actualDescribedBy(i, e)"
+                (input)="onActual(i, $event)"
+                (keydown.enter)="$event.preventDefault()"
+                (blur)="s.touchRow(i)"
+              />
+              @if (e.line; as text) {
+                <span class="stocktake-form__row-error" [id]="rowId(i, 'line') + '-error'">
+                  <core-icon name="alert" />{{ text }}
+                </span>
+              }
+              @if (e.actual; as text) {
+                <span class="stocktake-form__row-error" [id]="rowId(i, 'actual') + '-error'">
+                  <core-icon name="alert" />{{ text }}
+                </span>
+              }
+            </td>
+            <td>
+              @if (diffText(r); as text) {
+                <core-tag [tone]="diffTone(r) ?? 'none'">{{ text }}</core-tag>
+              }
+            </td>
+            <td>
+              <input
+                coreInput
+                autocomplete="off"
+                [id]="rowId(i, 'reason')"
+                [value]="r.reason"
+                [attr.maxlength]="200"
+                [attr.aria-label]="reasonLabel(r)"
+                [attr.aria-invalid]="e.reason !== null ? 'true' : null"
+                [attr.aria-describedby]="e.reason !== null ? rowId(i, 'reason') + '-error' : null"
+                (input)="onReason(i, $event)"
+                (keydown.enter)="$event.preventDefault()"
+                (blur)="s.touchRow(i)"
+              />
+              @if (e.reason; as text) {
+                <span class="stocktake-form__row-error" [id]="rowId(i, 'reason') + '-error'">
+                  <core-icon name="alert" />{{ text }}
+                </span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </core-table-scroll>
+  <p class="stocktake-form__footer-text">
+    {{ s.k('form.diffCount') | translate: { count: s.diffCount() } }}
+  </p>
+  @if (s.paged()) {
+    <core-pagination
+      [totalCount]="s.visibleIndices().length"
+      [page]="s.pageIndex() + 1"
+      [pageSize]="$any(s.pageSize())"
+      (pageStateChange)="s.setPaging($event)"
+    />
+  }
+}

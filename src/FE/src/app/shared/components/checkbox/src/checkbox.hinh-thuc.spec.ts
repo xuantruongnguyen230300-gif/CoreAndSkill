@@ -5,7 +5,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CoreCheckbox, CoreCheckboxGroup } from './checkbox';
 
 @Component({

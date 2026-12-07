@@ -1,0 +1,184 @@
+<core-page-header
+  [title]="'nongNghiep.seasons.title' | translate"
+  [description]="'nongNghiep.seasons.description' | translate"
+/>
+
+<!-- Dải tổng đặt NGOÀI, phía trên khối danh sách (ngoại lệ 1 của spec màn 52): số do máy chủ tính trên toàn bộ kết quả khớp bộ lọc. -->
+<app-summary-strip
+  [label]="'nongNghiep.seasons.stat.group' | translate"
+  [items]="summaryItems()"
+  [state]="summaryState()"
+  (retry)="reload()"
+/>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không Nhập, Xuất (spec màn 55). -->
+<core-data-grid
+  [label]="'nongNghiep.seasons.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="group" [coreDataGridCellOf]="list.rows()" let-s>{{
+    s.productionGroupName
+  }}</ng-template>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-s
+    ><a class="season-list__link" [routerLink]="[route, s.id]" queryParamsHandling="preserve">{{
+      s.name
+    }}</a>
+  </ng-template>
+  <ng-template coreDataGridCell="cropSpecies" [coreDataGridCellOf]="list.rows()" let-s>{{
+    s.cropSpeciesName
+  }}</ng-template>
+  <ng-template coreDataGridCell="process" [coreDataGridCellOf]="list.rows()" let-s>{{
+    s.processName
+  }}</ng-template>
+  <ng-template coreDataGridCell="startDate" [coreDataGridCellOf]="list.rows()" let-s>{{
+    date(s.startDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="expectedEnd" [coreDataGridCellOf]="list.rows()" let-s>{{
+    date(s.expectedEndDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="householdCount" [coreDataGridCellOf]="list.rows()" let-s>{{
+    s.householdCount | coreNumber
+  }}</ng-template>
+  <ng-template coreDataGridCell="area" [coreDataGridCellOf]="list.rows()" let-s>{{
+    s.areaHa | coreUnit: ('nongNghiep.chung.donVi.ha' | translate) : { maximumFractionDigits: 4 }
+  }}</ng-template>
+  <ng-template coreDataGridCell="expectedYield" [coreDataGridCellOf]="list.rows()" let-s>
+    @if (s.expectedYield !== null) {
+      {{
+        s.expectedYield
+          | coreUnit: (s.yieldUnit ? unit(s.yieldUnit) : '') : { maximumFractionDigits: 2 }
+      }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-s>
+    <core-tag [tone]="statusTags[s.status].tone">{{
+      statusTags[s.status].labelKey | translate
+    }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2, C1): `edit` và `overflow` — mục không áp dụng cho trạng thái hiện tại hay thiếu khoá thì không vẽ. -->
+<ng-template #tplRowActions let-s>
+  @if (canEditRow(s)) {
+    <a
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [routerLink]="[route, s.id, 'edit']"
+      queryParamsHandling="preserve"
+      [attr.aria-label]="'nongNghiep.seasons.row.editLabel' | translate: { name: s.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+    >
+      <core-icon name="edit" />
+    </a>
+  }
+  <app-row-menu
+    [items]="menuItems(s)"
+    [ariaLabel]="'nongNghiep.seasons.row.moreLabel' | translate: { name: s.name }"
+    [tooltip]="'nongNghiep.seasons.row.more' | translate"
+    (selected)="onMenu($event, s)"
+  />
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.seasons.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip chỉ đọc của tài khoản liên kết nông hộ đứng trước; chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". -->
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.seasons.empty.title' | translate"
+      [description]="'nongNghiep.seasons.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <a
+          coreEmptyActions
+          coreButton
+          variant="primary"
+          [routerLink]="[route, 'new']"
+          queryParamsHandling="preserve"
+        >
+          {{ 'nongNghiep.seasons.action.add' | translate }}
+        </a>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.seasons.noResults.title' | translate"
+      [description]="'nongNghiep.seasons.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.seasons.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'nongNghiep.seasons.error.loadFailed' | translate">
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-season-launch-dialog [store]="launch" />
+<app-reason-dialog [store]="reason" />
+<app-confirm-action-dialog [store]="confirm" />

@@ -1,0 +1,146 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="md"
+  [title]="'nongNghiep.diseaseDiaries.form.titleCreate' | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <!-- Đọc lên khi đổi ô cha làm xoá ô con (K7). -->
+  <p class="core-visually-hidden" role="status">{{ s.notice() ?? '' }}</p>
+  <form #formEl id="diary-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      <core-form-field
+        required
+        coreSpan="full"
+        [label]="'nongNghiep.diseaseDiaries.form.field.season' | translate"
+        [hint]="s.noSeasonHint() ?? undefined"
+        [error]="s.errors().seasonId"
+      >
+        <core-combobox
+          [id]="ids.seasonId"
+          searchMode="local"
+          formControlName="seasonId"
+          [options]="s.seasonOptions()"
+          [loading]="s.seasonsLoading()"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [readonly]="s.householdFixed()"
+        [label]="'nongNghiep.diseaseDiaries.form.field.household' | translate"
+        [hint]="s.householdHint() ?? undefined"
+        [error]="s.errors().householdId"
+      >
+        <core-combobox
+          [id]="ids.householdId"
+          searchMode="local"
+          formControlName="householdId"
+          [options]="s.householdOptions()"
+          [loading]="s.plotsLoading()"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [label]="'nongNghiep.diseaseDiaries.form.field.plot' | translate"
+        [hint]="s.plotHint() ?? undefined"
+        [error]="s.errors().plotId"
+      >
+        <core-combobox
+          [id]="ids.plotId"
+          searchMode="local"
+          formControlName="plotId"
+          [options]="s.plotOptions()"
+          [loading]="s.plotsLoading()"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        coreSpan="full"
+        [label]="'nongNghiep.diseaseDiaries.form.field.disease' | translate"
+        [error]="s.errors().diseaseId"
+      >
+        <core-combobox
+          [id]="ids.diseaseId"
+          searchMode="local"
+          formControlName="diseaseId"
+          [options]="s.diseaseOptions()"
+          [loading]="s.diseasesLoading()"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        coreSpan="full"
+        [label]="'nongNghiep.diseaseDiaries.form.field.recordedAt' | translate"
+        [error]="s.errors().recordedDate"
+      >
+        <core-date-picker
+          [id]="ids.recordedDate"
+          [min]="s.minDate()"
+          [max]="s.today"
+          formControlName="recordedDate"
+        />
+      </core-form-field>
+      <core-form-field
+        coreSpan="full"
+        counter
+        [label]="'nongNghiep.diseaseDiaries.form.field.description' | translate"
+        [error]="s.errors().description"
+      >
+        <textarea
+          coreInput
+          id="diary-form-description"
+          rows="3"
+          [attr.maxlength]="s.max.description"
+          formControlName="description"
+        ></textarea>
+      </core-form-field>
+    </core-grid>
+  </form>
+  <!-- Chân dồn phải: [Huỷ] TRƯỚC, [Lưu và tạo mới] kiểu mặc định, [Lưu] primary SAU, ngoài cùng phải (K3). -->
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    type="button"
+    [disabled]="s.saving() || s.stale()"
+    (click)="s.submitAndNew()"
+  >
+    {{ 'nongNghiep.chung.hanhDong.luuVaTaoMoi' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="diary-form"
+    [loading]="s.saving()"
+    [disabled]="s.stale()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

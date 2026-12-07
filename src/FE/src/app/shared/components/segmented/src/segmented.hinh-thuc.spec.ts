@@ -3,7 +3,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CoreSegmented, CoreSegmentedOption } from './segmented';
 
 @Component({

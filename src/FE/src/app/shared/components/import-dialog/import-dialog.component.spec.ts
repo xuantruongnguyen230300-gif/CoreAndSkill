@@ -15,6 +15,7 @@ import type { Mock } from 'vitest';
 import { ApiFailureError } from '../../../core/http/api-result.model';
 import { ViecNenBiHuyError } from '../../../core/jobs/theo-doi-viec-nen';
 import type { KetQuaNhap, NguonNhapTep, SuKienNhap } from '../../../core/nhap-tep/nhap-tep.model';
+import { choChuyenDongXong } from '../chuyen-dong.testing';
 import { DialogService } from '../dialog-host/dialog.service';
 import { CoreImportDialog, type DuLieuHopNhap } from './import-dialog.component';
 import { ImportDialogHarness } from './import-dialog.harness';
@@ -190,6 +191,8 @@ describe('CoreImportDialog — form nhập tệp (ImportDialog.md, ADR-0158 quy�
       await ve();
       expect(q('.core-form-field__hint').textContent).toMatch(/Tối đa .*MB.* và .*50.*000 dòng\./);
       ref.close(null);
+      // Hộp cũ còn ở chiều ra (còn trong DOM, inert): chờ gỡ rồi mới mở hộp mới, không thì `q()` đọc nhầm hộp cũ.
+      await choChuyenDongXong();
       mo({ limits: { maxRows: 100 } });
       await ve();
       expect(q('.core-form-field__hint').textContent).toContain('Tối đa 100 dòng.');
@@ -338,6 +341,23 @@ describe('CoreImportDialog — form nhập tệp (ImportDialog.md, ADR-0158 quy�
       );
     });
 
+    it('đang nhập: chữ "Đang xử lý" hiện rõ, nút không mờ — luật của hộp thắng luật `[data-loading]` của Button ở mọi thứ tự nạp style', async () => {
+      // Fixture chưa dựng nút nào trước hộp: style của hộp nạp trước style của Button, nên nếu hai bên hoà độ ưu tiên
+      // thì luật của Button (nạp sau) thắng và chữ bị ẩn.
+      expect(document.querySelector('[coreButton]')).toBeNull();
+      mo();
+      await ve();
+      await chon(tep());
+      await bamNhap();
+      expect(nut('import').getAttribute('data-loading')).not.toBeNull();
+      // Nút vừa từ vô hiệu sang dùng được nên còn một chuyển tiếp `opacity` dở: chạy cho xong rồi mới đo.
+      nut('import')
+        .getAnimations()
+        .forEach((a) => a.finish());
+      expect(getComputedStyle(nut('import')).opacity).toBe('1');
+      expect(getComputedStyle(q('.nut-nhap .core-button__content')).opacity).toBe('1');
+    });
+
     it('bề rộng nút không đổi khi đổi chữ', async () => {
       mo();
       await ve();
@@ -367,6 +387,8 @@ describe('CoreImportDialog — form nhập tệp (ImportDialog.md, ADR-0158 quy�
       const kq = ketQua({ failedCount: 2, resultFileId: 'f1', ignoredColumns: ['Khối'] });
       sk$.next({ type: 'result', result: kq });
       await ve();
+      // `closed` phát SAU chiều ra của hộp.
+      await choChuyenDongXong();
       expect(dong).toEqual([kq]);
       expect(document.querySelector('core-import-dialog')).toBeNull();
     });
@@ -473,11 +495,13 @@ describe('CoreImportDialog — form nhập tệp (ImportDialog.md, ADR-0158 quy�
       await ve();
       nut('cancel').click();
       await ve();
+      await choChuyenDongXong();
       expect(dong).toEqual([null]);
       mo();
       await ve();
       q('.vung-tha').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await ve();
+      await choChuyenDongXong();
       expect(dong).toEqual([null]);
     });
 
@@ -489,6 +513,8 @@ describe('CoreImportDialog — form nhập tệp (ImportDialog.md, ADR-0158 quy�
       expect(sk$.observed).toBe(true);
       ref.close(null);
       await ve();
+      // Nguồn nền thôi được hỏi khi hộp bị gỡ thật — sau chiều ra.
+      await choChuyenDongXong();
       expect(sk$.observed).toBe(false);
     });
   });
@@ -516,6 +542,7 @@ describe('CoreImportDialog — form nhập tệp (ImportDialog.md, ADR-0158 quy�
       await h.removeFile();
       expect(await h.getError()).toBeNull();
       await h.clickCancel();
+      await choChuyenDongXong();
       expect(dong).toEqual([null]);
     });
   });

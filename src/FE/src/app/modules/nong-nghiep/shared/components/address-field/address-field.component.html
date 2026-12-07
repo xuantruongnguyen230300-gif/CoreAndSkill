@@ -1,0 +1,63 @@
+<core-grid gap="lg">
+  <core-form-field
+    [coreSpan]="half"
+    [required]="state().required"
+    [label]="'nongNghiep.chung.diaChi.tinh' | translate"
+    [error]="state().errors().provinceCode"
+    [warning]="
+      state().provincesFailed() ? ('nongNghiep.chung.diaChi.loiTaiTinh' | translate) : null
+    "
+  >
+    <core-combobox
+      searchMode="local"
+      [formControl]="state().controls.provinceCode"
+      [options]="state().provinceOptions()"
+      [loading]="state().provincesLoading()"
+      [clearable]="!state().required"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="half"
+    [required]="state().required"
+    [label]="'nongNghiep.chung.diaChi.xa' | translate"
+    [hint]="
+      state().wardsDisabled() ? ('nongNghiep.chung.diaChi.chonTinhTruoc' | translate) : undefined
+    "
+    [error]="state().errors().wardCode"
+    [warning]="state().wardsFailed() ? ('nongNghiep.chung.diaChi.loiTaiXa' | translate) : null"
+  >
+    <core-combobox
+      searchMode="local"
+      [formControl]="state().controls.wardCode"
+      [options]="state().wardOptions()"
+      [loading]="state().wardsLoading()"
+      [clearable]="!state().required"
+    />
+  </core-form-field>
+  @if (state().provincesFailed() || state().wardsFailed()) {
+    <div coreSpan="full">
+      <button coreButton type="button" size="sm" data-role="retry" (click)="state().retry()">
+        {{ 'chung.thuLai' | translate }}
+      </button>
+    </div>
+  }
+  <core-form-field
+    coreSpan="full"
+    counter
+    [required]="state().detailRequired"
+    [label]="'nongNghiep.chung.diaChi.chiTiet' | translate"
+    [error]="state().errors().addressDetail"
+  >
+    <input
+      coreInput
+      [id]="idPrefix() + '-detail'"
+      autocomplete="off"
+      [attr.maxlength]="max"
+      [formControl]="state().controls.addressDetail"
+    />
+  </core-form-field>
+</core-grid>
+<!-- Đọc lên khi xã bị xoá vì đổi tỉnh (K7). Vùng luôn có mặt, rỗng thì không đọc gì. -->
+<span class="core-visually-hidden" role="status" aria-live="polite">{{
+  state().announcement()
+}}</span>

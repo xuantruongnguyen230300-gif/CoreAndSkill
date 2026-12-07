@@ -134,6 +134,7 @@ Gắn mốc mà quên đăng ký → cổng đỏ, kèm `file:dòng`. Đăng ký
 | Tính chất bắt buộc của tệp bù dữ liệu dưới `database/bu-du-lieu/` | `docs/database/script-runbook.md` | `Tính chất bắt buộc của tệp bù dữ liệu — định nghĩa gốc` |
 | Dự án hạ nguồn thêm database cho module mà không sửa vùng Core — việc làm, chỗ còn hở ([ADR-0157](adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md)) | `docs/database/script-runbook.md` | `Database của module ở dự án hạ nguồn — định nghĩa gốc` |
 | Cách gọi lệnh cài database trống — chế độ, biến môi trường, mã thoát, thế nào là database trống ([ADR-0136](adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)) | `docs/database/script-runbook.md` | `Lệnh cài database trống — định nghĩa gốc` |
+| Dấu miễn phép nghiệm thu (3) cho unique index ở schema module — comment `nghiem-thu:unique-khong-loc-is-deleted` | `docs/database/schema-core.md` | `Dấu miễn phép (3) cho index ngoài `core` — định nghĩa gốc` |
 | Tập đường dẫn chạm Core (khối máy đọc) | `docs/kien-truc-core-module.md` | `Đường dẫn chạm Core — định nghĩa gốc` |
 | Khoá phân vùng rate limit đăng nhập | `docs/quy-uoc/be-api-controller.md` | ``LoginPartitionKey` — định nghĩa gốc` |
 | Chữ ký `ICurrentUser` và `ITenantContext` | `docs/quy-uoc/be-architecture.md` | `Danh tính và đơn vị của request — định nghĩa gốc` |

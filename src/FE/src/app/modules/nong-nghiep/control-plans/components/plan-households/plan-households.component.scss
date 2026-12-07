@@ -1,0 +1,43 @@
+// Bảng nông hộ tại chỗ của form kế hoạch (spec màn 76). Chỉ token ngữ nghĩa (luật F71).
+:host {
+  display: block;
+}
+
+.plan-households {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+}
+
+.plan-households__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--core-space-gap-md);
+}
+
+.plan-households__count,
+.plan-households__empty {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.plan-households__address {
+  max-inline-size: var(--core-layout-item-min-lg, var(--core-layout-item-min-sm));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-households__error {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-xs);
+  margin: var(--core-space-1) 0 0;
+  color: var(--core-color-text-danger);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}

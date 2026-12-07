@@ -8,7 +8,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { ObjectPageHarness } from '../object-page.harness';
 import { CoreObjectPage, CoreObjectPageNavigation } from './object-page';
 import { CoreObjectPageSection, CoreObjectPageSubsection } from './object-page-section';

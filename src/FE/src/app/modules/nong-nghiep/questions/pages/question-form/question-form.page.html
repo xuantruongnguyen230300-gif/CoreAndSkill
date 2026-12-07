@@ -1,0 +1,252 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="listRoute"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+</core-page-header>
+
+<span class="core-visually-hidden" role="status">{{
+  quaNguongTai() ? ('chung.dangTai' | translate) : ''
+}}</span>
+<!-- Đọc lên: đã xoá đáp án, đã giữ đáp án đúng đầu tiên. -->
+<p class="core-visually-hidden" role="status" aria-live="polite">{{ store.announcement() }}</p>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.khongConTonTai.title' | translate"
+    [description]="'nongNghiep.chung.khongConTonTai.description' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="listRoute"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <div coreLiveRegion="assertive">
+    @if (store.loadError()) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="danger">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (!store.loadError()) {
+    <div class="question-form__body">
+      <form #formEl id="question-form" [formGroup]="store.form" (ngSubmit)="save(false)" novalidate>
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="question-form-general"
+            [title]="'nongNghiep.questions.form.section.general' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <core-grid gap="lg">
+              <core-form-field
+                required
+                [coreSpan]="half"
+                [readonly]="store.locked()"
+                [label]="'nongNghiep.questions.form.field.code' | translate"
+                [error]="store.errors().code"
+              >
+                <input
+                  coreInput
+                  id="question-form-code"
+                  autocomplete="off"
+                  [attr.maxlength]="store.max.code"
+                  formControlName="code"
+                />
+              </core-form-field>
+              <core-form-field
+                required
+                [coreSpan]="half"
+                [readonly]="store.locked()"
+                [label]="'nongNghiep.questions.form.field.type' | translate"
+              >
+                <select
+                  coreInput
+                  id="question-form-type"
+                  [value]="store.kind()"
+                  [disabled]="store.locked()"
+                  (change)="onType($event)"
+                >
+                  @for (t of types; track t) {
+                    <option [value]="t" [selected]="t === store.kind()">
+                      {{ 'nongNghiep.questions.type.' + t | translate }}
+                    </option>
+                  }
+                </select>
+              </core-form-field>
+              <core-form-field
+                required
+                coreSpan="full"
+                counter
+                [readonly]="store.locked()"
+                [label]="'nongNghiep.questions.form.field.content' | translate"
+                [hint]="store.locked() ? ('nongNghiep.questions.form.locked' | translate) : ''"
+                [error]="store.errors().content"
+              >
+                <textarea
+                  coreInput
+                  id="question-form-content"
+                  rows="3"
+                  [attr.maxlength]="store.max.content"
+                  formControlName="content"
+                ></textarea>
+              </core-form-field>
+              <core-form-field
+                coreSpan="full"
+                counter
+                [label]="'nongNghiep.questions.form.field.scoringGuide' | translate"
+                [error]="store.errors().scoringGuide"
+              >
+                <textarea
+                  coreInput
+                  id="question-form-guide"
+                  rows="3"
+                  [attr.maxlength]="store.max.scoringGuide"
+                  formControlName="scoringGuide"
+                ></textarea>
+              </core-form-field>
+              <core-checkbox
+                coreSpan="full"
+                formControlName="isActive"
+                [label]="'nongNghiep.chung.trangThai.active' | translate"
+              />
+            </core-grid>
+          </core-object-page-section>
+
+          <core-object-page-section
+            id="question-form-options"
+            [title]="'nongNghiep.questions.form.options' | translate"
+            [busy]="quaNguongTai()"
+          >
+            @switch (store.kind()) {
+              @case ('freeText') {
+                <p class="question-form__hint">
+                  {{ 'nongNghiep.questions.form.freeTextHint' | translate }}
+                </p>
+              }
+              @case ('scale') {
+                <p class="question-form__hint">
+                  {{ 'nongNghiep.questions.form.scaleHint' | translate }}
+                </p>
+              }
+              @default {
+                <app-question-options [store]="store" />
+              }
+            }
+
+            <!-- Xem trước (CQ-AC-02.9): khối trong chính trang, dựng từ dữ liệu đang nhập; không gửi gì, không Dialog thứ hai. -->
+            @if (store.previewOpen()) {
+              <app-question-preview id="question-form-preview" [view]="store.previewView()" />
+            }
+          </core-object-page-section>
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter>
+              <button
+                coreButton
+                variant="ghost"
+                type="button"
+                aria-controls="question-form-preview"
+                [attr.aria-expanded]="store.previewOpen()"
+                (click)="store.togglePreview()"
+              >
+                {{
+                  (store.previewOpen()
+                    ? 'nongNghiep.questions.preview.close'
+                    : 'nongNghiep.questions.preview.open'
+                  ) | translate
+                }}
+              </button>
+              <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              @if (!store.isEdit()) {
+                <button
+                  coreButton
+                  type="button"
+                  [disabled]="store.saving() || store.stale()"
+                  (click)="save(true)"
+                >
+                  {{ 'nongNghiep.chung.hanhDong.luuVaTaoMoi' | translate }}
+                </button>
+              }
+              <button
+                coreButton
+                variant="primary"
+                type="submit"
+                form="question-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale()"
+              >
+                {{ 'chung.luu' | translate }}
+              </button>
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<!-- Đổi loại khi đã có đáp án: hộp xác nhận mức `warning` (C6; CQ-AC-03.3). -->
+<core-dialog-confirm
+  [open]="store.pendingType() !== null"
+  severity="warning"
+  [title]="'nongNghiep.questions.changeType.title' | translate"
+  [message]="'nongNghiep.questions.changeType.message' | translate"
+  [confirmLabel]="'nongNghiep.questions.changeType.confirm' | translate"
+  [cancelLabel]="'chung.huy' | translate"
+  (confirmed)="store.confirmType()"
+  (cancelled)="cancelType()"
+/>
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

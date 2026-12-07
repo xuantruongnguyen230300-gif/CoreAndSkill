@@ -72,7 +72,7 @@ Bảng cho **thanh**; các trạng thái của nút thông báo và nút hành �
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
 | `default` | Thanh dính đáy: nền `--core-action-bar-bg`, viền trên `--core-action-bar-border` rộng `--core-border-width-default`, lớp `--core-z-sticky`, không bóng. Nhóm trái: nút thông báo. Nhóm phải: chữ trạng thái `--core-action-bar-status-text` kiểu `--core-typography-body-sm-size`/`-weight`, rồi các nút, **nút chính ngoài cùng bên phải** | Có |
-| `hover` | **Không áp dụng cho thanh.** Hover của từng nút do `Button`; hover của mục danh sách đổi nền `--core-action-bar-item-bg-hover` **tức thì**, bọc trong `(hover: hover)`. Nút thông báo khi hover **không đổi nền** (nền mang mức nặng nhẹ) mà vẽ viền dày gấp đôi | Có, ở nút thông báo và mục danh sách |
+| `hover` | **Không áp dụng cho thanh.** Hover của từng nút do `Button`; hover của mục danh sách đổi nền `--core-action-bar-item-bg-hover` mượt hai chiều theo hàng *Mục danh sách* của [`../DESIGN.md`](../DESIGN.md) §7 (vai `item-hover`, LW15; người dùng chốt 2026-11-26, [ADR-0173](../../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md), chỉ trên nhánh dự án; 🚧 mã chưa đổi), bọc trong `(hover: hover)`. Nút thông báo khi hover **không đổi nền** (nền mang mức nặng nhẹ) mà vẽ viền dày gấp đôi | Có, ở nút thông báo và mục danh sách |
 | `focus-visible` | Theo nút và theo mục danh sách: bóng `--core-focus-ring-width` màu `--core-focus-ring-color` như [`Button.md`](./Button.md); mục danh sách vẽ vòng **vào trong** để không bị panel cắt. Thanh không tự nhận focus | Có |
 | `active` | **Không áp dụng cho thanh.** Nút tự có trạng thái nhấn | — |
 | `disabled` | **Không áp dụng cho thanh.** Nơi dùng khoá từng nút kèm lý do (`aria-disabled` cộng [`Tooltip.md`](./Tooltip.md)); không có cờ khoá cả thanh | — |
@@ -219,7 +219,7 @@ Không có hàng đã chốt. Chuẩn đo là `toolbars` và `windows` đã dị
 ## Ổn định bố cục, hiệu năng
 
 - **Bố cục:** `min-block-size` của thanh cố định theo ba token; có hay không có thông báo chỉ đổi nội dung vùng đầu, vùng đầu rỗng không chiếm khe; danh sách thông báo nổi trong `Popover`, không đẩy phần tử nào. Ở bề rộng hẹp, thêm thông báo có thể thêm một hàng cho thanh — chưa đo.
-- **Hiệu năng:** theo [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): thanh phẳng, viền hairline, không bóng, không `backdrop-filter`; không chuyển động riêng của thanh.
+- **Hiệu năng:** theo [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): thanh phẳng, viền hairline, không bóng, không `backdrop-filter`; không chuyển động riêng của thanh. Mục danh sách đổi nền bằng `background-color` theo `--core-motion-duration-item-hover` (§7); danh sách mở, đóng theo `Popover`.
 
 ## Do / Don't
 
@@ -259,3 +259,4 @@ Nơi dùng tiềm năng, đọc 2026-11-10 (không phải hành vi cần giữ):
 | 2026-11-12 | Vùng đầu khi không có thông báo: `display: none` bằng `:has(.action-bar__messages)` → thuộc tính `hidden` trên vùng đầu; tên theo mã (`CoreActionBar`, `coreFocusMessageTarget`) | Giữ hành vi đang có của ca e2e `12-ma-tran-phan-quyen` "thanh chân KHÔNG thừa khe dọc"; phiên chính chốt theo uỷ quyền 2026-11-12 |
 | 2026-11-11 | Form dài từ ngăn kéo sang trang dùng thanh này | Lô 0b (ADR-0140) |
 | 2026-11-18 | Dòng *Không dùng*: lỗi không gắn trường khi trang hết chỗ → hộp thông báo → toast đỏ cho lỗi thường, hộp cho lỗi nặng | Kênh lỗi mới của người dùng 2026-11-18 (quyết định 3) — [`fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi* |
+| 2026-11-26 | Mục danh sách đổi nền tức thì khi rê → mượt hai chiều theo vai `item-hover` của [`../DESIGN.md`](../DESIGN.md) §7 | Người dùng chốt 2026-11-26 (LW15, ADR-0173); chỉ trên nhánh dự án |

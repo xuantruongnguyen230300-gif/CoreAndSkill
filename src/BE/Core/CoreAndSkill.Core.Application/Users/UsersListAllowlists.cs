@@ -9,9 +9,8 @@ internal static class UsersListAllowlists
 
     public static readonly string[] Status = ["active", "locked"];
 
-    // Allowlist cột xuất — docs/contracts/users.md §12, ADR-0135. Thứ tự dưới đây là thứ tự MẶC ĐỊNH khi vắng
-    // `columns`. Khoá là tên trên dây; handler xuất ánh xạ khoá sang tiêu đề và giá trị (ExportUsersCommandHandler).
-    public static readonly string[] ExportColumns = ["userName", "fullName", "email", "roles", "status", "createdAt"];
+    // Allowlist cột xuất KHÔNG nằm ở đây: nó chính là ExportUsersCommandHandler.Definition.ColumnKeys (docs/contracts/users.md §12, ADR-0135),
+    // một danh sách duy nhất cho validator lẫn handler.
 
     public const int SearchTextMaxLength = 200;
 }

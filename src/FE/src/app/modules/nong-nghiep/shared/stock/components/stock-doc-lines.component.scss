@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+.stock-lines__filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--core-space-gap-lg);
+  margin-block-end: var(--core-space-gap-lg);
+}
+
+.stock-lines__error {
+  margin: 0 0 var(--core-space-gap-md);
+  color: var(--core-color-text-danger);
+}
+
+.stock-line__grid {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stock-line__stock {
+  margin: var(--core-space-gap-xs) 0 0;
+  color: var(--core-color-text-subtle);
+}
+
+.stock-line__stock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+}

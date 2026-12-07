@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, RouterLink, provideRouter } from '@angular/router';
-import { userEvent } from 'vitest/browser';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
+import { choChuyenDongXong, laDangRa } from '../../chuyen-dong.testing';
+import { guiPhim } from '../../phim.testing';
 import {
   CoreMenu,
   CoreMenuGroup,
@@ -76,7 +77,12 @@ describe('CoreMenu radio groups', () => {
 /**
  * Menu.md, mục liên kết: `coreMenuItem` trên `<a routerLink>` — vai `menuitem`, `Enter` VÀ `Space` đều điều hướng và đóng
  * menu, focus về nút gọi, `Ctrl`+bấm không bị chặn. `Cần chốt` 9: trên `<a>`, CDK chỉ đóng menu khi `Space` (anchor gốc
- * không nhận `Space`), nên mã bù `Space`. Bàn phím là bàn phím thật của Chromium (`userEvent`), không sự kiện giả.
+ * không nhận `Space`), nên mã bù `Space`. Phím là `keydown` tự phát (`guiPhim`, luật F66 — spec không dùng browser mode của Vitest),
+ * mang `keyCode` như CDK đọc. Hệ quả: `isTrusted === false`, nên CDK coi Enter trên `<a>` là phím nó phải tự xử lý chứ không phải
+ * phím trình duyệt tự bấm — ca Enter dưới đây kiểm phần mã của app (không chặn Enter, mục phát `triggered` một lần, đóng menu,
+ * trả focus), KHÔNG kiểm việc trình duyệt tự bấm liên kết khi Enter thật. Phần điều hướng thật (`URL` đổi sang đích sau `Enter`)
+ * do ca e2e `Enter trên mục <a routerLink>: URL đổi sang đích, menu đóng, focus về nút gọi` canh, kèm ca đỏ đối chứng, ở
+ * `src/FE/e2e/trung-bay/menu-muc-lien-ket.spec.ts` (mẫu: `mau-menu.component.html`, «Mục liên kết · a[routerLink]»).
  */
 @Component({
   imports: [CoreMenu, CoreMenuItem, CoreMenuTrigger, RouterLink],
@@ -104,6 +110,7 @@ describe('CoreMenuItem — mục liên kết trên <a routerLink>', () => {
 
   async function mo() {
     TestBed.configureTestingModule({
+      animationsEnabled: true, // `animate.leave` tắt sẵn trong TestBed (ADR-0173 qđ 10)
       providers: [provideRouter([{ path: 'dich', component: TrangDich }])],
     });
     const fixture = TestBed.createComponent(HostLienKet);
@@ -112,7 +119,7 @@ describe('CoreMenuItem — mục liên kết trên <a routerLink>', () => {
     await fixture.whenStable();
     const nut = fixture.nativeElement.querySelector('.nut-goi') as HTMLButtonElement;
     nut.focus();
-    await userEvent.keyboard('{Enter}');
+    guiPhim('Enter');
     await fixture.whenStable();
     const muc = document.querySelector<HTMLAnchorElement>('a[role="menuitem"]')!;
     return { fixture, host: fixture.componentInstance, nut, muc, router: TestBed.inject(Router) };
@@ -125,29 +132,45 @@ describe('CoreMenuItem — mục liên kết trên <a routerLink>', () => {
     expect(document.activeElement).toBe(muc);
   });
 
-  for (const [ten, phim] of [
-    ['Enter', '{Enter}'],
-    ['Space', ' '],
-  ] as const) {
-    it(`${ten} điều hướng, đóng menu, trả focus về nút gọi, phát triggered đúng một lần, không cuộn trang`, async () => {
-      const { fixture, host, nut, router } = await mo();
-      // Bắt ở pha bắt của `document` để giữ CHÍNH sự kiện — mục có thể chặn lan truyền, nên trình nghe pha nổi bọt sẽ mù.
-      const phimDaBam: KeyboardEvent[] = [];
-      const ghi = (e: KeyboardEvent): void => void phimDaBam.push(e);
-      document.addEventListener('keydown', ghi, true);
-      huy.push(() => document.removeEventListener('keydown', ghi, true));
-
-      await userEvent.keyboard(phim);
-      await fixture.whenStable();
-
-      expect(router.url).toBe('/dich');
-      expect(document.querySelector('[role="menu"]')).toBeNull();
-      expect(document.activeElement).toBe(nut);
-      expect(host.daChon).toBe(1);
-      // Enter: trình duyệt tự bấm mục (không chặn mặc định). Space: mã chặn mặc định để trang không cuộn.
-      expect(phimDaBam.at(-1)!.defaultPrevented).toBe(ten === 'Space');
-    });
+  /** Bắt ở pha bắt của `document` để giữ CHÍNH sự kiện — mục có thể chặn lan truyền, nên trình nghe pha nổi bọt sẽ mù. */
+  function ghiPhim(): KeyboardEvent[] {
+    const phimDaBam: KeyboardEvent[] = [];
+    const ghi = (e: KeyboardEvent): void => void phimDaBam.push(e);
+    document.addEventListener('keydown', ghi, true);
+    huy.push(() => document.removeEventListener('keydown', ghi, true));
+    return phimDaBam;
   }
+
+  it('Space điều hướng, đóng menu, trả focus về nút gọi, phát triggered đúng một lần, không cuộn trang', async () => {
+    const { fixture, host, nut, router } = await mo();
+    const phimDaBam = ghiPhim();
+
+    guiPhim(' ', { code: 'Space' });
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/dich');
+    // Focus về nút gọi NGAY, menu còn ở chiều ra (inert) cho tới hết hoạt cảnh.
+    expect(document.activeElement).toBe(nut);
+    await choChuyenDongXong();
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    expect(host.daChon).toBe(1);
+    // Space: mã chặn mặc định để trang không cuộn.
+    expect(phimDaBam.at(-1)!.defaultPrevented).toBe(true);
+  });
+
+  it('Enter: mã không chặn phím (để trình duyệt bấm mục), đóng menu, trả focus về nút gọi, phát triggered đúng một lần', async () => {
+    const { fixture, host, nut } = await mo();
+    const phimDaBam = ghiPhim();
+
+    guiPhim('Enter', { code: 'Enter' });
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(nut);
+    await choChuyenDongXong();
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    expect(host.daChon).toBe(1);
+    expect(phimDaBam.at(-1)!.defaultPrevented).toBe(false);
+  });
 
   it('Ctrl+bấm không bị chặn: mã không gọi preventDefault, router không điều hướng', async () => {
     const { muc, router } = await mo();
@@ -187,6 +210,8 @@ describe('CoreMenuItem — mục liên kết trên <a routerLink>', () => {
 class HostLopNoi {}
 
 describe('CoreMenu — lớp nổi', () => {
+  beforeEach(() => TestBed.configureTestingModule({ animationsEnabled: true }));
+
   async function mo(lop: string) {
     const fixture = TestBed.createComponent(HostLopNoi);
     document.body.appendChild(fixture.nativeElement);
@@ -213,9 +238,75 @@ describe('CoreMenu — lớp nổi', () => {
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
     );
     await fixture.whenStable();
-    expect(document.querySelector('.core-menu')).toBeNull();
     expect(nut.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(nut);
+    await choChuyenDongXong();
+    expect(document.querySelector('.core-menu')).toBeNull();
+  });
+
+  describe('chiều ra (ADR-0173 quyết định 4.1: menu CDK đóng bằng detach(), animate.leave giữ hộp)', () => {
+    it('Escape: hộp còn trong DOM mang inert và data-ra tới hết hoạt cảnh, aria-expanded=false và focus về nút NGAY, rồi hộp gỡ', async () => {
+      const { fixture, nut } = await mo('.nut-muc');
+      const menu = document.querySelector<HTMLElement>('.core-menu')!;
+      await choChuyenDongXong();
+
+      guiPhim('Escape');
+      await fixture.whenStable();
+
+      expect(nut.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(nut);
+      expect(menu.isConnected, 'hộp còn tới hết chiều ra').toBe(true);
+      expect(laDangRa(menu)).toBe(true);
+      await choChuyenDongXong();
+      expect(menu.isConnected).toBe(false);
+    });
+
+    it('bấm mục: hành động chạy NGAY khi bấm (không đợi chiều ra), hộp ra rồi gỡ', async () => {
+      const { fixture, nut } = await mo('.nut-muc');
+      const menu = document.querySelector<HTMLElement>('.core-menu')!;
+      await choChuyenDongXong();
+      let nhan = 0;
+      menu.querySelector('.core-menu__item')!.addEventListener('click', () => nhan++);
+
+      menu.querySelector<HTMLElement>('.core-menu__item')!.click();
+      await fixture.whenStable();
+
+      expect(nhan).toBe(1);
+      expect(nut.getAttribute('aria-expanded')).toBe('false');
+      expect(laDangRa(menu)).toBe(true);
+      await choChuyenDongXong();
+      expect(menu.isConnected).toBe(false);
+    });
+
+    it('hộp đang ra không nhận focus (inert): focus() vào mục trong nó không có tác dụng', async () => {
+      const { fixture } = await mo('.nut-muc');
+      const menu = document.querySelector<HTMLElement>('.core-menu')!;
+      await choChuyenDongXong();
+      guiPhim('Escape');
+      await fixture.whenStable();
+      const muc = menu.querySelector<HTMLElement>('.core-menu__item')!;
+      muc.focus();
+      expect(document.activeElement).not.toBe(muc);
+      await choChuyenDongXong();
+    });
+
+    it('mở lại lúc hộp cũ còn đang ra: hộp cũ gỡ ngay, chỉ còn một hộp, không inert', async () => {
+      const { fixture, nut } = await mo('.nut-muc');
+      await choChuyenDongXong();
+      guiPhim('Escape');
+      await fixture.whenStable();
+      expect(document.querySelectorAll('.core-menu')).toHaveLength(1);
+
+      nut.click();
+      await fixture.whenStable();
+
+      const hop = document.querySelectorAll<HTMLElement>('.core-menu');
+      expect(hop).toHaveLength(1);
+      expect(laDangRa(hop[0])).toBe(false);
+      expect(nut.getAttribute('aria-expanded')).toBe('true');
+      await choChuyenDongXong();
+      expect(document.querySelectorAll('.core-menu')).toHaveLength(1);
+    });
   });
 
   it('Escape khi menu đóng không bị nút mở chặn', async () => {
@@ -233,6 +324,8 @@ describe('CoreMenu — lớp nổi', () => {
     expect(menu.closest('.cdk-overlay-container')).not.toBeNull();
     const muc = menu.querySelector<HTMLElement>('.core-menu__item')!;
     muc.focus();
+    // Nền mục đổi màu theo chuyển tiếp (§7: rê, focus trên mục danh sách chạy `background-color`): đo khi đã xong.
+    await choChuyenDongXong();
     const tinh = (e: Element) => getComputedStyle(e).backgroundColor;
     expect(tinh(muc)).toBe(giaTriToken('backgroundColor', '--core-color-bg-surface-raised-hover'));
     expect(tinh(menu)).toBe(giaTriToken('backgroundColor', '--core-color-bg-surface-raised'));

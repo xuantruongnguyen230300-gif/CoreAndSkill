@@ -1,0 +1,160 @@
+// Design/Components/Chart.md — khung biểu đồ: vùng vẽ cao CỐ ĐỊNH `--core-chart-height` (loading, error, empty thay vùng vẽ
+// trong đúng khung đó, không đổi cao), chú giải HTML, nút "Xem bảng số". Không `backdrop-filter`, không bóng. Giảm chuyển
+// động: canvas không hoạt cảnh (JavaScript), khung hiện bằng mờ CSS — `data-core-fade` đưa nó ra khỏi khối F63.
+@use '../token' as tp;
+
+@layer core.components {
+  :host {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .core-chart__plot {
+    position: relative;
+    display: grid;
+    block-size: tp.$height;
+  }
+
+  .core-chart__plot > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+
+  .core-chart__canvas {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .core-chart__canvas[data-hidden] {
+    visibility: hidden;
+  }
+
+  // Nhãn giữa vòng của `pie` — HTML của Core đặt vào khe `[coreChartCenter]`.
+  .core-chart__center {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    color: var(--core-color-text-default);
+    font-size: var(--core-typography-heading-lg-size);
+    font-weight: var(--core-typography-heading-lg-weight);
+  }
+
+  .core-chart__center[data-hidden] {
+    visibility: hidden;
+  }
+
+  .core-chart__skeleton {
+    --core-skeleton-block-height: 100%;
+  }
+
+  .core-chart__message {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--core-space-gap-lg);
+    color: var(--core-color-text-subtle);
+    text-align: center;
+  }
+
+  .core-chart__message p {
+    margin: 0;
+  }
+
+  .core-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--core-space-gap-md) var(--core-space-gap-xl);
+    margin: 0;
+    padding: var(--core-space-inset-sm) 0 0;
+    list-style: none;
+  }
+
+  .core-chart__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--core-space-gap-md);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--core-color-text-default);
+    font: inherit;
+    font-size: var(--core-typography-caption-size);
+  }
+
+  button.core-chart__legend-item {
+    cursor: pointer;
+    border-radius: var(--core-radius-control);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+    }
+
+    // Chuỗi đã ẩn: chữ nhạt và gạch ngang — không chỉ bằng màu.
+    &[aria-pressed='false'] {
+      color: var(--core-color-text-subtle);
+      text-decoration: line-through;
+    }
+  }
+
+  .core-chart__legend-value {
+    color: var(--core-color-text-subtle);
+  }
+
+  .core-chart__dot {
+    --_dot: var(--core-color-text-subtle);
+
+    flex: none;
+    inline-size: var(--core-size-icon-xs);
+    block-size: var(--core-size-icon-xs);
+    border-radius: var(--core-radius-pill);
+    background: var(--_dot);
+  }
+
+  $tones: (
+    'series-1': var(--core-color-chart-1),
+    'series-2': var(--core-color-chart-2),
+    'series-3': var(--core-color-chart-3),
+    'series-4': var(--core-color-chart-4),
+    'series-5': var(--core-color-chart-5),
+    'series-6': var(--core-color-chart-6),
+    'positive': var(--core-color-text-success),
+    'warning': var(--core-color-text-warning),
+    'negative': var(--core-color-text-danger),
+    'info': var(--core-color-text-info),
+    'neutral': var(--core-color-text-subtle),
+  );
+
+  @each $tone, $value in $tones {
+    .core-chart__dot[data-tone='#{$tone}'] {
+      --_dot: #{$value};
+    }
+  }
+
+  .core-chart__footer {
+    display: flex;
+    padding-block-start: var(--core-space-inset-xs);
+  }
+
+  // Giảm chuyển động: canvas không hoạt cảnh; khung mờ vào bằng token của vai (`--core-motion-chart-enter-duration-reduced`).
+  @media (prefers-reduced-motion: reduce) {
+    .core-chart__canvas[data-ready] {
+      animation: core-chart-mo-vao var(--core-motion-chart-enter-duration-reduced)
+        var(--core-motion-ease-standard) both;
+    }
+  }
+
+  @keyframes core-chart-mo-vao {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // Chế độ màu cưỡng bức: chấm chú giải đổi sang màu hệ thống để còn thấy; chuỗi phân biệt bằng nét, ký hiệu, tên.
+  @media (forced-colors: active) {
+    .core-chart__dot {
+      background: ButtonText;
+    }
+  }
+}

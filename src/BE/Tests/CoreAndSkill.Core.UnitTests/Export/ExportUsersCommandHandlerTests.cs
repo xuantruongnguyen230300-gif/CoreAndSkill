@@ -28,7 +28,7 @@ public class ExportUsersCommandHandlerTests
     private readonly CapturingWriterFactory _writers = new();
 
     private ExportUsersCommandHandler Handler(int maxRows = 100)
-        => new(_users, _roles, _writers, _audit, Options.Create(new CoreExportOptions { MaxRows = maxRows }), new FixedTimeProvider(Now));
+        => new(_users, _roles, new ExportExecutor(_writers, _audit, Options.Create(new CoreExportOptions { MaxRows = maxRows }), new FixedTimeProvider(Now)));
 
     private static UserListItemDto User(string name, bool locked = false, params string[] roles)
         => new(Guid.NewGuid(), name, $"{name}@vd.vn", $"Họ {name}", [.. roles.Select(r => new UserRoleSummaryDto(Guid.NewGuid(), r, false))],
@@ -211,7 +211,7 @@ public class ExportUsersCommandHandlerTests
     [Fact]
     public async Task WriteTo_WithColumnsInReverseOfTheDefaultOrder_KeepsTheOrderSent()
     {
-        var file = await ExportWithColumns([.. UsersListAllowlists.ExportColumns.Reverse()]);
+        var file = await ExportWithColumns([.. ExportUsersCommandHandler.Definition.ColumnKeys.Reverse()]);
         await WriteAsync(file);
 
         _writers.Rows[0].ShouldBe(["CreatedAt", "Status", "Roles", "Email", "FullName", "UserName"]);
@@ -245,21 +245,21 @@ public class ExportUsersCommandHandlerTests
         await ExportWithColumns(null);
 
         using var after = JsonDocument.Parse(SingleAuditEntry().AfterValueJson!);
-        after.RootElement.GetProperty("columns").EnumerateArray().Select(e => e.GetString()).ShouldBe(UsersListAllowlists.ExportColumns);
+        after.RootElement.GetProperty("columns").EnumerateArray().Select(e => e.GetString()).ShouldBe(ExportUsersCommandHandler.Definition.ColumnKeys);
     }
 
     [Fact]
-    public void ExportColumnsAllowlist_IsTheSixColumnsOfTheCard_InTheDefaultOrder()
-        => UsersListAllowlists.ExportColumns.ShouldBe(["userName", "fullName", "email", "roles", "status", "createdAt"]);
+    public void ExportDefinitionColumnKeys_AreTheSixColumnsOfTheCard_InTheDefaultOrder()
+        => ExportUsersCommandHandler.Definition.ColumnKeys.ShouldBe(["userName", "fullName", "email", "roles", "status", "createdAt"]);
 
     [Fact]
     public async Task Handle_EveryAllowlistedColumn_HasAHeaderAndAValue()
     {
         // Ghim allowlist và bảng ánh xạ của handler khớp nhau — thêm khoá vào allowlist mà quên bảng ánh xạ là KeyNotFound lúc xuất.
-        var file = await ExportWithColumns([.. UsersListAllowlists.ExportColumns]);
+        var file = await ExportWithColumns([.. ExportUsersCommandHandler.Definition.ColumnKeys]);
         await WriteAsync(file);
 
-        _writers.Rows[0].Count.ShouldBe(UsersListAllowlists.ExportColumns.Length);
+        _writers.Rows[0].Count.ShouldBe(ExportUsersCommandHandler.Definition.ColumnKeys.Count);
     }
 
     [Theory]
@@ -293,7 +293,7 @@ public class ExportUsersCommandHandlerTests
         var validator = new ExportUsersCommandValidator();
 
         validator.Validate(new ExportUsersCommand(Columns: ["createdAt", "userName"])).IsValid.ShouldBeTrue();
-        validator.Validate(new ExportUsersCommand(Columns: [.. UsersListAllowlists.ExportColumns])).IsValid.ShouldBeTrue();
+        validator.Validate(new ExportUsersCommand(Columns: [.. ExportUsersCommandHandler.Definition.ColumnKeys])).IsValid.ShouldBeTrue();
         validator.Validate(new ExportUsersCommand(Columns: null)).IsValid.ShouldBeTrue();
         validator.Validate(new ExportUsersCommand(Columns: [])).IsValid.ShouldBeTrue();
     }

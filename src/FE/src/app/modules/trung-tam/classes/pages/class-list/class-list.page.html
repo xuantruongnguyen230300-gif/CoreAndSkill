@@ -1,0 +1,150 @@
+<core-page-header
+  [title]="'trungTam.classes.title' | translate"
+  [description]="'trungTam.classes.description' | translate"
+/>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không chế độ xem, không bộ lọc. -->
+<core-data-grid
+  [label]="'trungTam.classes.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [toolbarBusy]="toolbarBusy()"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-c
+    ><a class="class-list__link" [routerLink]="[c.id]" queryParamsHandling="preserve">{{
+      c.name
+    }}</a></ng-template
+  >
+  <ng-template coreDataGridCell="subjectName" [coreDataGridCellOf]="list.rows()" let-c>{{
+    c.subjectName
+  }}</ng-template>
+  <ng-template coreDataGridCell="teacherName" [coreDataGridCellOf]="list.rows()" let-c>
+    @if (c.teacherName) {
+      <core-avatar [name]="c.teacherName" /><span class="class-list__teacher">{{
+        c.teacherName
+      }}</span>
+    } @else {
+      {{ c.teacherName | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="schedule" [coreDataGridCellOf]="list.rows()" let-c>{{
+    scheduleText(c) | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="startDate" [coreDataGridCellOf]="list.rows()" let-c>{{
+    c.startDate | coreDate
+  }}</ng-template>
+  <ng-template coreDataGridCell="endDate" [coreDataGridCellOf]="list.rows()" let-c>{{
+    c.endDate | coreDate
+  }}</ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2): hai nút chỉ-icon ghost, mỗi nút một khoá — thiếu khoá thì không vẽ nút đó. Sửa mở TRANG. -->
+<ng-template #tplRowActions let-c>
+  @if (canUpdate()) {
+    <a
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [routerLink]="[c.id, 'edit']"
+      queryParamsHandling="preserve"
+      [attr.aria-label]="'trungTam.classes.row.editLabel' | translate: { name: c.name }"
+      [coreTooltip]="'trungTam.classes.action.edit' | translate"
+    >
+      <core-icon name="edit" />
+    </a>
+  }
+  @if (canDelete()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'trungTam.classes.row.deleteLabel' | translate: { name: c.name }"
+      [coreTooltip]="'trungTam.classes.action.delete' | translate"
+      (click)="del.ask(c)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'trungTam.classes.empty.title' | translate"
+      [description]="'trungTam.classes.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <a
+          coreEmptyActions
+          coreButton
+          variant="primary"
+          [routerLink]="addRoute"
+          queryParamsHandling="preserve"
+        >
+          {{ 'trungTam.classes.action.add' | translate }}
+        </a>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'trungTam.classes.noResults.title' | translate"
+      [description]="'trungTam.classes.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="list.setSearchText('')"
+      >
+        {{ 'trungTam.classes.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'trungTam.classes.error.loadFailed' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<core-dialog-confirm
+  [open]="del.target() !== null"
+  severity="danger"
+  [title]="'trungTam.classes.delete.confirmTitle' | translate: { name: del.target()?.name ?? '' }"
+  [message]="'trungTam.classes.delete.confirmMessage' | translate"
+  [confirmLabel]="'trungTam.classes.action.delete' | translate"
+  [loading]="del.busy()"
+  [error]="del.error()"
+  (confirmed)="del.confirm(deleteHooks)"
+  (cancelled)="del.cancel(deleteHooks)"
+/>

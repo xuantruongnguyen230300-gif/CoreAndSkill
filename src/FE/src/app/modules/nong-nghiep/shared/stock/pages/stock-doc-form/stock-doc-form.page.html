@@ -1,0 +1,191 @@
+<core-page-header
+  [title]="('nongNghiep.' + screen.i18n + '.form.' + (store.isEdit() ? 'titleEdit' : 'titleCreate')) | translate"
+  [breadcrumb]="breadcrumb()"
+>
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="backLink()"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+  <span corePageMeta>
+    <core-tag [tone]="statusTag.tone">{{ statusTag.labelKey | translate }}</core-tag>
+  </span>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+<span class="core-visually-hidden" role="status" aria-live="polite">{{ store.announcement() }}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.chungTu.khongTonTai.tieuDe' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.phamVi.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <div coreLiveRegion="assertive">
+    @if (store.loadError(); as loadError) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        @if (loadError.message) {
+          {{ loadError.message }}
+        }
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="warning">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (store.fromRequisition()) {
+    <core-alert tone="info">
+      {{
+        'nongNghiep.materialIssues.notice.fromRequisition'
+          | translate: { docNo: store.editing()?.sourceDocNo ?? '' }
+      }}
+      @if (store.editing()?.originId; as originId) {
+        <a [routerLink]="['/nong-nghiep/material-requisitions', originId]">{{
+          'nongNghiep.chung.chungTu.heThongSinh.xemGoc' | translate
+        }}</a>
+      }
+    </core-alert>
+  }
+
+  @if (store.loadError() === null) {
+    <div class="stock-form__body">
+      <form #formEl id="stock-form" [formGroup]="store.form" (ngSubmit)="save()" novalidate>
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="stock-form-general"
+            [title]="'nongNghiep.chung.chungTu.section.chung' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-stock-doc-header [store]="store" />
+          </core-object-page-section>
+
+          @if (store.attachments.rule; as rule) {
+            <core-object-page-section
+              id="stock-form-files"
+              [title]="'nongNghiep.chung.chungTu.section.tep' | translate"
+              [busy]="quaNguongTai()"
+            >
+              @if (store.attachmentsEditable()) {
+                <app-file-attachments
+                  [label]="'nongNghiep.chung.chungTu.field.tep' | translate"
+                  [formats]="rule.formats"
+                  [maxFiles]="rule.maxFiles"
+                  [files]="store.attachments.files()"
+                  [error]="store.attachments.error()"
+                  [disabled]="store.saving()"
+                  (filesChange)="store.setAttachments($event)"
+                />
+              } @else {
+                <app-attachment-links
+                  [files]="store.editing()?.attachments ?? []"
+                  (download)="download($event)"
+                />
+              }
+            </core-object-page-section>
+          }
+
+          <core-object-page-section
+            id="stock-form-lines-section"
+            [title]="'nongNghiep.chung.chungTu.section.dong' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-stock-doc-lines [store]="store" />
+          </core-object-page-section>
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter [messages]="store.messages()">
+              <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              @if (canPost()) {
+                <button
+                  coreButton
+                  type="button"
+                  [disabled]="store.saving() || store.stale()"
+                  (click)="openPost()"
+                >
+                  <core-icon name="accept" />{{ screen.post.button | translate }}
+                </button>
+              }
+              <button
+                coreButton
+                variant="primary"
+                type="submit"
+                form="stock-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale()"
+              >
+                {{ (screen.saveLabelKey ?? 'chung.luu') | translate }}
+              </button>
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<app-stock-post-dialog [store]="post" />
+<!-- Phiếu xuất nông sản: đổi Kho xuất khi đã có dòng thì hỏi — đổi kho làm các dòng mất lô (spec màn 71). -->
+<core-dialog-confirm
+  [open]="store.pendingWarehouse() !== null"
+  severity="warning"
+  [title]="('nongNghiep.' + screen.i18n + '.changeWarehouse.title') | translate"
+  [message]="('nongNghiep.' + screen.i18n + '.changeWarehouse.message') | translate"
+  [confirmLabel]="('nongNghiep.' + screen.i18n + '.changeWarehouse.confirm') | translate"
+  [cancelLabel]="'chung.huy' | translate"
+  (confirmed)="store.confirmWarehouseChange()"
+  (cancelled)="store.cancelWarehouseChange()"
+/>
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

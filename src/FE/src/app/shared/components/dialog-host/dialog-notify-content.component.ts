@@ -1,8 +1,9 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CoreButton } from '../button/public-api';
+import { VungMoRong } from '../chuyen-dong-lop-noi';
 import { CoreDialogLayout } from '../dialog/public-api';
 import { CoreIcon } from '../icon/public-api';
 import { DONG_HOP_THONG_BAO, type DialogNotifyConfig } from './dialog.types';
@@ -34,7 +35,8 @@ export class CoreDialogNotifyContent {
    */
   protected readonly chiMotNutCanhBao =
     this.cauHinh.tone === 'warning' && this.hanhDongNguoc.length === 0;
-  protected readonly moChiTiet = signal(false);
+  /** Vùng *Xem chi tiết*: giãn bằng `grid-template-rows` (DESIGN.md §7 hàng *Mở rộng*). */
+  protected readonly vung = new VungMoRong(inject(Injector));
   protected readonly idChiTiet = `core-dialog-chi-tiet-${demChiTiet++}`;
 
   protected dong(): void {

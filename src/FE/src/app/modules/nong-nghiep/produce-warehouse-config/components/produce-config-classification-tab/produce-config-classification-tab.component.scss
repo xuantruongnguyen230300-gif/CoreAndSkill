@@ -1,0 +1,87 @@
+// Cây Phân loại sản phẩm (spec màn 70). Mỗi bậc thụt `--core-space-inset-lg`; không giá trị viết cứng ngoài token.
+:host {
+  display: block;
+}
+
+.cls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-lg);
+  min-width: 0;
+}
+
+.cls__text {
+  margin: 0;
+  color: var(--core-color-text-default);
+}
+
+.cls__text--subtle,
+.cls__count,
+.cls__note {
+  color: var(--core-color-text-subtle);
+}
+
+.cls__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}
+
+.cls__add-top {
+  margin-inline-start: auto;
+}
+
+.cls__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cls__list--nested {
+  padding-inline-start: var(--core-space-inset-lg);
+  margin-block-start: var(--core-space-gap-md);
+}
+
+.cls__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cls__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-sm) var(--core-space-gap-md);
+  min-width: 0;
+}
+
+.cls__gap {
+  inline-size: var(--core-size-control-sm);
+  flex: none;
+}
+
+.cls__number {
+  flex: none;
+  min-inline-size: 2rem;
+  padding-inline: var(--core-space-inset-sm);
+  border-radius: var(--core-radius-pill);
+  background: var(--core-color-bg-subtle);
+  color: var(--core-color-text-subtle);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cls__name {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.cls__note {
+  margin: var(--core-space-gap-sm) 0 0;
+  padding-inline-start: var(--core-space-inset-lg);
+}

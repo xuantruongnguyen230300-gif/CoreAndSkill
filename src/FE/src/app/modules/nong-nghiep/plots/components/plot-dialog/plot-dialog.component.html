@@ -1,0 +1,173 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="md"
+  [title]="s.titleKey() | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form #formEl id="plot-dialog-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      @if (s.isEdit()) {
+        <core-form-field
+          [coreSpan]="half"
+          readonly
+          [label]="'nongNghiep.plots.form.field.code' | translate"
+        >
+          <input
+            coreInput
+            readonly
+            tabindex="-1"
+            id="plot-dialog-code"
+            [value]="s.editing()?.code"
+          />
+        </core-form-field>
+      }
+      <core-form-field
+        required
+        [coreSpan]="s.isEdit() ? half : 'full'"
+        [readonly]="s.householdReadonly()"
+        [label]="'nongNghiep.plots.form.field.household' | translate"
+        [error]="s.errors().householdId"
+      >
+        <core-combobox
+          [id]="ids.household"
+          searchMode="local"
+          formControlName="householdId"
+          [options]="s.householdOptions()"
+          [loading]="s.optionsLoading()"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        coreSpan="full"
+        [label]="'nongNghiep.plots.form.field.name' | translate"
+        [error]="s.errors().name"
+      >
+        <input
+          coreInput
+          id="plot-dialog-name"
+          autocomplete="off"
+          [attr.maxlength]="max.plotName"
+          formControlName="name"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [label]="'nongNghiep.plots.form.field.area' | translate"
+        [error]="s.errors().areaHa"
+      >
+        <input
+          coreInput
+          id="plot-dialog-area"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="areaHa"
+        />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="half"
+        [label]="'nongNghiep.plots.form.field.productionArea' | translate"
+        [error]="s.errors().productionAreaHa"
+      >
+        <input
+          coreInput
+          id="plot-dialog-production-area"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="productionAreaHa"
+        />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="half"
+        [label]="'nongNghiep.plots.form.field.productionCapacity' | translate"
+        [hint]="'nongNghiep.plots.form.hint.productionCapacity' | translate"
+        [error]="s.errors().productionCapacity"
+      >
+        <input
+          coreInput
+          id="plot-dialog-capacity"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="productionCapacity"
+        />
+      </core-form-field>
+      <app-address-field coreSpan="full" idPrefix="plot-dialog-address" [state]="s.address" />
+      <core-form-field
+        [coreSpan]="half"
+        [label]="'nongNghiep.plots.form.field.landTenure' | translate"
+        [error]="s.errors().landTenure"
+      >
+        <input
+          coreInput
+          id="plot-dialog-land-tenure"
+          autocomplete="off"
+          [attr.maxlength]="max.landTenure"
+          formControlName="landTenure"
+        />
+      </core-form-field>
+      @if (s.showLease()) {
+        <core-form-field
+          [coreSpan]="half"
+          [label]="'nongNghiep.plots.form.field.leaseExpiresOn' | translate"
+          [hint]="'nongNghiep.plots.form.hint.leaseExpiresOn' | translate"
+          [error]="s.errors().leaseExpiresOn"
+        >
+          <core-date-picker [id]="ids.leaseExpiresOn" formControlName="leaseExpiresOn" />
+        </core-form-field>
+      }
+      <core-checkbox
+        coreSpan="full"
+        [label]="'nongNghiep.chung.trangThai.active' | translate"
+        formControlName="isActive"
+      />
+    </core-grid>
+  </form>
+  <!-- Chân dồn phải: [Huỷ] kiểu mặc định TRƯỚC, [Lưu và tạo mới] (chỉ Thêm), [Lưu] primary SAU, ngoài cùng phải (K3). -->
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  @if (!s.isEdit()) {
+    <button
+      coreButton
+      coreDialogFooter
+      type="button"
+      [disabled]="s.saving() || s.stale()"
+      (click)="s.submitAndNew()"
+    >
+      {{ 'nongNghiep.chung.hanhDong.luuVaTaoMoi' | translate }}
+    </button>
+  }
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="plot-dialog-form"
+    [loading]="s.saving()"
+    [disabled]="s.stale()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

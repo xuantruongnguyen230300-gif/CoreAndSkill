@@ -1,0 +1,195 @@
+@let p = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="!thayThan && p ? p.name : ('nongNghiep.yieldForecasts.title' | translate)"
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (p && !thayThan) {
+    <span corePageMeta>
+      <core-tag [tone]="statusTags[p.status].tone">{{
+        statusTags[p.status].labelKey | translate
+      }}</core-tag>
+      <core-tag tone="none">{{
+        'nongNghiep.yieldForecasts.cycle.' + p.cycle | translate
+      }}</core-tag>
+    </span>
+  }
+  <div corePageActions>
+    <!-- Nút chưa vẽ tới khi có trạng thái kỳ (tránh nút nhảy). -->
+    @if (p && !thayThan) {
+      @if (canEdit()) {
+        <button coreButton variant="secondary" type="button" (click)="startEdit(p)">
+          <core-icon name="edit" />{{ 'nongNghiep.yieldForecasts.detail.action.edit' | translate }}
+        </button>
+      }
+      @if (canClose()) {
+        <button coreButton variant="secondary" type="button" (click)="startClose(p)">
+          <core-icon name="locked" />{{
+            'nongNghiep.yieldForecasts.detail.action.close' | translate
+          }}
+        </button>
+      }
+    }
+  </div>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.yieldForecasts.detail.notFound' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.yieldForecasts.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <div class="yield-detail__body">
+    @if (p?.status === 'closed') {
+      <core-alert tone="info">{{
+        'nongNghiep.yieldForecasts.detail.closedNotice' | translate
+      }}</core-alert>
+    }
+    @if (p?.seasonStatus === 'cancelled') {
+      <core-alert tone="warning">{{
+        'nongNghiep.yieldForecasts.detail.seasonCancelledNotice' | translate
+      }}</core-alert>
+    }
+
+    <!-- Ba thẻ số do máy chủ tính: FE không tự cộng. Tài khoản liên kết: chỉ phần của hộ. -->
+    <core-grid [columns]="12" gap="md">
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.yieldForecasts.detail.stat.forecast' | translate"
+          [value]="
+            p && p.forecast !== null ? (p.forecast | coreNumber: { maximumFractionDigits: 4 }) : '-'
+          "
+          [unit]="p && p.forecast !== null ? unit(p.unit) : undefined"
+          icon="trend-up"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.yieldForecasts.detail.stat.households' | translate"
+          [value]="p?.householdCount ?? 0 | coreNumber"
+          icon="people-connected"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.yieldForecasts.detail.stat.expectedYield' | translate"
+          [value]="
+            p && p.expectedYield !== null
+              ? (p.expectedYield | coreNumber: { maximumFractionDigits: 2 })
+              : '-'
+          "
+          [unit]="p && p.expectedYield !== null ? unit(p.expectedYieldUnit) : undefined"
+          icon="bar-chart"
+          iconTone="brand"
+        />
+      </core-card>
+    </core-grid>
+
+    @if (p) {
+      <core-card [title]="'nongNghiep.yieldForecasts.detail.card.info' | translate">
+        <dl coreDescriptions columns="auto">
+          <div coreDescription [label]="'nongNghiep.yieldForecasts.form.field.season' | translate">
+            @if (canViewSeason()) {
+              <a class="yield-detail__link" [routerLink]="seasonRoute(p)">{{ p.seasonName }}</a>
+            } @else {
+              {{ p.seasonName }}
+            }
+          </div>
+          <div coreDescription [label]="'nongNghiep.yieldForecasts.form.field.cycle' | translate">
+            {{ 'nongNghiep.yieldForecasts.cycle.' + p.cycle | translate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.yieldForecasts.form.field.startDate' | translate"
+          >
+            {{ p.startDate | coreDate }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.yieldForecasts.form.field.endDate' | translate">
+            {{ p.endDate | coreDate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.yieldForecasts.form.field.cropSpecies' | translate"
+          >
+            {{ p.cropSpeciesName | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.yieldForecasts.form.field.variety' | translate">
+            {{ p.cropVarietyName | coreText }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.yieldForecasts.form.field.mainProduct' | translate"
+          >
+            {{ p.mainProductName | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.yieldForecasts.form.field.process' | translate">
+            {{ p.processName | coreText }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.yieldForecasts.form.field.standard' | translate"
+          >
+            @if (p.standard) {
+              {{ standardKey(p.standard) | translate }}
+            } @else {
+              {{ '' | coreText }}
+            }
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.yieldForecasts.form.field.expectedYield' | translate"
+          >
+            @if (p.expectedYield !== null) {
+              {{ p.expectedYield | coreNumber: { maximumFractionDigits: 2 } }}
+              {{ unit(p.expectedYieldUnit) }}
+            } @else {
+              {{ '' | coreText }}
+            }
+          </div>
+        </dl>
+      </core-card>
+
+      <section class="yield-detail__entries" aria-labelledby="yield-detail-entries-title">
+        <h2 id="yield-detail-entries-title" class="yield-detail__title">
+          {{ 'nongNghiep.yieldForecasts.detail.households.title' | translate }}
+        </h2>
+        <app-yield-entries
+          [period]="p"
+          [canEnter]="canReport()"
+          [scoped]="scoped()"
+          (changed)="detail.retry()"
+        />
+      </section>
+    }
+  </div>
+}
+
+<app-yield-period-form-dialog [store]="form" />
+<app-confirm-action-dialog [store]="confirm" />

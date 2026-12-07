@@ -1,0 +1,92 @@
+{
+  "version": "2026-11-28",
+  "items": [
+    {
+      "key": "production-process.tia-to-vietgap",
+      "name": "Quy trình tía tô VietGAP",
+      "cropSpeciesLibraryKey": "crop-species.00221",
+      "cropSpeciesName": "Tía tô",
+      "standard": "VIETGAP",
+      "structureLevels": 3,
+      "description": "Quy trình trồng tía tô theo VietGAP gồm ba giai đoạn: chuẩn bị, gieo trồng và chăm sóc, thu hoạch. Bản mẫu minh hoạ, đơn vị sửa lại theo điều kiện canh tác của mình.",
+      "stages": [
+        {
+          "name": "Chuẩn bị",
+          "steps": [
+            {
+              "name": "Làm đất",
+              "tasks": [
+                { "name": "Cày xới đất", "startDay": 1, "endDay": 3, "isRequired": true },
+                { "name": "Bón lót", "startDay": 4, "endDay": 5 }
+              ]
+            },
+            {
+              "name": "Chuẩn bị giống",
+              "tasks": [
+                { "name": "Xử lý hạt giống", "startDay": 5, "endDay": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Gieo trồng và chăm sóc",
+          "steps": [
+            {
+              "name": "Gieo trồng",
+              "tasks": [
+                { "name": "Gieo hạt hoặc trồng cây con", "startDay": 7, "endDay": 8, "isRequired": true }
+              ]
+            },
+            {
+              "name": "Chăm sóc",
+              "tasks": [
+                { "name": "Tưới nước", "startDay": 9, "endDay": 58, "isRecurring": true },
+                { "name": "Làm cỏ, xới xáo", "startDay": 15, "endDay": 25 },
+                { "name": "Bón thúc", "startDay": 20, "endDay": 22, "needsApproval": true }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Thu hoạch",
+          "steps": [
+            {
+              "name": "Trước thu hoạch",
+              "tasks": [
+                { "name": "Kiểm tra thời gian cách ly thuốc", "startDay": 58, "endDay": 60, "isRequired": true, "needsTechnicalCheck": true }
+              ]
+            },
+            {
+              "name": "Thu hoạch",
+              "tasks": [
+                { "name": "Thu hoạch", "startDay": 61, "endDay": 70, "isRequired": true },
+                { "name": "Sơ chế, đóng gói", "startDay": 62, "endDay": 70 }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [],
+      "tasks": []
+    },
+    {
+      "key": "production-process.cai-thia-ngan-ngay",
+      "name": "Quy trình cải thìa ngắn ngày",
+      "cropSpeciesLibraryKey": "crop-species.00465",
+      "cropSpeciesName": "Cải thìa (Cải chíp)",
+      "standard": "VIETGAP",
+      "structureLevels": 1,
+      "description": "Quy trình rau ăn lá ngắn ngày, một danh sách công việc, không chia giai đoạn. Bản mẫu minh hoạ.",
+      "stages": [],
+      "steps": [],
+      "tasks": [
+        { "name": "Làm đất", "startDay": 1, "endDay": 2, "isRequired": true },
+        { "name": "Gieo hạt", "startDay": 3, "endDay": 3, "isRequired": true },
+        { "name": "Tưới nước", "startDay": 4, "endDay": 30, "isRecurring": true },
+        { "name": "Bón thúc", "startDay": 12, "endDay": 14, "needsApproval": true },
+        { "name": "Phòng trừ sâu bệnh", "startDay": 10, "endDay": 30, "needsTechnicalCheck": true },
+        { "name": "Thu hoạch", "startDay": 30, "endDay": 35, "isRequired": true }
+      ]
+    }
+  ]
+}

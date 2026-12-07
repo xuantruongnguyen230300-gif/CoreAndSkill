@@ -133,4 +133,14 @@
       <core-stat value="87%" />
     </app-trung-bay-mau>
   </app-trung-bay-hang>
+
+  <app-trung-bay-hang
+    tieuDe="core-stat — tông ô biểu tượng (iconTone), không mang nghĩa trạng thái"
+  >
+    @for (t of tongIcon; track t) {
+      <app-trung-bay-mau [nhan]="'iconTone · ' + t">
+        <core-stat label="Chỉ số" value="128" icon="group" [iconTone]="t" />
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
 </app-trung-bay-muc>

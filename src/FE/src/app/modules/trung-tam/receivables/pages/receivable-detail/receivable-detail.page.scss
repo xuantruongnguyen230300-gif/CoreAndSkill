@@ -1,0 +1,19 @@
+// Khe giữa PageHeader và nội dung do bố cục màn đặt (Design/Components/PageHeader.md *Cần chốt* 1): PageHeader không còn
+// khoảng ngoài, nên cột của màn đặt `gap` bằng `--core-space-section-sm`.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+// Mã tham chiếu: chọn được để chép (HP-BR-10), số cùng bề rộng.
+.receivable-detail__code {
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
+// Dòng phụ trong thân mục giao dịch: chữ phụ.
+.receivable-detail__line {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}

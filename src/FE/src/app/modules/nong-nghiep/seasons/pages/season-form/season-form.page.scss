@@ -1,0 +1,10 @@
+// Trang form cuộn theo nội dung của `main`; thanh chân dính đáy do `ObjectPage` lo (spec màn 55, mục *Form Thêm / Sửa mùa vụ*).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.season-form__body {
+  position: relative;
+}

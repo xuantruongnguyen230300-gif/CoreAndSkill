@@ -10,6 +10,7 @@
 
 // Nút theme: cỡ nút hành động của thanh đầu — `ShellBar.css`, selector `.ui5-shellbar-action-button` (2.25rem),
 // AppShell.md §Kích thước. Icon giữ cỡ của nút trong suốt.
+// Tệp không thuộc `@layer` nào nên khai báo ở đây thắng mọi luật của `core.components` (`button.scss`) bất kể độ ưu tiên.
 .thanh-tai-khoan__theme {
   flex: none;
   inline-size: tp.$topbar-action-size;

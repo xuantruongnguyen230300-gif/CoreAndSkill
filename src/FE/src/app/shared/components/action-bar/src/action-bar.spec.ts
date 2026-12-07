@@ -10,7 +10,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { CoreButton } from '../../button/public-api';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { ActionBarHarness } from '../action-bar.harness';
 import { CoreActionBar } from './action-bar';
 import { CoreMessage, coreFocusMessageTarget } from './message';

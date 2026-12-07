@@ -150,25 +150,27 @@
         @if (item.badge !== undefined) {
           <span class="core-sidenav__badge">{{ item.badge }}</span>
         }
-        <core-icon
-          class="core-sidenav__mo"
-          [name]="mo ? 'navigation-down-arrow' : 'navigation-right-arrow'"
-        />
+        <!-- Một mũi tên, xoay 90° khi nhóm mở (vai `expand`) — không đổi icon. -->
+        <core-icon class="core-sidenav__mo" name="navigation-right-arrow" />
       </div>
-      <ul class="core-sidenav__con" role="group" [hidden]="!mo">
-        @for (con of item.children; track $index; let j = $index) {
-          @if (con.heading) {
-            <li class="core-sidenav__heading" role="none">{{ con.label }}</li>
-          } @else {
-            <ng-container
-              *ngTemplateOutlet="
-                nut;
-                context: { $implicit: con, khoa: khoa + '-' + j, cap: cap + 1 }
-              "
-            />
+      <!-- Giãn chiều cao bằng `grid-template-rows` 0fr → 1fr (ngoại lệ bố cục có tên, ADR-0173). Nhóm đóng không dùng
+           `hidden` (không chuyển tiếp được): `inert` — ra khỏi cây trợ năng, không nhận focus —, CSS ẩn nốt phần nhìn. -->
+      <div class="core-sidenav__gop" [attr.data-open]="mo || null">
+        <ul class="core-sidenav__con" role="group" data-core-fade [attr.inert]="mo ? null : ''">
+          @for (con of item.children; track $index; let j = $index) {
+            @if (con.heading) {
+              <li class="core-sidenav__heading" role="none">{{ con.label }}</li>
+            } @else {
+              <ng-container
+                *ngTemplateOutlet="
+                  nut;
+                  context: { $implicit: con, khoa: khoa + '-' + j, cap: cap + 1 }
+                "
+              />
+            }
           }
-        }
-      </ul>
+        </ul>
+      </div>
     </li>
   } @else if (item.disabled) {
     <li role="none">

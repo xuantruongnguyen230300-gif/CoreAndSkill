@@ -1,8 +1,35 @@
-import { ComponentHarness, HarnessPredicate, type BaseHarnessFilters } from '@angular/cdk/testing';
+import {
+  ComponentHarness,
+  HarnessPredicate,
+  type BaseHarnessFilters,
+  type TestElement,
+} from '@angular/cdk/testing';
 
 export interface CheckMatrixRowHarnessFilters extends BaseHarnessFilters {
   /** Nhãn hàng — chuỗi hay `RegExp`. */
   label?: string | RegExp;
+}
+
+/** Giá trị của ô tổng: bật hết, tắt hết, một phần. */
+export type CheckMatrixBulkValue = boolean | 'mixed';
+
+async function docHop(hop: TestElement): Promise<CheckMatrixBulkValue> {
+  if (await hop.getProperty<boolean>('indeterminate')) return 'mixed';
+  return hop.getProperty<boolean>('checked');
+}
+
+/** Bộ chọn ô tổng theo thuộc tính `data-bulk`: cả bảng, một cột, một hàng, một nhóm. */
+export type CheckMatrixBulkScope =
+  | { readonly all: true }
+  | { readonly column: string }
+  | { readonly row: string }
+  | { readonly group: string };
+
+function chonOTong(scope: CheckMatrixBulkScope): string {
+  if ('all' in scope) return '[data-bulk="all"]';
+  if ('column' in scope) return `[data-bulk="col:${scope.column}"]`;
+  if ('row' in scope) return `[data-bulk="row:${scope.row}"]`;
+  return `[data-bulk="group:${scope.group}"]`;
 }
 
 /** Một hàng của `core-check-matrix` (Design/Components/CheckMatrix.md mục *API* dòng 7). */
@@ -35,6 +62,16 @@ export class CheckMatrixRowHarness extends ComponentHarness {
       return d.matchesSelector(':has(input:checked)');
     }
     return null;
+  }
+
+  /** Ô tổng của hàng (mọi ô của màn): `true` là mọi ô đổi được đã bật, `'mixed'` là một phần. */
+  async getBulk(): Promise<CheckMatrixBulkValue> {
+    return docHop(await this.locatorFor(`[data-bulk^="row:"] input`)());
+  }
+
+  /** Bấm ô tổng của hàng. */
+  async toggleBulk(): Promise<void> {
+    await (await this.locatorFor(`[data-bulk^="row:"] input`)()).click();
   }
 
   async isChanged(cellKey: string): Promise<boolean> {
@@ -70,6 +107,22 @@ export class CheckMatrixHarness extends ComponentHarness {
 
   async isReadonly(cellKey: string): Promise<boolean> {
     const o = await this.locatorFor(`[data-cell-key="${cellKey}"] input[type="checkbox"]`)();
+    return (await o.getAttribute('aria-readonly')) === 'true';
+  }
+
+  /** Giá trị ô tổng của một phạm vi (`{ all: true }`, `{ column }`, `{ row }`, `{ group }` theo khoá). */
+  async getBulk(scope: CheckMatrixBulkScope): Promise<CheckMatrixBulkValue> {
+    return docHop(await this.locatorFor(`${chonOTong(scope)} input`)());
+  }
+
+  /** Bấm ô tổng của một phạm vi. */
+  async toggleBulk(scope: CheckMatrixBulkScope): Promise<void> {
+    await (await this.locatorFor(`${chonOTong(scope)} input`)()).click();
+  }
+
+  /** Ô tổng của phạm vi không đổi được (`readonly`). */
+  async isBulkReadonly(scope: CheckMatrixBulkScope): Promise<boolean> {
+    const o = await this.locatorFor(`${chonOTong(scope)} input`)();
     return (await o.getAttribute('aria-readonly')) === 'true';
   }
 

@@ -51,6 +51,17 @@ let nextId = 0;
         {{ label() }}
       </legend>
       <div class="core-segmented__track">
+        <!-- Núm chung: một phần tử trang trí, trượt bằng transform tới option đang chọn (Segmented.md, mục đổi chọn). Các
+             option cùng bề rộng nên vị trí và bề rộng núm tính bằng CSS từ số option và chỉ số đang chọn. Chỉ có mặt khi có
+             một option đang chọn, nên lần vẽ đầu núm nằm thẳng chỗ, không trượt. -->
+        @if (chiSoChon() >= 0) {
+          <span
+            class="core-segmented__thumb"
+            aria-hidden="true"
+            [style.--_n]="options().length"
+            [style.--_i]="chiSoChon()"
+          ></span>
+        }
         @for (o of options(); track o.value) {
           <label
             class="core-segmented__option"
@@ -117,6 +128,11 @@ export class CoreSegmented<T extends string = string> implements ControlValueAcc
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly radios = viewChildren<ElementRef<HTMLInputElement>>('radio');
   private readonly formDisabled = signal(false);
+  /** Chỉ số option đang chọn trong `options`; -1 khi chưa chọn gì (không vẽ núm). */
+  protected readonly chiSoChon = computed(() => {
+    const value = this.value();
+    return this.options().findIndex((o) => o.value === value);
+  });
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private onChangeFn: (v: T | undefined) => void = () => undefined;
   private onTouched: () => void = () => undefined;

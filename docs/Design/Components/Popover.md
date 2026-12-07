@@ -8,7 +8,7 @@ verified: chua-doi-chieu
 
 🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Spec viết đè theo [ADR-0143](../../adr/0143-nguon-hinh-thuc-ios-don-gian-tu-dung-tren-token-va-cdk-bo-fiori-nxt-ha-co-tep-sinh-go-cong-cu-chep-mat-do-gon-menu-thu-hep.md) quyết định 10, 11. Mã `Popover` đã về ngày 2026-11-10 — component, chỉ thị mở và test; không thay component cũ nào ([ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 10, pha 3, lượt C). **Hình thức trong mã còn kiểu cũ**; hình đích là spec này. Chưa có người mở tệp này ra đối chiếu trọn với mã nên `verified:` giữ `chua-doi-chieu`. Nhãn còn `🚧` vì nợ ở cột *Còn nợ → sẽ thành*.
 
-**Hình đích (ADR-0143):** panel bo `--core-radius-overlay`, bóng `--core-elevation-pop`, không viền; **mở và đóng tức thì**; là lớp nổi, không chiếm chỗ. Nội dung và điều kiện mở của từng popover giữ nguyên. Hai ca dùng chính: bảng lọc của danh sách ([`Filter.md`](./Filter.md)) và menu tài khoản của khung.
+**Hình đích (ADR-0143):** panel bo `--core-radius-overlay`, bóng `--core-elevation-pop`, không viền; mở và đóng theo nhịp lớp nổi neo của [`../DESIGN.md`](../DESIGN.md) §7 (mức Rõ, [ADR-0173](../../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md), chỉ trên nhánh dự án); là lớp nổi, không chiếm chỗ. Nội dung và điều kiện mở của từng popover giữ nguyên. Hai ca dùng chính: bảng lọc của danh sách ([`Filter.md`](./Filter.md)) và menu tài khoản của khung.
 
 Đọc mã 2026-11-10, chỉ bằng đọc mã (không chạy ứng dụng). Neo bằng chuỗi tìm được trong tệp; thư mục `src/FE/src/app/shared/components/popover/`.
 
@@ -20,9 +20,9 @@ verified: chua-doi-chieu
 | `isOpen` | `popover/src/popover.ts`, chuỗi `readonly isOpen = signal(false);` — tín hiệu chỉ đọc với nơi dùng, **không** `model` hai chiều; mở, đóng bằng `open()`, `close()`, `toggle()` | Không còn nợ — spec theo mã (mục *API dự kiến*); không nơi dùng nào gán từ ngoài; phiên chính chốt theo uỷ quyền 2026-11-12 |
 | Nút khoá | Hành vi trigger khoá không mở: đọc lại ở lượt đối chiếu trọn (chưa tìm lại neo chuỗi trong mã sinh — `aria-disabled` không còn là chuỗi riêng) | Chưa đối chiếu |
 | Khe với nút neo | Chưa đối chiếu lại: mã sinh không còn chuỗi `data-side` trong `popover/src/popover.ts` | Chưa đối chiếu |
-| Style | `src/FE/src/app/shared/components/popover/src/popover.css`, chuỗi `@layer core.components`. Không còn `_token.scss` riêng | Không còn nợ |
+| Style | `src/FE/src/app/shared/components/popover/src/popover.scss`, chuỗi `@layer core.components`; mặc định token tầng component ở `src/FE/src/app/shared/components/popover/_token.scss`, chuỗi `$radius: var(--core-popover-radius, var(--core-radius-overlay));`, đọc qua chuỗi `@use '../token' as tp;` (sửa neo 2026-11-26 — câu cũ "không còn `_token.scss` riêng" đã sai) | Không còn nợ |
 | Harness | **Không còn.** Không tệp `*.harness.ts` dưới `src/FE/src/app/shared/components/popover/` (đọc mã 2026-11-12) | Nợ — `test-engineer` quyết cần hay không, `frontend-expert` dựng: mục *Harness* |
-| Mở, đóng | `src/FE/src/app/shared/components/popover/src/popover.scss`: không còn quy tắc `animation` hay `transition` (`grep -c animation` trên tệp in `0`) | Cả mở lẫn đóng tức thì ([`../DESIGN.md`](../DESIGN.md) §7 *Lớp nổi neo*) |
+| Mở, đóng (🚧 đã chốt 2026-11-26, đang thi công — ADR-0173) | Tức thì: `src/FE/src/app/shared/components/popover/src/popover.scss` không có quy tắc `animation` hay `transition` (`grep -c 'animation\|transition'` trên tệp in `0`, đọc mã 2026-11-26). Đóng bằng gỡ hẳn lớp nổi: `popover/src/popover.ts`, chuỗi `ref.dispose();` | Panel `.core-popover` theo [`../DESIGN.md`](../DESIGN.md) §7 *Lớp nổi neo*, gốc phóng qua `withTransformOriginOn`; đóng đổi sang `detach()`, giữ `OverlayRef` tới khi chủ bị huỷ rồi mới `dispose()`, chiều ra giữ bằng `animate.leave` (ADR-0173 qđ 3, 4) — `frontend-expert` |
 | Hình khối và token | `src/FE/src/app/shared/components/popover/src/popover.scss`, chuỗi `box-shadow: var(--core-elevation-pop);`, chuỗi `border-radius: tp.$radius;` | Chưa đối chiếu lại từng token với bảng *Token dùng*; không đường kẻ giữa đầu, thân, chân chưa đối chiếu |
 | Nơi dùng | `src/FE/src/app/platform/shell/thanh-tai-khoan/thanh-tai-khoan.component.html`, chuỗi `<core-popover #menuTaiKhoan` — menu tài khoản của khung ([`AppShell.md`](./AppShell.md)) | — |
 | Test | `popover.component.spec.ts` cùng thư mục | Không còn nợ |
@@ -111,7 +111,7 @@ Không giá trị thô nào đứng không có token đằng sau. Panel đi qua 
 | Chạm mép | Lật sang phía đối diện theo bảng *Biến thể*; không đủ chỗ cả hai phía thì đẩy vào và thân cuộn |
 | Nội dung dài | Tiêu đề và thân xuống dòng, **không cắt chữ**; cao quá 70% màn hình thì thân cuộn |
 | Chiều đọc | `start`/`end` theo `dir` của tài liệu (CDK xử lý) |
-| Giảm chuyển động | Không có chuyển động nào để giảm: mở, đóng tức thì |
+| Giảm chuyển động | Mở, đóng chỉ còn mờ — [`../DESIGN.md`](../DESIGN.md) §7 *Giảm chuyển động* |
 
 Không có chế độ toàn màn hình trên điện thoại: màn hẹp vẫn là panel bị đẩy vào trong khung nhìn.
 
@@ -193,8 +193,9 @@ Không có. Chuẩn đo là `popovers` đã dịch theo [`../DESIGN.md`](../DESI
 
 ## Ổn định bố cục, hiệu năng
 
-- **Bố cục:** panel là lớp nổi neo qua CDK, không chiếm chỗ; mở, đóng, lật hướng, đẩy vào trong khung nhìn không đổi kích thước hay vị trí của nút neo và phần tử liền kề; cao quá 70% màn hình thì thân cuộn thay vì đổi khung; dòng lỗi của một ô trong thân giữ chỗ cố định một dòng ([`FormField.md`](./FormField.md)) nên lỗi hiện không làm panel đổi chiều cao.
-- **Hiệu năng:** theo [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): không `backdrop-filter`; một bóng `--core-elevation-pop`; mở, đóng tức thì nên không có chuyển động nào.
+- **Bố cục:** panel là lớp nổi neo qua CDK, không chiếm chỗ; mở, đóng, lật hướng, đẩy vào trong khung nhìn không đổi kích thước hay vị trí của nút neo và phần tử liền kề; cao quá 70% màn hình thì thân cuộn thay vì đổi khung; dòng lỗi của một ô trong thân giữ chỗ cố định một dòng ([`FormField.md`](./FormField.md)) nên lỗi hiện không làm panel đổi chiều cao. Panel đang ra còn trong DOM, vẫn nổi, không chiếm chỗ.
+- **Hiệu năng:** theo [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): không `backdrop-filter`; một bóng `--core-elevation-pop`. Chuyển động chỉ `transform`, `opacity` của panel (§7); đổi cỡ tức thì (LW11).
+- **Chuyển động** — 🚧 đã chốt, đang thi công: nhịp ở [`../DESIGN.md`](../DESIGN.md) §7 *Lớp nổi neo*, spec không đặt số. Focus về nút neo ngay khi đóng; panel đang ra mang `inert`; mở lại khi bản cũ đang ra thì bản cũ gỡ ngay — một popover một lúc (hàng 65). Ca *đóng popover vẫn có chiều ra* của ADR-0173 qđ 10 canh việc quay về `dispose()` trần.
 
 ## Do / Don't
 
@@ -235,3 +236,4 @@ Không có. Chuẩn đo là `popovers` đã dịch theo [`../DESIGN.md`](../DESI
 | 2026-11-17 | "Xác nhận nhanh ngay cạnh nút cho thao tác ít rủi ro" là một cách dùng → bỏ: popover không mang xác nhận thao tác phá huỷ, đi `Dialog`; thêm hàng *Control bên trong — theme tối* đọc bậc `-raised` | `popovers` không dùng để cảnh báo (bảng dịch hàng 34, 65) — mặc định theo đề xuất, người dùng chưa duyệt riêng; bậc `-raised` người dùng chốt 2026-11-17 (ô nhập trong panel theme tối trùng nền panel, kiểm HIG-web 2026-11-16) |
 | 2026-11-17 | Vòng focus của chính panel là bóng quanh panel → đường `outline` quanh panel, không bóng | Spec đuổi theo mã: `popover/src/popover.scss`, chuỗi `.core-popover:focus-visible {` dùng `outline`; lượt dọn nhỏ cuối đợt HIG-web, người điều phối chốt. Chưa đo bằng mắt |
 | 2026-11-18 | Dòng *Don't* về cảnh báo: `Alert` hay hộp thông báo → thêm toast cho cảnh báo thường của thao tác | Kênh lỗi mới của người dùng 2026-11-18 (quyết định 3) — [`Toast.md`](./Toast.md) |
+| 2026-11-26 | Mở, đóng tức thì → nhịp lớp nổi neo của [`../DESIGN.md`](../DESIGN.md) §7; giảm chuyển động: không có gì để giảm → chỉ còn mờ | Người dùng chọn mức Rõ trên bản xem trước chuyển động; ADR-0173; chỉ trên nhánh dự án |

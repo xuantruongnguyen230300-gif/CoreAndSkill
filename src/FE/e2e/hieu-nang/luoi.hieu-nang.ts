@@ -63,6 +63,25 @@ const THE_VET = ['devtools.timeline', 'blink', 'cc'];
 
 const HOST = 'core-data-grid';
 const HANG = `${HOST} tbody tr[data-row]`;
+/**
+ * Trang trưng bày có HAI `core-data-grid` trong cùng mục `#data-grid` từ `a4abe74` (2026-11-19): lưới người dùng mẫu (đang đo,
+ * đứng đầu) và lưới "chỉ Xuất theo dòng chọn" 8 dòng. Đếm `HANG` theo cả trang cho 108 hàng ở cỡ 100 — nên mọi phép đếm hàng đi qua
+ * `hang(page)`, giới hạn trong đúng lưới đang đo. Các bộ chọn CSS còn lại (`document.querySelector`) lấy phần tử đầu theo thứ tự
+ * tài liệu = lưới đang đo; `chotLuoiDo` khẳng định đúng như vậy và khớp đúng một lưới, để lưới thêm sau không lẫn vào số đo.
+ */
+const NHAN_LUOI_DO = 'Danh sách người dùng mẫu';
+const VUNG_CUON_LUOI_DO = `.vung-cuon[aria-label="${NHAN_LUOI_DO}"]`;
+const luoiDo = (page: Page): Locator =>
+  page.locator(HOST).filter({ has: page.locator(VUNG_CUON_LUOI_DO) });
+const hang = (page: Page): Locator => luoiDo(page).locator('tbody tr[data-row]');
+/** Chống rỗng và chống lẫn: đúng một lưới khớp nhãn đang đo, và nó là `core-data-grid` đầu tiên của trang. */
+async function chotLuoiDo(page: Page): Promise<void> {
+  await expect(luoiDo(page), `đúng một ${HOST} mang nhãn "${NHAN_LUOI_DO}"`).toHaveCount(1);
+  await expect(
+    page.locator(HOST).first().locator(VUNG_CUON_LUOI_DO),
+    `lưới đang đo phải là ${HOST} đầu tiên của trang`,
+  ).toHaveCount(1);
+}
 
 interface ThongKeCuon {
   readonly khung: number;
@@ -103,27 +122,41 @@ function ghiKetQua(testInfo: TestInfo, khoa: string, giaTri: unknown): void {
 /** Mở trang trưng bày tới phần lưới, chọn cỡ trang 100, chờ đủ 100 hàng. */
 async function chuanBi(page: Page, apiGia: ApiGia): Promise<Locator> {
   await vaoTrungBay(page, apiGia, 'sang', 'data-grid');
+  await chotLuoiDo(page);
   const host = page.locator(HOST).first();
   await host.scrollIntoViewIfNeeded();
   await host.locator('core-pagination select.chon').selectOption('100');
-  await expect(page.locator(HANG), 'cỡ trang 100 → 100 hàng').toHaveCount(100);
+  await expect(hang(page), 'cỡ trang 100 → 100 hàng').toHaveCount(100);
   return host;
 }
 
 /** Đổi cỡ trang qua ô chọn của Pagination (về trang 1), chờ đủ số hàng. */
 async function chonCoTrang(page: Page, co: number): Promise<void> {
   await page.locator(`${HOST} core-pagination select.chon`).first().selectOption(String(co));
-  await expect(page.locator(HANG), `cỡ trang ${co}`).toHaveCount(co);
+  await expect(hang(page), `cỡ trang ${co}`).toHaveCount(co);
 }
 
 /**
  * Trang chỉ có lưới: gỡ mọi phần khác của trang trưng bày khỏi DOM. Chi phí vẽ của mấy chục component khác cộng vào
  * từng khung (đo 2026-11-16: cuộn `scrollTop` 68 ms trên cả trang, 35 ms khi chỉ còn lưới) — phép đo cuộn gate đo lưới.
+ *
+ * Gỡ cả các hàng mẫu khác TRONG mục `#data-grid` (nút đổi trạng thái, lưới "chỉ Xuất theo dòng chọn", Pagination đứng riêng —
+ * hai cái sau thêm ở `a4abe74`, 2026-11-19). Lẽ của việc này: vùng cuộn của lưới chỉ dài hơn khung 167 px ở cỡ 20, mà mỗi chiều
+ * bánh xe đi 2.000 px — hết đoạn cuộn thì sự kiện chuyển lên cuộn TRANG. Khi trang còn dài, bánh xe kéo lưới trượt khỏi con trỏ
+ * và `scrollTop` của lưới đứng yên (`daCuonPx` = 0). Đo 2026-11-26 ở bản còn các hàng thừa: `scrollY` 347 → 882 → 1000 trong lúc
+ * `scrollTop` của lưới giữ nguyên 167, tâm hộp lưới ra khỏi khung nhìn (`boundingBox().y` âm). Chỉ còn hàng của lưới thì trang dài
+ * 1.374 px, `scrollY` tối đa 514, lưới không trượt khỏi con trỏ (chốt ở `docBanhXe`).
  */
 async function chiConLuoi(page: Page): Promise<void> {
-  await page.evaluate(() =>
-    document.querySelectorAll('main section.muc:not(#data-grid)').forEach((s) => s.remove()),
-  );
+  await page.evaluate((vung) => {
+    document.querySelectorAll('main section.muc:not(#data-grid)').forEach((s) => s.remove());
+    document.querySelectorAll('#data-grid app-trung-bay-hang').forEach((h) => {
+      if (!h.querySelector(vung)) h.remove();
+    });
+  }, VUNG_CUON_LUOI_DO);
+  // Chống rỗng và chống lẫn: sau khi gỡ phải còn đúng lưới đang đo, không còn lưới nào khác.
+  await expect(page.locator(HOST), 'sau chiConLuoi chỉ còn lưới đang đo').toHaveCount(1);
+  await chotLuoiDo(page);
 }
 
 /**
@@ -132,9 +165,25 @@ async function chiConLuoi(page: Page): Promise<void> {
  */
 async function docBanhXe(page: Page, buocPx: number, thoiGianMs: number): Promise<ThongKeCuon> {
   const sel = `${HOST} .vung-cuon`;
+  // Đưa vùng cuộn vào khung nhìn trước khi lấy toạ độ: lượt đo trước có thể để trang cuộn lệch (bánh xe chuyển lên cuộn trang).
+  await page.locator(sel).first().scrollIntoViewIfNeeded();
   const hop = await page.locator(sel).first().boundingBox();
   if (!hop) throw new Error(`không thấy vùng cuộn ${sel}`);
-  await page.mouse.move(hop.x + hop.width / 2, hop.y + hop.height / 2);
+  const tamX = hop.x + hop.width / 2;
+  const tamY = hop.y + hop.height / 2;
+  await page.mouse.move(tamX, tamY);
+  // Chốt tiền điều kiện: bánh xe chỉ cuộn vùng này khi con trỏ nằm TRÊN nó. Không thì ném lỗi nói rõ, không để `daCuonPx` = 0 khó hiểu.
+  const duoiConTro = await page.evaluate(
+    ([s, x, y]) => {
+      const e = document.elementFromPoint(x as number, y as number);
+      return !!e && !!document.querySelector(s as string)?.contains(e);
+    },
+    [sel, tamX, tamY] as const,
+  );
+  if (!duoiConTro)
+    throw new Error(
+      `con trỏ (${Math.round(tamX)}, ${Math.round(tamY)}) không nằm trên vùng cuộn ${sel} — hộp ${JSON.stringify(hop)}`,
+    );
   await page.evaluate((s) => {
     const el = document.querySelector<HTMLElement>(s);
     if (!el) throw new Error(`không thấy vùng cuộn ${s}`);
@@ -196,7 +245,7 @@ async function coVet<T>(
 
 /** Từ lúc bấm Sau tới khung vẽ kế (ms); trang phải đổi hàng đầu — không có thì ném, không trả số vô nghĩa. */
 async function doiTrang(page: Page): Promise<number> {
-  const dau = (await page.locator(HANG).first().innerText()).trim();
+  const dau = (await hang(page).first().innerText()).trim();
   const ms = await page.evaluate(
     (sel) =>
       new Promise<number>((xong) => {
@@ -214,7 +263,7 @@ async function doiTrang(page: Page): Promise<number> {
     `${HOST} core-pagination button[data-key="next"]`,
   );
   await expect
-    .poll(async () => (await page.locator(HANG).first().innerText()).trim(), {
+    .poll(async () => (await hang(page).first().innerText()).trim(), {
       message: 'đổi trang phải đổi hàng đầu',
     })
     .not.toBe(dau);
@@ -408,9 +457,10 @@ test.describe('hiệu năng DataGrid (ADR-0146) — máy dev, CPU chậm 4 lần
     apiGia,
   }, testInfo) => {
     await vaoTrungBay(page, apiGia, 'sang', 'data-grid');
+    await chotLuoiDo(page);
     const host = page.locator(HOST).first();
     await host.scrollIntoViewIfNeeded();
-    await expect(page.locator(HANG).first()).toBeVisible();
+    await expect(hang(page).first()).toBeVisible();
 
     // Toạ độ theo TÀI LIỆU (cộng cuộn của trang): trang tự cuộn khi bấm không là dịch chuyển của lưới.
     const hop = (): Promise<Record<string, number[]>> =>
@@ -445,8 +495,8 @@ test.describe('hiệu năng DataGrid (ADR-0146) — máy dev, CPU chậm 4 lần
     });
 
     const truoc = await hop();
-    await page.locator(HANG).first().locator('input[type="checkbox"]').click();
-    await expect(page.locator(HANG).first(), 'dòng đã chọn').toHaveAttribute(
+    await hang(page).first().locator('input[type="checkbox"]').click();
+    await expect(hang(page).first(), 'dòng đã chọn').toHaveAttribute(
       'aria-selected',
       'true',
     );

@@ -1,0 +1,35 @@
+@let h = household();
+<core-avatar [name]="h.name" size="lg" />
+<dl coreDescriptions>
+  <div coreDescription [label]="'nongNghiep.households.form.field.code' | translate">
+    {{ h.code }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.group' | translate">
+    @if (h.productionGroupId !== null && canSeeGroup()) {
+      <a class="household-summary__link" [routerLink]="[groupsRoute, h.productionGroupId]">{{
+        h.productionGroupName
+      }}</a>
+    } @else {
+      {{ h.productionGroupName | coreText }}
+    }
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.phone' | translate">
+    {{ h.phone | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.column.totalArea' | translate">
+    {{
+      h.totalAreaHa
+        | coreUnit: ('nongNghiep.chung.donVi.ha' | translate) : { maximumFractionDigits: 4 }
+    }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.column.productionCapacity' | translate">
+    @if (h.productionCapacity !== null) {
+      {{
+        h.productionCapacity
+          | coreUnit: ('nongNghiep.chung.donVi.tanHa' | translate) : { maximumFractionDigits: 2 }
+      }}
+    } @else {
+      {{ 'nongNghiep.chung.nangLuc.dangCapNhat' | translate }}
+    }
+  </div>
+</dl>

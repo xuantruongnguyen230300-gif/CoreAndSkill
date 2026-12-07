@@ -1,0 +1,156 @@
+// Trình dựng cấu trúc quy trình (spec màn 53). Mỗi bậc thụt `--core-space-inset-lg`, khe giữa hai dòng cùng cấp
+// `--core-space-gap-md`; không giá trị viết cứng ngoài token.
+:host {
+  display: block;
+}
+
+.process-structure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-lg);
+  min-width: 0;
+}
+
+.process-structure__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}
+
+.process-structure__count {
+  color: var(--core-color-text-subtle);
+}
+
+// Nút Thêm ở tầng trên cùng dồn sang phải của hàng điều khiển.
+.process-structure__add-top {
+  margin-inline-start: auto;
+}
+
+.process-structure__hint {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.process-structure__empty {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.process-structure__empty--nested {
+  padding-inline-start: var(--core-space-inset-lg);
+}
+
+.process-structure__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.process-structure__list--nested {
+  padding-inline-start: var(--core-space-inset-lg);
+  margin-block-start: var(--core-space-gap-md);
+}
+
+.process-structure__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// Hàng của một nút: toggle · số · tên (co giãn) · nhãn · nút. Hẹp thì xuống dòng thứ hai (nhãn, nút).
+.process-structure__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-sm) var(--core-space-gap-md);
+  min-width: 0;
+}
+
+.process-structure__toggle-gap {
+  inline-size: var(--core-size-control-sm);
+  flex: none;
+}
+
+.process-structure__number {
+  flex: none;
+  min-inline-size: 2rem;
+  padding-inline: var(--core-space-inset-sm);
+  border-radius: var(--core-radius-pill);
+  background: var(--core-color-bg-subtle);
+  color: var(--core-color-text-subtle);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.process-structure__name {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.process-structure__task-name {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.process-structure__task-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--core-color-text-link);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.process-structure__tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--core-space-gap-sm);
+}
+
+.process-structure__days {
+  flex: none;
+  color: var(--core-color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.process-structure__issue {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+  margin: var(--core-space-gap-sm) 0 0;
+  color: var(--core-color-text-danger);
+}
+
+.process-structure__issues {
+  margin: 0;
+  padding-inline-start: var(--core-space-inset-lg);
+}
+
+.process-structure__issue-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.process-structure__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+  margin-block-start: var(--core-space-gap-md);
+  padding-inline-start: var(--core-space-inset-lg);
+}

@@ -33,7 +33,7 @@ services:
       # Hệ quả (ADR-0136): `docker inspect db` đọc được hai mật khẩu — người đọc được là người đã vào được mọi tài khoản (QC4).
       # Tên hai role (ADR-0157 quyết định 21): BẮT BUỘC, KHÔNG có giá trị mặc định ở đây — mặc định có đúng một nguồn, database/van-hanh/ham-chung.sh.
       # .env.example mang hai khoá với giá trị mẫu để chép. Tên không bí mật; lệnh cài đọc chúng từ môi trường container.
-      COREANDSKILL_DB_NAME: ${POSTGRES_DB:-coreandskill}
+      COREANDSKILL_DB_NAME: ${POSTGRES_DB:-manager_green}
       COREANDSKILL_OWNER_ROLE: "${POSTGRES_OWNER_ROLE:?Thiếu POSTGRES_OWNER_ROLE trong tệp .env - tên role chủ của database, chép từ .env.example}"
       COREANDSKILL_APP_ROLE: "${POSTGRES_APP_ROLE:?Thiếu POSTGRES_APP_ROLE trong tệp .env - tên role ứng dụng của database, chép từ .env.example}"
       COREANDSKILL_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD}
@@ -71,15 +71,15 @@ services:
     volumes:
       # Kho tệp tải lên / tệp xuất tạm — SAO LƯU CÙNG DB và phục hồi về CÙNG mốc thời gian
       # (docs/wiki-core/be/14-file-storage.md §8): phục hồi lệch mốc sinh ra tệp mồ côi và bản ghi mất tệp.
-      - coreandskill-files:/var/lib/coreandskill/files
+      - coreandskill-files:/var/lib/managergreen/files
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Thứ tự ưu tiên: tệp mặc định → tệp theo môi trường → BIẾN MÔI TRƯỜNG thắng
       # (docs/wiki-core/be/18-trien-khai-va-van-hanh.md §2). "__" thay cho ":" — quy ước chuẩn của
       # Microsoft.Extensions.Configuration cho biến môi trường.
-      ConnectionStrings__Core: "Host=db;Port=5432;Database=${POSTGRES_DB:-coreandskill};Username=${POSTGRES_APP_ROLE:?Thiếu POSTGRES_APP_ROLE trong tệp .env - tên role ứng dụng của database, chép từ .env.example};Password=${POSTGRES_APP_PASSWORD}"
-      Core__Auth__CookieName: ${CORE_AUTH_COOKIE_NAME:-coreandskill.session}
-      Core__Auth__AntiforgeryCookieName: ${CORE_AUTH_ANTIFORGERY_COOKIE_NAME:-coreandskill.antiforgery}
+      ConnectionStrings__Core: "Host=db;Port=5432;Database=${POSTGRES_DB:-manager_green};Username=${POSTGRES_APP_ROLE:?Thiếu POSTGRES_APP_ROLE trong tệp .env - tên role ứng dụng của database, chép từ .env.example};Password=${POSTGRES_APP_PASSWORD}"
+      Core__Auth__CookieName: ${CORE_AUTH_COOKIE_NAME:-managergreen.session}
+      Core__Auth__AntiforgeryCookieName: ${CORE_AUTH_ANTIFORGERY_COOKIE_NAME:-managergreen.antiforgery}
       Core__Auth__SessionMinutes: ${CORE_AUTH_SESSION_MINUTES:-30}
       Core__Auth__SessionAbsoluteHours: ${CORE_AUTH_SESSION_ABSOLUTE_HOURS:-12}
       # Origin FE mà BE cho phép (CORS + kiểm Origin của antiforgery) DỰNG TỪ CHÍNH FE_DOMAIN — một bản cài một origin FE
@@ -91,7 +91,7 @@ services:
       # Core:File:RootPath — BẮT BUỘC khi dùng bản lưu đĩa của Core (bản cài này dùng nó), không có giá trị mặc
       # định (thiếu thì tiến trình không khởi động — docs/wiki-core/be/14-file-storage.md §2, ADR-0107). Trùng đường dẫn thư mục tạo trong Dockerfile và gắn volume bên
       # dưới; đổi một nơi thì đổi cả ba. Không phải bí mật nên không đi qua .env.
-      Core__File__RootPath: /var/lib/coreandskill/files
+      Core__File__RootPath: /var/lib/managergreen/files
       # Core:Bootstrap:* — CHỈ cần lúc chạy lệnh `core bootstrap` (không ValidateOnStart —
       # docs/quy-uoc/be-architecture.md §4.4). Khai sẵn ở đây để `docker compose run api ... core
       # bootstrap` đọc được cùng bộ biến với tiến trình phục vụ thật.

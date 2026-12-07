@@ -1,4 +1,5 @@
 using CoreAndSkill.Core.Application.Common.Paging;
+using CoreAndSkill.Core.Application.Export;
 using CoreAndSkill.Core.Application.Users;
 using CoreAndSkill.Core.Infrastructure.Identity;
 using CoreAndSkill.Core.Infrastructure.Persistence;
@@ -9,9 +10,6 @@ namespace CoreAndSkill.Core.Infrastructure.Users;
 // Hiện thực IUserQueryService — chỉ đọc, chiếu thẳng vào DTO (docs/quy-uoc/be-cqrs-handler.md §11.2).
 internal sealed class UserQueryService(CoreDbContext db) : IUserQueryService
 {
-    // Kích thước lô khi xuất — docs/wiki-core/be/15-import-export.md §5.2: đọc theo lô, không nạp toàn bộ.
-    private const int StreamBatchSize = 500;
-
     public async Task<PagedList<UserListItemDto>> SearchAsync(UserSearchCriteria criteria, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
@@ -56,35 +54,32 @@ internal sealed class UserQueryService(CoreDbContext db) : IUserQueryService
     public Task<int> CountAsync(UserSearchCriteria criteria, CancellationToken ct)
         => FilterAndOrder(criteria, DateTimeOffset.UtcNow).CountAsync(ct);
 
-    // Duyệt theo lô bằng Skip/Take trên CÙNG thứ tự sắp xếp của danh sách (tiêu chí phụ ổn định là Id).
-    // Phân trang keyset (be-performance.md §6.3) không dùng được ở đây vì thứ tự do người dùng chọn
-    // (5 cột, hai chiều) — với trần Core:Export:MaxRows (mặc định 50.000) thì tối đa 100 lô, chấp nhận
-    // được; đo lại nếu trần được nâng cao.
-    public async IAsyncEnumerable<UserListItemDto> StreamAsync(
-        UserSearchCriteria criteria, int maxRows, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+    // Duyệt theo lô qua ExportBatches (Skip/Take trên CÙNG thứ tự sắp xếp của danh sách, tiêu chí phụ ổn định là Id). Mỗi lô: lấy id,
+    // rồi nạp chi tiết, BỎ QUA id biến mất giữa hai câu (như SearchAsync) — ExportBatches dừng theo số id THÔ nên lô ngắn vì bỏ qua
+    // không làm tệp xuất cụt. Phân trang keyset (be-performance.md §6.3) không dùng được vì thứ tự do người dùng chọn (5 cột, hai
+    // chiều); lý do và trần ở ExportBatches.
+    public IAsyncEnumerable<UserListItemDto> StreamAsync(UserSearchCriteria criteria, int maxRows, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
         var ordered = FilterAndOrder(criteria, now);
 
-        var yielded = 0;
-        while (yielded < maxRows)
-        {
-            var take = Math.Min(StreamBatchSize, maxRows - yielded);
-            var ids = await ordered.Skip(yielded).Take(take).Select(u => u.Id).ToListAsync(ct);
-            if (ids.Count == 0)
-                yield break;
-
-            var byId = (await LoadDetailsAsync(ids, now, ct)).ToDictionary(i => i.Id);
-            foreach (var id in ids)
+        return ExportBatches.ReadAsync<UserListItemDto>(
+            maxRows,
+            async (skip, take, token) =>
             {
-                if (byId.TryGetValue(id, out var item))
-                    yield return item;
-            }
+                var ids = await ordered.Skip(skip).Take(take).Select(u => u.Id).ToListAsync(token);
+                var byId = (await LoadDetailsAsync(ids, now, token)).ToDictionary(i => i.Id);
 
-            yielded += ids.Count;
-            if (ids.Count < take)
-                yield break;
-        }
+                var items = new List<UserListItemDto>(ids.Count);
+                foreach (var id in ids)
+                {
+                    if (byId.TryGetValue(id, out var item))
+                        items.Add(item);
+                }
+
+                return new ExportBatch<UserListItemDto>(ids.Count, items);
+            },
+            ct);
     }
 
     // MỘT chỗ dựng bộ lọc + thứ tự sắp xếp cho danh sách, đếm và xuất. Page/PageSize không đọc ở đây.

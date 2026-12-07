@@ -1,5 +1,10 @@
 // Design/Components/AppShell.md — khung: cột gồm thanh đầu phủ toàn bề rộng rồi hàng dưới (dải | nội dung).
+// Nền: nền trang đặc, khối trang trí chồng lên (`::before`), cột thanh bên tối phủ trọn chiều cao khung (`::after`) —
+// cả hai vẽ trên phần tử chủ của khung, đứng yên khi nội dung cuộn, không phải `background-attachment: fixed` (cách đó
+// có thể đẩy việc cuộn về luồng chính). Thanh đầu và dải điều hướng nằm TRÊN hai lớp này và trong suốt ở phần cột,
+// nên người dùng thấy một cột tối liền từ đỉnh tới đáy, không đường nối (AppShell.md mục *Nền của khung*).
 @use './token' as tp;
+@use './nen';
 
 @layer core.components {
   :host {
@@ -9,8 +14,42 @@
     block-size: 100%;
     min-block-size: 0;
     overflow: hidden;
-    background: tp.$bg;
+    // Tạo ngữ cảnh xếp chồng riêng: hai lớp nền xếp ở bậc `--core-z-behind` nằm trên nền đặc của khung, dưới mọi nội dung, không chui
+    // xuống dưới nền của phần tử bọc ngoài.
+    isolation: isolate;
+    background-color: tp.$bg;
     color: var(--core-color-text-default);
+  }
+
+  :host::before,
+  :host::after {
+    content: '';
+    position: absolute;
+    z-index: var(--core-z-behind);
+    pointer-events: none;
+  }
+
+  // Khối trang trí: trang trí thuần, không mang nghĩa, không đọc lên.
+  :host::before {
+    inset: 0;
+    @include nen.nen-trang-tri;
+  }
+
+  // Cột thanh bên: rộng đúng dải đang hiện (đầy đủ hay dải icon, đổi tức thì cùng dải). Dưới 600px dải là lớp phủ tự
+  // vẽ nền của nó (`sidenav.component.scss`), khung không có cột cố định — AppShell.md *Cần chốt* 11.
+  :host::after {
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: tp.$sidenav-width;
+    @include nen.nen-cot-thanh-ben;
+  }
+
+  :host([data-rail])::after {
+    inline-size: tp.$sidenav-width-collapsed;
+  }
+
+  :host([data-mobile])::after {
+    display: none;
   }
 
   .core-app-shell__skip {
@@ -42,8 +81,12 @@
 
   // Khe `[coreShellBanner]`: hàng riêng dưới thanh đầu, trên hàng (dải | nội dung). Không cuộn theo vùng nội dung ở
   // `scroll="container"`; ở `scroll="page"` khe nằm trong luồng tài liệu (khung của sản phẩm dùng `container`).
+  // Dải thông báo nền đặc `--core-app-shell-bg` chạy hết bề ngang, nằm TRÊN hai lớp nền của khung: cột tối dừng ở đây, nối lại
+  // ở hàng dưới (người dùng chốt 2026-11-23). Không có dải (`:empty`) thì không chiếm chỗ, cột liền.
   .core-app-shell__dai {
+    position: relative;
     flex: none;
+    background-color: tp.$bg;
   }
 
   .core-app-shell__dai:empty {
@@ -104,6 +147,12 @@
     block-size: auto;
     min-block-size: 100dvh;
     overflow: visible;
+  }
+
+  // Tài liệu cuộn: hai lớp nền gắn khung nhìn để đứng yên như ở `container`.
+  :host([data-scroll='page'])::before,
+  :host([data-scroll='page'])::after {
+    position: fixed;
   }
 
   :host([data-scroll='page']) > .core-app-shell__dau {

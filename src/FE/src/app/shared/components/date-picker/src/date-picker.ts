@@ -34,6 +34,7 @@ import {
   Validator,
 } from '@angular/forms';
 import { CoreButton } from '../../button/public-api';
+import { ChieuRaHopThoai, themPhia } from '../../chuyen-dong-lop-noi';
 import { CoreTooltip } from '../../tooltip/public-api';
 import {
   CoreCalendar,
@@ -173,13 +174,22 @@ abstract class CoreDateInputBase<V> implements ControlValueAccessor, Validator {
   protected readonly todayIso = computed(() => validIso(this.today()) ?? coreTodayIso());
   protected readonly todayAllowed = computed(() => this.allowed(this.todayIso()));
 
+  /** Hộp đang mở về mặt logic: `null` ngay khi lệnh đóng chạy, kể cả khi chiều ra còn chạy. */
   private ref: DialogRef | null = null;
+  /** Điểm chặn chiều ra của hộp gần nhất (có thể còn đang ra) — ADR-0173 qđ 4.2. */
+  private chieuRa: ChieuRaHopThoai | null = null;
+  private dangHuy = false;
   private onChange: (value: V | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
   private onValidatorChange: () => void = () => undefined;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.ref?.close());
+    inject(DestroyRef).onDestroy(() => {
+      // Chủ bị huỷ: đóng cưỡng bức, gỡ ngay không chiều ra.
+      this.dangHuy = true;
+      this.chieuRa?.gapRut();
+      this.ref?.close();
+    });
     // New limits re-run the validator — after the render, not during it (the field's error is already bound).
     let first = true;
     effect(() => {
@@ -199,7 +209,22 @@ abstract class CoreDateInputBase<V> implements ControlValueAccessor, Validator {
     if (this.ref || this.isDisabled() || this.isReadonly()) return;
     this.commit();
     const anchor = this.host.closest<HTMLElement>('.core-form-field__control') ?? this.host;
-    this.ref = this.dialog.open(this.panelTemplate(), {
+    // Mở lại lúc bản cũ còn đang ra: gỡ bản cũ ngay — một lớp nổi neo một lúc.
+    this.chieuRa?.gapRut();
+    const chieuRa = new ChieuRaHopThoai({
+      opener: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+      cuongBuc: () => this.dangHuy,
+      // Mọi đường đóng (Escape qua CDK, `close()`, chọn ngày): coi như đã đóng NGAY khi chiều ra bắt đầu — nút hết
+      // `aria-expanded`, `open()` mở lại được trong lúc bản cũ còn ra (DESIGN.md §7).
+      khiBatDauRa: () => {
+        if (this.chieuRa !== chieuRa) return;
+        this.ref = null;
+        this.isOpen.set(false);
+      },
+    });
+    this.chieuRa = chieuRa;
+    const ref = this.dialog.open(this.panelTemplate(), {
+      closePredicate: chieuRa.boc(),
       ariaLabel: this.L().dialog,
       ariaModal: true,
       autoFocus: ACTIVE_CELL,
@@ -211,24 +236,38 @@ abstract class CoreDateInputBase<V> implements ControlValueAccessor, Validator {
         .position()
         .flexibleConnectedTo(anchor)
         .withPush(true)
-        .withPositions([
-          { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
-          { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
-          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
-          { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
-        ]),
+        .withPositions(
+          themPhia([
+            { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+            { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+            { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+            { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+          ]),
+        )
+        // Gốc phóng theo phía neo, kể cả khi lật (DESIGN.md §7).
+        .withTransformOriginOn('.core-date-picker__panel'),
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
     });
+    chieuRa.gan(ref);
+    this.ref = ref;
     this.isOpen.set(true);
-    this.ref.closed.subscribe(() => {
+    ref.closed.subscribe(() => {
+      if (this.ref !== ref) return;
       this.ref = null;
       this.isOpen.set(false);
     });
   }
 
-  /** Close without changing the value; CDK returns focus to where the panel was opened from. */
+  /**
+   * Close without changing the value; CDK returns focus to where the panel was opened from. Lớp coi như đã đóng ngay —
+   * chiều ra (nếu có) chạy tiếp rồi mới gỡ thật; mở lại trong lúc đó gỡ bản cũ ngay (`open()`).
+   */
   close() {
-    this.ref?.close();
+    const ref = this.ref;
+    if (!ref) return;
+    ref.close();
+    this.ref = null;
+    this.isOpen.set(false);
   }
 
   focus() {
@@ -421,7 +460,12 @@ abstract class CoreDateInputBase<V> implements ControlValueAccessor, Validator {
       </button>
     }
     <ng-template #panel>
-      <div class="core-date-picker__panel" tabindex="-1" (keydown)="onPanelKeydown($event)">
+      <div
+        class="core-date-picker__panel"
+        data-core-fade
+        tabindex="-1"
+        (keydown)="onPanelKeydown($event)"
+      >
         <core-calendar
           [value]="value()"
           [min]="min()"
@@ -566,7 +610,12 @@ export class CoreDatePicker extends CoreDateInputBase<string> {
       </button>
     }
     <ng-template #panel>
-      <div class="core-date-picker__panel" tabindex="-1" (keydown)="onPanelKeydown($event)">
+      <div
+        class="core-date-picker__panel"
+        data-core-fade
+        tabindex="-1"
+        (keydown)="onPanelKeydown($event)"
+      >
         <core-calendar
           mode="range"
           [range]="value()"

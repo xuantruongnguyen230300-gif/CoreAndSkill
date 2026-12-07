@@ -1,11 +1,201 @@
-// Design/Components/Dialog.md — hộp là lớp nổi trên nền che đặc, không chiếm chỗ, không `backdrop-filter`. Vào mờ
-// `opacity` (DESIGN.md §7), ra tức thì; chân dồn phải; đầu và chân đứng yên, chỉ thân cuộn.
+// Design/Components/Dialog.md — hộp là lớp nổi trên nền che đặc, không chiếm chỗ, không `backdrop-filter`. Vào: mờ, phóng từ
+// tâm, trượt lên; ra: mờ, thu (DESIGN.md §7) — chuyển động ở `dialog.chuyen-dong.scss` (tách cho đủ ngưỡng F22, nạp ở
+// `styleUrls` của dialog.ts); chân dồn phải; đầu và chân đứng yên, chỉ thân cuộn.
 @use '../token' as tp;
 
 @layer core.components {
+  core-dialog-layout {
+    &.core-dialog {
+      display: flex;
+      flex-direction: column;
+      gap: tp.$gap;
+      box-sizing: border-box;
+      max-block-size: calc(100dvh - 2 * var(--core-layout-gutter-md));
+      padding: var(--core-space-section-xl);
+      border-radius: tp.$radius;
+      background: tp.$bg;
+      color: var(--core-color-text-default);
+      // Theme tối: lớp nổi tách bằng viền sáng mảnh thay bóng (DESIGN.md §8 điểm 4) — token bóng đã lo phần đó.
+      box-shadow: var(--core-elevation-pop);
+    }
+
+    .core-dialog__header {
+      display: flex;
+      flex: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--core-space-gap-xl);
+    }
+
+    .core-dialog__titles {
+      display: grid;
+      gap: var(--core-space-gap-sm);
+      min-inline-size: 0;
+    }
+
+    .core-dialog__title {
+      color: var(--core-color-text-strong);
+      font: var(--core-typography-heading-md-weight) var(--core-typography-heading-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    .core-dialog__description {
+      color: var(--core-color-text-subtle);
+      font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    // Chỉ thân cuộn: nút "Lưu" không được trôi khỏi tầm nhìn.
+    .core-dialog__body {
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow-y: auto;
+    }
+
+    .core-dialog__body:empty {
+      display: none;
+    }
+
+    .core-dialog__footer {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--core-space-gap-lg);
+    }
+
+    .core-dialog__footer:empty {
+      display: none;
+    }
+
+    // Lựa chọn thứ ba ("Bỏ thay đổi") dạt trái, tách khỏi Huỷ và nút chính.
+    .core-dialog__footer [coreDialogStart] {
+      margin-inline-end: auto;
+    }
+
+    // Nút `danger` ở chân hộp là nút chính của thao tác phá huỷ: nền ĐỎ ĐẶC, chữ trên đỏ — không đổi biến thể chung của
+    // `Button` (nền nhạt ở mọi chỗ khác). Chỉ gán token tầng component của nút lên chân hộp (fe-ui-conventions.md §3.7,
+    // hàng *Gán token tầng component của component khác*); rê chuột pha nền đỏ với màu chữ đậm của theme (sáng: tối đi,
+    // tối: sáng lên — cùng chiều với `bg-primary-hover`).
+    .core-dialog__footer {
+      --core-button-danger-bg: var(--core-color-bg-danger);
+      --core-button-danger-bg-hover: color-mix(
+        in srgb,
+        var(--core-color-bg-danger) 88%,
+        var(--core-color-text-strong)
+      );
+      --core-button-danger-text: var(--core-color-text-on-danger);
+    }
+
+    // Hộp có vòng icon tone: hai cột — vòng ở trái, đầu (tiêu đề đậm + câu), thân, chân nút dồn phải ở cột phải
+    // (Dialog.md, bản đã duyệt 2026-11-18). Vòng chỉ chiếm hàng đầu; các hàng dưới của cột phải chạy hết bề rộng còn lại.
+    &.core-dialog[data-tone] {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-auto-rows: auto;
+      align-items: start;
+      column-gap: var(--core-space-gap-xl);
+      row-gap: tp.$gap;
+      // Màn rất thấp: cả khối cuộn, không tràn ra ngoài góc bo (thân không co được trong hàng `auto`).
+      overflow-y: auto;
+    }
+
+    &.core-dialog[data-tone] > :not(.core-dialog__icon) {
+      grid-column: 2;
+    }
+
+    // Icon trạng thái trong vòng tròn; trang trí — tiêu đề nói điều đã xảy ra. Vòng là `span` bọc ngoài `core-icon`:
+    // đặt kích thước vòng lên chính host `core-icon` thì thắng/thua `:host` của icon tuỳ thứ tự nạp style. Tone mặc định
+    // (và `question` của hộp xác nhận thường) là màu chủ đạo — màu `info`.
+    .core-dialog__icon {
+      --core-icon-size: var(--core-size-icon-lg);
+
+      display: inline-flex;
+      grid-column: 1;
+      grid-row: 1;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      inline-size: tp.$icon-size;
+      block-size: tp.$icon-size;
+      border-radius: var(--core-radius-pill);
+      background: var(--core-color-bg-info-subtle);
+      color: var(--core-color-icon-info);
+    }
+
+    .core-dialog__icon[data-tone='success'] {
+      background: var(--core-color-bg-success-subtle);
+      color: var(--core-color-icon-success);
+    }
+
+    .core-dialog__icon[data-tone='warning'] {
+      background: var(--core-color-bg-warning-subtle);
+      color: var(--core-color-icon-warning);
+    }
+
+    .core-dialog__icon[data-tone='danger'] {
+      background: var(--core-color-bg-danger-subtle);
+      color: var(--core-color-icon-danger);
+    }
+
+    // Tiêu đề lấy phần bề rộng còn lại; nút ✕ (nếu có) dạt phải cùng hàng.
+    .core-dialog__titles {
+      flex: 1;
+    }
+
+    // "Xem chi tiết" (mẫu APG disclosure): thu gọn mặc định, chữ chọn và chép được.
+    .core-dialog__disclosure {
+      display: grid;
+      justify-items: start;
+      gap: var(--core-space-gap-xs);
+    }
+
+    .core-dialog__details-toggle {
+      margin-inline-start: calc(-1 * var(--core-space-inset-sm));
+    }
+
+    .core-dialog__details-chevron[data-expanded] {
+      transform: rotate(90deg);
+    }
+
+    .core-dialog__details {
+      max-block-size: calc(var(--core-size-row-md) * 6);
+      overflow: auto;
+      padding: var(--core-space-inset-sm) var(--core-space-inset-md);
+      border-radius: var(--core-radius-control);
+      background: tp.$details-bg;
+      color: var(--core-color-text-default);
+      font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .core-dialog__details:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+    }
+
+    @media (forced-colors: active) {
+      &.core-dialog {
+        border: var(--core-border-width-default) solid CanvasText;
+      }
+
+      .core-dialog__details:focus-visible {
+        outline: var(--core-focus-ring-width) solid CanvasText;
+      }
+    }
+  }
+
+  // ---------- khung do CDK dựng và host của nội dung hộp (lớp nổi) ----------
+  // Nền che, pane và `cdk-dialog-container` do CDK dựng ngoài cây DOM của `core-dialog-layout`; `core-confirm-dialog`,
+  // `core-notify-dialog` là component khác chứa layout. Không thể mở đầu bằng selector của layout (F55 không có lối đi).
+  // Loại (a) cho `.core-dialog-backdrop`, `.core-dialog-pane` và các biến thể của nó; loại (d) cho `.core-confirm-dialog`,
+  // `.core-notify-dialog` (host của hai component không có `styleUrl`).
   .core-dialog-backdrop {
     background: tp.$backdrop;
-    animation: core-dialog-in var(--core-motion-duration-fast) var(--core-motion-ease-standard);
   }
 
   // Do CDK căn giữa; không bao giờ rộng hơn khung nhìn trừ hai lề trang.
@@ -25,205 +215,10 @@
     display: block;
     inline-size: 100%;
     outline: none;
-    animation: core-dialog-in var(--core-motion-duration-fast) var(--core-motion-ease-standard);
-  }
-
-  @keyframes core-dialog-in {
-    from {
-      opacity: 0;
-    }
   }
 
   .core-confirm-dialog,
   .core-notify-dialog {
     display: block;
-  }
-
-  .core-dialog {
-    display: flex;
-    flex-direction: column;
-    gap: tp.$gap;
-    box-sizing: border-box;
-    max-block-size: calc(100dvh - 2 * var(--core-layout-gutter-md));
-    padding: var(--core-space-section-xl);
-    border-radius: tp.$radius;
-    background: tp.$bg;
-    color: var(--core-color-text-default);
-    // Theme tối: lớp nổi tách bằng viền sáng mảnh thay bóng (DESIGN.md §8 điểm 4) — token bóng đã lo phần đó.
-    box-shadow: var(--core-elevation-pop);
-  }
-
-  .core-dialog__header {
-    display: flex;
-    flex: none;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--core-space-gap-xl);
-  }
-
-  .core-dialog__titles {
-    display: grid;
-    gap: var(--core-space-gap-sm);
-    min-inline-size: 0;
-  }
-
-  .core-dialog__title {
-    color: var(--core-color-text-strong);
-    font: var(--core-typography-heading-md-weight) var(--core-typography-heading-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  .core-dialog__description {
-    color: var(--core-color-text-subtle);
-    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  // Chỉ thân cuộn: nút "Lưu" không được trôi khỏi tầm nhìn.
-  .core-dialog__body {
-    flex: 1 1 auto;
-    min-block-size: 0;
-    overflow-y: auto;
-  }
-
-  .core-dialog__body:empty {
-    display: none;
-  }
-
-  .core-dialog__footer {
-    display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--core-space-gap-lg);
-  }
-
-  .core-dialog__footer:empty {
-    display: none;
-  }
-
-  // Lựa chọn thứ ba ("Bỏ thay đổi") dạt trái, tách khỏi Huỷ và nút chính.
-  .core-dialog__footer [coreDialogStart] {
-    margin-inline-end: auto;
-  }
-
-  // Nút `danger` ở chân hộp là nút chính của thao tác phá huỷ: nền ĐỎ ĐẶC, chữ trên đỏ — không đổi biến thể chung của
-  // `Button` (nền nhạt ở mọi chỗ khác). Chỉ gán token tầng component của nút lên chân hộp (fe-ui-conventions.md §3.7,
-  // hàng *Gán token tầng component của component khác*); rê chuột pha nền đỏ với màu chữ đậm của theme (sáng: tối đi,
-  // tối: sáng lên — cùng chiều với `bg-primary-hover`).
-  .core-dialog__footer {
-    --core-button-danger-bg: var(--core-color-bg-danger);
-    --core-button-danger-bg-hover: color-mix(
-      in srgb,
-      var(--core-color-bg-danger) 88%,
-      var(--core-color-text-strong)
-    );
-    --core-button-danger-text: var(--core-color-text-on-danger);
-  }
-
-  // Hộp có vòng icon tone: hai cột — vòng ở trái, đầu (tiêu đề đậm + câu), thân, chân nút dồn phải ở cột phải
-  // (Dialog.md, bản đã duyệt 2026-11-18). Vòng chỉ chiếm hàng đầu; các hàng dưới của cột phải chạy hết bề rộng còn lại.
-  .core-dialog[data-tone] {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-auto-rows: auto;
-    align-items: start;
-    column-gap: var(--core-space-gap-xl);
-    row-gap: tp.$gap;
-    // Màn rất thấp: cả khối cuộn, không tràn ra ngoài góc bo (thân không co được trong hàng `auto`).
-    overflow-y: auto;
-  }
-
-  .core-dialog[data-tone] > :not(.core-dialog__icon) {
-    grid-column: 2;
-  }
-
-  // Icon trạng thái trong vòng tròn; trang trí — tiêu đề nói điều đã xảy ra. Vòng là `span` bọc ngoài `core-icon`:
-  // đặt kích thước vòng lên chính host `core-icon` thì thắng/thua `:host` của icon tuỳ thứ tự nạp style. Tone mặc định
-  // (và `question` của hộp xác nhận thường) là xanh dương — màu `info`.
-  .core-dialog__icon {
-    --core-icon-size: var(--core-size-icon-lg);
-
-    display: inline-flex;
-    grid-column: 1;
-    grid-row: 1;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    inline-size: tp.$icon-size;
-    block-size: tp.$icon-size;
-    border-radius: var(--core-radius-pill);
-    background: var(--core-color-bg-info-subtle);
-    color: var(--core-color-icon-info);
-  }
-
-  .core-dialog__icon[data-tone='success'] {
-    background: var(--core-color-bg-success-subtle);
-    color: var(--core-color-icon-success);
-  }
-
-  .core-dialog__icon[data-tone='warning'] {
-    background: var(--core-color-bg-warning-subtle);
-    color: var(--core-color-icon-warning);
-  }
-
-  .core-dialog__icon[data-tone='danger'] {
-    background: var(--core-color-bg-danger-subtle);
-    color: var(--core-color-icon-danger);
-  }
-
-  // Tiêu đề lấy phần bề rộng còn lại; nút ✕ (nếu có) dạt phải cùng hàng.
-  .core-dialog__titles {
-    flex: 1;
-  }
-
-  // "Xem chi tiết" (mẫu APG disclosure): thu gọn mặc định, chữ chọn và chép được.
-  .core-dialog__disclosure {
-    display: grid;
-    justify-items: start;
-    gap: var(--core-space-gap-xs);
-  }
-
-  .core-dialog__details-toggle {
-    margin-inline-start: calc(-1 * var(--core-space-inset-sm));
-  }
-
-  .core-dialog__details-chevron {
-    transition: transform var(--core-motion-duration-fast) var(--core-motion-ease-standard);
-  }
-
-  .core-dialog__details-chevron[data-expanded] {
-    transform: rotate(90deg);
-  }
-
-  .core-dialog__details {
-    justify-self: stretch;
-    max-block-size: calc(var(--core-size-row-md) * 6);
-    overflow: auto;
-    padding: var(--core-space-inset-sm) var(--core-space-inset-md);
-    border-radius: var(--core-radius-control);
-    background: tp.$details-bg;
-    color: var(--core-color-text-default);
-    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    user-select: text;
-  }
-
-  .core-dialog__details:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
-
-  @media (forced-colors: active) {
-    .core-dialog {
-      border: var(--core-border-width-default) solid CanvasText;
-    }
-
-    .core-dialog__details:focus-visible {
-      outline: var(--core-focus-ring-width) solid CanvasText;
-    }
   }
 }

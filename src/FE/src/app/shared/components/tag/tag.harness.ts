@@ -21,7 +21,7 @@ export class TagHarness extends ComponentHarness {
   }
 
   async getText(): Promise<string> {
-    return (await this.locatorFor('.core-tag__label')()).text();
+    return (await this.host()).text();
   }
 
   async getTone(): Promise<CoreTone> {
@@ -34,7 +34,7 @@ export class TagHarness extends ComponentHarness {
 }
 
 export interface BadgeHarnessFilters extends BaseHarnessFilters {
-  tone?: 'danger' | 'neutral' | 'brand';
+  tone?: 'danger' | 'neutral' | 'brand' | 'accent';
 }
 
 /** Harness của `core-badge`: số hiển thị, câu cho trình đọc màn hình, tông, chế độ chấm. */
@@ -61,8 +61,9 @@ export class BadgeHarness extends ComponentHarness {
     return label ? label.text() : '';
   }
 
-  async getTone(): Promise<'danger' | 'neutral' | 'brand'> {
-    return (await (await this.host()).getAttribute('data-tone')) as 'danger' | 'neutral' | 'brand';
+  async getTone(): Promise<'danger' | 'neutral' | 'brand' | 'accent'> {
+    return (await (await this.host()).getAttribute('data-tone')) as
+      'danger' | 'neutral' | 'brand' | 'accent';
   }
 
   async isDot(): Promise<boolean> {

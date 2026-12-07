@@ -4,11 +4,13 @@
 @use '../token' as tp;
 
 @layer core.components {
+  // F55, loại (a): `.core-tooltip-pane` là lớp `panelClass` của pane CDK dựng ngoài phần tử neo (`ComponentPortal` của
+  // `core-tooltip-panel`) — nằm ngoài cây DOM của phần tử chủ, nên không mở đầu bằng selector phần tử của component được.
   .core-tooltip-pane {
     pointer-events: auto;
   }
 
-  .core-tooltip {
+  core-tooltip-panel.core-tooltip {
     display: block;
     box-sizing: border-box;
     max-inline-size: tp.$max-width;
@@ -22,19 +24,19 @@
     animation: core-tooltip-in var(--core-motion-duration-fast) var(--core-motion-ease-standard);
   }
 
-  .core-tooltip-pane--above .core-tooltip {
+  core-tooltip-panel.core-tooltip:is(.core-tooltip-pane--above *) {
     margin-block-end: tp.$offset;
   }
 
-  .core-tooltip-pane--below .core-tooltip {
+  core-tooltip-panel.core-tooltip:is(.core-tooltip-pane--below *) {
     margin-block-start: tp.$offset;
   }
 
-  .core-tooltip-pane--end .core-tooltip {
+  core-tooltip-panel.core-tooltip:is(.core-tooltip-pane--end *) {
     margin-inline-start: tp.$offset;
   }
 
-  .core-tooltip-pane--start .core-tooltip {
+  core-tooltip-panel.core-tooltip:is(.core-tooltip-pane--start *) {
     margin-inline-end: tp.$offset;
   }
 
@@ -46,7 +48,7 @@
 
   // Chế độ màu cưỡng bức: viền hệ thống để panel không biến mất.
   @media (forced-colors: active) {
-    .core-tooltip {
+    core-tooltip-panel.core-tooltip {
       border: var(--core-border-width-default) solid CanvasText;
     }
   }

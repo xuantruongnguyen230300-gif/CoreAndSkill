@@ -296,7 +296,7 @@ public interface IUnitOfWork
 ([`../adr/0025-luu-du-lieu-module-mot-transaction.md`](../adr/0025-luu-du-lieu-module-mot-transaction.md)),
 qua **chung một** `DbConnection` scoped; mỗi `DbContext` đăng ký lại dưới kiểu `DbContext` để `UnitOfWork`
 nhận đủ — mã ở `CoreInfrastructureServiceCollectionExtensions.cs`, chuỗi `services.AddScoped<DbContext>(`. Cấu hình
-đủ: [`be-performance.md`](be-performance.md) §7.2. `DbContext` của module: 📐 chưa hỗ trợ, luật B22 ở [`../RULES-BE.md`](../RULES-BE.md).
+đủ: [`be-performance.md`](be-performance.md) §7.2. `DbContext` của module đăng ký qua `AddModuleDbContext` — ✅ đối chiếu 2026-11-21, neo ở [`be-performance.md`](be-performance.md) §7.2; luật B22 ở [`../RULES-BE.md`](../RULES-BE.md).
 
 `UnitOfWork` (`Core.Infrastructure/Persistence/`) nhận `DbConnection` + `IEnumerable<DbContext>`.
 `ExecuteInTransactionAsync` theo đúng thứ tự: bọc bằng `Database.CreateExecutionStrategy().ExecuteAsync`
@@ -610,14 +610,15 @@ luật R2 ([`../RULES.md`](../RULES.md) §5).
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`ly-do/be-cqrs-handler.md`](../wiki-core/be/ly-do/be-cqrs-handler.md) §7.1
 
-### 7.2 Ranh giới của luật R8 — tiếng Việt chỉ ở tám hình dạng cú pháp
+### 7.2 Ranh giới của luật R8 — tiếng Việt chỉ ở các hình dạng cú pháp có tên
 
 Luật R8 ([`../RULES.md`](../RULES.md) §5): BE không mang **câu hiển thị cho người dùng** — chỉ mã và tham số,
 câu do FE dựng; catalog §7.1 lại **bắt buộc** mang một câu tiếng Việt dự phòng. Máy không đọc được *"câu này
 có tới mắt người dùng không"*, nên luật được ép qua một đại diện đo được — người dùng chốt 2026-09-29, hình
-dạng 8 và hình dạng 3 mở rộng chốt 2026-09-30 ([`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)):
+dạng 8 và hình dạng 3 mở rộng chốt 2026-09-30, hình dạng 9 và tầm module chốt 2026-11-22
+([`../adr/nhat-ky-quyet-dinh.md`](../adr/nhat-ky-quyet-dinh.md)):
 
-> **Chuỗi tiếng Việt trong BE chỉ được đứng ở một trong tám hình dạng cú pháp dưới đây. Hình dạng không có
+> **Chuỗi tiếng Việt trong BE chỉ được đứng ở một trong các hình dạng cú pháp ở bảng dưới. Hình dạng không có
 > tên trong bảng — kể cả hình dạng chưa ai nghĩ tới — là vi phạm.**
 
 | # | Hình dạng | Chuỗi đứng đúng ở đâu | Vì sao không phải câu hiển thị |
@@ -630,6 +631,7 @@ dạng 8 và hình dạng 3 mở rộng chốt 2026-09-30 ([`../adr/nhat-ky-quye
 | 6 | Mô tả health check | Đối số `description` — vị trí đầu hay tên — của `HealthCheckResult.Healthy(`, `Degraded(`, `Unhealthy(`; đối số vị trí thứ hai của `new HealthCheckResult(` | Chỉ vào log; `/health/*` chỉ ghi trạng thái — [`../wiki-core/be/07-observability.md`](../wiki-core/be/07-observability.md) §8 |
 | 7 | Đầu ra của lệnh Core | Đối số của `Console.Write(`, `Console.WriteLine(` — kể cả qua `Console.Error`, `Console.Out`, bản `Async` — trong tệp dưới thư mục `CoreAndSkill.Core.Web/Commands/` | Người vận hành chạy `core …` đọc ([`be-architecture.md`](be-architecture.md) §3), không phải người dùng ứng dụng |
 | 8 | Thông điệp kiểm cấu hình | Đối số vị trí đầu, hay đối số tên `errorMessage:`, của `new ValidationResult(`; đối số của `ValidateOptionsResult.Fail(`; đối số cuối, hay đối số tên `failureMessage:`, của lời gọi `.Validate(` mà đối số đầu là lambda — dạng `OptionsBuilder<T>.Validate(điều kiện, thông điệp)`; biểu thức trả về — thân `=>` hay câu `return` — của phương thức `override` tên `FormatErrorMessage` | Người vận hành đọc khi app từ chối khởi động — điều kiện ngay dưới bảng |
+| 9 | Chữ của tệp xuất — **chỉ mã module** | Tệp dưới `src/BE/Modules/`; literal nằm trong thân một lớp `static` mà tên kết thúc bằng `Export` hay `ExportText` — lớp gần nhất bao literal —, ở một trong hai chỗ: **(a)** mọi vị trí, ở mọi độ sâu, bên trong danh sách đối số của biểu thức `new ExportColumn<…>(…)` viết tường minh — tiêu đề cột và hàm lấy giá trị; **(b)** biểu thức kết quả của một nhánh `switch` biểu thức (`mẫu => "…"`), không phải mẫu hay mệnh đề `when` | Chữ chỉ vào tệp xuất mà người dùng tải về — tiêu đề và giá trị tiếng Việt của tệp xuất module, người dùng chốt ([`../contracts/exports.md`](../contracts/exports.md) §1). Không lên dây JSON — điều kiện ngay dưới bảng |
 
 **Điều kiện của hình dạng 3.** `CoreExceptionHandler` không bao giờ đưa thông điệp của ngoại lệ vào phản hồi —
 mọi nhánh của nó ghi một mã catalog. Luật A15 canh nhánh 500; test của A15 cần thêm một khẳng định: thân phản
@@ -643,14 +645,24 @@ gắn lên một kiểu nhận từ request thì thông điệp vào `ModelState
 chuỗi `KHÔNG bao giờ đưa thông điệp`. Chỗ khác đọc `ModelState` hay `ValidationResult.ErrorMessage` rồi chép ra
 dây biến hình dạng 8 thành lỗ rò; lớp bắt là review.
 
-> ✅ **CÓ THẬT** (đối chiếu 2026-10-02): bộ dò `NoUserFacingVietnameseString_InBackend` đã chạy xanh trên source thật — `src/BE/Tests/CoreAndSkill.ArchTests/NoUserFacingVietnameseStringTests.cs`, chuỗi `NoUserFacingVietnameseString_InBackend`; bộ quét ở `src/BE/Tests/CoreAndSkill.ArchTests/Support/NoUserFacingVietnameseStringScanner.cs`, chuỗi `ClassifyNode`. Đó là cổng của luật R8 ([`../RULES-BE.md`](../RULES-BE.md) §5); mọi chuỗi tiếng Việt trong tầm quét hôm nay nằm trong tám hình dạng — chính test đó là bằng chứng, không liệt kê lại từng chỗ.
+**Điều kiện của hình dạng 9.** Hàm của lớp `…Export`, `…ExportText` chỉ được gọi từ bảng cột xuất — đối số của
+`new ExportColumn<…>(…)`. Gọi nó ở chỗ dựng DTO trả về API, hay ở thông điệp `Result`, biến hình dạng 9 thành lỗ
+rò: câu tiếng Việt lên dây mà bộ dò không thấy, vì literal vẫn đứng đúng chỗ. Lớp bắt là review. Core không dùng
+được hình dạng này: tệp xuất của Core ghi khoá kỹ thuật và mã ([`../wiki-core/be/16-i18n-va-ma-loi.md`](../wiki-core/be/16-i18n-va-ma-loi.md) §1).
+
+> ✅ **CÓ THẬT** (đối chiếu 2026-10-02): bộ dò `NoUserFacingVietnameseString_InBackend` đã chạy xanh trên source thật — `src/BE/Tests/CoreAndSkill.ArchTests/NoUserFacingVietnameseStringTests.cs`, chuỗi `NoUserFacingVietnameseString_InBackend`; bộ quét ở `src/BE/Tests/CoreAndSkill.ArchTests/Support/NoUserFacingVietnameseStringScanner.cs`, chuỗi `ClassifyNode`. Đó là cổng của luật R8 ([`../RULES-BE.md`](../RULES-BE.md) §5); mọi chuỗi tiếng Việt trong tầm quét ngày đó — Core và host — nằm trong hình dạng 1–8 — chính test đó là bằng chứng, không liệt kê lại từng chỗ.
 
 **Bộ dò `NoUserFacingVietnameseString_InBackend`** — ArchTest dưới `src/BE/Tests/CoreAndSkill.ArchTests/`:
 
 1. **Phân tích cú pháp, không grep** — vì sao: ly-do §7.2. Dựng cây cú pháp C# của từng tệp (Roslyn) rồi duyệt
    token literal.
-2. **Tầm:** `ProductSourceFiles.Core()` — năm project Core và host; thêm project module khi module đầu tiên có
-   mặt. Không loại thư mục nào, kể cả `Migrations/`.
+2. **Tầm:** năm project Core, host, và mọi tệp `.cs` sản phẩm dưới `src/BE/Modules/` — trừ thư mục test của module
+   `src/BE/Modules/<X>/Tests/` ([`../adr/0102-module-o-src-be-modules-test-canh-module.md`](../adr/0102-module-o-src-be-modules-test-canh-module.md)
+   quyết định 2). Không loại thư mục nào khác, kể cả `Migrations/`. `src/BE/Modules/` vắng hay rỗng là hợp lệ — repo Core.
+   ✅ **CÓ THẬT** (ArchTests xanh 2026-11-22): bộ dò quét cả module —
+   `src/BE/Tests/CoreAndSkill.ArchTests/NoUserFacingVietnameseStringTests.cs`, chuỗi
+   `private static IReadOnlyList<string> ScannedFiles() => ProductSourceFiles.CoreAndModules();` — và có hình dạng 9 —
+   `src/BE/Tests/CoreAndSkill.ArchTests/Support/NoUserFacingVietnameseStringScanner.cs`, chuỗi `ExportText = 9`.
 3. **Chuỗi tiếng Việt:** token literal chuỗi — thường, verbatim, raw, UTF-8 — và phần văn bản của chuỗi nội suy,
    mà sau khi chuẩn hoá NFC chứa ít nhất một chữ cái riêng của bảng chữ tiếng Việt: `đ`, `ă`,
    `â`, `ê`, `ô`, `ơ`, `ư`, hay một chữ mang dấu thanh — hoa lẫn thường. Chú thích không phải token, nên tự nằm ngoài.
@@ -662,15 +674,21 @@ dây biến hình dạng 8 thành lỗ rò; lớp bắt là review.
    chỗ của nó, phép nối `+`, dấu ngoặc, hai nhánh của `?:`, vế phải của `??` — tới nút đầu tiên không trong
    suốt; nút đó phải là đúng vị trí đối số của một hình dạng. Không khớp hình dạng nào thì đỏ.
 5. **Đóng mặc định.** Không danh sách miễn trừ theo tệp hay theo dòng. Thông báo đỏ nêu tệp, dòng, literal, và
-   hai lối ra: viết lại vào một trong tám hình dạng, hoặc xin người dùng thêm hình dạng — ghi nhật ký quyết định,
+   hai lối ra: viết lại vào một hình dạng có tên trong bảng, hoặc xin người dùng thêm hình dạng — ghi nhật ký quyết định,
    sửa bảng trên trước, bộ dò sau.
 6. **T6:** in số literal tiếng Việt đã xét và số khớp từng hình dạng; FAIL khi tổng về `0` hay hình dạng 1 về
-   `0` — bộ nhận chữ tiếng Việt hay bộ đọc catalog hỏng thì cổng xanh vì tập rỗng.
+   `0` — bộ nhận chữ tiếng Việt hay bộ đọc catalog hỏng thì cổng xanh vì tập rỗng. Thêm: in số tệp đã quét dưới
+   `src/BE/Modules/`; FAIL khi thư mục đó có tệp `.cs` sản phẩm mà số tệp đã quét về `0` — tầm mở rộng bị cắt mất
+   thì cổng xanh vì không đọc module.
 7. **Đối chứng (T1)** trên source dựng sẵn: `return Ok("Xin chào")` trong controller đỏ; `WithMessage("Bắt
    buộc")` đỏ; thân hàm phụ `Invalid(string d) => new($"… {d}")` đỏ còn `throw Invalid($"…")` xanh; `: base("…")`
    trong lớp kế thừa `Exception` xanh, trong lớp khác đỏ; `failures.Add("…")` đỏ còn
    `ValidateOptionsResult.Fail("…")` xanh; mỗi hình dạng một ca xanh; cùng một chuỗi viết ở dạng tổ hợp (NFD)
-   phải bị nhận ra như dạng dựng sẵn.
+   phải bị nhận ra như dạng dựng sẵn. Hình dạng 9, nguồn dựng sẵn đặt ở đường dẫn dưới `src/BE/Modules/`:
+   lớp `static class XExport` có `new ExportColumn<T>("k", "Tên lớp", t => t.Name ?? "Chưa có")` và nhánh
+   `c switch { "a" => "Đang học", _ => c }` xanh; cùng nguồn đặt dưới `src/BE/Core/` đỏ; cùng nhánh `switch` trong
+   `static class XLabels`, hay trong lớp `XExport` không `static`, đỏ; trong `XExport`, `const string N = "Chưa có"` và
+   `static string M() => "Không tìm thấy"` đỏ.
 
 **Điểm mù:** chuỗi tiếng Việt viết **không dấu** — code hôm nay có, ví dụ
 `src/BE/Core/CoreAndSkill.Core.Web/DependencyInjection/DatabaseSchemaStartupCheck.cs`, chuỗi

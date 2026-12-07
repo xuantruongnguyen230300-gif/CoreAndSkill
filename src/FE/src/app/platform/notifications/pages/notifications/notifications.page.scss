@@ -1,0 +1,26 @@
+// Trang thông báo (Design/Screens/78): một cột ở mọi khổ, cuộn theo nội dung; khe giữa các khối là token section.
+:host {
+  display: block;
+}
+
+.trang {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.trang__ds {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trang__ds > li + li {
+  border-block-start: 1px solid var(--core-color-border-subtle);
+}
+
+.trang__than--mo {
+  opacity: var(--core-opacity-busy);
+}

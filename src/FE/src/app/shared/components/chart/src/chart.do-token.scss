@@ -1,0 +1,132 @@
+// Design/Components/Chart.md mục *Token dùng* — phần tử dò của cầu nối token (chart-tokens.ts). ECharts không hiểu `var()`,
+// nên mỗi khoá `data-probe` gán MỘT token lên phần tử vô hình, mã đọc giá trị đã tính. Token tầng component đọc qua
+// partial (F73); token ngữ nghĩa đọc thẳng. Không phát gì ra màn hình.
+@use '../token' as tp;
+
+@layer core.components {
+  .core-chart__probe {
+    position: absolute;
+    inline-size: 0;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+    // Phần tử dò đổi `data-probe` rồi đọc đồng bộ: nếu có chuyển tiếp (`transition-property` mặc định `all`), giá trị đã tính
+    // là giá trị CŨ đang chạy. Khối giảm chuyển động F63 chỉ đặt `transition-duration: 0.01ms` nên chuyển tiếp vẫn xảy ra;
+    // `transition-property: none` thì không còn gì để chuyển, bất kể thời lượng. Áp cho mọi khoá dò (màu, độ dài, độ mờ).
+    transition: none;
+
+    &[data-probe='series-1'] {
+      color: var(--core-color-chart-1);
+    }
+    &[data-probe='series-2'] {
+      color: var(--core-color-chart-2);
+    }
+    &[data-probe='series-3'] {
+      color: var(--core-color-chart-3);
+    }
+    &[data-probe='series-4'] {
+      color: var(--core-color-chart-4);
+    }
+    &[data-probe='series-5'] {
+      color: var(--core-color-chart-5);
+    }
+    &[data-probe='series-6'] {
+      color: var(--core-color-chart-6);
+    }
+    &[data-probe='positive'] {
+      color: var(--core-color-text-success);
+    }
+    &[data-probe='warning'] {
+      color: var(--core-color-text-warning);
+    }
+    &[data-probe='negative'] {
+      color: var(--core-color-text-danger);
+    }
+    &[data-probe='info'] {
+      color: var(--core-color-text-info);
+    }
+    &[data-probe='neutral'] {
+      color: var(--core-color-text-subtle);
+    }
+    &[data-probe='axis-text'] {
+      color: tp.$axis-text;
+    }
+    &[data-probe='axis-line'] {
+      color: tp.$axis-line;
+    }
+    &[data-probe='grid-line'] {
+      color: tp.$grid-line;
+    }
+    &[data-probe='separator'] {
+      color: tp.$separator;
+    }
+    &[data-probe='highlight'] {
+      color: var(--core-color-bg-accent-subtle);
+    }
+    &[data-probe='tooltip-bg'] {
+      color: tp.$tooltip-bg;
+    }
+    &[data-probe='tooltip-text'] {
+      color: tp.$tooltip-text;
+    }
+    &[data-probe='tooltip-label'] {
+      color: tp.$tooltip-label;
+    }
+    &[data-probe='tooltip-shadow'] {
+      box-shadow: var(--core-elevation-pop);
+    }
+    &[data-probe='tooltip-radius'] {
+      inline-size: var(--core-radius-overlay);
+    }
+    &[data-probe='line-width'] {
+      inline-size: tp.$line-width;
+    }
+    &[data-probe='bar-radius'] {
+      inline-size: tp.$bar-radius;
+    }
+    &[data-probe='pad-sm'] {
+      inline-size: var(--core-space-inset-sm);
+    }
+    &[data-probe='pad-md'] {
+      inline-size: var(--core-space-inset-md);
+    }
+    // Tỉ lệ phần trăm không đọc được qua kích thước đã tính (phần tử dò rộng 0): đọc nguyên văn qua custom property.
+    &[data-probe='pie-inner'] {
+      --_raw: #{tp.$pie-inner-radius};
+    }
+    &[data-probe='pie-outer'] {
+      --_raw: #{tp.$pie-outer-radius};
+    }
+    &[data-probe='area-opacity'] {
+      opacity: tp.$area-opacity;
+    }
+
+    &[data-probe='caption'] {
+      font-family: var(--core-font-family-sans);
+      font-size: var(--core-typography-caption-size);
+      font-weight: var(--core-typography-caption-weight);
+    }
+
+    &[data-probe='label'] {
+      font-family: var(--core-font-family-sans);
+      font-size: var(--core-typography-label-md-size);
+      font-weight: var(--core-typography-label-md-weight);
+    }
+
+    // Chuyển động đọc nguyên văn qua custom property: khối đổi theme (`data-core-theme-switching`) ép `transition: none`
+    // lên mọi phần tử, nên `transition-duration` đã tính sẽ là 0 đúng lúc đổi theme; custom property không chịu ép đó.
+    &[data-probe='motion-enter'] {
+      --_raw: var(--core-motion-duration-chart-enter);
+    }
+    &[data-probe='motion-update'] {
+      --_raw: var(--core-motion-duration-chart-update);
+    }
+    &[data-probe='motion-stagger'] {
+      --_raw: var(--core-motion-stagger-chart);
+    }
+    &[data-probe='motion-ease'] {
+      --_raw: var(--core-motion-ease-chart-enter);
+    }
+  }
+}

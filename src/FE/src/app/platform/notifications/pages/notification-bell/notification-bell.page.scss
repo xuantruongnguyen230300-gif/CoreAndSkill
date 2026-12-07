@@ -1,0 +1,71 @@
+// Chuông thông báo ở khe cuối thanh đầu (Design/Screens/78). Cỡ nút bằng nút theme của nhóm tài khoản — đọc token của thanh đầu
+// qua partial của chính nó (luật F73). Panel là nội dung chiếu vào lớp nổi `core-popover`; khung, bóng, bo là của nó.
+@use '../../../../shared/components/app-shell/token' as tp;
+
+:host {
+  display: contents;
+}
+
+.chuong__nut {
+  position: relative;
+  flex: none;
+  inline-size: tp.$topbar-action-size;
+  block-size: tp.$topbar-action-size;
+}
+
+// Badge chồng góc trên bên phải, không làm đổi cỡ nút; số tối đa "99+" cùng bề rộng ô.
+.chuong__badge {
+  position: absolute;
+  inset-block-start: calc(var(--core-space-1) * -1);
+  inset-inline-end: calc(var(--core-space-1) * -1);
+  pointer-events: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  min-inline-size: 0;
+}
+
+.panel__dieu-khien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--core-space-gap-sm);
+}
+
+.panel__moi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--core-space-gap-sm);
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+// Thân panel cuộn khi dài, cao tối đa theo token kích thước dùng chung (Design/Screens/78, *Cần chốt* 4).
+.panel__than {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  max-block-size: var(--core-size-dialog-md);
+  overflow-y: auto;
+}
+
+.panel__than--mo {
+  opacity: var(--core-opacity-busy);
+}
+
+.panel__ds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

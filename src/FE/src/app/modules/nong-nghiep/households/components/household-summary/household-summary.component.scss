@@ -1,0 +1,11 @@
+// Avatar chữ cái đầu đứng cạnh các cặp nhãn–giá trị, xuống dòng khi hẹp, không cắt chữ.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--core-space-gap-lg);
+}
+
+.household-summary__link {
+  color: var(--core-color-text-link);
+}

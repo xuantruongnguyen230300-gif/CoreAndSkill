@@ -1,0 +1,160 @@
+@let s = store();
+@let isPlan = s.kind() === 'plan';
+<core-grid gap="lg" [formGroup]="s.form">
+  <core-radio-group
+    required
+    coreSpan="full"
+    orientation="horizontal"
+    id="po-form-kind"
+    formControlName="kind"
+    [label]="'nongNghiep.purchaseOrders.form.field.kindLabel' | translate"
+  >
+    <core-radio value="plan" [label]="'nongNghiep.purchaseOrders.form.kind.plan' | translate" />
+    <core-radio value="other" [label]="'nongNghiep.purchaseOrders.form.kind.other' | translate" />
+  </core-radio-group>
+
+  <core-form-field
+    readonly
+    [coreSpan]="half"
+    [label]="'nongNghiep.purchaseOrders.form.field.code' | translate"
+    [hint]="s.isEdit() ? undefined : ('nongNghiep.chung.chungTu.soPhieu.tuSinh' | translate)"
+  >
+    <input coreInput readonly tabindex="-1" id="po-form-code" [value]="s.editing()?.code ?? ''" />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.purchaseOrders.form.field.name' | translate"
+    [error]="s.errors().name"
+  >
+    <input
+      coreInput
+      autocomplete="off"
+      [attr.maxlength]="max.name"
+      id="po-form-name"
+      formControlName="name"
+    />
+  </core-form-field>
+
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.purchaseOrders.form.field.group' | translate"
+    [error]="s.errors().productionGroupId"
+  >
+    <core-combobox
+      [id]="ids.productionGroupId"
+      searchMode="local"
+      formControlName="productionGroupId"
+      [options]="s.groupOptions()"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.purchaseOrders.form.field.season' | translate"
+    [error]="s.errors().seasonId"
+    [hint]="
+      s.groupChosen() ? undefined : ('nongNghiep.purchaseOrders.form.hint.chooseGroup' | translate)
+    "
+  >
+    <core-combobox
+      [id]="ids.seasonId"
+      searchMode="local"
+      formControlName="seasonId"
+      [options]="s.seasonOptions()"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.purchaseOrders.form.field.household' | translate"
+    [error]="s.errors().householdId"
+    [hint]="
+      s.groupChosen() ? undefined : ('nongNghiep.purchaseOrders.form.hint.chooseGroup' | translate)
+    "
+  >
+    <core-combobox
+      [id]="ids.householdId"
+      searchMode="local"
+      formControlName="householdId"
+      [options]="s.householdOptions()"
+    />
+  </core-form-field>
+
+  @if (isPlan) {
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="'nongNghiep.purchaseOrders.form.field.plan' | translate"
+      [hint]="'nongNghiep.purchaseOrders.form.hint.plan' | translate"
+    >
+      <input coreInput readonly tabindex="-1" id="po-form-plan" [value]="s.planName() | coreText" />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.purchaseOrders.form.field.batch' | translate"
+      [error]="s.errors().procurementPeriodId"
+      [hint]="
+        s.seasonChosen()
+          ? undefined
+          : ('nongNghiep.purchaseOrders.form.hint.chooseSeason' | translate)
+      "
+    >
+      <core-combobox
+        [id]="ids.procurementPeriodId"
+        searchMode="local"
+        formControlName="procurementPeriodId"
+        [options]="s.periodOptions()"
+      />
+    </core-form-field>
+  }
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.purchaseOrders.form.field.harvestRound' | translate"
+    [error]="s.errors().harvestRound"
+    [hint]="
+      s.seasonChosen()
+        ? undefined
+        : ('nongNghiep.purchaseOrders.form.hint.chooseSeason' | translate)
+    "
+  >
+    <core-combobox
+      [id]="ids.harvestRound"
+      searchMode="local"
+      formControlName="harvestRound"
+      [options]="s.roundOptions()"
+    />
+  </core-form-field>
+  @if (!isPlan) {
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.purchaseOrders.form.field.plot' | translate"
+      [error]="s.errors().plotId"
+    >
+      <core-combobox
+        [id]="ids.plotId"
+        searchMode="local"
+        clearable
+        formControlName="plotId"
+        [options]="s.plotOptions()"
+      />
+    </core-form-field>
+  }
+  <core-form-field
+    coreSpan="full"
+    counter
+    [label]="'nongNghiep.purchaseOrders.form.field.note' | translate"
+    [error]="s.errors().note"
+  >
+    <textarea
+      coreInput
+      id="po-form-note"
+      rows="3"
+      [attr.maxlength]="max.note"
+      formControlName="note"
+    ></textarea>
+  </core-form-field>
+</core-grid>

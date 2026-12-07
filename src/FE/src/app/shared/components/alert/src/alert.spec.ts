@@ -7,7 +7,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CoreAlert, CoreAlertTone, CoreLiveRegion } from './alert';
 
 // Nhãn nút đóng đi qua khoá `chung.thongBao.dong` (luật F8).

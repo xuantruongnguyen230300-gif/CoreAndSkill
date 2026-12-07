@@ -1,0 +1,125 @@
+// Một dòng thông báo (Design/Screens/78). Chỉ token ngữ nghĩa; không giá trị cứng (luật F71).
+@use 'spacing' as s;
+
+:host {
+  display: block;
+}
+
+.dong__nut {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-xs);
+  inline-size: 100%;
+  padding: var(--core-space-inset-sm) var(--core-space-inset-md);
+  border: 0;
+  border-radius: var(--core-radius-md);
+  background: transparent;
+  color: var(--core-color-text-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .dong__nut:hover {
+    background: var(--core-color-bg-surface-raised-hover);
+  }
+}
+
+.dong__nut:focus-visible {
+  outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+  outline-offset: 0;
+}
+
+.dong__dau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--core-space-gap-sm);
+  row-gap: var(--core-space-gap-xs);
+  min-inline-size: 0;
+}
+
+.dong__cham {
+  flex: none;
+  align-self: center;
+  inline-size: var(--core-space-2);
+  block-size: var(--core-space-2);
+  border-radius: var(--core-radius-full);
+  background: var(--core-color-bg-accent);
+}
+
+.dong__tieu-de {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  color: var(--core-color-text-default);
+  font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host([data-unread]) .dong__tieu-de {
+  color: var(--core-color-text-strong);
+  font-weight: var(--core-typography-heading-xs-weight);
+}
+
+.dong__tieu-de--trang {
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dong__gio {
+  flex: none;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+// Nội dung là chữ thuần: giữ xuống dòng, không HTML.
+.dong__noi-dung {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dong__noi-dung--gon {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+// Vùng mở rộng của panel nằm dưới nút, thụt cùng đệm của nút.
+:host([data-variant='panel']) .dong__noi-dung--du {
+  padding: 0 var(--core-space-inset-md) var(--core-space-inset-sm);
+}
+
+:host([data-variant='page']) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  padding: var(--core-space-inset-lg);
+}
+
+:host([data-variant='page']) .dong__noi-dung--du {
+  color: var(--core-color-text-default);
+}
+
+.dong__hanh-dong {
+  display: flex;
+  justify-content: flex-start;
+}
+
+// Hẹp: tiêu đề và thời gian xuống hai dòng (Design/Screens/78, mục Responsive).
+@include s.duoi-man-hinh(s.$bp-sm) {
+  .dong__tieu-de {
+    flex-basis: 100%;
+  }
+}

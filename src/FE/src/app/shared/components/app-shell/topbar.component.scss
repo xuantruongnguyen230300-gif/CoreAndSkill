@@ -1,10 +1,14 @@
-// Design/Components/AppShell.md §Kích thước — thanh đầu: cao cố định `--core-layout-header-height`, đệm ngang và khe
-// theo token tầng component, tách khỏi vùng nội dung bằng vạch hairline (không bóng).
+// Design/Components/AppShell.md §Kích thước, mục *Thẻ thanh đầu* — thanh đầu cao cố định `--core-layout-header-height`: khe
+// trên rồi thẻ, đáy thẻ là đáy thanh. Bộ Pastel (ADR-0170): nền thanh trong suốt, vạch dưới trong suốt, không bóng; phần đầu
+// (nút ☰, thương hiệu) rộng đúng cột thanh bên và nằm trên nền cột tối do khung vẽ (`app-shell.component.scss`), căn theo
+// dải của thẻ nên cùng đường tâm với tiêu đề. Thẻ (ADR-0172) là phần bên phải cột: nền, bo, bóng như khung `DataGrid`,
+// hai mép ngang thẳng hai mép khung lưới. Dưới 600px (hay ngoài khung) thẻ là cả hàng — phủ trọn bề ngang, chứa cả ☰ và
+// thương hiệu. Hàng chính của đầu trang do `core-page-header` vẽ (style ở đó); ở đây chỉ chỗ chứa nó.
 @use './token' as tp;
 
 @layer core.components {
   :host {
-    display: block;
+    display: flow-root;
     box-sizing: border-box;
     min-inline-size: 0;
     block-size: tp.$topbar-height;
@@ -12,15 +16,61 @@
     background: tp.$topbar-bg;
   }
 
+  // Khe trên là đệm của hàng: phần đầu và thẻ cùng chiếm phần còn lại, nên cùng một đường tâm. Hàng cao thêm bề dày vạch dưới
+  // (trong suốt) để đáy thẻ là đáy thanh đầu, không lệch một vạch.
   .core-topbar__bar {
     display: flex;
-    align-items: center;
-    gap: tp.$topbar-gap;
-    block-size: 100%;
-    padding-inline: tp.$topbar-padding-inline-start tp.$topbar-padding-inline-end;
+    align-items: stretch;
+    box-sizing: border-box;
+    block-size: calc(100% + var(--core-border-width-default));
+    padding-block-start: tp.$topbar-card-offset-block-start;
   }
 
-  .core-topbar__menu {
+  // Phần đầu: đệm đầu của thanh nằm ở đây để cột tối ôm trọn nút ☰ và thương hiệu; căn giữa theo dải của thẻ.
+  .core-topbar__cot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: tp.$topbar-gap;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding-inline-start: tp.$topbar-padding-inline-start;
+  }
+
+  // Có cột: rộng đúng cột thanh bên.
+  :host([data-cot]) .core-topbar__cot {
+    inline-size: tp.$sidenav-width;
+    padding-inline-end: tp.$topbar-padding-inline-end;
+    // Nút ☰ và vòng focus theo màu cột tối, không theo nền trang. Chữ thương hiệu do `core-brand` tự đọc (`data-tren-cot`).
+    // Khai ở đây để nút `coreIconButton` và liên kết thương hiệu thừa kế — không đụng style của chúng.
+    --core-button-ghost-text: #{tp.$topbar-toggle-text};
+    --core-button-ghost-bg-hover: #{tp.$topbar-toggle-bg-hover};
+    --core-focus-ring-color: #{tp.$sidenav-focus-ring};
+  }
+
+  // Dải icon (cột 56px): nút ☰ nhỏ lại và ô logo thu nhỏ (`brand.component.scss`), cả hai nằm gọn trong cột, không vắt mép
+  // (người dùng chốt 2026-11-23, AppShell.md `Cần chốt` 10). Đệm ngang của liên kết thương hiệu do khung của sản phẩm bỏ ở dải icon.
+  :host([data-cot][data-rail]) .core-topbar__cot {
+    inline-size: tp.$sidenav-width-collapsed;
+    gap: tp.$topbar-rail-gap;
+    padding-inline: tp.$topbar-rail-padding-inline;
+  }
+
+  :host([data-cot][data-rail]) .core-topbar__menu[coreIconButton] {
+    inline-size: tp.$topbar-rail-action-size;
+    block-size: tp.$topbar-rail-action-size;
+  }
+
+  // Nút ☰ trên cột tối: nút ghost đổi chữ sang `--core-color-text-default` khi rê (tối trên tối), nên giữ chữ cột.
+  @media (hover: hover) {
+    :host([data-cot]) .core-topbar__menu[coreIconButton]:hover {
+      color: tp.$topbar-toggle-text;
+    }
+  }
+
+  // Nút menu là `button[coreIconButton]`: `[coreIconButton]` thêm một bậc để `inline-size` vượt luật `[data-icon-only]`
+  // của `button.scss` (0,2,1), không hoà theo thứ tự nạp style.
+  .core-topbar__menu[coreIconButton] {
     flex: none;
     inline-size: tp.$topbar-action-size;
     block-size: tp.$topbar-action-size;
@@ -31,6 +81,52 @@
     flex: 0 1 auto;
     align-items: center;
     min-inline-size: 0;
+  }
+
+  // Thẻ (từ 600px): phần còn lại bên phải cột. Khe hai mép ngang bằng đệm ngang của vùng nội dung. Hàng chính của đầu trang
+  // (chèn sau chú thích neo) lấy chỗ trống; vùng cuối giữ đúng bề rộng nội dung.
+  .core-topbar__the {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: tp.$topbar-gap;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin-inline: tp.$topbar-card-offset-inline;
+    padding-inline: tp.$topbar-card-padding-inline-start tp.$topbar-card-padding-inline-end;
+    border-radius: tp.$topbar-card-radius;
+    background-color: tp.$topbar-card-bg;
+    box-shadow: tp.$topbar-card-shadow;
+  }
+
+  // Dưới 600px hay ngoài khung (người dùng chốt 2026-11-23): thẻ phủ trọn bề ngang — khe trên, khe hai mép như khổ rộng —
+  // chứa cả ☰, thương hiệu, nút giao diện, tài khoản; đầu trang vẽ tại chỗ nên chỗ neo trống. Thẻ là hàng, phần trong nó
+  // trong suốt.
+  :host(:not([data-cot])) .core-topbar__bar {
+    align-items: center;
+    gap: tp.$topbar-gap;
+    margin-block-start: tp.$topbar-card-offset-block-start;
+    margin-inline: tp.$topbar-card-offset-inline;
+    padding: 0 tp.$topbar-card-padding-inline-end 0 tp.$topbar-card-padding-inline-start;
+    block-size: calc(
+      100% - #{tp.$topbar-card-offset-block-start} + var(--core-border-width-default)
+    );
+    border-radius: tp.$topbar-card-radius;
+    background-color: tp.$topbar-card-bg;
+    box-shadow: tp.$topbar-card-shadow;
+  }
+
+  :host(:not([data-cot])) .core-topbar__cot {
+    padding-inline-start: 0;
+  }
+
+  :host(:not([data-cot])) .core-topbar__the {
+    flex: 1 1 0;
+    margin-inline: 0;
+    padding-inline: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
   }
 
   // Vùng giữa co trước khi hết chỗ; rỗng thì ẩn (AppShell.md §Responsive, thanh đầu khi hẹp).

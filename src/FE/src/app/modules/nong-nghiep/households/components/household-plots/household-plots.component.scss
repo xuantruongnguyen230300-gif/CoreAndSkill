@@ -1,0 +1,10 @@
+// Tên vườn là nút mở hộp xem, vẽ như liên kết: màu link của DESIGN.md, không nền, không viền.
+.household-plots__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--core-color-text-link);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}

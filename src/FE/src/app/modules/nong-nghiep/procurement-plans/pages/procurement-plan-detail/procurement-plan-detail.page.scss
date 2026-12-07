@@ -1,0 +1,7 @@
+// Trang đọc cuộn theo nội dung của `main` (không phải màn danh sách lấp chiều cao): khe giữa các khối là
+// `--core-space-section-sm` (spec màn 66, mục *Trang xem*).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}

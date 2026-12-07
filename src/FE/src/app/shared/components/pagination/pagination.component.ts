@@ -83,6 +83,8 @@ export class CorePagination {
 
   protected readonly count = computed(() => corePageCount(this.totalCount(), this.pageSize()));
   /** Trang để vẽ — kẹp trong 1…số trang; không ghi ngược vào `page` (lùi trang là việc của store). */
+  /** Số chữ số của tổng số trang: mọi nút số trang cùng một bề rộng theo nó — đổi trang không làm thanh xô. */
+  protected readonly digits = computed(() => String(this.count()).length);
   protected readonly current = computed(() => Math.min(Math.max(1, this.page()), this.count()));
   protected readonly locked = computed(() => this.busy() || this.disabled());
   protected readonly empty = computed(() => !(this.totalCount() > 0));

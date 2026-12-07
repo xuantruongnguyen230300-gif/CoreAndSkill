@@ -1,0 +1,140 @@
+{
+  "version": "2026-11-28",
+  "items": [
+    {
+      "key": "crop-species.00556",
+      "code": "00556",
+      "name": "Thuốc dòi",
+      "scientificName": "Pouzolzia zeylanica (L.) Benn.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00563",
+      "code": "00563",
+      "name": "Húng cây",
+      "scientificName": "Mentha arvensis",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00465",
+      "code": "00465",
+      "name": "Cải thìa (Cải chíp)",
+      "scientificName": "Brassica rapa subsp. chinensis (L.) Hanelt",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00221",
+      "code": "00221",
+      "name": "Tía tô",
+      "scientificName": "Perilla frutescens (L.) Britton",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00212",
+      "code": "00212",
+      "name": "Rau ngót",
+      "scientificName": "Sauropus androgynus (L.) Merr.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00072",
+      "code": "00072",
+      "name": "Rau muống",
+      "scientificName": "Ipomoea aquatica Forssk.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00052",
+      "code": "00052",
+      "name": "Khoai lang",
+      "scientificName": "Ipomoea batatas (L.) Lam.",
+      "cropGroupKey": "crop-group.tt01.04",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00071",
+      "code": "00071",
+      "name": "Rau dền",
+      "scientificName": "Amaranthus L.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00210",
+      "code": "00210",
+      "name": "Rau diếp cá",
+      "scientificName": "Houttuynia cordata Thunb.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00046",
+      "code": "00046",
+      "name": "Mồng tơi",
+      "scientificName": "Basella alba L.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00044",
+      "code": "00044",
+      "name": "Húng quế",
+      "scientificName": "Ocimum basilicum L.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00184",
+      "code": "00184",
+      "name": "Húng lủi",
+      "scientificName": "Mentha aquatica L.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00109",
+      "code": "00109",
+      "name": "Cải bẹ",
+      "scientificName": "Brassica juncea (L.) Czern.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00042",
+      "code": "00042",
+      "name": "Hành",
+      "scientificName": "Allium cepa L.",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    },
+    {
+      "key": "crop-species.00111",
+      "code": "00111",
+      "name": "Cải ngọt",
+      "scientificName": "Brassica rapa L. subsp. chinensis (L.) Hanelt",
+      "cropGroupKey": "crop-group.tt01.02",
+      "yieldUnit": "tan",
+      "baseUnit": "ha"
+    }
+  ]
+}

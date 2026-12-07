@@ -1,0 +1,211 @@
+<core-page-header
+  [title]="'trungTam.enrollments.title' | translate"
+  [description]="'trungTam.enrollments.description' | translate"
+/>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không chế độ xem (K1). -->
+<core-data-grid
+  [label]="'trungTam.enrollments.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortBy() === null ? true : list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="filter.removableChips().length > 0 ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="studentName" [coreDataGridCellOf]="list.rows()" let-e
+    ><core-avatar [name]="e.studentName" /><span class="enrollment-list__name">{{
+      e.studentName
+    }}</span></ng-template
+  >
+  <ng-template coreDataGridCell="className" [coreDataGridCellOf]="list.rows()" let-e>{{
+    e.className
+  }}</ng-template>
+  <ng-template coreDataGridCell="startDate" [coreDataGridCellOf]="list.rows()" let-e>{{
+    e.startDate | coreDate
+  }}</ng-template>
+  <ng-template coreDataGridCell="endDate" [coreDataGridCellOf]="list.rows()" let-e>{{
+    e.endDate | coreDate
+  }}</ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-e>
+    <app-enrollment-status-tag [status]="e.status" />
+  </ng-template>
+  <ng-template coreDataGridCell="note" [coreDataGridCellOf]="list.rows()" let-e>{{
+    e.note | coreText
+  }}</ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2): hai nút chỉ-icon ghost, mỗi nút một khoá — thiếu khoá thì không vẽ nút đó. -->
+<ng-template #tplRowActions let-e>
+  @if (canUpdate()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="
+        'trungTam.enrollments.row.editLabel'
+          | translate: { student: e.studentName, class: e.className }
+      "
+      [coreTooltip]="'trungTam.enrollments.action.edit' | translate"
+      (click)="openEdit(e)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  @if (canDelete()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="
+        'trungTam.enrollments.row.deleteLabel'
+          | translate: { student: e.studentName, class: e.className }
+      "
+      [coreTooltip]="'trungTam.enrollments.action.delete' | translate"
+      (click)="askDelete(e)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'trungTam.enrollments.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="filter.open()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-enrollment-filter-panel
+      [classId]="filter.filters.draft().classId"
+      [classOptions]="filter.classOptions()"
+      [classesLoading]="filter.classesLoading()"
+      [studentId]="filter.filters.draft().studentId"
+      [studentOptions]="filter.students.options()"
+      [studentLoading]="filter.students.loading()"
+      [studentError]="filter.students.error()"
+      [canSearchStudents]="filter.canSearchStudents()"
+      (classChange)="filter.chooseClass($event)"
+      (studentChange)="filter.chooseStudent($event)"
+      (studentQuery)="filter.students.search($event)"
+      (studentRetry)="filter.students.retry()"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". Không chip đơn vị. -->
+<ng-template #tplChips>
+  <core-filter-chips
+    [chips]="filter.removableChips()"
+    (remove)="filter.removeChip($event)"
+    (clearAll)="filter.clearAll()"
+  />
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'trungTam.enrollments.empty.title' | translate"
+      [description]="'trungTam.enrollments.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openCreate()">
+          {{ 'trungTam.enrollments.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'trungTam.enrollments.noResults.title' | translate"
+      [description]="'trungTam.enrollments.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'trungTam.enrollments.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'trungTam.enrollments.error.loadFailed' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<!-- Hộp Ghi danh / Sửa (K3): store giữ trạng thái, hộp nhận giá trị. -->
+<app-enrollment-form-dialog
+  [open]="form.open()"
+  [title]="form.titleKey() | translate"
+  [form]="form.form"
+  [editing]="form.editing() !== null"
+  [errors]="form.errors()"
+  [error]="form.error()"
+  [saving]="form.saving()"
+  [stale]="form.stale()"
+  [failedSubmits]="form.failedSubmits()"
+  [confirmDiscard]="form.confirmDiscard()"
+  [startDate]="form.startDate()"
+  [studentOptions]="form.students.options()"
+  [studentLoading]="form.students.loading()"
+  [studentError]="form.students.error()"
+  [classOptions]="form.classOptions()"
+  [classesLoading]="form.classesLoading()"
+  (submitted)="form.save()"
+  (cancelled)="form.cancel()"
+  (closed)="form.close()"
+  (dismissAttempted)="form.onDismissAttempted()"
+  (discardConfirmed)="form.discard()"
+  (discardCancelled)="form.keepEditing()"
+  (studentQuery)="form.students.search($event)"
+  (studentRetry)="form.students.retry()"
+/>
+
+<core-dialog-confirm
+  [open]="deleting() !== null"
+  severity="danger"
+  [title]="
+    'trungTam.enrollments.delete.confirmTitle'
+      | translate: { student: deleting()?.studentName ?? '', class: deleting()?.className ?? '' }
+  "
+  [message]="'trungTam.enrollments.delete.confirmMessage' | translate"
+  [confirmLabel]="'trungTam.enrollments.action.delete' | translate"
+  [loading]="deleteBusy()"
+  [error]="deleteError()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

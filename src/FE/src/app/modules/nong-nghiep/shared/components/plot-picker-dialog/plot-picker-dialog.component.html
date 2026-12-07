@@ -1,0 +1,105 @@
+@let s = store();
+<core-dialog
+  [open]="s.open()"
+  size="lg"
+  [title]="'nongNghiep.chung.chonVuon.tieuDe' | translate"
+  (closed)="s.close()"
+>
+  <div class="plot-picker__filters">
+    <core-segmented
+      [label]="'nongNghiep.chung.chonVuon.nhom' | translate"
+      showLabel
+      [options]="modeOptions()"
+      [value]="s.mode()"
+      (valueChange)="onMode($event)"
+    />
+  </div>
+
+  @if (s.loadFailed()) {
+    <core-empty-state variant="error" [title]="'nongNghiep.chung.chonVuon.loiTai' | translate">
+      <button coreEmptyActions coreButton type="button" (click)="s.reload()">
+        {{ 'chung.thuLai' | translate }}
+      </button>
+    </core-empty-state>
+  } @else if (s.groupEmpty()) {
+    <core-empty-state variant="first-use" [title]="'nongNghiep.chung.chonVuon.trong' | translate" />
+  } @else if (s.mode() === 'selectable') {
+    <core-value-help
+      multiple
+      searchMode="server"
+      [debounce]="250"
+      [items]="s.items()"
+      [total]="s.total()"
+      [loading]="s.loading()"
+      [columns]="columns()"
+      [itemKey]="itemKey"
+      [itemLabel]="itemLabel"
+      [caption]="'nongNghiep.chung.chonVuon.baoCaoChon' | translate"
+      [texts]="valueHelpTexts()"
+      [query]="s.search()"
+      (queryChange)="s.setSearch($event)"
+      [values]="s.selectedKeys()"
+      (valuesChange)="s.setSelected($event)"
+    />
+  } @else {
+    <!-- Vườn không chọn được: bảng chỉ đọc, không ô đánh dấu (ValueHelp không có mục xám, spec màn 52 C7). -->
+    <core-table-scroll
+      class="plot-picker__scroll"
+      [label]="'nongNghiep.chung.chonVuon.baoCaoKhongChon' | translate"
+    >
+      <table
+        coreTable
+        stickyHeader
+        [attr.aria-label]="'nongNghiep.chung.chonVuon.baoCaoKhongChon' | translate"
+        [loading]="s.loading()"
+      >
+        <thead>
+          <tr>
+            @for (c of columns(); track c.id) {
+              <th scope="col" [class.core-table__num]="c.numeric">{{ c.header }}</th>
+            }
+            <th scope="col">{{ 'nongNghiep.chung.chonVuon.cotMuaVu' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of s.items(); track p.plotId) {
+            <tr>
+              <th scope="row">{{ p.plotName }}</th>
+              <td>{{ p.householdName }}</td>
+              <td>{{ address(p) || '—' }}</td>
+              <td class="core-table__num">{{ p.areaHa }}</td>
+              <td>{{ holder(p) || '—' }}</td>
+            </tr>
+          } @empty {
+            @if (!s.loading()) {
+              <tr>
+                <td [attr.colspan]="columns().length + 1">
+                  {{ 'nongNghiep.chung.khongCoDuLieu' | translate }}
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </core-table-scroll>
+  }
+
+  <p id="plot-picker-selected" class="sr-only" role="status">
+    {{ 'nongNghiep.chung.chonVuon.daChon' | translate: { count: s.selectedCount() } }}
+  </p>
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="s.close()">
+      {{ 'chung.huy' | translate }}
+    </button>
+    <button
+      coreButton
+      variant="primary"
+      type="button"
+      aria-describedby="plot-picker-selected"
+      [disabled]="!s.canSubmit()"
+      (click)="s.submit()"
+    >
+      {{ 'nongNghiep.chung.chonVuon.chon' | translate }}
+    </button>
+  </ng-container>
+</core-dialog>

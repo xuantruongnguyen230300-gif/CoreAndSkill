@@ -1,0 +1,18 @@
+// Trang chi tiết kế hoạch: một cột, khe giữa các khối là token section (spec màn 76). Chỉ token ngữ nghĩa (luật F71).
+.control-plan-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.control-plan-detail__title {
+  margin: 0;
+  color: var(--core-color-text-strong);
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.control-plan-detail__hint {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}

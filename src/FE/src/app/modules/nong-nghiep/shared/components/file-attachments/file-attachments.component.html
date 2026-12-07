@@ -1,0 +1,53 @@
+<core-form-field
+  #truong
+  [label]="label()"
+  [required]="required()"
+  [hint]="hint().key | translate: hint().params"
+  [error]="errorText()"
+>
+  <!-- Ô thật của trình duyệt: ẩn về hình, KHÔNG display:none, ngoài thứ tự Tab. Điểm dừng là nút "Chọn tệp…". -->
+  <input
+    #picker
+    class="core-visually-hidden"
+    type="file"
+    multiple
+    tabindex="-1"
+    [accept]="accept()"
+    (change)="onPick($event)"
+  />
+  <button
+    coreButton
+    type="button"
+    data-role="choose-files"
+    [disabled]="disabled()"
+    [id]="truong.controlId()"
+    [attr.aria-describedby]="truong.describedIds().join(' ') || null"
+    (click)="choose()"
+  >
+    {{ 'nongNghiep.chung.tep.chon' | translate }}
+  </button>
+</core-form-field>
+@if (files().length > 0) {
+  <ul class="file-attachments__list" [attr.aria-label]="label()">
+    @for (f of files(); track f.key) {
+      <li class="file-attachments__item" data-role="attached-file">
+        <core-icon name="document" />
+        <span class="file-attachments__name">{{ f.name }}</span>
+        <span class="file-attachments__size">{{ f.size | coreFileSize }}</span>
+        <button
+          coreIconButton
+          variant="ghost"
+          size="sm"
+          type="button"
+          data-role="remove-file"
+          [disabled]="disabled()"
+          [attr.aria-label]="'nongNghiep.chung.tep.go' | translate: { tenTep: f.name }"
+          [coreTooltip]="'nongNghiep.chung.tep.go' | translate: { tenTep: f.name }"
+          (click)="remove(f.key)"
+        >
+          <core-icon name="delete" />
+        </button>
+      </li>
+    }
+  </ul>
+}

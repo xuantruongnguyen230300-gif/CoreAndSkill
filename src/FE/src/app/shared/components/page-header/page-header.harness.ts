@@ -53,9 +53,13 @@ export class BreadcrumbHarness extends ComponentHarness {
   }
 }
 
-/** Harness của `core-page-header` (Design/Components/PageHeader.md mục *Harness*). */
+/**
+ * Harness của hàng chính của `core-page-header` (Design/Components/PageHeader.md mục *Harness*, ADR-0172 quyết định 7):
+ * gắn vào gốc hàng chính — có mặt ở cả hai chỗ nó có thể nằm (tại chỗ, hay ở thẻ của thanh đầu). Đường dẫn không nằm trong
+ * hàng chính: ca cần nó tìm thẳng `BreadcrumbHarness`.
+ */
 export class PageHeaderHarness extends ComponentHarness {
-  static hostSelector = 'core-page-header';
+  static hostSelector = '.core-page-header__row';
 
   static with(options: PageHeaderHarnessFilters = {}): HarnessPredicate<PageHeaderHarness> {
     return new HarnessPredicate(PageHeaderHarness, options).addOption(
@@ -86,11 +90,6 @@ export class PageHeaderHarness extends ComponentHarness {
 
   async isLoading(): Promise<boolean> {
     return (await (await this.titleEl()).getAttribute('aria-busy')) === 'true';
-  }
-
-  /** Đường dẫn bên trong; `null` khi trang không có. */
-  async getBreadcrumb(): Promise<BreadcrumbHarness | null> {
-    return this.locatorForOptional(BreadcrumbHarness)();
   }
 
   /** Đưa focus lên tiêu đề (ca dùng khi ứng dụng thay cả màn mà không đổi tuyến). */

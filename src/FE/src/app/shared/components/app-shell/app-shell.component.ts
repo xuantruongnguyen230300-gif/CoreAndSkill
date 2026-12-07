@@ -37,8 +37,10 @@ let soKhung = 0;
   host: {
     class: 'core-app-shell',
     '[attr.data-mobile]': 'state.mobile() || null',
+    '[attr.data-rail]': 'state.rail() || null',
     '[attr.data-scroll]': 'scroll()',
     '(keydown.escape)': 'dongPhu()',
+    '(animationend)': 'khiChuyenXong($event)',
   },
 })
 export class CoreAppShell {
@@ -105,8 +107,25 @@ export class CoreAppShell {
     if (this.dangPhu()) this.state.close();
   }
 
+  /**
+   * Hết hoạt cảnh mờ vào của cây dải mới (do người dùng bấm ☰) thì gỡ cờ — hoạt cảnh chỉ thuộc lần bấm đó. Tên keyframe có thể
+   * mang tiền tố đóng gói của Angular, nên so phần đuôi.
+   */
+  protected khiChuyenXong(event: AnimationEvent): void {
+    if (event.animationName.endsWith('core-sidenav-vao')) this.state.doiDai.set(false);
+  }
+
   protected focusMain(event: Event): void {
     event.preventDefault();
+    this.focusMainContent();
+  }
+
+  /**
+   * Đặt focus vào vùng nội dung chính `<main>` (`tabindex="-1"`, không vòng focus khi chuột) — cùng đường với liên kết
+   * "Bỏ qua tới nội dung chính". Nơi dùng gọi khi phần tử đang giữ focus biến mất sau một hành động của khung (Screens/00
+   * *Cần chốt* 12: thoát khỏi đơn vị làm việc), để focus không rơi về `<body>`.
+   */
+  focusMainContent(): void {
     this.host.querySelector<HTMLElement>(`#${this.mainId}`)?.focus();
   }
 
@@ -115,6 +134,8 @@ export class CoreAppShell {
     if (typeof matchMedia !== 'function') return;
     const truyVan = matchMedia(TRUY_VAN_DUOI_BP_SM);
     const ap = (hep: boolean): void => {
+      // Đổi khổ qua 600px: dải đổi chế độ tức thì, không hoạt cảnh bề rộng.
+      this.state.doiDai.set(false);
       this.state.mobile.set(hep);
       if (!hep) this.state.close();
     };
@@ -133,6 +154,8 @@ export class CoreAppShell {
     const truyVan = matchMedia(TRUY_VAN_DUOI_BP_NAV);
     const ap = (hep: boolean): void => {
       if (hep === this.state.autoNarrow()) return;
+      // Tự thu hẹp (hay rộng trở lại) vì khung đổi cỡ: tức thì (người dùng chốt 2026-11-26) — chỉ lần bấm ☰ mới có hoạt cảnh.
+      this.state.doiDai.set(false);
       this.state.autoNarrow.set(hep);
       this.state.tamRail.set(null);
     };

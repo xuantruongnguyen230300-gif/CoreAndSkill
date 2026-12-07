@@ -1,11 +1,55 @@
 /* TỆP SINH — KHÔNG SỬA TAY · sinh bởi scripts/sinh-token.mjs từ docs/Design/DESIGN.md · sửa bảng §12 rồi chạy lại */
-/* Giảm chuyển động theo hệ điều hành (DESIGN.md §7): bậc thời lượng về 0, riêng bậc có token `-duration-reduced` chậm
-   lại. Khối toàn cục ở styles.scss (chuỗi data-core-loop) đưa chuyển động CSS khác về gần 0. */
+/* Giảm chuyển động theo hệ điều hành (DESIGN.md §7, §12.1; ADR-0173 quyết định 6): thời lượng về 0, riêng bậc có token
+   `-duration-reduced` về đó (mờ 100 ms; chỉ báo bận chậm lại); bước lần lượt về 0, độ phóng về 1, khoảng trượt về 0,
+   đường cong nảy về đường cong chuẩn. Khối toàn cục ở styles.scss (luật F63) đưa chuyển động CSS khác về gần 0. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --core-motion-duration-fast: var(--core-duration-0);
     --core-motion-duration-normal: var(--core-duration-0);
     --core-motion-duration-loop: var(--core-duration-1200);
     --core-motion-duration-pulse: var(--core-duration-0);
+    --core-motion-duration-anchored-enter: var(--core-duration-100);
+    --core-motion-duration-anchored-exit: var(--core-duration-100);
+    --core-motion-duration-dialog-enter: var(--core-duration-100);
+    --core-motion-duration-dialog-exit: var(--core-duration-100);
+    --core-motion-duration-backdrop-enter: var(--core-duration-100);
+    --core-motion-duration-backdrop-exit: var(--core-duration-100);
+    --core-motion-duration-toast-enter: var(--core-duration-100);
+    --core-motion-duration-toast-exit: var(--core-duration-100);
+    --core-motion-duration-toast-shift: var(--core-duration-0);
+    --core-motion-duration-button-hover: var(--core-duration-0);
+    --core-motion-duration-card-hover: var(--core-duration-0);
+    --core-motion-duration-item-hover: var(--core-duration-0);
+    --core-motion-duration-thumb: var(--core-duration-0);
+    --core-motion-duration-expand: var(--core-duration-0);
+    --core-motion-duration-expand-content: var(--core-duration-0);
+    --core-motion-duration-row-enter: var(--core-duration-100);
+    --core-motion-duration-page-enter: var(--core-duration-100);
+    --core-motion-duration-sidebar: var(--core-duration-0);
+    --core-motion-duration-skeleton-crossfade: var(--core-duration-100);
+    --core-motion-duration-chart-enter: var(--core-duration-100);
+    --core-motion-duration-chart-update: var(--core-duration-0);
+    --core-motion-stagger-row: var(--core-duration-0);
+    --core-motion-stagger-page-block: var(--core-duration-0);
+    --core-motion-stagger-chart: var(--core-duration-0);
+    --core-motion-scale-pressed: var(--core-scale-100);
+    --core-motion-scale-anchored-enter: var(--core-scale-100);
+    --core-motion-scale-anchored-exit: var(--core-scale-100);
+    --core-motion-scale-dialog-enter: var(--core-scale-100);
+    --core-motion-scale-dialog-exit: var(--core-scale-100);
+    --core-motion-distance-anchored-enter: var(--core-space-0);
+    --core-motion-distance-dialog-enter: var(--core-space-0);
+    --core-motion-distance-toast: var(--core-space-0);
+    --core-motion-distance-button-hover: var(--core-space-0);
+    --core-motion-distance-card-hover: var(--core-space-0);
+    --core-motion-distance-expand-content: var(--core-space-0);
+    --core-motion-distance-row-enter: var(--core-space-0);
+    --core-motion-distance-page-enter: var(--core-space-0);
+    --core-motion-ease-anchored-enter: var(--core-motion-ease-standard);
+    --core-motion-ease-dialog-enter: var(--core-motion-ease-standard);
+    --core-motion-ease-toast-enter: var(--core-motion-ease-standard);
+    --core-motion-ease-button-hover: var(--core-motion-ease-standard);
+    --core-motion-ease-thumb: var(--core-motion-ease-standard);
+    --core-motion-ease-chart-enter: var(--core-motion-ease-standard);
   }
 }

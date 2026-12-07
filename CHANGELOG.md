@@ -22,6 +22,23 @@ về chỉ biết là có gì đó vỡ, không biết vỡ ở đâu.
 
 Chưa có bản nào được đánh tag. Mục dưới đây vào mục của tag kế tiếp.
 
+### Bộ màu Navy + Đồng, nền mức Vừa; tông nhấn và phân loại cho Tag, Badge, Avatar, thẻ số liệu (ADR-0165 W2) — 2026-11-19, chỉ trên nhánh `projects/trung-tam-day-them/dev`
+
+Chỉ trên nhánh dự án, không gộp về `main` (ADR-0165 quyết định 1). CSS token sinh lại từ bảng `docs/Design/DESIGN.md` §12; kiểm kiểu và build sạch, test chưa chạy.
+
+- Sửa: màu chủ đạo navy; mọi nền trung tính và viền trộn từ màu gốc nền nội bộ `--core-color-tint-base`; `--core-color-text-subtle`,
+  `-text-link` nhích để giữ 4.5:1. Mặc định của `--core-topbar-bg` từ `--core-color-bg-surface` sang `--core-color-bg-header`.
+- Thêm: token `--core-color-bg-accent`, `-bg-accent-subtle`, `-text-on-accent`, `-text-on-accent-subtle`, `-border-accent`;
+  `--core-color-cat-1` … `-cat-6`, mỗi cái kèm `-subtle`, `-text`. `core-tag` thêm tông `accent`, `cat-1` … `cat-6` (không icon mặc
+  định; token `--core-tag-accent-*`, `--core-tag-cat-<n>-*`); `core-badge` thêm tông `accent` (`--core-badge-accent-*`); `core-stat`
+  thêm input `iconTone` — `brand` (mặc định, hình cũ), `accent`, `cat-1` … `cat-6`, `danger` — phản ánh ra `data-icon-tone`, token
+  `--core-card-stat-icon-<tông>-bg`, `-color`.
+- ⚠️ Phá vỡ: `CoreTone` thêm bảy thành viên. `coreAvatarTone` băm ra `1…6` thay `1…10`, tông `n` mặc định
+  `--core-color-cat-<n>-subtle` / `-text`: một người đổi màu ở mọi nơi; `--core-avatar-tone-7-*` … `-10-*` không còn được đọc.
+  Dự án phải làm gì: thêm nhánh cho bảy tông mới ở mọi `Record<…, CoreTone>` và `switch` vét cạn trên `CoreTone`; gỡ mọi gán
+  `--core-avatar-tone-7-*` … `-10-*`; mã nào so tông avatar với dải `1…10` thì đổi về `1…6`; theme nào gán `--core-color-bg-surface`
+  mà muốn thanh đầu theo nó thì gán thêm `--core-topbar-bg`.
+
 ### Đăng xuất huỷ phiên, màn Nhật ký hoạt động, danh sách đơn vị ở màn đăng nhập (ADR-0160, 0161, 0162 — phần BE) — 2026-11-18, chưa phát hành
 
 Phần BE; FE và tài liệu hợp đồng do lượt khác. Build sạch, test viết nhưng **chưa chạy**. Không script database, không migration.

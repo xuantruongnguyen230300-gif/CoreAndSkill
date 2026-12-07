@@ -51,6 +51,14 @@ public sealed class OutboxInterceptor(TimeProvider timeProvider, ICurrentUser cu
         if (sources.Count == 0)
             return;
 
+        // ADR-0166 quyết định 4: DbContext của module không có OutboxMessage trong model và module chưa có đường vào outbox.
+        // Entity mang sự kiện lưu qua DbContext đó thì ném ngay lúc lưu, bằng thông điệp nói đúng nguyên nhân — không mất
+        // sự kiện trong im lặng, không để EF ném lỗi "không có DbSet" khó hiểu.
+        if (context.Model.FindEntityType(typeof(OutboxMessage)) is null)
+            throw new InvalidOperationException(
+                $"'{context.GetType().Name}' không có outbox: entity '{sources[0].GetType().Name}' mang sự kiện miền nhưng module " +
+                "chưa có đường vào outbox (ADR-0166 quyết định 4). Mở ADR riêng trước khi cho entity của module phát sự kiện.");
+
         var now = timeProvider.GetUtcNow();
         var traceId = Activity.Current?.TraceId.ToHexString();
 

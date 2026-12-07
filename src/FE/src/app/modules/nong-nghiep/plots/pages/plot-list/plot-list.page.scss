@@ -1,0 +1,5 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]`; khe giữa PageHeader và khối lưới do bố cục màn đặt
+// (`--core-space-section-sm`, Templates/ListScreen.md §4).
+:host {
+  gap: var(--core-space-section-sm);
+}

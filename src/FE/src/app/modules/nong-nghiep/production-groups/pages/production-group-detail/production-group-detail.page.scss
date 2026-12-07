@@ -1,0 +1,20 @@
+// Trang đọc cuộn theo nội dung của `main` (không phải màn danh sách lấp chiều cao): khe giữa các khối là
+// `--core-space-section-sm` (spec màn 49, mục *Chi tiết nhóm sản xuất*).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.production-group-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+// Hai thẻ trạng thái, công khai đứng cạnh nhau ở ô `corePageMeta`.
+.production-group-detail__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+}

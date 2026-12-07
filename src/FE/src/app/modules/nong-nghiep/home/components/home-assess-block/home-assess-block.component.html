@@ -1,0 +1,54 @@
+<core-card
+  [title]="'nongNghiep.trangChu.farmer.assess.title' | translate"
+  [headingLevel]="2"
+  padding="none"
+>
+  <core-data-grid
+    [label]="'nongNghiep.trangChu.farmer.assess.title' | translate"
+    [rowKey]="rowKey"
+    [columns]="columns"
+    [rows]="assessments()"
+    [totalCount]="assessments().length"
+    [state]="state()"
+    [page]="1"
+    [pageSize]="20"
+    [toolbarConfig]="null"
+    [emptyTemplate]="tplEmpty"
+  >
+    <ng-template coreDataGridCell="plan" [coreDataGridCellOf]="assessments()" let-r>
+      <a [routerLink]="[plansRoute, r.controlPlanId, 'assessments', r.id]">{{
+        r.controlPlanName
+      }}</a>
+    </ng-template>
+    <ng-template coreDataGridCell="date" [coreDataGridCellOf]="assessments()" let-r>{{
+      r.completedAt | coreDate
+    }}</ng-template>
+    <ng-template coreDataGridCell="score" [coreDataGridCellOf]="assessments()" let-r>
+      @if (r.scorePercent !== null) {
+        {{ r.scorePercent | coreNumber: { maximumFractionDigits: 2 } }}
+      } @else {
+        {{ '' | coreText }}
+      }
+    </ng-template>
+    <ng-template coreDataGridCell="result" [coreDataGridCellOf]="assessments()" let-r>
+      @if (r.passed === true) {
+        <core-tag tone="success">{{
+          'nongNghiep.trangChu.farmer.assess.result.passed' | translate
+        }}</core-tag>
+      } @else if (r.passed === false) {
+        <core-tag tone="danger">{{
+          'nongNghiep.trangChu.farmer.assess.result.failed' | translate
+        }}</core-tag>
+      } @else {
+        {{ '' | coreText }}
+      }
+    </ng-template>
+  </core-data-grid>
+</core-card>
+
+<ng-template #tplEmpty>
+  <core-empty-state
+    variant="first-use"
+    [title]="'nongNghiep.trangChu.farmer.empty.assess' | translate"
+  />
+</ng-template>

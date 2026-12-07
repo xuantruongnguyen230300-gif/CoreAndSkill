@@ -15,6 +15,8 @@ import {
   computed,
   signal,
 } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { goBanDangRa, themPhia } from '../../chuyen-dong-lop-noi';
 import { CoreIcon } from '../../icon/public-api';
 import { CoreFilterChipsConLai } from './filter-chips-con-lai';
 import { taoDichLoc } from './filter-dich';
@@ -100,9 +102,18 @@ export class CoreFilterChips {
   protected readonly conLai = computed(() => this.chips().slice(this.soHien()));
   protected readonly an = computed(() => this.conLai().length);
   protected readonly dangMo = signal(false);
+  /** Popover "+N" đang mở; `null` khi đóng. */
   private pop: OverlayRef | null = null;
+  /** `OverlayRef` giữ tới khi chủ bị huỷ (như menu CDK): `detach()` để pane sống tới khi danh sách đang ra rời DOM. */
+  private popGiu: OverlayRef | null = null;
+  private dangNghe = new Subscription();
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      // Chủ bị huỷ: gỡ ngay, không chiều ra.
+      this.dangNghe.unsubscribe();
+      this.popGiu?.dispose();
+    });
     // Chip đổi thì đo lại sau lần vẽ; bề rộng hàng đổi thì đo lại (cửa sổ, thanh công cụ co giãn).
     effect(() => {
       this.chips();
@@ -184,27 +195,42 @@ export class CoreFilterChips {
     if (this.pop) return this.dongDanhSach();
     const them = this.host.querySelector<HTMLElement>('.core-filter-chips__more');
     if (!them) return;
-    const ref = this.overlay.create({
-      panelClass: 'core-filter-chips-pane',
-      positionStrategy: this.overlay
-        .position()
-        .flexibleConnectedTo(them)
-        .withPush(true)
-        .withPositions([
+    const chienLuoc = this.overlay
+      .position()
+      .flexibleConnectedTo(them)
+      .withPush(true)
+      .withPositions(
+        themPhia([
           { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
           { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
           { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
         ]),
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-    });
+      )
+      // Gốc phóng theo phía neo, kể cả khi lật (DESIGN.md §7).
+      .withTransformOriginOn('.core-filter-chips__pane');
+    const ref =
+      this.popGiu ??
+      this.overlay.create({
+        panelClass: 'core-filter-chips-pane',
+        positionStrategy: chienLuoc,
+        scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      });
+    // Chip "+N" đổi chỗ giữa hai lần mở: neo vào phần tử mới.
+    if (this.popGiu) ref.updatePositionStrategy(chienLuoc);
+    this.popGiu = ref;
     this.pop = ref;
+    // Mở lại lúc bản cũ còn đang ra: gỡ bản cũ ngay — một lớp nổi neo một lúc.
+    goBanDangRa(ref.overlayElement);
     const noiDung = ref.attach(new ComponentPortal(CoreFilterChipsConLai, null, this.injector));
     noiDung.setInput('chips', this.conLai());
     noiDung.instance.remove.subscribe((khoa) => this.goTrongDanhSach(khoa));
     noiDung.instance.dong.subscribe(() => this.dongDanhSach());
-    ref.outsidePointerEvents().subscribe((e) => {
-      if (!them.contains(e.target as Node)) this.dongDanhSach(false);
-    });
+    this.dangNghe = new Subscription();
+    this.dangNghe.add(
+      ref.outsidePointerEvents().subscribe((e) => {
+        if (!them.contains(e.target as Node)) this.dongDanhSach(false);
+      }),
+    );
     this.dangMo.set(true);
     // Chip đổi (gỡ, đo lại) thì danh sách đi theo; hết chip còn lại thì đóng.
     const theoDoi = effect(
@@ -216,14 +242,15 @@ export class CoreFilterChips {
       },
       { injector: this.injector },
     );
-    ref.detachments().subscribe(() => theoDoi.destroy());
+    this.dangNghe.add(() => theoDoi.destroy());
   }
 
   private dongDanhSach(veFocus = true): void {
     const ref = this.pop;
     if (!ref) return;
     this.pop = null;
-    ref.dispose();
+    this.dangNghe.unsubscribe();
+    ref.detach();
     this.dangMo.set(false);
     if (!veFocus) return;
     const them = this.host.querySelector<HTMLElement>('.core-filter-chips__more');

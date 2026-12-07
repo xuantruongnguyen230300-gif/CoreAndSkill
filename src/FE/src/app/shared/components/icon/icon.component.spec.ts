@@ -2,7 +2,7 @@ import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 
-import { CoreIcon } from './icon.component';
+import { CoreIcon, gopDuongVe } from './icon.component';
 import { ICON_MENU_MAC_DINH, toIconName, toMenuIconName } from './icon-ten';
 import { IconHarness } from './icon.harness';
 import { CORE_ICONS } from './sinh-du-lieu-icon';
@@ -69,24 +69,25 @@ describe('CoreIcon', () => {
     }
   });
 
-  it('vẽ mỗi đường của dữ liệu bằng một path, không innerHTML: d lấy từ dữ liệu của tên, viewBox 24', () => {
+  it('mọi đường nét của icon gộp trong MỘT path, không innerHTML: d lấy từ dữ liệu của tên, viewBox 24', () => {
+    // Ngân sách DOM của lưới (ADR-0146 quyết định 2; Icon.md mục *Ổn định bố cục, hiệu năng*): nhiều đường con trong một d,
+    // không một path cho mỗi đường — icon Xoá từ 5 path còn 1.
     const { svg } = dung();
     const paths = svg(0).querySelectorAll('path');
-    expect(paths).toHaveLength(CORE_ICONS['search'].paths.length);
-    expect(Array.from(paths).map((p) => p.getAttribute('d'))).toEqual([
-      ...CORE_ICONS['search'].paths,
-    ]);
+    expect(paths).toHaveLength(1);
+    expect(paths[0].getAttribute('d')).toBe(gopDuongVe(CORE_ICONS['search']).net);
     expect(svg(0).getAttribute('viewBox')).toBe('0 0 24 24');
     expect(svg(0).hasAttribute('fill')).toBe(false);
   });
 
-  it('icon có chấm đặc vẽ thêm path riêng trong fills, lớp core-icon__dac', () => {
+  it('icon có chấm đặc vẽ thêm path riêng trong fills, lớp core-icon__dac — nét vẫn gộp một path', () => {
     const { svg } = dung();
     const du = CORE_ICONS['key'];
     expect(du.fills).toBeDefined();
     const dac = svg(2).querySelectorAll('path.core-icon__dac');
     expect(Array.from(dac).map((p) => p.getAttribute('d'))).toEqual([...(du.fills ?? [])]);
-    expect(svg(2).querySelectorAll('path')).toHaveLength(du.paths.length + (du.fills?.length ?? 0));
+    expect(svg(2).querySelectorAll('path')).toHaveLength(1 + (du.fills?.length ?? 0));
+    expect(svg(2).querySelectorAll('path:not(.core-icon__dac)')).toHaveLength(1);
   });
 
   it('tên không có trong bảng (đường phòng thủ): vẽ svg rỗng, không ném lỗi', () => {
@@ -255,5 +256,43 @@ describe('CORE_ICONS', () => {
     expect(CORE_ICONS['delete'].lucide).toBe('trash');
     expect(CORE_ICONS['record'].lucide).toBe('circle-dot');
     expect(CORE_ICONS['menu2'].lucide).toBe('panel-left');
+  });
+});
+
+describe('gopDuongVe', () => {
+  const du = (...paths: string[]) => ({ lucide: 'thu', paths });
+
+  it('đường đầu bắt đầu bằng m tương đối được viết lại thành M tuyệt đối, cặp toạ độ ngầm thành l tường minh', () => {
+    // Một 'm' đầu đường là TUYỆT ĐỐI; đứng sau đường khác trong cùng d nó thành tương đối với điểm hiện tại — sai chỗ.
+    expect(gopDuongVe(du('m18 19 1-7-6 1')).net).toBe('M18 19l1-7-6 1');
+    expect(gopDuongVe(du('m3 21 9-9')).net).toBe('M3 21l9-9');
+  });
+
+  it('đường đầu đã là M thì giữ nguyên; các đường nối nhau không thêm ký tự ngăn', () => {
+    expect(gopDuongVe(du('M2 12a10 10 0 1 0 20 0', 'm16 9-5.5 5.5')).net).toBe(
+      'M2 12a10 10 0 1 0 20 0M16 9l-5.5 5.5',
+    );
+  });
+
+  it('m chỉ có cặp toạ độ đầu (không cặp ngầm) thành M không kèm l', () => {
+    expect(gopDuongVe(du('m4 4')).net).toBe('M4 4');
+    expect(gopDuongVe(du('m4 4h8')).net).toBe('M4 4h8');
+  });
+
+  it('không có đường nét thì net là null; chấm đặc giữ riêng từng path', () => {
+    expect(gopDuongVe({ lucide: 'thu', paths: [], fills: ['M1 1h2'] })).toEqual({
+      net: null,
+      dac: ['M1 1h2'],
+    });
+  });
+
+  it('mọi icon của bảng: không đường nào mất ở bước gộp (số lệnh M của d gộp = số đường)', () => {
+    for (const [ten, d] of Object.entries(CORE_ICONS)) {
+      const net = gopDuongVe(d).net;
+      if (d.paths.length === 0) continue;
+      expect(net, ten).not.toBeNull();
+      expect(net!.match(/M/g)!.length, ten).toBeGreaterThanOrEqual(d.paths.length);
+      expect(net!, ten).toMatch(/^M/);
+    }
   });
 });

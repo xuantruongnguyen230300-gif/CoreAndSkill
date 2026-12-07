@@ -34,4 +34,14 @@ export class MauTagComponent {
     { tone: 'warning', chu: 'Đã khoá' },
     { tone: 'danger', chu: 'Từ chối' },
   ];
+  /** Tông nhấn và sáu tông phân loại — không mang nghĩa trạng thái, không icon mặc định (Tag.md, ADR-0165). */
+  protected readonly tongPhanLoai: readonly TongMau[] = [
+    { tone: 'accent', chu: 'Mới' },
+    { tone: 'cat-1', chu: 'Nhóm A' },
+    { tone: 'cat-2', chu: 'Nhóm B' },
+    { tone: 'cat-3', chu: 'Nhóm C' },
+    { tone: 'cat-4', chu: 'Nhóm D' },
+    { tone: 'cat-5', chu: 'Nhóm E' },
+    { tone: 'cat-6', chu: 'Nhóm F' },
+  ];
 }

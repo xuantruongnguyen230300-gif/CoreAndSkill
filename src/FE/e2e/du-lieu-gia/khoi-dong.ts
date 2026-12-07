@@ -29,3 +29,16 @@ export const baoLoiClient: CaGia = {
   duongDan: '/core/client-errors',
   phanHoi: thanhCong(null),
 };
+
+/**
+ * `GET /core/notifications/unread-count` (docs/contracts/notifications.md §2, `data` là một số nguyên). Khung ứng dụng dựng
+ * chuông thông báo ở thanh trên cùng và chuông hỏi số chưa đọc NGAY khi dựng, nên MỌI phiên đã đăng nhập có khung đều gọi
+ * endpoint này. Mặc định `0` (không badge); spec cần badge thì khai lại ca này với số khác sau bộ kịch bản.
+ */
+export function chuongKhongCoThongBao(chuaDoc = 0): CaGia {
+  return {
+    phuongThuc: 'GET',
+    duongDan: '/core/notifications/unread-count',
+    phanHoi: thanhCong(chuaDoc),
+  };
+}

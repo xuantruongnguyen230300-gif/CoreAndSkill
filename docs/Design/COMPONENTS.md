@@ -183,6 +183,7 @@ Bảng ô đánh dấu của bảng quyền màn hình × thao tác là componen
 | `BusyIndicator` | Ba chấm báo một vùng đang chờ dữ liệu, chặn thao tác trong vùng, chỉ hiện khi chờ quá một giây | [Components/BusyIndicator.md](./Components/BusyIndicator.md) | tự dựng |
 | `Skeleton` | Khối giữ chỗ đúng hình dạng nội dung sắp hiện, trong lúc chờ dữ liệu | [Components/Skeleton.md](./Components/Skeleton.md) | tự dựng |
 | `Progress` | Mức hoàn thành của một đại lượng đã biết tổng | [Components/Progress.md](./Components/Progress.md) | tự dựng |
+| `Chart` | Biểu đồ cột, đường, hình tròn vẽ trên canvas từ dữ liệu số, kèm chú giải HTML và bảng số tương đương cho công nghệ trợ giúp; bản đầu không thu phóng, không chọn vùng | [Components/Chart.md](./Components/Chart.md) | bọc Apache ECharts ([ADR-0174](../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md)) |
 | `Layout` | Khoảng cách và vị trí giữa các phần tử — xếp dọc, xếp ngang xuống dòng, lưới mười hai cột — bằng một thang khoảng cách chung | [Components/Layout.md](./Components/Layout.md) | tự dựng |
 | `Format` | **Không phải component:** hàm thuần và pipe ở `shared/pipes/format/` định dạng ngày, giờ, số, tiền, phần trăm, đơn vị, kích thước tệp, danh sách theo ngôn ngữ hiện hành. Không có giao diện nên không có trạng thái hiển thị; có hàng ở đây để mục lục đủ mọi spec còn sống | [Components/Format.md](./Components/Format.md) | tự dựng |
 
@@ -213,7 +214,7 @@ Quan hệ mục lục ↔ thư mục `shared/components/` là *thư mục compon
 
 ### Cột Nền — định nghĩa gốc
 
-**Cột "Nền" nhận `tự dựng`.** Mọi component dựng trên Angular CDK hoặc HTML thuần, không import thư viện UI nào, và nằm ở `shared/components/` — riêng `Format`, không có giao diện, nằm ở `shared/pipes/` (ADR-0131 quyết định 10). Hành vi "khó" nào giao cho gói CDK nào: §4.
+**Cột "Nền" nhận `tự dựng`, hoặc `bọc <thư viện> (<ADR>)` cho ca thư viện chuyên dụng đã có ADR riêng** (ADR-0131 quyết định 6; ca duy nhất hôm nay: `Chart` — [ADR-0174](../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md)). Component `tự dựng` dựng trên Angular CDK hoặc HTML thuần, không import thư viện UI nào, và nằm ở `shared/components/` — riêng `Format`, không có giao diện, nằm ở `shared/pipes/` (ADR-0131 quyết định 10). Hành vi "khó" nào giao cho gói CDK nào: §4.
 
 ### Trạng thái thi công đọc ở đâu
 
@@ -240,7 +241,7 @@ Lệch nghĩa là có spec **không** mang nhãn cấp tệp nào, hoặc mang n
 
 ## 4. Nền của component — tự dựng trên Angular CDK
 
-Mọi component Core tự dựng và không import thư viện UI nào ([ADR-0131](../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md)); hành vi khó thì giao cho gói Angular CDK đã cài, không tay viết. Quyết định này đổi hẳn khối lượng việc của một component, nên nó nằm ngay trong mục lục chứ không giấu trong từng spec.
+Mọi component Core tự dựng và không import thư viện UI nào — riêng `Chart` bọc thư viện biểu đồ chuyên dụng sau ADR riêng, cột *Nền* của §3.2 ([ADR-0131](../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md)); hành vi khó thì giao cho gói Angular CDK đã cài, không tay viết. Quyết định này đổi hẳn khối lượng việc của một component, nên nó nằm ngay trong mục lục chứ không giấu trong từng spec.
 
 ### Quy tắc
 
@@ -255,6 +256,7 @@ Mọi component Core tự dựng và không import thư viện UI nào ([ADR-013
 | Phím mũi tên trong danh sách, đọc lên từng thay đổi | Bản đồ phím và vùng `aria-live` đúng chuẩn khá dài | `@angular/cdk/a11y` (`ListKeyManager`, `LiveAnnouncer`) | `Combobox`, `Calendar` |
 | Ngữ nghĩa `tablist`/`tab`/`tabpanel` + phím mũi tên | Bàn phím theo chuẩn ARIA khá dài | `<button role="tab">` gốc cộng một vòng nghe phím ngắn | `Tabs` |
 | Sắp xếp, cột cố định | Nhiều ca biên | `<table>` gốc với `position: sticky`; không ảo hoá hàng | `DataGrid` (và `Table` tới khi gỡ) |
+| Vẽ đồ hoạ dữ liệu (cột, đường, hình tròn) lên canvas, nhiều điểm, có hoạt cảnh | Hàng nghìn điểm, trục, hoạt cảnh, đo kích thước — không tự viết | Thư viện chuyên dụng sau một ADR riêng: `echarts` ghim chính xác, **nạp bằng `import()` động**, import chỉ trong thư mục `chart`, không kiểu nào của nó lộ ra API ([ADR-0174](../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md), luật F88) | `Chart` |
 | Ngăn kéo ở khổ hẹp, flyout của dải thu gọn | Focus vào, khoá phần còn lại, trả focus | `inert` cộng quản lý focus; flyout là `Menu` | `AppShell` |
 
 Mọi thứ còn lại chỉ là trình bày — một `<span>` có đệm và có màu, một ô nhập native — nên không cần CDK.

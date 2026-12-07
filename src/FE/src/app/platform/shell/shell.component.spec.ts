@@ -1,3 +1,4 @@
+import { provideBoQuaThongBao } from '../notifications/notifications.testing';
 import localeVi from '@angular/common/locales/vi';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -28,6 +29,7 @@ import {
 } from '../../core/hien-loi/ben-hien-loi.testing';
 import { UnsavedChangesService } from '../../core/unsaved-changes/unsaved-changes.service';
 import { CoreSidenav } from '../../shared/components/app-shell/public-api';
+import { choChuyenDongXong, laDangRa } from '../../shared/components/chuyen-dong.testing';
 import { ThanhTaiKhoanComponent } from './thanh-tai-khoan/thanh-tai-khoan.component';
 import { toIconName } from '../../shared/components/icon/public-api';
 import { ShellComponent } from './shell.component';
@@ -79,6 +81,7 @@ describe('ShellComponent — bảng dịch về muộn (V-01)', () => {
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
+        provideBoQuaThongBao(),
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -158,7 +161,7 @@ describe('ShellComponent — bảng dịch về muộn (V-01)', () => {
     expect(topbar.accountItems().map((m) => m.label)).toStrictEqual(['Hồ sơ', 'Đăng xuất']);
     // Design/Icons.md §5.5: input `icon` nhận TÊN TRẦN trong bộ SAP-icons của Core — Hồ sơ `account`, Đăng xuất `log`.
     expect(topbar.accountItems().map((m) => m.icon)).toStrictEqual(['account', 'log']);
-    // Thanh trên không mang tiêu đề trang (AppShell.md hành vi 16, chốt 2026-10-08).
+    // Khu tài khoản của thanh trên không tự dựng tiêu đề trang: tiêu đề do `core-page-header` cấp 1 vào thẻ (ADR-0172).
     expect('title' in topbar).toBe(false);
     expect((fixture.nativeElement as HTMLElement).querySelector('.topbar__tieu-de')).toBeNull();
     expect(sidenav.items().map((m) => m.label)).toStrictEqual(['Trang chủ']);
@@ -214,6 +217,7 @@ describe('ShellComponent — khung', () => {
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
+        provideBoQuaThongBao(),
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -313,8 +317,10 @@ describe('ShellComponent — menu', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      animationsEnabled: true, // `animate.leave` tắt sẵn trong TestBed (ADR-0173 qđ 10)
       imports: [ShellComponent],
       providers: [
+        provideBoQuaThongBao(),
         provideZonelessChangeDetection(),
         provideHttpClient(withInterceptors([errorInterceptor])),
         // Lỗi tầng core/ đi cổng BEN_HIEN_LOI (ADR-0142) — spec ghi lại, không mở hộp.
@@ -399,6 +405,100 @@ describe('ShellComponent — menu', () => {
     expect(menu.state()).toBe('idle');
     expect(menu.items().length).toBe(1);
   });
+
+  describe('mờ chéo khung giữ chỗ của menu với nội dung thay nó (ADR-0173, vai skeleton-crossfade)', () => {
+    const goc = (f: ComponentFixture<ShellComponent>) => f.nativeElement as HTMLElement;
+    const THANH_CONG = (data: unknown[]) => ({ success: true, data, error: null, traceId: 't' });
+    const MUC = {
+      id: '1',
+      parentId: null,
+      code: 'trang-chu',
+      labelKey: 'menu.trang-chu',
+      icon: null,
+      route: '/trang-chu',
+      displayOrder: 10,
+    };
+
+    async function dungDangTai() {
+      const fixture = TestBed.createComponent(ShellComponent);
+      document.body.appendChild(fixture.nativeElement);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const dangTai = goc(fixture).querySelector<HTMLElement>('core-sidenav .trang-thai-menu')!;
+      expect(dangTai, 'menu đang tải có khối trạng thái aria-busy').not.toBeNull();
+      expect(dangTai.getAttribute('aria-busy')).toBe('true');
+      return { fixture, dangTai };
+    }
+
+    it('menu về có mục: khối đang tải ra (inert, data-ra, rời luồng) rồi gỡ khỏi DOM', async () => {
+      const { fixture, dangTai } = await dungDangTai();
+
+      httpMock.expectOne('/core/meta/menu').flush(THANH_CONG([MUC]));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(dangTai.isConnected, 'còn tới hết mờ ra').toBe(true);
+      expect(laDangRa(dangTai)).toBe(true);
+      expect(dangTai.style.position).toBe('absolute');
+      expect(dangTai.hasAttribute('data-core-skeleton-ra')).toBe(true);
+      await choChuyenDongXong();
+      expect(dangTai.isConnected).toBe(false);
+      expect(goc(fixture).querySelector('core-sidenav .trang-thai-menu')).toBeNull();
+      fixture.nativeElement.remove();
+    });
+
+    it('menu lỗi: khối lỗi vào mờ (data-core-mo-vao + nhánh mờ thiết kế sẵn) và vẫn nhận tương tác; hết hoạt cảnh gỡ cả hai dấu; khối tải ra', async () => {
+      const { fixture, dangTai } = await dungDangTai();
+
+      httpMock
+        .expectOne('/core/meta/menu')
+        .flush(LOI_500, { status: 500, statusText: 'Server Error' });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const loi = goc(fixture)
+        .querySelector<HTMLElement>('core-sidenav .trang-thai-menu button')!
+        .closest<HTMLElement>('.trang-thai-menu')!;
+      expect(loi).not.toBe(dangTai);
+      expect(loi.hasAttribute('data-core-mo-vao')).toBe(true);
+      expect(loi.hasAttribute('data-core-fade')).toBe(true);
+      expect(laDangRa(dangTai)).toBe(true);
+      expect(loi.hasAttribute('inert'), 'nội dung đang vào nhận tương tác ngay (nút Thử lại)').toBe(
+        false,
+      );
+      await choChuyenDongXong();
+      expect(loi.hasAttribute('data-core-mo-vao')).toBe(false);
+      expect(loi.hasAttribute('data-core-fade')).toBe(false);
+      expect(dangTai.isConnected).toBe(false);
+      fixture.nativeElement.remove();
+    });
+
+    it('menu rỗng: khối "trống" cũng vào mờ như khối lỗi', async () => {
+      const { fixture } = await dungDangTai();
+
+      httpMock.expectOne('/core/meta/menu').flush(THANH_CONG([]));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const khoiTrong = [
+        ...goc(fixture).querySelectorAll<HTMLElement>('core-sidenav .trang-thai-menu'),
+      ].find((e) => !e.hasAttribute('aria-busy'));
+      expect(khoiTrong, 'có khối trống').toBeDefined();
+      expect(khoiTrong!.hasAttribute('data-core-mo-vao')).toBe(true);
+      await choChuyenDongXong();
+      fixture.nativeElement.remove();
+    });
+
+    it('đối chứng: menu về có mục thì không có khối nào mang dấu mờ vào (chỉ trạng thái lỗi, trống mới có)', async () => {
+      const { fixture } = await dungDangTai();
+      httpMock.expectOne('/core/meta/menu').flush(THANH_CONG([MUC]));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(goc(fixture).querySelector('core-sidenav [data-core-mo-vao]')).toBeNull();
+      await choChuyenDongXong();
+      fixture.nativeElement.remove();
+    });
+  });
 });
 
 /**
@@ -416,6 +516,7 @@ describe('ShellComponent — đăng xuất hỏng sau khi đã chọn "Rời đi
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
+        provideBoQuaThongBao(),
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -507,6 +608,7 @@ describe('ShellComponent — đổi giao diện (khiDoiTheme)', () => {
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
+        provideBoQuaThongBao(),
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),

@@ -1,0 +1,15 @@
+// Nhóm "Thông tin từ mùa vụ": sáu ô chỉ đọc, tiêu đề kiểu heading-sm, khe `--core-space-gap-lg` (spec màn 59).
+.yield-period__info {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.yield-period__heading {
+  padding: 0;
+  margin-block-end: var(--core-space-gap-lg);
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  color: var(--core-color-text-strong);
+}

@@ -19,6 +19,7 @@ import {
   ApiFailureError,
   BO_QUA_HET_PHIEN,
   MAN_TU_HIEN_LOI,
+  NEN_IM_LANG,
   CO_TAC_DUNG_PHU,
   docEnvelopeLoi,
 } from '../http/api-result.model';
@@ -103,7 +104,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       const nem = (): Observable<never> => throwError(() => new ApiFailureError(body, err.status));
       // Hiện lỗi qua `HienLoiThaoTac`: lớp lỗi xuyên suốt, mất kết nối vào hộp thông báo lỗi (cổng của core/, ADR-0142);
       // lỗi thường vào toast `loi`, xung đột và siết tần suất vào toast `canhBao` — kênh do `kenhHienLoi` chọn.
-      const hien = (cau: string): void => hienLoi.hien(cau, err.status, body);
+      // Hỏi nền (`NEN_IM_LANG`): không hiện gì, lỗi vẫn tới người gọi. 401 đi nhánh riêng ở dưới nên không bị tắt.
+      // Cờ CHỈ có hiệu lực trên phương thức đọc an toàn — lệnh ghi mang cờ vẫn mở hộp lỗi như thường.
+      const imLang = LENH_AN_TOAN.has(yeuCau.method) && yeuCau.context.get(NEN_IM_LANG);
+      const hien = (cau: string): void => {
+        if (!imLang) hienLoi.hien(cau, err.status, body);
+      };
 
       // 403 CSRF — lấy token mới rồi gửi lại ĐÚNG MỘT lần; cờ trên context chặn vòng lặp.
       // CORE.AUTH.ORIGIN_REJECTED KHÔNG vào nhánh này. Chỉ LỆNH GHI mới được thử lại: BE bỏ qua kiểm

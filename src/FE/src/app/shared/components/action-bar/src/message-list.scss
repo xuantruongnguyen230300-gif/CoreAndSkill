@@ -1,103 +1,107 @@
 // Danh sách thông báo của ActionBar (Design/Components/ActionBar.md mục *Trạng thái*, *Token dùng*): nhóm theo loại,
-// mục có `target` là nút. Hover đổi nền tức thì; vòng focus vẽ vào trong để panel không cắt.
+// mục có `target` là nút. Hover đổi nền mượt hai chiều (vai `item-hover`, LW15); vòng focus vẽ vào trong để panel không cắt.
 @use './token' as tp;
 
 @layer core.components {
-  .core-message-list {
-    display: grid;
-    gap: var(--core-space-gap-md);
-    min-inline-size: min(var(--core-layout-item-min-sm), 100%);
-  }
-
-  .core-message-list__group {
-    display: grid;
-    gap: var(--core-space-gap-xs);
-  }
-
-  .core-message-list__heading {
-    margin: 0;
-    color: tp.$item-description;
-    font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  .core-message-list__items {
-    display: grid;
-    gap: var(--core-space-gap-xs);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .core-message-list__item {
-    --core-icon-size: var(--core-size-icon-sm);
-
-    display: flex;
-    align-items: flex-start;
-    gap: var(--core-space-gap-sm);
-    inline-size: 100%;
-    padding: var(--core-space-inset-xs) var(--core-space-inset-sm);
-    border: 0;
-    border-radius: var(--core-radius-control);
-    background: transparent;
-    color: tp.$item-text;
-    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-    text-align: start;
-  }
-
-  button.core-message-list__item {
-    cursor: pointer;
-  }
-
-  @media (hover: hover) {
-    button.core-message-list__item:hover {
-      background: tp.$item-bg-hover;
+  core-message-list {
+    &.core-message-list {
+      display: grid;
+      gap: var(--core-space-gap-md);
+      min-inline-size: min(var(--core-layout-item-min-sm), 100%);
     }
-  }
 
-  button.core-message-list__item:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
+    .core-message-list__group {
+      display: grid;
+      gap: var(--core-space-gap-xs);
+    }
 
-  .core-message-list__icon {
-    flex: none;
-    // Căn quang học với dòng đầu của tiêu đề.
-    margin-block-start: calc((1lh - var(--core-size-icon-sm)) / 2);
-    color: tp.$item-icon-info;
-  }
+    .core-message-list__heading {
+      margin: 0;
+      color: tp.$item-description;
+      font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
 
-  .core-message-list__item[data-type='error'] .core-message-list__icon {
-    color: tp.$item-icon-error;
-  }
+    .core-message-list__items {
+      display: grid;
+      gap: var(--core-space-gap-xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
 
-  .core-message-list__item[data-type='warning'] .core-message-list__icon {
-    color: tp.$item-icon-warning;
-  }
+    .core-message-list__item {
+      --core-icon-size: var(--core-size-icon-sm);
 
-  .core-message-list__item[data-type='success'] .core-message-list__icon {
-    color: tp.$item-icon-success;
-  }
+      display: flex;
+      align-items: flex-start;
+      gap: var(--core-space-gap-sm);
+      inline-size: 100%;
+      padding: var(--core-space-inset-xs) var(--core-space-inset-sm);
+      border: 0;
+      border-radius: var(--core-radius-control);
+      background: transparent;
+      color: tp.$item-text;
+      font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+      text-align: start;
+    }
 
-  .core-message-list__text {
-    display: grid;
-    gap: var(--core-space-gap-xs);
-    min-inline-size: 0;
-  }
+    button.core-message-list__item {
+      cursor: pointer;
+      transition: background-color var(--core-motion-duration-item-hover)
+        var(--core-motion-ease-standard);
+    }
 
-  .core-message-list__title {
-    overflow-wrap: anywhere;
-  }
+    @media (hover: hover) {
+      button.core-message-list__item:hover {
+        background: tp.$item-bg-hover;
+      }
+    }
 
-  button.core-message-list__item .core-message-list__title {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
+    button.core-message-list__item:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+    }
 
-  .core-message-list__description {
-    color: tp.$item-description;
-    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
+    .core-message-list__icon {
+      flex: none;
+      // Căn quang học với dòng đầu của tiêu đề.
+      margin-block-start: calc((1lh - var(--core-size-icon-sm)) / 2);
+      color: tp.$item-icon-info;
+    }
+
+    .core-message-list__item[data-type='error'] .core-message-list__icon {
+      color: tp.$item-icon-error;
+    }
+
+    .core-message-list__item[data-type='warning'] .core-message-list__icon {
+      color: tp.$item-icon-warning;
+    }
+
+    .core-message-list__item[data-type='success'] .core-message-list__icon {
+      color: tp.$item-icon-success;
+    }
+
+    .core-message-list__text {
+      display: grid;
+      gap: var(--core-space-gap-xs);
+      min-inline-size: 0;
+    }
+
+    .core-message-list__title {
+      overflow-wrap: anywhere;
+    }
+
+    button.core-message-list__item .core-message-list__title {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .core-message-list__description {
+      color: tp.$item-description;
+      font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
   }
 }

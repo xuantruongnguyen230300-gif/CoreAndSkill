@@ -2,16 +2,22 @@
 // hay đệm riêng: đệm ngang là của vùng nội dung (`--core-layout-page-padding-inline`). Hàng chính căn theo đường cơ sở
 // chữ: nút quay lại, tiêu đề, meta, mô tả (co giãn), hành động bên phải. Không chuyển động.
 // Đệm trang theo PageHeader ở cuối tệp này.
+//
+// F55 — hàng chính (`core-page-header__row`) là view dời được (ADR-0172): từ 600px trong khung nó nằm ở thẻ của thanh
+// đầu, NGOÀI cây DOM của phần tử chủ, nên mọi luật vẽ hàng chính và phần tử con của nó mở đầu bằng lớp `.core-page-header__row`
+// (lớp do chính component gắn), không bằng `core-page-header`. Phần còn lại — thân, đường dẫn, khe mặc định — không dời,
+// giữ gốc `core-page-header`. Đây là F55 loại (e) — view của chính component bị dời khỏi phần tử chủ (`fe-ui-conventions.md`
+// §4.2, ngoại lệ của điều kiện đầu; chỉ trên nhánh dự án).
 @use './token' as tp;
 @use 'spacing' as s;
 
 @layer core.components {
-  // Phần tử chủ không vẽ gì (`display: contents`). Mọi thứ nằm trong `__body`.
-  .core-page-header {
+  // Phần tử chủ không vẽ gì (`display: contents`). Thân và hàng chính nằm bên trong (hàng chính có thể ở thanh đầu).
+  core-page-header.core-page-header {
     display: contents;
   }
 
-  .core-page-header__body {
+  core-page-header .core-page-header__body {
     display: flex;
     flex-direction: column;
     gap: var(--core-space-gap-sm);
@@ -29,7 +35,7 @@
   }
 
   // [nút quay lại] [tiêu đề] [meta]; nhãn dài của tiêu đề xuống dòng, không cắt.
-  .core-page-header__titles {
+  .core-page-header__row .core-page-header__titles {
     display: flex;
     flex: 0 1 auto;
     flex-wrap: wrap;
@@ -39,7 +45,7 @@
     max-inline-size: 100%;
   }
 
-  .core-page-header__title {
+  .core-page-header__row .core-page-header__title {
     min-inline-size: 0;
     margin: 0;
     color: tp.$title-text;
@@ -53,21 +59,21 @@
   }
 
   // loading: vùng tiêu đề giữ đúng chiều cao một dòng tiêu đề và để trống.
-  .core-page-header__title[data-loading] {
+  .core-page-header__row .core-page-header__title[data-loading] {
     display: block;
     align-self: flex-start;
     min-block-size: 1lh;
   }
 
   // Đích focus bằng mã (focusTitle): vòng ôm sát chữ, chỉ hiện khi focus đến từ bàn phím.
-  .core-page-header__title:focus-visible {
+  .core-page-header__row .core-page-header__title:focus-visible {
     border-radius: var(--core-radius-control);
     outline: none;
     box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
   }
 
   // Mô tả chiếm phần còn lại của hàng: một dòng, cắt "…"; hết chỗ cho cả một mục tối thiểu thì xuống hàng riêng.
-  .core-page-header__description {
+  .core-page-header__row .core-page-header__description {
     flex: 1 1 var(--core-layout-item-min-sm);
     min-inline-size: 0;
     margin: 0;
@@ -81,7 +87,7 @@
     white-space: nowrap;
   }
 
-  .core-page-header__actions {
+  .core-page-header__row .core-page-header__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -89,14 +95,71 @@
     margin-inline-start: auto;
   }
 
-  .core-page-header__actions:empty {
+  .core-page-header__row .core-page-header__actions:empty {
     display: none;
+  }
+
+  // ---------- hàng chính ở thẻ thanh đầu (từ 600px, ADR-0172; người dùng chốt 2026-11-23) ----------
+  // Thẻ cao cố định: hàng chính là MỘT dòng căn giữa theo chiều dọc, không xuống dòng. Chỗ hẹp thì: mô tả nhường trước — cơ sở 0,
+  // chỉ nhận phần trống, nên tiêu đề chỉ co khi mô tả đã về 0 —, rồi tiêu đề một dòng cắt "…" kèm Tooltip. Mô tả giữ sàn
+  // `--core-layout-item-min-sm`: ô chữ của nó không hẹp hơn sàn, ô hẹp hơn sàn thì `data-an` ẩn thị giác (chữ vẫn trong DOM).
+  .core-page-header__row[data-topbar] {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    align-self: stretch;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .core-page-header__row[data-topbar] .core-page-header__titles {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  // Nút quay lại, thẻ trạng thái giữ cỡ; chỉ tiêu đề co (luật tiêu đề đứng sau, thắng về thứ tự).
+  .core-page-header__row[data-topbar] .core-page-header__titles > :where(*) {
+    flex-shrink: 0;
+  }
+
+  .core-page-header__row[data-topbar] .core-page-header__title {
+    flex-shrink: 1;
+    overflow: hidden;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-page-header__row[data-topbar] .core-page-header__title[data-loading] {
+    align-self: center;
+  }
+
+  .core-page-header__row[data-topbar] .core-page-header__description {
+    flex: 1 1 0;
+  }
+
+  .core-page-header__row[data-topbar] .core-page-header__description-text {
+    display: block;
+    min-inline-size: var(--core-layout-item-min-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .core-page-header__row[data-topbar] .core-page-header__description[data-an] {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .core-page-header__row[data-topbar] .core-page-header__actions {
+    flex: none;
+    flex-wrap: nowrap;
   }
 
   // Vùng nội dung hẹp (dưới `$bp-md`, đo theo vùng chứa `core-trang` của khung): mô tả xuống dòng, không cắt — người
   // dùng bàn phím và cảm ứng không rê chuột được để xem phần bị cắt (ngoại lệ #4, WCAG 1.4.10).
   @container core-trang (max-width: #{s.$bp-md - 0.02px}) {
-    .core-page-header__description {
+    .core-page-header__row .core-page-header__description {
       flex-basis: 100%;
       overflow: visible;
       text-overflow: clip;
@@ -105,6 +168,8 @@
     }
   }
 
+  // F55, loại (b): chủ thể của selector dưới là thẻ `main` — tổ tiên của `core-page-header`, chọn qua `:has(> .core-page-header)`,
+  // nên không mở đầu bằng `core-page-header` được. Lớp ở đối số `:has(` là lớp chủ của component.
   // Trang có PageHeader ở đầu giữ đệm ngang của vùng nội dung. Không còn
   // dải nền tràn mép nên không cần lề âm và đệm riêng của header, và không có các bậc đệm theo khổ: đệm là
   // --core-layout-page-padding-inline của DESIGN.md §12.3. Lề trên (tiêu đề không dính thanh trên) là token tầng

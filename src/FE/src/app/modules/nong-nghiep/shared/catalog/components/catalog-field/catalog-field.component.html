@@ -1,0 +1,120 @@
+@let d = def();
+@switch (d.type) {
+  @case ('checkbox') {
+    <core-checkbox
+      [coreSpan]="span()"
+      [label]="d.labelKey | translate"
+      [formControl]="$any(control())"
+    />
+  }
+  @case ('combobox') {
+    <core-form-field
+      [coreSpan]="span()"
+      [required]="d.required === true"
+      [label]="d.labelKey | translate"
+      [error]="error()"
+      [hint]="
+        control().disabled && !readonlyField()
+          ? ('nongNghiep.chung.chon.chonTruoc' | translate: { truongCha: parentLabel() })
+          : undefined
+      "
+    >
+      <core-combobox
+        [id]="inputId()"
+        searchMode="local"
+        [multiple]="d.multiple === true"
+        [clearable]="d.required !== true && d.multiple !== true"
+        [options]="options()"
+        [formControl]="$any(control())"
+      />
+    </core-form-field>
+  }
+  @case ('derived') {
+    <core-form-field [coreSpan]="span()" [label]="d.labelKey | translate">
+      <input coreInput readonly tabindex="-1" [id]="inputId()" [value]="derivedText()" />
+    </core-form-field>
+  }
+  @case ('select') {
+    <core-form-field
+      [coreSpan]="span()"
+      [required]="d.required === true"
+      [label]="d.labelKey | translate"
+      [error]="error()"
+    >
+      <select coreInput [id]="inputId()" [formControl]="$any(control())">
+        @if ((d.options ?? []).length !== 1) {
+          <option value="">{{ 'nongNghiep.chung.chon.chonGiaTri' | translate }}</option>
+        }
+        @for (o of d.options ?? []; track o.value) {
+          <option [value]="o.value">{{ o.labelKey | translate }}</option>
+        }
+      </select>
+    </core-form-field>
+  }
+  @case ('textarea') {
+    <core-form-field
+      [coreSpan]="span()"
+      [counter]="d.counter === true"
+      [required]="d.required === true"
+      [label]="d.labelKey | translate"
+      [error]="error()"
+    >
+      <textarea
+        coreInput
+        rows="3"
+        [id]="inputId()"
+        [attr.maxlength]="d.maxLength"
+        [formControl]="$any(control())"
+      ></textarea>
+    </core-form-field>
+  }
+  @case ('decimal') {
+    <core-form-field
+      [coreSpan]="span()"
+      [required]="d.required === true"
+      [label]="d.labelKey | translate"
+      [error]="error()"
+    >
+      <input
+        coreInput
+        inputmode="decimal"
+        autocomplete="off"
+        [id]="inputId()"
+        [formControl]="$any(control())"
+      />
+    </core-form-field>
+  }
+  @case ('integer') {
+    <core-form-field
+      [coreSpan]="span()"
+      [required]="d.required === true"
+      [label]="d.labelKey | translate"
+      [error]="error()"
+    >
+      <input
+        coreInput
+        numeric
+        inputmode="numeric"
+        autocomplete="off"
+        [id]="inputId()"
+        [formControl]="$any(control())"
+      />
+    </core-form-field>
+  }
+  @default {
+    <core-form-field
+      [coreSpan]="span()"
+      [required]="d.required === true"
+      [label]="d.labelKey | translate"
+      [error]="error()"
+    >
+      <input
+        coreInput
+        autocomplete="off"
+        [id]="inputId()"
+        [attr.maxlength]="d.maxLength"
+        [formControl]="$any(control())"
+      />
+    </core-form-field>
+  }
+}

@@ -24,6 +24,7 @@ import {
   ApiFailureError,
   BO_QUA_HET_PHIEN,
   MAN_TU_HIEN_LOI,
+  NEN_IM_LANG,
   CO_TAC_DUNG_PHU,
 } from '../http/api-result.model';
 import { dichLoi } from '../http/dich-loi';
@@ -750,6 +751,36 @@ describe('errorInterceptor', () => {
   // Lớp lỗi xuyên suốt: mọi 5xx, cộng 403 `CORE.AUTH.*` trừ `PASSWORD_CHANGE_REQUIRED`. Luôn mở hộp lỗi
   // kèm `traceId`, KỂ CẢ khi request mang MAN_TU_HIEN_LOI — màn không hiện lớp này ở khu lỗi của
   // nó. Mất kết nối, 429 và 409 vẫn tôn trọng cờ.
+  describe('NEN_IM_LANG — hỏi nền theo chu kỳ', () => {
+    const nen = (): HttpContext => new HttpContext().set(NEN_IM_LANG, true);
+
+    it('503 và mất kết nối → không hộp lỗi nào, lỗi vẫn tới người gọi', async () => {
+      const lanMot = layLoi(http.get('/hoi-nen', { context: nen() }));
+      httpMock.expectOne('/hoi-nen').flush('<html>x</html>', { status: 503, statusText: 'X' });
+      expect(await lanMot).toBeInstanceOf(ApiFailureError);
+
+      const lanHai = layLoi(http.get('/hoi-nen', { context: nen() }));
+      httpMock.expectOne('/hoi-nen').error(new ProgressEvent('error'), { status: 0 });
+      expect(await lanHai).toBeInstanceOf(ApiFailureError);
+
+      expect(hopLoi.daHien).toHaveLength(0);
+    });
+
+    it('không có cờ thì 503 vẫn mở hộp lỗi (đối chứng)', async () => {
+      const loi = layLoi(http.get('/hoi-nen'));
+      httpMock.expectOne('/hoi-nen').flush('<html>x</html>', { status: 503, statusText: 'X' });
+      await loi;
+      expect(hopLoi.daHien).toHaveLength(1);
+    });
+
+    it('POST mang cờ gặp 503 → VẪN mở hộp lỗi: cờ chỉ có hiệu lực trên phương thức đọc an toàn', async () => {
+      const loi = layLoi(http.post('/ghi-nen', {}, { context: nen() }));
+      httpMock.expectOne('/ghi-nen').flush('<html>x</html>', { status: 503, statusText: 'X' });
+      expect(await loi).toBeInstanceOf(ApiFailureError);
+      expect(hopLoi.daHien).toHaveLength(1);
+    });
+  });
+
   describe('lớp lỗi xuyên suốt — request MANG MAN_TU_HIEN_LOI', () => {
     const coTatToast = (): HttpContext => new HttpContext().set(MAN_TU_HIEN_LOI, true);
 

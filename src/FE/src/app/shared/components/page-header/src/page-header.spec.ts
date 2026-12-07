@@ -2,8 +2,8 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { giaTriToken } from '../../do-token.testing';
-import { PageHeaderHarness } from '../page-header.harness';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
+import { BreadcrumbHarness, PageHeaderHarness } from '../page-header.harness';
 import { CoreBreadcrumbItem } from './breadcrumb';
 import { provideDichGia } from './dich.testing';
 import { CorePageHeader } from './page-header';
@@ -215,7 +215,9 @@ describe('CorePageHeader', () => {
     expect(await header.getHeadingLevel()).toBe(1);
     expect(await header.getDescription()).toBe(MO_TA);
     expect(await header.isLoading()).toBe(false);
-    expect((await (await header.getBreadcrumb())!.getItems()).length).toBe(4);
+    // Đường dẫn không nằm trong hàng chính (ADR-0172 quyết định 7): tìm thẳng `BreadcrumbHarness`.
+    const duongDan = await TestbedHarnessEnvironment.loader(fixture).getHarness(BreadcrumbHarness);
+    expect((await duongDan.getItems()).length).toBe(4);
     await header.focusTitle();
     expect(await header.isTitleFocused()).toBe(true);
     host.loading.set(true);

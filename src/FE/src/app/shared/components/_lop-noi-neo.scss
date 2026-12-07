@@ -1,0 +1,59 @@
+// Nhịp của lớp nổi neo — MỘT chủ ở DESIGN.md §7 *Lớp nổi neo* (ADR-0127, ADR-0173); mọi giá trị đọc token vai
+// `--core-motion-*-anchored-*`, không số nào ở đây. Dùng chung cho menu, ô chọn, popover, bảng lọc, bảng chọn ngày: mỗi
+// stylesheet `@include` hai mixin dưới đây — `khung-chuyen-dong` ở cấp lớp (keyframe, hướng trượt), `lop-noi-neo` trong
+// luật của chính phần tử nổi (panel bên trong pane, KHÔNG `.cdk-overlay-pane`: CDK ghi style định vị lên pane).
+//
+//   Vào: `opacity` 0 → 1, trượt một khoảng về phía phần tử gọi cộng `scale` của vai → không đổi, đường cong nảy.
+//   Ra:  `opacity` 1 → 0, thu về `scale` của pha ra, không trượt; do dấu `data-ra` (`chuyen-dong-lop-noi.ts`) bật.
+//   Gốc phóng theo phía neo, kể cả khi lật: CDK ghi `transform-origin` (`withTransformOriginOn`).
+//   Giảm chuyển động: phần tử mang `data-core-fade` ra khỏi khối F63 và đọc token đã đổi — mờ 100 ms, không phóng, trượt.
+//   Keyframe ra đặt tên kết thúc `-ra`: `chuyen-dong-lop-noi.ts` nhận hoạt cảnh chiều ra theo hậu tố đó.
+
+@mixin khung-chuyen-dong {
+  // Hướng trượt do lớp phía của vị trí (`themPhia`): lớp nổi nằm dưới phần tử gọi trượt xuống, nằm trên thì trượt lên.
+  .core-lop-noi--duoi {
+    --core-lop-noi-huong: -1;
+  }
+
+  .core-lop-noi--tren {
+    --core-lop-noi-huong: 1;
+  }
+
+  @keyframes core-lop-noi-vao {
+    from {
+      opacity: 0;
+      transform: translateY(
+          calc(var(--core-lop-noi-huong, -1) * var(--core-motion-distance-anchored-enter))
+        )
+        scale(var(--core-motion-scale-anchored-enter));
+    }
+  }
+
+  @keyframes core-lop-noi-ra {
+    to {
+      opacity: 0;
+      transform: scale(var(--core-motion-scale-anchored-exit));
+    }
+  }
+}
+
+// `$qua-chu`: phần tử nổi nằm trong view của một component chủ mà chính chủ mới là phần tử gốc của nội dung bị gỡ
+// (`core-menu-list` bọc hộp menu) — chủ mang `data-ra`, hộp là con cháu.
+@mixin lop-noi-neo($qua-chu: false) {
+  animation: core-lop-noi-vao var(--core-motion-duration-anchored-enter)
+    var(--core-motion-ease-anchored-enter) both;
+
+  &[data-ra] {
+    animation: core-lop-noi-ra var(--core-motion-duration-anchored-exit)
+      var(--core-motion-ease-anchored-exit) both;
+  }
+
+  @if $qua-chu {
+    [data-ra] > & {
+      animation: core-lop-noi-ra
+        var(--core-motion-duration-anchored-exit)
+        var(--core-motion-ease-anchored-exit)
+        both;
+    }
+  }
+}

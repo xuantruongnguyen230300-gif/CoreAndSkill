@@ -1,0 +1,255 @@
+@let o = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="
+    !thayThan && o
+      ? ('nongNghiep.purchaseOrders.detail.title' | translate: { code: o.code })
+      : ('nongNghiep.purchaseOrders.title' | translate)
+  "
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (o && !thayThan) {
+    <span corePageMeta>
+      <core-tag [tone]="statusTags[o.status].tone">{{
+        statusTags[o.status].labelKey | translate
+      }}</core-tag>
+    </span>
+  }
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.purchaseOrders.notFound.title' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.purchaseOrders.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  @if (o?.status === 'completed') {
+    <core-alert tone="info">{{
+      'nongNghiep.purchaseOrders.form.doneNotice' | translate
+    }}</core-alert>
+  }
+  <core-object-page navigation="anchors">
+    <core-object-page-section
+      id="po-detail-general"
+      [title]="'nongNghiep.purchaseOrders.form.section.general' | translate"
+      [busy]="quaNguongTai()"
+    >
+      @if (o) {
+        <dl coreDescriptions [columns]="2">
+          <div
+            coreDescription
+            [label]="'nongNghiep.purchaseOrders.form.field.kindLabel' | translate"
+          >
+            {{
+              (o.kind === 'plan'
+                ? 'nongNghiep.purchaseOrders.form.kind.plan'
+                : 'nongNghiep.purchaseOrders.form.kind.other'
+              ) | translate
+            }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.code' | translate">
+            {{ o.code }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.name' | translate">
+            {{ o.name }}
+          </div>
+          @if (!scoped()) {
+            <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.group' | translate">
+              {{ o.productionGroupName }}
+            </div>
+          }
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.season' | translate">
+            {{ o.seasonName }}
+          </div>
+          @if (!scoped()) {
+            <div
+              coreDescription
+              [label]="'nongNghiep.purchaseOrders.form.field.household' | translate"
+            >
+              {{ o.householdName }}
+            </div>
+          }
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.plan' | translate">
+            {{ o.procurementPlanName | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.batch' | translate">
+            {{ o.procurementPeriodName | coreText }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.purchaseOrders.form.field.harvestRound' | translate"
+          >
+            {{ o.harvestRound }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.plot' | translate">
+            {{ o.plotName | coreText }}
+          </div>
+          <div
+            coreDescription
+            full
+            multiline
+            [label]="'nongNghiep.purchaseOrders.form.field.note' | translate"
+          >
+            {{ o.note | coreText }}
+          </div>
+        </dl>
+      }
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="po-detail-product"
+      [title]="'nongNghiep.purchaseOrders.form.section.product' | translate"
+      [busy]="quaNguongTai()"
+    >
+      @if (o) {
+        <dl coreDescriptions [columns]="2">
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.product' | translate">
+            {{ o.agriProductName }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.unit' | translate">
+            {{ o.unit | coreText }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.purchaseOrders.form.field.quantity' | translate"
+          >
+            {{ o.quantity | coreNumber: { maximumFractionDigits: 4 } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.price' | translate">
+            {{ o.unitPrice | coreNumber: { maximumFractionDigits: 0 } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.total' | translate">
+            {{ o.totalAmount | coreNumber: { maximumFractionDigits: 0 } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.debt' | translate">
+            {{ o.debtAmount | coreNumber: { maximumFractionDigits: 0 } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.detail.paid' | translate">
+            {{ o.paidAmount | coreNumber: { maximumFractionDigits: 0 } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.expiry' | translate">
+            {{ o.expiryDate | coreDate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.purchaseOrders.detail.purchaseDate' | translate"
+          >
+            {{ o.purchaseDate | coreDate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.purchaseOrders.detail.completedDate' | translate"
+          >
+            {{ o.completedDate | coreDate }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.purchaseOrders.detail.quality' | translate">
+            @if (o.qualityPassRate !== null) {
+              <core-tag tone="success">{{
+                'nongNghiep.purchaseOrders.form.quality.result'
+                  | translate: { rate: o.qualityPassRate }
+              }}</core-tag>
+            } @else {
+              {{ '' | coreText }}
+            }
+          </div>
+        </dl>
+
+        <h3 class="po-detail__subtitle">
+          {{ 'nongNghiep.purchaseOrders.form.byproduct.title' | translate }}
+        </h3>
+        <app-purchase-subproducts-table [items]="o.subProducts" />
+      }
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="po-detail-parties"
+      [title]="'nongNghiep.purchaseOrders.form.section.parties' | translate"
+      [busy]="quaNguongTai()"
+    >
+      @if (o) {
+        <app-purchase-parties [seller]="seller()" [buyerName]="o.productionGroupName" />
+        <dl coreDescriptions [columns]="2" class="po-detail__files">
+          <div
+            coreDescription
+            [label]="'nongNghiep.chung.chungTu.field.tep' | translate"
+            [full]="true"
+          >
+            <app-attachment-links [files]="o.attachments" (download)="download($event)" />
+          </div>
+        </dl>
+      }
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="po-detail-system"
+      [title]="'nongNghiep.chung.heThong.tieuDe' | translate"
+      [busy]="quaNguongTai()"
+    >
+      @if (o) {
+        <dl coreDescriptions [columns]="2">
+          <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+            {{ o.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+            {{ o.createdBy | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+            {{ o.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+            {{ o.updatedBy | coreText }}
+          </div>
+        </dl>
+      }
+    </core-object-page-section>
+
+    @if (o && hasFooter()) {
+      <core-action-bar coreObjectPageFooter>
+        @if (showDelete()) {
+          <button coreButton type="button" (click)="startDelete(o)">
+            <core-icon name="delete" />{{ 'nongNghiep.chung.hanhDong.xoa' | translate }}
+          </button>
+        }
+        @if (showEdit()) {
+          <a coreButton [routerLink]="[listRoute, o.id, 'edit']" queryParamsHandling="preserve">
+            <core-icon name="edit" />{{ 'nongNghiep.chung.hanhDong.sua' | translate }}
+          </a>
+        }
+        @if (showComplete()) {
+          <button coreButton variant="primary" type="button" (click)="startComplete(o)">
+            <core-icon name="accept" />{{
+              'nongNghiep.purchaseOrders.form.action.complete' | translate
+            }}
+          </button>
+        }
+      </core-action-bar>
+    }
+  </core-object-page>
+}
+
+<app-confirm-action-dialog [store]="confirm" />

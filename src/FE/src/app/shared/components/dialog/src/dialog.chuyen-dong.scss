@@ -1,0 +1,109 @@
+// Design/Components/Dialog.md — chuyển động của hộp thoại (mức Rõ, ADR-0173; DESIGN.md §7 hàng *Hộp thoại*, *Nền che hộp
+// thoại*, *Mở rộng*), tách khỏi dialog.scss cho đủ ngưỡng F22; nạp ở `styleUrls` của dialog.ts. Nhịp đọc token của vai
+// (`--core-motion-*-dialog-*`, `-backdrop-*`, `-expand*`) — không giá trị riêng ở đây. Ra do dấu `data-ra`
+// (`ChieuRaHopThoai`, chuyen-dong-lop-noi.ts) bật; keyframe ra đặt tên kết thúc `-ra` để điểm chặn nhận ra hoạt cảnh đó.
+@layer core.components {
+  core-dialog-layout {
+    .core-dialog__details-chevron {
+      transition: transform var(--core-motion-duration-expand) var(--core-motion-ease-standard);
+    }
+
+    // Vùng mở rộng (ngoại lệ bố cục có tên): `grid-template-rows` 0fr ↔ 1fr; nội dung mờ và trượt. Phần tử chủ thôi
+    // `hidden` khi thu xong và mang `inert` lúc thu (`VungMoRong`, chuyen-dong-lop-noi.ts).
+    .core-dialog__details-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      justify-self: stretch;
+      transition: grid-template-rows var(--core-motion-duration-expand)
+        var(--core-motion-ease-standard);
+    }
+
+    .core-dialog__details-grid[hidden] {
+      display: none;
+    }
+
+    .core-dialog__details-grid[data-open] {
+      grid-template-rows: 1fr;
+    }
+
+    // Hộp cắt nội dung khi hàng co về 0. Đệm bằng bề dày vòng focus (bù bằng lề âm) để vòng `box-shadow` của vùng chi tiết
+    // không bị cắt ở mép.
+    .core-dialog__details-clip {
+      min-block-size: 0;
+      margin: calc(-1 * var(--core-focus-ring-width));
+      padding: var(--core-focus-ring-width);
+      overflow: hidden;
+    }
+
+    // Nội dung mờ vào, trượt xuống một khoảng; đóng thì mờ ra, trượt lên (vai `expand-content`).
+    .core-dialog__details {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--core-motion-distance-expand-content)));
+      transition-property: opacity, transform;
+      transition-duration: var(--core-motion-duration-expand-content);
+      transition-timing-function: var(--core-motion-ease-expand-content);
+    }
+
+    .core-dialog__details-grid[data-open] .core-dialog__details {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  // F55, loại (a): nền che, pane và `cdk-dialog-container` do CDK dựng ngoài cây DOM của `core-dialog-layout`.
+  // Nền che: opacity theo token của chính nó. `transition: none` đè nhịp 400 ms của CSS cấu trúc CDK (`.cdk-overlay-backdrop`)
+  // — nếu không, hai nhịp cùng lái một phần tử (ADR-0173 qđ 11, P2); vào/ra do `animation` ở đây.
+  .core-dialog-backdrop {
+    transition: none;
+    animation: core-nen-vao var(--core-motion-duration-backdrop-enter)
+      var(--core-motion-ease-backdrop-enter) both;
+  }
+
+  .core-dialog-backdrop[data-ra] {
+    animation: core-nen-ra var(--core-motion-duration-backdrop-exit)
+      var(--core-motion-ease-backdrop-exit) both;
+  }
+
+  // Khung hộp bên trong pane, không phải `.cdk-overlay-pane` (CDK ghi style định vị lên pane); gốc phóng ở tâm.
+  .core-dialog-pane .cdk-dialog-container {
+    animation: core-hop-thoai-vao var(--core-motion-duration-dialog-enter)
+      var(--core-motion-ease-dialog-enter) both;
+  }
+
+  // `data-ra` nằm trên pane; khung hộp là con của pane.
+  .core-dialog-pane[data-ra] .cdk-dialog-container {
+    animation: core-hop-thoai-ra var(--core-motion-duration-dialog-exit)
+      var(--core-motion-ease-dialog-exit) both;
+  }
+
+  @keyframes core-hop-thoai-vao {
+    from {
+      opacity: 0;
+      transform: translateY(var(--core-motion-distance-dialog-enter))
+        scale(var(--core-motion-scale-dialog-enter));
+    }
+  }
+
+  @keyframes core-hop-thoai-ra {
+    to {
+      opacity: 0;
+      transform: scale(var(--core-motion-scale-dialog-exit));
+    }
+  }
+
+  @keyframes core-nen-vao {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes core-nen-ra {
+    to {
+      opacity: 0;
+    }
+  }
+}

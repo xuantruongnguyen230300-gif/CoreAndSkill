@@ -78,9 +78,10 @@ export class CoreDialogConfirm {
     });
     effect(() => {
       const mo = this.open();
-      untracked(() => (mo ? this.mo() : this.dong()));
+      // `open = false`: đóng có chiều ra; chủ bị huỷ: gỡ ngay.
+      untracked(() => (mo ? this.mo() : this.dong(true)));
     });
-    this.destroyRef.onDestroy(() => this.dong());
+    this.destroyRef.onDestroy(() => this.dong(false));
   }
 
   protected huy(): void {
@@ -103,11 +104,18 @@ export class CoreDialogConfirm {
     });
     this.ref = ref;
     this.datBan();
-    ref.closed.subscribe(() => (this.ref = null));
+    ref.closed.subscribe(() => {
+      if (this.ref === ref) this.ref = null;
+    });
   }
 
-  private dong(): void {
-    if (this.ref) this.stack.forceClose(this.ref);
+  /** `chieuRa`: đóng có chiều ra, không qua `canDismiss`; không thì gỡ ngay. Hộp coi như đã đóng về mặt logic ngay. */
+  private dong(chieuRa: boolean): void {
+    const ref = this.ref;
+    if (!ref) return;
+    this.ref = null;
+    if (chieuRa) this.stack.closeAnimated(ref);
+    else this.stack.forceClose(ref);
   }
 
   private datBan(): void {

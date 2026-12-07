@@ -82,7 +82,7 @@ Mỗi section của `scripts/fe-gate.sh` có đúng một dòng ở đây; dòng
 | **F53** | **Chưa có section.** Phép dò dự kiến: ô *Ép bằng gì* của dòng F53 | Không theo pha — chốt chống xanh rỗng của F53 đòi đọc được `TIMEOUT_XUAT_FILE`, hằng đã có ở `src/FE/src/app/core/http/timeout.ts` (đối chiếu 2026-11-10); dựng khi vi phạm thật lặp lại ([ADR-0114](../../../adr/0114-bo-so-no-luat-ve-rules-viec-ton-sang-issues-review-khong-sinh-viec-stop-chan-review-mot-lan-go-nhanh-chua-co-src.md) quyết định 3) |
 | **F58** | — (đặc tả §8.16) | Không theo pha — dựng 2026-10-08, cùng lượt gom hằng điểm ngắt về `core/theme/diem-ngat.ts` và đổi `@media` độ rộng sang mixin |
 | **F78** | — (section nhỏ gọi hai bộ sinh ở chế độ `--kiem`: `scripts/sinh-token.mjs`, `scripts/sinh-icon.mjs`; icon chỉ so tên) | Không theo pha — dựng 2026-11-16, thay chỗ chặn sửa tay mà `--kiem` của công cụ chép từng giữ |
-| **F79** | — (khuôn F71: bộ dò `scripts/fe-do-gia-tri-viet-cung.mjs --chi backdrop-filter`, không bảng miễn trừ) | Không theo pha — dựng 2026-11-16, ADR-0146 quyết định 7 |
+| **F79** | §8.17 — miễn trừ kính, chỉ trên nhánh dự án ([ADR-0171](../../../adr/0171-nhanh-du-an-backdrop-filter-chi-o-core-card-tru-the-so-lieu-nen-dac-du-phong-do-cuon-tren-gpu-theo-adr-0146-va-thu-tay-khong-dat-thi-lui-cong-f79-chi-mien-card.md)); khuôn F71: bộ dò `scripts/fe-do-gia-tri-viet-cung.mjs --chi backdrop-filter` | Không theo pha — dựng 2026-11-16, ADR-0146 quyết định 7; miễn trừ kính: trước khai báo kính đầu tiên |
 | **F80** | **Không phải section của `fe-gate.sh`:** mục `§28` của `.claude/check-docs.sh` (thư mục `shared/components/` ↔ spec sống ↔ hàng §3.2) | Không theo pha — dựng 2026-11-16 |
 | **F81** | **Không phải section của `fe-gate.sh`:** mục `§29` của `.claude/check-docs.sh` (dòng *Mốc nguồn* của spec sống) | Không theo pha — dựng 2026-11-16 |
 | **F82** | **Không phải section của `fe-gate.sh`, không chạy ở CI:** `npm run e2e:hieu-nang`, ngưỡng và cách chạy ở ô *Ép bằng gì* của dòng F82 ở [`../../../RULES-FE.md`](../../../RULES-FE.md) | Chỉ máy dev — lên CI khi có mười lượt đo nền trên runner (ADR-0146 quyết định 11, bài học §6.5) |
@@ -578,6 +578,14 @@ Nhánh nâng trần dựa trên việc stylesheet sinh không tách được ([A
 
 Số đo trước và sau lượt chuyển của ADR-0138 — `initial` thô và truyền, `styles.css`, mọi stylesheet component vượt cảnh báo — ghi vào đây thành bảng có ngày khi lượt đo cuối chạy bước 4b.
 
+**Chunk thư viện biểu đồ** ([ADR-0174](../../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 4) — số do `frontend-expert` báo ngày 2026-11-27 ở lượt dựng `core-chart`, kiến trúc sư **chưa đo lại**:
+
+| Chunk | Thô | gzip | Truyền — ước lượng của Angular | So với ngân sách `any` |
+| --- | --- | --- | --- | --- |
+| `echarts-nap` — tệp nạp động của `shared/components/chart/` | 543.185 byte | 185.622 byte | 157,80 kB | Vượt cảnh báo 450 kB, dưới lỗi 700 kB |
+
+Người dùng chấp nhận cỡ này ngày 2026-11-27: không tách `import()`, không đổi ngưỡng `any`. Cảnh báo `any` của **chunk này** ở mỗi build production là đã biết; cảnh báo ở chunk khác là tín hiệu mới. Chunk này vượt 700 kB — thêm thành phần ECharts, nâng phiên bản — thì theo ADR-0174 quyết định 4: tách hai `import()`, còn vượt thì hỏi người dùng.
+
 ### 8.12 F29 — hết áp dụng
 
 Luật F29 hết áp dụng ngày 2026-11-10, cùng lô gỡ PrimeNG ([ADR-0131](../../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 14): gói `primeng`, `@primeuix/themes` và preset đã gỡ. Lệnh và hai bảng tên module của mục này đã gỡ. Số mục giữ để số các mục sau không đổi.
@@ -696,6 +704,73 @@ Mỗi dòng FAIL nêu `tệp:dòng`; vế 3 nêu thêm tên hằng, biến, số
 | D9 | Đổi phép trừ của `duoi-man-hinh` sang `1px` | FAIL |
 | D10 | Xoá tệp phản chiếu | FAIL |
 | D11 | Xoá mọi dòng `$bp-*` của `_spacing.scss` | FAIL |
+
+### 8.17 F79 — miễn trừ kính ở bề mặt thẻ, chỉ trên nhánh dự án
+
+**Chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`** ([ADR-0171](../../../adr/0171-nhanh-du-an-backdrop-filter-chi-o-core-card-tru-the-so-lieu-nen-dac-du-phong-do-cuon-tren-gpu-theo-adr-0146-va-thu-tay-khong-dat-thi-lui-cong-f79-chi-mien-card.md) quyết định 6); trên `main` section F79 không miễn trừ. Câu luật, phạm vi: dòng F79 ở [`../../../RULES-FE.md`](../../../RULES-FE.md) §7. Ở đây giữ đầu vào, phép bóc, ba vế, canary.
+
+> ✅ **CÓ THẬT** (đọc mã 2026-11-23; canary `bash scripts/tests/fe-gate-f79.test.sh` PASS cùng ngày, CI chưa chạy):
+> section khai thư mục kính một lần ở đầu — `scripts/fe-gate.sh`, chuỗi `F79_KINH=(src/app/shared/components/card/)` —
+> và truyền cho bộ dò bằng `--kinh`; bộ dò chấm ba vế dưới — `scripts/fe-do-gia-tri-viet-cung.mjs`, chuỗi
+> `const RE_GIAM_TRONG_SUOT =`; canary có đủ các ca ở bảng cuối mục — `scripts/tests/fe-gate-f79.test.sh`, chuỗi
+> `D1: H bỏ vỏ @supports (cặp của X1)`.
+
+**Đầu vào**, đường dẫn tính từ `$FE`, khai một lần ở đầu section F79:
+
+| Tên | Giá trị |
+| --- | --- |
+| Thư mục kính | `src/app/shared/components/card/` — một thư mục. `data-grid/` không ở đầu vào: khung lưới đã lùi về nền đặc ngày 2026-11-23 (ADR-0171 quyết định 2), khai kính dưới đó đỏ ở vế 1 |
+| Tệp được miễn | `*.scss`, `*.css` dưới thư mục kính, ở mọi độ sâu. So theo tiền tố đường dẫn đầy đủ kèm `/` cuối: `card-khac/` không khớp |
+| Không được miễn | `*.ts`, `*.html` dưới thư mục kính — kính chỉ khai trong stylesheet |
+
+`--kinh` mang đường dẫn tuyệt đối hay chứa `..` thì bộ dò thoát 2, như mọi tham số sai. Bề mặt lùi về nền đặc (ADR-0171 quyết định 5) thì thư mục của nó rời đầu vào; còn 0 thư mục thì section gọi bộ dò không kèm `--kinh`, như hôm nay.
+
+**Phép bóc** — chỉ cho tệp được miễn. Trên dòng mã đã bỏ chú thích, bằng cùng hàm bỏ chú thích của chế độ hôm nay, bộ dò giữ một ngăn xếp khối: mỗi `{` đẩy *phần mở đầu* của khối — chữ từ dấu `;`, `{` hay `}` gần nhất tới `{`, có thể trải nhiều dòng —, mỗi `}` lấy ra. Một khai báo *nằm trong* một khối khi phần mở đầu của khối đó đứng ở bất kỳ tầng nào trên ngăn xếp.
+
+**Bẫy:** điều kiện `@supports (backdrop-filter: …)` khớp đúng mẫu khai báo `backdrop-filter:` của bộ dò. Trong tệp được miễn, lần khớp nằm trong phần mở đầu của một khối không phải khai báo.
+
+| Vế | Tệp | FAIL khi |
+| --- | --- | --- |
+| 1. Ngoài phạm vi | Mọi tệp quét không được miễn | Hành vi hôm nay giữ nguyên: mọi lần khớp ba mẫu `BACKDROP_*` của bộ dò đều đỏ, kể cả `none` và kể cả trong phần mở đầu `@supports` |
+| 2. Trong `@supports` | Tệp được miễn | Khai báo `backdrop-filter` hay `-webkit-backdrop-filter` mang giá trị khác `none` mà không nằm trong khối có phần mở đầu bắt đầu bằng `@supports`, chứa `backdrop-filter`, không chứa từ `not` đứng riêng |
+| 3. Khối giảm trong suốt | Tệp được miễn có ít nhất một khai báo của vế 2 | Tệp không có khai báo `backdrop-filter: none` nào nằm trong khối có phần mở đầu bắt đầu bằng `@media`, chứa điều kiện `prefers-reduced-transparency: reduce` — khoảng trắng quanh dấu hai chấm tuỳ ý —, không chứa từ `not` đứng riêng |
+
+`backdrop-filter: none` trong tệp được miễn đứng ở đâu cũng được.
+
+**Bẫy của vế 3:** chữ `reduce` nằm sẵn trong tên `prefers-reduced-transparency`. Tìm hai chuỗi rời nhau thì `(prefers-reduced-transparency: no-preference)` cũng lọt; phép so phải bắt cả tên lẫn giá trị `reduce` sau dấu hai chấm. Khối có `not` — `@media not (prefers-reduced-transparency: reduce)` — bật đúng khi người dùng **không** chọn giảm trong suốt, nên không là khối tắt kính.
+
+Mỗi dòng FAIL nêu `tệp:dòng` và số vế. **PASS:** không vế nào có dòng lỗi; dòng `OK` nêu số tệp đã quét, số khai báo kính và số tệp mang chúng — 0 khai báo kính là hợp lệ: trước khi kính vào mã, hay sau khi mọi bề mặt lùi. Mã thoát giữ: 0 sạch, 1 vi phạm, 2 không chạy được.
+
+**Cổng không thấy:** phần tử nào trong thư mục mang kính — phần tử chủ, phần tử con, hay thẻ số liệu cùng thư mục `card/`; nền ngoài `@supports` có đục không; giá trị có đọc token không. Ba thứ đó: review (`core-reviewer`); lượt giả lập giảm trong suốt của ADR-0171 quyết định 4; F71 cho `px` trong `blur(…)`.
+
+**Canary tệp** — thêm vào `scripts/tests/fe-gate-f79.test.sh`, các ca hôm nay giữ. Mỗi ca một thay đổi trên bản sao, cặp xanh–đỏ theo T12, chấm khối output của section F79. Khối hợp lệ `H` của các ca:
+
+```scss
+core-card.zz { background: var(--zz-dac); }
+@supports (backdrop-filter: blur(1rem)) {
+  core-card.zz { background: var(--zz-trong); backdrop-filter: blur(var(--zz-mo)); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  core-card.zz { background: var(--zz-dac); backdrop-filter: none; }
+}
+```
+
+| Ca | Thay đổi | Kỳ vọng |
+| --- | --- | --- |
+| X1 | `H` vào `src/app/shared/components/card/src/zz-kinh.scss` | `OK`, không nêu `zz-kinh.scss` |
+| X2 | `H` viết lồng: `@supports` trong khối selector, `@media` trong `@layer` | `OK` — ngăn xếp đọc mọi tầng |
+| X3 | Chỉ `.zz { backdrop-filter: none; }` vào tệp của X1 | `OK` |
+| D1 | `H` bỏ vỏ `@supports`, cùng tệp X1 — cặp của X1 | FAIL vế 2, nêu `zz-kinh.scss` |
+| D2 | `H` đổi `@supports (` thành `@supports not (` | FAIL vế 2 |
+| D3 | `H` bỏ khối `@media` | FAIL vế 3 |
+| D4 | `H`, khối `@media` mất dòng `backdrop-filter: none` | FAIL vế 3 |
+| D5 | `H` vào `src/app/shared/components/zz/zz.component.scss` — cặp của X1, khác đúng thư mục | FAIL vế 1 |
+| D6 | `H` vào `src/app/shared/components/card-khac/zz.scss` | FAIL vế 1 |
+| D7 | `export function bat(e: HTMLElement): void { e.style.backdropFilter = 'blur(2px)'; }` vào một `.ts` dưới `card/` | FAIL vế 1 |
+| D8 | `H` vào `src/styles/zz-kinh.css` | FAIL vế 1 |
+| D9 | `H` vào `src/app/shared/components/data-grid/zz-kinh.scss` — khung lưới đã lùi; cặp của X1, khác đúng thư mục | FAIL vế 1 |
+| D10 | `H` đổi `@media (` thành `@media not (` | FAIL vế 3 |
+| D11 | `H` đổi điều kiện của khối `@media` thành `(prefers-reduced-transparency: no-preference)` | FAIL vế 3 |
 
 ---
 

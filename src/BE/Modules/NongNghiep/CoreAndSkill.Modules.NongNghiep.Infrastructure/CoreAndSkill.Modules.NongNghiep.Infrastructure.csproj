@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>CoreAndSkill.Modules.NongNghiep.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <!-- ADR-0167 quyết định 2: Infrastructure → Application, Core.Infrastructure (cạnh bắt buộc của
+       docs/kien-truc-core-module.md §2: DbContext của module đăng ký qua AddModuleDbContext của Core.Infrastructure). -->
+  <ItemGroup>
+    <ProjectReference Include="..\CoreAndSkill.Modules.NongNghiep.Application\CoreAndSkill.Modules.NongNghiep.Application.csproj" />
+    <ProjectReference Include="..\..\..\Core\CoreAndSkill.Core.Infrastructure\CoreAndSkill.Core.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- ADR-0178 quyết định 1, 6: đơn vị hành chính và thư viện danh mục mẫu là tệp JSON nhúng. Tên tài nguyên nhúng là
+       `<RootNamespace>.ReferenceData.<tên tệp>` và `<RootNamespace>.ReferenceData.Library.<khoá tài nguyên>.json` — ReferenceDataFiles đọc theo đúng khuôn đó. -->
+  <ItemGroup>
+    <EmbeddedResource Include="ReferenceData\**\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CoreAndSkill.Modules.NongNghiep.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,185 @@
+<core-page-header
+  [title]="'nongNghiep.saleRequests.title' | translate"
+  [description]="'nongNghiep.saleRequests.description' | translate"
+/>
+
+<core-data-grid
+  [label]="'nongNghiep.saleRequests.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns()"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="code" [coreDataGridCellOf]="list.rows()" let-r
+    ><a class="sale-list__link" [routerLink]="[route, r.id]" queryParamsHandling="preserve">{{
+      r.code
+    }}</a>
+  </ng-template>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.name
+  }}</ng-template>
+  <ng-template coreDataGridCell="agriProductName" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.agriProductName
+  }}</ng-template>
+  <ng-template coreDataGridCell="productionGroupName" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.productionGroupName
+  }}</ng-template>
+  <ng-template coreDataGridCell="seasonName" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.seasonName
+  }}</ng-template>
+  <ng-template coreDataGridCell="householdName" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.householdName
+  }}</ng-template>
+  <ng-template coreDataGridCell="plotName" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.plotName
+  }}</ng-template>
+  <ng-template coreDataGridCell="submittedDate" [coreDataGridCellOf]="list.rows()" let-r>{{
+    date(r.submittedDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-r>
+    <core-tag [tone]="tags[r.status].tone">{{ tags[r.status].labelKey | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động: chỉ khi có quyền Xác nhận VÀ phiếu Chờ tiếp nhận; không vẽ cho phiếu đã xử lý hay tài khoản nông hộ. -->
+<ng-template #tplRowActions let-r>
+  @if (r.status === 'pending') {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'nongNghiep.saleRequests.row.confirmLabel' | translate: { code: r.code }"
+      [coreTooltip]="'nongNghiep.saleRequests.row.confirm' | translate"
+      (click)="confirmRequest(r)"
+    >
+      <core-icon name="employee-approvals" />
+    </button>
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'nongNghiep.saleRequests.row.rejectLabel' | translate: { code: r.code }"
+      [coreTooltip]="'nongNghiep.saleRequests.row.reject' | translate"
+      (click)="rejectRequest(r)"
+    >
+      <core-icon name="employee-rejections" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.saleRequests.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="
+        (scoped()
+          ? 'nongNghiep.saleRequests.empty.householdTitle'
+          : 'nongNghiep.saleRequests.empty.title'
+        ) | translate
+      "
+      [description]="
+        scoped() ? ('nongNghiep.saleRequests.empty.householdDescription' | translate) : null
+      "
+    >
+      @if (canCreate()) {
+        <a
+          coreEmptyActions
+          coreButton
+          variant="primary"
+          [routerLink]="[route, 'new']"
+          queryParamsHandling="preserve"
+        >
+          {{ 'nongNghiep.saleRequests.action.add' | translate }}
+        </a>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.saleRequests.noResults.title' | translate"
+      [description]="'nongNghiep.saleRequests.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.saleRequests.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.saleRequests.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-sale-request-view-dialog
+  [record]="viewing()"
+  [canHandle]="canHandle()"
+  [scoped]="scoped()"
+  (closed)="closeView()"
+  (confirmRequested)="confirmRequest(viewing()!)"
+  (rejectRequested)="rejectRequest(viewing()!)"
+/>
+<app-sale-request-form-dialog [store]="form" />
+<app-confirm-action-dialog [store]="confirm" />
+<app-reason-dialog [store]="reason" />

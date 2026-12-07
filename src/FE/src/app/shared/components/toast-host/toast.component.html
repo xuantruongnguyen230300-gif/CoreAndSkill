@@ -1,9 +1,13 @@
 @for (item of items(); track item.id) {
   <!-- Một toast: icon tone · chữ (phần tử mang role — `status` hay `alert` theo tone) · nút hành động tuỳ chọn là <button>
        thật nằm NGOÀI phần tử mang role để câu đọc lên không lẫn tên nút. Không nút ×: toast tự tắt (Toast.md). -->
+  <!-- `data-core-fade`: nhánh mờ thiết kế sẵn khi giảm chuyển động (ADR-0173 quyết định 6) — vào, ra chỉ còn mờ 100 ms,
+       không trượt; phần tử ra khỏi khối giảm chuyển động F63. Toast đang ra mang `inert`: không nhận chuột, focus. -->
   <div
     class="toast"
+    data-core-fade
     [class.toast--dong]="dangMo().has(item.id)"
+    [attr.inert]="dangMo().has(item.id) ? '' : null"
     [attr.data-toast-id]="item.id"
     [attr.data-tone]="item.tone"
   >

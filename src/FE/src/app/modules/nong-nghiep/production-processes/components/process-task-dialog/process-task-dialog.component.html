@@ -1,0 +1,224 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="lg"
+  [title]="title()"
+  [dirty]="s.form.dirty && !s.isView()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  @if (s.isView()) {
+    <app-process-task-view [store]="s" />
+  } @else {
+    <form #formEl id="process-task-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+      <core-tabs
+        [label]="'nongNghiep.productionProcesses.task.title' | translate"
+        [value]="s.tab()"
+        (valueChange)="s.setTab($event)"
+      >
+        <core-tab
+          value="info"
+          [label]="'nongNghiep.productionProcesses.task.tab.info' | translate"
+          [count]="count(s.tabErrors().info)"
+        >
+          <core-grid gap="lg" class="process-task__grid">
+            <core-form-field
+              coreSpan="full"
+              [label]="'nongNghiep.productionProcesses.task.field.name' | translate"
+              [hint]="'nongNghiep.productionProcesses.task.hint.requiredOnPublish' | translate"
+              [error]="s.errors().name"
+            >
+              <input
+                coreInput
+                autocomplete="off"
+                [attr.maxlength]="max.taskName"
+                formControlName="name"
+              />
+            </core-form-field>
+            <core-form-field
+              coreSpan="full"
+              counter
+              [label]="'nongNghiep.productionProcesses.task.field.instructions' | translate"
+              [error]="s.errors().instruction"
+            >
+              <textarea
+                coreInput
+                rows="3"
+                [attr.maxlength]="max.instruction"
+                formControlName="instruction"
+              ></textarea>
+            </core-form-field>
+
+            <core-checkbox-group
+              coreSpan="full"
+              [label]="'nongNghiep.productionProcesses.task.group.flags' | translate"
+            >
+              <core-checkbox
+                [label]="'nongNghiep.productionProcesses.task.field.required' | translate"
+                formControlName="isRequired"
+              />
+              <core-checkbox
+                [label]="'nongNghiep.productionProcesses.task.field.techCheck' | translate"
+                formControlName="needsTechnicalCheck"
+              />
+              <core-checkbox
+                [label]="'nongNghiep.productionProcesses.task.field.needApproval' | translate"
+                formControlName="needsApproval"
+              />
+            </core-checkbox-group>
+            <p class="process-task__hint" coreSpan="full">
+              {{ 'nongNghiep.productionProcesses.task.hint.flags' | translate }}
+            </p>
+
+            <h3 class="process-task__heading" coreSpan="full">
+              {{ 'nongNghiep.productionProcesses.task.group.timing' | translate }}
+            </h3>
+            <core-form-field
+              [label]="'nongNghiep.productionProcesses.task.field.dayStart' | translate"
+              [hint]="'nongNghiep.productionProcesses.task.hint.day' | translate"
+              [error]="s.errors().startDay"
+            >
+              <input
+                coreInput
+                numeric
+                inputmode="numeric"
+                autocomplete="off"
+                [placeholder]="'nongNghiep.productionProcesses.task.dayPrefix' | translate"
+                formControlName="startDay"
+              />
+            </core-form-field>
+            <core-form-field
+              [label]="'nongNghiep.productionProcesses.task.field.dayEnd' | translate"
+              [error]="s.errors().endDay"
+            >
+              <input
+                coreInput
+                numeric
+                inputmode="numeric"
+                autocomplete="off"
+                [placeholder]="'nongNghiep.productionProcesses.task.dayPrefix' | translate"
+                formControlName="endDay"
+              />
+            </core-form-field>
+
+            <h3 class="process-task__heading" coreSpan="full">
+              {{ 'nongNghiep.productionProcesses.task.group.labor' | translate }}
+            </h3>
+            <core-form-field
+              [label]="'nongNghiep.productionProcesses.task.field.laborType' | translate"
+              [error]="s.errors().laborCostType"
+            >
+              <input
+                coreInput
+                autocomplete="off"
+                [attr.maxlength]="max.laborCostType"
+                formControlName="laborCostType"
+              />
+            </core-form-field>
+            <core-form-field
+              [label]="
+                'nongNghiep.productionProcesses.task.field.laborNorm'
+                  | translate: { unit: s.baseUnit() }
+              "
+              [error]="s.errors().laborNorm"
+            >
+              <input
+                coreInput
+                numeric
+                inputmode="decimal"
+                autocomplete="off"
+                formControlName="laborNorm"
+              />
+            </core-form-field>
+          </core-grid>
+        </core-tab>
+
+        <core-tab
+          value="materials"
+          [label]="'nongNghiep.productionProcesses.task.tab.materials' | translate"
+          [count]="count(s.tabErrors().materials)"
+        >
+          <app-repeat-rows
+            [array]="s.form.controls.materials"
+            [legend]="'nongNghiep.productionProcesses.task.tab.materials' | translate"
+            [rowName]="'nongNghiep.productionProcesses.task.material.item' | translate"
+            [addLabel]="'nongNghiep.productionProcesses.task.material.add' | translate"
+            (addRequested)="s.addMaterial()"
+            (removeRequested)="s.removeMaterial($event)"
+          >
+            <ng-template let-row let-i="index">
+              <core-grid gap="md" class="process-task__material-row">
+                <core-form-field
+                  coreSpan="full"
+                  [label]="'nongNghiep.productionProcesses.task.material.item' | translate"
+                  [error]="s.materialErrors(i).material"
+                >
+                  <core-combobox
+                    searchMode="local"
+                    [formControl]="$any(row).controls.material"
+                    [options]="s.optionsFor(i)"
+                    [loading]="s.optionsLoading()"
+                  />
+                </core-form-field>
+                <core-form-field
+                  [label]="
+                    'nongNghiep.productionProcesses.task.material.norm'
+                      | translate: { unit: s.baseUnit() }
+                  "
+                  [error]="s.materialErrors(i).norm"
+                >
+                  <input
+                    coreInput
+                    numeric
+                    inputmode="decimal"
+                    autocomplete="off"
+                    [formControl]="$any(row).controls.norm"
+                  />
+                </core-form-field>
+                <core-form-field
+                  readonly
+                  [label]="'nongNghiep.productionProcesses.task.material.unit' | translate"
+                >
+                  <input coreInput readonly tabindex="-1" [value]="s.unitOf(i)" />
+                </core-form-field>
+              </core-grid>
+            </ng-template>
+          </app-repeat-rows>
+          @if (s.materialsFull()) {
+            <p class="process-task__hint">
+              {{ 'nongNghiep.productionProcesses.task.material.limit' | translate }}
+            </p>
+          }
+        </core-tab>
+      </core-tabs>
+    </form>
+  }
+
+  <!-- Chân dồn phải: [Huỷ] / [Đóng] kiểu mặc định TRƯỚC, [Xong] primary SAU, ngoài cùng phải (K3). -->
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    @if (s.isView()) {
+      <button coreButton type="button" (click)="s.close()">
+        {{ 'chung.dong' | translate }}
+      </button>
+    } @else {
+      <button coreButton type="button" (click)="s.cancel()">
+        {{ 'chung.huy' | translate }}
+      </button>
+      <button coreButton variant="primary" type="submit" form="process-task-form">
+        {{ 'nongNghiep.productionProcesses.task.done' | translate }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

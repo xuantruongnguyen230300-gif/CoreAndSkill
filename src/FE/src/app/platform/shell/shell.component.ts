@@ -6,6 +6,7 @@ import {
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -25,14 +26,20 @@ import { CoreBrand } from '../../shared/components/app-shell/public-api';
 import type { CoreNavItem } from '../../shared/components/app-shell/public-api';
 import { CoreSidenav } from '../../shared/components/app-shell/public-api';
 import { CoreTopbar } from '../../shared/components/app-shell/public-api';
-import { CoreAlert } from '../../shared/components/alert/public-api';
 import { CoreButton } from '../../shared/components/button/public-api';
-import { CoreSkeleton, coreDeferredLoading } from '../../shared/components/skeleton/public-api';
+import {
+  CoreSkeleton,
+  coreDeferredLoading,
+  coreNoiDungVao,
+  coreSkeletonRa,
+} from '../../shared/components/skeleton/public-api';
+import { NotificationBellPage } from '../notifications/pages/notification-bell/notification-bell.page';
 import {
   type AccountMenuItem,
   ThanhTaiKhoanComponent,
   type TopbarUser,
 } from './thanh-tai-khoan/thanh-tai-khoan.component';
+import { CoreTooltip } from '../../shared/components/tooltip/public-api';
 import { CoreFooter } from '../../shared/components/footer/footer.component';
 import { toMenuIconName } from '../../shared/components/icon/public-api';
 import { docThuGon, ghiThuGon } from './thu-gon-dai';
@@ -41,7 +48,8 @@ import { docThuGon, ghiThuGon } from './thu-gon-dai';
  * Design/Screens/00-khung-ung-dung.md. Tầng SMART — inject phiên và menu, truyền xuống `core-app-shell` cùng
  * `core-sidenav`, `core-topbar` (dumb, `shared/components/app-shell/`) qua `input()` (fe-architecture.md §2.3,
  * không ngoại lệ; luật F27: khung giữ cả ba thẻ `<nav>`, `<header>`, `<main>`). Khung cao đúng `100dvh`; vùng
- * nội dung là vùng cuộn dọc, màn danh sách tự lấp chiều cao của nó. Thanh trên không mang tiêu đề trang.
+ * nội dung là vùng cuộn dọc, màn danh sách tự lấp chiều cao của nó. Thanh trên không tự dựng tiêu đề trang: từ 600px khung chèn
+ * hàng chính của `core-page-header` cấp 1 vào thẻ của thanh trên (ADR-0172).
  * Giữ ở đây: menu theo quyền từ máy chủ, đăng xuất (kể cả khi hỏng), đổi theme, ghi nhớ thu gọn theo máy.
  * Mục "Ngôn ngữ" của thanh trên chưa nối: v1 chỉ một ngôn ngữ (Screens/00 *Cần chốt* 2).
  */
@@ -56,10 +64,11 @@ import { docThuGon, ghiThuGon } from './thu-gon-dai';
     CoreBrand,
     CoreSidenav,
     CoreTopbar,
-    CoreAlert,
     CoreButton,
+    CoreTooltip,
     CoreSkeleton,
     ThanhTaiKhoanComponent,
+    NotificationBellPage,
     CoreFooter,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +84,7 @@ export class ShellComponent {
   private readonly translate = inject(TranslateService);
   private readonly unsavedChanges = inject(UnsavedChangesService);
   private readonly themeService = inject(ThemeService);
+  private readonly khung = viewChild.required(CoreAppShell);
 
   /** Giá trị đang áp — thanh trên chỉ nhận qua input, không tự đọc service (AppShell.md §`CoreTopbar`). */
   protected readonly theme = this.themeService.preference;
@@ -87,7 +97,7 @@ export class ShellComponent {
 
   protected readonly nguoiDung = computed(() => this.auth.nguoiDung());
 
-  /** Đơn vị đang làm việc của tài khoản vận hành (`workingTenant`) — `null` thì không có dải. */
+  /** Đơn vị đang làm việc của tài khoản vận hành (`workingTenant`) — `null` thì không có nút Thoát ở thanh đầu. */
   protected readonly lamViec = computed(() => {
     const nd = this.nguoiDung();
     return nd?.workingTenant ? { ten: nd.tenantName, ma: nd.tenantCode } : null;
@@ -99,6 +109,9 @@ export class ShellComponent {
 
   /** Năm dòng giữ chỗ của dải khi menu đang tải; hiện sau ngưỡng chờ như khung giữ chỗ khác (Skeleton.md). */
   protected readonly dongGiuCho = [0, 1, 2, 3, 4] as const;
+  /** Mờ chéo khung giữ chỗ của menu với nội dung thay nó (Skeleton.md; ADR-0173). */
+  protected readonly coreSkeletonRa = coreSkeletonRa;
+  protected readonly coreNoiDungVao = coreNoiDungVao;
   protected readonly hienKhungChoMenu = coreDeferredLoading(
     computed(() => this.menu.state() === 'loading'),
   );
@@ -207,10 +220,11 @@ export class ShellComponent {
   }
 
   /**
-   * "Thoát" ở dải làm việc (Screens/00 bảng *Quyết định bố cục*, hàng "Vào, ra chế độ làm việc"): hỏi trước nếu màn con
+   * "Thoát" ở thanh đầu khi đang làm việc trong một đơn vị (Screens/00, vùng cuối thanh đầu): hỏi trước nếu màn con
    * còn thay đổi chưa lưu — cùng hộp với đăng xuất — rồi `leave`; xong thì `AuthService` đã nạp lại `me` và menu, ở đây
-   * về trang đầu sau đăng nhập, không giữ tuyến đang mở (dữ liệu của nó thuộc đơn vị khác). "Rời đi" đã là câu trả lời
-   * cho lần điều hướng này: đánh dấu để guard không hỏi lần hai. `leave` hỏng thì interceptor hiện hộp lỗi, dải ở lại.
+   * về trang đầu sau đăng nhập, không giữ tuyến đang mở (dữ liệu của nó thuộc đơn vị khác), rồi đặt focus vào `<main>`
+   * (Screens/00 *Cần chốt* 12). Huỷ ở hộp hỏi hay `leave` hỏng thì focus ở lại nút. "Rời đi" đã là câu trả lời
+   * cho lần điều hướng này: đánh dấu để guard không hỏi lần hai. `leave` hỏng thì interceptor hiện hộp lỗi, nút ở lại.
    */
   protected async thoatDonVi(): Promise<void> {
     if (this.dangThoatDonVi()) {
@@ -229,16 +243,20 @@ export class ShellComponent {
           this.unsavedChanges.danhDauDongYRoi();
           void this.router
             .navigateByUrl(this.routes.sauDangNhap, { onSameUrlNavigation: 'reload' })
-            .finally(() => this.unsavedChanges.huyDongYRoi());
+            .finally(() => {
+              this.unsavedChanges.huyDongYRoi();
+              // Nút Thoát đã biến mất cùng chế độ làm việc: đưa focus vào vùng nội dung chính, không để rơi về <body>.
+              this.khung().focusMainContent();
+            });
         },
-        error: () => undefined, // interceptor đã hiện hộp lỗi; dải ở lại, bấm lại được
+        error: () => undefined, // interceptor đã hiện hộp lỗi; nút ở lại, bấm lại được
       });
   }
 
   /**
    * Đọc lên qua vùng `aria-live` khi chế độ làm việc đổi: không đọc ở lần đầu (khung vừa dựng), không đọc khi phiên
    * kết thúc. Vào hay chuyển sang đơn vị khác → `daVao`; thoát → `daThoat` kèm tên đơn vị vừa rời. Đổi nhìn từ phiên nên
-   * phủ cả vào từ màn Đơn vị lẫn thoát ở dải — hai nơi gọi không phải nhớ đọc.
+   * phủ cả vào từ màn Đơn vị lẫn thoát ở thanh đầu — hai nơi gọi không phải nhớ đọc.
    */
   private docKhiDoiCheDoLamViec(): void {
     let truoc: { readonly ten: string } | null | undefined;

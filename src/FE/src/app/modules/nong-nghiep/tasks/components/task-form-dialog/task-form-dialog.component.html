@@ -1,0 +1,220 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="lg"
+  [title]="s.titleKey() | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form #formEl id="task-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-tabs
+      [label]="'nongNghiep.tasks.form.tabs.label' | translate"
+      [value]="s.tab()"
+      (valueChange)="s.setTab($event)"
+    >
+      <core-tab
+        value="info"
+        [label]="'nongNghiep.tasks.form.tabs.info' | translate"
+        [count]="count(s.tabErrors().info)"
+      >
+        <core-grid gap="lg" class="task-form__grid">
+          <core-form-field
+            required
+            [coreSpan]="half"
+            [readonly]="s.isEdit()"
+            [label]="'nongNghiep.tasks.form.field.season' | translate"
+            [error]="s.errors().seasonId"
+          >
+            <core-combobox
+              [id]="ids.seasonId"
+              searchMode="local"
+              formControlName="seasonId"
+              [options]="s.seasonOptions()"
+              [loading]="s.seasonsLoading()"
+            />
+          </core-form-field>
+          <core-form-field
+            required
+            [coreSpan]="half"
+            [label]="'nongNghiep.tasks.form.field.reason' | translate"
+            [hint]="
+              s.reasonIsOther() ? ('nongNghiep.tasks.form.hint.otherReason' | translate) : undefined
+            "
+            [error]="s.errors().reason"
+          >
+            <select coreInput id="task-form-reason" formControlName="reason">
+              <option value=""></option>
+              @for (r of reasons(); track r.wire) {
+                <option [value]="r.wire">{{ r.label }}</option>
+              }
+            </select>
+          </core-form-field>
+          <core-form-field
+            required
+            coreSpan="full"
+            [label]="'nongNghiep.tasks.form.field.name' | translate"
+            [error]="s.errors().name"
+          >
+            <input
+              coreInput
+              id="task-form-name"
+              autocomplete="off"
+              [attr.maxlength]="max.name"
+              formControlName="name"
+            />
+          </core-form-field>
+          <core-form-field
+            coreSpan="full"
+            counter
+            [required]="s.reasonIsOther()"
+            [label]="'nongNghiep.tasks.form.field.instructions' | translate"
+            [error]="s.errors().instruction"
+          >
+            <textarea
+              coreInput
+              id="task-form-instruction"
+              rows="3"
+              [attr.maxlength]="max.instruction"
+              formControlName="instruction"
+            ></textarea>
+          </core-form-field>
+
+          @if (!s.flagsHidden()) {
+            <core-checkbox-group
+              coreSpan="full"
+              [label]="'nongNghiep.tasks.form.group.flags' | translate"
+            >
+              <core-checkbox
+                [label]="'nongNghiep.tasks.form.field.required' | translate"
+                formControlName="isRequired"
+              />
+              <core-checkbox
+                [label]="'nongNghiep.tasks.form.field.techCheck' | translate"
+                formControlName="needsTechnicalCheck"
+              />
+            </core-checkbox-group>
+          }
+
+          <h3 class="task-form__heading" coreSpan="full">
+            {{ 'nongNghiep.tasks.form.group.timing' | translate }}
+          </h3>
+          <core-form-field
+            required
+            [coreSpan]="half"
+            [label]="'nongNghiep.tasks.form.field.startDate' | translate"
+            [error]="s.errors().plannedStartDate"
+          >
+            <core-date-picker [id]="ids.plannedStartDate" formControlName="plannedStartDate" />
+          </core-form-field>
+          <core-form-field
+            required
+            [coreSpan]="half"
+            [label]="'nongNghiep.tasks.form.field.endDate' | translate"
+            [error]="s.errors().plannedEndDate"
+          >
+            <core-date-picker
+              [id]="ids.plannedEndDate"
+              [min]="s.startDate()"
+              formControlName="plannedEndDate"
+            />
+          </core-form-field>
+
+          <h3 class="task-form__heading" coreSpan="full">
+            {{ 'nongNghiep.tasks.form.group.labor' | translate }}
+          </h3>
+          <core-form-field
+            [coreSpan]="half"
+            [label]="'nongNghiep.tasks.form.field.laborType' | translate"
+            [error]="s.errors().laborCostType"
+          >
+            <input
+              coreInput
+              id="task-form-labor-type"
+              autocomplete="off"
+              [attr.maxlength]="max.laborCostType"
+              formControlName="laborCostType"
+            />
+          </core-form-field>
+          <core-form-field
+            [coreSpan]="half"
+            [label]="'nongNghiep.tasks.form.field.laborNorm' | translate: { unit: unit() }"
+            [error]="s.errors().laborNorm"
+          >
+            <input
+              coreInput
+              numeric
+              id="task-form-labor-norm"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="laborNorm"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.tasks.form.field.baseUnit' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="task-form-base-unit"
+              [value]="unit() || '—'"
+            />
+          </core-form-field>
+        </core-grid>
+      </core-tab>
+
+      <core-tab
+        value="materials"
+        [label]="'nongNghiep.tasks.form.tabs.materials' | translate"
+        [count]="count(s.tabErrors().materials)"
+      >
+        <app-task-form-materials [store]="s" [unit]="unit()" [half]="half" />
+      </core-tab>
+
+      <core-tab
+        value="households"
+        [label]="'nongNghiep.tasks.form.tabs.households' | translate"
+        [count]="count(s.tabErrors().households)"
+      >
+        <app-task-form-households [store]="s" />
+      </core-tab>
+    </core-tabs>
+  </form>
+  <!-- Chân dồn phải: [Huỷ] TRƯỚC, [Lưu] primary SAU, ngoài cùng phải; không [Lưu và tạo mới] (spec màn 57). -->
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="task-form"
+    [loading]="s.saving()"
+    [disabled]="s.stale()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

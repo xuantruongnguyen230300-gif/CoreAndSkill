@@ -9,6 +9,7 @@ import type { Page } from '@playwright/test';
 import type { ApiGia, CaGia } from '../ha-tang/api-gia';
 import { expect } from '../ha-tang/fixture';
 import { docDo } from '../ha-tang/lop-a/chung';
+import { HANG_CHINH, NUT_VA_LIEN_KET_TRONG_DAU_TRANG } from './ca-dau-trang';
 
 /** Bề rộng trần ô tìm — `--core-layout-toolbar-search-width` = `--core-size-400` (DESIGN.md §12.4). */
 const TRAN_O_TIM_PX = 400;
@@ -39,7 +40,9 @@ export async function kiemKhoiLien(page: Page, url: string): Promise<void> {
   ]);
   await expect(khung.locator('core-toolbar .vung-xem core-view-manager')).toHaveCount(1);
   await expect(khung.locator('core-toolbar .vung-tim core-search')).toHaveCount(1);
-  await expect(page.locator('core-page-header button, core-page-header a')).toHaveCount(0);
+  // Ca dương cùng phạm vi trước ca đếm 0: hàng chính có mặt (ở thanh đầu từ 600px, tại chỗ dưới 600px) — không xanh rỗng.
+  await expect(page.locator(`${HANG_CHINH} h1`)).toHaveCount(1);
+  await expect(page.locator(NUT_VA_LIEN_KET_TRONG_DAU_TRANG)).toHaveCount(0);
   // Nút chính nằm ở Toolbar, không ở PageHeader.
   await expect(khung.locator('core-toolbar button[data-role="primary"]')).toBeVisible();
 
@@ -379,20 +382,49 @@ export async function kiemDemDuoi(page: Page, url: string): Promise<void> {
   expect(so.khongVe, 'phần tử cao 0 không được là mục flex của cột').toEqual([]);
 }
 
+/** Bề rộng (px) của từng nút số trang đang hiện — không tính khoảng lược `…` (nó không phải nút). */
+async function rongNutSoTrang(page: Page): Promise<number[]> {
+  return page
+    .locator('core-pagination .nut.o')
+    .evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().width));
+}
+
+/** Bề rộng và chiều cao (px) của từng nút số trang đang hiện, cùng thứ tự với `rongNutSoTrang`. */
+async function kichThuocNutSoTrang(page: Page): Promise<{ rong: number; cao: number }[]> {
+  return page.locator('core-pagination .nut.o').evaluateAll((bs) =>
+    bs.map((b) => {
+      const h = b.getBoundingClientRect();
+      return { rong: h.width, cao: h.height };
+    }),
+  );
+}
+
 /**
- * Nút số trang rộng bằng `--core-size-control-md` (Pagination.md *Kích thước*; người dùng chốt 2026-11-17) và ô *Tới trang*,
- * dùng chung bề rộng đó, không chật: số bốn chữ số nằm trọn trong ô (không bị cắt).
+ * Nút số trang ở danh sách DƯỚI 100 trang — trang mà `url` mở (Pagination.md *Kích thước*; người dùng chốt 2026-11-23,
+ * thay lời chốt 2026-11-17 *rộng bằng cỡ control*): mọi nút **tròn**, bề rộng bằng chiều cao `--core-pagination-item-size`
+ * (← `--core-size-control-sm`; token tầng component không khai ở `:root` nên đo qua bí danh ngữ nghĩa). Ô *Tới trang*
+ * không chật: số bốn chữ số nằm trọn trong ô (không bị cắt).
  */
 export async function kiemNutSoTrang(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await expect(page.locator('core-pagination .nut.o').first()).toBeVisible();
-  const md = await docDo(page, 'var(--core-size-control-md)');
-  const rong = await page
-    .locator('core-pagination .nut.o')
-    .evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().width));
+  const cao = await docDo(page, 'var(--core-size-control-sm)');
+  const rong = await rongNutSoTrang(page);
   expect(rong.length).toBeGreaterThan(0);
   for (const r of rong)
-    expect(Math.abs(r - md), 'nút số trang rộng bằng cỡ control').toBeLessThanOrEqual(0.5);
+    expect(
+      Math.abs(r - cao),
+      'nút số trang dưới 100 trang tròn: rộng bằng cao',
+    ).toBeLessThanOrEqual(0.5);
+  // Tròn = rộng bằng cao CỦA CHÍNH NÚT ĐÓ, đo chiều cao thật (không suy từ token):
+  // nút cao hơn rộng là viên thuốc dựng đứng.
+  const kichThuoc = await kichThuocNutSoTrang(page);
+  expect(kichThuoc.length, 'đo được chiều cao từng nút số trang').toBe(rong.length);
+  for (const k of kichThuoc)
+    expect(
+      Math.abs(k.rong - k.cao),
+      `nút số trang dưới 100 trang tròn: rộng ${k.rong} bằng cao ${k.cao} của chính nút`,
+    ).toBeLessThanOrEqual(0.5);
   const o = page.locator('core-pagination input[data-key="jump"]');
   await o.evaluate((e: HTMLInputElement) => {
     e.removeAttribute('max');
@@ -400,6 +432,63 @@ export async function kiemNutSoTrang(page: Page, url: string): Promise<void> {
   });
   const cat = await o.evaluate((e) => e.scrollWidth - e.clientWidth);
   expect(cat, 'ô Tới trang chứa trọn số bốn chữ số').toBeLessThanOrEqual(0);
+}
+
+/**
+ * Nút số trang ở danh sách TỪ 100 TRANG (Pagination.md *Kích thước*, 2026-11-23): mọi nút cùng giãn thành viên thuốc —
+ * rộng hơn `--core-pagination-item-size`, đủ chứa số có nhiều chữ số nhất (chữ thật của nút dài nhất) cộng đệm ngang
+ * `--core-space-inset-xs` mỗi bên, không nút nào bị cắt chữ — và bề rộng ấy KHÔNG đổi khi lật trang: sang trang kế,
+ * sang trang cuối, mọi nút vẫn đúng bề rộng cũ (đổi trang không làm thanh xô).
+ */
+export async function kiemNutSoTrangVienThuoc(
+  page: Page,
+  url: string,
+  soTrang: number,
+): Promise<void> {
+  await page.goto(url);
+  const nutSo = page.locator('core-pagination .nut.o');
+  await expect(nutSo.first()).toBeVisible();
+  const cao = await docDo(page, 'var(--core-size-control-sm)');
+  const dem = await docDo(page, 'var(--core-space-inset-xs)');
+
+  const dauTien = await rongNutSoTrang(page);
+  expect(dauTien.length, 'có nút số trang').toBeGreaterThan(0);
+  const chuan = dauTien[0]!;
+  expect(chuan, 'từ 100 trang nút là viên thuốc, rộng hơn nút tròn').toBeGreaterThan(cao + 0.5);
+  for (const r of dauTien)
+    expect(Math.abs(r - chuan), 'mọi nút số trang cùng bề rộng').toBeLessThanOrEqual(0.5);
+
+  // Chữ dài nhất đang hiện (trang cuối có đủ chữ số) + đệm hai bên phải nằm gọn trong nút; chữ không bị cắt.
+  const chu = await nutSo.evaluateAll((bs) => {
+    const dai = bs.reduce((a, b) =>
+      b.textContent!.trim().length > a.textContent!.trim().length ? b : a,
+    );
+    const r = document.createRange();
+    r.selectNodeContents(dai);
+    return {
+      so: dai.textContent!.trim(),
+      rong: r.getBoundingClientRect().width,
+      cat: bs.map((b) => b.scrollWidth - b.clientWidth),
+    };
+  });
+  expect(chu.so.length, 'nút dài nhất mang đủ chữ số của tổng số trang').toBe(
+    String(soTrang).length,
+  );
+  expect(chuan, 'viên thuốc đủ chứa số dài nhất cộng đệm hai bên').toBeGreaterThanOrEqual(
+    chu.rong + 2 * dem - 0.5,
+  );
+  for (const c of chu.cat) expect(c, 'chữ của nút số trang không bị cắt').toBeLessThanOrEqual(0);
+
+  // Lật trang không đổi bề rộng: trang kế, rồi trang cuối.
+  const hienHanh = page.locator('core-pagination .nut[aria-current="page"]');
+  await page.locator('core-pagination button[data-key="next"]').click();
+  await expect(hienHanh).toHaveText('2');
+  for (const r of await rongNutSoTrang(page))
+    expect(Math.abs(r - chuan), 'sang trang kế: bề rộng nút không đổi').toBeLessThanOrEqual(0.5);
+  await page.locator('core-pagination button[data-key="last"]').click();
+  await expect(hienHanh).toHaveText(String(soTrang));
+  for (const r of await rongNutSoTrang(page))
+    expect(Math.abs(r - chuan), 'sang trang cuối: bề rộng nút không đổi').toBeLessThanOrEqual(0.5);
 }
 
 /** Vùng bấm của nút sắp xếp ở tiêu đề cột không dưới 24px (DataGrid.md *Accessibility*: nới bằng đệm; WCAG 2.5.8). */

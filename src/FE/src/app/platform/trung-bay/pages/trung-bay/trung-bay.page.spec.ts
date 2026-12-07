@@ -13,6 +13,7 @@ import { Observable, of } from 'rxjs';
 
 import { ThemeService } from '../../../../core/theme/theme.service';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { choChuyenDongXong } from '../../../../shared/components/chuyen-dong.testing';
 import { DialogHarness } from '../../../../shared/components/dialog/dialog.harness';
 import { SegmentedHarness } from '../../../../shared/components/segmented/segmented.harness';
 import { NHOM_TRUNG_BAY } from '../../models/trung-bay.model';
@@ -160,6 +161,8 @@ describe('TrungBayPage', () => {
       const hop = await loader.getHarness(DialogHarness);
       expect(await hop.getRole()).toBe('dialog');
       await hop.pressEscape();
+      // Hộp ra có chiều ra: còn trong DOM (inert) tới hết hoạt cảnh rồi mới gỡ.
+      await choChuyenDongXong();
 
       expect(await loader.getAllHarnesses(DialogHarness)).toHaveLength(0);
     });

@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { AvatarHarness } from '../avatar.harness';
 import { CoreAvatar, coreAvatarTone, coreInitials } from './avatar';
 
@@ -17,7 +17,7 @@ describe('coreInitials', () => {
 });
 
 describe('coreAvatarTone', () => {
-  it('is stable for a name and always within 1–10', () => {
+  it('is stable for a name and always within 1–6 (six category colours, ADR-0165)', () => {
     expect(coreAvatarTone('Phạm Thu Hà')).toBe(coreAvatarTone('Phạm Thu Hà'));
     for (const name of [
       'A',
@@ -29,13 +29,18 @@ describe('coreAvatarTone', () => {
     ]) {
       const tone = coreAvatarTone(name);
       expect(tone).toBeGreaterThanOrEqual(1);
-      expect(tone).toBeLessThanOrEqual(10);
+      expect(tone).toBeLessThanOrEqual(6);
     }
   });
 
-  it('reaches all ten tones; no name takes the default tone 6', () => {
+  it('reaches all six tones and no tone beyond 6', () => {
     const tones = new Set(Array.from({ length: 200 }, (_, i) => coreAvatarTone(`Người ${i}`)));
-    expect([...tones].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect([...tones].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  // Ghim hành vi HIỆN TẠI của tên rỗng: tông 6. Avatar.md *Cần chốt* 6 còn mở (giữ tông 6 = màu olive của dải phân
+  // loại, hay cho tên rỗng một nền trung tính) — đang chờ người dùng; đổi quyết định thì sửa ca này cùng mã.
+  it('an empty or blank name takes tone 6 (Avatar.md Cần chốt 6, pending the user)', () => {
     expect(coreAvatarTone('')).toBe(6);
     expect(coreAvatarTone('  ')).toBe(6);
   });
@@ -58,6 +63,32 @@ class Host {
   template: `<core-avatar name="" /><core-avatar name="Đặng Anh" />`,
 })
 class EmptyNameHost {}
+
+/** Một tên cho mỗi tông 1…6 — tìm bằng chính hàm băm, không chép tên cố định. */
+function tenChoTong(): string[] {
+  const ten: string[] = [];
+  for (let i = 0; i < 1000 && ten.filter(Boolean).length < 6; i++) {
+    const t = `Thành viên ${i}`;
+    const n = coreAvatarTone(t);
+    if (!ten[n - 1]) ten[n - 1] = t;
+  }
+  if (ten.filter(Boolean).length !== 6) throw new Error('không tìm đủ tên cho sáu tông');
+  return ten;
+}
+
+@Component({
+  imports: [CoreAvatar],
+  template: `
+    @for (t of ten; track t) {
+      <core-avatar [name]="t" />
+    }
+  `,
+})
+class SixTonesHost {
+  readonly ten = tenChoTong();
+}
+
+const face = (el: HTMLElement) => getComputedStyle(el.querySelector('.core-avatar__face')!);
 
 describe('CoreAvatar without a name', () => {
   it('shows the person placeholder on the default tone, no initials; a name keeps its Vietnamese initials', () => {
@@ -122,18 +153,49 @@ describe('CoreAvatar', () => {
 });
 
 describe('CoreAvatar look', () => {
-  it('every tone shares one light primary pair; no border; sizes 28 / 44 / 56 come from the size tokens', () => {
+  it('tone n paints category colour n: background cat-n-subtle, text cat-n-text, for n = 1…6', () => {
+    const fixture = TestBed.createComponent(SixTonesHost);
+    fixture.detectChanges();
+    const avatars = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('core-avatar'),
+    ];
+    expect(avatars).toHaveLength(6);
+    avatars.forEach((el, i) => {
+      const n = i + 1;
+      expect(el.dataset['tone']).toBe(String(n));
+      expect(face(el).backgroundColor, `nền tông ${n}`).toBe(
+        giaTriToken('backgroundColor', `--core-color-cat-${n}-subtle`),
+      );
+      expect(face(el).color, `chữ tông ${n}`).toBe(
+        giaTriToken('color', `--core-color-cat-${n}-text`),
+      );
+    });
+  });
+
+  it('the six tones have six different backgrounds (one colour per tone, no two tones alike)', () => {
+    const fixture = TestBed.createComponent(SixTonesHost);
+    fixture.detectChanges();
+    const nen = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('core-avatar'),
+    ].map((el) => face(el).backgroundColor);
+    expect(new Set(nen).size).toBe(6);
+  });
+
+  it('an empty name paints the tone-6 colours (current behaviour, Avatar.md Cần chốt 6)', () => {
+    const fixture = TestBed.createComponent(EmptyNameHost);
+    fixture.detectChanges();
+    const rong: HTMLElement = fixture.nativeElement.querySelector('core-avatar');
+    expect(face(rong).backgroundColor).toBe(
+      giaTriToken('backgroundColor', '--core-color-cat-6-subtle'),
+    );
+  });
+
+  it('no border; radius, sizes sm / lg and lg font come from the size tokens', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const [sm, lg] = [
       ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('core-avatar'),
     ];
-    const face = (el: HTMLElement) => getComputedStyle(el.querySelector('.core-avatar__face')!);
-    expect(face(sm).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-primary-subtle'),
-    );
-    expect(face(lg).backgroundColor).toBe(face(sm).backgroundColor);
-    expect(face(sm).color).toBe(giaTriToken('color', '--core-color-text-on-primary-subtle'));
     expect(getComputedStyle(sm).borderTopWidth).toBe('0px');
     expect(getComputedStyle(sm).borderTopLeftRadius).toBe(
       giaTriToken('borderTopLeftRadius', '--core-radius-pill'),

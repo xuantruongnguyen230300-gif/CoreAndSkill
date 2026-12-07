@@ -13,16 +13,41 @@ import {
 } from '@angular/core';
 import { CoreIcon, CoreIconName } from '../../icon/public-api';
 
-/** Status tone: none (default), info, success, warning, danger. */
-export type CoreTone = 'none' | 'info' | 'success' | 'warning' | 'danger';
+/**
+ * Tone: none (default); four status tones info, success, warning, danger; the accent tone; six category tones
+ * `cat-1`…`cat-6` (Tag.md, ADR-0165). Accent and category tones carry no status meaning.
+ */
+export type CoreTone =
+  | 'none'
+  | 'info'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'accent'
+  | 'cat-1'
+  | 'cat-2'
+  | 'cat-3'
+  | 'cat-4'
+  | 'cat-5'
+  | 'cat-6';
 
-/** Default icon of each tone (the status icons of alerts and dialogs); `none` has no icon. */
+/**
+ * Default icon of each tone (the status icons of alerts and dialogs); `none`, the accent and the category tones have
+ * no icon.
+ */
 const TONE_ICON: Record<CoreTone, CoreIconName | null> = {
   none: null,
   info: 'information',
   success: 'sys-enter-2',
   warning: 'alert',
   danger: 'error',
+  accent: null,
+  'cat-1': null,
+  'cat-2': null,
+  'cat-3': null,
+  'cat-4': null,
+  'cat-5': null,
+  'cat-6': null,
 };
 
 /**
@@ -36,7 +61,7 @@ const TONE_ICON: Record<CoreTone, CoreIconName | null> = {
     @if (iconName(); as name) {
       <core-icon [name]="name" />
     }
-    <span class="core-tag__label"><ng-content /></span>
+    <ng-content />
   `,
   styleUrl: './tag.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,7 +110,8 @@ export class CoreBadge {
   readonly value = input<number | string>();
   /** Numbers above this show as "99+". */
   readonly max = input(99, { transform: numberAttribute });
-  readonly tone = input<'danger' | 'neutral' | 'brand'>('neutral');
+  /** `accent`: solid accent badge that asks for no action ("Mới"); work to do stays `danger` (Tag.md, ADR-0165). */
+  readonly tone = input<'danger' | 'neutral' | 'brand' | 'accent'>('neutral');
   /** Dot only, no number. */
   readonly dot = input(false, { transform: booleanAttribute });
   /** Screen-reader text, e.g. "12 đơn chờ duyệt". */

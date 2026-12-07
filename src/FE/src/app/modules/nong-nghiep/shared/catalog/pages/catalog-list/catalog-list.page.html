@@ -1,0 +1,265 @@
+<core-page-header [title]="k('title') | translate" [description]="k('description') | translate" />
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không chế độ xem (K1). -->
+<core-data-grid
+  [label]="k('table.caption') | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="viewRows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? screen.defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [toolbarBusy]="toolbarBusy()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="filter.removableChips().length > 0 ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="source" [coreDataGridCellOf]="viewRows()" let-s>
+    <core-tag [tone]="sourceTone[s.record.source]">{{
+      sourceLabel[s.record.source] | translate
+    }}</core-tag>
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="viewRows()" let-s>
+    <core-tag [tone]="statusTone[s.record.status]">{{
+      statusLabel[s.record.status] | translate
+    }}</core-tag>
+  </ng-template>
+  @for (c of badgeColumns; track c.key) {
+    <ng-template
+      [coreDataGridCell]="c.key"
+      [coreDataGridCellOf]="viewRows()"
+      let-s
+      let-text="value"
+    >
+      {{ text }}
+      @if (c.badge && badgeOn(c, s.record)) {
+        <core-tag [tone]="c.badge.tone">{{ c.badge.labelKey | translate }}</core-tag>
+      }
+    </ng-template>
+  }
+  @for (c of tagColumns; track c.key) {
+    <ng-template [coreDataGridCell]="c.key" [coreDataGridCellOf]="viewRows()" let-s>
+      @if (tagOf(c, s.record); as tag) {
+        <core-tag [tone]="tag.tone">{{ tag.labelKey | translate }}</core-tag>
+      } @else {
+        {{ '' | coreText }}
+      }
+    </ng-template>
+  }
+</core-data-grid>
+
+<!-- Cột hành động (K2): ba nút chỉ-icon ghost `show`, `edit`, `delete`; `show` luôn có, hai nút kia theo khoá (CH-BR-08). -->
+<ng-template #tplRowActions let-s>
+  <button
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    type="button"
+    data-row-action="view"
+    [attr.data-row-id]="s.id"
+    [loading]="view.loadingId() === s.id"
+    [attr.aria-label]="k('row.viewLabel') | translate: { name: s.record.name }"
+    [coreTooltip]="'nongNghiep.chung.hanhDong.xem' | translate"
+    (click)="openView(s.record)"
+  >
+    <core-icon name="show" />
+  </button>
+  @if (canUpdate()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      data-row-action="edit"
+      [attr.data-row-id]="s.id"
+      [attr.aria-label]="k('row.editLabel') | translate: { name: s.record.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+      (click)="openEdit(s.record)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  @if (hasRowMenu) {
+    <app-row-menu
+      [items]="menuItems(s.record)"
+      [ariaLabel]="k('row.moreLabel') | translate: { name: s.record.name }"
+      [tooltip]="k('row.more') | translate"
+      (selected)="onMenu($event, s.record)"
+    />
+  } @else if (canDelete()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="k('row.deleteLabel') | translate: { name: s.record.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.xoa' | translate"
+      (click)="remove.ask(s.record)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="k('filter.title') | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="filter.open()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-catalog-filter-panel
+      [draft]="filter.filters.draft()"
+      [defs]="screen.filters"
+      [showSource]="showSource"
+      [options]="filterOptions()"
+      (filterToggle)="filter.toggle($event.key, $event.value, $event.on)"
+      (lookupChange)="filter.setLookup($event.key, $event.value)"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". -->
+<ng-template #tplChips>
+  <core-filter-chips
+    [chips]="filter.removableChips()"
+    (remove)="filter.removeChip($event)"
+    (clearAll)="filter.clearAll()"
+  />
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="k('empty.title') | translate"
+      [description]="k('empty.description') | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openCreate()">
+          {{ k('action.add') | translate }}
+        </button>
+      }
+      @if (canLibrary()) {
+        <a coreEmptyActions coreButton variant="secondary" [routerLink]="fromSystemRoute">
+          {{ 'nongNghiep.chung.tuHeThong.lienKet' | translate }}
+        </a>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="k('noResults.title') | translate"
+      [description]="k('noResults.description') | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="clearFilters()"
+      >
+        {{ k('noResults.clear') | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="k('error.loadFailed') | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<!-- Hộp Thêm / Sửa (K3): chỉ màn có form ngắn; form dài là trang riêng (K4). Store giữ trạng thái, hộp nhận giá trị. -->
+@if (screen.formMode === 'dialog') {
+  @if (form.form(); as f) {
+    <app-catalog-form-dialog
+      [open]="form.open()"
+      [title]="form.titleKey() | translate"
+      [size]="screen.dialogSize ?? 'md'"
+      [mode]="form.mode()"
+      [sections]="dialogSections()"
+      [form]="f"
+      [errorOf]="errorOf"
+      [options]="form.comboOptions()"
+      [rowOptions]="form.rowOptions"
+      [files]="form.files()"
+      [derived]="form.derivedText()"
+      [dirty]="form.hasUnsavedChanges()"
+      [error]="form.error()"
+      [saving]="form.saving()"
+      [stale]="form.stale()"
+      [failedSubmits]="form.failedSubmits()"
+      [focusTick]="form.focusTick()"
+      [confirmDiscard]="form.confirmDiscard()"
+      [announcement]="form.announcement()"
+      (submitted)="form.save($event)"
+      (cancelled)="form.cancel()"
+      (closed)="form.close()"
+      (dismissAttempted)="form.cancel()"
+      (discardConfirmed)="form.discard()"
+      (discardCancelled)="form.keepEditing()"
+      (rowAdded)="form.addRowTo($event)"
+      (rowRemoved)="form.removeRowAt($event.key, $event.index)"
+      (filesChanged)="form.setFiles($event.key, $event.files)"
+    />
+  }
+}
+
+<app-catalog-detail
+  [record]="view.record()"
+  [view]="detailView()"
+  [title]="k('detail.title') | translate"
+  [canEdit]="canUpdate()"
+  [showSource]="showSource"
+  (closed)="view.close()"
+  (editRequested)="editFromView()"
+/>
+
+<core-dialog-confirm
+  [open]="remove.target() !== null"
+  severity="danger"
+  [title]="k('delete.confirmTitle') | translate: { name: remove.target()?.name ?? '' }"
+  [message]="k('delete.confirmMessage') | translate"
+  [confirmLabel]="'nongNghiep.chung.hanhDong.xoa' | translate"
+  [loading]="remove.busy()"
+  [error]="remove.error()"
+  (confirmed)="remove.confirm(deleteHooks)"
+  (cancelled)="remove.cancel(deleteHooks)"
+/>
+
+<app-confirm-action-dialog [store]="confirm" />
+
+@if (screen.library) {
+  <app-library-dialog
+    [store]="library"
+    [title]="k('fromSystem.title') | translate"
+    [caption]="k('fromSystem.caption') | translate"
+    [nothingToAddText]="k('fromSystem.hetBan') | translate"
+    [extraColumns]="libraryColumns()"
+    [filter]="libraryFilter()"
+  />
+}

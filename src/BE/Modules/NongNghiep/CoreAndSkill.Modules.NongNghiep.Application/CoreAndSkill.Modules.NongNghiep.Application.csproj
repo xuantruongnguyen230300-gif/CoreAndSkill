@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>CoreAndSkill.Modules.NongNghiep.Application</RootNamespace>
+  </PropertyGroup>
+
+  <!-- ADR-0167 quyết định 2: Application → Domain, Core.Application. Không EF Core, không ASP.NET Core (luật A2). -->
+  <ItemGroup>
+    <ProjectReference Include="..\CoreAndSkill.Modules.NongNghiep.Domain\CoreAndSkill.Modules.NongNghiep.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Core\CoreAndSkill.Core.Application\CoreAndSkill.Core.Application.csproj" />
+  </ItemGroup>
+
+  <!-- Handler, validator ở Application là internal (docs/quy-uoc/be-cqrs-handler.md) — project test của module chạy thẳng chúng không qua HTTP. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="CoreAndSkill.Modules.NongNghiep.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

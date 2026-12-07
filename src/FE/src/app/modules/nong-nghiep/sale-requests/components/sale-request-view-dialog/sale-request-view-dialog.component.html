@@ -1,0 +1,104 @@
+<core-dialog
+  [open]="record() !== null"
+  size="lg"
+  [title]="title()"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (record(); as r) {
+    <p class="sale-request-view__status">
+      <core-tag [tone]="tag().tone">{{ tag().labelKey | translate }}</core-tag>
+    </p>
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription [label]="'nongNghiep.saleRequests.column.code' | translate">
+        {{ r.code }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.saleRequests.column.name' | translate">
+        {{ r.name }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.saleRequests.column.product' | translate">
+        {{ r.agriProductName }}
+      </div>
+      @if (!scoped()) {
+        <div coreDescription [label]="'nongNghiep.saleRequests.column.group' | translate">
+          {{ r.productionGroupName }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.saleRequests.column.season' | translate">
+        {{ r.seasonName }}
+      </div>
+      @if (!scoped()) {
+        <div coreDescription [label]="'nongNghiep.saleRequests.column.household' | translate">
+          {{ r.householdName }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.saleRequests.column.plot' | translate">
+        {{ r.plotName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.saleRequests.form.field.quantity' | translate">
+        {{ r.quantity | coreNumber: { maximumFractionDigits: 4 } }} {{ unit() }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.saleRequests.form.field.expectedDate' | translate">
+        {{ r.expectedHarvestDate | coreDate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.saleRequests.column.sentDate' | translate">
+        {{ r.submittedDate | coreDate }}
+      </div>
+      <div
+        coreDescription
+        full
+        multiline
+        [label]="'nongNghiep.saleRequests.form.field.note' | translate"
+      >
+        {{ r.note | coreText }}
+      </div>
+      @if (handled()) {
+        <div coreDescription [label]="'nongNghiep.saleRequests.detail.handledBy' | translate">
+          {{ r.handledBy | coreText }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.saleRequests.detail.handledAt' | translate">
+          {{ r.handledAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+      }
+      @if (r.status === 'rejected') {
+        <div
+          coreDescription
+          full
+          multiline
+          [label]="'nongNghiep.saleRequests.detail.rejectReason' | translate"
+        >
+          {{ r.rejectReason | coreText }}
+        </div>
+      }
+    </dl>
+
+    <section class="sale-request-view__group">
+      <h3 class="sale-request-view__title">{{ 'nongNghiep.chung.heThong.tieuDe' | translate }}</h3>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ r.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ r.createdBy | coreText }}
+        </div>
+      </dl>
+    </section>
+  }
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+    @if (canHandle() && pending()) {
+      <button coreButton type="button" (click)="rejectRequested.emit()">
+        <core-icon name="employee-rejections" />{{
+          'nongNghiep.saleRequests.detail.action.reject' | translate
+        }}
+      </button>
+      <button coreButton variant="primary" type="button" (click)="confirmRequested.emit()">
+        <core-icon name="employee-approvals" />{{
+          'nongNghiep.saleRequests.detail.action.confirm' | translate
+        }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

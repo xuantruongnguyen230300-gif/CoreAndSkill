@@ -1,0 +1,71 @@
+// Design/Components/Card.md — chuyển động của `core-card` (mức Rõ, ADR-0173; DESIGN.md §7, LW15), tách khỏi card.scss cho
+// đủ trần `anyComponentStyle` (F14); nạp ở `styleUrls` của card.ts. Nhịp đọc token của vai — không giá trị riêng ở đây.
+@use '../token' as tp;
+
+@layer core.components {
+  core-card {
+    // Thẻ bấm được nổi lên khi rê (vai `card-hover`): `transform` của chính thẻ — không của phần tử bọc ngoài, để thẻ kính
+    // không mất lớp trang trí phía sau (ADR-0171). Bóng hiện bằng `opacity` của lớp giả `::before` (bóng ngoài chỉ vẽ
+    // ngoài mép nên lớp giả không che nội dung); không chuyển tiếp `box-shadow`. Nền, gạch chân đổi tức thì.
+    &.core-card[data-clickable] {
+      transition: transform var(--core-motion-duration-card-hover)
+        var(--core-motion-ease-card-hover);
+    }
+
+    &.core-card[data-clickable]::before {
+      position: absolute;
+      inset: 0;
+      border-radius: tp.$radius;
+      box-shadow: var(--core-elevation-card-hover);
+      content: '';
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--core-motion-duration-card-hover) var(--core-motion-ease-card-hover);
+    }
+
+    @media (hover: hover) {
+      &.core-card[data-clickable]:hover {
+        transform: translateY(calc(-1 * var(--core-motion-distance-card-hover)));
+      }
+
+      &.core-card[data-clickable]:hover::before {
+        opacity: 1;
+      }
+    }
+
+    // Skeleton → nội dung: mờ chéo (vai `skeleton-crossfade`). Thân mờ vào; khối trạng thái mờ ra rồi mới rời DOM
+    // (`animate.leave` ở card.ts) — nó ra khỏi luồng tại chỗ (`--_ra-*` do mã ghi) nên chiều cao thẻ không đổi. Thẻ cần
+    // `position: relative` làm khung cho khối đang ra, chỉ trong lúc dấu `data-crossfade` còn.
+    &.core-card[data-crossfade] {
+      position: relative;
+    }
+
+    &.core-card[data-crossfade] > .core-card__body {
+      animation: core-card-noi-dung-vao var(--core-motion-duration-skeleton-crossfade)
+        var(--core-motion-ease-standard);
+    }
+
+    .core-card__state[data-ra] {
+      position: absolute;
+      inset-block-start: var(--_ra-tren, 0);
+      inset-inline-start: 0;
+      inline-size: var(--_ra-rong, 100%);
+      animation: core-card-trang-thai-ra var(--core-motion-duration-skeleton-crossfade)
+        var(--core-motion-ease-standard) forwards;
+      pointer-events: none;
+    }
+  }
+
+  @keyframes core-card-noi-dung-vao {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // Tên kết thúc bằng `-ra`: `chieuRaLopNoi` tìm hoạt cảnh theo đuôi đó để biết khi nào gỡ khối.
+  @keyframes core-card-trang-thai-ra {
+    to {
+      opacity: 0;
+    }
+  }
+}

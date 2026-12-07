@@ -10,6 +10,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
+import { choChuyenDongXong } from '../../../../../shared/components/chuyen-dong.testing';
 import { DialogHarness } from '../../../../../shared/components/dialog/dialog.harness';
 import { LoiTruongTaoDonVi, TaoDonViForm } from '../../models/don-vi-hop.model';
 import { HopTaoDonViComponent } from './hop-tao-don-vi.component';
@@ -152,6 +153,8 @@ describe('HopTaoDonViComponent — khung hộp thoại', () => {
       await dung();
       await dong(await harness());
       await nhip();
+      // `closed` phát SAU chiều ra của hộp.
+      await choChuyenDongXong();
       expect(soLanDong, `cách đóng thứ ${i + 1} phát closed đúng một lần`).toBe(1);
       expect(soLanHoi, `cách đóng thứ ${i + 1} không hỏi`).toBe(0);
     }

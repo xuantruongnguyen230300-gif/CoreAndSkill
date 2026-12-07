@@ -4,66 +4,68 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-avatar {
-    --_size: #{tp.$size-sm};
-    --_font: #{tp.$font-sm};
-    --_bg: #{map.get(tp.$tone-bg, 6)};
-    --_text: #{map.get(tp.$tone-text, 6)};
-    --_icon: var(--core-size-icon-sm);
+  core-avatar {
+    &.core-avatar {
+      --_size: #{tp.$size-sm};
+      --_font: #{tp.$font-sm};
+      --_bg: #{map.get(tp.$tone-bg, 6)};
+      --_text: #{map.get(tp.$tone-text, 6)};
+      --_icon: var(--core-size-icon-sm);
 
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    box-sizing: border-box;
-    inline-size: var(--_size);
-    block-size: var(--_size);
-    overflow: hidden;
-    border: 0;
-    border-radius: tp.$radius;
-    vertical-align: middle;
-    user-select: none;
-  }
-
-  .core-avatar[data-size='md'] {
-    --_size: #{tp.$size-md};
-    --_font: #{tp.$font-md};
-    --_icon: var(--core-size-icon-md);
-  }
-
-  .core-avatar[data-size='lg'] {
-    --_size: #{tp.$size-lg};
-    --_font: #{tp.$font-lg};
-    --_icon: var(--core-size-icon-lg);
-  }
-
-  @each $n in 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 {
-    .core-avatar[data-tone='#{$n}'] {
-      --_bg: #{map.get(tp.$tone-bg, $n)};
-      --_text: #{map.get(tp.$tone-text, $n)};
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      box-sizing: border-box;
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      overflow: hidden;
+      border: 0;
+      border-radius: tp.$radius;
+      vertical-align: middle;
+      user-select: none;
     }
-  }
 
-  .core-avatar__face {
-    display: grid;
-    place-items: center;
-    inline-size: 100%;
-    block-size: 100%;
-    background-color: var(--_bg);
-    color: var(--_text);
-    font-family: var(--core-font-family-sans);
-    font-size: var(--_font);
-    font-weight: var(--core-typography-label-md-weight);
-    line-height: var(--core-typography-leading);
-  }
+    &.core-avatar[data-size='md'] {
+      --_size: #{tp.$size-md};
+      --_font: #{tp.$font-md};
+      --_icon: var(--core-size-icon-md);
+    }
 
-  // Tên rỗng: hình người, cỡ theo avatar.
-  .core-avatar__placeholder {
-    --core-icon-size: var(--_icon);
-  }
+    &.core-avatar[data-size='lg'] {
+      --_size: #{tp.$size-lg};
+      --_font: #{tp.$font-lg};
+      --_icon: var(--core-size-icon-lg);
+    }
 
-  .core-avatar > img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+    @each $n in 1, 2, 3, 4, 5, 6 {
+      &.core-avatar[data-tone='#{$n}'] {
+        --_bg: #{map.get(tp.$tone-bg, $n)};
+        --_text: #{map.get(tp.$tone-text, $n)};
+      }
+    }
+
+    .core-avatar__face {
+      display: grid;
+      place-items: center;
+      inline-size: 100%;
+      block-size: 100%;
+      background-color: var(--_bg);
+      color: var(--_text);
+      font-family: var(--core-font-family-sans);
+      font-size: var(--_font);
+      font-weight: var(--core-typography-label-md-weight);
+      line-height: var(--core-typography-leading);
+    }
+
+    // Tên rỗng: hình người, cỡ theo avatar.
+    .core-avatar__placeholder {
+      --core-icon-size: var(--_icon);
+    }
+
+    &.core-avatar > img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
   }
 }

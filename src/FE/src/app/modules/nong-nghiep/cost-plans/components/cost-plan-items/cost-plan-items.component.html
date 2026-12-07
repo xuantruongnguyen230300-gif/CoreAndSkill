@@ -1,0 +1,72 @@
+<core-segmented
+  class="cost-plan-items__kind"
+  [label]="'nongNghiep.costPlans.items.kindLabel' | translate"
+  showLabel
+  [options]="kindOptions()"
+  [value]="kind()"
+  (valueChange)="setKind($event)"
+/>
+
+<core-data-grid
+  [label]="'nongNghiep.costPlans.items.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="taskName" [coreDataGridCellOf]="list.rows()" let-l>{{
+    l.taskName
+  }}</ng-template>
+  <ng-template coreDataGridCell="plotName" [coreDataGridCellOf]="list.rows()" let-l>{{
+    l.plotName
+  }}</ng-template>
+  <ng-template coreDataGridCell="kind" [coreDataGridCellOf]="list.rows()" let-l>
+    <core-tag tone="none">{{ 'nongNghiep.costPlans.items.kind.' + l.kind | translate }}</core-tag>
+  </ng-template>
+  <ng-template coreDataGridCell="amount" [coreDataGridCellOf]="list.rows()" let-l>{{
+    l.amount | coreMoney
+  }}</ng-template>
+  <ng-template coreDataGridCell="note" [coreDataGridCellOf]="list.rows()" let-l>
+    @if (l.missingPrice) {
+      <core-tag tone="warning">{{
+        'nongNghiep.costPlans.items.missingPrice' | translate
+      }}</core-tag>
+    }
+  </ng-template>
+</core-data-grid>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.costPlans.items.empty' | translate"
+    />
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.costPlans.noResults.title' | translate"
+      [description]="'nongNghiep.costPlans.noResults.description' | translate"
+    />
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'nongNghiep.costPlans.items.loadFailed' | translate">
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>

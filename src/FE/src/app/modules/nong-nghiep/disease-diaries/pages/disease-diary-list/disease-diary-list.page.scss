@@ -1,0 +1,20 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex dọc; host của
+// `core-data-grid` tự ăn phần còn lại. Khe giữa PageHeader và khối lưới do bố cục màn đặt (`--core-space-section-sm`).
+:host {
+  gap: var(--core-space-section-sm);
+}
+
+// Liên kết ở ô Thời gian ghi nhận mở hộp xem: nút trông như liên kết (màu link của DESIGN.md).
+.diary-list__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: var(--core-color-text-link);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

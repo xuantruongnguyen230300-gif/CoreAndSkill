@@ -28,9 +28,6 @@ public sealed class OperationsInstallScriptTests
         ["POSTGRES_APP_PASSWORD"] = AppPassword,
     };
 
-    // Mật khẩu công khai của database dev — đúng giá trị trong database/dev/tao-db-local.sql (ADR-0110), không phải bí mật.
-    private const string DevPublicPassword = "coreandskill_app";
-
     [Fact]
     public async Task Install_OnEmptyCluster_ExitsZero_AppCanLogIn_ProtectedTablesDenyUpdate_AllTablesOwnedByOwner_HistoryMatchesFiles_NoPasswordInOutput()
     {
@@ -106,20 +103,29 @@ public sealed class OperationsInstallScriptTests
     }
 
     // Dev: tao-db-local.sql tạo role (mật khẩu công khai) và database trống; lệnh cài KHÔNG truyền mật khẩu nào, role đã có thì giữ nguyên.
+    // Tên database, tên hai role và mật khẩu công khai đọc từ chính tệp đó (DevCreateScript, ADR-0110) — nhánh dự án đổi chúng ở đó. Lệnh cài
+    // nhận tên hai role qua POSTGRES_OWNER_ROLE, POSTGRES_APP_ROLE như scripts/dev/ap-db-dev.sh truyền (ADR-0157 quyết định 20).
     [Fact]
     public async Task Install_AfterTheDevCreateScript_ExitsZero_WithoutPasswords_AndKeepsThePublicDevPassword()
     {
+        var dev = DevCreateScript.Read();
         await using var cluster = await InstallScriptCluster.StartAsync();
         var createDev = await cluster.RunAdminFileAsync("postgres", $"{InstallScriptCluster.WorkRoot}/database/dev/tao-db-local.sql");
         createDev.ExitCode.ShouldBe(0, createDev.Output);
 
-        var result = await cluster.RunInstallAsync("coreandskill_dev");
+        var result = await cluster.RunInstallAsync(dev.Database, new Dictionary<string, string?>
+        {
+            ["POSTGRES_OWNER_ROLE"] = dev.OwnerRole,
+            ["POSTGRES_APP_ROLE"] = dev.AppRole,
+        });
 
         result.ExitCode.ShouldBe(0, result.Output);
         result.Output.ShouldContain("giữ nguyên");
-        await using var app = await cluster.OpenAsync("coreandskill_dev", AppRole, DevPublicPassword);
+        result.Output.ShouldContain($"{dev.OwnerRole} đã có");
+        result.Output.ShouldContain($"{dev.AppRole} đã có");
+        await using var app = await cluster.OpenAsync(dev.Database, dev.AppRole, dev.AppPassword);
         (await SqlStateAsync(app, "UPDATE core.audit_log SET action_code = action_code")).ShouldBe(PermissionDenied);
-        await using (await cluster.OpenAsync("coreandskill_dev", OwnerRole, OwnerRole)) { }
+        await using (await cluster.OpenAsync(dev.Database, dev.OwnerRole, dev.OwnerPassword)) { }
     }
 
     [Fact]
@@ -145,7 +151,8 @@ public sealed class OperationsInstallScriptTests
         var moduleScript = """
             BEGIN;
             CREATE SCHEMA demo_mod;
-            CREATE TABLE demo_mod.thing (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, label text NOT NULL);
+            CREATE TABLE demo_mod.thing (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, label text NOT NULL, tenant_id uuid,
+                created_at timestamptz, created_by text, updated_at timestamptz, updated_by text, is_deleted boolean NOT NULL DEFAULT false);
             INSERT INTO core.schema_script_history (script_name, checksum_sha256, owner, applied_by, note)
             VALUES ('0001__demo_mod__bang-mau.sql', repeat('0', 64), 'demo_mod', current_user, NULL)
             ON CONFLICT (script_name) DO NOTHING;

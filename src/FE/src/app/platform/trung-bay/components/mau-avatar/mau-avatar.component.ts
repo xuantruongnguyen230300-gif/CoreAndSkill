@@ -16,18 +16,17 @@ import { TrungBayMucComponent } from '../trung-bay-muc/trung-bay-muc.component';
 export class MauAvatarComponent {
   protected readonly ten = TEN_NGUOI_MAU;
   protected readonly kichCo = ['sm', 'md', 'lg'] as const;
-  /** Mỗi tông một tên — tên chọn sao cho phép băm của `coreAvatarTone` ra đúng tông đó (Avatar.md). */
-  protected readonly muoiTong = [
-    'Bùi Minh Dũng',
-    'Đặng Minh An',
-    'Vũ Minh An',
-    'Hoàng Minh An',
-    'Trần Minh An',
-    'Đỗ Minh Hà',
+  /**
+   * Mỗi tông một tên, theo thứ tự 1…6 — tên chọn sao cho phép băm của `coreAvatarTone` ra đúng tông đó (Avatar.md:
+   * tông `n` là màu phân loại thứ `n`).
+   */
+  protected readonly sauTong = [
     'Phạm Minh Bình',
-    'Nguyễn Minh An',
-    'Nguyễn Thu Mai',
     'Lê Minh An',
+    'Bùi Minh Dũng',
+    'Hoàng Minh An',
+    'Nguyễn Thu Mai',
+    'Đỗ Minh Hà',
   ].map((ten) => ({ ten, tong: coreAvatarTone(ten) }));
   /** Ảnh có thật trong `public/` — để thấy nhánh "có ảnh". */
   protected readonly anhCoThat = '/favicon.ico';

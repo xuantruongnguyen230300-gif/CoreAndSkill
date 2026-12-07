@@ -1,0 +1,21 @@
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}
+
+.library-dialog__error:not(:empty) {
+  margin-block-end: var(--core-space-gap-md);
+}
+
+// Hàng lọc xuống dòng khi hẹp; ô lọc phân loại lấp phần còn lại nhưng không quá hẹp.
+.library-dialog__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--core-space-gap-lg);
+  margin-block-end: var(--core-space-gap-lg);
+}
+
+.library-dialog__filter {
+  flex: 1 1 14rem;
+}

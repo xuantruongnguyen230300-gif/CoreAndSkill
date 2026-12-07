@@ -1,0 +1,50 @@
+<section class="question-preview" aria-labelledby="question-preview-title">
+  <h3 id="question-preview-title" class="question-preview__title">
+    {{ 'nongNghiep.questions.preview.title' | translate }}
+  </h3>
+  <fieldset class="question-preview__field">
+    <legend class="question-preview__legend">{{ view().content }}</legend>
+    @switch (view().type) {
+      @case ('single') {
+        @for (o of options(); track $index) {
+          <label class="question-preview__choice">
+            <input type="radio" name="question-preview-single" aria-disabled="true" tabindex="-1" />
+            <span>{{ o }}</span>
+          </label>
+        }
+      }
+      @case ('multiple') {
+        @for (o of options(); track $index) {
+          <label class="question-preview__choice">
+            <input type="checkbox" aria-disabled="true" tabindex="-1" />
+            <span>{{ o }}</span>
+          </label>
+        }
+      }
+      @case ('freeText') {
+        <textarea
+          class="question-preview__text"
+          rows="3"
+          aria-disabled="true"
+          tabindex="-1"
+          [attr.aria-label]="view().content"
+        ></textarea>
+      }
+      @default {
+        <div class="question-preview__scale">
+          @for (n of scale; track n) {
+            <label class="question-preview__choice">
+              <input
+                type="radio"
+                name="question-preview-scale"
+                aria-disabled="true"
+                tabindex="-1"
+              />
+              <span>{{ n }}</span>
+            </label>
+          }
+        </div>
+      }
+    }
+  </fieldset>
+</section>

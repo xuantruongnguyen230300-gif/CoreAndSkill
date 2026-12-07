@@ -1,0 +1,86 @@
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discardConfirmed.emit()"
+  (cancelled)="discardCancelled.emit()"
+/>
+
+<core-dialog
+  [open]="open()"
+  size="sm"
+  [title]="'trungTam.receivables.cancelPayment.title' | translate"
+  [description]="'trungTam.receivables.cancelPayment.message' | translate"
+  [dirty]="form().dirty"
+  [loading]="saving()"
+  [loadingBlocksClose]="saving()"
+  (closed)="closed.emit()"
+  (dismissAttempted)="dismissAttempted.emit()"
+>
+  <div class="receivable-cancel-payment-dialog__error" coreLiveRegion="assertive">
+    @if (error(); as text) {
+      <core-alert tone="danger">{{ text }}</core-alert>
+    }
+  </div>
+  @if (payment(); as p) {
+    <dl coreDescriptions [columns]="1" class="receivable-cancel-payment-dialog__summary">
+      <div coreDescription [label]="'trungTam.receivables.payment.field.amount' | translate">
+        {{ p.amount | coreMoney }}
+      </div>
+      <div coreDescription [label]="'trungTam.receivables.payment.field.source' | translate">
+        {{ sourceKey[p.source] | translate }}
+      </div>
+      <div coreDescription [label]="'trungTam.receivables.payment.field.paidAt' | translate">
+        {{ p.paidDate | coreDate }}
+      </div>
+    </dl>
+  }
+  <form
+    #formEl
+    id="receivable-cancel-payment-form"
+    [formGroup]="form()"
+    (ngSubmit)="submitted.emit()"
+    novalidate
+  >
+    <core-form-field
+      required
+      counter
+      [label]="'trungTam.receivables.cancelPayment.field.reason' | translate"
+      [error]="errors().reason"
+    >
+      <textarea
+        coreInput
+        id="receivable-cancel-payment-reason"
+        rows="3"
+        [attr.maxlength]="max.note"
+        formControlName="reason"
+      ></textarea>
+    </core-form-field>
+  </form>
+  <!-- Chân: [Đóng] kiểu phụ TRƯỚC, [Huỷ giao dịch] danger SAU, ngoài cùng phải — không dùng cặp [Huỷ]/[Lưu]. -->
+  <button
+    coreButton
+    coreDialogFooter
+    variant="secondary"
+    type="button"
+    [disabled]="saving()"
+    (click)="cancelled.emit()"
+  >
+    {{ 'chung.dong' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="danger"
+    type="submit"
+    form="receivable-cancel-payment-form"
+    [loading]="saving()"
+    [disabled]="stale()"
+  >
+    {{ 'trungTam.receivables.cancelPayment.submit' | translate }}
+  </button>
+</core-dialog>

@@ -1,0 +1,28 @@
+<core-alert tone="warning" [title]="'trungTam.students.closeEnrollment.title' | translate">
+  {{
+    'trungTam.students.closeEnrollment.message'
+      | translate: { name: studentName(), classNames: classNames() }
+  }}
+</core-alert>
+<core-radio-group
+  id="student-form-closeChoice"
+  required
+  orientation="horizontal"
+  [label]="'trungTam.students.closeEnrollment.title' | translate"
+  [error]="choiceError()"
+  [formControl]="choice()"
+>
+  <core-radio
+    value="close"
+    [label]="'trungTam.students.closeEnrollment.choice.close' | translate"
+  />
+  <core-radio value="keep" [label]="'trungTam.students.closeEnrollment.choice.keep' | translate" />
+</core-radio-group>
+@if (closing()) {
+  <core-form-field
+    [label]="'trungTam.students.closeEnrollment.exitDate' | translate"
+    [error]="exitError()"
+  >
+    <core-date-picker id="student-form-exitDate" [min]="min()" [formControl]="exitDate()" />
+  </core-form-field>
+}

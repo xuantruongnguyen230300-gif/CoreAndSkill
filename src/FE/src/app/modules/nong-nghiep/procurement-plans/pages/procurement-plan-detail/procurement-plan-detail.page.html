@@ -1,0 +1,209 @@
+@let p = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="
+    !thayThan && p
+      ? ('nongNghiep.procurementPlans.detail.title' | translate: { name: p.name })
+      : ('nongNghiep.procurementPlans.title' | translate)
+  "
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (p && !thayThan) {
+    <span corePageMeta>
+      <core-tag [tone]="statusTags[p.status].tone">{{
+        statusTags[p.status].labelKey | translate
+      }}</core-tag>
+    </span>
+  }
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.procurementPlans.notFound.title' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.procurementPlans.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  @if (doneNotice || p?.status === 'completed') {
+    <core-alert tone="info">{{
+      'nongNghiep.procurementPlans.form.doneNotice' | translate
+    }}</core-alert>
+  }
+  <core-object-page navigation="anchors">
+    <core-object-page-section
+      id="plan-detail-general"
+      [title]="'nongNghiep.procurementPlans.form.section.general' | translate"
+      [busy]="quaNguongTai()"
+    >
+      @if (p) {
+        <dl coreDescriptions [columns]="2">
+          @if (!scoped()) {
+            <div
+              coreDescription
+              [label]="'nongNghiep.procurementPlans.form.field.group' | translate"
+            >
+              {{ p.productionGroupName }}
+            </div>
+          }
+          <div
+            coreDescription
+            [label]="'nongNghiep.procurementPlans.form.field.season' | translate"
+          >
+            {{ p.seasonName }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.procurementPlans.form.field.name' | translate">
+            {{ p.name }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.procurementPlans.form.field.forecastBasis' | translate"
+          >
+            {{ p.forecastPeriodName | coreText }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.procurementPlans.form.field.product' | translate"
+          >
+            {{ p.agriProductName }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.procurementPlans.form.field.startDate' | translate"
+          >
+            {{ p.startDate | coreDate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.procurementPlans.form.field.endDate' | translate"
+          >
+            {{ p.endDate | coreDate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.procurementPlans.form.field.delayDays' | translate"
+          >
+            @if (p.delayDays !== null) {
+              {{ p.delayDays | coreNumber }}
+            } @else {
+              {{ '' | coreText }}
+            }
+          </div>
+          <div
+            coreDescription
+            full
+            multiline
+            [label]="'nongNghiep.procurementPlans.form.field.note' | translate"
+          >
+            {{ p.note | coreText }}
+          </div>
+        </dl>
+      }
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="plan-detail-batches"
+      [title]="'nongNghiep.procurementPlans.detail.batches' | translate"
+      [busy]="quaNguongTai()"
+    >
+      @if (p) {
+        @if (showConfirm() && missingPriceCount() > 0) {
+          <core-alert tone="info">{{
+            'nongNghiep.procurementPlans.form.batch.missingPrice'
+              | translate: { count: missingPriceCount() }
+          }}</core-alert>
+        }
+        <app-procurement-periods-table [periods]="p.periods" />
+      }
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="plan-detail-system"
+      [title]="'nongNghiep.chung.heThong.tieuDe' | translate"
+      [busy]="quaNguongTai()"
+    >
+      @if (p) {
+        <dl coreDescriptions [columns]="2">
+          <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+            {{ p.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+            {{ p.createdBy | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+            {{ p.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+            {{ p.updatedBy | coreText }}
+          </div>
+        </dl>
+      }
+    </core-object-page-section>
+
+    @if (p && hasFooter()) {
+      <core-action-bar coreObjectPageFooter>
+        @if (showDelete()) {
+          <button coreButton type="button" (click)="startDelete(p)">
+            <core-icon name="delete" />{{ 'nongNghiep.chung.hanhDong.xoa' | translate }}
+          </button>
+        }
+        @if (showEdit()) {
+          <a coreButton [routerLink]="[listRoute, p.id, 'edit']" queryParamsHandling="preserve">
+            <core-icon name="edit" />{{
+              (editNoteOnly()
+                ? 'nongNghiep.procurementPlans.detail.action.editNote'
+                : 'nongNghiep.chung.hanhDong.sua'
+              ) | translate
+            }}
+          </a>
+        }
+        @if (showConfirm()) {
+          <button
+            coreButton
+            variant="primary"
+            type="button"
+            [disabled]="confirmBlockedReason() !== ''"
+            [coreTooltip]="confirmBlockedReason()"
+            (click)="startConfirm(p)"
+          >
+            <core-icon name="accept" />{{
+              'nongNghiep.procurementPlans.form.action.confirm' | translate
+            }}
+          </button>
+        }
+        @if (showComplete()) {
+          <button coreButton variant="primary" type="button" (click)="startComplete(p)">
+            <core-icon name="accept" />{{
+              'nongNghiep.procurementPlans.detail.action.complete' | translate
+            }}
+          </button>
+        }
+      </core-action-bar>
+    }
+  </core-object-page>
+}
+
+<app-confirm-action-dialog [store]="confirm" />

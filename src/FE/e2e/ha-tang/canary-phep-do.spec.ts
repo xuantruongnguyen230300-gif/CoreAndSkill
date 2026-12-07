@@ -492,9 +492,9 @@ test.describe('A5 — bộ tách khung (phanTich)', () => {
     for (const v of d.vien) expect(v.day).toBe(0);
   });
   test('xanh: bóng ngoài không lệch, không nhoè là vòng focus; lấy loang lớn nhất', () => {
-    expect(phanTich(tho({ bong: 'rgba(37, 99, 235, 0.8) 0px 0px 0px 3px' })).vong).toEqual({
+    expect(phanTich(tho({ bong: 'rgba(30, 58, 138, 0.8) 0px 0px 0px 3px' })).vong).toEqual({
       day: 3,
-      mau: 'rgba(37, 99, 235, 0.8)',
+      mau: 'rgba(30, 58, 138, 0.8)',
     });
     const hai = phanTich(tho({ bong: 'rgb(1, 1, 1) 0px 0px 0px 1px, rgb(2, 2, 2) 0px 0px 0px 4px' }));
     expect(hai.vong).toEqual({ day: 4, mau: 'rgb(2, 2, 2)' });
@@ -786,10 +786,13 @@ test.describe('axe — quét WCAG A/AA và ngoại lệ có tên', () => {
     // line-height gốc (≈1.26em) thấp hơn vùng nội dung của font nên chữ lấn ~1px lên trên hộp → axe không đo
     // được nền và trả `incomplete` (elmPartiallyObscured) thay vì vi phạm — canary xanh giả 12/11. Để chữ nằm trên
     // nền thật của app thì axe đo đúng, và đúng với cách vi phạm thật xuất hiện.
+    // Màu chữ cắm phải KHÁC nền trang rõ rệt nhưng vẫn dưới 4.5:1 (#999 trên nền trang ngả sắc ≈ 2.2:1). Màu cắm gần BẰNG nền
+    // (như #ddd khi nền trang là #d9deeb, ADR-0165) thì axe trả kết quả "incomplete" lý do equalRatio — coi là chữ ẩn — chứ không báo
+    // vi phạm, và canary xanh giả.
     await page.evaluate(() =>
       document
         .querySelector('main')!
-        .insertAdjacentHTML('beforeend', '<p id="chu-nhat" style="color:#ddd">chữ nhạt</p>'),
+        .insertAdjacentHTML('beforeend', '<p id="chu-nhat" style="color:#999">chữ nhạt</p>'),
     );
     await expect(quetAxe(page, 'man-canary', 'rong-sang')).rejects.toThrow(
       /color-contrast[\s\S]*#chu-nhat/,
@@ -855,7 +858,7 @@ test.describe('khuôn thông điệp đỏ', () => {
   test('thông điệp đỏ nêu mã, tên và từng dòng spec nguồn tệp:dòng', async ({ page }) => {
     await moHtml(page, TRANG('<main></main>'));
     await expect(a1MotH1.kiem(page)).rejects.toThrow(
-      /\[A1\][\s\S]*PageHeader\.md:130[\s\S]*AuthCard\.md:138/,
+      /\[A1\][\s\S]*PageHeader\.md:158[\s\S]*AuthCard\.md:138/,
     );
   });
   test('mỗi phép đo mang ít nhất một nguồn dạng docs/Design/...:dòng', () => {

@@ -18,7 +18,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CoreButton } from '../../button/public-api';
+import { chieuRaLopNoi, goBanDangRa, themPhia } from '../../chuyen-dong-lop-noi';
 import { CoreIcon } from '../../icon/public-api';
 import { CoreTooltip } from '../../tooltip/public-api';
 import { taoDichLoc } from './filter-dich';
@@ -61,8 +63,10 @@ const FIELD =
     <ng-template #panel>
       <div
         class="core-filter__surface"
+        data-core-fade
         role="dialog"
         tabindex="-1"
+        (animate.leave)="chieuRa($event)"
         [id]="resolvedPanelId()"
         [attr.aria-labelledby]="titleId"
         (keydown)="khiPhim($event)"
@@ -97,6 +101,8 @@ export class CoreFilter {
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
   protected readonly dich = taoDichLoc();
+  /** Chiều ra: bảng đóng bằng `detach()` nên `animate.leave` giữ nó tới hết hoạt cảnh (ADR-0173 qđ 4.1). */
+  protected readonly chieuRa = chieuRaLopNoi;
 
   /** Tiêu đề và tên truy cập của bảng: nên truyền chữ nói lọc cái gì ("Lọc người dùng"). `null` dùng `chung.loc.tieuDe`. */
   readonly title = input<string | null>(null);
@@ -127,42 +133,64 @@ export class CoreFilter {
   protected readonly isOpen = signal(false);
   private readonly trigger = viewChild.required('trigger', { read: ElementRef });
   private readonly panel = viewChild.required<TemplateRef<unknown>>('panel');
+  /** Lớp nổi đang mở; `null` khi đóng. */
   private ref: OverlayRef | null = null;
+  /** `OverlayRef` giữ tới khi chủ bị huỷ (như menu CDK): `detach()` để pane sống tới khi bảng đang ra rời DOM. */
+  private refGiu: OverlayRef | null = null;
+  private dangNghe = new Subscription();
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.ref?.dispose());
+    inject(DestroyRef).onDestroy(() => {
+      // Chủ bị huỷ: gỡ ngay, không chiều ra.
+      this.dangNghe.unsubscribe();
+      this.refGiu?.dispose();
+    });
   }
 
   open(): void {
     if (this.ref) return;
     this.opened.emit();
-    const ref = this.overlay.create({
-      panelClass: 'core-filter-pane',
-      positionStrategy: this.overlay
-        .position()
-        .flexibleConnectedTo(this.trigger())
-        .withPush(true)
-        .withPositions([
-          { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
-          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
-          { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
-          { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
-        ]),
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-    });
+    const ref =
+      this.refGiu ??
+      this.overlay.create({
+        panelClass: 'core-filter-pane',
+        positionStrategy: this.overlay
+          .position()
+          .flexibleConnectedTo(this.trigger())
+          .withPush(true)
+          .withPositions(
+            themPhia([
+              { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+              { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+              { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+              { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+            ]),
+          )
+          // Gốc phóng theo phía neo, kể cả khi lật (DESIGN.md §7).
+          .withTransformOriginOn('.core-filter__surface'),
+        scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      });
+    this.refGiu = ref;
     this.ref = ref;
+    // Mở lại lúc bản cũ còn đang ra: gỡ bản cũ ngay — một lớp nổi neo một lúc.
+    goBanDangRa(ref.overlayElement);
     ref.attach(new TemplatePortal(this.panel(), this.vcr));
     this.isOpen.set(true);
     // Bấm ra ngoài bảng (kể cả nút lọc: chính nó đảo qua `(click)`) thì đóng; bảng gợi ý của combobox trong bảng là
     // lớp nổi khác nằm trên nên không được tính là "ngoài".
-    ref.outsidePointerEvents().subscribe((e) => {
-      if (!this.trigger().nativeElement.contains(e.target as Node)) this.close();
-    });
-    ref.keydownEvents().subscribe((e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      e.preventDefault();
-      this.close();
-    });
+    this.dangNghe = new Subscription();
+    this.dangNghe.add(
+      ref.outsidePointerEvents().subscribe((e) => {
+        if (!this.trigger().nativeElement.contains(e.target as Node)) this.close();
+      }),
+    );
+    this.dangNghe.add(
+      ref.keydownEvents().subscribe((e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        e.preventDefault();
+        this.close();
+      }),
+    );
     afterNextRender(() => this.focusVaoBang(), { injector: this.injector });
   }
 
@@ -170,7 +198,8 @@ export class CoreFilter {
     const ref = this.ref;
     if (!ref) return;
     this.ref = null;
-    ref.dispose();
+    this.dangNghe.unsubscribe();
+    ref.detach();
     this.isOpen.set(false);
     this.focus();
   }

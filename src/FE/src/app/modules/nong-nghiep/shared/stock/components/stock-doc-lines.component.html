@@ -1,0 +1,267 @@
+@let s = store();
+<div id="stock-form-lines" tabindex="-1">
+  <!-- Hàng lọc ô Mặt hàng (CT4): chỉ để lọc, không thêm dòng, không bắt buộc. -->
+  @if (!s.fromRequisition() && !s.produce) {
+    <div class="stock-lines__filter">
+      <core-form-field
+        [label]="'nongNghiep.chung.chungTu.loc.danhMuc' | translate"
+        [hint]="'nongNghiep.chung.chungTu.loc.huongDan' | translate"
+      >
+        <core-combobox
+          id="stock-filter-category"
+          searchMode="local"
+          clearable
+          [options]="categoryOptions()"
+          [value]="s.category()"
+          (valueChange)="setCategory($event)"
+        />
+      </core-form-field>
+      <core-form-field
+        [label]="'nongNghiep.chung.chungTu.loc.loai' | translate"
+        [hint]="s.category() === null ? hintFor('nongNghiep.chung.chungTu.loc.danhMuc') : undefined"
+      >
+        <core-combobox
+          id="stock-filter-class"
+          searchMode="local"
+          clearable
+          [disabled]="s.category() === null"
+          [options]="classOptions()"
+          [value]="s.materialClass()"
+          (valueChange)="s.setMaterialClass($event)"
+        />
+      </core-form-field>
+    </div>
+  }
+
+  @if (s.errors().lines; as linesError) {
+    <p class="stock-lines__error" role="alert">{{ linesError }}</p>
+  }
+
+  <app-repeat-rows
+    [array]="s.lines"
+    [legend]="'nongNghiep.chung.chungTu.section.dong' | translate"
+    [rowName]="'nongNghiep.chung.chungTu.dong.ten' | translate"
+    [readonlyRows]="s.fromRequisition()"
+    (addRequested)="s.appendLine()"
+    (removeRequested)="s.removeLine($event)"
+  >
+    <ng-template let-control let-i="index">
+      @let r = row(control);
+      <core-grid class="stock-line__grid" gap="lg" [formGroup]="r">
+        <!-- Kho (nhập: Kho nhập; xuất, điều chuyển: Kho xuất); tồn đầu kỳ: kho ở đầu bản, dòng không có -->
+        @if (s.kind !== 'opening' && !s.headerWarehouse) {
+          <core-form-field
+            required
+            [coreSpan]="third"
+            [label]="warehouseLabel() | translate"
+            [error]="s.lineError(r, 'warehouseId')"
+          >
+            <core-combobox
+              [id]="lineId(i, 'warehouseId')"
+              searchMode="local"
+              formControlName="warehouseId"
+              [options]="s.warehouseOptions()"
+              [loading]="s.loadingSources()"
+            />
+          </core-form-field>
+        }
+
+        <!-- Mặt hàng: chỉ đọc ở phiếu xuất cấp phát sinh từ yêu cầu -->
+        @if (s.fromRequisition()) {
+          <core-form-field readonly [coreSpan]="third" [label]="itemLabelKey() | translate">
+            <input coreInput readonly tabindex="-1" [value]="itemText(r)" />
+          </core-form-field>
+        } @else {
+          <core-form-field
+            required
+            [coreSpan]="third"
+            [label]="itemLabelKey() | translate"
+            [hint]="needsWarehouse(r) ? hintFor(warehouseLabel()) : undefined"
+            [error]="s.lineError(r, 'itemKey')"
+          >
+            <core-combobox
+              [id]="lineId(i, 'itemKey')"
+              searchMode="server"
+              [debounce]="250"
+              formControlName="itemKey"
+              [options]="s.itemOptions()"
+              [loading]="s.loadingSources() || s.itemsLoading()"
+              [disabled]="needsWarehouse(r)"
+              (query)="s.searchItems($event)"
+            />
+          </core-form-field>
+        }
+
+        <!-- Phân loại sản phẩm (kho nông sản, công tắc bật): mục lá của cây, nhãn là đường dẫn đầy đủ (NS2) -->
+        @if (s.showGrade()) {
+          <core-form-field
+            required
+            [coreSpan]="third"
+            [label]="'nongNghiep.chung.nongSan.dong.phanLoai' | translate"
+            [error]="s.lineError(r, 'gradeId')"
+          >
+            <core-combobox
+              [id]="lineId(i, 'gradeId')"
+              searchMode="local"
+              formControlName="gradeId"
+              [options]="s.gradeOptions()"
+              [loading]="s.loadingSources()"
+            />
+          </core-form-field>
+        }
+
+        <!-- Số lô -->
+        @if (s.config().trackByLot) {
+          @if (s.kind === 'receipt' || s.kind === 'opening') {
+            <core-form-field
+              required
+              [coreSpan]="third"
+              [label]="'nongNghiep.chung.chungTu.dong.soLo' | translate"
+              [error]="s.lineError(r, 'lotNo')"
+            >
+              <input
+                coreInput
+                autocomplete="off"
+                [id]="lineId(i, 'lotNo')"
+                [attr.maxlength]="50"
+                formControlName="lotNo"
+              />
+            </core-form-field>
+          } @else {
+            <core-form-field
+              required
+              [coreSpan]="third"
+              [label]="'nongNghiep.chung.chungTu.dong.soLo' | translate"
+              [hint]="lotHint(r)"
+              [error]="s.lineError(r, 'lotNo')"
+            >
+              <core-combobox
+                [id]="lineId(i, 'lotNo')"
+                searchMode="local"
+                formControlName="lotNo"
+                [options]="s.lotOptions(r)"
+                [disabled]="needsItem(r) || needsGrade(r)"
+              />
+            </core-form-field>
+          }
+        }
+
+        <!-- Hạn sử dụng: nhập ở phiếu nhập; tự điền từ lô, không sửa ở xuất, điều chuyển -->
+        @if (s.config().trackExpiry) {
+          @if (s.kind === 'receipt' || s.kind === 'opening') {
+            <core-form-field
+              [required]="s.kind === 'receipt'"
+              [coreSpan]="third"
+              [label]="'nongNghiep.chung.chungTu.dong.hanDung' | translate"
+              [error]="s.lineError(r, 'expiryDate')"
+            >
+              <core-date-picker [id]="lineId(i, 'expiryDate')" formControlName="expiryDate" />
+            </core-form-field>
+          } @else {
+            <core-form-field
+              readonly
+              [coreSpan]="third"
+              [label]="'nongNghiep.chung.chungTu.dong.hanDung' | translate"
+            >
+              <input coreInput readonly tabindex="-1" [value]="expiryText(r)" />
+            </core-form-field>
+          }
+        }
+
+        <!-- Mùa vụ -->
+        @if (s.config().trackBySeason) {
+          <core-form-field
+            required
+            [coreSpan]="third"
+            [label]="'nongNghiep.chung.chungTu.dong.mauVu' | translate"
+            [error]="s.lineError(r, 'seasonId')"
+          >
+            <core-combobox
+              [id]="lineId(i, 'seasonId')"
+              searchMode="local"
+              formControlName="seasonId"
+              [options]="s.seasonOptions()"
+            />
+          </core-form-field>
+        }
+
+        <!-- Số lượng + chữ phụ tồn kho (xuất, điều chuyển) -->
+        <div [coreSpan]="third">
+          <core-form-field
+            required
+            [label]="quantityLabelKey() | translate"
+            [error]="s.lineError(r, 'quantity')"
+          >
+            <input
+              coreInput
+              inputmode="decimal"
+              autocomplete="off"
+              [id]="lineId(i, 'quantity')"
+              [attr.aria-describedby]="s.availableText(r) !== null ? lineId(i, 'available') : null"
+              formControlName="quantity"
+            />
+            <!-- Đơn vị tính: chỉ đơn vị gốc của mặt hàng (card material-receipts.md §0), nằm trong khung ô -->
+            @if (s.unitOf(r); as unit) {
+              <app-unit-suffix coreSuffix [unit]="unit" />
+            }
+          </core-form-field>
+          @if (s.availableText(r); as available) {
+            <p class="stock-line__stock stock-line__stock-row">
+              <span [id]="lineId(i, 'available')">{{ available }}</span>
+              @if (s.expiryFlagOf(r); as flag) {
+                <core-tag [tone]="flag === 'daHet' ? 'danger' : 'warning'">{{
+                  'nongNghiep.chung.chungTu.hanDung.' + flag | translate
+                }}</core-tag>
+              }
+            </p>
+          }
+        </div>
+
+        <!-- Lý do hủy (kho nông sản): chỉ khi Loại là Xuất hủy, bắt buộc (NS5) -->
+        @if (s.isDisposal()) {
+          <core-form-field
+            required
+            counter
+            [coreSpan]="third"
+            [label]="'nongNghiep.chung.nongSan.dong.lyDoHuy' | translate"
+            [error]="s.lineError(r, 'reason')"
+          >
+            <textarea
+              coreInput
+              rows="2"
+              [id]="lineId(i, 'reason')"
+              [attr.maxlength]="200"
+              formControlName="reason"
+            ></textarea>
+          </core-form-field>
+        }
+
+        <!-- Kho nhập của dòng điều chuyển: loại bỏ kho xuất của chính dòng -->
+        @if (s.kind === 'transfer') {
+          <core-form-field
+            required
+            [coreSpan]="third"
+            [label]="'nongNghiep.' + s.screen.i18n + '.form.line.toWarehouse' | translate"
+            [hint]="needsWarehouse(r) ? hintFor(warehouseLabel()) : undefined"
+            [error]="s.lineError(r, 'counterWarehouseId')"
+          >
+            <core-combobox
+              [id]="lineId(i, 'counterWarehouseId')"
+              searchMode="local"
+              formControlName="counterWarehouseId"
+              [options]="counterOptions(r)"
+              [disabled]="needsWarehouse(r)"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="third"
+            [label]="'nongNghiep.' + s.screen.i18n + '.form.line.toUnit' | translate"
+          >
+            <input coreInput readonly tabindex="-1" [value]="s.unitOf(r)" />
+          </core-form-field>
+        }
+      </core-grid>
+    </ng-template>
+  </app-repeat-rows>
+</div>

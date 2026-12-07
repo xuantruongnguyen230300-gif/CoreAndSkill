@@ -1,0 +1,18 @@
+// Nhóm chọn tháng nằm trong `[corePageActions]`: hai nút ghost cạnh nhãn chữ, số cùng bề rộng để nhãn không nhảy khi đổi tháng.
+:host {
+  display: inline-flex;
+}
+
+.home-month {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}
+
+.home-month__label {
+  color: var(--core-color-text-default);
+  font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

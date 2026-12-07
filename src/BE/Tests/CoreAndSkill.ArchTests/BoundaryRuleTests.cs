@@ -171,9 +171,10 @@ public class BoundaryRuleTests
     // KHÔNG dùng "Should().NotDependOnAny(...)" của ArchUnitNET Fluent (xem chú thích trong
     // BoundaryRules.cs: WithoutRequiringPositiveResults() trên combinator đó khiến Evaluate()
     // luôn trả tập rỗng — rule không bao giờ bắt được gì, bất kể có vi phạm thật hay không; đã đo
-    // bằng dotnet test, không suy diễn). Chưa có assembly Modules.* nào trong solution ở B0 nên
-    // tập offender hôm nay rỗng — đó là trạng thái CÓ THẬT (không có gì để vi phạm), không phải
-    // rule bị nới. Rule thật và hai Detector_A3_* dưới đây gọi ĐÚNG một hàm này — cùng khuôn A2/S4:
+    // bằng dotnet test, không suy diễn). Đồ thị ArchUnit của ArchitectureFixture chỉ nạp năm
+    // assembly Core, KHÔNG nạp assembly module (solution đã có các project Modules/<X>/…, nhưng
+    // chúng không nằm trong đồ thị này) — rule chỉ xét các kiểu Core trong đồ thị đó có chạm
+    // namespace Modules.* hay không. Rule thật và hai Detector_A3_* dưới đây gọi ĐÚNG một hàm này — cùng khuôn A2/S4:
     // xoá một nhánh so khớp khỏi hàm dùng chung là xoá luôn khỏi rule thật, và ít nhất một
     // meta-test phải đỏ theo.
     [Fact]

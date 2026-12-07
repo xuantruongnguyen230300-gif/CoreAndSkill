@@ -2,7 +2,8 @@ import { InteractivityChecker } from '@angular/cdk/a11y';
 import { Component, Injectable, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CoreButton } from '../../button/public-api';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
+import { choChuyenDongXong, laDangRa } from '../../chuyen-dong.testing';
 import { CorePopover, CorePopoverTrigger } from './popover';
 
 /** jsdom has no layout, so the CDK thinks every element is invisible (and not focusable). */
@@ -45,6 +46,8 @@ class Host {
 }
 
 const panel = () => document.querySelector<HTMLElement>('.core-popover');
+/** Panel đang mở (không tính panel đang ở chiều ra, mang `data-ra`). */
+const panelMo = () => document.querySelector<HTMLElement>('.core-popover:not([data-ra])');
 const key = (target: Element, k: string, init: KeyboardEventInit = {}) =>
   target.dispatchEvent(
     new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }),
@@ -53,6 +56,7 @@ const key = (target: Element, k: string, init: KeyboardEventInit = {}) =>
 describe('CorePopover', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
+      animationsEnabled: true, // TestBed tắt `animate.leave` sẵn: bật để hàm chiều ra của Core chạy thật (ADR-0173 qđ 10)
       providers: [{ provide: InteractivityChecker, useClass: LayoutlessChecker }],
     }),
   );
@@ -167,29 +171,75 @@ describe('CorePopover', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('Escape closes and returns focus to the trigger', () => {
+  it('Escape closes and returns focus to the trigger', async () => {
     const { trigger, host, render } = setup();
     trigger.click();
     render();
     key(document.activeElement!, 'Escape');
     render();
-    expect(panel()).toBeNull();
+    // Trạng thái và focus đổi NGAY lúc lệnh đóng, không đợi chiều ra.
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger);
     expect(host.closed).toBe(1);
+    await choChuyenDongXong();
+    expect(panel()).toBeNull();
   });
 
-  it('clicking the trigger again closes it, focus stays on the trigger', () => {
+  it('đóng có chiều ra: panel còn trong DOM mang inert và data-ra tới hết hoạt cảnh, rồi mới gỡ (bắt người sửa quay về dispose() trần)', async () => {
+    const { trigger, render } = setup();
+    trigger.click();
+    render();
+    const p = panel()!;
+    key(document.activeElement!, 'Escape');
+    render();
+    expect(p.isConnected, 'panel còn tới hết chiều ra').toBe(true);
+    expect(laDangRa(p)).toBe(true);
+    await choChuyenDongXong();
+    expect(p.isConnected).toBe(false);
+  });
+
+  it('panel đang ra không nhận focus: Tab không rơi vào phần tử trong nó', async () => {
+    const { trigger, render } = setup();
+    trigger.click();
+    render();
+    const lienKet = document.querySelector<HTMLElement>('#profile')!;
+    key(document.activeElement!, 'Escape');
+    render();
+    lienKet.focus();
+    expect(document.activeElement, 'inert chặn focus').not.toBe(lienKet);
+    await choChuyenDongXong();
+  });
+
+  it('mở lại lúc panel cũ còn đang ra: panel cũ gỡ ngay, chỉ còn một panel, không inert', async () => {
+    const { trigger, render } = setup();
+    trigger.click();
+    render();
+    key(document.activeElement!, 'Escape');
+    render();
+    expect(document.querySelectorAll('.core-popover')).toHaveLength(1);
+    trigger.click();
+    render();
+    const cacPanel = document.querySelectorAll<HTMLElement>('.core-popover');
+    expect(cacPanel).toHaveLength(1);
+    expect(laDangRa(cacPanel[0])).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    await choChuyenDongXong();
+    expect(document.querySelectorAll('.core-popover')).toHaveLength(1);
+  });
+
+  it('clicking the trigger again closes it, focus stays on the trigger', async () => {
     const { trigger, render } = setup();
     trigger.click();
     render();
     trigger.click();
     render();
-    expect(panel()).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger);
+    await choChuyenDongXong();
+    expect(panel()).toBeNull();
   });
 
-  it('a click outside closes it; focus goes back to the trigger unless another control took it', () => {
+  it('a click outside closes it; focus goes back to the trigger unless another control took it', async () => {
     const { trigger, q, render } = setup();
     trigger.click();
     render();
@@ -197,8 +247,10 @@ describe('CorePopover', () => {
     q('text').dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     q('text').click();
     render();
-    expect(panel()).toBeNull();
+    expect(panelMo()).toBeNull();
     expect(document.activeElement).toBe(trigger);
+    await choChuyenDongXong();
+    expect(panel()).toBeNull();
 
     trigger.click();
     render();
@@ -207,18 +259,22 @@ describe('CorePopover', () => {
     q('elsewhere').dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     q('elsewhere').click();
     render();
-    expect(panel()).toBeNull();
+    expect(panelMo()).toBeNull();
     expect(document.activeElement!.id).toBe('elsewhere');
+    await choChuyenDongXong();
+    expect(panel()).toBeNull();
   });
 
-  it('close() from inside closes and returns focus to the trigger', () => {
+  it('close() from inside closes and returns focus to the trigger', async () => {
     const { trigger, render } = setup();
     trigger.click();
     render();
     (document.querySelector('#last') as HTMLElement).click();
     render();
-    expect(panel()).toBeNull();
+    expect(panelMo()).toBeNull();
     expect(document.activeElement).toBe(trigger);
+    await choChuyenDongXong();
+    expect(panel()).toBeNull();
   });
 
   it('a disabled trigger does not open', () => {
@@ -231,25 +287,30 @@ describe('CorePopover', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('opening another popover closes the first one (a click outside it)', () => {
+  it('opening another popover closes the first one (a click outside it)', async () => {
     const { trigger, q, render } = setup();
     trigger.click();
     render();
     q('note-trigger').click();
     render();
-    expect(document.querySelectorAll('.core-popover').length).toBe(1);
+    // Panel của popover đầu còn ở chiều ra (inert) nên chưa gỡ; chỉ MỘT panel đang mở.
+    expect(document.querySelectorAll('.core-popover:not([data-ra])').length).toBe(1);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    expect(panel()!.getAttribute('aria-label')).toBe('Ghi chú của quản lý');
+    expect(panelMo()!.getAttribute('aria-label')).toBe('Ghi chú của quản lý');
+    await choChuyenDongXong();
+    expect(document.querySelectorAll('.core-popover').length).toBe(1);
     key(document.activeElement!, 'Escape');
     render();
-    expect(panel()).toBeNull();
     expect(document.activeElement!.id).toBe('note-trigger');
+    await choChuyenDongXong();
+    expect(panel()).toBeNull();
   });
 });
 
 describe('CorePopover — panel không có phần tử focus được', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
+      animationsEnabled: true,
       providers: [{ provide: InteractivityChecker, useClass: LayoutlessChecker }],
     }),
   );

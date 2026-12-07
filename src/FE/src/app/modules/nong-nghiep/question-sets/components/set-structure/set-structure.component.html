@@ -1,0 +1,234 @@
+@let s = store();
+<div class="set-structure">
+  <div class="set-structure__bar">
+    <span class="set-structure__count" role="status">{{
+      'nongNghiep.questionSets.form.count'
+        | translate: { groups: s.groupCount(), questions: s.questionCount() }
+    }}</span>
+    @if (!s.locked() && canPick()) {
+      <button coreButton type="button" (click)="pickGroups.emit()">
+        <core-icon name="add" />{{ 'nongNghiep.questionSets.form.addGroup' | translate }}
+      </button>
+    }
+  </div>
+  <!-- Đọc lên: đã thêm, đã đổi chỗ, đã gỡ. -->
+  <p class="core-visually-hidden" role="status" aria-live="polite">{{ s.announcement() }}</p>
+
+  <div coreLiveRegion="assertive" id="set-structure-issues" tabindex="-1">
+    @if (s.issues().length > 0 || s.serverIssues().length > 0) {
+      <core-alert tone="danger" [title]="'nongNghiep.questionSets.error.title' | translate">
+        <ul class="set-structure__issues">
+          @for (issue of s.issues(); track $index) {
+            <li>{{ issue.text }}</li>
+          }
+          @for (text of s.serverIssues(); track $index) {
+            <li>{{ text }}</li>
+          }
+        </ul>
+      </core-alert>
+    }
+  </div>
+
+  @if (s.groups().length === 0) {
+    <p class="set-structure__empty">
+      {{ 'nongNghiep.questionSets.form.structureEmpty' | translate }}
+    </p>
+  }
+
+  <ol class="set-structure__groups">
+    @for (
+      g of s.groups();
+      track g.groupId;
+      let gi = $index;
+      let gFirst = $first;
+      let gLast = $last
+    ) {
+      <li class="set-structure__group">
+        <div class="set-structure__row">
+          <button
+            coreIconButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            [attr.aria-expanded]="g.expanded"
+            [attr.aria-controls]="'set-group-' + g.groupId"
+            [attr.aria-label]="
+              'nongNghiep.questionSets.form.groupLabel' | translate: { n: gi + 1, name: g.name }
+            "
+            (click)="s.toggleGroup(gi)"
+          >
+            <core-icon [name]="g.expanded ? 'navigation-down-arrow' : 'navigation-right-arrow'" />
+          </button>
+          <span class="set-structure__no">{{ gi + 1 }}</span>
+          <span class="set-structure__name"
+            >{{ g.name }}<span class="set-structure__code"> ({{ g.code }})</span></span
+          >
+          @if (s.method() === 'byGroup') {
+            <core-form-field
+              class="set-structure__weight"
+              [label]="'nongNghiep.questionSets.form.groupWeight' | translate"
+              [readonly]="s.locked()"
+            >
+              <input
+                coreInput
+                inputmode="numeric"
+                autocomplete="off"
+                [attr.data-weight]="gi"
+                [value]="g.weight"
+                (input)="onWeight(gi, $event)"
+              />
+            </core-form-field>
+          }
+          <core-tag tone="none">{{
+            'nongNghiep.questionSets.form.questionTag' | translate: { count: g.items.length }
+          }}</core-tag>
+          @if (!s.locked()) {
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              [disabled]="gFirst"
+              [attr.aria-label]="'nongNghiep.questionSets.form.moveUp' | translate"
+              [coreTooltip]="'nongNghiep.questionSets.form.moveUp' | translate"
+              (click)="s.moveGroup(gi, -1)"
+            >
+              <core-icon name="arrow-top" />
+            </button>
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              [disabled]="gLast"
+              [attr.aria-label]="'nongNghiep.questionSets.form.moveDown' | translate"
+              [coreTooltip]="'nongNghiep.questionSets.form.moveDown' | translate"
+              (click)="s.moveGroup(gi, 1)"
+            >
+              <core-icon name="arrow-bottom" />
+            </button>
+            <button
+              coreIconButton
+              variant="ghost"
+              size="sm"
+              type="button"
+              [attr.aria-label]="
+                'nongNghiep.questionSets.form.removeGroup' | translate: { n: gi + 1 }
+              "
+              [coreTooltip]="'nongNghiep.questionSets.form.removeGroup' | translate: { n: gi + 1 }"
+              (click)="s.requestRemoveGroup(gi)"
+            >
+              <core-icon name="delete" />
+            </button>
+          }
+        </div>
+
+        @if (g.expanded) {
+          <ol class="set-structure__items" [id]="'set-group-' + g.groupId">
+            @for (
+              it of g.items;
+              track it.questionId;
+              let ii = $index;
+              let iFirst = $first;
+              let iLast = $last
+            ) {
+              <li class="set-structure__item">
+                <span class="set-structure__no">{{ gi + 1 }}.{{ ii + 1 }}</span>
+                <span class="set-structure__content" [attr.title]="it.content">
+                  {{ it.code }} — {{ it.content }}
+                </span>
+                <core-tag tone="none">{{
+                  'nongNghiep.questions.type.' + it.type | translate
+                }}</core-tag>
+                @if (!it.scorable) {
+                  <core-tag tone="none">{{
+                    'nongNghiep.questionSets.form.notScored' | translate
+                  }}</core-tag>
+                }
+                @if (s.method() === 'byLevel') {
+                  <core-form-field
+                    class="set-structure__level"
+                    [label]="'nongNghiep.questionSets.form.level' | translate"
+                    [readonly]="s.locked()"
+                  >
+                    <select
+                      coreInput
+                      [value]="it.level"
+                      [disabled]="s.locked()"
+                      (change)="onLevel(gi, ii, $event)"
+                    >
+                      <option value="primary" [selected]="it.level === 'primary'">
+                        {{ 'nongNghiep.questionSets.form.levelMajorValue' | translate }}
+                      </option>
+                      <option value="secondary" [selected]="it.level === 'secondary'">
+                        {{ 'nongNghiep.questionSets.form.levelMinorValue' | translate }}
+                      </option>
+                    </select>
+                  </core-form-field>
+                }
+                @if (!s.locked()) {
+                  <button
+                    coreIconButton
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    [disabled]="iFirst"
+                    [attr.aria-label]="'nongNghiep.questionSets.form.moveUp' | translate"
+                    [coreTooltip]="'nongNghiep.questionSets.form.moveUp' | translate"
+                    (click)="s.moveQuestion(gi, ii, -1)"
+                  >
+                    <core-icon name="arrow-top" />
+                  </button>
+                  <button
+                    coreIconButton
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    [disabled]="iLast"
+                    [attr.aria-label]="'nongNghiep.questionSets.form.moveDown' | translate"
+                    [coreTooltip]="'nongNghiep.questionSets.form.moveDown' | translate"
+                    (click)="s.moveQuestion(gi, ii, 1)"
+                  >
+                    <core-icon name="arrow-bottom" />
+                  </button>
+                  <button
+                    coreIconButton
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    [attr.aria-label]="
+                      'nongNghiep.questionSets.form.removeQuestion'
+                        | translate: { n: gi + 1 + '.' + (ii + 1) }
+                    "
+                    [coreTooltip]="
+                      'nongNghiep.questionSets.form.removeQuestion'
+                        | translate: { n: gi + 1 + '.' + (ii + 1) }
+                    "
+                    (click)="s.removeQuestion(gi, ii)"
+                  >
+                    <core-icon name="delete" />
+                  </button>
+                }
+              </li>
+            }
+            @if (!s.locked() && canPick()) {
+              <li class="set-structure__add">
+                <button coreButton type="button" (click)="pickQuestions.emit(gi)">
+                  <core-icon name="add" />{{
+                    'nongNghiep.questionSets.form.addQuestion' | translate
+                  }}
+                </button>
+              </li>
+            }
+          </ol>
+        }
+      </li>
+    }
+  </ol>
+
+  @if (s.method() === 'byGroup' && s.groups().length > 0) {
+    <p class="set-structure__total" [class.set-structure__total--bad]="s.weightTotal() !== 100">
+      {{ 'nongNghiep.questionSets.form.groupWeightTotal' | translate: { total: s.weightTotal() } }}
+    </p>
+  }
+</div>

@@ -1,0 +1,43 @@
+<app-home-block
+  [title]="'nongNghiep.trangChu.overdue.title' | translate"
+  [subtitle]="'nongNghiep.trangChu.overdue.subtitle' | translate"
+  [link]="listRoute"
+  [queryParams]="linkParams"
+  [viewAllLabel]="'nongNghiep.trangChu.overdue.viewAll' | translate"
+  [showLink]="tasks().length > 0"
+>
+  <!-- Không bọc core-card (lưới tự có khung), không Toolbar; mười dòng cỡ trang 20 là một trang — màn không nghe pageStateChange. -->
+  <core-data-grid
+    [label]="'nongNghiep.trangChu.overdue.title' | translate"
+    [rowKey]="rowKey"
+    [columns]="columns"
+    [rows]="tasks()"
+    [totalCount]="tasks().length"
+    [state]="state()"
+    [page]="1"
+    [pageSize]="20"
+    [toolbarConfig]="null"
+    [emptyTemplate]="tplEmpty"
+  >
+    <ng-template coreDataGridCell="name" [coreDataGridCellOf]="tasks()" let-r>{{
+      r.name
+    }}</ng-template>
+    <ng-template coreDataGridCell="seasonName" [coreDataGridCellOf]="tasks()" let-r>{{
+      r.seasonName
+    }}</ng-template>
+    <ng-template coreDataGridCell="plotName" [coreDataGridCellOf]="tasks()" let-r>
+      <span class="home-overdue__plot">{{ r.plotName }}</span>
+      <span class="home-overdue__household">{{ r.householdName }}</span>
+    </ng-template>
+    <ng-template coreDataGridCell="plannedEndDate" [coreDataGridCellOf]="tasks()" let-r>{{
+      r.plannedEndDate | coreDate
+    }}</ng-template>
+    <ng-template coreDataGridCell="daysOverdue" [coreDataGridCellOf]="tasks()" let-r>{{
+      r.daysOverdue | coreNumber
+    }}</ng-template>
+  </core-data-grid>
+</app-home-block>
+
+<ng-template #tplEmpty>
+  <core-empty-state variant="first-use" [title]="'nongNghiep.trangChu.empty.overdue' | translate" />
+</ng-template>

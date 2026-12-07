@@ -83,7 +83,7 @@ Ngoài ra `step` — **hết** theo Q2 (không còn ngăn kéo). Không có cỡ
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
 | `default` | Kết quả **nạp sẵn khi mở** (không đòi gõ trước). Ô tìm; dòng kết quả chữ `--core-value-help-summary-text`; bảng tiêu đề dính; chữ `ghi chú` (`hint`) dưới ô tìm cùng màu. Đoạn khớp chữ tìm tô đậm hơn, chữ `--core-value-help-match-text` | Có |
-| `hover` | Hàng nền hover của `Table`; nút tên chọn một gạch chân, chữ `--core-value-help-pick-text-hover`. **Bọc trong `@media (hover: hover)`** | Có |
+| `hover` | Hàng nền hover của `Table`, đổi mượt hai chiều theo hàng *Mục danh sách* của [`../DESIGN.md`](../DESIGN.md) §7 — vai `item-hover`, LW15 (người dùng chốt 2026-11-26, [ADR-0173](../../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md), chỉ trên nhánh dự án; 🚧 mã chưa đổi); khác hàng `DataGrid`, vốn tức thì. Nút tên chọn một gạch chân, chữ `--core-value-help-pick-text-hover`. **Bọc trong `@media (hover: hover)`** | Có |
 | `focus-visible` | Vòng focus `--core-focus-ring-*` trên ô tìm, nút tên, ô đánh dấu, nút "Bỏ chọn tất cả"; hàng chứa focus nền hover | Có |
 | `active` | Không áp dụng. Chọn là xong, không có trạng thái nhấn riêng | Không |
 | `disabled` | Không áp dụng. Danh mục chỉ chứa mục chọn được; mục không chọn được thì **lọc ra ở nguồn**, không hiện xám | Không |
@@ -232,7 +232,7 @@ Không có. Hộp chọn mở chồng trên hộp thoại form là ca có tên m
 | Hộp thoại, tooltip | Không | Lớp nổi, không chiếm chỗ |
 | Thanh *Đã chọn: N* | Chưa chốt | `Cần chốt` 8 |
 
-Luật CSS ADR-0146: không `backdrop-filter`; `box-shadow` tối đa hai lớp; chuyển động chỉ `transform`, `opacity`; hover đổi nền tức thì. Ngân sách DOM của hộp (`limit` mặc định 200 hàng) chưa đo — `Cần chốt` 7.
+Luật CSS ADR-0146: không `backdrop-filter`; `box-shadow` tối đa hai lớp; chuyển động chỉ `transform`, `opacity` và nền hàng khi rê theo vai `item-hover` (§7, LW15). Ngân sách DOM của hộp (`limit` mặc định 200 hàng) chưa đo — `Cần chốt` 7.
 
 ## Do / Don't
 
@@ -269,3 +269,4 @@ Luật CSS ADR-0146: không `backdrop-filter`; `box-shadow` tối đa hai lớp;
 | 2026-11-13 | Dòng *Nguồn gốc*, *Mốc Fiori*, bảng *Ngoại lệ so với Fiori* (một hàng `phong`) → dòng *Mốc nguồn*, bảng *Ngoại lệ so với nguồn hình thức* (không có); vòng focus Fiori → vòng focus của `DESIGN.md` | Nguồn hình thức đổi — ADR-0143 quyết định 2, 10, 11 |
 | 2026-11-16 | Chân hộp chọn "Chọn trước, Huỷ sau" (câu của Fiori trong đoạn đầu) → Huỷ trước, "Chọn" sau, dồn phải; dòng *Mốc nguồn* *tự dựng* → suy diễn từ `sheets`, `lists-and-tables`; bảng *Ngoại lệ* giữ *Không có*, nêu rõ ca hộp chồng là ca có tên | Bảng dịch hàng 35, 66; đọc `sheets` ngày 2026-11-16; [ADR-0153](../../adr/0153-nguon-hinh-thuc-la-apple-hig-components-dich-sang-web-muc-macos-la-chuan-luat-web-giu-tren-hig-khong-vat-lieu-kinh-khong-tai-san-apple.md) quyết định 11, 12 |
 | 2026-11-17 | Hàng bảng một token, không nói chế độ chọn nhiều → nêu rõ chọn nhiều cùng cao hàng chọn một, ô cột tick không đệm dọc | Kiểm HIG-web 2026-11-16: hàng chọn nhiều cao hơn hàng chọn một (bảng dịch hàng 18 — nhịp hàng đều) |
+| 2026-11-26 | Hàng của hộp chọn đổi nền tức thì khi rê → mượt hai chiều theo vai `item-hover` của [`../DESIGN.md`](../DESIGN.md) §7; hàng `DataGrid` vẫn tức thì | Người dùng chốt 2026-11-26 (LW15, ADR-0173); chỉ trên nhánh dự án |

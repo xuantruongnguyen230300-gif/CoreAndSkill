@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>CoreAndSkill.Modules.NongNghiep.Domain</RootNamespace>
+  </PropertyGroup>
+
+  <!-- ADR-0167 quyết định 2: Domain → Core.Domain. Zero package reference, như Core.Domain (luật A1). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\CoreAndSkill.Core.Domain\CoreAndSkill.Core.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

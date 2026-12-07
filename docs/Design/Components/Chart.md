@@ -1,197 +1,272 @@
 ---
-kind: lich-su
+kind: luat
 scope: core
 verified: chua-doi-chieu
 ---
 
 # Chart
 
-> # 🗄️ TÀI LIỆU LỊCH SỬ
->
-> **Spec đã rút ngày 2026-11-10 — đừng ghép vào screen spec nào, đừng dựng theo nó.** NXT Design chưa có entry point nào cho biểu đồ ở mốc của đợt NXT (bản chụp `nxt-2026-11-10`). Component này chờ thiết kế bên NXT trước, rồi mới chép như mọi component khác. Rút vì lịch trình thiết kế, không phải vì spec sai; dựng lại thì bắt đầu từ bản NXT, không từ tệp này. Quyết định: TK-D8 của người dùng, thi hành ở [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 5.
->
-> | Trong file này | Thực tế hiện nay |
-> | --- | --- |
-> | Nhãn `📐` cấp tệp — component Core chờ dựng | Đã rút: không nhãn cấp tệp, không dòng ở mục lục — thủ tục [`../COMPONENTS.md`](../COMPONENTS.md) §8 |
-> | Nền **bọc PrimeNG**, dạng `line` dùng component biểu đồ của PrimeNG | PrimeNG gỡ trọn trong lô gỡ PrimeNG. Trở lại mà cần thư viện biểu đồ thì đó là ca thư viện chuyên dụng, mỗi ca một ADR — ADR-0131 quyết định 6 |
-> | Bảng màu biểu đồ `--chart-*` ở `DESIGN.md` | Gỡ trong lô gỡ PrimeNG — [ADR-0132](../../adr/0132-nen-giao-dien-nxt-token-ba-tang-mot-mat-do-gon-layer-khai-mot-lan-lop-noi-top-layer-font-plus-jakarta-icon-tabler-chep-vao-repo.md) quyết định 7 |
-> | Biểu đồ thuộc Core | Vẫn thuộc Core khi trở lại — [ADR-0019](../../adr/0019-ba-component-nang-thuoc-core.md) giữ nguyên |
->
-> Nguồn sống: [`../COMPONENTS.md`](../COMPONENTS.md) §3.1 — bảng đối chiếu entry point NXT ↔ component CoreAndSkill.
+🚧 **ĐÃ CHỐT — ĐANG THI CÔNG.** Spec sống viết 2026-11-27 theo [ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 3, 7, 8, 14 (người dùng chốt bọc Apache ECharts cùng ngày), thay cho spec cũ đã rút 2026-11-10 — viết mới, không dựng lại từ bản đó. **Mã `core-chart` đã về cùng ngày** (`frontend-expert`; đọc mã 2026-11-27, bảng *Có thật hôm nay → sẽ thành* ngay dưới): chưa chạy test, chưa đo chunk, chưa xem bằng mắt, nên `verified:` giữ `chua-doi-chieu`. **Chưa đọc trang HIG về biểu đồ** (không công cụ đọc web ở các lượt viết), nên nguyên tắc hình thức dưới đây là *suy diễn* từ [`../../wiki-core/fe/12-charting.md`](../../wiki-core/fe/12-charting.md) và ADR-0174; dòng *Mốc nguồn* ghi đúng điều đó và bảng *Ngoại lệ so với nguồn hình thức* chưa xét được (*Cần chốt* 7). Người dùng đã chốt 2026-11-27: bảng màu biểu đồ (tông đậm, mỗi tông ≥ 3:1), giá trị chuyển động, **một cỡ** chiều cao, nút "Xem bảng số" ở mọi bề rộng; bản đầu không thu phóng, không chọn vùng.
 
-**Nền:** **bọc PrimeNG.** Biến thể `line` dùng component biểu đồ của PrimeNG, vì nó cần thang đo, nội suy và lớp tương tác theo con trỏ, đúng nhóm "khó" ở [`../COMPONENTS.md`](../COMPONENTS.md) §4. **Bốn biến thể còn lại vẽ bằng HTML/CSS bên trong cùng lớp bọc**, vì chúng chỉ là những khối có kích thước tính theo phần trăm — lý do ở mục Do / Don't. Vì cả component là một lớp bọc, nó nằm ở tầng bọc theo quy tắc ánh xạ cột "Nền" ở [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md).
+Đọc mã 2026-11-27, đường dẫn dưới `src/FE/src/app/shared/components/chart/`; neo bằng chuỗi tìm được trong tệp:
 
-Cái giá của `line`, nói thẳng: PrimeNG vẽ biểu đồ bằng canvas, nên dạng này **không để lại gì cho trình đọc màn hình** và không tự kế thừa token CSS — màu phải nạp bằng script. Bù bằng bảng số liệu tương đương bắt buộc ở mục dưới.
+| Mục trong spec | Có thật hôm nay | Sẽ thành |
+| --- | --- | --- |
+| Thư mục, selector, lớp | `src/chart.ts`, chuỗi `selector: 'core-chart',`, chuỗi `export class CoreChart`; `public-api.ts`; `chart.harness.ts`, chuỗi `export class ChartHarness` | — |
+| API: input, không `size`, không `donut` | `src/chart.ts`, chuỗi `readonly label = input.required<string>();`, chuỗi `readonly summary = input.required<string | null>();`, chuỗi `readonly categories = input.required<readonly ChartCategory[]>();`, chuỗi `readonly series = input.required<readonly ChartSeries[]>();`, chuỗi `readonly horizontal = input(false, { transform: booleanAttribute });`, chuỗi `readonly highlightIndex = input<number | null>(null);`, chuỗi `readonly legend = input<ChartLegendMode>('list');`; không chuỗi `readonly size`, không chuỗi `readonly donut` | Chưa so từng dòng bảng *API* — kiểu `src/chart.model.ts`, chuỗi `export type ChartTone =` |
+| Nạp thư viện: `import()` động một tệp, chỉ Canvas | `src/chart-engine.ts`, chuỗi `import('./echarts-nap')`; `src/echarts-nap.ts` | Chưa đo chunk — ngân sách ở ADR-0174 quyết định 4, bước 4b của `05-gate.md`: `frontend-expert` |
+| Khung `role="figure"`, canvas `aria-hidden`, bảng số ẩn thị giác, chú giải HTML | `src/chart.ts`, chuỗi `role: 'figure',`; `src/chart.html`, chuỗi `aria-hidden="true"`, chuỗi `core-chart__table core-visually-hidden`, chuỗi `core-chart__legend` | Chưa chạy axe trên màn dùng — `test-engineer` |
+| Nút "Xem bảng số" mở bảng nhìn thấy trong hộp thoại cỡ `lg` | `src/chart.ts`, chuỗi `this.dialog.open(this.tableDialog(), { size: 'lg' });`; `src/chart.html`, chuỗi `chung.chart.bang.xem` | — |
+| Màu: sáu token `--core-color-chart-1…6` | `src/chart.do-token.scss`, chuỗi `color: var(--core-color-chart-1);`; `src/chart-tokens.ts`, chuỗi `'series-1',`; token ở `src/FE/src/styles/sinh-ngu-nghia.css` | Số tương phản ở mục *Bảng màu biểu đồ* chưa đo trên trình duyệt — `test-engineer` |
+| Token tầng component và mặc định | `_token.scss`, chuỗi `$height: var(--core-chart-height, 20.75rem);`, chuỗi `$axis-text:`, chuỗi `$tooltip-label:`, chuỗi `$pie-inner-radius:`, chuỗi `$area-opacity:` (đọc mã 2026-11-27; `src/chart-option.ts` không còn hằng `PIE_RADIUS`, `AREA_OPACITY`) | Không còn lệch: `-line-width` đã chấp nhận `--core-border-width-control` — mục *Token dùng*; ba token hình học đã vào mã — *Cần chốt* 10 |
+| Cầu nối token: đổi theme, `prefers-color-scheme`, `forced-colors`; `ResizeObserver`; tắt hoạt cảnh khi giảm chuyển động hay hơn 1.000 điểm | `src/chart-tokens.ts`, chuỗi `new MutationObserver(onChange)`, chuỗi `(forced-colors: active)`; `src/chart-render.ts`, chuỗi `new ResizeObserver(`, chuỗi `(prefers-reduced-motion: reduce)`; `src/chart-motion.ts`, chuỗi `export const ANIMATION_POINT_LIMIT = 1000;` | Chưa đo hoạt cảnh trên máy yếu (ADR-0173 quyết định 9) — `test-engineer` |
+| Trạng thái `loading`, `error`, `empty` của chính biểu đồ | `src/chart.html`, chuỗi `@case ('loading')`, chuỗi `chung.chart.loi`, chuỗi `chung.chart.chuaCoDuLieu`; `src/chart.ts`, chuỗi `protected retryLoad(): void {` | Hai hành vi ngoài spec cũ nay ghi vào mục *Trạng thái* (dòng `error`, `empty`) |
+| Khoá `chung.chart.*` | `src/FE/public/i18n/vi.json`, chuỗi `"chuGiai": {`, chuỗi `"xem": "Xem bảng số",` | Câu đã duyệt 2026-12-04 (tiền tố chờ duyệt đã gỡ) |
+| Harness | `chart.harness.ts`, chuỗi `async openTable(): Promise<string[][]> {`, chuỗi `async toggleLegend(`, chuỗi `async clickRetry(` | Chưa so từng chữ ký với bảng *API* dòng 7 |
+| Ca đo | `src/chart-data.spec.ts`, `src/chart-option.spec.ts`, `src/chart-motion.spec.ts`, `src/chart.spec.ts` (tệp có thật; chưa chạy, chưa đối chiếu nội dung ca) | Chạy test; ca trình duyệt thật cho bảng số, chú giải, trạng thái — `test-engineer` |
 
-Tỉ lệ bốn trên năm này là điều làm [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md) ràng buộc 1 khả thi: thư viện chỉ nạp khi màn đầu tiên dùng `line`, nên dự án không vẽ đường **không tải một byte nào** của nó.
+**Nền:** bọc **Apache ECharts 6.1.0** — ca thư viện chuyên dụng đã có ADR ([ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md), theo [ADR-0131](../../adr/0131-thay-primeng-bang-component-tu-so-huu-theo-nxt-design-go-primeng-trong-lo-dau-roi-thay-tai-cho-trong-shared-components.md) quyết định 6). Thư mục `src/FE/src/app/shared/components/chart/`, selector `core-chart`, lớp `CoreChart`. Chỉ bộ vẽ Canvas; thư viện nạp bằng `import()` động sau lần vẽ đầu; **không kiểu, sự kiện, tham số nào của ECharts lộ ra API**. Vẽ mỗi biểu đồ bằng canvas — đồ hoạ trong canvas là `aria-hidden`; chữ cho người đọc nằm ở khung, chú giải, bảng số đều là HTML của Core. Lý do không tự dựng bằng SVG: phương án A của ADR-0174.
 
-> 📖 Giá trị màu: [`../DESIGN.md`](../DESIGN.md) §2.8. File này khai **cách vẽ**; file kia khai **màu gì**.
+**Mốc nguồn:** HIG chưa đọc ở lượt này (không có công cụ đọc web) — suy diễn từ `12-charting.md` và ADR-0174 (đọc 2026-11-27); giá trị: tự dựng; token: nhóm `--core-chart-*`.
 
 ---
 
 ## Mục đích
 
-Vẽ một tập số liệu thành hình để người đọc so sánh được nhanh hơn so với đọc bảng.
+Vẽ dữ liệu số thành cột, đường hoặc hình tròn để so sánh các nhóm hay thấy xu hướng, kèm chú giải HTML và bảng số tương đương cho công nghệ trợ giúp.
 
 ## Khi nào dùng / khi nào KHÔNG dùng
 
 | Dùng | Không dùng |
 | --- | --- |
-| So sánh nhiều giá trị cùng đơn vị: chi theo tháng, chi theo khoản mục | 🛑 Câu trả lời là **một con số** → một ô số liệu, không phải biểu đồ. Vẽ một cột đơn độc là trang trí |
-| Đối chiếu một giá trị với một mốc: thực hiện so với dự toán | 🛑 Người đọc cần **giá trị chính xác** để đối chiếu sổ sách → [`Table.md`](./Table.md). Biểu đồ trả lời "nhiều hay ít", bảng trả lời "bao nhiêu" |
-| Cho thấy một xu hướng theo thời gian | 🛑 Tiến trình một việc đang chạy → [`ProgressBar.md`](./ProgressBar.md) |
-| Cho thấy cơ cấu của một tổng | 🛑 Dữ liệu chỉ có hai ba dòng → bảng đọc nhanh hơn |
+| Xu hướng theo thời gian — `line` (phải thu, đã thu, tỉ lệ đi học qua nhiều tháng) | 🛑 Một con số kèm biến động so với kỳ trước → `core-stat` của [`Card.md`](./Card.md); số tuyệt đối mà người đọc cần đúng từng chữ số → ô số liệu, không biểu đồ |
+| So sánh các nhóm rời rạc — `bar` (cột đôi, cột ngang) | 🛑 Danh sách bản ghi để đọc, so, sắp xếp, hành động trên dòng → [`DataGrid.md`](./DataGrid.md) |
+| Tỷ trọng của một tổng thể ít phần — `pie` dạng vòng | 🛑 Mức hoàn thành của **một** đại lượng đã biết tổng → [`Progress.md`](./Progress.md) |
+| Biểu đồ mang thông tin nghiệp vụ, có thể đọc cả bằng bảng số | 🛑 Trang trí thuần, hay đồ hoạ cần vẽ tự do (sơ đồ, bản đồ, thu phóng, chọn vùng) — chưa có trong bản đầu (*Cần chốt* 6) |
+| | 🛑 Vài trăm nghìn điểm — phạm vi đã đo chỉ tới 50.000 điểm một biểu đồ ([ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 9) |
 
-🛑 **Mỗi biểu đồ có một bảng số liệu tương đương.** `Chart` tự vẽ một `<table>` từ chính dữ liệu đang vẽ. Từ `$bp-xs` trở lên bảng **ẩn trực quan**: trình đọc màn hình đọc được, mắt không thấy. Dưới `$bp-xs` bảng **hiện thay cho vùng vẽ** — mục Responsive. Bảng này không phải một định nghĩa bảng thứ hai theo [`../COMPONENTS.md`](../COMPONENTS.md) §1: khi hiện, nó mượn hình thức của [`Table.md`](./Table.md) chứ không khai hình thức riêng. Ở các ngưỡng còn vẽ biểu đồ, bảng ẩn trực quan nên **không** là kênh bù thị giác cho ba màu dưới ngưỡng tương phản ở theme sáng ([`../DESIGN.md`](../DESIGN.md) §2.8 ràng buộc 2); kênh đó ở mục Accessibility.
+**Chọn loại theo câu hỏi, không theo thẩm mỹ** ([`12-charting.md`](../../wiki-core/fe/12-charting.md) §6): thay đổi theo thời gian → đường; so các nhóm → cột, trục giá trị **bắt đầu từ 0**; tỷ trọng → hình tròn chỉ khi ít phần — nhiều phần thì cột ngang xếp giảm dần. Ba thứ luôn có bất kể loại: đơn vị, phạm vi thời gian, và thời điểm cập nhật — hai thứ đầu là chữ nơi dùng đặt ở tiêu đề, phụ đề của thẻ chứa; thứ ba thuộc màn.
 
 ## Biến thể
 
-**Năm** biến thể, loại trừ nhau — mỗi cái trả lời một câu hỏi khác nhau về dữ liệu:
+Loại mang **theo từng chuỗi** (`kind`); thuộc tính chỉnh hình dạng. Bản đầu **một biểu đồ một loại** — cột trộn đường chưa vào (*Cần chốt* 6).
 
-| Biến thể | Câu hỏi nó trả lời | Vẽ bằng |
+| Biến thể | Vai | Khi nào |
 | --- | --- | --- |
-| `column` | So sánh nhiều giá trị rời rạc | HTML/CSS |
-| `line` | Xu hướng liên tục, nhiều chuỗi cùng đơn vị | component biểu đồ của PrimeNG |
-| `donut` | Cơ cấu của một tổng, **tối đa ba bốn phần** | HTML/CSS |
-| `diverging` | Chênh lệch hai chiều quanh một mốc | HTML/CSS |
-| `heatmap` | Mức độ theo hai chiều | HTML/CSS |
+| `bar` — cột đứng, mỗi nhóm hai cột trở lên (cột đôi) | So hai đại lượng cùng đơn vị qua các mốc rời rạc | Phải thu / đã thu theo tháng |
+| `bar` + `horizontal` | So nhiều nhóm có nhãn dài, đã xếp theo giá trị | Top lớp theo doanh thu — nhãn lớp dài, đọc ngang |
+| `bar` + `stacked` | Tỷ trọng thay đổi theo mốc | Chưa màn nào dùng; có trong API vì ADR-0174 quyết định 3 |
+| `line` (+ `area` tô vùng dưới đường) | Một hay vài chuỗi theo mốc thời gian liên tục | Tỉ lệ đi học theo tháng |
+| `pie` — luôn là **vòng rỗng** | Tỷ trọng của một tổng; giữa vòng có chỗ cho một **nhãn HTML** (tổng) | Cơ cấu đã thu theo môn — kèm danh sách đủ mọi phần, mục *Accessibility* |
 
-Một **công tắc**, chỉ áp cho `column`:
-
-| Công tắc | Hiệu ứng | Dùng khi |
-| --- | --- | --- |
-| `orientation` | `vertical` (mặc định) hoặc `horizontal` | `horizontal` khi nhãn dài, hoặc khi so sánh là **xếp hạng** chứ không phải diễn biến theo thời gian |
-
-**Nhãn tiếng Việt dài thì bật `horizontal`.** Xoay nhãn 45° dưới một biểu đồ cột là cách nhanh nhất làm một biểu đồ không đọc được — và tên khoản mục trong phần mềm quản lý gần như luôn dài. Cột dọc và thanh ngang là **cùng một biểu đồ ở hai hướng**, không phải hai biến thể: cùng thang, cùng quy cách mark, cùng luật nhãn. Tách đôi chúng là đẩy `Chart` vượt ngưỡng năm biến thể mà [`../COMPONENTS.md`](../COMPONENTS.md) §2.3 cảnh báo, đổi lại không được gì.
-
-🛑 **Không có biến thể `meter`.** Một giá trị so với một mốc là [`ProgressBar.md`](./ProgressBar.md) biến thể `meter` — component đó đã sở hữu hình dạng này, đã khai ba mức màu và ngưỡng cảnh báo. Khai lại ở đây là tạo nguồn thứ hai cho cùng một hình, và hai nguồn sẽ lệch ([`../../../.claude/CLAUDE.md`](../../../.claude/CLAUDE.md) §5). Màn hình cần "thực hiện so với dự toán" thì dùng `ProgressBar`, không dùng `Chart`.
-
-🛑 **`donut` quá bốn phần thì đổi sang `column` bật `horizontal`.** Bánh tròn bảy phần là bảy góc không ai so được. Phần nhỏ gom thành "Khác", đừng chia nhỏ thêm.
-
-🛑 **Không có biến thể hai trục tung.** Xem Do / Don't — đây là luật quan trọng nhất của cả file.
+**`pie` luôn vẽ vòng rỗng, không có input `donut`** (lượt spec tự chọn 2026-11-27, chi tiết API): giữa vòng đặt được nhãn HTML của Core — tổng đọc ngay, không bằng chữ của canvas — và vòng cho nhìn thẳng độ dài cung, dễ so hơn hình tròn đặc. Hình tròn đặc thêm khi một màn cần, bằng một input mới (thêm không phá vỡ API); trang HIG về biểu đồ chưa đọc được (*Cần chốt* 7) nên lý do này là suy diễn.
 
 ## Kích thước
 
-`Chart` **không** dùng thang `--size-control-*`.
-
-| Cỡ | Chiều cao vùng vẽ | Dùng khi |
-| --- | --- | --- |
-| `sm` | `--chart-h-sm` | Trong một ô số liệu, trong [`Drawer.md`](./Drawer.md) |
-| `md` | `--chart-h-md` | **Mặc định.** Trong [`Card.md`](./Card.md) |
-| `lg` | `--chart-h-lg` | Biểu đồ là nội dung chính của cả vùng |
-
-Ba chiều cao là token tầng 3 của component này; số thật khai ở [`../DESIGN.md`](../DESIGN.md) §6.5. Bề rộng luôn theo vùng chứa. Biểu đồ **không** tự đặt `width`.
-
-Quy cách mark — cố định cho mọi biến thể:
-
-| Mark | Quy cách |
-| --- | --- |
-| Cột, thanh | Dày **tối đa 24px**; đầu phía dữ liệu bo `--radius-xs`, chân vuông dính đường gốc |
-| Đường | Dày 2px, đầu và khớp nối bo tròn |
-| Điểm đánh dấu | Đường kính tối thiểu 8px, viền 2px màu bề mặt để không lẫn khi hai điểm chồng nhau |
-| Vùng tô dưới đường | Chính màu chuỗi ở độ mờ ~10% — một lớp mỏng, không phải một mảng đặc |
-| Lưới, trục | Nét mảnh 1px **liền**, màu `--color-border-subtle`. Không bao giờ đứt nét |
-| Khe giữa hai mark chạm nhau | **2px màu bề mặt**, đều nhau trên toàn biểu đồ |
-
-Khe 2px màu nền là thứ tách hai đoạn chồng nhau, **không phải một đường viền**. Viền là mực không mang dữ liệu.
+Bản đầu **một cỡ** (người dùng chốt 2026-11-27: gần bản xem trước; thêm cỡ khi một màn cần — không dựng trước). Chiều cao vùng vẽ là token `--core-chart-height` ([`../DESIGN.md`](../DESIGN.md) §12.4, số đo cục bộ từ bản xem trước; sau khi spec viết xong, spec là chủ). Bề rộng luôn theo khung chứa. Chiều cao cố định, **không đổi theo dữ liệu hay trạng thái** (mục *Ổn định bố cục*). Thêm cỡ là thêm input `size` và token — không phá vỡ API.
 
 ## Trạng thái
 
+Dữ liệu chưa có hay lỗi gọi API là việc của màn và của thẻ chứa (`state` của [`Card.md`](./Card.md)); `Chart` giữ ba trạng thái của chính nó: nạp thư viện, chưa có gì để vẽ, nạp thư viện hỏng.
+
 | Trạng thái | Xử lý | Áp dụng |
 | --- | --- | --- |
-| `default` | Vùng vẽ trên nền `--color-surface`. Lưới lùi về sau, dữ liệu là thứ duy nhất được phép nổi bật | Có |
-| `hover` | Mark dưới con trỏ hiện hộp giá trị; dạng `line` hiện thêm một đường kẻ dọc cắt qua mọi chuỗi tại điểm đó. Vùng bắt sự kiện **rộng hơn mark** — một điểm 8px không bắt được con trỏ. **Bọc trong `@media (hover: hover)`** | Có |
-| `focus-visible` | Biểu đồ là **một** điểm dừng Tab; vào rồi thì `←` `→` đi giữa các điểm, hiện đúng hộp giá trị như khi rê chuột. `outline` `--color-focus` quanh vùng vẽ | Có |
-| `active` | Chỉ khi mark bấm được để lọc: mark đang bị nhấn đậm thêm một bậc | Có |
-| `disabled` | Cả biểu đồ chỉ đọc: bỏ lớp tương tác, giữ nguyên hình. **Không** giảm opacity — dữ liệu vẫn phải đọc được | Có |
-| `loading` | Vùng vẽ hiện **slot đang tải** (`loadingTemplate`); màn ghép [`SkeletonLoader.md`](./SkeletonLoader.md) đúng hình dạng biểu đồ sắp tới (vài cột xám cho `column`, một dải cho `line`). `aria-busy="true"`. 🛑 **Không vẽ biểu đồ rỗng rồi cho dữ liệu nhảy vào** — người dùng đọc mất một khung hình sai | Có |
-| `error` | Vùng vẽ hiện **slot lỗi** (`errorTemplate`); màn ghép [`EmptyState.md`](./EmptyState.md) biến thể `error` kèm nút "Thử lại". **Giữ nguyên tiêu đề và chú giải** — chúng cho biết đây là biểu đồ gì | Có |
-| `empty` | **Hai ca phải phân biệt**, và vùng vẽ hiện **slot trống** (`emptyTemplate`) cho cả hai; màn chọn nội dung. *Chưa có dữ liệu kỳ này:* câu nói rõ là chưa phát sinh. *Bộ lọc không ra kết quả:* câu khác kèm nút xoá lọc. Trộn hai ca là lỗi hay gặp nhất ở màn báo cáo. Tiêu đề và chú giải giữ nguyên | Có |
+| `default` | Khung `role="figure"` có nhãn (`label`) và mô tả (`summary`); vùng vẽ canvas `aria-hidden`; chú giải HTML cạnh khung; bảng số ẩn thị giác; nút "Xem bảng số" ở chân khung. Chuỗi tô bằng tông (mục *Token dùng*); hạt lưới, nhãn trục đọc token | Có |
+| `hover` | Bọc `@media (hover: hover)`: phần dưới con trỏ nhấn rõ hơn, các phần còn lại giữ; **chú thích nổi** hiện nhãn nhóm, giá trị đã định dạng của từng chuỗi và hàng phụ nơi dùng tính — chỉ chữ, đã thoát HTML. Chú thích nổi **chỉ cho con trỏ**: bàn phím đọc bảng số (*Accessibility*) | Có — chỉ con trỏ |
+| `focus-visible` | Vùng vẽ **không nhận focus** — canvas không có phần tử con để focus. Điểm dừng `Tab` của biểu đồ là nút "Xem bảng số" và, khi bật `legend="toggle"`, các nút chú giải: vòng `--core-focus-ring-width` màu `--core-focus-ring-color`. Danh sách chú giải thường và bảng số ẩn không là điểm dừng | Có — nút chú giải |
+| `active` | Bản đầu không có sự kiện bấm điểm, thu phóng, kéo chọn vùng ([ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 3, 9; người dùng chốt 2026-11-27 *không thu phóng, không chọn vùng*). Nút chú giải bật tắt, nút "Xem bảng số": nhấn theo [`Button.md`](./Button.md) | Có — hai loại nút |
+| `disabled` | Không áp dụng. Biểu đồ không là control; không có hành động nào để vô hiệu hoá | Không áp dụng |
+| `loading` | Khi `loading` là `true`, hoặc thư viện đang nạp sau lần vẽ đầu: khung **giữ nguyên chiều cao**, `aria-busy="true"`, chỗ giữ theo [`Skeleton.md`](./Skeleton.md) (luật chờ `delay`, `minDuration` của nó); thẻ số, bảng của màn hiện trước biểu đồ. Việc nạp mang một việc chờ của `PendingTasks` ([ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 4) | Có |
+| `error` | **Nạp thư viện hỏng**: khối lỗi trong khung — biểu tượng `error`, câu `chung.chart.loi`, nút "Thử lại" **vừa phát** output `retry` **vừa tự nạp lại thư viện** (mã đã làm vậy, chấp nhận 2026-11-27: lỗi nạp chunk khôi phục được mà màn cha không phải làm gì); khung giữ chiều cao. Màn truyền `errorTemplate` khác `null` (dữ liệu hỏng) thì template thay thế khối mặc định và thắng mọi slot ([`../COMPONENTS.md`](../COMPONENTS.md) §4 luật chung 2) | Có |
+| `empty` | Không có chuỗi nào, hoặc **mọi** giá trị là `null`: màn truyền `emptyTemplate` thay vùng vẽ, chú giải, bảng số; **không có `emptyTemplate` thì khung hiện câu mặc định `chung.chart.chuaCoDuLieu`** (mã đã làm vậy, chấp nhận 2026-11-27) — khung rỗng không bao giờ để trống không lời. Một vài giá trị `null` **không** là rỗng — là *chưa có dữ liệu* ở từng điểm, mục dưới | Có |
+
+**`null` là *chưa có dữ liệu*, không bao giờ là `0`** (ADR-0174 quyết định 3; [`12-charting.md`](../../wiki-core/fe/12-charting.md) §7): đường **đứt khoảng** ở điểm `null` (không nối qua, không về 0); cột `null` không vẽ cột; lát tròn `null` không có lát; chú thích nổi và bảng số ghi `chung.chart.chuaCoDuLieu` ở chỗ đó. Vẽ 0 cho kỳ chưa có dữ liệu là báo cáo sai.
+
+### Chuyển động
+
+Biểu đồ là **vai chuyển động riêng** ([ADR-0173](../../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md) quyết định 8; [ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 7): token `--core-motion-duration-chart-enter`, `--core-motion-duration-chart-update`, `--core-motion-stagger-chart`, `--core-motion-ease-chart-enter` ở [`../DESIGN.md`](../DESIGN.md) §7, §12.3; component đọc lúc chạy, không mang số. **Giá trị người dùng duyệt 2026-11-27** (vào, cập nhật, bước lần lượt, đường cong nảy nhẹ; giảm chuyển động thì khung mờ 100 ms) — đọc ở [`../DESIGN.md`](../DESIGN.md) §12.3, spec không chép.
+
+| Lúc | Chuyển động |
+| --- | --- |
+| Vào lần đầu khi dữ liệu về | Cột mọc từ trục, đường vẽ dần, lát tròn quét — lần lượt theo nhóm, tối đa mười phần tử (phần tử thứ mười một trở đi cùng nhịp với thứ mười), đường cong vào của vai |
+| Cập nhật khi giá trị đổi (đổi tháng) | Phần tử đã có chuyển sang giá trị mới; cùng cấu trúc thì gộp để có hoạt cảnh; **đổi cấu trúc** (số chuỗi, loại) thì thay toàn bộ, không hoạt cảnh |
+| Hơn 1.000 điểm | **Tắt hoạt cảnh** — ngưỡng của bản xem trước (ADR-0174 quyết định 7) |
+| Giảm chuyển động (`prefers-reduced-motion: reduce`) | `animation: false` — đọc `matchMedia` và nghe đổi; khung hiện bằng mờ CSS 100 ms của dấu miễn F63 (`data-core-fade`) thay vì chuyển động của canvas. Hoạt cảnh canvas chạy bằng JavaScript nên F63 không tự bắt — nhánh này do spec khai |
+| Đổi theme sáng, tối; đổi `forced-colors` | Giải lại màu và vẽ lại, **không** hoạt cảnh |
+
+### Dữ liệu lớn
+
+Component tự bật tuỳ chọn dữ liệu lớn theo số điểm; nơi dùng không truyền gì ([ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 9). Bản đầu **không** có thu phóng hay chọn vùng, nên biểu đồ nhiều điểm đọc bằng chú thích nổi và bảng tóm tắt.
 
 ## Token dùng
 
+Tầng component `--core-chart-*` đọc kèm mặc định ở `_token.scss` của component ([`../DESIGN.md`](../DESIGN.md) §6.5). Màu, cỡ, nét, bo, phông **đọc từ token lúc chạy** qua một tệp cầu nối trong thư mục `chart` (quyết định 6): không literal hình nào trong mã dựng cấu hình.
+
 | Nhóm | Token |
 | --- | --- |
-| Màu chuỗi | `--chart-1` … `--chart-8` |
-| Màu mức độ | `--chart-seq-1` … `--chart-seq-5` |
-| Màu hai chiều | `--chart-div-neg`, `--chart-div-mid`, `--chart-div-pos` |
-| Màu trạng thái | `--color-success`, `--color-warning`, `--color-danger`, `--color-info` — **chỉ** khi chuỗi là trạng thái |
-| Bề mặt, chữ | `--color-surface`, `--color-surface-2`, `--color-surface-3`, `--color-text`, `--color-text-muted`, `--color-border-subtle`, `--color-inverse-surface`, `--color-inverse-text`, `--color-focus` |
-| Chữ | `--fs-2xs`, `--fs-xs`, `--fs-sm`, `--fs-3xl`, `--fw-medium`, `--fw-semibold` |
-| Khoảng cách | `--sp-2`, `--sp-3`, `--sp-4`, `--sp-5`, `--sp-6` |
-| Hình dạng | `--radius-xs`, `--radius-sm`, `--radius-pill`, `--border-w` |
-| Kích thước | `--chart-h-sm`, `--chart-h-md`, `--chart-h-lg` |
-| Bóng, lớp | `--shadow-2`, `--z-popover` — cho hộp giá trị |
+| Tầng component | `--core-chart-height` (một cỡ — §12.4 của `DESIGN.md`); `-axis-text` ← `--core-color-text-subtle`; `-axis-line` ← `--core-color-border-default`; `-grid-line` ← `--core-color-border-subtle`; `-separator` ← `--core-color-bg-surface` (viền tách giữa hai phần liền kề); `-line-width` ← `--core-border-width-control` (1,5 px; xem đoạn *Nét đường* dưới bảng); `-bar-radius` ← `--core-radius-control`; `-pie-inner-radius`, `-pie-outer-radius`, `-area-opacity` — số đo cục bộ ở [`../DESIGN.md`](../DESIGN.md) §12.4 (đoạn *Hình học* dưới bảng) |
+| Chú thích nổi | `--core-chart-tooltip-bg` ← `--core-color-bg-surface-raised`; `-tooltip-text` ← `--core-color-text-default`; `-tooltip-label` ← `--core-color-text-subtle`; bóng `--core-elevation-pop`; bo `--core-radius-overlay` |
+| Chữ | `--core-typography-caption-*` (nhãn trục, chú giải), `--core-typography-label-md-*` (nhãn nhóm trong chú thích nổi), `--core-typography-heading-lg-*` (nhãn giữa vòng khi nơi dùng đặt) |
+| Màu chuỗi | `--core-color-chart-1` … `-6` (§12.3, pha từ `--core-color-cat-N`; đạt 3:1 — mục *Bảng màu biểu đồ*); tông trạng thái, trung tính qua `--core-color-text-*` |
+| Chuyển động | `--core-motion-duration-chart-enter`, `-chart-update`, `--core-motion-chart-enter-duration-reduced`, `--core-motion-stagger-chart`, `--core-motion-ease-chart-enter` |
+| Focus | `--core-focus-ring-width`, `--core-focus-ring-color` (nút chú giải) |
 
-🛑 **Chữ không bao giờ mặc màu dữ liệu.** Nhãn, số, chú giải, chữ trên trục đều dùng token màu chữ. Vàng và ngọc đọc không ra khi làm màu chữ trên nền sáng. Danh tính đến từ **chấm màu bên cạnh** chữ, không từ việc tô màu chính chữ đó. Ngoại lệ duy nhất: nhãn đặt **bên trong** một mảng màu đặc, lúc đó chọn trắng hoặc mực theo độ sáng của mảng.
+**Nét đường (lượt quyết 2026-11-27).** Spec ghi `-line-width` ← `--core-border-width-2`; token đó là nguyên thuỷ, ADR-0133 cấm component đọc. Mã dùng bậc ngữ nghĩa có sẵn `--core-border-width-control` (1,5 px, thay 2 px của bản xem trước). **Chấp nhận**, không thêm bậc ngữ nghĩa mới: một nét đường chưa đủ lý do mở rộng bảng token; màu nét đã đạt 3:1, độ dày không là điều kiện của SC 1.4.11 cho đồ hoạ này. Người dùng thấy mảnh trên bản chạy thì thêm bậc ngữ nghĩa — *Cần chốt* 9.
+
+**Hình học của vòng tròn và vùng tô** (lượt quyết 2026-11-27). `PIE_RADIUS` (tỉ lệ bán kính trong, ngoài của vòng) và `AREA_OPACITY` (độ trong của vùng dưới đường) là số hình học không có bậc ngữ nghĩa — cùng loại với *Hình học* của chuyển sắc ([`../DESIGN.md`](../DESIGN.md) §12.1: hình học khai ở §12.4, mặc định ở `_token.scss`) và ADR-0174 quyết định 6 (*mã dựng cấu hình không mang literal hình nào*). **Khai thành token tầng component**, không giữ làm hằng nội bộ: `--core-chart-pie-inner-radius`, `--core-chart-pie-outer-radius`, `--core-chart-area-opacity`; giá trị lấy từ mã đang chạy (bán kính trong 58%, ngoài 86%, độ trong 0,16 — ở §12.4, không chép ở đây). `frontend-expert` thêm vào `_token.scss`, đọc qua cầu nối token (*Cần chốt* 10).
+
+### Bảng màu biểu đồ
+
+**Người dùng chốt 2026-11-27: không pastel nhạt — tông đậm như bản xem trước, mỗi tông chuỗi đạt tối thiểu 3:1 so với nền thẻ ở cả hai theme** (WCAG 2.2 SC 1.4.11), dựng từ token có sẵn, **không giá trị màu mới ngoài bộ**. Màu là **tên tông trong danh sách đóng**; nơi dùng truyền tên tông, không mã màu hay tên biến CSS.
+
+Bản xem trước pha `--core-color-cat-N` 45% với `--core-color-cat-N-text`. Công thức đó cho `cat-3` 2,99:1 ở theme sáng — dưới 3:1 — nên lượt này **chỉnh phần pha**, vẫn chỉ từ token có sẵn: sáu token ngữ nghĩa `--core-color-chart-1` … `-6` ở [`../DESIGN.md`](../DESIGN.md) §12.3, theme sáng `mix(--core-color-cat-N 66%, --core-color-neutral-1000)`, theme tối `mix(--core-color-cat-N 83%, --core-color-neutral-0)` — mỗi cái là một phép pha của token đã có, không giá trị nguyên thuỷ mới.
+
+| Tông | Token ngữ nghĩa | Dùng cho |
+| --- | --- | --- |
+| `series-1` … `series-6` | `--core-color-chart-1` … `-6` | Phân biệt chuỗi hoặc phần **không mang nghĩa tốt xấu**: đã thu, môn học, tỉ lệ đi học |
+| `positive`, `warning`, `negative`, `info` | `--core-color-text-success`, `-text-warning`, `-text-danger`, `-text-info` | Chuỗi hay phần **mang nghĩa trạng thái**: đúng hạn, cần chú ý, lỗi. Tốt xấu chỉ nói bằng bốn tông này ([`../DESIGN.md`](../DESIGN.md) §2) |
+| `neutral` | `--core-color-text-subtle` | Chuỗi tham chiếu, kỳ so sánh, kế hoạch (ví dụ *phải thu* đứng cạnh *đã thu*), phần "khác" |
+
+**Tương phản của từng tông** (tỉ lệ độ chói WCAG 2.2, hai chữ số thập phân; mục tiêu ≥ 3:1 cho đồ hoạ). Nền thẻ có hai cách đọc: *bề mặt đặc* `--core-color-bg-surface` (nền dự phòng của thẻ), và *thẻ trong mờ* `--core-color-bg-surface-translucent` chồng lên nền trang trơn `--core-color-bg-canvas` (cách tính của §12.6; điểm nằm trên khối trang trí và độ mờ không tính).
+
+| Tông | Sáng — bề mặt đặc | Sáng — thẻ trong mờ | Tối — bề mặt đặc | Tối — thẻ trong mờ |
+| --- | --- | --- | --- | --- |
+| `series-1` | 4,27 | 4,23 | 7,02 | 7,34 |
+| `series-2` | 3,85 | 3,81 | 8,18 | 8,56 |
+| `series-3` | **3,43** | **3,39** | 9,67 | 10,11 |
+| `series-4` | 3,60 | 3,57 | 9,12 | 9,54 |
+| `series-5` | 4,09 | 4,05 | 8,32 | 8,70 |
+| `series-6` | 8,17 | 8,09 | 9,68 | 10,13 |
+| `positive` | 7,53 | 7,46 | 9,58 | 10,02 |
+| `warning` | 6,45 | 6,39 | 9,01 | 9,42 |
+| `negative` | 7,77 | 7,70 | 8,15 | 8,52 |
+| `info` | 6,59 | 6,53 | 7,82 | 8,18 |
+| `neutral` | 8,25 | 8,17 | 9,37 | 9,80 |
+
+Mọi ô đều ≥ 3:1; thấp nhất là `series-3` ở theme sáng (3,43 bề mặt đặc, 3,39 thẻ trong mờ). Số tính lại 2026-12-02 trên bộ C xanh rêu ([ADR-0176](../../adr/0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md)) bằng script chạy bộ sinh lên `DESIGN.md` §12.2–§12.3 (giải bí danh, pha sRGB), **chưa đo trên trình duyệt**; ca đo thuộc `test-engineer`. Thẻ trong mờ đặt trên khối trang trí thấp hơn — `series-3` 3,09 ở theme sáng — vẫn đạt. `series-2` là màu tạm trộn xanh dương với xanh lá nên `series-1`, `series-2`, `series-3` gần nhau về sắc — **không đủ phân biệt bằng màu**, kênh khác màu là bắt buộc. Đã đo lại trên bộ C 2026-12-02: góc sắc HSL của ba token gốc `--core-color-cat-1`, `-cat-2`, `-cat-3` (giá trị ở `DESIGN.md` §12.2–§12.3) cách nhau khoảng 26° mỗi bậc, trải khoảng 53° ở cả hai theme — một dải xanh dương → lục ngọc liền nhau, nên nhận xét vẫn đúng; số tính bằng script, chưa xem bằng mắt trên trình duyệt.
+
+Quy tắc dùng: (a) gán **theo chuỗi** hay **theo điểm** (phần của vòng, cột ngang mang tông của nhóm mà điểm thuộc); (b) không tông nào đứng một mình làm kênh duy nhất (SC 1.4.1) — mỗi chuỗi, phần có tên bằng chữ ở chú giải và giá trị ở bảng số, thêm kênh khác màu khi hai chuỗi liền kề (nét liền/đứt, ký hiệu điểm, nhãn trực tiếp); (c) quá sáu phần thì tông **quay vòng và trùng** — phân biệt bằng viền tách `--core-chart-separator` cộng tên, số ở danh sách; (d) hai chuỗi đứng cạnh nhau (cột đôi) lấy hai tông khác loại — một `series-<n>` và một `neutral` — để cặp đọc được cả khi hai màu gần nhau.
+
+**Luật `cat-<n>` ở [`../DESIGN.md`](../DESIGN.md) §2 không đổi**: biểu đồ không dùng màu đặc `cat-<n>` mà dùng `--core-color-chart-<n>` đã đạt 3:1, nên đề nghị nới luật của bản đề xuất trước **không còn cần** (người dùng bảo xét lại, lượt này gỡ).
 
 ## Responsive
 
-| Ngưỡng | Hành vi |
-| --- | --- |
-| ≥ `$bp-lg` | Đầy đủ: tiêu đề, chú giải, nhãn trục, nhãn trực tiếp trên mark |
-| `$bp-md` … `$bp-lg` | Bỏ nhãn trực tiếp, giữ chú giải và nhãn trục. `heatmap` bắt đầu cuộn ngang |
-| < `$bp-md` | Nhãn trục thưa đi — chỉ hiện mốc đầu, giữa, cuối. Chú giải xuống dòng dưới vùng vẽ |
-| < `$bp-xs` | **Mọi biến thể: không vẽ biểu đồ; bảng tương đương thoát trạng thái ẩn trực quan và hiện thay cho vùng vẽ.** Tiêu đề giữ nguyên; chú giải không vẽ — tên cột của bảng đã làm việc đó. Mười hai cột trên một màn điện thoại là mười hai vạch không so được gì, còn bảng thì đọc được số chính xác. Hình thức bảng khi hiện: theo [`Table.md`](./Table.md) §Kích thước cỡ `sm`, biến thể `default` — file này không khai lại token nào |
+Biểu đồ đáp ứng theo **bề rộng của khung chứa** (`ResizeObserver` trên khung, không nghe `window` — thanh bên thu gọn đổi bề rộng khung mà không đổi cửa sổ). **Biểu đồ vẫn vẽ ở mọi bề rộng** (người dùng chốt 2026-11-27); không chuyển sang bảng thay vùng vẽ.
 
-**Cái giá của việc hiện bảng, nói thẳng:** `Chart` ở tầng bọc nên **không import** `Table` ([`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §2.2). Phần SCSS cho `<table>` này là một bản áp lại các token mà [`Table.md`](./Table.md) đã khai — đổi hình thức `Table` cỡ `sm` thì phải đổi cả đây. Chấp nhận, vì hai hướng kia tệ hơn: tự bật `horizontal` và cuộn ngang vẫn là một biểu đồ không đọc được số; bắt màn tự đặt `Table` thay biểu đồ ở khổ này là bắt mọi màn có biểu đồ phải nhớ.
+| Bề rộng khung | Hành vi |
+| --- | --- |
+| Rộng | Vùng vẽ đủ nhãn trục; chú giải cạnh khung (một hàng, xuống dòng khi dài) |
+| Hẹp dần | Nhãn trục **giảm số lượng** (hiện cách quãng), không thu nhỏ chữ; nhãn trục rút gọn số, chú thích nổi giữ số đầy đủ ([`12-charting.md`](../../wiki-core/fe/12-charting.md) §7); chú giải xuống dòng |
+| Mọi bề rộng | Nút "Xem bảng số" ở chân khung — mở bảng số **nhìn thấy** trong hộp thoại (mục *Accessibility*); cùng một nút ở khổ rộng và hẹp |
+
+**Ẩn đi đâu:** nhãn trục cách quãng nằm đủ ở chú thích nổi và bảng số. Khung đang ẩn (thẻ chưa mở) thì chưa `init`, chờ có bề rộng lớn hơn 0.
 
 ## Accessibility
 
 | Khoản | Yêu cầu |
 | --- | --- |
-| Vai trò | Vùng vẽ mang `role="img"` với `aria-label` **tóm tắt kết luận**, không mô tả hình: "Thực hiện luỹ kế 2.152 triệu, thấp hơn dự toán 2.625 triệu tại tháng 9" |
-| Bảng tương đương | Bắt buộc, luôn có. `<table>` dựng từ `series` và `categories`. Từ `$bp-xs` trở lên ẩn trực quan bằng kỹ thuật **vẫn giữ trong cây truy cập** — 🛑 không `display: none`, không `aria-hidden`; dưới `$bp-xs` hiện thay vùng vẽ (mục Responsive). `<caption>` là `title`; `<th scope>` cho cả hàng lẫn cột; số theo `valueFormat`; `null` đọc thành "không có dữ liệu", khác `0`. Không được chỉ tồn tại trong hộp giá trị khi rê chuột |
-| Bàn phím | Biểu đồ là một điểm dừng Tab; `←` `→` đi giữa các điểm; `Escape` thoát khỏi chế độ đọc điểm |
-| Chú giải | Từ **hai chuỗi trở lên luôn có chú giải**; một chuỗi thì không — tiêu đề đã nói đang vẽ gì, và một ô chú giải cho một chuỗi chỉ lặp lại tiêu đề |
-| Màu | Không bao giờ là kênh duy nhất. Chuỗi phải phân biệt được bằng chú giải, nhãn trực tiếp, hoặc thứ tự trong bảng |
-| Ba màu dưới 3:1 ở theme sáng | Biểu đồ dùng ngọc, vàng hoặc hồng **bắt buộc** kèm nhãn số hiện rõ, hoặc màn đặt [`Table.md`](./Table.md) xem được ngay cạnh biểu đồ. Ở các ngưỡng còn vẽ biểu đồ, bảng tương đương của `Chart` ẩn trực quan nên không tính vào kênh này. Ràng buộc, không phải khuyến nghị |
-| Chuyển động | Hoạt ảnh vào khi vẽ lần đầu tối đa `--dur-slow`, và **tắt hẳn** khi `prefers-reduced-motion: reduce`. Không bao giờ hoạt ảnh khi dữ liệu đổi do lọc — mark nhảy làm mắt mất chỗ đang đọc |
-| Chữ | Đi qua tầng i18n; số theo định dạng Việt Nam, phân cách nghìn bằng dấu chấm — [`../../RULES.md`](../../RULES.md) §7 F8 |
+| Khung | `role="figure"`; `aria-labelledby` trỏ nhãn (`label`), `aria-describedby` trỏ câu tóm tắt (`summary`). Canvas và chú thích nổi `aria-hidden="true"` — canvas không có cấu trúc DOM để trình đọc bám vào ([`12-charting.md`](../../wiki-core/fe/12-charting.md) §4.1) |
+| Câu tóm tắt | `summary` là input **bắt buộc** khi biểu đồ mang thông tin: một câu **kết luận** *tính từ chính dữ liệu đang vẽ* (ví dụ "Doanh thu tăng đều từ … lên … trong sáu tháng"), không mô tả hình dạng, không chuỗi tĩnh viết tay. Nơi dùng tính, component hiện |
+| Bảng số tương đương | Một `<table>` thật dựng từ **cùng input, cùng hàm định dạng**, **hai chỗ hiện**: (1) ẩn thị giác bằng lớp chỉ-cho-trình-đọc của Core, nằm trong khung, cho trình đọc màn hình; (2) **nhìn thấy** khi người dùng bấm nút "Xem bảng số" ở chân khung — hộp thoại [`Dialog.md`](./Dialog.md) cỡ `lg` (nội dung có bảng), tiêu đề là `label`, bảng cuộn trong thân, đóng trả focus về nút. Chọn hộp thoại thay vì mở bảng ngay dưới biểu đồ để không đẩy nội dung liền kề ([`../DESIGN.md`](../DESIGN.md) §9); nút luôn có mặt ở mọi bề rộng nên người dùng bàn phím và người nhìn đọc được từng số. Bản ẩn không dùng `display: none` — **không** `display: none` (gỡ khỏi cây trợ năng thì không bù được gì). Tối đa **100 hàng**; nhiều hơn thì bảng tóm tắt mỗi chuỗi — số điểm, nhỏ nhất, lớn nhất, đầu, cuối — và spec màn phải chỉ chỗ đọc đủ dữ liệu. Ô `null` đọc `chung.chart.chuaCoDuLieu` |
+| Chú giải | HTML của Core, cạnh khung. `legend="list"`: danh sách `<ul>` thường — chấm màu cộng tên, và (nơi dùng truyền) giá trị, phần trăm. `legend="toggle"`: mỗi mục một `<button aria-pressed>`; ẩn chuỗi là dựng lại cấu hình không có chuỗi đó, bảng số cập nhật theo. Khối chú giải có tên `chung.chart.chuGiai.nhan` |
+| Màu không là kênh duy nhất | Nét liền/đứt, ký hiệu điểm, nhãn trực tiếp, viền tách giữa hai phần; tên và số luôn ở chú giải hay bảng số ([`12-charting.md`](../../wiki-core/fe/12-charting.md) §4.2). Mốc **được nhấn** (`highlightIndex`) phân biệt bằng vùng tô nền sau mốc cộng nhãn chữ (`highlightLabel`), không chỉ bằng màu |
+| Tiêu đề, nhãn giữa vòng | HTML của Core (nơi dùng đặt vào khe của khung), không là tiêu đề của ECharts |
+| Chú thích nổi | Chỉ cho con trỏ. Người dùng bàn phím mở bảng số bằng nút "Xem bảng số" — thay cho cái giá ADR-0174 (mục *Tiêu cực*) mà người dùng không muốn giữ (2026-11-27) |
+| Phím | Vùng vẽ không điểm dừng. `Tab` đi qua nút chú giải bật tắt (nếu có), rồi nút "Xem bảng số"; `Space`/`Enter` đổi trạng thái hay mở bảng; không phím mũi tên |
+| Giảm chuyển động, màu cưỡng bức | Mục *Chuyển động*; `forced-colors: active` giải lại màu (`ButtonText`, `Highlight`…) qua cầu nối token và vẽ lại |
 
-## API dự kiến
+## API
+
+Checklist [`../../wiki-core/fe/05-component-library.md`](../../wiki-core/fe/05-component-library.md) §6.1 — đúng tám dòng. Tên input, kiểu do spec này đặt theo nguyên tắc ADR-0174 quyết định 3; `frontend-expert` điều chỉnh tên khi dựng nếu có lý do, ghi lại ở bảng *Có thật hôm nay* của lượt viết đè.
+
+| # | Mục | Có / không áp dụng | Tên input, output, slot, khoá dịch, token hoặc lý do |
+| --- | --- | --- | --- |
+| 1 | Bốn quy ước | Có | `input()`/`output()` dạng hàm; `input.required` cho `label`, `summary`, `categories`, `series`; tên trung tính nghiệp vụ (`series`, `category`, `point`); không `ViewChild`; không kiểu ECharts lộ ra — `import type` từ ECharts chỉ trong thư mục `chart` |
+| 2 | Điểm mở rộng | Có | `emptyTemplate`, `errorTemplate` theo [`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 2; khe `[coreChartCenter]` — nhãn HTML giữa vòng của `donut`; chú giải không có khe: giá trị đi kèm mục chú giải đi qua input `legendValues`, không template |
+| 3 | `ControlValueAccessor` | Không áp dụng | Biểu đồ chỉ hiển thị, không là control form |
+| 4 | `input()`, `model()`, `output()` | Có | Toàn `input()`; không `model()`; một `output()` là `retry` |
+| 5 | Chuỗi qua khoá dịch | Có | Chữ cố định ở mục *Khoá i18n*; nhãn nhóm, chuỗi, mốc, `label`, `summary`, `highlightLabel` do nơi dùng truyền **đã dịch** |
+| 6 | Token tầng component | Có | `--core-chart-*` — mục *Token dùng*; cầu nối token đọc lúc chạy |
+| 7 | Harness | Có | `ChartHarness` (`hostSelector` `core-chart`): `getLabel()`, `getSummary()`, `getTableRows()` đọc bảng số, `getLegend()` trả mục kèm `isPressed()`, `toggleLegend(label)`, `openTable()` (bấm "Xem bảng số", trả bảng nhìn thấy), `getState()`, `clickRetry()` — biểu đồ canvas không đọc được qua DOM, nên **bảng số là bề mặt kiểm** |
+| 8 | API công khai ổn định | Có | Thêm input mới là không phá vỡ. Đổi tên input, kiểu, khoá dịch, harness là thay đổi phá vỡ: mục *Dự án phải làm gì* của `CHANGELOG.md`. Nâng phiên bản ECharts là một lượt có chủ đích: đo lại chunk, chạy lại spec |
 
 | Tên | Chiều | Kiểu | Mặc định | Ghi chú |
 | --- | --- | --- | --- | --- |
-| `variant` | input | `'column' \| 'line' \| 'donut' \| 'diverging' \| 'heatmap'` | `'column'` | |
-| `orientation` | input | `'vertical' \| 'horizontal'` | `'vertical'` | Chỉ có nghĩa với `column`. Bật `horizontal` khi nhãn dài |
-| `series` | input | `ReadonlyArray<ChartSeries>` | `[]` | Chữ ký ở [`../../quy-uoc/fe-ui-conventions.md`](../../quy-uoc/fe-ui-conventions.md) §9. `null` trong `points` nghĩa là **không có dữ liệu**, khác `0`. Màu **do component gán theo thứ tự**, không nhận từ ngoài — xem dưới |
-| `categories` | input | `string[]` | `[]` | Nhãn trục hoành |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `'md'` | |
-| `title` | input | `string` | — | **Bắt buộc** |
-| `summary` | input | `string` | — | **Bắt buộc.** Nội dung `aria-label`; phải là một kết luận, không phải mô tả hình |
-| `valueFormat` | input | `'number' \| 'currency' \| 'percent'` | `'number'` | |
-| `statusSeries` | input | `boolean` | `false` | `true` thì dùng bảng màu trạng thái thay bảng màu chuỗi |
-| `loading` | input | `boolean` | `false` | |
-| `loadingTemplate` | input | `TemplateRef<unknown> \| null` | `null` | Nội dung slot đang tải |
-| `emptyTemplate` | input | `TemplateRef<unknown> \| null` | `null` | Nội dung slot trống. Màn biết ca rỗng nào đang xảy ra, nên context không mang ca |
-| `errorTemplate` | input | `TemplateRef<unknown> \| null` | `null` | Nội dung slot lỗi, gồm nút "Thử lại". Màn chỉ truyền khi đang lỗi; khác `null` thì thắng hai slot kia |
-| `pointSelected` | output | `{series, index}` | — | Chỉ phát khi màn hình khai biểu đồ bấm được để lọc |
+| `label` | `input.required` | `string` | — | Tên biểu đồ: nhãn khung, `<caption>` bảng số |
+| `summary` | `input.required` | `string \| null` | — | Câu kết luận tính từ dữ liệu. `null` **chỉ** cho biểu đồ trang trí; bản dev cảnh báo nếu `null` mà có dữ liệu |
+| `categories` | `input.required` | `readonly ChartCategory[]` | — | Trục phân loại theo thứ tự hiện: `{ id: string; label: string }`. Với `pie`, mỗi mục là một phần. Trục thời gian theo mốc ngày thêm khi một spec màn cần |
+| `series` | `input.required` | `readonly ChartSeries[]` | — | `{ id: string; label: string; kind: 'bar' \| 'line' \| 'pie'; tone: ChartTone; pointTones?: readonly ChartTone[]; values: readonly (number \| null)[] }` — `values` cùng độ dài `categories`; `null` là *chưa có dữ liệu* (mục *Trạng thái*); `pointTones` tô theo điểm (`pie`, cột ngang), thắng `tone` |
+| `ChartTone` | kiểu | `'series-1' … 'series-6' \| 'positive' \| 'warning' \| 'negative' \| 'info' \| 'neutral'` | — | Danh sách đóng — mục *Bảng màu biểu đồ* (người dùng chốt 2026-11-27) |
+| `stacked` · `area` · `horizontal` | `input` | `boolean` | `false` | Thuộc tính hình dạng: cột chồng · tô vùng dưới đường · cột ngang. Không có `donut`, không có `size` ở bản đầu (mục *Biến thể*, *Kích thước*) |
+| `valueFormat` | `input` | `(value: number) => string` | định dạng số theo `LOCALE_ID` | Số **đầy đủ** — chú thích nổi, bảng số. Nơi dùng truyền hàm dựng từ cơ chế định dạng của Core ([`Format.md`](./Format.md)) |
+| `axisFormat` | `input` | `(value: number) => string` | rút gọn theo `LOCALE_ID` | Nhãn trục rút gọn ("1,5 tr"); chú thích nổi **không** rút gọn |
+| `tooltipRows` | `input` | `(categoryIndex: number) => readonly { label: string; value: string }[]` | trả mảng rỗng | Hàng phụ nơi dùng tính (ví dụ "Môn", "Chênh lệch"); chỉ chữ, đã thoát HTML — nơi dùng **không bao giờ** truyền HTML |
+| `highlightIndex` | `input` | `number \| null` | `null` | Nhấn một vị trí trên trục phân loại (mốc đang chọn) bằng vùng tô nền; bản đầu chỉ thứ này của loại *nhấn* |
+| `highlightLabel` | `input` | `string \| null` | `null` | Chữ cho mốc được nhấn, đọc ở chú thích nổi và bảng số ("Tháng đang chọn"). Có `highlightIndex` mà thiếu thì bản dev cảnh báo |
+| `legend` | `input` | `'none' \| 'list' \| 'toggle'` | `'list'` | Không chú giải · danh sách thường · nút bật tắt `aria-pressed`. Chú giải liệt kê **chuỗi** (và phần của `pie`); **không nhóm theo `pointTones`** — nhóm của một điểm, ví dụ môn của một lớp ở cột ngang, là khái niệm của nơi dùng mà `Chart` không biết tên. Nơi dùng thế thì đặt `legend="none"` và dựng chú giải riêng (chấm tông cộng tên bằng chữ — mục *Accessibility*); quyết 2026-11-27, `Chart` không thêm cơ chế nhóm theo điểm |
+| `legendValues` | `input` | `(categoryIndex: number) => string \| null` | `null` | Giá trị đi kèm mục chú giải của `pie` (số tiền, phần trăm đã định dạng) |
+| `loading` | `input` | `boolean` | `false` | Mục *Trạng thái*, dòng `loading` |
+| `emptyTemplate` · `errorTemplate` | `input` | `TemplateRef<unknown> \| null` | `null` | Luật slot ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 2 |
+| `retry` | `output` | `void` | — | Nút "Thử lại" ở khối lỗi nạp thư viện; bấm còn **tự nạp lại thư viện** (mục *Trạng thái*, dòng `error`) nên màn không bắt buộc nghe |
 
-🛑 **`series` không nhận màu từ ngoài.** Màu gán theo **thứ tự slot** trong [`../DESIGN.md`](../DESIGN.md) §2.8, và gán theo **đối tượng chứ không theo thứ hạng** — lọc bỏ một chuỗi thì các chuỗi còn lại **không đổi màu**. Cho phép truyền màu vào là mở đường cho mỗi màn một bảng màu, và đó là lúc hệ màu chết.
+Component **dumb**: không gọi API, không biết nghiệp vụ; nhận dữ liệu đã ánh xạ qua `input()`. Cập nhật bằng **đối tượng mới**, không sửa mảng tại chỗ ([`12-charting.md`](../../wiki-core/fe/12-charting.md) §5). Bản đầu **không** có output bấm điểm, đường tham chiếu, thu phóng, chọn vùng: thêm khi một spec màn cần — kèm đăng ký thành phần, đo lại chunk, và điều khiển HTML tương đương cho bàn phím.
 
-`Chart` là component **dumb** ([`../COMPONENTS.md`](../COMPONENTS.md) §5).
+### Khoá i18n
 
-**Ba slot nội dung trạng thái**, theo khuôn ở [`../COMPONENTS.md`](../COMPONENTS.md) §4 luật 5: `loadingTemplate` hiện khi `loading` là `true`, `emptyTemplate` hiện ở trạng thái `empty`, `errorTemplate` hiện khi màn truyền nó khác `null`. `Chart` quyết khi nào hiện slot nào và giữ tiêu đề, chú giải quanh nó; màn quyết hiện gì trong slot. Lý do: `Chart` nằm ở tầng bọc nên không được import `SkeletonLoader`, `EmptyState` hay `Button` — luật ở [`../../quy-uoc/fe-architecture.md`](../../quy-uoc/fe-architecture.md) §2.2.
+| Khoá | Câu | Chỗ dùng |
+| --- | --- | --- |
+| `chung.chart.loi` | Không tải được biểu đồ. | Khối lỗi nạp thư viện |
+| `chung.chart.chuaCoDuLieu` | Chưa có dữ liệu | Ô `null` ở chú thích nổi, bảng số; câu mặc định của khung `empty` khi không có `emptyTemplate` |
+| `chung.chart.chuGiai.nhan` | Chú giải | Tên khối chú giải |
+| `chung.chart.bang.xem` | Xem bảng số | Nút ở chân khung — mở bảng số nhìn thấy |
+| `chung.chart.bang.cotDau` | Mục | Tiêu đề cột đầu của bảng số khi nơi dùng không đặt |
+| `chung.chart.bang.tomTat` | {{ten}}: {{soDiem}} điểm; nhỏ nhất {{nhoNhat}}; lớn nhất {{lonNhat}}; đầu {{dau}}; cuối {{cuoi}}. | Bảng tóm tắt khi hơn 100 hàng |
+| `chung.thuLai` | Thử lại | Nút của khối lỗi — có sẵn |
+
+## Ngoại lệ so với nguồn hình thức
+
+**Chưa xét.** Chuẩn đo là trang HIG về biểu đồ, đã dịch theo bảng [`../DESIGN.md`](../DESIGN.md) §1.2 — trang đó chưa được đọc nên chưa có hàng nào ở bảng dịch để đo (dòng *Mốc nguồn*; *Cần chốt* 7). Các khác biệt đã biết so với nguyên tắc chung của `12-charting.md` — một bảng số ẩn cho trình đọc màn hình cộng nút "Xem bảng số" mở bảng nhìn thấy ở mọi bề rộng, vòng rỗng thay hình tròn đặc — là quyết định của người dùng và ADR-0174, không phải ngoại lệ so với HIG. Khi đọc HIG xong, mỗi chỗ khác viết thành một hàng *# · chỗ · nguồn hình thức · CoreAndSkill · lý do · vì sao* theo mã của ADR-0143 quyết định 11.
+
+## Ổn định bố cục, hiệu năng
+
+- **Bố cục:** khung chiều cao cố định theo `--core-chart-height`; `loading`, `error`, `empty` thay **vùng vẽ** trong đúng khung đó, không đổi cao; đổi dữ liệu, bật tắt chuỗi ở chú giải, đổi theme không đổi kích thước khung. Chú giải có số mục theo dữ liệu nên **chiều cao của chú giải đổi theo dữ liệu**, không theo trạng thái — nơi dùng đặt biểu đồ trong thẻ cao đủ cho trường hợp xấu nhất hoặc cho chú giải cuộn riêng (`pie` nhiều phần). Khung ẩn không `init` tới khi có bề rộng. Nút "Xem bảng số" luôn có mặt, cùng cỡ, ở mọi bề rộng; bảng nhìn thấy mở trong hộp thoại nên **không đẩy** nội dung liền kề.
+- **CSS, hiệu năng:** tuân [ADR-0146](../../adr/0146-ngan-sach-hieu-nang-fe-co-trang-toi-da-100-dom-luoi-3000-do-cpu-4x-tren-may-dev-cam-backdrop-filter-bong-hai-lop.md): không `backdrop-filter`, không bóng hai lớp trở lên trên khung; chú thích nổi mang `--core-elevation-pop`. Chunk của thư viện nạp trễ sau lần vẽ đầu, nằm trong ngân sách riêng của [ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 4 (spec không chép số; đo ở bước 4b của `05-gate.md`). Bảng số ẩn tối đa 100 hàng (cùng lý do ngân sách DOM). Hoạt cảnh tắt khi hơn 1.000 điểm.
 
 ## Do / Don't
 
-- ✅ Gán màu theo đối tượng, không theo thứ hạng. Phòng Kế toán luôn một màu, dù đứng thứ nhất hay thứ năm.
-- ✅ Gắn nhãn số **có chọn lọc**: điểm cuối, cực trị, hoặc chuỗi đang được nói tới. Số trên mọi điểm là nhiễu và không ai đọc.
-- ✅ Dừng đường ở chỗ dữ liệu dừng. Kéo tới hết trục bằng 0 sẽ vẽ ra một cú sụt không có thật.
-- ✅ Tự dựng những dạng đơn giản bằng HTML/CSS — chúng thừa hưởng token và theme miễn phí, còn canvas thì phải nạp màu bằng script và không để lại gì cho trình đọc màn hình.
-- ❌ **Không bao giờ dùng hai trục tung.** Đây là lỗi biểu đồ phổ biến nhất: hai thang khác nhau trên cùng một khung làm hai đường cắt nhau ở chỗ do người vẽ chọn thang, không do dữ liệu — và người đọc sẽ kết luận sai. Hai đại lượng khác đơn vị thì tách hai biểu đồ, hoặc quy về cùng một gốc so sánh.
-- ❌ Không quay vòng màu. Chuỗi thứ chín gom thành "Khác" hoặc tách thành nhiều biểu đồ nhỏ.
-- ❌ Không dùng dải cầu vồng cho mức độ.
-- ❌ Không dùng màu trạng thái làm màu chuỗi của một biểu đồ phân loại.
-- ❌ Không vẽ biểu đồ phân tán quá ba chuỗi.
-- ❌ Không cắt trục tung ở một giá trị khác 0 với dạng cột — nó phóng đại chênh lệch. Dạng đường thì được, và phải nói rõ trên trục.
+- ✅ Truyền dữ liệu đã ánh xạ qua `input()`; hàm định dạng dựng từ cơ chế định dạng của Core.
+- ✅ Viết `summary` bằng kết luận tính từ chính dữ liệu đang vẽ.
+- ✅ `null` cho kỳ chưa có dữ liệu; đường đứt, bảng số ghi "chưa có dữ liệu".
+- ✅ Trục giá trị của cột bắt đầu từ 0.
+- ✅ Cùng một nhóm mang cùng một tông ở mọi biểu đồ cùng màn.
+- ❌ Không truyền `EChartsOption`, mã màu, tên biến CSS hay HTML vào chú thích nổi.
+- ❌ Không vẽ 0 thay cho *chưa có dữ liệu*.
+- ❌ Không để màu là kênh duy nhất — mỗi phần có tên và số bằng chữ.
+- ❌ Không dựng biểu đồ trang trí có `summary` rỗng cho dữ liệu nghiệp vụ.
+- ❌ Không import `echarts`, `zrender` ngoài thư mục `chart`; không import tĩnh ([ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 12).
+- ❌ Không `::ng-deep`; không ghi giá trị hình trần vào mã dựng cấu hình.
 
 ## Cần chốt
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Có cần dạng biểu đồ phân tán không? Hôm nay **không khai** vì chưa có màn nào cần, và nó kéo theo giới hạn ba chuỗi ở §2.8 | Sau F3 — dự án hạ nguồn đầu tiên có nhu cầu thật |
-| 2 | Số liệu tiền tệ rút gọn ở mức nào — "2.152 tr" hay "2.152.000.000"? Rút gọn thì trục đọc được; đầy đủ thì đối chiếu sổ được. Có thể phải khác nhau giữa nhãn trục và hộp giá trị | Sau F3 — `ba-analyst` của màn báo cáo đầu tiên |
-| 3 | Cả `Chart` nằm ở tầng bọc, nhưng [`../../adr/0019-ba-component-nang-thuoc-core.md`](../../adr/0019-ba-component-nang-thuoc-core.md) ràng buộc 1 đòi phần thư viện của `line` chỉ nạp khi màn đầu tiên dùng `line` được mở. Lớp bọc tách phần `line` thành khối tải trễ bên trong nó bằng cách nào — phải chốt trước khi dựng, vì import thẳng là kéo thư viện vào mọi màn có biểu đồ cột | F1 — khi dựng `Chart` |
-| 4 | 🛑 §Token dùng đòi hoạt ảnh vẽ lần đầu **tối đa `--dur-slow`** và tắt hẳn khi `prefers-reduced-motion`. Một đợt rà ngày 2026-09-23 **không kiểm được khoản này**, và lý do đáng biết hơn kết quả: thư viện vẽ không có trên đĩa. `primeng/chart` không tự vẽ gì — nó § `import Chart from 'chart.js/auto'`, mà `chart.js` không nằm trong `dependencies` của `src/FE/package.json` và không có trong `node_modules`. Nên hôm nay không ai trả lời được hoạt ảnh vẽ lấy thời lượng từ đâu, và càng không nói được `--dur-slow` có tới nơi hay không. ⚠️ Khoản `prefers-reduced-motion` cũng nằm trong vùng chưa biết đó: khối `@media` toàn cục ở `src/FE/src/styles/styles.scss` chỉ với tới `transition-duration` và `animation-duration` của CSS, mà biểu đồ vẽ lên `<canvas>` — thứ CSS không chạm được. Rất có thể phải tắt bằng tuỳ chọn của thư viện vẽ, và tuỳ chọn đó thì nhận số viết trong TypeScript | Kiểm lại **sau khi** `chart.js` được thêm vào `package.json` — trước đó thì mọi câu trả lời đều là đoán. `frontend-expert` đo, `architect` chốt nếu nó lại là một chỗ token không tới được |
+| 1 | ~~Bảng màu biểu đồ~~ **Đã trả lời 2026-11-27 (người dùng, qua phiên chính):** không pastel nhạt; tông đậm như bản xem trước, mỗi tông ≥ 3:1 so với nền thẻ ở cả hai theme; dựng từ token có sẵn — mục *Bảng màu biểu đồ* (kèm bảng tương phản). Luật `cat-<n>` ở §2 không đổi, đề nghị nới đã gỡ | Đã trả lời |
+| 2 | ~~Giá trị chuyển động của vai biểu đồ~~ **Đã trả lời 2026-11-27 (người dùng duyệt):** vào 280 ms, nảy nhẹ (`--core-ease-overshoot-soft`), lần lượt 25 ms, cập nhật 200 ms; giảm chuyển động thì khung mờ 100 ms — [`../DESIGN.md`](../DESIGN.md) §7, §12.3 | Đã trả lời |
+| 3 | ~~Ba chiều cao vùng vẽ~~ **Đã trả lời 2026-11-27 (người dùng):** bản đầu một cỡ gần bản xem trước, bỏ input `size`; thêm cỡ khi một màn cần — mục *Kích thước* | Đã trả lời |
+| 4 | ~~Ngưỡng chuyển sang bảng số khi hẹp~~ **Đã trả lời 2026-11-27 (người dùng):** khung hẹp vẫn vẽ biểu đồ — mục *Responsive* | Đã trả lời |
+| 5 | ~~Bảng số cho người nhìn dùng bàn phím~~ **Đã trả lời 2026-11-27 (người dùng):** nút "Xem bảng số" ở mọi bề rộng, bảng nhìn thấy mở được bằng bàn phím. **Lựa chọn của lượt spec:** bảng nhìn thấy mở trong hộp thoại `Dialog` cỡ `lg` thay vì ngay dưới biểu đồ, để không đẩy nội dung liền kề; chưa ai xem hình | Người dùng, khi xem bản dựng |
+| 6 | **Chưa vào bản đầu:** trộn cột và đường trong một biểu đồ; trục thời gian theo mốc ngày; tán xạ; đường tham chiếu; sự kiện bấm điểm; **thu phóng, chọn vùng (người dùng chốt 2026-11-27 không có ở bản đầu)**; hình tròn đặc; thêm cỡ chiều cao. Mỗi thứ thêm khi một spec màn cần | Người dùng, khi có màn cần |
+| 7 | **Đọc trang HIG về biểu đồ** và thêm dòng *Mốc nguồn*, bảng *Ngoại lệ so với nguồn hình thức*, hàng ở bảng dịch [`../DESIGN.md`](../DESIGN.md) §1.2 — spec này chưa làm vì lượt viết không đọc được web; viết đè khi dựng. Lý do chọn vòng rỗng cho `pie` là suy diễn cho tới lúc đó | `design-expert` (lượt dựng đầu tiên) |
+| 9 | **Nét đường 1,5 px** (`--core-border-width-control`) thay 2 px của bản xem trước — chấp nhận ở bản đầu; xem trên bản chạy, thấy mảnh thì thêm một bậc ngữ nghĩa cho nét đồ hoạ (mở rộng bảng token) | Người dùng, khi xem bản dựng |
+| 10 | ~~Ba hằng chưa thành token trong mã~~ **Đã làm 2026-11-27 (đọc mã):** `_token.scss`, chuỗi `$pie-inner-radius: var(--core-chart-pie-inner-radius, 58%);`, chuỗi `$area-opacity:`; `src/chart-option.ts` đọc từ cầu nối token, không còn hằng `PIE_RADIUS`, `AREA_OPACITY` | Đã trả lời |
+| 8 | ~~`donut` mặc định~~ **Lượt spec tự chọn 2026-11-27:** bỏ input `donut`, `pie` luôn vòng rỗng; lý do ở mục *Biến thể* | Đã trả lời |
+
+## Lịch sử quyết định
+
+| Ngày | Giá trị cũ → giá trị mới | Vì sao |
+| --- | --- | --- |
+| 2026-11-27 | Spec `Chart` bọc PrimeNG, rút 2026-11-10 (chờ thiết kế NXT) → spec sống mới, bọc Apache ECharts sau API riêng của Core, Canvas, nạp động; bản đầu không thu phóng, không chọn vùng; bảng màu, giá trị chuyển động, chiều cao chờ duyệt | Người dùng chốt thêm biểu đồ vào Core, bọc ECharts (2026-11-27); [ADR-0174](../../adr/0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) quyết định 3, 7, 8, 14 |
+| 2026-11-27 (người dùng chốt, qua phiên chính) | Bảng màu đề xuất (sáu tông `cat-<n>` đặc, bốn tông trạng thái, một trung tính, kèm đề nghị nới luật `cat-<n>`) → tông đậm pha từ token có sẵn, sáu token `--core-color-chart-1…6` mỗi cái ≥ 3:1 ở cả hai theme, **không nới luật `cat-<n>`**; giá trị chuyển động: đề xuất → người dùng duyệt; ba cỡ chiều cao + input `size` → một cỡ `--core-chart-height`; khung hẹp thay vùng vẽ bằng bảng số → vẫn vẽ, kèm nút "Xem bảng số" ở mọi bề rộng; input `donut` mặc định `false` → bỏ, `pie` luôn vòng rỗng | Người dùng trả lời *Cần chốt* 1–5 ngày 2026-11-27: tông nhạt của bản đề xuất không đạt 3:1; muốn người dùng bàn phím đọc được số; `donut` là chi tiết API do lượt spec chọn |
+| 2026-11-27 (lượt đối chiếu mã `core-chart`) | `📐` → `🚧` kèm bảng *Có thật hôm nay → sẽ thành* và dòng *Mốc nguồn* (HIG chưa đọc, ghi đúng như vậy); `-line-width` ← `--core-border-width-2` → `--core-border-width-control` (nguyên thuỷ bị ADR-0133 cấm, bậc ngữ nghĩa có sẵn, nét 1,5 px); `PIE_RADIUS`, `AREA_OPACITY` hằng trong mã → token `--core-chart-pie-inner-radius`, `-pie-outer-radius`, `-area-opacity` ở §12.4; ghi hai hành vi mã đã làm — "Thử lại" vừa phát `retry` vừa nạp lại thư viện, khung `empty` mặc định hiện `chung.chart.chuaCoDuLieu`; thêm mục *Ngoại lệ so với nguồn hình thức* ("chưa xét") | Mã đã về nên spec thôi `📐` (luật D42, `../CLAUDE.md` §2); các chỗ mã làm ngoài spec đều hợp lý và được chấp nhận; token tầng component khai theo §6.5 của `DESIGN.md` |
+| 2026-11-27 (lượt đối chiếu trang chủ doanh thu) | Chưa nói chú giải của cột ngang tô theo điểm → ghi: `legend` chỉ liệt kê chuỗi, không nhóm theo `pointTones`; khối *Doanh thu theo lớp* đặt `legend="none"` và dựng chú giải môn riêng (`app-home-subject-legend`) | Mã trang chủ làm vậy; `Chart` không biết tên nhóm của điểm nên không thể liệt kê; chấp nhận chú giải riêng của màn thay vì mở rộng `Chart` |
+| 2026-12-02 (bộ C xanh rêu, ADR-0176) | Bảng tương phản tông biểu đồ tính trên bộ Pastel → tính lại trên bộ C; công thức pha `--core-color-chart-1…6` giữ — mọi tông vẫn ≥ 3:1 ở cả hai theme, thấp nhất 3,39 (`series-3`, sáng, thẻ trong mờ) | Người dùng duyệt bộ C 2026-12-02; ADR-0176 quyết định 4.5 bước 3 giao tính lại bảng màu biểu đồ |

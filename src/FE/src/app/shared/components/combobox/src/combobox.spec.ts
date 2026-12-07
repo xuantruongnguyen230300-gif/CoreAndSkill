@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
+import { choChuyenDongXong, laDangRa } from '../../chuyen-dong.testing';
 import { CoreFormField } from '../../form-field/public-api';
 import { CoreCombobox, CoreComboboxOption, coreHighlight } from './combobox';
 
@@ -136,7 +137,10 @@ const activeOption = (input: HTMLInputElement) => {
 };
 
 // Dòng 'Đang tải…' của popup dùng CoreBusyIndicator, vốn đọc TranslateService.
-beforeEach(() => TestBed.configureTestingModule({ providers: [provideTranslateService()] }));
+beforeEach(() =>
+  // TestBed tắt `animate.leave` sẵn: bật để hàm chiều ra của Core chạy thật (ADR-0173 quyết định 10).
+  TestBed.configureTestingModule({ animationsEnabled: true, providers: [provideTranslateService()] }),
+);
 
 afterEach(() =>
   document.querySelectorAll('.cdk-overlay-container').forEach((c) => (c.innerHTML = '')),
@@ -227,6 +231,65 @@ describe('CoreCombobox (single)', () => {
     expect(options()[0].querySelector('.core-combobox__match')!.textContent).toBe('Phòng');
     await type('it01');
     expect(options().map(optionText)).toEqual(['Phòng Công nghệ thông tin']);
+  });
+
+  describe('chiều ra (ADR-0173 quyết định 4.1: đóng bằng detach(), animate.leave giữ danh sách)', () => {
+    const popup = () => document.querySelector<HTMLElement>('.core-combobox__popup');
+
+    it('Escape: aria-expanded=false NGAY, danh sách còn trong DOM mang inert và data-ra, rồi gỡ khi hết hoạt cảnh', async () => {
+      const { input, settle } = setup();
+      key(input, 'ArrowDown');
+      await settle();
+      await choChuyenDongXong();
+      const dsach = popup()!;
+
+      key(input, 'Escape');
+      await settle();
+
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+      expect(dsach.isConnected, 'danh sách còn tới hết chiều ra').toBe(true);
+      expect(laDangRa(dsach)).toBe(true);
+      await choChuyenDongXong();
+      expect(dsach.isConnected).toBe(false);
+      expect(listbox()).toBeNull();
+    });
+
+    it('danh sách đang ra là vùng inert: mục trong nó không còn nhận tương tác, giá trị không đổi', async () => {
+      const { input, settle, host } = setup();
+      key(input, 'ArrowDown');
+      await settle();
+      await choChuyenDongXong();
+      const muc = options()[0];
+      const truoc = host.dept.value;
+
+      key(input, 'Escape');
+      await settle();
+
+      expect(muc.closest('[inert]'), 'mục nằm trong vùng inert').not.toBeNull();
+      expect(muc.isConnected).toBe(true);
+      expect(host.dept.value).toBe(truoc);
+      await choChuyenDongXong();
+    });
+
+    it('mở lại lúc danh sách cũ còn đang ra: bản cũ gỡ ngay, chỉ còn một danh sách, không inert', async () => {
+      const { input, settle } = setup();
+      key(input, 'ArrowDown');
+      await settle();
+      await choChuyenDongXong();
+      key(input, 'Escape');
+      await settle();
+      expect(document.querySelectorAll('.core-combobox__popup')).toHaveLength(1);
+
+      key(input, 'ArrowDown');
+      await settle();
+
+      const ds = document.querySelectorAll<HTMLElement>('.core-combobox__popup');
+      expect(ds).toHaveLength(1);
+      expect(laDangRa(ds[0])).toBe(false);
+      expect(input.getAttribute('aria-expanded')).toBe('true');
+      await choChuyenDongXong();
+      expect(document.querySelectorAll('.core-combobox__popup')).toHaveLength(1);
+    });
   });
 
   it('groups choices with a labelled role="group"', async () => {

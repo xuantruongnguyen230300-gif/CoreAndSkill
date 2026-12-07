@@ -1,0 +1,22 @@
+// Mặc định của token tầng component `chart` (fe-ui-conventions.md §3.7; Design/Components/Chart.md mục *Token dùng*; số đo
+// cục bộ ở DESIGN.md §12.4). Chỉ biến Sass, không phát CSS: mỗi token một dòng. Stylesheet trong thư mục này
+// `@use '../token' as tp;`. Cầu nối token của `core-chart` (chart-tokens.ts) đọc các giá trị này qua phần tử dò, nên mặc
+// định chỉ có MỘT chỗ.
+
+$height: var(--core-chart-height, 20.75rem);
+$axis-text: var(--core-chart-axis-text, var(--core-color-text-subtle));
+$axis-line: var(--core-chart-axis-line, var(--core-color-border-default));
+$grid-line: var(--core-chart-grid-line, var(--core-color-border-subtle));
+// Viền tách giữa hai phần liền kề (lát tròn, cột chồng): trùng nền thẻ để phần tử trông có khe.
+$separator: var(--core-chart-separator, var(--core-color-bg-surface));
+// Spec ghi `--core-border-width-2` (nguyên thuỷ — ADR-0133 cấm đọc); bậc ngữ nghĩa gần nhất là `border-width-control`.
+$line-width: var(--core-chart-line-width, var(--core-border-width-control));
+$bar-radius: var(--core-chart-bar-radius, var(--core-radius-control));
+$tooltip-bg: var(--core-chart-tooltip-bg, var(--core-color-bg-surface-raised));
+$tooltip-text: var(--core-chart-tooltip-text, var(--core-color-text-default));
+$tooltip-label: var(--core-chart-tooltip-label, var(--core-color-text-subtle));
+// Hình học không có bậc ngữ nghĩa (DESIGN.md §12.4; Chart.md mục *Token dùng*, *Hình học của vòng tròn và vùng tô*):
+// tỉ lệ bán kính trong, ngoài của vòng `pie`; độ trong của vùng dưới đường khi `area`.
+$pie-inner-radius: var(--core-chart-pie-inner-radius, 58%);
+$pie-outer-radius: var(--core-chart-pie-outer-radius, 86%);
+$area-opacity: var(--core-chart-area-opacity, 0.16);

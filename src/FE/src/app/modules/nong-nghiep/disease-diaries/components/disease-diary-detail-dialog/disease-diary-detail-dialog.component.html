@@ -1,0 +1,116 @@
+<core-dialog
+  [open]="diary() !== null"
+  size="lg"
+  [title]="'nongNghiep.diseaseDiaries.detail.title' | translate"
+  [description]="description()"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (diary(); as d) {
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription [label]="'nongNghiep.diseaseDiaries.form.field.recordedAt' | translate">
+        {{ d.recordedDate | coreDate }}
+      </div>
+      @if (!scoped()) {
+        <div coreDescription [label]="'nongNghiep.diseaseDiaries.form.field.household' | translate">
+          {{ d.householdName }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.diseaseDiaries.form.field.plot' | translate">
+        {{ d.plotName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.diseaseDiaries.form.field.season' | translate">
+        {{ d.seasonName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.diseaseDiaries.form.field.disease' | translate">
+        {{ d.diseaseName }}
+      </div>
+      <div
+        coreDescription
+        full
+        multiline
+        [label]="'nongNghiep.diseaseDiaries.form.field.description' | translate"
+      >
+        {{ d.description | coreText }}
+      </div>
+      <div
+        coreDescription
+        [label]="'nongNghiep.diseaseDiaries.column.requisitionStatus' | translate"
+      >
+        <core-tag [tone]="tags[d.requisitionStatus].tone">{{
+          tags[d.requisitionStatus].labelKey | translate
+        }}</core-tag>
+      </div>
+    </dl>
+
+    <section class="diary-detail__group">
+      <h3 class="diary-detail__group-title">
+        {{ 'nongNghiep.chung.heThong.tieuDe' | translate }}
+      </h3>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ d.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ d.createdBy | coreText }}
+        </div>
+      </dl>
+    </section>
+
+    <!-- Quy định xử lý của mùa vụ: chỉ để tham khảo, không tự sinh việc (P2-Q25). -->
+    <section class="diary-detail__regulation" aria-labelledby="diary-detail-regulation">
+      <h3 id="diary-detail-regulation" class="diary-detail__group-title">
+        <core-icon name="information" />{{
+          'nongNghiep.diseaseDiaries.detail.regulation.title' | translate
+        }}
+      </h3>
+      @switch (regulationCase()) {
+        @case ('match') {
+          @if (d.regulation; as r) {
+            <p class="diary-detail__regulation-name">{{ r.name }}</p>
+            @if (r.description) {
+              @let part = clamped(r.description);
+              <p class="diary-detail__regulation-text">{{ part.text }}</p>
+              @if (part.cut || expanded()) {
+                <button coreButton variant="ghost" size="sm" type="button" (click)="toggle()">
+                  {{
+                    (expanded()
+                      ? 'nongNghiep.diseaseDiaries.detail.regulation.less'
+                      : 'nongNghiep.diseaseDiaries.detail.regulation.more'
+                    ) | translate
+                  }}
+                </button>
+              }
+            }
+            <p class="diary-detail__note">
+              {{ 'nongNghiep.diseaseDiaries.detail.regulation.note' | translate }}
+            </p>
+          }
+        }
+        @case ('none') {
+          <p class="diary-detail__note">
+            {{ 'nongNghiep.diseaseDiaries.detail.regulation.none' | translate }}
+          </p>
+        }
+        @default {
+          <p class="diary-detail__note">
+            {{ 'nongNghiep.diseaseDiaries.detail.regulation.noMatch' | translate }}
+          </p>
+        }
+      }
+    </section>
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+    @if (canRequest()) {
+      <button coreButton variant="primary" type="button" (click)="requestRequested.emit()">
+        <core-icon name="paper-plane" />{{
+          'nongNghiep.diseaseDiaries.detail.action.request' | translate
+        }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

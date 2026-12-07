@@ -1,0 +1,147 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="lg"
+  [title]="'nongNghiep.materialRequisitions.form.title' | translate"
+  [description]="'nongNghiep.materialRequisitions.form.subtitle' | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+    @if (s.diaryError(); as diaryError) {
+      <core-alert tone="danger">
+        {{ diaryError }}
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="s.retryDiary()"
+        >
+          {{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    }
+  </div>
+  @if (s.diaryNotice(); as notice) {
+    <core-alert tone="info">{{ notice }}</core-alert>
+  }
+  <form id="requisition-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      @if (s.scoped()) {
+        <core-form-field
+          readonly
+          coreSpan="full"
+          [label]="'nongNghiep.materialRequisitions.form.field.household' | translate"
+        >
+          <input
+            coreInput
+            readonly
+            tabindex="-1"
+            id="requisition-household"
+            [value]="s.scopeName()"
+          />
+        </core-form-field>
+      } @else {
+        <core-form-field
+          required
+          coreSpan="full"
+          [label]="'nongNghiep.materialRequisitions.form.field.household' | translate"
+          [error]="s.errors().householdId"
+        >
+          <core-combobox
+            id="requisition-household"
+            searchMode="local"
+            formControlName="householdId"
+            [options]="s.householdOptions()"
+            [loading]="s.diaryLoading()"
+          />
+        </core-form-field>
+      }
+
+      @if (s.errors().lines; as linesError) {
+        <p coreSpan="full" role="alert" class="requisition-form__error">{{ linesError }}</p>
+      }
+      <app-repeat-rows
+        coreSpan="full"
+        [array]="s.lines"
+        [legend]="'nongNghiep.materialRequisitions.form.lines' | translate"
+        [rowName]="'nongNghiep.materialRequisitions.form.lineName' | translate"
+        (addRequested)="s.addLine()"
+        (removeRequested)="s.removeLine($event)"
+      >
+        <ng-template let-control let-i="index">
+          @let r = row(control);
+          <core-grid gap="lg" [formGroup]="r" class="requisition-form__line">
+            <core-form-field
+              required
+              [coreSpan]="{ base: 'full', sm: 6 }"
+              [label]="'nongNghiep.materialRequisitions.form.field.item' | translate"
+              [error]="s.lineError(r, 'itemKey')"
+            >
+              <core-combobox
+                [id]="'requisition-line-' + i + '-item'"
+                searchMode="server"
+                [debounce]="250"
+                formControlName="itemKey"
+                [options]="s.itemOptions(i)"
+                [loading]="s.itemsLoading()"
+                (query)="s.searchItems($event)"
+              />
+            </core-form-field>
+            <core-form-field
+              required
+              [coreSpan]="{ base: 'full', sm: 6 }"
+              [label]="'nongNghiep.materialRequisitions.form.field.quantity' | translate"
+              [error]="s.lineError(r, 'quantity')"
+            >
+              <input
+                coreInput
+                inputmode="decimal"
+                autocomplete="off"
+                [id]="'requisition-line-' + i + '-quantity'"
+                formControlName="quantity"
+              />
+              @if (s.unitOf(r); as unit) {
+                <app-unit-suffix coreSuffix [unit]="unit" />
+              }
+            </core-form-field>
+          </core-grid>
+        </ng-template>
+      </app-repeat-rows>
+    </core-grid>
+  </form>
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="requisition-form"
+    [loading]="s.saving()"
+    [disabled]="s.diaryLoading()"
+  >
+    {{ 'nongNghiep.materialRequisitions.action.submit' | translate }}
+  </button>
+</core-dialog>

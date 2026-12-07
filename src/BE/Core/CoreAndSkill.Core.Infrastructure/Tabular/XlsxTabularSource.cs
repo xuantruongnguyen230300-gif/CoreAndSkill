@@ -29,6 +29,9 @@ namespace CoreAndSkill.Core.Infrastructure.Tabular;
 // bị cấm DTD (chống thực thể ngoài và bom thực thể lồng nhau).
 internal sealed class XlsxTabularSource : ITabularSource
 {
+    // Độ dài tối thiểu của một tệp nén hợp lệ: đúng bản ghi cuối thư mục trung tâm (end of central directory) không chú thích.
+    private const int MinZipLength = 22;
+
     private const int MaxEntries = 2_000;
     private const long MaxSheetBytes = 256L * 1024 * 1024;
     private const long MaxAuxiliaryBytes = 64L * 1024 * 1024;
@@ -62,6 +65,11 @@ internal sealed class XlsxTabularSource : ITabularSource
 
     public static async Task<XlsxTabularSource> OpenAsync(Stream content, CancellationToken ct)
     {
+        // Bản ghi cuối thư mục trung tâm của tệp nén dài tối thiểu 22 byte; ngắn hơn thì ZipArchive đọc lùi quá đầu tệp và ném
+        // ArgumentOutOfRangeException thay vì InvalidDataException — không phải bảng tính hợp lệ, trả cùng lỗi của tệp hỏng.
+        if (content.Length < MinZipLength)
+            throw new TabularFormatException("Tệp không phải bảng tính hợp lệ.");
+
         ZipArchive archive;
         try
         {

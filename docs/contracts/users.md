@@ -786,7 +786,7 @@ Ghi ra để không ai tưởng đã chốt:
 
 Xuất người dùng theo đúng bộ lọc đang xem, hoặc theo đúng các tài khoản đã chọn khi có `ids` — bản cài của card khuôn [`exports.md`](exports.md) §1. Card này chỉ khai phần riêng của người dùng; header, tên tệp, trần số dòng, nhật ký, chống giả mạo theo card khuôn.
 
-> ✅ Route, quyền, `format`, tham số lọc, sắp xếp và `columns` có thật — bảng đầu [`exports.md`](exports.md); `columns` đọc mã 2026-11-10 ([ADR-0135](../adr/0135-endpoint-xuat-nhan-columns-theo-thu-tu-trong-allowlist-cot-xuat-vang-thi-du-cot-nhat-ky-ghi-cot-da-xuat.md)). Bảng dưới khớp `src/BE/Core/CoreAndSkill.Core.Application/Users/UsersListAllowlists.cs`, chuỗi `["userName", "fullName", "email", "roles", "status", "createdAt"]`, và bảng cột của handler cùng thư mục, chuỗi `["roles"] = ("Roles", u => string.Join("; "`.
+> ✅ Route, quyền, `format`, tham số lọc, sắp xếp và `columns` có thật — bảng đầu [`exports.md`](exports.md); `columns` đọc mã 2026-11-10 ([ADR-0135](../adr/0135-endpoint-xuat-nhan-columns-theo-thu-tu-trong-allowlist-cot-xuat-vang-thi-du-cot-nhat-ky-ghi-cot-da-xuat.md)). Bảng dưới khớp bảng cột xuất của handler — khoá, thứ tự, tiêu đề và giá trị; khoá của bảng đó cũng là allowlist `columns` (đọc mã 2026-11-22): `src/BE/Core/CoreAndSkill.Core.Application/Users/ExportUsersCommandHandler.cs`, chuỗi `internal static readonly ExportDefinition<UserListItemDto> Definition = new(` và chuỗi `new ExportColumn<UserListItemDto>("roles", "Roles", u => string.Join("; ", u.Roles.Select(r => r.Name)))`.
 
 ### Request — query string
 

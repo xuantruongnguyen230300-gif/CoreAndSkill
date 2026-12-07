@@ -12,6 +12,7 @@ import {
 import { type Observable, Subject, of } from 'rxjs';
 
 import type { LoiCanHien } from '../../../core/hien-loi/ben-hien-loi';
+import { choChuyenDongXong, laDangRa } from '../../../shared/components/chuyen-dong.testing';
 import { DialogService } from '../../../shared/components/dialog-host/dialog.service';
 import type { DialogNotifyConfig } from '../../../shared/components/dialog-host/dialog.types';
 import { OverlayStackService } from '../../../shared/components/dialog-host/overlay-stack.service';
@@ -185,6 +186,13 @@ describe('HienLoiBangHopService — hộp thật qua DialogService.notify', () =
     TestBed.tick();
   }
 
+  /** Sau một lệnh đóng: chờ hết chiều ra của hộp (hộp gỡ, `closed` phát) rồi cho Angular dọn. */
+  async function nhipSauDong(): Promise<void> {
+    await nhip();
+    await choChuyenDongXong();
+    await nhip();
+  }
+
   function hop(): HTMLElement | null {
     return document.querySelector<HTMLElement>('.cdk-dialog-container');
   }
@@ -257,6 +265,8 @@ describe('HienLoiBangHopService — hộp thật qua DialogService.notify', () =
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
     );
     await nhip();
+    expect(laDangRa(hop()!.parentElement), 'hộp ra có chiều ra, mang inert').toBe(true);
+    await nhipSauDong();
     expect(hop()).toBeNull();
     expect(chay).not.toHaveBeenCalled();
   });
@@ -275,7 +285,8 @@ describe('HienLoiBangHopService — hộp thật qua DialogService.notify', () =
     expect(document.querySelectorAll('.cdk-dialog-container').length).toBe(1);
 
     nutChan().at(-1)!.click();
-    await nhip();
+    // Hành động chạy khi hộp phát `closed` — sau chiều ra; lỗi chờ mở tiếp cũng sau đó.
+    await nhipSauDong();
     expect(chay).toHaveBeenCalledTimes(1);
     expect(document.querySelectorAll('.cdk-dialog-container').length).toBe(1);
     expect(document.getElementById(hop()!.getAttribute('aria-describedby')!)!.textContent).toBe(

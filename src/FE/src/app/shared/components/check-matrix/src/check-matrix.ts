@@ -17,19 +17,39 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CoreBusyIndicator } from '../../busy-indicator/public-api';
 import { CoreCheckbox } from '../../checkbox/public-api';
 import { CoreTooltip } from '../../tooltip/public-api';
-import { isChanged, ownLockReason, toggleCell } from './check-matrix-logic';
+import {
+  applyBulk,
+  bulkState,
+  entriesOfColumn,
+  entriesOfGroups,
+  entriesOfRows,
+  isChanged,
+  ownLockReason,
+  toggleCell,
+} from './check-matrix-logic';
 import type {
   CheckMatrixAnnouncement,
+  CheckMatrixBulkState,
   CheckMatrixCell,
   CheckMatrixColumn,
+  CheckMatrixEntry,
   CheckMatrixGroup,
   CheckMatrixRow,
 } from './check-matrix.types';
 
+/** Một ô tổng đã tính xong cho template: trạng thái, lý do khoá (`null` là bấm được), phạm vi ô và nhãn đọc lên. */
+interface BulkView {
+  readonly state: CheckMatrixBulkState;
+  readonly lock: string | null;
+  readonly entries: readonly CheckMatrixEntry[];
+  readonly scope: string;
+}
+
 /**
  * Bảng ô đánh dấu hai chiều (Design/Components/CheckMatrix.md): hàng gom theo nhóm, cột chung cộng cột "Khác" cho ô
  * riêng của từng hàng. Component **dumb**: không gọi API, không biết ô nghĩa là gì — nơi dùng dựng `groups`, đọc `value`
- * khi lưu. `<table>` gốc, không `role="grid"`; mỗi ô là một điểm dừng `Tab`.
+ * khi lưu. `<table>` gốc, không `role="grid"`; mỗi ô là một điểm dừng `Tab`. Ô tổng ("chọn tất cả") ở góc bảng, đầu mỗi
+ * cột chung, đầu mỗi nhóm và mỗi hàng: bật hay tắt mọi ô đổi được trong phạm vi của nó, tôn trọng ô khoá và cột bắt buộc.
  */
 @Component({
   selector: 'core-check-matrix',
@@ -68,6 +88,8 @@ export class CoreCheckMatrix {
   protected readonly hasExtras = computed(() =>
     this.groups().some((g) => g.rows.some((r) => r.extras.length > 0)),
   );
+  /** Ô tổng ở đầu bảng chỉ có khi có hàng để tác động: lúc tải lần đầu, rỗng hay lỗi, đầu bảng chỉ có chữ. */
+  protected readonly hienOTong = computed(() => this.groups().length > 0 && !this.errorTemplate());
   protected readonly colCount = computed(
     () => 1 + this.columns().length + (this.hasExtras() ? 1 : 0),
   );
@@ -86,6 +108,48 @@ export class CoreCheckMatrix {
         }
       });
     }
+  }
+
+  /** Ô của cả bảng, của một cột chung, của một hàng, của một nhóm — phạm vi của bốn kiểu ô tổng. */
+  protected readonly allEntries = computed(() => entriesOfGroups(this.groups()));
+  protected columnEntries(columnKey: string): readonly CheckMatrixEntry[] {
+    return entriesOfColumn(this.groups(), columnKey);
+  }
+  protected rowEntries(row: CheckMatrixRow): readonly CheckMatrixEntry[] {
+    return entriesOfRows([row]);
+  }
+  protected groupEntries(group: CheckMatrixGroup): readonly CheckMatrixEntry[] {
+    return entriesOfRows(group.rows);
+  }
+
+  /**
+   * Dựng một ô tổng. Khoá theo thứ tự như ô thường: chỉ đọc cả bảng, đang tải (cả lần đầu), rồi không còn ô nào đổi được.
+   * `none` mà chưa đang tải thì không có ô nào trong phạm vi bấm được (hay bảng rỗng).
+   */
+  protected bulk(
+    entries: readonly CheckMatrixEntry[],
+    scope: string,
+    dangTaiLai: string,
+    khongDoiDuoc: string,
+  ): BulkView {
+    const state = bulkState(entries, this.valueSet(), this.requiredColumn());
+    let lock: string | null = null;
+    if (this.readonly()) lock = this.readonlyReason() ?? '';
+    else if (this.loading()) lock = dangTaiLai;
+    else if (state === 'none') lock = khongDoiDuoc;
+    return { state, lock, entries, scope };
+  }
+
+  protected onBulk(view: BulkView): void {
+    if (view.lock !== null) return;
+    const kq = applyBulk(view.entries, this.value(), this.requiredColumn());
+    if (kq.count === 0) return;
+    this.value.set(kq.value);
+    this.announcement.set({
+      kind: kq.on ? 'chonNhieu' : 'boNhieu',
+      phamVi: view.scope,
+      soO: kq.count,
+    });
   }
 
   protected isOn(cell: CheckMatrixCell): boolean {

@@ -8,6 +8,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { CoreAuthCard } from './auth-card.component';
 
 class FakeTranslateLoader extends TranslateLoader {
@@ -169,7 +170,9 @@ describe('CoreAuthCard — khối form', () => {
   it('khối form là thẻ nổi: nền bề mặt, bo --core-radius-container, bóng --core-elevation-card, không viền', () => {
     const cs = getComputedStyle(goc().querySelector('.auth-card') as HTMLElement);
     expect(cs.borderTopWidth).toBe('0px');
-    expect(cs.borderTopLeftRadius).toBe('14px');
+    expect(cs.borderTopLeftRadius).toBe(
+      giaTriToken('borderTopLeftRadius', '--core-radius-container'),
+    );
     expect(cs.boxShadow).not.toBe('none');
     expect(cs.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   });

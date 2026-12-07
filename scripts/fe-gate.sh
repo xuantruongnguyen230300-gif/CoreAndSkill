@@ -1133,10 +1133,13 @@ else
 fi
 
 # ================================================================ F79
-section "F79 - Core FE không dùng backdrop-filter ở bất kỳ đâu (.css, .scss, chuỗi style trong .ts, .html; trừ *.spec.ts)"
-# ADR-0146 quyết định 7, người dùng chốt cấm toàn bộ FE. Khuôn F71: một section nhỏ gọi bộ dò tĩnh chung
-# scripts/fe-do-gia-tri-viet-cung.mjs, chế độ `--chi backdrop-filter` — cùng phạm vi tệp, cùng phép bỏ chú thích; không
-# có bảng miễn trừ. Mọi khai báo đều tính, kể cả `backdrop-filter: none`. Bộ dò thoát 2 khi không tệp nào để quét (T6).
+section "F79 - Core FE chỉ khai backdrop-filter ở thư mục thẻ, trong @supports, kèm @media giảm trong suốt (.css, .scss, chuỗi style trong .ts, .html; trừ *.spec.ts)"
+# ADR-0146 quyết định 7, nới bởi ADR-0171. Khuôn F71: một section nhỏ gọi bộ dò tĩnh chung
+# scripts/fe-do-gia-tri-viet-cung.mjs, chế độ `--chi backdrop-filter` — cùng phạm vi tệp, cùng phép bỏ chú thích.
+# Danh sách thư mục được miễn khai MỘT LẦN ở đây (--kinh, tính từ $FE); chỉ *.scss, *.css dưới đó được miễn. Ngoài danh sách: mọi
+# khai báo đều đỏ, kể cả `none`. Trong danh sách: giá trị khác none phải ở trong @supports (backdrop-filter: …), và tệp phải có
+# `backdrop-filter: none` trong @media (prefers-reduced-transparency: reduce). Bộ dò thoát 2 khi không tệp nào để quét (T6).
+F79_KINH=(src/app/shared/components/card/)
 F79_BO_DO=scripts/fe-do-gia-tri-viet-cung.mjs
 if [ ! -f "$F79_BO_DO" ]; then
   bad "không thấy bộ dò $F79_BO_DO"
@@ -1145,12 +1148,14 @@ elif ! command -v node >/dev/null 2>&1; then
 elif [ ! -d "$FE/src" ]; then
   bad "không có $FE/src để quét"
 else
-  F79_OUT=$(node "$F79_BO_DO" --goc "$FE" --chi backdrop-filter 2>&1); F79_RC=$?
+  F79_ARGS=()
+  for F79_K in "${F79_KINH[@]}"; do F79_ARGS+=(--kinh "$F79_K"); done
+  F79_OUT=$(node "$F79_BO_DO" --goc "$FE" --chi backdrop-filter "${F79_ARGS[@]}" 2>&1); F79_RC=$?
   F79_TOM=$(printf '%s\n' "$F79_OUT" | tail -1)
   if [ "$F79_RC" -eq 0 ]; then
-    ok "không khai báo backdrop-filter nào ($F79_TOM)"
+    ok "backdrop-filter chỉ ở thư mục thẻ, đúng khuôn ($F79_TOM)"
   elif [ "$F79_RC" -eq 1 ]; then
-    bad "backdrop-filter bị cấm ở Core FE (ADR-0146 quyết định 7) — bỏ khai báo, không có miễn trừ:"; printf '%s\n' "$F79_OUT"
+    bad "backdrop-filter sai chỗ hay sai khuôn (ADR-0146 quyết định 7, ADR-0171) — chỉ *.scss, *.css ở thư mục thẻ, trong @supports, kèm @media (prefers-reduced-transparency: reduce) có none:"; printf '%s\n' "$F79_OUT"
   else
     bad "bộ dò $F79_BO_DO không chạy được (mã thoát $F79_RC):"; printf '%s\n' "$F79_OUT"
   fi

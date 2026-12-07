@@ -1,0 +1,36 @@
+<core-form-field [label]="'trungTam.enrollments.filter.class' | translate">
+  <core-combobox
+    searchMode="local"
+    clearable
+    [options]="classOptions()"
+    [value]="classId() || null"
+    [loading]="classesLoading()"
+    [placeholder]="'trungTam.enrollments.form.classPlaceholder' | translate"
+    (valueChange)="classChange.emit($event)"
+  />
+</core-form-field>
+@if (canSearchStudents()) {
+  <div class="enrollment-filter-panel__field">
+    <core-form-field [label]="'trungTam.enrollments.filter.student' | translate">
+      <core-combobox
+        searchMode="server"
+        clearable
+        [options]="studentOptions()"
+        [value]="studentId() || null"
+        [loading]="studentLoading()"
+        [placeholder]="'trungTam.enrollments.form.studentPlaceholder' | translate"
+        (query)="studentQuery.emit($event)"
+        (valueChange)="studentChange.emit($event)"
+      />
+    </core-form-field>
+    @if (studentError(); as message) {
+      <!-- Combobox.md hàng 16: khối lỗi của lần tìm là của màn, đặt cạnh ô, trong luồng. -->
+      <div class="enrollment-filter-panel__error">
+        <p role="alert">{{ message }}</p>
+        <button coreButton variant="ghost" size="sm" type="button" (click)="studentRetry.emit()">
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+}

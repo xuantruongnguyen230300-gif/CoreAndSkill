@@ -1,0 +1,84 @@
+@let p = process();
+<dl coreDescriptions columns="auto">
+  <div coreDescription [label]="'nongNghiep.productionProcesses.form.field.name' | translate">
+    {{ p.name }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.form.field.field' | translate">
+    {{ 'nongNghiep.chung.linhVuc.' + p.field | translate }}
+  </div>
+  <div
+    coreDescription
+    [label]="'nongNghiep.productionProcesses.form.field.cropSpecies' | translate"
+  >
+    {{ p.cropSpeciesName }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.form.field.variety' | translate">
+    {{ p.cropVarietyName | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.form.field.standard' | translate">
+    {{ 'nongNghiep.productionGroups.standard.' + p.standard | translate }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.form.field.regions' | translate">
+    {{ regionsText() | coreText }}
+  </div>
+  <div
+    coreDescription
+    [label]="'nongNghiep.productionProcesses.form.field.expectedYield' | translate"
+  >
+    @if (p.expectedYield !== null) {
+      {{ p.expectedYield | coreUnit: yieldUnitText() }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.form.field.baseUnit' | translate">
+    {{ baseUnitText() | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.detail.field.levels' | translate">
+    {{ 'nongNghiep.productionProcesses.structure.level' + p.structureLevels | translate }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.productionProcesses.form.field.totalDays' | translate">
+    {{ p.totalDays | coreNumber }}
+  </div>
+  <div
+    coreDescription
+    [label]="'nongNghiep.productionProcesses.detail.field.currentVersion' | translate"
+  >
+    @if (p.publishedVersionNo > 0) {
+      {{ p.publishedVersionNo | coreNumber }}
+    } @else {
+      {{ 'nongNghiep.productionProcesses.status.draft' | translate }}
+    }
+  </div>
+  <div
+    coreDescription
+    [label]="'nongNghiep.productionProcesses.form.field.requireApproval' | translate"
+  >
+    {{
+      (p.requireTaskApproval
+        ? 'nongNghiep.productionProcesses.detail.yes'
+        : 'nongNghiep.productionProcesses.detail.no'
+      ) | translate
+    }}
+  </div>
+  <div
+    coreDescription
+    [full]="true"
+    [multiline]="true"
+    [label]="'nongNghiep.productionProcesses.form.field.description' | translate"
+  >
+    {{ p.description | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+    {{ p.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+    {{ p.createdBy | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+    {{ p.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+    {{ p.updatedBy | coreText }}
+  </div>
+</dl>

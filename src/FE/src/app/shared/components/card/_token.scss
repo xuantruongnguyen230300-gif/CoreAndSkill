@@ -2,7 +2,10 @@
 // nhóm `--core-card-*` cho `core-card`, `--core-card-stat-*` cho `core-stat`. Chỉ biến Sass, không phát CSS: mỗi token
 // một dòng. Stylesheet trong thư mục này `@use '../token' as tp;`.
 
+// Nền đặc: hình ngoài khối kính — trình duyệt không làm mờ được, giảm trong suốt, đích lùi của kính (ADR-0171).
 $bg: var(--core-card-bg, var(--core-color-bg-surface));
+// Nền trong mờ của khối `@supports` kính (`src/_kinh.scss`); độ mờ, độ bão hoà đọc thẳng `--core-surface-*`.
+$bg-translucent: var(--core-card-bg-translucent, var(--core-color-bg-surface-translucent));
 $bg-hover: var(--core-card-bg-hover, var(--core-color-bg-surface-hover));
 $radius: var(--core-card-radius, var(--core-radius-container));
 $divider: var(--core-card-divider, var(--core-color-border-subtle));
@@ -24,6 +27,25 @@ $stat-value-text: var(--core-card-stat-value-text, var(--core-color-text-strong)
 $stat-positive-text: var(--core-card-stat-positive-text, var(--core-color-text-success));
 $stat-negative-text: var(--core-card-stat-negative-text, var(--core-color-text-danger));
 $stat-neutral-text: var(--core-card-stat-neutral-text, var(--core-color-text-subtle));
-$stat-icon-bg: var(--core-card-stat-icon-bg, var(--core-color-bg-primary-subtle));
-$stat-icon-color: var(--core-card-stat-icon-color, var(--core-color-icon-primary));
-$stat-icon-radius: var(--core-card-stat-icon-radius, var(--core-radius-container));
+
+// Thẻ số liệu (Card.md mục *`core-stat`*, ADR-0170): nền dải chuyển sắc theo tông, ô icon tròn dải chéo đậm hơn nền thẻ.
+// Tên token có hậu tố tông cho mọi tông, kể cả `brand`; tông: brand, accent, cat-1 … cat-6, danger.
+$stat-icon-size: var(--core-card-stat-icon-size, 2.75rem);
+$stat-icon-radius: var(--core-card-stat-icon-radius, var(--core-radius-pill));
+$stat-icon-on-tone: var(--core-card-stat-icon-on-tone, var(--core-color-icon-on-tone));
+
+@function stat-bg($tone) {
+  @return var(--core-card-stat-bg-#{$tone}, var(--core-color-bg-stat-#{$tone}));
+}
+
+@function stat-bg-end($tone) {
+  @return var(--core-card-stat-bg-#{$tone}-end, var(--core-color-bg-stat-#{$tone}-end));
+}
+
+@function stat-icon-bg($tone) {
+  @return var(--core-card-stat-icon-bg-#{$tone}, var(--core-color-bg-stat-icon-#{$tone}));
+}
+
+@function stat-icon-bg-end($tone) {
+  @return var(--core-card-stat-icon-bg-#{$tone}-end, var(--core-color-bg-stat-icon-#{$tone}-end));
+}

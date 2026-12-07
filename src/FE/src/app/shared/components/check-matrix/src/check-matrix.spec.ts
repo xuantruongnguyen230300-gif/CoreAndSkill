@@ -11,7 +11,7 @@ import { Observable, of } from 'rxjs';
 
 import { CheckMatrixHarness } from '../check-matrix.harness';
 import { CoreCheckMatrix } from './check-matrix';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import type { CheckMatrixCell, CheckMatrixColumn, CheckMatrixGroup } from './check-matrix.types';
 
 const BAN_DICH: TranslationObject = {
@@ -23,6 +23,13 @@ const BAN_DICH: TranslationObject = {
       dangTaiLai: 'Đang tải lại dữ liệu.',
       tuBat: '{{cot}} của {{hang}} cũng được bật.',
       tuBoHang: 'Mọi ô của {{hang}} cũng được bỏ.',
+      chonTatCa: 'Chọn tất cả các ô',
+      chonCot: 'Chọn cột {{cot}} cho mọi hàng',
+      chonHang: 'Chọn mọi ô của {{hang}}',
+      chonNhom: 'Chọn mọi ô của nhóm {{nhom}}',
+      khongDoiDuoc: 'Không có ô nào đổi được.',
+      chonNhieu: 'Đã chọn {{soO}} ô ({{phamVi}}).',
+      boNhieu: 'Đã bỏ {{soO}} ô ({{phamVi}}).',
     },
   },
 };
@@ -122,7 +129,8 @@ describe('CoreCheckMatrix (Design/Components/CheckMatrix.md)', () => {
     const vt = await matrix.getRow({ label: 'Vai trò' });
     expect(await vt.getCell('vt.c')).toBeNull();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('input[type="checkbox"]').length).toBe(4);
+    // Bốn ô dữ liệu (ô tổng đếm riêng ở `check-matrix.o-tong.spec.ts`).
+    expect(el.querySelectorAll('[data-cell-key] input[type="checkbox"]').length).toBe(4);
     expect(el.textContent).toContain('Không áp dụng');
   });
 

@@ -5,14 +5,16 @@ $height: var(--core-segmented-height, var(--core-size-control-md));
 $height-sm: var(--core-segmented-height-sm, var(--core-size-control-sm));
 $padding: var(--core-segmented-padding, 0.125rem);
 $item-width: var(--core-segmented-item-width, 2.125rem);
-$radius: var(--core-segmented-radius, var(--core-radius-segment));
+// Rãnh và núm đang chọn là viên thuốc (bộ Pastel, ADR-0170) qua token tầng component riêng — Tabs, Menu vẫn đọc
+// `--core-radius-segment`, `-segment-thumb`.
+$radius: var(--core-segmented-radius, var(--core-radius-pill));
+$thumb-radius: var(--core-segmented-thumb-radius, var(--core-radius-pill));
 
 $track-bg: var(--core-segmented-track-bg, var(--core-color-bg-track));
 $item-text: var(--core-segmented-item-text, var(--core-color-text-subtle));
 $item-text-hover: var(--core-segmented-item-text-hover, var(--core-color-text-default));
 $item-text-disabled: var(--core-segmented-item-text-disabled, var(--core-color-text-subtle));
-$selected-bg: var(--core-segmented-selected-bg, var(--core-color-bg-thumb));
-$selected-text: var(--core-segmented-selected-text, var(--core-color-text-default));
-$selected-border: var(--core-segmented-selected-border, var(--core-color-border-selected));
+$selected-bg: var(--core-segmented-selected-bg, var(--core-color-bg-primary));
+$selected-text: var(--core-segmented-selected-text, var(--core-color-text-on-primary));
 // Nhãn hiện là nhãn trường: một màu `text-label` cho mọi nhãn trường (DESIGN.md §2).
 $label-text: var(--core-segmented-label-text, var(--core-color-text-label));

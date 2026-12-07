@@ -4,7 +4,7 @@ import { DATE_PIPE_DEFAULT_TIMEZONE, DatePipe } from '@angular/common';
 import { Component, LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { APP_I18N, appConfig, provideDauRaLoiTheoMoiTruong } from './app.config';
+import { APP_I18N, TRANG_CHU_DU_AN, appConfig, provideDauRaLoiTheoMoiTruong } from './app.config';
 import { provideCoreI18n } from './core/config/core-i18n';
 import { BEN_HIEN_LOI } from './core/hien-loi/ben-hien-loi';
 import { HienLoiBangHopService } from './platform/shell/hien-loi/hien-loi-bang-hop.service';
@@ -15,6 +15,7 @@ import {
   ConsoleClientErrorOutput,
 } from './core/observability/client-error-output';
 import { HttpClientErrorOutput } from './core/observability/http-client-error-output';
+import { NongNghiepHomePage } from './modules/nong-nghiep/home/pages/home/home.page';
 
 /**
  * Luật F36 / ADR-0063 — `LOCALE_ID` và dữ liệu locale đến từ seam `CORE_I18N`, KHÔNG cấp riêng ở
@@ -98,5 +99,14 @@ describe('provideDauRaLoiTheoMoiTruong', () => {
 
     expect(dauRa).toBeInstanceOf(ConsoleClientErrorOutput);
     expect(dauRa).not.toBeInstanceOf(HttpClientErrorOutput);
+  });
+});
+
+/** Seam CORE_HOME (ADR-0057, ADR-0175): trang chủ của dự án là component của module `nong-nghiep`, nạp lười. */
+describe('TRANG_CHU_DU_AN', () => {
+  it('nạp lười, và nạp ra NongNghiepHomePage — component chọn trang Nông hộ, dashboard đơn vị hay trang chào của Core theo phiên', async () => {
+    const loader: unknown = TRANG_CHU_DU_AN;
+    expect(loader).toBeTypeOf('function');
+    expect(await TRANG_CHU_DU_AN()).toBe(NongNghiepHomePage);
   });
 });

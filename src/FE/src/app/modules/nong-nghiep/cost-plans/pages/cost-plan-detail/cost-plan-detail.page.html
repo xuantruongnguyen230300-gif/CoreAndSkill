@@ -1,0 +1,163 @@
+@let p = detail.item();
+@let thayThan = detail.notFound();
+<!-- Kế hoạch chi phí không có trạng thái riêng: không meta, không nút (chỉ đọc). -->
+<core-page-header
+  [title]="!thayThan && p ? p.name : ('nongNghiep.costPlans.title' | translate)"
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+/>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.costPlans.detail.notFound' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.costPlans.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <div class="cost-plan-detail__body">
+    @if (p && p.missingPriceItemCount > 0) {
+      <core-alert tone="warning">
+        {{
+          'nongNghiep.costPlans.detail.missingPriceNotice'
+            | translate: { count: p.missingPriceItemCount }
+        }}
+        @if (canOpenPriceBank()) {
+          <a
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            [routerLink]="[priceBankRoute]"
+          >
+            {{ 'nongNghiep.costPlans.detail.openPriceBank' | translate }}
+          </a>
+        }
+      </core-alert>
+    }
+    <core-alert tone="info">{{
+      'nongNghiep.costPlans.detail.frozenNotice' | translate
+    }}</core-alert>
+
+    <!-- Ba thẻ tiền: số đã chốt lúc khởi chạy, FE không tự cộng (KHCP-AC-03.3). -->
+    <core-grid [columns]="12" gap="md">
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.costPlans.detail.stat.total' | translate"
+          [value]="p?.totalEstimate ?? 0 | coreMoney"
+          icon="wallet"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.costPlans.detail.stat.labor' | translate"
+          [value]="p?.laborEstimate ?? 0 | coreMoney"
+          icon="account"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.costPlans.detail.stat.material' | translate"
+          [value]="p?.materialEstimate ?? 0 | coreMoney"
+          icon="product"
+          iconTone="brand"
+        />
+      </core-card>
+    </core-grid>
+
+    @if (p) {
+      <core-tabs
+        [label]="'nongNghiep.costPlans.detail.tabs.label' | translate"
+        [value]="activeTab()"
+        (valueChange)="setTab($event)"
+      >
+        <core-tab value="info" [label]="'nongNghiep.costPlans.detail.tabs.info' | translate">
+          @if (activeTab() === 'info') {
+            <core-card>
+              <dl coreDescriptions columns="auto">
+                <div coreDescription [label]="'nongNghiep.costPlans.detail.field.name' | translate">
+                  {{ p.name }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.costPlans.detail.field.group' | translate"
+                >
+                  {{ p.productionGroupName }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.costPlans.detail.field.season' | translate"
+                >
+                  @if (canOpenSeason()) {
+                    <a class="cost-plan-detail__link" [routerLink]="[seasonsRoute, p.seasonId]">{{
+                      p.seasonName
+                    }}</a>
+                  } @else {
+                    {{ p.seasonName }}
+                  }
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.costPlans.detail.field.startDate' | translate"
+                >
+                  {{ date(p.startDate) }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.costPlans.detail.field.expectedEnd' | translate"
+                >
+                  {{ date(p.expectedEndDate) }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.costPlans.detail.field.householdCount' | translate"
+                >
+                  {{ p.householdCount | coreNumber }}
+                </div>
+                <div
+                  coreDescription
+                  [label]="'nongNghiep.costPlans.detail.field.plotCount' | translate"
+                >
+                  {{ p.plotCount | coreNumber }}
+                </div>
+                <div coreDescription [label]="'nongNghiep.costPlans.detail.field.area' | translate">
+                  {{ p.areaHa | coreNumber: { maximumFractionDigits: 4 } }}
+                  {{ 'nongNghiep.chung.donVi.ha' | translate }}
+                </div>
+              </dl>
+            </core-card>
+          }
+        </core-tab>
+        <core-tab value="items" [label]="'nongNghiep.costPlans.detail.tabs.items' | translate">
+          @if (activeTab() === 'items') {
+            <app-cost-plan-items [planId]="p.id" />
+          }
+        </core-tab>
+      </core-tabs>
+    }
+  </div>
+}

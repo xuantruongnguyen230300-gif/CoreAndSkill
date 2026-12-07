@@ -1,0 +1,83 @@
+<core-dialog
+  [open]="notice() !== null"
+  size="md"
+  [title]="'nongNghiep.systemNotices.form.titleView' | translate"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (notice(); as n) {
+    <dl coreDescriptions [columns]="2">
+      <div coreDescription [label]="'nongNghiep.systemNotices.form.field.code' | translate">
+        {{ n.code }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.systemNotices.form.field.title' | translate">
+        {{ n.title }}
+      </div>
+      <div
+        coreDescription
+        full
+        multiline
+        [label]="'nongNghiep.systemNotices.form.field.content' | translate"
+      >
+        {{ n.content }}
+      </div>
+      <div
+        coreDescription
+        full
+        [label]="'nongNghiep.systemNotices.form.field.recipientType' | translate"
+      >
+        {{ 'nongNghiep.systemNotices.recipient.' + n.recipientType | translate }}
+      </div>
+      @if (n.recipientType !== 'all') {
+        <div
+          coreDescription
+          full
+          [label]="'nongNghiep.systemNotices.view.recipientList' | translate"
+        >
+          {{ recipientNames() | coreText }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.systemNotices.col.status' | translate">
+        <core-tag [tone]="tags[n.status].tone">{{ tags[n.status].labelKey | translate }}</core-tag>
+      </div>
+      <div coreDescription [label]="'nongNghiep.systemNotices.view.sentAt' | translate">
+        @if (n.sentAt) {
+          {{ n.sentAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        } @else {
+          {{ '' | coreText }}
+        }
+      </div>
+      <div coreDescription [label]="'nongNghiep.chung.trangThai.active' | translate">
+        {{ (n.active ? 'chung.co' : 'chung.khong') | translate }}
+      </div>
+    </dl>
+    <section class="notice-detail__system">
+      <h3>{{ 'nongNghiep.chung.heThong.tieuDe' | translate }}</h3>
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ n.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ n.createdBy | coreText }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+          {{ n.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+          {{ n.updatedBy | coreText }}
+        </div>
+      </dl>
+    </section>
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+    @if (canEdit()) {
+      <button coreButton variant="primary" type="button" (click)="editRequested.emit()">
+        {{ 'nongNghiep.chung.hanhDong.suaTuChiTiet' | translate }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

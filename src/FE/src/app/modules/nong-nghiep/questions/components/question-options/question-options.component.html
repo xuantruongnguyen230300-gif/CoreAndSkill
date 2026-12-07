@@ -1,0 +1,103 @@
+@let s = store();
+<div class="question-options">
+  <core-checkbox
+    [formControl]="s.form.controls.hasCorrectAnswer"
+    [readonly]="s.locked()"
+    [label]="'nongNghiep.questions.form.hasCorrect' | translate"
+    [hint]="'nongNghiep.questions.form.hasCorrectHint' | translate"
+  />
+
+  <fieldset class="question-options__group">
+    <legend class="question-options__legend">
+      {{ 'nongNghiep.questions.form.options' | translate }}
+    </legend>
+
+    @if (s.options.length === 0) {
+      <p class="question-options__empty">
+        {{ 'nongNghiep.questions.form.optionsEmpty' | translate }}
+      </p>
+    }
+
+    <core-radio-group
+      hideLabel
+      [label]="'nongNghiep.questions.form.optionCorrect' | translate"
+      [value]="correctIndex()"
+      [readonly]="s.locked()"
+      (valueChange)="s.setCorrect($event ?? 0, true)"
+    >
+      <div [formGroup]="s.form">
+        <ul class="question-options__list" formArrayName="options">
+          @for (row of s.options.controls; track row; let i = $index) {
+            <li
+              role="group"
+              class="question-options__row"
+              [formGroupName]="i"
+              [attr.aria-label]="'nongNghiep.questions.form.option' | translate: { n: i + 1 }"
+            >
+              <core-form-field
+                class="question-options__text"
+                [label]="'nongNghiep.questions.form.option' | translate: { n: i + 1 }"
+                [readonly]="s.locked()"
+                [error]="s.rowErrors()[i]"
+              >
+                <input
+                  coreInput
+                  autocomplete="off"
+                  formControlName="text"
+                  [attr.data-option]="i"
+                  [attr.maxlength]="s.max.option"
+                />
+              </core-form-field>
+              @if (s.correctOn()) {
+                @if (s.kind() === 'single') {
+                  <core-radio
+                    [value]="i"
+                    [label]="'nongNghiep.questions.form.optionCorrect' | translate"
+                  />
+                } @else {
+                  <core-checkbox
+                    formControlName="isCorrect"
+                    [readonly]="s.locked()"
+                    [label]="'nongNghiep.questions.form.optionCorrect' | translate"
+                  />
+                }
+              }
+              @if (!s.locked()) {
+                <button
+                  coreIconButton
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  [attr.aria-label]="
+                    'nongNghiep.questions.form.removeOption' | translate: { n: i + 1 }
+                  "
+                  [coreTooltip]="'nongNghiep.questions.form.removeOption' | translate: { n: i + 1 }"
+                  (click)="s.removeOption(i)"
+                >
+                  <core-icon name="delete" />
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </core-radio-group>
+
+    @if (s.errors().options; as message) {
+      <p class="question-options__error" role="alert"><core-icon name="error" />{{ message }}</p>
+    }
+
+    @if (!s.locked()) {
+      <div class="question-options__add">
+        <button coreButton type="button" [disabled]="full()" (click)="s.addOption()">
+          <core-icon name="add" />{{ 'nongNghiep.questions.form.addOption' | translate }}
+        </button>
+        @if (full()) {
+          <span class="question-options__limit">{{
+            'nongNghiep.questions.form.optionsFull' | translate
+          }}</span>
+        }
+      </div>
+    }
+  </fieldset>
+</div>

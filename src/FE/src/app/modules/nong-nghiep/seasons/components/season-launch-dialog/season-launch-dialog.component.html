@@ -1,0 +1,86 @@
+@let s = store();
+<core-dialog
+  [open]="s.open()"
+  size="md"
+  [title]="title()"
+  [loading]="s.busy()"
+  [loadingBlocksClose]="s.busy()"
+  initialFocus="first-tabbable"
+  (closed)="s.close()"
+>
+  @switch (s.phase()) {
+    @case ('blocked') {
+      <ul class="season-launch__list">
+        @for (b of s.blockers(); track $index) {
+          <li>{{ blockerText(b) }}</li>
+        }
+      </ul>
+    }
+    @case ('previewFailed') {
+      <core-alert tone="danger">
+        {{ 'nongNghiep.seasons.launch.previewFailed' | translate }}
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="s.retryPreview()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    }
+    @default {
+      <div [attr.aria-busy]="s.phase() === 'loading' || null">
+        <p class="season-launch__intro">{{ 'nongNghiep.seasons.launch.intro' | translate }}</p>
+        @if (s.phase() === 'loading') {
+          <!-- Giữ chỗ đúng cỡ bốn dòng để hộp không đổi cỡ khi số về. -->
+          <core-skeleton [lines]="4" />
+        } @else {
+          <ul class="season-launch__list">
+            @for (step of steps(); track $index) {
+              <li>{{ step }}</li>
+            }
+          </ul>
+          @let missing = s.preview()?.missingPriceItemCount ?? 0;
+          @if (missing > 0) {
+            <core-alert tone="warning">{{
+              'nongNghiep.seasons.launch.missingPrice' | translate: { count: missing }
+            }}</core-alert>
+          }
+          <p class="season-launch__after">
+            {{ 'nongNghiep.seasons.launch.afterNotice' | translate }}
+          </p>
+        }
+        <div coreLiveRegion="assertive">
+          @if (s.error(); as message) {
+            <core-alert tone="danger">{{ message }}</core-alert>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    @if (s.phase() === 'blocked') {
+      <button coreButton variant="primary" type="button" (click)="s.close()">
+        {{ 'nongNghiep.chung.daHieu' | translate }}
+      </button>
+    } @else {
+      <button coreButton type="button" [disabled]="s.busy()" (click)="s.close()">
+        {{ 'chung.huy' | translate }}
+      </button>
+      <button
+        coreButton
+        variant="primary"
+        type="button"
+        [loading]="s.busy()"
+        [disabled]="!s.canConfirm()"
+        (click)="s.confirm()"
+      >
+        <core-icon name="media-play" />{{ 'nongNghiep.seasons.launch.confirmAction' | translate }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

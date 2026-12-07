@@ -1,0 +1,64 @@
+@let f = home();
+@if (nothingToShow()) {
+  <app-trang-chu />
+} @else if (store.view() === 'error') {
+  <!-- Không biết hộ nào thì không vẽ số liệu của hộ: lỗi thay cả trang (Screens/79, Trạng thái). -->
+  <core-page-header [title]="'nongNghiep.trangChu.title' | translate" />
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.trangChu.error.block' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="store.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <!-- Hộ Ngừng hoạt động: dải cảnh báo đứng trên PageHeader (NH-AC-05.10, TC-AC-03.6). -->
+  @if (f !== null && !f.household.isActive) {
+    <core-alert tone="warning">{{
+      'nongNghiep.households.mine.inactiveNotice' | translate
+    }}</core-alert>
+  }
+  <core-page-header
+    [title]="'nongNghiep.trangChu.title' | translate"
+    [description]="description()"
+  />
+
+  <div class="home">
+    @if (f === null) {
+      <!-- Chưa biết quyền và hộ: một khung chờ chung rồi mới vẽ (Screens/79, Trạng thái). -->
+      <core-card state="loading" />
+    } @else {
+      @if (stats().length > 0) {
+        <app-home-stat-cards [items]="stats()" [span]="spanStat" />
+      }
+      @if (todo(); as tasks) {
+        <app-home-todo-block [tasks]="tasks" />
+      }
+      @if (canProfile() || canDiary()) {
+        <core-card>
+          <core-inline gap="md" [wrap]="true">
+            @if (canProfile()) {
+              <a coreButton variant="ghost" [routerLink]="[profileRoute, f.household.id]">
+                <core-icon name="business-card" />{{
+                  'nongNghiep.trangChu.farmer.shortcut.profile' | translate
+                }}
+              </a>
+            }
+            @if (canDiary()) {
+              <a coreButton variant="ghost" [routerLink]="[diaryRoute]">
+                <core-icon name="notes" />{{
+                  'nongNghiep.trangChu.farmer.shortcut.diary' | translate
+                }}
+              </a>
+            }
+          </core-inline>
+        </core-card>
+      }
+      @if (assessments(); as items) {
+        <app-home-assess-block [assessments]="items" />
+      }
+    }
+  </div>
+}

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -32,11 +33,22 @@ export type CoreButtonType = 'button' | 'submit' | 'reset';
 @Component({
   selector: 'button[coreButton], a[coreButton], button[coreIconButton], a[coreIconButton]',
   exportAs: 'coreButton',
+  // Nút chỉ-icon KHÔNG bọc nội dung: nó chỉ có icon, ẩn lúc `loading` bằng CSS (`> :not(.core-button__spinner)`), nên một
+  // `<span>` bọc mỗi nút là phần tử thừa — nhân với số hàng của lưới (ADR-0146 quyết định 2). Nút có chữ vẫn bọc để ẩn
+  // chữ trần bằng `opacity` mà còn trong cây truy cập. Chỉ MỘT `<ng-content />` (Angular chiếu nội dung vào `<ng-content />`
+  // CUỐI CÙNG theo thứ tự mẫu, bỏ các cái trước), đặt trong `<ng-template>` rồi dựng ở nhánh của `iconOnly` — cố định từ
+  // lúc dựng, nên không có lúc nào nội dung phải đổi nhánh.
+  imports: [NgTemplateOutlet],
   template: `
+    <ng-template #noiDung><ng-content /></ng-template>
     @if (loading()) {
       <span class="core-button__spinner" aria-hidden="true" data-core-loop></span>
     }
-    <span class="core-button__content"><ng-content /></span>
+    @if (iconOnly) {
+      <ng-container [ngTemplateOutlet]="noiDung" />
+    } @else {
+      <span class="core-button__content"><ng-container [ngTemplateOutlet]="noiDung" /></span>
+    }
   `,
   styleUrl: './button.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

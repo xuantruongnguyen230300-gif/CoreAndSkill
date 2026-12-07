@@ -182,6 +182,34 @@ public class CsvTabularSourceTests
         (await ReadAllAsync(source)).Select(r => r.Number).ShouldBe([3, 6]);
     }
 
+    // Người dùng chốt 2026-11-23: dòng mà MỌI ô đều trống — chỉ có dấu phân tách, hay khoảng trắng — là "dòng trống hoàn toàn" (contracts/exports.md §2
+    // luật 6): bị bỏ qua như dòng rỗng thật, vẫn được đếm số dòng của tệp gốc, không thành dòng dữ liệu.
+    [Theory]
+    [InlineData("a,b,c\n,,\n1,2,3\n")]
+    [InlineData("a,b,c\n1,2,3\n,,,,,\n")]
+    [InlineData("a,b,c\n  , ,\t\n1,2,3\n")]
+    [InlineData("a,b,c\n\"\",,\n1,2,3\n")]
+    public async Task Read_ARowWhereEveryCellIsEmpty_IsABlankLine_AndIsSkipped(string text)
+    {
+        await using var source = await OpenAsync(text);
+
+        var rows = await ReadAllAsync(source);
+
+        rows.Count.ShouldBe(1);
+        rows[0].Values["a"].ShouldBe("1");
+    }
+
+    [Fact]
+    public async Task Read_ARowWithOneNonEmptyCell_IsNotBlank()
+    {
+        await using var source = await OpenAsync("a,b,c\n,x,\n");
+
+        var rows = await ReadAllAsync(source);
+
+        rows.Single().Values["a"].ShouldBeNull();
+        rows.Single().Values["b"].ShouldBe("x");
+    }
+
     [Theory]
     [InlineData("a\r\n1\r\n2\r\n")]
     [InlineData("a\n1\n2\n")]

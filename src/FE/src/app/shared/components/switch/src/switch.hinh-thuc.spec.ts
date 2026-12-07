@@ -3,9 +3,8 @@
 // (`text-label`), nhãn cùng hàng là chữ thân. Đo trên Chromium thật.
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CoreSwitch } from './switch';
 
 @Component({
@@ -66,16 +65,13 @@ describe('CoreSwitch — hình thức', () => {
     );
   });
 
-  it('chỉ đọc vẫn nhận focus và có vòng focus (bóng --core-focus-ring-color trên rãnh)', async () => {
-    const { el, rang } = dung();
-    await userEvent.keyboard('{Tab}');
-    const nut = el.querySelector<HTMLElement>('#doc button')!;
+  it('chỉ đọc vẫn nhận focus (nút không bị vô hiệu, không bỏ khỏi thứ tự Tab); vòng focus-visible đo ở e2e/trung-bay/chi-bao-focus.spec.ts', () => {
+    const { el } = dung();
+    const nut = el.querySelector<HTMLButtonElement>('#doc button')!;
+    expect(nut.disabled).toBe(false);
+    expect(nut.tabIndex).toBeGreaterThanOrEqual(0);
+    nut.focus();
     expect(document.activeElement).toBe(nut);
-    expect(nut.matches(':focus-visible')).toBe(true);
-    expect(getComputedStyle(rang('doc')).boxShadow).toContain(
-      giaTriToken('color', '--core-focus-ring-color'),
-    );
-    expect(getComputedStyle(rang('doc')).borderTopStyle).toBe('dashed');
   });
 
   it('nhãn trên: --core-color-text-label; nhãn cùng hàng: --core-color-text-default', () => {

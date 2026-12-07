@@ -1,0 +1,47 @@
+<fieldset #root class="repeat-rows" role="group">
+  <legend class="repeat-rows__legend">{{ legend() }}</legend>
+  @if (controls().length === 0) {
+    <p class="repeat-rows__empty">{{ 'nongNghiep.chung.dongLap.trong' | translate }}</p>
+  } @else {
+    <ul class="repeat-rows__list">
+      @for (row of controls(); track row; let i = $index) {
+        <li
+          class="repeat-rows__row"
+          role="group"
+          data-role="row"
+          [attr.aria-label]="
+            'nongNghiep.chung.dongLap.nhanDong' | translate: { ten: name(), n: i + 1 }
+          "
+        >
+          <div class="repeat-rows__fields">
+            <ng-container
+              *ngTemplateOutlet="rowTemplate(); context: { $implicit: row, index: i }"
+            />
+          </div>
+          @if (!readonlyRows()) {
+          <button
+            coreIconButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            data-role="remove-row"
+            [attr.aria-label]="'nongNghiep.chung.dongLap.xoaDong' | translate: { n: i + 1 }"
+            [coreTooltip]="'nongNghiep.chung.dongLap.xoaDong' | translate: { n: i + 1 }"
+            (click)="remove(i)"
+          >
+            <core-icon name="delete" />
+          </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+  @if (!readonlyRows()) {
+    <button coreButton type="button" data-role="add-row" (click)="add()">
+      <core-icon name="add" />
+      {{ addLabel() ?? ('nongNghiep.chung.dongLap.them' | translate) }}
+    </button>
+  }
+  <!-- Đọc lên khi xoá dòng (K5). Vùng luôn có mặt, rỗng thì không đọc gì. -->
+  <span class="core-visually-hidden" role="status" aria-live="polite">{{ announcement() }}</span>
+</fieldset>

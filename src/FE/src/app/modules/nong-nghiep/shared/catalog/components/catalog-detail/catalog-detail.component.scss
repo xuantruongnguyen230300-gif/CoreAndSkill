@@ -1,0 +1,20 @@
+// Phần tử chủ không vẽ gì: hộp thoại nằm ở lớp nổi của CDK (AppShell.md *Kích thước*, đoạn *Đệm dọc*).
+:host {
+  display: contents;
+}
+
+// Nhóm trường, nhóm Thông tin hệ thống và bảng con xếp dọc; khe giữa hai nhóm `--core-space-gap-lg` (K8). Tiêu đề nhóm dùng
+// vai heading-sm của DESIGN.md.
+.catalog-detail__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+  margin-block-start: var(--core-space-gap-lg);
+}
+
+.catalog-detail__group-title {
+  margin: 0;
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  color: var(--core-color-text-strong);
+}

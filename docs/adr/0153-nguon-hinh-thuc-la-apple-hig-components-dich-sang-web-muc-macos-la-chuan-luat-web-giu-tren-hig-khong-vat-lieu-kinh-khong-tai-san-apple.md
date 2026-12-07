@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0153 — Nguồn hình thức của FE là Apple Human Interface Guidelines, phần Components, dịch sang web: HIG cấp nguyên tắc chứ không cấp giá trị; phần chung và mục macOS của mỗi trang là chuẩn, mục iOS, iPadOS, visionOS, watchOS, tvOS không là chuẩn; mỗi quy tắc dịch ghi trang HIG nguồn hoặc ghi *suy diễn*; danh sách luật web giữ trên HIG; không vật liệu kính; không tài sản Apple; dòng *Mốc nguồn* trỏ trang HIG kèm ngày đọc; bảng ngoại lệ giữ bốn mã
 
-> **Trạng thái:** Đã chấp nhận (2026-11-16)
+> **Trạng thái:** Đã chấp nhận (2026-11-16) · Tạm hoãn một phần bởi [ADR-0171](0171-nhanh-du-an-backdrop-filter-chi-o-core-card-tru-the-so-lieu-nen-dac-du-phong-do-cuon-tren-gpu-theo-adr-0146-va-thu-tay-khong-dat-thi-lui-cong-f79-chi-mien-card.md) (2026-11-23)
 
 ## Bối cảnh
 

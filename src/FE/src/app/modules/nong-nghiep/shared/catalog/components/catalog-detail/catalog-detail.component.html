@@ -1,0 +1,99 @@
+<core-dialog
+  [open]="record() !== null"
+  size="lg"
+  [title]="title()"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (record(); as r) {
+    @if (view(); as v) {
+      <dl coreDescriptions [columns]="2">
+        @for (item of v.items; track item.label) {
+          <div coreDescription [label]="item.label" [full]="item.full" [multiline]="item.multiline">
+            @if (item.tag; as tag) {
+              <core-tag [tone]="tag.tone">{{ tag.label }}</core-tag>
+            } @else {
+              {{ item.text }}
+            }
+          </div>
+        }
+        @if (showSource()) {
+          <div coreDescription [label]="'nongNghiep.chung.nguon.nhan' | translate">
+            <core-tag [tone]="sourceTone[r.source]">{{
+              sourceLabel[r.source] | translate
+            }}</core-tag>
+          </div>
+        }
+        <div coreDescription [label]="'nongNghiep.chung.trangThai.nhan' | translate">
+          <core-tag [tone]="statusTone[r.status]">{{ statusLabel[r.status] | translate }}</core-tag>
+        </div>
+      </dl>
+
+      <section class="catalog-detail__group">
+        <h3 class="catalog-detail__group-title">
+          {{ 'nongNghiep.chung.heThong.tieuDe' | translate }}
+        </h3>
+        <dl coreDescriptions [columns]="2">
+          <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+            {{ r.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+            {{ r.createdBy | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+            {{ r.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+            {{ r.updatedBy | coreText }}
+          </div>
+        </dl>
+      </section>
+
+      @for (table of v.tables; track table.title) {
+        <section class="catalog-detail__group">
+          <h3 class="catalog-detail__group-title">{{ table.title }}</h3>
+          <table coreTable>
+            <caption class="core-visually-hidden">
+              {{
+                table.caption
+              }}
+            </caption>
+            <thead>
+              <tr>
+                @for (header of table.headers; track $index) {
+                  <th scope="col">{{ header }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.rows; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td>{{ cell }}</td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="table.headers.length">
+                    {{ 'nongNghiep.chung.khongCoDuLieu' | translate }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    }
+  }
+
+  <ng-container ngProjectAs="[coreDialogFooter]">
+    <button coreButton type="button" (click)="closed.emit()">
+      {{ 'chung.dong' | translate }}
+    </button>
+    @if (canEdit()) {
+      <button coreButton variant="primary" type="button" (click)="editRequested.emit()">
+        {{ 'nongNghiep.chung.hanhDong.suaTuChiTiet' | translate }}
+      </button>
+    }
+  </ng-container>
+</core-dialog>

@@ -1,0 +1,64 @@
+@let s = store();
+<core-grid gap="lg" [formGroup]="s.form">
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.seasons.form.field.startDate' | translate"
+    [error]="s.errors().startDate"
+  >
+    <core-date-picker [id]="ids.startDate" formControlName="startDate" />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.seasons.form.field.expectedEnd' | translate"
+    [error]="s.errors().expectedEndDate"
+  >
+    <core-date-picker
+      [id]="ids.expectedEndDate"
+      [min]="s.dateLimits().start"
+      formControlName="expectedEndDate"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.seasons.form.field.harvestRange' | translate"
+    [error]="s.errors().harvest"
+  >
+    <core-date-range-picker
+      [id]="ids.harvest"
+      [min]="s.dateLimits().start"
+      [max]="s.dateLimits().end"
+      [value]="s.harvestRange()"
+      (valueChange)="s.setHarvest($event)"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.seasons.form.field.launchDeadline' | translate"
+    [error]="s.errors().lastLaunchDate"
+  >
+    <core-date-picker
+      [id]="ids.lastLaunchDate"
+      [min]="s.dateLimits().start"
+      [max]="s.dateLimits().end"
+      formControlName="lastLaunchDate"
+    />
+  </core-form-field>
+  <core-form-field
+    coreSpan="full"
+    counter
+    [label]="'nongNghiep.seasons.form.field.note' | translate"
+    [error]="s.errors().note"
+  >
+    <textarea
+      coreInput
+      id="season-form-note"
+      rows="3"
+      [attr.maxlength]="max.note"
+      formControlName="note"
+    ></textarea>
+  </core-form-field>
+</core-grid>

@@ -2,11 +2,13 @@
 
   <PropertyGroup>
     <RootNamespace>CoreAndSkill.Api</RootNamespace>
-    <UserSecretsId>4cc79a6c-431b-4773-98f1-045330051cea</UserSecretsId>
+    <UserSecretsId>b7e2d4f1-6a3c-4e58-9d0b-2f8a1c5e7d93</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Core\CoreAndSkill.Core.Web\CoreAndSkill.Core.Web.csproj" />
+    <ProjectReference Include="..\Modules\TrungTam\CoreAndSkill.Modules.TrungTam.Endpoints\CoreAndSkill.Modules.TrungTam.Endpoints.csproj" />
+    <ProjectReference Include="..\Modules\NongNghiep\CoreAndSkill.Modules.NongNghiep.Endpoints\CoreAndSkill.Modules.NongNghiep.Endpoints.csproj" />
   </ItemGroup>
 
   <ItemGroup>

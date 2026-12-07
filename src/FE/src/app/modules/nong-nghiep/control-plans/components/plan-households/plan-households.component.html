@@ -1,0 +1,108 @@
+@let s = store();
+<div class="plan-households">
+  <div class="plan-households__bar">
+    <span class="plan-households__count" role="status">{{
+      'nongNghiep.controlPlans.form.householdCount' | translate: { count: total() }
+    }}</span>
+    @if (s.fullEdit()) {
+      <button coreButton type="button" (click)="pick.emit()">
+        <core-icon name="add" />{{ 'nongNghiep.controlPlans.form.addHouseholds' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (total() === 0) {
+    <p class="plan-households__empty">
+      {{ 'nongNghiep.controlPlans.form.householdsEmpty' | translate }}
+    </p>
+  } @else {
+    <core-table-scroll [label]="'nongNghiep.controlPlans.form.section.households' | translate">
+      <table coreTable stickyHeader>
+        <caption class="core-visually-hidden">
+          {{
+            'nongNghiep.controlPlans.form.section.households' | translate
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'nongNghiep.controlPlans.form.col.code' | translate }}</th>
+            <th scope="col">{{ 'nongNghiep.controlPlans.form.col.household' | translate }}</th>
+            <th scope="col">{{ 'nongNghiep.controlPlans.form.col.group' | translate }}</th>
+            <th scope="col">{{ 'nongNghiep.controlPlans.form.col.phone' | translate }}</th>
+            <th scope="col">{{ 'nongNghiep.controlPlans.form.col.address' | translate }}</th>
+            <th scope="col">{{ 'nongNghiep.controlPlans.form.col.plannedDate' | translate }}</th>
+            @if (s.fullEdit()) {
+              <th scope="col">
+                <span class="core-visually-hidden">{{
+                  'nongNghiep.controlPlans.form.col.actions' | translate
+                }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of rows(); track h.householdId) {
+            <tr>
+              <th scope="row">{{ h.code }}</th>
+              <td>{{ h.name }}</td>
+              <td>{{ h.groupName | coreText }}</td>
+              <td>{{ h.phone | coreText }}</td>
+              <td class="plan-households__address" [attr.title]="h.address">
+                {{ h.address | coreText }}
+              </td>
+              <td>
+                @if (s.fullEdit()) {
+                  <core-date-picker
+                    [value]="h.plannedDate"
+                    [min]="min()"
+                    [max]="max()"
+                    [attr.aria-label]="
+                      'nongNghiep.controlPlans.form.setDate' | translate: { name: h.name }
+                    "
+                    (valueChange)="s.setPlannedDate(h.householdId, $event)"
+                  />
+                  @if (s.outOfRange().has(h.householdId)) {
+                    <p class="plan-households__error" role="alert">
+                      <core-icon name="error" />{{
+                        'nongNghiep.controlPlans.error.dateOutOfRange' | translate
+                      }}
+                    </p>
+                  }
+                } @else {
+                  {{ h.plannedDate | coreText }}
+                }
+              </td>
+              @if (s.fullEdit()) {
+                <td>
+                  <button
+                    coreIconButton
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    [attr.aria-label]="
+                      'nongNghiep.controlPlans.form.removeHousehold' | translate: { name: h.name }
+                    "
+                    [coreTooltip]="
+                      'nongNghiep.controlPlans.form.removeHousehold' | translate: { name: h.name }
+                    "
+                    (click)="s.removeHousehold(h.householdId)"
+                  >
+                    <core-icon name="delete" />
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </core-table-scroll>
+    @if (paged()) {
+      <core-pagination
+        [totalCount]="total()"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        (pageStateChange)="onPaging($event)"
+      />
+    }
+  }
+</div>

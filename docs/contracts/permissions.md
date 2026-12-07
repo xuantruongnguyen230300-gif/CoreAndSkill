@@ -51,7 +51,7 @@ Nhãn cột chuẩn là khoá dịch **chung** ở tầng Core của FE, không 
 **Quyền dùng trong file này:** `core.role.read` (đọc) và `core.role.grant` (Phân quyền). Danh mục đầy đủ:
 [`../database/schema-core.md`](../database/schema-core.md) §5.2 — card không chép lại.
 
-**Module khai màn và thao tác** bằng `IPermissionCatalogSource`; dòng vào `core.permission` qua migration của chính module. Bảng quyền dựng từ dòng danh mục trong database, nên màn của module tự hiện. Module ví dụ `sample-catalog` vào bằng một script SQL ở vùng dự án ([ADR-0159](../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 7).
+**Module khai màn và thao tác** bằng `IPermissionCatalogSource`; dòng vào `core.permission` qua migration của chính module. Bảng quyền dựng từ dòng danh mục trong database, nên màn của module tự hiện. Migration đó tới database bằng script SQL ở vùng dự án, `database/scripts/modules/<x>/` ([`../database/script-runbook.md`](../database/script-runbook.md) §1.1 hàng 3).
 
 ---
 

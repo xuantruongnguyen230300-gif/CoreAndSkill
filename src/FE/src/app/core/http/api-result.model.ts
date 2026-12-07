@@ -60,6 +60,14 @@ export function docEnvelopeLoi(err: HttpErrorResponse): ApiFailure | null {
  */
 export const MAN_TU_HIEN_LOI = new HttpContextToken<boolean>(() => false);
 
+/**
+ * Request hỏi NỀN theo chu kỳ (số thông báo chưa đọc — Design/Screens/78, mục *Lỗi hỏi số*): lỗi của nó KHÔNG hiện gì cả,
+ * kể cả lớp lỗi xuyên suốt (5xx, mất kết nối) mà `MAN_TU_HIEN_LOI` không tắt được — người dùng không làm gì mà nhận một
+ * hộp lỗi mỗi 60 giây thì vô nghĩa. Lỗi vẫn tới người gọi; 401 (hết phiên) vẫn đi đường chung. Interceptor CHỈ nhận cờ
+ * trên phương thức đọc an toàn (`GET`, `HEAD`, `OPTIONS`, `TRACE`) — lệnh ghi mang cờ vẫn hiện lỗi như không có cờ.
+ */
+export const NEN_IM_LANG = new HttpContextToken<boolean>(() => false);
+
 /** Cờ cho request mà 401 là câu trả lời BÌNH THƯỜNG, không phải hết phiên — dùng ở `me` lúc khởi động và `logout`. */
 export const BO_QUA_HET_PHIEN = new HttpContextToken<boolean>(() => false);
 

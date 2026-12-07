@@ -70,28 +70,7 @@ public static class CoreInfrastructureServiceCollectionExtensions
         services.AddScoped<CrossTenantActorScope>(); // luật M14 — cùng phạm vi với hai đường ghi nhật ký và TenantProvisioningService
         services.AddScoped<OutboxInterceptor>();
 
-        services.AddDbContext<CoreDbContext>((sp, options) =>
-        {
-            // docs/quy-uoc/be-performance.md §7.2. Có chiến lược thử lại thì transaction chỉ được mở trong
-            // IUnitOfWork.ExecuteInTransactionAsync (bọc bằng CreateExecutionStrategy) — mở ở chỗ khác là ném lúc chạy.
-            // Strategy riêng của Core, KHÔNG EnableRetryOnFailure trần: hết thời hạn chờ không được thử lại (luật E11).
-            options.UseNpgsql(sp.GetRequiredService<DbConnection>(), npgsql =>
-            {
-                npgsql.ExecutionStrategy(dependencies => new CoreExecutionStrategy(
-                    dependencies, CoreExecutionStrategy.CoreMaxRetryCount, CoreExecutionStrategy.CoreMaxRetryDelay));
-                npgsql.CommandTimeout(30);
-                npgsql.MigrationsHistoryTable("__ef_migrations_history", CoreSchema.Name);
-            });
-            options.UseSnakeCaseNamingConvention();
-            // THỨ TỰ LÀ LUẬT: AuditLogInterceptor PHẢI đứng SAU TenantAssignmentInterceptor — đọc TenantId đã
-            // được gán đúng của entity, không đọc ambient (xem comment trong AuditLogInterceptor.cs). Cuối
-            // cùng là OutboxInterceptor: TenantId của dòng outbox lấy từ entity đã được gán đơn vị đúng.
-            options.AddInterceptors(
-                sp.GetRequiredService<AuditInterceptor>(),
-                sp.GetRequiredService<TenantAssignmentInterceptor>(),
-                sp.GetRequiredService<AuditLogInterceptor>(),
-                sp.GetRequiredService<OutboxInterceptor>());
-        });
+        services.AddDbContext<CoreDbContext>((sp, options) => ConfigureSharedDbContextOptions(sp, options, CoreSchema.Name));
 
         services.AddScoped<DbContext>(sp => sp.GetRequiredService<CoreDbContext>());
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -101,6 +80,51 @@ public static class CoreInfrastructureServiceCollectionExtensions
             .PersistKeysToDbContext<CoreDbContext>();
 
         return services;
+    }
+
+    // DbContext của module — ADR-0166. Đăng ký đủ sáu thứ cấu hình của be-performance.md §7.2 qua CÙNG hàm dựng tuỳ chọn
+    // với CoreDbContext, rồi đăng ký lại dưới kiểu DbContext cho IUnitOfWork (luật B8). Module gọi hàm này, KHÔNG tự
+    // AddDbContext (luật B22). Không tham số tuỳ biến: cần cấu hình khác là sửa Core. Gọi được trước hoặc sau AddCore —
+    // kết nối và interceptor được resolve lúc chạy, không lúc đăng ký. Module chưa có đường vào outbox (xem OutboxInterceptor).
+    public static IServiceCollection AddModuleDbContext<TContext>(this IServiceCollection services, string schema)
+        where TContext : DbContext
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(schema);
+
+        // Schema `core` là của Core: lịch sử migration của module vào `core.__ef_migrations_history` làm migration hai bên lẫn nhau
+        // (luật E6) và SchemaVerifier chỉ cảnh báo. So theo thứ tự ký tự — PostgreSQL phân biệt hoa thường khi tên được đặt trong ngoặc kép.
+        if (string.Equals(schema, CoreSchema.Name, StringComparison.Ordinal))
+            throw new ArgumentException("Schema `core` là của Core, DbContext của module phải dùng schema riêng (ADR-0166).", nameof(schema));
+
+        services.AddDbContext<TContext>((sp, options) => ConfigureSharedDbContextOptions(sp, options, schema));
+        services.AddScoped<DbContext>(sp => sp.GetRequiredService<TContext>());
+
+        return services;
+    }
+
+    // Nơi DUY NHẤT giữ sáu thứ cấu hình của be-performance.md §7.2 — CoreDbContext và DbContext của mọi module cùng đi qua.
+    private static void ConfigureSharedDbContextOptions(IServiceProvider sp, DbContextOptionsBuilder options, string schema)
+    {
+        // Có chiến lược thử lại thì transaction chỉ được mở trong IUnitOfWork.ExecuteInTransactionAsync (bọc bằng
+        // CreateExecutionStrategy) — mở ở chỗ khác là ném lúc chạy. Strategy riêng của Core, KHÔNG EnableRetryOnFailure
+        // trần: hết thời hạn chờ không được thử lại (luật E11).
+        options.UseNpgsql(sp.GetRequiredService<DbConnection>(), npgsql =>
+        {
+            npgsql.ExecutionStrategy(dependencies => new CoreExecutionStrategy(
+                dependencies, CoreExecutionStrategy.CoreMaxRetryCount, CoreExecutionStrategy.CoreMaxRetryDelay));
+            npgsql.CommandTimeout(30);
+            npgsql.MigrationsHistoryTable("__ef_migrations_history", schema);
+        });
+        options.UseSnakeCaseNamingConvention();
+        // THỨ TỰ LÀ LUẬT: AuditLogInterceptor PHẢI đứng SAU TenantAssignmentInterceptor — đọc TenantId đã
+        // được gán đúng của entity, không đọc ambient (xem comment trong AuditLogInterceptor.cs). Cuối
+        // cùng là OutboxInterceptor: TenantId của dòng outbox lấy từ entity đã được gán đơn vị đúng.
+        options.AddInterceptors(
+            sp.GetRequiredService<AuditInterceptor>(),
+            sp.GetRequiredService<TenantAssignmentInterceptor>(),
+            sp.GetRequiredService<AuditLogInterceptor>(),
+            sp.GetRequiredService<OutboxInterceptor>());
     }
 
     // Identity lõi — AddIdentityCore (KHÔNG AddIdentity), store, UserManager/RoleManager, chính

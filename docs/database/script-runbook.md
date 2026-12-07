@@ -16,7 +16,7 @@ verified: chua-doi-chieu
 | Mục | Có thật hôm nay | Sẽ thành |
 | --- | --- | --- |
 | §1–§2 | `database/scripts/core/` đã có **nhiều hơn một** script, mọi tên đúng khuôn `NNNN__owner__mo-ta` (đối chiếu 2026-09-19). Danh sách không chép vào đây — nó đếm được bằng `ls database/scripts/core/` ([`../../.claude/CLAUDE.md`](../../.claude/CLAUDE.md) §6) | Script mới theo cùng khuôn mỗi lần Core đổi model; số thứ tự tăng, không sửa script đã chạy (§2) |
-| §3.1 | Khối ghi `core.schema_script_history` có thật, cuối transaction — bảng tạo ở `../../database/scripts/core/0001__core__initial.sql:15-29`, khối ghi lịch sử là khối cuối cùng của file đó, ngay trước `COMMIT;`. Khối tự chặn ở đầu script mới có từ Core `0008` (đối chiếu 2026-10-06) — tệp nào mang: `grep -rl 'DO \$guard\$' database/scripts`; PASS khi mọi script Core từ `0008` và mọi script module có mặt. Bản đóng vai chủ schema `core` khớp nguyên văn khối mẫu ở `0008`, `0009` — chuỗi `EXECUTE format('SET LOCAL ROLE %I', chu_core);` (đối chiếu 2026-10-07). Test tích hợp áp mọi script bằng `postgres` trên database trống — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Support/PostgresFixture.cs`, chuỗi `SuperUser = "postgres"` —, nên schema `core` ở đó thuộc `postgres` và khối chỉ đóng vai chính tài khoản đã nối; phiên chính báo `ViVnCollationAndUnaccentTests` xanh 2026-10-07 | Áp `0008` bằng `postgres` trên database có schema `core` thuộc `coreandskill_owner`, rồi phép `[B2-chu-bang]` của tệp nghiệm thu (§3.3) vẫn đạt — **chưa ai chạy** |
+| §3.1 | Khối ghi `core.schema_script_history` có thật, cuối transaction — bảng tạo ở `../../database/scripts/core/0001__core__initial.sql:15-29`, khối ghi lịch sử là khối cuối cùng của file đó, ngay trước `COMMIT;`. Khối tự chặn ở đầu script mới có từ Core `0008` (đối chiếu 2026-10-06) — tệp nào mang: `grep -rl 'DO \$guard\$' database/scripts`; PASS khi mọi script Core từ `0008` và mọi script module có mặt. Bản đóng vai chủ schema `core` khớp nguyên văn khối mẫu ở `0008`, `0009` — chuỗi `EXECUTE format('SET LOCAL ROLE %I', chu_core);` (đối chiếu 2026-10-07). Test tích hợp áp mọi script bằng `postgres` trên database trống — `src/BE/Tests/Shared/PostgresFixture.cs`, chuỗi `SuperUser = "postgres"` —, nên schema `core` ở đó thuộc `postgres` và khối chỉ đóng vai chính tài khoản đã nối; phiên chính báo `ViVnCollationAndUnaccentTests` xanh 2026-10-07 | Áp `0008` bằng `postgres` trên database có schema `core` thuộc `coreandskill_owner`, rồi phép `[B2-chu-bang]` của tệp nghiệm thu (§3.3) vẫn đạt — **chưa ai chạy** |
 | §3.2 | Checksum lưu ở cột `checksum_sha256` của khối ghi lịch sử cuối `0001__core__initial.sql` khớp đúng nội dung thật phía trước nó — lệnh mẫu ở §3.2/§3.5 đã sửa sang cắt theo byte (`grep -ab` + `head -c`) và tự kiểm lại khớp giá trị đó (2026-09-17), thay cho bản `awk` cũ (đọc CRLF sai byte, lệch cả mẫu regex với chú thích thật trong file). `.gitattributes` ép CRLF khi checkout — neo ở §3.2 (đối chiếu 2026-10-06) | Phép kiểm checksum của luật E26 (§2.1) |
 | §3.3 — cụm có ICU và gói contrib | Script `0009__core__add-collation-vi-vn-and-unaccent.sql` tạo collation bằng `PROVIDER = icu` và chạy `CREATE EXTENSION IF NOT EXISTS unaccent SCHEMA public` (đối chiếu 2026-10-06, [ADR-0119](../adr/0119-cot-ten-dung-collation-icu-core-vi-vn-tim-khong-dau-qua-unaccent-is-deleted-co-default-false.md)). Trên Docker `postgres:18`, `0009` áp dưới vai `coreandskill_owner` và `unaccent` thuộc chủ đó — `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/OperationsScriptsDatabaseTests.cs`, chuỗi `Prerequisites_UnaccentIsCreatedUnderOwner_SetRoleYieldsOwnerOwnedObjects_PsqlSkipsBom`; phiên chính báo xanh 2026-11-11 | Áp `0009` trên một cụm ngoài container — **chưa ai áp**; quyền tạo extension của chủ trên cụm được quản lý chưa kiểm |
 | §3.3 — lệnh cài database trống ([ADR-0136](../adr/0136-cai-database-trong-bang-mot-lenh-bash-cap-quyen-va-nghiem-thu-thanh-tep-sql-tu-choi-database-khong-trong.md)) | ✅ Có thật (đối chiếu 2026-11-11, đọc tệp): `database/cai-dat-db-moi.sh`, chuỗi `--compose) CHE_DO=compose`; `database/van-hanh/` có `cap-quyen.sql`, `nghiem-thu.sql`, `nghiem-thu-sau-bootstrap.sql`, `ham-chung.sh`. Chế độ thường chạy trong test nhóm `RequiresDocker` trên cụm trống, Docker `postgres:18`: `OperationsInstallScriptTests.cs` — chuỗi `Install_OnEmptyCluster_ExitsZero_AppCanLogIn` —, kèm ca từ chối, ca chạy lại, ca script module hỏng; `OperationsBootstrapAfterInstallTests.cs` chạy lệnh cài, rồi `core bootstrap` thật bằng `coreandskill_app`, rồi `nghiem-thu-sau-bootstrap.sql` — chuỗi `Bootstrap_AfterInstall_ByTheAppAccount_ExitsZero`; `OperationsScriptsDatabaseTests.cs` chạy riêng `cap-quyen.sql`, `nghiem-thu.sql`, kèm canary. Các lớp trên ở `src/BE/Tests/CoreAndSkill.Core.IntegrationTests/Persistence/`; phiên chính báo xanh 2026-11-11, máy Windows. `--compose` chạy trọn một vòng trên bản chép repo 2026-11-11 (phiên chính báo): khởi động `db`, script, quyền, nghiệm thu, build `api`, bootstrap, nghiệm thu sau bootstrap, `api` khởi động và nối được database | CI chạy các lớp test đó — **chưa chạy**. `--compose` không có test tự động (ADR-0136 quyết định 8); `docker compose up -d` đủ cả Caddy trên máy chủ có tên miền — **chưa ai chạy**. Mật khẩu hai role không nằm lại ở log máy chủ ([ADR-0137](../adr/0137-mat-khau-role-cua-lenh-cai-database-khong-toi-may-chu-o-dang-ro.md)): mã và test có từ 2026-11-11 — đoạn *Mật khẩu role phía máy chủ* ở §3.3; test đọc cả view `pg_stat_statements` — cùng tệp test, chuỗi `Install_OnClusterWithPgStatStatementsLoaded_LeavesNoRolePasswordAndNoCreateRoleStatementInTheView` (CI chưa chạy) |
@@ -114,9 +114,9 @@ một quyết định đòi.
 
 Hàng 7, 8 có code từ 2026-11-17 ([ADR-0157](../adr/0157-database-core-va-module-da-tach-du-an-ha-nguon-them-module-theo-mot-muc-runbook-may-dev-mot-lenh-vao.md) quyết định 11–23): tên hai role qua biến — §3.3, đoạn *Tên hai role*; lệnh seed lại — §9, nhãn đầu mục.
 
-**Hai chỗ còn hở** — ADR-0157 quyết định 3; mỗi chỗ mở ở lượt kích hoạt của nó:
+**Hai chỗ hở ADR-0157 quyết định 3 nêu** — mỗi chỗ mở ở lượt kích hoạt của nó:
 
-- **Nghiệm thu chỉ kiểm bảng schema `core`** ở năm phép `[S11-2-cot-audit]`, `[S11-3-unique-loc-is-deleted]`, `[S11-5-tenant-id]`, `[S11-6-unique-gom-tenant-id]`, `[B2-chu-bang]` của `database/van-hanh/nghiem-thu.sql`: bảng module thiếu `tenant_id` hay cột audit vẫn qua. Kích hoạt: script module đầu tiên.
+- **Nghiệm thu trên schema module** — đã kích hoạt ở script module đầu tiên. ✅ Có thật (`dotnet test` cả bộ IntegrationTests, gồm `RequiresDocker`, xanh 2026-11-22; CI chưa chạy): bốn phép `[S11-2-cot-audit]`, `[S11-3-unique-loc-is-deleted]`, `[S11-5-tenant-id]`, `[S11-6-unique-gom-tenant-id]` chạy trên mọi schema thuộc role chủ, tệp không ghi tên module; module miễn phép (3) cho một index bằng dấu trên chính index. Luật và hiện trạng mã: [`schema-core.md`](schema-core.md) §11. Phép `[B2-chu-bang]` vẫn chỉ kiểm bảng schema `core`.
 - **Tệp bù dữ liệu của module chưa có chỗ ở vùng dự án** — `database/bu-du-lieu/` thuộc vùng Core (§11). Vai trò, ánh xạ, menu của module tới đơn vị cũ qua §9, không qua tệp bù. Kích hoạt: tệp bù đầu tiên của một module.
 
 ---
@@ -802,6 +802,21 @@ CREATE INDEX IF NOT EXISTS ix_bang_vi_du_tenant_cot_vi_du
    file (§3.1), kèm checksum tính ở §3.2. Checksum tính **sau** khi đã thêm mọi thứ khác.
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`script-runbook.md`](../wiki-core/be/ly-do/script-runbook.md) §4.2
+
+### 4.3 Sửa tay `COLLATE` có tên schema
+
+EF Npgsql bọc cả tên collation trong một cặp nháy kép: cột mang `UseCollation("core.vi_vn")` sinh ra `COLLATE "core.vi_vn"`.
+PostgreSQL đọc chuỗi trong nháy kép là **một** định danh có dấu chấm bên trong, không phải collation `vi_vn` của schema `core`,
+nên không tìm thấy collation và script dừng. Sửa thành `COLLATE core.vi_vn` — cách script Core `0009` viết — trước bước 3 của
+§4.2, vì checksum tính sau mọi sửa đổi. Gặp ở mọi script sinh từ migration có cột mang collation đó, của Core hay của module.
+Bằng chứng: `database/scripts/modules/trung-tam/0002__trung-tam__them-bang-hoc-sinh.sql`, chuỗi `COLLATE "core.vi_vn" -> COLLATE core.vi_vn`;
+`database/scripts/core/0009__core__add-collation-vi-vn-and-unaccent.sql`, chuỗi `COLLATE core.vi_vn;`.
+
+Dò trên tệp vừa sinh — PASS khi lệnh không in dòng nào; dòng chú thích `--` được bỏ qua:
+
+```bash
+grep -n 'COLLATE "[^"]*\.[^"]*"' database/scripts/<owner>/<tệp vừa sinh>.sql | grep -v '^[0-9]*:[[:space:]]*--'
+```
 
 ---
 

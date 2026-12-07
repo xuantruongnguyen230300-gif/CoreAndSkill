@@ -1,0 +1,101 @@
+@let s = store();
+@let c = s.form.controls;
+<div [formGroup]="s.form">
+  <div class="warehouse-config__stack">
+    <core-card [title]="'nongNghiep.materialWarehouseConfig.business.fiscalYear' | translate">
+      <p class="warehouse-config__hint">
+        {{ 'nongNghiep.materialWarehouseConfig.hint.fiscalYear' | translate }}
+      </p>
+      <core-grid gap="lg">
+        <core-form-field
+          [coreSpan]="half"
+          [label]="'nongNghiep.materialWarehouseConfig.field.fiscalDay' | translate"
+        >
+          <select coreInput id="warehouse-config-fiscal-day" formControlName="fiscalYearStartDay">
+            @for (d of days; track d) {
+              <option [value]="d">{{ d }}</option>
+            }
+          </select>
+        </core-form-field>
+        <core-form-field
+          [coreSpan]="half"
+          [label]="'nongNghiep.materialWarehouseConfig.field.fiscalMonth' | translate"
+        >
+          <select coreInput id="warehouse-config-fiscal-month" formControlName="fiscalYearStartMonth">
+            @for (m of months; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+          </select>
+        </core-form-field>
+      </core-grid>
+    </core-card>
+
+    <core-card [title]="'nongNghiep.materialWarehouseConfig.business.stock' | translate">
+      <core-checkbox
+        [label]="'nongNghiep.materialWarehouseConfig.switch.allowNegative' | translate"
+        [hint]="'nongNghiep.materialWarehouseConfig.hint.negative' | translate"
+        formControlName="allowNegativeStock"
+      />
+    </core-card>
+
+    <core-card [title]="'nongNghiep.materialWarehouseConfig.business.season' | translate">
+      <core-checkbox
+        [label]="'nongNghiep.materialWarehouseConfig.switch.trackSeason' | translate"
+        [hint]="
+          locked('trackBySeason') ? ('nongNghiep.materialWarehouseConfig.hint.locked' | translate) : undefined
+        "
+        formControlName="trackBySeason"
+      />
+    </core-card>
+
+    <core-card [title]="'nongNghiep.produceWarehouseConfig.business.lot' | translate">
+      <div class="warehouse-config__stack">
+        <core-checkbox
+          [label]="'nongNghiep.materialWarehouseConfig.switch.trackLot' | translate"
+          [hint]="
+            locked('trackByLot') ? ('nongNghiep.materialWarehouseConfig.hint.locked' | translate) : undefined
+          "
+          formControlName="trackByLot"
+        />
+        <core-checkbox
+          [label]="'nongNghiep.produceWarehouseConfig.expiry.label' | translate"
+          formControlName="trackExpiry"
+        />
+        @if (c.trackExpiry.value) {
+          <core-form-field
+            required
+            [label]="'nongNghiep.produceWarehouseConfig.expiry.warnDays' | translate"
+            [error]="s.errorOf(c.expiryWarningDays)"
+          >
+            <input
+              coreInput
+              inputmode="numeric"
+              id="warehouse-config-expiry-days"
+              formControlName="expiryWarningDays"
+            />
+          </core-form-field>
+        }
+        <core-checkbox
+          [label]="'nongNghiep.materialWarehouseConfig.switch.allowNegativeLot' | translate"
+          [hint]="
+            !c.trackByLot.value ? ('nongNghiep.materialWarehouseConfig.hint.needsParent' | translate) : undefined
+          "
+          formControlName="allowNegativeByLot"
+        />
+      </div>
+    </core-card>
+
+    <core-card [title]="'nongNghiep.produceWarehouseConfig.classification.title' | translate">
+      <core-checkbox
+        id="warehouse-config-track-grade"
+        [label]="'nongNghiep.produceWarehouseConfig.classification.label' | translate"
+        [hint]="
+          locked('trackByGrade')
+            ? ('nongNghiep.materialWarehouseConfig.hint.locked' | translate)
+            : ('nongNghiep.produceWarehouseConfig.classification.hint' | translate)
+        "
+        formControlName="trackByGrade"
+      />
+    </core-card>
+  </div>
+</div>

@@ -5,7 +5,7 @@
 @mixin thao-tac {
   // Luôn hiện, cột cuối của hàng, nền cùng màu hàng. Ô không đệm ngang: dải nút lùi hai bên bằng `margin`, nút không co
   // dưới vùng chạm của nó (DESIGN.md §5.2).
-  .core-table .core-row-actions {
+  table[coreTable].core-table .core-row-actions {
     position: sticky;
     inset-inline-end: 0;
     // Trên cột ghim đầu khi vùng rất hẹp: thao tác vẫn bấm được.
@@ -17,11 +17,11 @@
     white-space: nowrap;
   }
 
-  .core-table[data-sticky] thead .core-row-actions {
+  table[coreTable].core-table[data-sticky] thead .core-row-actions {
     z-index: var(--core-z-sticky);
   }
 
-  .core-row-actions__bar {
+  table[coreTable] .core-row-actions__bar {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -29,14 +29,14 @@
     margin-inline: var(--core-space-gap-sm);
   }
 
-  .core-row-actions__bar > .core-button {
+  table[coreTable] .core-row-actions__bar > .core-button {
     flex: none;
     min-inline-size: var(--core-size-control-md);
     min-block-size: var(--core-size-control-md);
   }
 
   // Tiêu đề sắp xếp: nút mở menu cột. Chữ phụ như tiêu đề thường; cột đang sắp xếp đậm màu chữ.
-  .core-sort-header {
+  table[coreTable] .core-sort-header {
     --core-icon-size: var(--core-size-icon-sm);
 
     display: inline-flex;
@@ -53,29 +53,29 @@
   }
 
   @media (hover: hover) {
-    .core-sort-header:hover {
+    table[coreTable] .core-sort-header:hover {
       color: var(--core-color-text-strong);
     }
   }
 
-  .core-sort-header:focus-visible {
+  table[coreTable] .core-sort-header:focus-visible {
     outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
     outline-offset: calc(-1 * var(--core-focus-ring-width));
   }
 
-  .core-sort-header__icon {
+  table[coreTable] .core-sort-header__icon {
     color: tp.$sort-icon;
   }
 
-  [data-sorted] > .core-sort-header {
+  table[coreTable] [data-sorted] > .core-sort-header {
     color: var(--core-color-text-strong);
   }
 
-  [data-sorted] .core-sort-header__icon {
+  table[coreTable] [data-sorted] .core-sort-header__icon {
     color: tp.$sort-icon-active;
   }
 
-  .core-table__num .core-sort-header {
+  table[coreTable] .core-table__num .core-sort-header {
     flex-direction: row-reverse;
   }
 }

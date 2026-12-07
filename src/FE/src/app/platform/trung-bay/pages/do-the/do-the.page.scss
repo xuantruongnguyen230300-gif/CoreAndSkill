@@ -1,0 +1,10 @@
+// Cột dọc như trang chủ: khe giữa PageHeader và các khối do bố cục màn đặt.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.doan {
+  margin: 0;
+}

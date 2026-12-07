@@ -2,222 +2,225 @@
 @use './token' as tp;
 
 @layer core.components {
-  // Nhãn, rồi dòng lỗi và gợi ý. Con giữ bề rộng riêng: nhãn bị kéo giãn sẽ đẩy ô ra xa chữ khi nhãn ẩn.
-  .core-checkbox {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-    max-inline-size: 100%;
-    vertical-align: middle;
-  }
+  core-checkbox,
+  core-checkbox-group {
+    // Nhãn, rồi dòng lỗi và gợi ý. Con giữ bề rộng riêng: nhãn bị kéo giãn sẽ đẩy ô ra xa chữ khi nhãn ẩn.
+    &.core-checkbox {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-inline-size: 100%;
+      vertical-align: middle;
+    }
 
-  .core-checkbox__label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--core-space-gap-sm);
-    min-block-size: var(--core-size-control-sm);
-    min-inline-size: var(--core-size-control-sm);
-    color: tp.$label-text;
-    font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-    cursor: pointer;
-  }
+    .core-checkbox__label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--core-space-gap-sm);
+      min-block-size: var(--core-size-control-sm);
+      min-inline-size: var(--core-size-control-sm);
+      color: tp.$label-text;
+      font: var(--core-typography-body-md-weight) var(--core-typography-body-md-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+      cursor: pointer;
+    }
 
-  .core-checkbox__input {
-    appearance: none;
-    display: grid;
-    flex: none;
-    place-content: center;
-    box-sizing: border-box;
-    inline-size: tp.$size;
-    block-size: tp.$size;
-    margin: 0 auto;
-    border: var(--core-border-width-control) solid tp.$border;
-    border-radius: var(--core-radius-check);
-    background-color: var(--core-color-bg-surface);
-    color: var(--core-color-text-on-primary);
-    cursor: inherit;
-  }
-
-  // Dấu tick (đã chọn) và gạch ngang (hỗn hợp) cùng một phần tử giả.
-  .core-checkbox__input::before {
-    content: '';
-    box-sizing: border-box;
-    inline-size: calc(#{tp.$size} * 0.32);
-    block-size: calc(#{tp.$size} * 0.55);
-    margin-block-end: calc(#{tp.$size} * 0.1);
-    // Nét = 1px × `--core-size-icon-stroke` (số không đơn vị — DESIGN.md §6.2); `var()` trần trong `border-*` thành 0.
-    border-inline-end: calc(1px * var(--core-size-icon-stroke)) solid currentcolor;
-    border-block-end: calc(1px * var(--core-size-icon-stroke)) solid currentcolor;
-    transform: rotate(45deg) scale(0);
-  }
-
-  .core-checkbox__input:checked,
-  .core-checkbox__input:indeterminate {
-    border-color: tp.$accent;
-    background-color: tp.$accent;
-  }
-
-  .core-checkbox__input:checked::before {
-    transform: rotate(45deg) scale(1);
-  }
-
-  .core-checkbox__input:indeterminate::before {
-    inline-size: calc(#{tp.$size} * 0.55);
-    block-size: 0;
-    margin-block-end: 0;
-    border-inline-end: 0;
-    transform: scale(1);
-  }
-
-  // Vòng focus là bóng quanh chính ô, không ôm cả dòng.
-  .core-checkbox__input:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
-
-  // Chỉ đọc (hình chỉ đọc chung, FormField.md dòng `readonly`): ô nền trong suốt, viền nét đứt ở cả ô chưa chọn; ô đã
-  // chọn / hỗn hợp chỉ vẽ dấu tick / gạch màu `accent-readonly`, không nền chủ đạo — không mời bấm. Đặt TRƯỚC luật viền lỗi
-  // để ô chỉ đọc có lỗi vẫn viền đỏ.
-  .core-checkbox[data-readonly] .core-checkbox__input {
-    border-style: dashed;
-    border-color: tp.$border-readonly;
-    background-color: var(--core-color-bg-input-readonly);
-    color: tp.$accent-readonly;
-  }
-
-  // Viền lỗi là kênh phụ; kênh chính là dòng chữ kèm icon bên dưới.
-  .core-checkbox[data-invalid] .core-checkbox__input:not(:checked, :indeterminate) {
-    border-color: tp.$border-invalid;
-  }
-
-  .core-checkbox__required {
-    margin-inline-start: var(--core-space-gap-xs);
-    color: tp.$required-text;
-  }
-
-  // Chỉ đọc: ô vẫn nhận focus, con trỏ mặc định (hình ô: khối `[data-readonly]` ở trên).
-  .core-checkbox[data-readonly] .core-checkbox__label {
-    cursor: default;
-  }
-
-  // Vô hiệu: cả control mờ.
-  .core-checkbox__label:has(:disabled) {
-    opacity: var(--core-opacity-disabled);
-    cursor: not-allowed;
-  }
-
-  // Gợi ý và lỗi thụt thẳng hàng chữ nhãn. Lỗi giữ chỗ một dòng khi nơi dùng nối `error` (rỗng khi không có lỗi) nên
-  // lỗi hiện ra không đẩy phần tử bên dưới; lỗi dài cắt bằng "…", toàn văn ở `aria-describedby` và Tooltip.
-  .core-checkbox__hint,
-  .core-checkbox__error {
-    max-inline-size: 100%;
-    margin: 0;
-    padding-inline-start: calc(#{tp.$size} + var(--core-space-gap-sm));
-    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  .core-checkbox__hint {
-    color: tp.$hint-text;
-  }
-
-  .core-checkbox__error,
-  .core-checkbox-group__error {
-    --core-icon-size: var(--core-size-icon-sm);
-
-    display: flex;
-    align-items: center;
-    gap: var(--core-space-gap-xs);
-    min-block-size: 1lh;
-    color: tp.$error-text;
-  }
-
-  .core-checkbox__error > .core-icon,
-  .core-checkbox-group__error > .core-icon {
-    flex: none;
-  }
-
-  .core-checkbox__error-text,
-  .core-checkbox-group__error-text {
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  // ---------- Nhóm ----------
-  .core-checkbox-group {
-    display: block;
-    min-inline-size: 0;
-  }
-
-  // "Chọn tất cả": nhóm đứng ngay sau một ô là nhóm con của ô đó — thụt đúng bề ngang ô cộng khe nhãn, cùng phép cộng của
-  // gợi ý, để cấp cha, con thấy được bằng bố cục (Checkbox.md mục *Biến thể*, dòng *Chọn tất cả*).
-  .core-checkbox + .core-checkbox-group {
-    padding-inline-start: calc(#{tp.$size} + var(--core-space-gap-sm));
-  }
-
-  .core-checkbox-group__fieldset {
-    display: flex;
-    flex-direction: column;
-    gap: var(--core-space-gap-xs);
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  // Legend nổi để thành một phần tử flex thường (không vẽ vào viền fieldset); vẫn đặt tên cho nhóm.
-  .core-checkbox-group__label {
-    float: inline-start;
-    padding: 0;
-    color: tp.$group-label-text;
-    font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  .core-checkbox-group__required {
-    margin-inline-start: var(--core-space-gap-xs);
-    color: tp.$required-text;
-  }
-
-  .core-checkbox-group__hint,
-  .core-checkbox-group__error {
-    margin: 0;
-    font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  .core-checkbox-group__hint {
-    color: tp.$hint-text;
-  }
-
-  .core-checkbox-group__options {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--core-space-gap-xs);
-  }
-
-  .core-checkbox-group[data-orientation='horizontal'] .core-checkbox-group__options {
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: var(--core-space-gap-lg);
-  }
-
-  @media (forced-colors: active) {
     .core-checkbox__input {
-      border-color: ButtonText;
+      appearance: none;
+      display: grid;
+      flex: none;
+      place-content: center;
+      box-sizing: border-box;
+      inline-size: tp.$size;
+      block-size: tp.$size;
+      margin: 0 auto;
+      border: var(--core-border-width-control) solid tp.$border;
+      border-radius: var(--core-radius-check);
+      background-color: var(--core-color-bg-surface);
+      color: var(--core-color-text-on-primary);
+      cursor: inherit;
+    }
+
+    // Dấu tick (đã chọn) và gạch ngang (hỗn hợp) cùng một phần tử giả.
+    .core-checkbox__input::before {
+      content: '';
+      box-sizing: border-box;
+      inline-size: calc(#{tp.$size} * 0.32);
+      block-size: calc(#{tp.$size} * 0.55);
+      margin-block-end: calc(#{tp.$size} * 0.1);
+      // Nét = 1px × `--core-size-icon-stroke` (số không đơn vị — DESIGN.md §6.2); `var()` trần trong `border-*` thành 0.
+      border-inline-end: calc(1px * var(--core-size-icon-stroke)) solid currentcolor;
+      border-block-end: calc(1px * var(--core-size-icon-stroke)) solid currentcolor;
+      transform: rotate(45deg) scale(0);
     }
 
     .core-checkbox__input:checked,
     .core-checkbox__input:indeterminate {
-      background-color: Highlight;
+      border-color: tp.$accent;
+      background-color: tp.$accent;
     }
 
+    .core-checkbox__input:checked::before {
+      transform: rotate(45deg) scale(1);
+    }
+
+    .core-checkbox__input:indeterminate::before {
+      inline-size: calc(#{tp.$size} * 0.55);
+      block-size: 0;
+      margin-block-end: 0;
+      border-inline-end: 0;
+      transform: scale(1);
+    }
+
+    // Vòng focus là bóng quanh chính ô, không ôm cả dòng.
     .core-checkbox__input:focus-visible {
-      outline: var(--core-focus-ring-width) solid Highlight;
+      outline: none;
+      box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
+    }
+
+    // Chỉ đọc (hình chỉ đọc chung, FormField.md dòng `readonly`): ô nền trong suốt, viền nét đứt ở cả ô chưa chọn; ô đã
+    // chọn / hỗn hợp chỉ vẽ dấu tick / gạch màu `accent-readonly`, không nền chủ đạo — không mời bấm. Đặt TRƯỚC luật viền lỗi
+    // để ô chỉ đọc có lỗi vẫn viền đỏ.
+    &.core-checkbox[data-readonly] .core-checkbox__input {
+      border-style: dashed;
+      border-color: tp.$border-readonly;
+      background-color: var(--core-color-bg-input-readonly);
+      color: tp.$accent-readonly;
+    }
+
+    // Viền lỗi là kênh phụ; kênh chính là dòng chữ kèm icon bên dưới.
+    &.core-checkbox[data-invalid] .core-checkbox__input:not(:checked, :indeterminate) {
+      border-color: tp.$border-invalid;
+    }
+
+    .core-checkbox__required {
+      margin-inline-start: var(--core-space-gap-xs);
+      color: tp.$required-text;
+    }
+
+    // Chỉ đọc: ô vẫn nhận focus, con trỏ mặc định (hình ô: khối `[data-readonly]` ở trên).
+    &.core-checkbox[data-readonly] .core-checkbox__label {
+      cursor: default;
+    }
+
+    // Vô hiệu: cả control mờ.
+    .core-checkbox__label:has(:disabled) {
+      opacity: var(--core-opacity-disabled);
+      cursor: not-allowed;
+    }
+
+    // Gợi ý và lỗi thụt thẳng hàng chữ nhãn. Lỗi giữ chỗ một dòng khi nơi dùng nối `error` (rỗng khi không có lỗi) nên
+    // lỗi hiện ra không đẩy phần tử bên dưới; lỗi dài cắt bằng "…", toàn văn ở `aria-describedby` và Tooltip.
+    .core-checkbox__hint,
+    .core-checkbox__error {
+      max-inline-size: 100%;
+      margin: 0;
+      padding-inline-start: calc(#{tp.$size} + var(--core-space-gap-sm));
+      font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    .core-checkbox__hint {
+      color: tp.$hint-text;
+    }
+
+    .core-checkbox__error,
+    .core-checkbox-group__error {
+      --core-icon-size: var(--core-size-icon-sm);
+
+      display: flex;
+      align-items: center;
+      gap: var(--core-space-gap-xs);
+      min-block-size: 1lh;
+      color: tp.$error-text;
+    }
+
+    .core-checkbox__error > .core-icon,
+    .core-checkbox-group__error > .core-icon {
+      flex: none;
+    }
+
+    .core-checkbox__error-text,
+    .core-checkbox-group__error-text {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // ---------- Nhóm ----------
+    &.core-checkbox-group {
+      display: block;
+      min-inline-size: 0;
+    }
+
+    // "Chọn tất cả": nhóm đứng ngay sau một ô là nhóm con của ô đó — thụt đúng bề ngang ô cộng khe nhãn, cùng phép cộng của
+    // gợi ý, để cấp cha, con thấy được bằng bố cục (Checkbox.md mục *Biến thể*, dòng *Chọn tất cả*).
+    &.core-checkbox + .core-checkbox-group {
+      padding-inline-start: calc(#{tp.$size} + var(--core-space-gap-sm));
+    }
+
+    .core-checkbox-group__fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: var(--core-space-gap-xs);
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    // Legend nổi để thành một phần tử flex thường (không vẽ vào viền fieldset); vẫn đặt tên cho nhóm.
+    .core-checkbox-group__label {
+      float: inline-start;
+      padding: 0;
+      color: tp.$group-label-text;
+      font: var(--core-typography-label-xs-weight) var(--core-typography-label-xs-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    .core-checkbox-group__required {
+      margin-inline-start: var(--core-space-gap-xs);
+      color: tp.$required-text;
+    }
+
+    .core-checkbox-group__hint,
+    .core-checkbox-group__error {
+      margin: 0;
+      font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    .core-checkbox-group__hint {
+      color: tp.$hint-text;
+    }
+
+    .core-checkbox-group__options {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--core-space-gap-xs);
+    }
+
+    &.core-checkbox-group[data-orientation='horizontal'] .core-checkbox-group__options {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: var(--core-space-gap-lg);
+    }
+
+    @media (forced-colors: active) {
+      .core-checkbox__input {
+        border-color: ButtonText;
+      }
+
+      .core-checkbox__input:checked,
+      .core-checkbox__input:indeterminate {
+        background-color: Highlight;
+      }
+
+      .core-checkbox__input:focus-visible {
+        outline: var(--core-focus-ring-width) solid Highlight;
+      }
     }
   }
 }

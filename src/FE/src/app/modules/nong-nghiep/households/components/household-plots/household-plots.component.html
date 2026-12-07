@@ -1,0 +1,76 @@
+<!-- Lưới không Toolbar (`toolbarConfig` mặc định `null`), hai mươi dòng một trang, Pagination của `DataGrid`. -->
+<core-data-grid
+  [label]="'nongNghiep.households.detail.plotsCaption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-p>
+    <button class="household-plots__link" type="button" (click)="viewing.set(p)">
+      {{ p.name }}
+    </button>
+  </ng-template>
+  <ng-template coreDataGridCell="address" [coreDataGridCellOf]="list.rows()" let-p>
+    {{ addressText(p) | coreText }}
+    @if (!p.address.inCatalog) {
+      <core-tag tone="none">{{
+        'nongNghiep.chung.diaChi.khongConTrongDanhMuc' | translate
+      }}</core-tag>
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="area" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.areaHa | coreUnit: ('nongNghiep.chung.donVi.ha' | translate) : { maximumFractionDigits: 4 }
+  }}</ng-template>
+  <ng-template coreDataGridCell="capacity" [coreDataGridCellOf]="list.rows()" let-p>
+    @if (p.productionCapacity !== null) {
+      {{
+        p.productionCapacity
+          | coreUnit: ('nongNghiep.chung.donVi.tanHa' | translate) : { maximumFractionDigits: 2 }
+      }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-p>
+    <core-tag [tone]="statusTone[p.status]">{{ statusLabel[p.status] | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<ng-template #tplEmpty>
+  <core-empty-state
+    variant="first-use"
+    [title]="'nongNghiep.households.detail.plotsEmpty' | translate"
+  />
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'nongNghiep.plots.error.loadFailed' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-plot-dialog [store]="dialog" />
+
+<app-plot-view-dialog
+  [plot]="viewing()"
+  [groupName]="groupName()"
+  [canEdit]="canEdit()"
+  (closed)="viewing.set(null)"
+  (editRequested)="editFromView()"
+/>

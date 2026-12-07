@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { BreadcrumbHarness } from '../page-header.harness';
 import { CoreBreadcrumb, CoreBreadcrumbItem } from './breadcrumb';
 import { provideDichGia } from './dich.testing';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 
 @Component({ template: '' })
 class Blank {}

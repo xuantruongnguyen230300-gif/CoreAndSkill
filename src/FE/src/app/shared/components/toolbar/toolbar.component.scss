@@ -20,6 +20,7 @@
     box-sizing: border-box;
     block-size: tp.$height;
     padding-inline: tp.$padding-inline;
+    padding-block: tp.$padding-block;
     background-color: tp.$bg;
     color: var(--core-color-text-default);
     font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
@@ -30,6 +31,10 @@
     border: var(--core-border-width-default) solid var(--core-color-border-default);
     border-radius: var(--core-radius-container);
     box-shadow: var(--core-elevation-card);
+  }
+
+  :host([data-placement='attached']) .khung {
+    background-color: tp.$attached-bg;
   }
 
   :host([data-mode='selection']) .khung {
@@ -59,6 +64,7 @@
     min-inline-size: 0;
   }
 
+  // Đóng gói mô phỏng gắn thuộc tính nên luật này ở (0,3,1), cao hơn `core-search.core-search` (0,1,1) của `search.css`.
   .vung-tim > core-search {
     display: block;
     inline-size: 100%;

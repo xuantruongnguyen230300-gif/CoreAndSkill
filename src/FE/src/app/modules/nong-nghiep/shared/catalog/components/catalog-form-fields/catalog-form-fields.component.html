@@ -1,0 +1,58 @@
+@if (visibleFields().length > 0) {
+  <core-grid gap="lg">
+    @for (f of visibleFields(); track f.key) {
+      <app-catalog-field
+        [def]="f"
+        [control]="control(f.key)"
+        [inputId]="idPrefix() + '-' + f.key"
+        [error]="errorOf()(f.key)"
+        [options]="options()[f.key] ?? []"
+        [span]="spanOf(f)"
+        [parentLabel]="parentLabel(f)"
+        [readonlyField]="readonlyField(f)"
+        [derivedText]="derived()[f.key]"
+      />
+    }
+  </core-grid>
+}
+
+@if (rows(); as r) {
+  @if (rowsArray(); as array) {
+    <app-repeat-rows
+      [array]="array"
+      [legend]="r.legendKey | translate"
+      [rowName]="r.rowNameKey | translate"
+      [addLabel]="r.addKey | translate"
+      (addRequested)="rowAdded.emit(r.key)"
+      (removeRequested)="rowRemoved.emit({ key: r.key, index: $event })"
+    >
+      <ng-template let-row let-i="index">
+        <core-grid gap="lg">
+          @for (rf of r.fields; track rf.key) {
+            <app-catalog-field
+              [def]="rf"
+              [control]="rowControl(row, rf.key)"
+              [inputId]="idPrefix() + '-' + r.key + '-' + i + '-' + rf.key"
+              [error]="errorOf()(r.key + '.' + i + '.' + rf.key)"
+              [options]="rowOptions()(r.key, i, rf.key)"
+              [span]="rowFieldSpan(r, rf)"
+              [parentLabel]="parentLabel(rf)"
+            />
+          }
+        </core-grid>
+      </ng-template>
+    </app-repeat-rows>
+    @if (errorOf()(r.key); as message) {
+      <p class="catalog-form-fields__rows-error" role="alert">{{ message }}</p>
+    }
+  }
+}
+
+@if (section().files; as fl) {
+  <app-file-attachments
+    [label]="fl.labelKey | translate"
+    [kind]="fl.kind"
+    [files]="files()[fl.key] ?? []"
+    (filesChange)="filesChanged.emit({ key: fl.key, files: $event })"
+  />
+}

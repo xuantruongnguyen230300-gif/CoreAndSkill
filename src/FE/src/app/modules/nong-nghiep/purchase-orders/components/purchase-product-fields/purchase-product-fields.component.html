@@ -1,0 +1,160 @@
+@let s = store();
+<div class="purchase-product__block" [formGroup]="s.form">
+  <dl coreDescriptions [columns]="2">
+    <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.product' | translate">
+      {{ s.productName() | coreText }}
+    </div>
+    <div coreDescription [label]="'nongNghiep.purchaseOrders.form.field.unit' | translate">
+      {{ 'nongNghiep.chung.donVi.kg' | translate }}
+    </div>
+  </dl>
+
+  <core-grid gap="lg">
+    <core-form-field
+      required
+      [coreSpan]="third"
+      [label]="'nongNghiep.purchaseOrders.form.field.quantity' | translate"
+      [error]="s.errors().quantity"
+    >
+      <input
+        coreInput
+        inputmode="decimal"
+        autocomplete="off"
+        id="po-form-quantity"
+        formControlName="quantity"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="third"
+      [label]="'nongNghiep.purchaseOrders.form.field.price' | translate"
+      [hint]="'nongNghiep.purchaseOrders.form.hint.price' | translate"
+      [error]="s.errors().unitPrice"
+    >
+      <input
+        coreInput
+        inputmode="numeric"
+        autocomplete="off"
+        id="po-form-price"
+        formControlName="unitPrice"
+      />
+    </core-form-field>
+    <!-- Tổng tiền tự cập nhật khi gõ, KHÔNG aria-live (không đọc lên mỗi ký tự — spec màn 68). -->
+    <core-form-field
+      readonly
+      [coreSpan]="third"
+      [label]="'nongNghiep.purchaseOrders.form.field.total' | translate"
+      [hint]="'nongNghiep.purchaseOrders.form.hint.total' | translate"
+    >
+      <input coreInput readonly tabindex="-1" id="po-form-total" [value]="s.money(s.total())" />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="third"
+      [label]="'nongNghiep.purchaseOrders.form.field.debt' | translate"
+      [hint]="'nongNghiep.purchaseOrders.form.hint.debt' | translate"
+      [error]="s.errors().debtAmount"
+    >
+      <input
+        coreInput
+        inputmode="numeric"
+        autocomplete="off"
+        id="po-form-debt"
+        formControlName="debtAmount"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="third"
+      [label]="'nongNghiep.purchaseOrders.form.field.expiry' | translate"
+      [error]="s.errors().expiryDate"
+    >
+      <core-date-picker [id]="ids.expiryDate" formControlName="expiryDate" />
+    </core-form-field>
+  </core-grid>
+  @let paid = s.paid();
+  @if (paid !== null) {
+    <p class="purchase-product__paid">
+      {{ 'nongNghiep.purchaseOrders.form.paid' | translate: { amount: s.money(paid) } }}
+    </p>
+  }
+
+  <div class="purchase-product__quality">
+    <button coreButton type="button" (click)="s.openQuality()">
+      {{ 'nongNghiep.purchaseOrders.form.quality.action' | translate }}
+    </button>
+    @if (s.qualityText() !== '') {
+      <core-tag tone="success">{{
+        'nongNghiep.purchaseOrders.form.quality.result' | translate: { rate: s.qualityText() }
+      }}</core-tag>
+      <button
+        coreIconButton
+        variant="ghost"
+        size="sm"
+        type="button"
+        [attr.aria-label]="'nongNghiep.purchaseOrders.form.quality.edit' | translate"
+        (click)="s.openQuality()"
+      >
+        <core-icon name="edit" />
+      </button>
+    }
+  </div>
+
+  <app-repeat-rows
+    [array]="s.subProducts"
+    [legend]="'nongNghiep.purchaseOrders.form.byproduct.title' | translate"
+    [rowName]="'nongNghiep.purchaseOrders.form.byproduct.rowName' | translate"
+    [addLabel]="'nongNghiep.purchaseOrders.form.byproduct.add' | translate"
+    (addRequested)="s.addSubProduct()"
+    (removeRequested)="s.removeSubProduct($event)"
+  >
+    <ng-template let-control let-i="index">
+      @let r = row(control);
+      <core-grid gap="lg" [formGroup]="r">
+        <core-form-field
+          required
+          [coreSpan]="third"
+          [label]="'nongNghiep.purchaseOrders.form.byproduct.product' | translate"
+          [error]="s.subError(r, 'agriProductId')"
+        >
+          <core-combobox
+            [id]="'po-sub-' + i + '-product'"
+            searchMode="local"
+            formControlName="agriProductId"
+            [options]="s.subProductOptions(i)"
+          />
+        </core-form-field>
+        @if (r.controls.agriProductId.value !== null) {
+          <core-form-field
+            required
+            [coreSpan]="third"
+            [label]="'nongNghiep.purchaseOrders.form.byproduct.quantity' | translate"
+            [error]="s.subError(r, 'quantity')"
+          >
+            <input
+              coreInput
+              inputmode="decimal"
+              autocomplete="off"
+              [id]="'po-sub-' + i + '-quantity'"
+              formControlName="quantity"
+            />
+          </core-form-field>
+          <core-form-field
+            required
+            [coreSpan]="third"
+            [label]="'nongNghiep.purchaseOrders.form.byproduct.price' | translate"
+            [error]="s.subError(r, 'unitPrice')"
+          >
+            <input
+              coreInput
+              inputmode="numeric"
+              autocomplete="off"
+              [id]="'po-sub-' + i + '-price'"
+              formControlName="unitPrice"
+            />
+          </core-form-field>
+        }
+      </core-grid>
+    </ng-template>
+  </app-repeat-rows>
+</div>

@@ -1,8 +1,10 @@
+import { provideBoQuaThongBao } from '../notifications/notifications.testing';
 import localeVi from '@angular/common/locales/vi';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import {
   TranslateLoader,
@@ -19,14 +21,15 @@ import { provideCoreI18n } from '../../core/config/core-i18n';
 import { ApiFailureError } from '../../core/http/api-result.model';
 import { UnsavedChangesService } from '../../core/unsaved-changes/unsaved-changes.service';
 import { datKhungRong } from './khung-rong.testing';
+import { CoreTooltip } from '../../shared/components/tooltip/public-api';
 import { ShellComponent } from './shell.component';
 
 datKhungRong();
 
 /**
- * Design/Screens/00-khung-ung-dung.md — dải "Đang làm việc trong đơn vị … — Thoát" (ADR-0159 quyết định 19, 20): hiện
- * theo `workingTenant` của phiên, hàng riêng dưới thanh đầu ngoài vùng cuộn, "Thoát" hỏi trước khi còn thay đổi chưa lưu,
- * gọi `leave`, về trang đầu; câu `aria-live` khi chế độ đổi.
+ * Design/Screens/00-khung-ung-dung.md — chế độ "làm việc trong đơn vị" (ADR-0159 quyết định 19, 20; người dùng chốt
+ * 2026-11-27 bỏ dải thông báo): nút "Thoát" ở vùng cuối thanh đầu, trước nút theme, chỉ hiện theo `workingTenant` của
+ * phiên; "Thoát" hỏi trước khi còn thay đổi chưa lưu, gọi `leave`, về trang đầu; câu `aria-live` khi chế độ đổi.
  */
 class LoaderLamViec extends TranslateLoader {
   getTranslation(): Observable<TranslationObject> {
@@ -35,6 +38,7 @@ class LoaderLamViec extends TranslateLoader {
         lamViec: {
           dang: 'Đang làm việc trong đơn vị {{tenDonVi}} ({{maDonVi}}).',
           thoat: 'Thoát',
+          thoatNhan: 'Thoát khỏi đơn vị {{tenDonVi}}',
           daVao: 'Đã vào làm việc trong đơn vị {{tenDonVi}}.',
           daThoat: 'Đã thoát khỏi đơn vị {{tenDonVi}}.',
         },
@@ -70,7 +74,7 @@ const phienLamViec: PhienGia = {
   workingTenant: true,
 };
 
-describe('ShellComponent — dải làm việc trong đơn vị', () => {
+describe('ShellComponent — nút Thoát đơn vị ở thanh đầu', () => {
   const nguoiDung = signal<PhienGia | null>(phienThuong);
   const thoatDonVi = vi.fn();
 
@@ -87,7 +91,7 @@ describe('ShellComponent — dải làm việc trong đơn vị', () => {
 
   const goc = (f: ComponentFixture<ShellComponent>): HTMLElement => f.nativeElement as HTMLElement;
   const nutThoat = (f: ComponentFixture<ShellComponent>): HTMLButtonElement | null =>
-    goc(f).querySelector<HTMLButtonElement>('core-alert button');
+    goc(f).querySelector<HTMLButtonElement>('header button.thoat-don-vi');
   const vungThongBao = (f: ComponentFixture<ShellComponent>): string =>
     goc(f).querySelector<HTMLElement>('div[role="status"]')?.textContent?.trim() ?? '';
 
@@ -97,6 +101,7 @@ describe('ShellComponent — dải làm việc trong đơn vị', () => {
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
+        provideBoQuaThongBao(),
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -135,21 +140,51 @@ describe('ShellComponent — dải làm việc trong đơn vị', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  it('không làm việc trong đơn vị → không có dải', async () => {
+  it('không làm việc trong đơn vị → không có nút Thoát', async () => {
     const fixture = await dung(phienThuong);
 
-    expect(goc(fixture).querySelector('core-alert')).toBeNull();
+    expect(nutThoat(fixture)).toBeNull();
   });
 
-  it('đang làm việc → dải warning mang tên và mã đơn vị, nằm ngoài vùng cuộn <main>, có nút Thoát', async () => {
+  it('đang làm việc → không còn dải thông báo nào (không core-alert, không hàng riêng dưới thanh đầu)', async () => {
     const fixture = await dung(phienLamViec);
 
-    const alert = goc(fixture).querySelector<HTMLElement>('core-alert');
-    expect(alert, 'phải có dải').not.toBeNull();
-    expect(alert!.getAttribute('data-tone')).toBe('warning');
-    expect(alert!.textContent).toContain('Đang làm việc trong đơn vị Sở Giáo dục (sgd).');
-    expect(alert!.closest('main'), 'dải không được trong vùng cuộn').toBeNull();
-    expect(nutThoat(fixture)?.textContent?.trim()).toBe('Thoát');
+    expect(goc(fixture).querySelector('core-alert')).toBeNull();
+    expect(goc(fixture).textContent).not.toContain('Đang làm việc trong đơn vị');
+    expect(goc(fixture).querySelector('.core-app-shell__dai')?.childElementCount ?? 0).toBe(0);
+  });
+
+  it('đang làm việc → nút Thoát ở vùng cuối thanh đầu, đứng trước nút theme, cỡ bằng nút theme', async () => {
+    const fixture = await dung(phienLamViec);
+
+    const nut = nutThoat(fixture);
+    expect(nut, 'phải có nút Thoát').not.toBeNull();
+    expect(nut!.textContent?.trim()).toBe('Thoát');
+    expect(nut!.closest('.core-topbar__end'), 'nút nằm ở vùng cuối thanh đầu').not.toBeNull();
+    expect(nut!.closest('main'), 'nút không nằm trong vùng cuộn').toBeNull();
+    expect(nut!.getAttribute('data-variant')).toBe('secondary');
+    expect(nut!.getAttribute('data-size')).toBe('md');
+    const theme = goc(fixture).querySelector<HTMLElement>('.thanh-tai-khoan__theme')!;
+    expect(
+      nut!.compareDocumentPosition(theme) & Node.DOCUMENT_POSITION_FOLLOWING,
+      'Thoát đứng trước nút theme',
+    ).toBeTruthy();
+    expect(nut!.getBoundingClientRect().height).toBeCloseTo(
+      theme.getBoundingClientRect().height,
+      0,
+    );
+  });
+
+  it('nút Thoát có tên truy cập nêu đơn vị và lời chú nêu tên, mã đơn vị', async () => {
+    const fixture = await dung(phienLamViec);
+
+    const nut = nutThoat(fixture)!;
+    expect(nut.getAttribute('aria-label')).toBe('Thoát khỏi đơn vị Sở Giáo dục');
+    const loiChu = fixture.debugElement
+      .query(By.css('button.thoat-don-vi'))
+      .injector.get(CoreTooltip)
+      .coreTooltip();
+    expect(loiChu).toContain('Đang làm việc trong đơn vị Sở Giáo dục (sgd).');
   });
 
   it('bấm Thoát: gọi leave đúng một lần rồi về trang đầu sau đăng nhập', async () => {
@@ -161,6 +196,49 @@ describe('ShellComponent — dải làm việc trong đơn vị', () => {
 
     expect(thoatDonVi).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith('/', { onSameUrlNavigation: 'reload' });
+  });
+
+  it('thoát thành công (đã leave và điều hướng xong): focus vào vùng nội dung chính <main>, không rơi về <body>', async () => {
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = await dung(phienLamViec);
+    const main = goc(fixture).querySelector<HTMLElement>('main')!;
+    expect(main.getAttribute('tabindex')).toBe('-1');
+    const nut = nutThoat(fixture)!;
+    nut.focus();
+    expect(document.activeElement).toBe(nut);
+
+    nut.click();
+    await fixture.whenStable();
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(main));
+  });
+
+  it('huỷ ở hộp "thay đổi chưa lưu": focus ở lại nút Thoát', async () => {
+    const thayDoi = TestBed.inject(UnsavedChangesService);
+    thayDoi.dangKy(() => true);
+    const fixture = await dung(phienLamViec);
+    const nut = nutThoat(fixture)!;
+    nut.focus();
+
+    nut.click();
+    thayDoi.huy();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(nut);
+  });
+
+  it('leave hỏng: focus ở lại nút Thoát', async () => {
+    thoatDonVi.mockReturnValue(throwError(() => new ApiFailureError(null, 0)));
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = await dung(phienLamViec);
+    const nut = nutThoat(fixture)!;
+    nut.focus();
+
+    nut.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(nut);
   });
 
   it('còn thay đổi chưa lưu: hỏi TRƯỚC khi gửi; "Ở lại" thì không gửi request', async () => {
@@ -195,7 +273,7 @@ describe('ShellComponent — dải làm việc trong đơn vị', () => {
     expect(thayDoi.daDongYRoiLanNay(), 'lời đồng ý không được sót lại sau điều hướng').toBe(false);
   });
 
-  it('leave hỏng: không điều hướng, dải ở lại và bấm Thoát lại được', async () => {
+  it('leave hỏng: không điều hướng, nút ở lại và bấm Thoát lại được', async () => {
     thoatDonVi.mockReturnValue(throwError(() => new ApiFailureError(null, 0)));
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = await dung(phienLamViec);
@@ -205,8 +283,8 @@ describe('ShellComponent — dải làm việc trong đơn vị', () => {
     fixture.detectChanges();
 
     expect(navigate).not.toHaveBeenCalled();
-    expect(goc(fixture).querySelector('core-alert')).not.toBeNull();
-    expect(nutThoat(fixture)!.disabled).toBe(false);
+    expect(nutThoat(fixture)).not.toBeNull();
+    expect(nutThoat(fixture)!.getAttribute('aria-disabled')).toBeNull();
     nutThoat(fixture)!.click();
     await fixture.whenStable();
     expect(thoatDonVi).toHaveBeenCalledTimes(2);

@@ -1,0 +1,204 @@
+@let s = store();
+<core-grid gap="lg" [formGroup]="s.form">
+  @if (screen.kind === 'opening') {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.warehouse') | translate"
+      [error]="s.errors().warehouseId"
+    >
+      <core-combobox
+        id="stock-form-warehouse"
+        searchMode="local"
+        formControlName="warehouseId"
+        [options]="s.warehouseOptions()"
+        [loading]="s.loadingSources()"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.fiscalYear') | translate"
+      [error]="s.errors().fiscalYear"
+    >
+      <select coreInput id="stock-form-year" formControlName="fiscalYear">
+        @for (y of years; track y) {
+          <option [value]="y">{{ y }}</option>
+        }
+      </select>
+    </core-form-field>
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.businessType') | translate"
+    >
+      <input
+        coreInput
+        readonly
+        tabindex="-1"
+        [value]="('nongNghiep.' + screen.i18n + '.origin.initial') | translate"
+      />
+    </core-form-field>
+  } @else {
+  <core-form-field
+    readonly
+    [coreSpan]="half"
+    [label]="('nongNghiep.' + screen.i18n + '.form.field.docNo') | translate"
+  >
+    <input
+      coreInput
+      readonly
+      tabindex="-1"
+      id="stock-form-docno"
+      [value]="
+        s.editing()?.docNo ?? ('nongNghiep.chung.chungTu.soPhieu.tuSinh' | translate)
+      "
+    />
+  </core-form-field>
+
+  }
+
+  @if (s.hasTypes) {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.chung.chungTu.field.loaiNghiepVu' | translate"
+      [error]="s.errors().businessType"
+    >
+      <select
+        coreInput
+        [id]="ids.businessType"
+        formControlName="businessType"
+      >
+        @if (s.fromRequisition()) {
+          <option [value]="s.editing()?.businessType">
+            {{ 'nongNghiep.materialIssues.businessType.toHousehold' | translate }}
+          </option>
+        }
+        @for (type of s.typeOptions(); track type.wire) {
+          <option [value]="type.wire">{{ type.labelKey | translate }}</option>
+        }
+      </select>
+    </core-form-field>
+  }
+
+  @if (s.headerWarehouse) {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.warehouse') | translate"
+      [error]="s.errors().warehouseId"
+    >
+      <core-combobox
+        [id]="ids.warehouseId"
+        searchMode="local"
+        formControlName="warehouseId"
+        [options]="s.warehouseOptions()"
+        [loading]="s.loadingSources()"
+      />
+    </core-form-field>
+  }
+
+  @if (s.hasSourceParty) {
+    <core-form-field
+      [required]="!s.isPurchaseIn()"
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.source') | translate"
+      [error]="s.errors().sourceParty"
+    >
+      <select coreInput id="stock-form-source" formControlName="sourceParty">
+        <option [ngValue]="null"></option>
+        @for (p of sourceParties; track p.wire) {
+          <option [ngValue]="p.wire">{{ ('nongNghiep.' + screen.i18n + '.source.' + p.key) | translate }}</option>
+        }
+      </select>
+    </core-form-field>
+  }
+
+  @if (s.isPurchaseIn()) {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.purchaseSource') | translate"
+      [hint]="('nongNghiep.' + screen.i18n + '.form.purchaseSourceHint') | translate"
+      [error]="s.errors().originId"
+    >
+      <core-combobox
+        [id]="ids.originId"
+        searchMode="server"
+        clearable
+        [disabled]="s.isEdit()"
+        [options]="s.purchaseSourceOptions()"
+        [value]="s.originValue()"
+        (valueChange)="s.pickPurchaseSource($event)"
+        (query)="s.searchPurchaseSources($event)"
+      />
+    </core-form-field>
+  }
+
+  @if (screen.kind === 'opening') {
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.declaredAt') | translate"
+    >
+      <input coreInput readonly tabindex="-1" [id]="ids.docDate" [value]="declaredText()" />
+    </core-form-field>
+  } @else {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="('nongNghiep.' + screen.i18n + '.form.field.docDate') | translate"
+      [error]="s.errors().docDate"
+    >
+      <core-date-picker [id]="ids.docDate" formControlName="docDate" />
+    </core-form-field>
+  }
+
+  @if (s.showRecipient()) {
+    @if (s.fromRequisition()) {
+      <core-form-field
+        readonly
+        [coreSpan]="half"
+        [label]="'nongNghiep.materialIssues.form.field.recipient' | translate"
+      >
+        <input
+          coreInput
+          readonly
+          tabindex="-1"
+          [value]="s.editing()?.recipientName ?? ''"
+        />
+      </core-form-field>
+    } @else {
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [label]="'nongNghiep.materialIssues.form.field.recipient' | translate"
+        [error]="s.errors().recipientId"
+      >
+        <core-combobox
+          [id]="ids.recipientId"
+          searchMode="local"
+          clearable
+          formControlName="recipientId"
+          [options]="s.groupOptions()"
+        />
+      </core-form-field>
+    }
+  }
+
+  <core-form-field
+    counter
+    coreSpan="full"
+    [label]="'nongNghiep.chung.chungTu.field.ghiChu' | translate"
+    [error]="s.errors().note"
+  >
+    <textarea
+      coreInput
+      [id]="ids.note"
+      rows="3"
+      [attr.maxlength]="1000"
+      formControlName="note"
+    ></textarea>
+  </core-form-field>
+</core-grid>

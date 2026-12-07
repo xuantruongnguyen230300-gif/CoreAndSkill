@@ -1,0 +1,23 @@
+// Danh sách dòng lịch: mỗi dòng một nhóm, khe giữa các dòng theo token khoảng cách của Core.
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--core-space-gap-md);
+}
+
+.class-schedule-editor__row {
+  align-self: stretch;
+}
+
+.class-schedule-editor__empty {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+// Nút xoá nằm cuối hàng, thẳng với đáy ô nhập; ở khổ hẹp xuống hàng riêng, dồn về cuối.
+.class-schedule-editor__remove {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}

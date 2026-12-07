@@ -1,0 +1,28 @@
+// Trang đọc cuộn theo nội dung của `main`: khe giữa các khối là `--core-space-section-sm` (spec màn 53, *Chi tiết quy trình*).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.production-process-detail__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+}
+
+.production-process-detail__empty {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.production-process-detail__version-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-md);
+}
+
+.production-process-detail__link {
+  color: var(--core-color-text-link);
+}

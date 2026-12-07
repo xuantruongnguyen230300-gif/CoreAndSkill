@@ -45,7 +45,7 @@ export interface DialogConfirmConfig {
   cancelLabel?: string;
   /** Lựa chọn thứ ba, đứng giữa nút xác nhận và Huỷ ở chân: "Bỏ thay đổi". */
   alternateLabel?: string;
-  /** Mặc định `ask`. Đổi icon trạng thái ở trái hộp (`ask` xanh dương, `warning` vàng, `danger` đỏ); mức `danger` dùng nút xác nhận `danger` nền đỏ đặc. */
+  /** Mặc định `ask`. Đổi icon trạng thái ở trái hộp (`ask` màu chủ đạo, `warning` vàng, `danger` đỏ); mức `danger` dùng nút xác nhận `danger` nền đỏ đặc. */
   severity?: DialogSeverity;
 }
 

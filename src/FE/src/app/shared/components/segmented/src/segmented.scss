@@ -2,19 +2,19 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-segmented {
+  core-segmented.core-segmented {
     --_height: #{tp.$height};
     --core-icon-size: var(--core-size-icon-sm);
 
     display: inline-flex;
   }
 
-  .core-segmented[data-size='sm'] {
+  core-segmented.core-segmented[data-size='sm'] {
     --_height: #{tp.$height-sm};
   }
 
   // Fieldset chỉ gom các radio; đường trượt bên trong mang hình.
-  .core-segmented__group {
+  core-segmented .core-segmented__group {
     display: inline-flex;
     flex-direction: column;
     align-items: flex-start;
@@ -26,7 +26,7 @@
   }
 
   // Legend hiện (showLabel): nổi lên để thành phần tử flex phía trên đường trượt; vẫn đặt tên cho nhóm.
-  .core-segmented__label {
+  core-segmented .core-segmented__label {
     float: inline-start;
     padding: 0;
     color: tp.$label-text;
@@ -35,7 +35,8 @@
   }
 
   // Các đoạn cùng bề rộng bằng đoạn rộng nhất (`segmented-controls`): lưới một hàng, cột `1fr` chia đều theo đoạn dài nhất.
-  .core-segmented__track {
+  core-segmented .core-segmented__track {
+    position: relative;
     display: inline-grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
@@ -46,13 +47,38 @@
     background-color: tp.$track-bg;
   }
 
-  .core-segmented__option {
+  core-segmented .core-segmented__option {
     position: relative;
     display: inline-flex;
   }
 
+  // Núm chung (vai `thumb`, DESIGN.md §7, LW15): nằm dưới các option (option có `position: relative` và đứng sau trong
+  // cây), rộng đúng một cột của rãnh, trượt bằng `transform` — `--_i` cột đã đi qua, `--_n` số cột. Nền, bo, bóng là
+  // của núm đang chọn từ trước, chuyển từ mặt option lên núm. Đường cong nảy chỉ cho `transform`.
+  core-segmented .core-segmented__thumb {
+    position: absolute;
+    inset-block: tp.$padding;
+    inset-inline-start: tp.$padding;
+    inline-size: calc((100% - 2 * #{tp.$padding}) / var(--_n, 1));
+    border-radius: tp.$thumb-radius;
+    background-color: tp.$selected-bg;
+    box-shadow: var(--core-elevation-xs);
+    pointer-events: none;
+    transform: translateX(calc(var(--_i, 0) * 100%));
+    transition: transform var(--core-motion-duration-thumb) var(--core-motion-ease-thumb);
+  }
+
+  core-segmented .core-segmented__thumb:dir(rtl) {
+    transform: translateX(calc(var(--_i, 0) * -100%));
+  }
+
+  // Option đang chọn là option khoá (hay cả nhóm khoá): núm mờ như option của nó.
+  core-segmented .core-segmented__track:has(input:checked:disabled) .core-segmented__thumb {
+    opacity: var(--core-opacity-disabled);
+  }
+
   // Radio gốc trong suốt, trải hết option: vùng bấm phủ kín.
-  .core-segmented__option input {
+  core-segmented .core-segmented__option input {
     position: absolute;
     inset: 0;
     margin: 0;
@@ -60,73 +86,69 @@
     cursor: pointer;
   }
 
-  // Viền luôn có chỗ (trong suốt) để chọn option không làm nó nở.
-  .core-segmented__face {
+  core-segmented .core-segmented__face {
     display: inline-flex;
+    flex: 1 1 auto;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
     gap: var(--core-space-gap-xs);
     min-block-size: calc(var(--_height) - 2 * #{tp.$padding});
     padding-inline: var(--core-space-inset-sm);
-    border: var(--core-border-width-control) solid transparent;
-    border-radius: var(--core-radius-segment-thumb);
+    border-radius: tp.$thumb-radius;
     color: tp.$item-text;
     font: var(--core-typography-label-sm-weight) var(--core-typography-label-sm-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
     white-space: nowrap;
+    // Chữ đổi màu cùng nhịp với núm. Đường cong chuẩn, không nảy: màu không vượt đích.
+    transition: color var(--core-motion-duration-thumb) var(--core-motion-ease-standard);
   }
 
-  .core-segmented[data-icon-only] .core-segmented__face:has(core-icon) {
+  core-segmented.core-segmented[data-icon-only] .core-segmented__face:has(core-icon) {
     min-inline-size: tp.$item-width;
     padding-inline: 0;
   }
 
-  // Rê chuột đổi chữ tức thì, chỉ option chưa chọn và chưa khoá.
+  // Rê chuột đổi chữ (chuyển màu cùng nhịp núm), chỉ option chưa chọn và chưa khoá.
   @media (hover: hover) {
-    .core-segmented__option input:hover:not(:disabled, :checked) + .core-segmented__face {
+    core-segmented
+      .core-segmented__option
+      input:hover:not(:disabled, :checked)
+      + .core-segmented__face {
       color: tp.$item-text-hover;
     }
   }
 
-  // Option đang chọn: nền nổi + bóng + viền (ngoại lệ #1 `tro-nang`) + chữ đậm màu — bốn kênh, không chỉ màu.
-  .core-segmented__option input:checked + .core-segmented__face {
-    border-color: tp.$selected-border;
-    background-color: tp.$selected-bg;
+  // Option đang chọn: chữ `text-on-primary` trên núm chung (nền chủ đạo đặc + bóng, ở `.core-segmented__thumb`) — không
+  // viền núm (người dùng chốt 2026-11-23). Mặt option không còn nền, bóng riêng.
+  core-segmented .core-segmented__option input:checked + .core-segmented__face {
     color: tp.$selected-text;
-    box-shadow: var(--core-elevation-xs);
   }
 
   // Vô hiệu (cả nhóm hay một option): cả control mờ; option chọn mà bị khoá giữ nền nổi.
-  .core-segmented__option input:disabled {
+  core-segmented .core-segmented__option input:disabled {
     cursor: not-allowed;
   }
 
-  .core-segmented__option:has(input:disabled) {
+  core-segmented .core-segmented__option:has(input:disabled) {
     opacity: var(--core-opacity-disabled);
   }
 
-  .core-segmented__option input:disabled + .core-segmented__face {
+  core-segmented .core-segmented__option input:disabled + .core-segmented__face {
     color: tp.$item-text-disabled;
   }
 
-  .core-segmented__option input:disabled:checked + .core-segmented__face {
+  core-segmented .core-segmented__option input:disabled:checked + .core-segmented__face {
     color: tp.$selected-text;
   }
 
   // Vòng focus là bóng quanh mặt option, không quanh cả đường trượt.
-  .core-segmented__option input:focus-visible + .core-segmented__face {
+  core-segmented .core-segmented__option input:focus-visible + .core-segmented__face {
     box-shadow: 0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
   }
 
-  .core-segmented__option input:focus-visible:checked + .core-segmented__face {
-    box-shadow:
-      var(--core-elevation-xs),
-      0 0 0 var(--core-focus-ring-width) var(--core-focus-ring-color);
-  }
-
   @media (forced-colors: active) {
-    .core-segmented__option input:checked + .core-segmented__face {
+    core-segmented .core-segmented__option input:checked + .core-segmented__face {
       outline: var(--core-focus-ring-width) solid Highlight;
     }
   }

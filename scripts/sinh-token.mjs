@@ -5,7 +5,7 @@
 //   sinh-nguyen-thuy.css — tầng nguyên thuỷ: tệp DUY NHẤT trong src/ mang literal giá trị token;
 //   sinh-ngu-nghia.css   — tầng ngữ nghĩa: sáng ở `:root`, tối ở `:root[data-core-color='dark']` và trong
 //                          `@media (prefers-color-scheme: dark)` cho `:root[data-core-color='auto']`;
-//   sinh-chuyen-dong.css — giảm chuyển động theo hệ điều hành (DESIGN.md §7): bậc thời lượng về bậc `instant`.
+//   sinh-chuyen-dong.css — giảm chuyển động theo hệ điều hành (DESIGN.md §7, §12.1): giá trị theo loại token `--core-motion-*`.
 // Tầng component KHÔNG do bộ sinh phát: mặc định nằm ở partial `_token.scss` của component (ADR-0138).
 //
 // Cách dùng (từ gốc repo):
@@ -131,6 +131,10 @@ const ALPHA = String.raw`(?:0|1|0?\.\d+|1\.0+)`;
 const MAU_RGBA = new RegExp(`^rgba\\(${KENH}, ${KENH}, ${KENH}, ${ALPHA}\\)$`);
 const laMau = (v) => MAU_HEX.test(v) || MAU_RGBA.test(v) || v === "transparent";
 const DO_DAI_PX = new RegExp(`^(?:0|${SO}px)$`);
+// Bốn số cách nhau bằng dấu phẩy và một dấu cách; x1, x2 trong đoạn 0–1 (cùng khuôn ALPHA), y1, y2 không giới hạn.
+const CUBIC_BEZIER = new RegExp(
+  `^cubic-bezier\\((${ALPHA}), (${SO}), (${ALPHA}), (${SO})\\)$`,
+);
 
 // px chỉ cho viền, bóng, vòng focus, nét icon, bán kính tròn tối đa (§12.1, ngoại lệ cú pháp người dùng chốt).
 // Vòng focus là `--core-border-width-3`; nét icon không đơn vị. Bán kính tròn tối đa là một tên, nên nêu tên.
@@ -195,6 +199,12 @@ function kiemNguyenThuy(ten, v) {
   if (/^\d+ms$/.test(v)) return;
   if (new RegExp(`^${SO}$`).test(v)) return;
   if (v === "ease" || v === "ease-in-out" || v === "linear") return;
+  // `cubic-bezier(x1, y1, x2, y2)` (ADR-0173 quyết định 8, §12.1): chỉ cho nhóm `ease`; x trong đoạn 0–1, y tuỳ ý.
+  if (CUBIC_BEZIER.test(v)) {
+    if (!ten.startsWith("--core-ease-"))
+      dung(`${ngữCảnh}: "${v}" — cubic-bezier chỉ cho nhóm --core-ease-*`);
+    return;
+  }
   // Giãn chữ đọc theo cỡ chữ: `em`, chỉ cho nhóm tracking (bảng §12.2 có `--core-tracking-tight`).
   if (ten.startsWith("--core-tracking-") && new RegExp(`^${SO}em$`).test(v))
     return;
@@ -355,46 +365,126 @@ function tepNguNghia() {
   return d.join("\n") + "\n";
 }
 
-// Giảm chuyển động (DESIGN.md §7): mọi bậc `--core-motion-duration-<x>` về giá trị của `--core-motion-duration-instant`,
-// trừ bậc có token chậm khai riêng ở bảng — `--core-motion-<x>-duration-reduced` — thì lấy giá trị đó (chỉ báo bận chậm
-// lại, không đứng yên). Chỗ đọc giữ tên `--core-motion-duration-<x>`; chỉ giá trị đổi theo chế độ. Bậc chờ (`-delay-*`)
-// không phải thời lượng chuyển động, giữ nguyên.
+// Giảm chuyển động (DESIGN.md §7, §12.1 *Chuyển động — loại theo tiền tố*; ADR-0173 quyết định 6, 8). Mỗi token
+// `--core-motion-*` thuộc đúng một loại — anh em nhận ra bằng đuôi `-duration-reduced`, loại khác bằng chữ ngay sau
+// `--core-motion-` — và mỗi loại có giá trị khi giảm chuyển động. Chỗ đọc giữ tên token; chỉ giá trị đổi theo chế độ.
+//   anh em    (`<x>-duration-reduced`)  không phát: là giá trị của token thời lượng ghép
+//   duration  → giá trị của anh em nếu có, không thì của `--core-motion-duration-instant` (chính nó không phát)
+//   stagger   → giá trị của `--core-motion-duration-instant`
+//   scale     → `--core-scale-100`
+//   distance  → `--core-space-0`
+//   ease      → `--core-motion-ease-standard` nếu đường cong nảy (`cubic-bezier` có y1 hay y2 ngoài 0–1), không thì không phát
+//   delay     → không phát (chờ không phải chuyển động)
 const BAC_TUC_THI = "--core-motion-duration-instant";
-const TIEN_TO_BAC = "--core-motion-duration-";
+const DUONG_CONG_CHUAN = "--core-motion-ease-standard";
+const TIEN_TO_MOTION = "--core-motion-";
 const BAC_CHAM = /^--core-motion-([a-z0-9-]+)-duration-reduced$/;
+// Loại theo tiền tố: nhóm nguyên thuỷ mà giá trị của loại phải trỏ tới.
+const LOAI_MOTION = new Map([
+  ["duration", "--core-duration-"],
+  ["stagger", "--core-duration-"],
+  ["scale", "--core-scale-"],
+  ["distance", "--core-space-"],
+  ["ease", "--core-ease-"],
+  ["delay", "--core-duration-"],
+]);
+const DICH_SCALE = "--core-scale-100";
+const DICH_DISTANCE = "--core-space-0";
+
+// Đường cong nảy: `cubic-bezier` có y1 hay y2 ngoài đoạn 0–1. Đọc giá trị nguyên thuỷ mà token ngữ nghĩa trỏ tới.
+function laDuongCongNay(giaTriNguyenThuy) {
+  const m = CUBIC_BEZIER.exec(giaTriNguyenThuy);
+  if (!m) return false;
+  return [Number(m[2]), Number(m[4])].some((y) => y < 0 || y > 1);
+}
+
 function tepChuyenDong() {
   const tucThi = nguNghia.get(BAC_TUC_THI);
   if (!tucThi)
     dung(
       `bảng ngữ nghĩa thiếu ${BAC_TUC_THI} — khối giảm chuyển động không có đích`,
     );
-  // Token chậm phải ghép được với một bậc thời lượng có thật.
+  for (const dich of [DICH_SCALE, DICH_DISTANCE])
+    if (!nguyenThuy.has(dich))
+      dung(
+        `bảng nguyên thuỷ thiếu ${dich} — khối giảm chuyển động không có đích`,
+      );
+
+  // Phân loại. Token ngữ nghĩa chuyển động chỉ khai một giá trị, là tên nguyên thuỷ (không theme, không bí danh).
+  const theoLoai = new Map(); // tên loại (hay "anh-em") -> [token]
   const cham = new Map(); // bậc -> token chậm
-  for (const t of nguNghia.keys()) {
-    const m = BAC_CHAM.exec(t);
-    if (!m) continue;
-    const bac = TIEN_TO_BAC + m[1];
-    if (!nguNghia.has(bac) || bac === BAC_TUC_THI)
-      dung(`${t}: không có bậc ${bac} để làm chậm khi giảm chuyển động`);
-    cham.set(bac, t);
+  for (const [t, { sang }] of nguNghia) {
+    if (!t.startsWith(TIEN_TO_MOTION)) continue;
+    const phan = t.slice(TIEN_TO_MOTION.length);
+    const anhEm = BAC_CHAM.exec(t);
+    const loai = anhEm
+      ? "anh-em"
+      : [...LOAI_MOTION.keys()].find((k) => phan.startsWith(`${k}-`));
+    if (!loai)
+      dung(
+        `${t}: token --core-motion-* không thuộc loại nào (duration, stagger, scale, distance, ease, delay, anh em -duration-reduced)`,
+      );
+    const nhom = anhEm ? "--core-duration-" : LOAI_MOTION.get(loai);
+    if (
+      sang.kieu !== "ten" ||
+      !nguyenThuy.has(sang.ten) ||
+      !sang.ten.startsWith(nhom)
+    )
+      dung(
+        `${t}: loại ${loai} phải trỏ một nguyên thuỷ ${nhom}*, thấy "${sang.kieu === "ten" ? sang.ten : "mix()"}"`,
+      );
+    if (!theoLoai.has(loai)) theoLoai.set(loai, []);
+    theoLoai.get(loai).push(t);
+    if (anhEm) {
+      // Token chậm phải ghép được với một bậc thời lượng có thật.
+      const bac = `${TIEN_TO_MOTION}duration-${anhEm[1]}`;
+      if (!nguNghia.has(bac) || bac === BAC_TUC_THI)
+        dung(`${t}: không có bậc ${bac} để làm chậm khi giảm chuyển động`);
+      cham.set(bac, t);
+    }
   }
-  const giam = [...nguNghia.keys()].filter(
-    (t) => t.startsWith(TIEN_TO_BAC) && t !== BAC_TUC_THI,
+  const thoiLuong = (theoLoai.get("duration") ?? []).filter(
+    (t) => t !== BAC_TUC_THI,
   );
-  if (giam.length === 0)
+  if (thoiLuong.length === 0)
     dung("bảng ngữ nghĩa không có bậc --core-motion-duration-* nào để giảm");
+
+  // Đích của đường cong nảy phải có và không tự nảy.
+  const chuan = nguNghia.get(DUONG_CONG_CHUAN);
+  const coNay = (theoLoai.get("ease") ?? []).filter((t) =>
+    laDuongCongNay(nguyenThuy.get(nguNghia.get(t).sang.ten)),
+  );
+  if (coNay.length > 0) {
+    if (!chuan)
+      dung(
+        `bảng ngữ nghĩa thiếu ${DUONG_CONG_CHUAN} — đường cong nảy không có đích khi giảm chuyển động`,
+      );
+    if (laDuongCongNay(nguyenThuy.get(chuan.sang.ten)))
+      dung(`${DUONG_CONG_CHUAN} là đường cong nảy — không thể làm đích`);
+  }
+
+  const dong = [];
+  for (const t of thoiLuong) {
+    const dich = cham.has(t) ? nguNghia.get(cham.get(t)).sang : tucThi.sang;
+    dong.push(`    ${t}: ${giaTriCss(dich)};`);
+  }
+  for (const t of theoLoai.get("stagger") ?? [])
+    dong.push(`    ${t}: ${giaTriCss(tucThi.sang)};`);
+  for (const t of theoLoai.get("scale") ?? [])
+    dong.push(`    ${t}: var(${DICH_SCALE});`);
+  for (const t of theoLoai.get("distance") ?? [])
+    dong.push(`    ${t}: var(${DICH_DISTANCE});`);
+  for (const t of coNay) dong.push(`    ${t}: var(${DUONG_CONG_CHUAN});`);
+
   const d = [
     DONG_DAU,
-    "/* Giảm chuyển động theo hệ điều hành (DESIGN.md §7): bậc thời lượng về 0, riêng bậc có token `-duration-reduced` chậm",
-    "   lại. Khối toàn cục ở styles.scss (chuỗi data-core-loop) đưa chuyển động CSS khác về gần 0. */",
+    "/* Giảm chuyển động theo hệ điều hành (DESIGN.md §7, §12.1; ADR-0173 quyết định 6): thời lượng về 0, riêng bậc có token",
+    "   `-duration-reduced` về đó (mờ 100 ms; chỉ báo bận chậm lại); bước lần lượt về 0, độ phóng về 1, khoảng trượt về 0,",
+    "   đường cong nảy về đường cong chuẩn. Khối toàn cục ở styles.scss (luật F63) đưa chuyển động CSS khác về gần 0. */",
     "@media (prefers-reduced-motion: reduce) {",
     "  :root {",
   ];
-  for (const t of giam) {
-    const dich = cham.has(t) ? nguNghia.get(cham.get(t)).sang : tucThi.sang;
-    d.push(`    ${t}: ${giaTriCss(dich)};`);
-  }
-  d.push("  }", "}");
+  d.push(...dong, "  }", "}");
   return d.join("\n") + "\n";
 }
 

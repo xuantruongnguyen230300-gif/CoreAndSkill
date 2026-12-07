@@ -16,6 +16,14 @@ COPY src/BE/Core/CoreAndSkill.Core.Application/CoreAndSkill.Core.Application.csp
 COPY src/BE/Core/CoreAndSkill.Core.Infrastructure/CoreAndSkill.Core.Infrastructure.csproj ./src/BE/Core/CoreAndSkill.Core.Infrastructure/
 COPY src/BE/Core/CoreAndSkill.Core.Web/CoreAndSkill.Core.Web.csproj ./src/BE/Core/CoreAndSkill.Core.Web/
 COPY src/BE/Core/CoreAndSkill.Core.Contracts/CoreAndSkill.Core.Contracts.csproj ./src/BE/Core/CoreAndSkill.Core.Contracts/
+COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Domain/CoreAndSkill.Modules.NongNghiep.Domain.csproj ./src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Domain/
+COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Application/CoreAndSkill.Modules.NongNghiep.Application.csproj ./src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Application/
+COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Infrastructure/CoreAndSkill.Modules.NongNghiep.Infrastructure.csproj ./src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Infrastructure/
+COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Endpoints/CoreAndSkill.Modules.NongNghiep.Endpoints.csproj ./src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Endpoints/
+COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Domain/CoreAndSkill.Modules.TrungTam.Domain.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Domain/
+COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Application/CoreAndSkill.Modules.TrungTam.Application.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Application/
+COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/CoreAndSkill.Modules.TrungTam.Infrastructure.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/
+COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Endpoints/CoreAndSkill.Modules.TrungTam.Endpoints.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Endpoints/
 RUN dotnet restore src/BE/CoreAndSkill.Api/CoreAndSkill.Api.csproj
 
 COPY src/BE/ ./src/BE/
@@ -29,7 +37,7 @@ COPY --from=build /app .
 # triển khai lại không mất tệp. Thư mục phải có SẴN và thuộc tài khoản chạy tiến trình — cấu hình khởi động
 # kiểm nó tồn tại, ghi được và không nằm trong thư mục ứng dụng, thiếu thì tiến trình không lên. docker-compose.yml
 # gắn volume có tên vào đúng đường dẫn này; volume có tên mới rỗng thừa hưởng chủ sở hữu của thư mục trong image.
-RUN mkdir -p /var/lib/coreandskill/files && chown $APP_UID /var/lib/coreandskill/files
+RUN mkdir -p /var/lib/managergreen/files && chown $APP_UID /var/lib/managergreen/files
 
 # Không chạy bằng root — ngoài kho tệp ở trên, không cần quyền ghi vào hệ thống tệp cục bộ (log ra stdout,
 # khoá bảo vệ dữ liệu nằm trong Postgres — docs/adr/0014-mot-instance-key-ring-postgres.md §2).

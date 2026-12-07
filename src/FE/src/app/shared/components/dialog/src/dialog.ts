@@ -5,14 +5,15 @@ import {
   Component,
   Injectable,
   TemplateRef,
+  Injector,
   ViewEncapsulation,
   booleanAttribute,
   computed,
   inject,
   input,
-  signal,
 } from '@angular/core';
 import { CoreButton } from '../../button/public-api';
+import { ChieuRaHopThoai, VungMoRong } from '../../chuyen-dong-lop-noi';
 import { CoreTooltip } from '../../tooltip/public-api';
 import { CoreIcon } from '../../icon/public-api';
 import { Observable, map } from 'rxjs';
@@ -107,7 +108,7 @@ export class CoreDialog {
     content: ComponentType<C> | TemplateRef<C>,
     config: CoreDialogConfig<D> = {},
   ): DialogRef<R, C> {
-    return this.dialog.open<R, D, C>(content, {
+    return this.moCdk<R, D, C>(content, {
       ...this.base(config.size ?? 'md', config.role ?? 'dialog'),
       data: config.data,
       disableClose: config.disableClose,
@@ -118,7 +119,7 @@ export class CoreDialog {
   /** Opens right away; emits the answer once when the dialog closes. */
   confirm(config: CoreConfirmConfig): Observable<CoreConfirmResult> {
     const base = this.base('sm', 'alertdialog');
-    const ref = this.dialog.open<CoreConfirmResult, CoreConfirmConfig, CoreConfirmDialog>(
+    const ref = this.moCdk<CoreConfirmResult, CoreConfirmConfig, CoreConfirmDialog>(
       CoreConfirmDialog,
       {
         ...base,
@@ -138,7 +139,7 @@ export class CoreDialog {
    */
   notify(config: CoreNotifyConfig): Observable<void> {
     const base = this.base('sm', 'alertdialog');
-    const ref = this.dialog.open<void, CoreNotifyConfig, CoreNotifyDialog>(CoreNotifyDialog, {
+    const ref = this.moCdk<void, CoreNotifyConfig, CoreNotifyDialog>(CoreNotifyDialog, {
       ...base,
       data: config,
       ariaDescribedBy: `${base.id}-description`,
@@ -147,6 +148,24 @@ export class CoreDialog {
       autoFocus: '[data-autofocus]',
     });
     return ref.closed.pipe(map(() => undefined));
+  }
+
+  /**
+   * Mở qua CDK Dialog có chiều ra (DESIGN.md §7, ADR-0173 qđ 4.2): `closePredicate` bọc bởi điểm chặn chung — lần đóng
+   * đầu chạy chiều ra rồi mới đóng thật. Mọi hộp của mã này đi qua đây; mở bằng `Dialog.open` trực tiếp thì mất chiều ra.
+   */
+  private moCdk<R, D, C>(
+    content: ComponentType<C> | TemplateRef<C>,
+    config: DialogConfig<D, DialogRef<R, C>>,
+  ): DialogRef<R, C> {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const chieuRa = new ChieuRaHopThoai({ opener });
+    const ref = this.dialog.open<R, D, C>(content, {
+      ...config,
+      closePredicate: chieuRa.boc(),
+    });
+    chieuRa.gan(ref);
+    return ref;
   }
 
   private base(size: 'sm' | 'md' | 'lg', role: 'dialog' | 'alertdialog'): BaseConfig {
@@ -199,7 +218,7 @@ export class CoreDialog {
     <div class="core-dialog__body"><ng-content /></div>
     <div class="core-dialog__footer"><ng-content select="[coreDialogFooter]" /></div>
   `,
-  styleUrl: './dialog.scss',
+  styleUrls: ['./dialog.scss', './dialog.chuyen-dong.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   // The title input must not leave a native title attribute (browser tooltip over the whole dialog).
@@ -288,27 +307,39 @@ let nextDetailsId = 0;
             type="button"
             class="core-dialog__details-toggle"
             [id]="detailsId + '-toggle'"
-            [attr.aria-expanded]="expanded()"
+            [attr.aria-expanded]="vung.dich()"
             [attr.aria-controls]="detailsId"
-            (click)="expanded.set(!expanded())"
+            (click)="vung.toggle(vungLuoi)"
           >
             <core-icon
               name="slim-arrow-right"
               class="core-dialog__details-chevron"
-              [attr.data-expanded]="expanded() || null"
+              [attr.data-expanded]="vung.dich() || null"
             />
             {{ config.detailsLabel ?? 'Xem chi tiết' }}
           </button>
-          <!-- Long details scroll: the region is focusable so keyboard users can scroll it too. -->
+          <!-- Vùng mở rộng (§7): grid-template-rows 0fr ↔ 1fr; hidden khi thu xong, inert lúc thu. -->
           <div
-            class="core-dialog__details"
-            role="region"
-            tabindex="0"
-            [id]="detailsId"
-            [attr.aria-labelledby]="detailsId + '-toggle'"
-            [hidden]="!expanded()"
+            #vungLuoi
+            class="core-dialog__details-grid"
+            [hidden]="!vung.hien()"
+            [attr.data-open]="vung.mo() || null"
+            [attr.inert]="vung.mo() ? null : ''"
+            (transitionend)="vung.khiChuyenXong($event)"
           >
-            {{ config.details }}
+            <div class="core-dialog__details-clip">
+              <!-- Long details scroll: the region is focusable so keyboard users can scroll it too. -->
+              <div
+                class="core-dialog__details"
+                data-core-fade
+                role="region"
+                tabindex="0"
+                [id]="detailsId"
+                [attr.aria-labelledby]="detailsId + '-toggle'"
+              >
+                {{ config.details }}
+              </div>
+            </div>
           </div>
         </div>
       }
@@ -325,6 +356,6 @@ let nextDetailsId = 0;
 export class CoreNotifyDialog {
   protected readonly ref = inject<DialogRef<void>>(DialogRef);
   protected readonly config = inject<CoreNotifyConfig>(DIALOG_DATA);
-  protected readonly expanded = signal(false);
+  protected readonly vung = new VungMoRong(inject(Injector));
   protected readonly detailsId = `core-dialog-details-${nextDetailsId++}`;
 }

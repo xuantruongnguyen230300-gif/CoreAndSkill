@@ -21,14 +21,14 @@ export function coreInitials(name: string): string {
 }
 
 /**
- * Stable tone 1–10 from the name, so the same person keeps the same tone everywhere (today all tones share one light
- * primary pair; the tone only tells people apart). No name: 6.
+ * Stable tone 1–6 from the name, so the same person keeps the same tone everywhere. Tone `n` is category colour `n`
+ * (Avatar.md, ADR-0165); the tone only tells people apart, it carries no status. No name: 6.
  */
 export function coreAvatarTone(name: string): number {
   if (!name.trim()) return 6;
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return (h % 10) + 1;
+  return (h % 6) + 1;
 }
 
 /**

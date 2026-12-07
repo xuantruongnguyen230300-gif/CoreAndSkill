@@ -1,0 +1,76 @@
+<core-page-header
+  [title]="'trungTam.trangChu.title' | translate"
+  [description]="'trungTam.trangChu.description' | translate"
+>
+  <div corePageActions>
+    <app-home-month-picker
+      [monthText]="monthText()"
+      [canPrev]="overview.canPrev()"
+      [canNext]="overview.canNext()"
+      (prev)="overview.prev()"
+      (next)="overview.next()"
+    />
+  </div>
+</core-page-header>
+
+<!-- Đọc tháng đang xem sau mỗi lần đổi tháng (Screens/43, sơ đồ bố cục). -->
+<p class="core-visually-hidden" aria-live="polite">{{ announce() }}</p>
+
+<div class="home">
+  <app-home-stat-grid
+    [cards]="cards()"
+    [view]="overview.view()"
+    [busy]="overview.busy()"
+    (retry)="overview.retry()"
+  />
+
+  @let blocks = charts();
+  <core-grid [columns]="12" gap="md">
+    <app-home-chart-card
+      [coreSpan]="spanRevenue"
+      [title]="'trungTam.trangChu.revenue.title' | translate"
+      [subtitle]="'trungTam.trangChu.revenue.subtitle' | translate"
+      [block]="blocks?.revenue ?? null"
+      [view]="overview.view()"
+      [busy]="overview.busy()"
+      (retry)="overview.retry()"
+    />
+    <app-home-chart-card
+      [coreSpan]="spanBySubject"
+      [title]="'trungTam.trangChu.bySubject.title' | translate"
+      [subtitle]="'trungTam.trangChu.bySubject.subtitle' | translate"
+      [block]="blocks?.bySubject ?? null"
+      [view]="overview.view()"
+      [busy]="overview.busy()"
+      (retry)="overview.retry()"
+    />
+    <app-home-chart-card
+      [coreSpan]="spanHalf"
+      [title]="'trungTam.trangChu.byClass.title' | translate"
+      [subtitle]="'trungTam.trangChu.byClass.subtitle' | translate"
+      [block]="blocks?.byClass ?? null"
+      [view]="overview.view()"
+      [busy]="overview.busy()"
+      (retry)="overview.retry()"
+    />
+    <app-home-chart-card
+      [coreSpan]="spanHalf"
+      [title]="'trungTam.trangChu.attendance.title' | translate"
+      [subtitle]="'trungTam.trangChu.attendance.subtitle' | translate"
+      [block]="blocks?.attendance ?? null"
+      [view]="overview.view()"
+      [busy]="overview.busy()"
+      (retry)="overview.retry()"
+    />
+  </core-grid>
+
+  <!-- Khối nợ chỉ vẽ khi có quyền xem công nợ; thiếu thì không khối trống, không lỗi (TC-AC-06.8). -->
+  @if (canViewDebts()) {
+    <app-home-debt-block
+      [debtors]="debt.debtors()"
+      [view]="debt.view()"
+      [label]="'trungTam.trangChu.debt.title' | translate"
+      (retry)="debt.retry()"
+    />
+  }
+</div>

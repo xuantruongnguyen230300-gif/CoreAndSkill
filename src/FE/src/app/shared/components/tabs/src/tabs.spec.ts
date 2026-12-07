@@ -7,7 +7,7 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CoreTab, CoreTabs } from './tabs';
 
 // Chữ của nút "Xem thêm" đi qua khoá `chung.tabs.*` (luật F8).
@@ -145,17 +145,77 @@ describe('CoreTabs', () => {
     );
     expect(lt.backgroundColor).toBe(giaTriToken('backgroundColor', '--core-color-bg-track'));
     expect(getComputedStyle(el.querySelector('.core-tabs__bar')!).borderBottomWidth).toBe('0px');
-    const chon = getComputedStyle(tabs()[0]);
-    expect(chon.backgroundColor).toBe(giaTriToken('backgroundColor', '--core-color-bg-thumb'));
-    expect(chon.borderTopLeftRadius).toBe(
+    // Nền, bo, bóng của tab đang chọn nằm ở núm chung `.core-tabs__thumb` (ADR-0173, vai `thumb`), không ở chính tab.
+    const num = getComputedStyle(el.querySelector('.core-tabs__thumb')!);
+    expect(num.backgroundColor).toBe(giaTriToken('backgroundColor', '--core-color-bg-thumb'));
+    expect(num.borderTopLeftRadius).toBe(
       giaTriToken('borderTopLeftRadius', '--core-radius-segment-thumb'),
     );
-    expect(chon.boxShadow).toBe(giaTriToken('boxShadow', '--core-elevation-xs'));
+    expect(num.boxShadow).toBe(giaTriToken('boxShadow', '--core-elevation-xs'));
+    expect(getComputedStyle(tabs()[0]).backgroundColor).toBe('rgba(0, 0, 0, 0)');
     expect(getComputedStyle(tabs()[0], '::after').content).toBe('none');
     expect(getComputedStyle(tabs()[1]).backgroundColor).toBe('rgba(0, 0, 0, 0)');
     expect(getComputedStyle(tabs()[2]).opacity).toBe(
       giaTriToken('opacity', '--core-opacity-disabled'),
     );
+  });
+
+  describe('núm chung của tab đang chọn (.core-tabs__thumb)', () => {
+    const thumb = (el: HTMLElement) => el.querySelector<HTMLElement>('.core-tabs__thumb')!;
+    const viTri = (n: HTMLElement) => ({
+      x: n.style.getPropertyValue('--_x'),
+      sx: Number(n.style.getPropertyValue('--_sx')),
+    });
+    const trượtXong = (n: HTMLElement) =>
+      Promise.allSettled(n.getAnimations().map((a) => a.finished));
+
+    it('chỉ một núm, trang trí (aria-hidden), không là tab và không vào thứ tự đọc', () => {
+      const { el, tabs } = setup();
+      expect(el.querySelectorAll('.core-tabs__thumb')).toHaveLength(1);
+      expect(thumb(el).getAttribute('aria-hidden')).toBe('true');
+      expect(thumb(el).getAttribute('role')).toBeNull();
+      expect(tabs()).not.toContain(thumb(el));
+      expect(getComputedStyle(thumb(el)).pointerEvents).toBe('none');
+    });
+
+    it('lần vẽ đầu núm nằm thẳng trên tab đang chọn, không trượt từ góc', () => {
+      const { el, tabs } = setup();
+      const t = tabs()[0];
+      expect(viTri(thumb(el)).x).toBe(`${t.offsetLeft}px`);
+      expect(thumb(el).getAnimations().filter((a) => a instanceof CSSTransition)).toHaveLength(0);
+      const m = new DOMMatrixReadOnly(getComputedStyle(thumb(el)).transform);
+      expect(m.m41).toBeCloseTo(t.offsetLeft, 0);
+      expect(m.m42).toBeCloseTo(t.offsetTop, 0);
+      expect(thumb(el).getBoundingClientRect().height).toBeCloseTo(t.offsetHeight, 0);
+    });
+
+    it('chọn tab khác: núm trượt (transform chuyển tiếp) rồi dừng đúng chỗ tab đó, rộng đúng bề rộng tab', async () => {
+      const { fixture, host, el, tabs } = setup();
+      host.value.set('Tài liệu');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const dich = tabs()[3];
+      expect(viTri(thumb(el)).x).toBe(`${dich.offsetLeft}px`);
+      await trượtXong(thumb(el));
+      const nhan = thumb(el).getBoundingClientRect();
+      const tab = dich.getBoundingClientRect();
+      expect(nhan.left).toBeCloseTo(tab.left, 0);
+      expect(nhan.width).toBeCloseTo(tab.width, 0);
+    });
+
+    it('trượt bằng transform, không bằng left/width: chỉ thuộc tính transform có chuyển tiếp', () => {
+      const { el } = setup();
+      expect(getComputedStyle(thumb(el)).transitionProperty).toBe('transform');
+    });
+
+    it('chọn bằng phím mũi tên cũng đưa núm tới tab mới (bỏ qua tab khoá)', async () => {
+      const { host, el, tabs, key } = setup();
+      await key('ArrowRight');
+      expect(host.value()).toBe('Hợp đồng');
+      expect(viTri(thumb(el)).x).toBe(`${tabs()[1].offsetLeft}px`);
+      await key('ArrowRight');
+      expect(viTri(thumb(el)).x).toBe(`${tabs()[3].offsetLeft}px`);
+    });
   });
 
   it('renders no tabpanel (and no aria-controls) when panels is off', async () => {

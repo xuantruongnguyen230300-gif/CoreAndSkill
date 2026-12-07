@@ -1,0 +1,187 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="listRoute"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+</core-page-header>
+
+<span class="core-visually-hidden" role="status">{{
+  quaNguongTai() ? ('chung.dangTai' | translate) : ''
+}}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.khongConTonTai.title' | translate"
+    [description]="'nongNghiep.chung.khongConTonTai.description' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="listRoute"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <div coreLiveRegion="assertive">
+    @if (store.loadError()) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="danger">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (store.locked()) {
+    <core-alert tone="warning">{{ 'nongNghiep.questionSets.form.locked' | translate }}</core-alert>
+  }
+
+  @if (!store.loadError()) {
+    <div class="question-set-form__body">
+      <form #formEl id="question-set-form" [formGroup]="store.form" (ngSubmit)="save()" novalidate>
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="question-set-form-general"
+            [title]="'nongNghiep.questionSets.form.section.general' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-set-general-fields [store]="store" />
+          </core-object-page-section>
+
+          <core-object-page-section
+            id="question-set-form-structure"
+            [title]="'nongNghiep.questionSets.form.section.structure' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-set-structure
+              [store]="store"
+              (pickGroups)="openPickGroups()"
+              (pickQuestions)="openPickQuestions($event)"
+            />
+          </core-object-page-section>
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter>
+              <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              <button
+                coreButton
+                variant="primary"
+                type="submit"
+                form="question-set-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale()"
+              >
+                {{ 'nongNghiep.questionSets.form.save' | translate }}
+              </button>
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<!-- Hộp chọn nhóm: chỉ nhóm Hoạt động và chưa có trong bộ; [Thêm] đưa vào form, chưa lưu (spec màn 75). -->
+<app-pick-dialog
+  [open]="pickMode() === 'group'"
+  [title]="'nongNghiep.questionSets.pickGroup.title' | translate"
+  [caption]="'nongNghiep.questionSets.pickGroup.title' | translate"
+  [confirmLabel]="'nongNghiep.questionSets.pickGroup.confirm' | translate"
+  [emptyText]="
+    (allGroupsEmpty()
+      ? 'nongNghiep.questionSets.pickGroup.none'
+      : 'nongNghiep.questionSets.pickGroup.exhausted'
+    ) | translate
+  "
+  [errorText]="'nongNghiep.questionSets.pickGroup.error' | translate"
+  [items]="groupItems()"
+  [columns]="groupColumns()"
+  [itemKey]="groupKey"
+  [itemLabel]="groupLabel"
+  [loading]="pickLoading()"
+  [failed]="pickFailed()"
+  (confirmed)="onGroupsPicked($event)"
+  (cancelled)="closePick()"
+  (retry)="load()"
+/>
+<app-pick-dialog
+  [open]="pickMode() === 'question'"
+  [title]="'nongNghiep.questionSets.pickQuestion.title' | translate"
+  [caption]="'nongNghiep.questionSets.pickQuestion.title' | translate"
+  [confirmLabel]="'nongNghiep.questionSets.pickQuestion.confirm' | translate"
+  [emptyText]="'nongNghiep.questionSets.pickQuestion.exhausted' | translate"
+  [errorText]="'nongNghiep.questionSets.pickQuestion.error' | translate"
+  [items]="questionItems()"
+  [columns]="questionColumns()"
+  [itemKey]="questionKey"
+  [itemLabel]="questionLabel"
+  [loading]="pickLoading()"
+  [failed]="pickFailed()"
+  (confirmed)="onQuestionsPicked($event)"
+  (cancelled)="closePick()"
+  (retry)="load()"
+/>
+
+<core-dialog-confirm
+  [open]="store.pendingRemove() !== null"
+  severity="danger"
+  [title]="
+    'nongNghiep.questionSets.removeGroup.title' | translate: { n: (store.pendingRemove() ?? 0) + 1 }
+  "
+  [message]="
+    'nongNghiep.questionSets.removeGroup.message'
+      | translate: { count: store.groups()[store.pendingRemove() ?? 0]?.items?.length ?? 0 }
+  "
+  [confirmLabel]="'nongNghiep.questionSets.removeGroup.confirm' | translate"
+  [cancelLabel]="'chung.huy' | translate"
+  (confirmed)="store.confirmRemoveGroup()"
+  (cancelled)="store.cancelRemoveGroup()"
+/>
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

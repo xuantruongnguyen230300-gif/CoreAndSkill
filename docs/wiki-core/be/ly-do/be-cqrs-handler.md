@@ -131,16 +131,19 @@ Ba lý do, lý do thứ ba là lý do thật:
 Mọi `DbContext` của một request dùng chung một `DbConnection`, nên outbox và nhật ký ở schema `core`
 commit cùng dữ liệu của module, hoặc cùng rollback.
 
-Khối `UnitOfWork` chép từ mã thật, rút gọn chú thích — thứ tự các bước là luật ở
-[`be-cqrs-handler.md`](../../../quy-uoc/be-cqrs-handler.md) §4. ✅ CÓ THẬT (đối chiếu 2026-10-06):
-`src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/UnitOfWork.cs` (chuỗi
-`public sealed class UnitOfWork(DbConnection connection, IEnumerable<DbContext> contexts, ILogger<UnitOfWork> logger)`).
+Khối `UnitOfWork` chép từ mã thật, rút gọn chú thích, bỏ các dòng `using` — thứ tự các bước là luật ở
+[`be-cqrs-handler.md`](../../../quy-uoc/be-cqrs-handler.md) §4. ✅ CÓ THẬT (đối chiếu 2026-11-22).
 
+Nguồn mẫu: `src/BE/Core/CoreAndSkill.Core.Infrastructure/Persistence/UnitOfWork.cs`, chuỗi `public sealed class UnitOfWork(`
 ```csharp
 // Core.Infrastructure/Persistence/UnitOfWork.cs
 public sealed class UnitOfWork(DbConnection connection, IEnumerable<DbContext> contexts, ILogger<UnitOfWork> logger) : IUnitOfWork
 {
     private readonly IReadOnlyList<DbContext> _contexts = contexts.ToList();
+
+    private CoreDbContext CoreContext() => _contexts.OfType<CoreDbContext>().FirstOrDefault()
+        ?? throw new InvalidOperationException(
+            "IUnitOfWork không thấy CoreDbContext trong tập DbContext đã đăng ký — chiến lược thực thi lấy từ đó (ADR-0166).");
 
     public async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
@@ -155,8 +158,9 @@ public sealed class UnitOfWork(DbConnection connection, IEnumerable<DbContext> c
         Func<CancellationToken, Task<TransactionOutcome<T>>> operation,
         CancellationToken ct = default)
     {
-        // Mọi context trỏ vào cùng một kết nối ⇒ chung provider ⇒ chung chiến lược thử lại.
-        var strategy = _contexts[0].Database.CreateExecutionStrategy();
+        // Chiến lược lấy từ CoreDbContext, KHÔNG từ phần tử đầu danh sách: dòng đăng ký của module đứng trước
+        // AddCore, nên thứ tự đăng ký không được đổi hành vi (luật B22, ADR-0166).
+        var strategy = CoreContext().Database.CreateExecutionStrategy();
 
         return await strategy.ExecuteAsync(async () =>
         {
@@ -457,7 +461,7 @@ public static class UserErrors
 
 Hợp đồng phía dây của các mã này: [`../contracts/users.md`](../../../contracts/users.md) §2.
 
-### 7.2 Ranh giới của luật R8 — tiếng Việt chỉ ở tám hình dạng cú pháp
+### 7.2 Ranh giới của luật R8 — tiếng Việt chỉ ở các hình dạng cú pháp có tên
 
 Luật R8 và catalog chỉ cùng đúng khi ranh giới được khai ra — nếu không, detector viết theo đúng tên
 luật sẽ báo đỏ chính hình dạng mà catalog bắt buộc, và một mục cổng hay báo sai là một mục sẽ bị tắt đi.
@@ -509,10 +513,18 @@ dạng 8 và viết lại ba nhóm kia; thêm hình dạng cho cả bốn nhóm.
 | 5, 6 | Đích là công cụ thu chỉ số và log; `/health/*` chỉ ghi trạng thái |
 | 7 | Người đọc là người vận hành chạy lệnh `core …` trên máy chủ. Giới hạn trong thư mục lệnh để một `Console.WriteLine` lạc vào controller vẫn đỏ |
 | 8 | Thông điệp đi vào ngoại lệ kiểm cấu hình, làm app từ chối khởi động — người đọc là người vận hành. Cùng kiểu dùng cho kiểm model của MVC thì thông điệp dừng ở `ModelState`, và bộ dựng phản hồi lỗi binding chỉ ghi mã. Chỉ nhận chuỗi viết thẳng ở chỗ trao cho framework: chuỗi đi qua biến hay danh sách trước đó không phân biệt được với câu dùng vào việc khác |
+| 9 | Đích là tệp xuất người dùng tải về, không phải JSON trên dây. Giới hạn ba lớp: đường dẫn module — Core giữ khoá kỹ thuật trong tệp xuất —; lớp `static` tên `…Export`, `…ExportText` — để một nhánh `switch` tiếng Việt lạc vào handler vẫn đỏ —; và hai chỗ đứng: đối số của `new ExportColumn<…>(…)`, giá trị nhánh `switch`. Hằng, trường, thân hàm thường trong cùng lớp vẫn đỏ — câu gán vào hằng dùng lại được ở bất cứ đâu. **Cái giá:** hàm của lớp nhãn gọi từ đường trả API thì lọt bộ dò; review canh |
 
 **Hai điểm mù, và vì sao chấp nhận:** chuỗi tiếng Việt viết không dấu, và câu hiển thị viết bằng tiếng Anh.
 Bắt được chúng đòi hiểu nghĩa câu, không còn là phép thử cú pháp. Review là lớp bắt; dấu hiệu cần quay lại
 là thấy chuỗi không dấu xuất hiện ở chỗ bảng không nhận — lúc đó người viết đang né cổng, không phải tuân luật.
+
+**Vì sao hình dạng 9 theo lớp và chỗ đứng, không miễn cả tệp `ViExportText.cs`** (người dùng chốt 2026-11-22: quét
+module, miễn nhãn xuất). Miễn theo tệp là đúng khuôn đã loại ở trên; và nhãn xuất của module không nằm ở một tệp —
+tiêu đề cột nằm trong bảng cột của từng tài nguyên, giá trị trạng thái nằm ở lớp nhãn dùng chung. Lớp `…Export` và
+`…ExportText` là khuôn module đang dùng, nên hình dạng nhận mã có sẵn mà không thêm danh sách tên — trừ câu gán vào
+hằng, phải dời vào hàm lấy giá trị của cột. Phương án
+bị loại: giữ tầm quét ở Core, để module ngoài cổng — chữ tiếng Việt trả thẳng về client từ handler của module lọt im lặng.
 
 **Cái giá.** Mỗi kiểu thông điệp nội bộ mới — một hàm phụ ghi log nhận nhãn, một bộ kiểm cấu hình gom lỗi vào
 danh sách — làm cổng đỏ cho tới khi code viết lại vào một hình dạng có sẵn hoặc người dùng thêm hình dạng.

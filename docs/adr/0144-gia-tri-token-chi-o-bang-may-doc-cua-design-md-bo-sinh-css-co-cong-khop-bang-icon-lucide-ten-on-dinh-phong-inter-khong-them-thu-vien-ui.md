@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0144 — Giá trị token chỉ sống ở bảng máy đọc của `DESIGN.md`; một bộ sinh không phụ thuộc phát CSS tầng nguyên thuỷ và ngữ nghĩa, một cổng CI so CSS với bảng; tầng component về partial của component; dự án hạ nguồn ghi đè token công khai bằng tệp ngoài vùng Core; icon Lucide vẽ bằng dữ liệu SVG trong `CoreIcon`, khoá bằng tên ổn định đang lưu ở API; phông Inter tự phục vụ; không thêm thư viện UI nào
 
-> **Trạng thái:** Đã chấp nhận (2026-11-13) · Sửa một phần bởi [ADR-0156](0156-repo-core-chi-giu-script-dung-database-core-go-tep-bu-du-lieu-database-tu-seed-cu-dung-lai.md) (2026-11-17)
+> **Trạng thái:** Đã chấp nhận (2026-11-13) · Sửa một phần bởi [ADR-0156](0156-repo-core-chi-giu-script-dung-database-core-go-tep-bu-du-lieu-database-tu-seed-cu-dung-lai.md) (2026-11-17) · Tạm hoãn một phần bởi [ADR-0165](0165-nhanh-du-an-dat-navy-dong-nen-vua-lam-mac-dinh-bang-token-core-them-token-nhan-va-phan-loai-cho-tag-badge-avatar-the-so-lieu-khong-gop-ve-main.md) (2026-11-19) · Bổ sung bởi [ADR-0174](0174-bieu-do-core-boc-echarts-nap-dong-chi-canvas.md) (2026-11-27)
 
 ## Bối cảnh
 

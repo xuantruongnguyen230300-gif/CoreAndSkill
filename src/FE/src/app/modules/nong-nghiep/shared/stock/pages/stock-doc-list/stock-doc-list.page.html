@@ -1,0 +1,238 @@
+<core-page-header
+  [title]="k('title') | translate"
+  [description]="k('description') | translate"
+/>
+
+<!-- Dải điều kiện lập điều chuyển nông sản (NS7, ngoại lệ có tên của spec màn 72): chỉ khi chưa đủ điều kiện, không vẽ tới khi lời đọc về. -->
+@if (gated) {
+  <div coreLiveRegion="polite">
+    @if (availabilityState() === 'error') {
+      <core-alert tone="warning">
+        {{ k('unavailable.checkFailed') | translate }}
+        <button coreAlertActions coreButton variant="secondary" size="sm" type="button" (click)="loadAvailability()">
+          {{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (availability(); as a) {
+      @if (!a.available) {
+        @if (!a.companyPhysical) {
+          <core-alert tone="warning" [title]="k('unavailable.title') | translate">
+            {{ k('unavailable.virtualWarehouse') | translate }}
+            @if (canViewConfig()) {
+              <a coreAlertActions coreButton variant="secondary" size="sm" [routerLink]="[configRoute]" queryParamsHandling="preserve">{{ k('unavailable.toConfig') | translate }}</a>
+            }
+          </core-alert>
+        } @else {
+          <core-alert tone="warning" [title]="k('unavailable.title') | translate">
+            {{ k('unavailable.fewWarehouses') | translate: { count: a.activePhysicalCount } }}
+            @if (canViewWarehouses()) {
+              <a coreAlertActions coreButton variant="secondary" size="sm" [routerLink]="[warehousesRoute]" queryParamsHandling="preserve">{{ k('unavailable.toWarehouses') | translate }}</a>
+            }
+          </core-alert>
+        }
+      }
+    }
+  </div>
+}
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không Xuất (spec màn 61 CT1). -->
+<core-data-grid
+  [label]="k('title') | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="docNo" [coreDataGridCellOf]="list.rows()" let-d
+    ><a [routerLink]="[route, d.id]" queryParamsHandling="preserve">{{ d.docNo }}</a>
+  </ng-template>
+  <ng-template coreDataGridCell="businessType" [coreDataGridCellOf]="list.rows()" let-d>
+    @if (typeLabelKey(d.businessType); as key) {
+      {{ key | translate }}
+    } @else {
+      {{ d.businessType | coreText }}
+    }
+    @if (d.isSystemGenerated) {
+      <core-tag tone="none">{{ 'nongNghiep.chung.chungTu.heThongSinh.tag' | translate }}</core-tag>
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="warehouse" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.warehouseName | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="totalQuantity" [coreDataGridCellOf]="list.rows()" let-d>
+    @if (d.totalQuantity === null) {
+      {{ '' | coreText }}
+    } @else if (d.totalUnit === null) {
+      {{ 'nongNghiep.chung.nongSan.nhieuDonVi' | translate }}
+    } @else {
+      {{ d.totalQuantity | coreNumber: { maximumFractionDigits: 4 } }} {{ d.totalUnit }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="note" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.note | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="lineCount" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.lineCount | coreNumber
+  }}</ng-template>
+  <ng-template coreDataGridCell="docDate" [coreDataGridCellOf]="list.rows()" let-d>{{
+    date(d.docDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="recipient" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.recipientName | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-d>
+    <core-tag [tone]="tag(d).tone">{{ tag(d).labelKey | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (CT1): `edit`, `delete` — chỉ phiếu Khởi tạo do người dùng lập và có quyền; không nút thừa. -->
+<ng-template #tplRowActions let-d>
+  @if (rowApprovable(d)) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'nongNghiep.chung.nongSan.duyet.nut' | translate"
+      [coreTooltip]="'nongNghiep.chung.nongSan.duyet.nut' | translate"
+      (click)="approve(d)"
+    >
+      <core-icon name="accept" />
+    </button>
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="'nongNghiep.chung.nongSan.tuChoi.nut' | translate"
+      [coreTooltip]="'nongNghiep.chung.nongSan.tuChoi.nut' | translate"
+      (click)="rejectDoc(d)"
+    >
+      <core-icon name="decline" />
+    </button>
+  }
+  @if (rowEditable(d)) {
+    @if (canUpdate()) {
+      <a
+        coreIconButton
+        variant="ghost"
+        size="sm"
+        [routerLink]="[route, d.id, 'edit']"
+        queryParamsHandling="preserve"
+        [attr.aria-label]="'nongNghiep.chung.chungTu.row.editLabel' | translate: { docNo: d.docNo }"
+        [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+      >
+        <core-icon name="edit" />
+      </a>
+    }
+    @if (canDelete()) {
+      <button
+        coreIconButton
+        variant="ghost"
+        size="sm"
+        type="button"
+        [attr.aria-label]="'nongNghiep.chung.chungTu.row.deleteLabel' | translate: { docNo: d.docNo }"
+        [coreTooltip]="'nongNghiep.chung.hanhDong.xoa' | translate"
+        (click)="openDelete(d)"
+      >
+        <core-icon name="delete" />
+      </button>
+    }
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.chung.chungTu.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+    (opened)="filter.open()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="(gated && availability()?.available !== true ? k('empty.unavailable') : k('empty.title')) | translate"
+      [description]="(gated && availability()?.available !== true ? '' : 'nongNghiep.chung.chungTu.empty.moTa') | translate"
+    >
+      @if (canOpenCreate()) {
+        <a
+          coreEmptyActions
+          coreButton
+          variant="primary"
+          [routerLink]="[route, 'new']"
+          queryParamsHandling="preserve"
+        >
+          {{ k('action.add') | translate }}
+        </a>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="k('noResults.title') | translate"
+      [description]="'nongNghiep.chung.chungTu.noResults.moTa' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.chung.chungTu.noResults.xoaLoc' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="k('error.loadFailed') | translate">
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-confirm-action-dialog [store]="confirm" />
+<app-stock-post-dialog [store]="receive.post" />
+<app-reason-dialog [store]="receive.reason" />

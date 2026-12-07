@@ -1,0 +1,247 @@
+@let g = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="!thayThan && g ? g.name : ('nongNghiep.productionGroups.title' | translate)"
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (g && !thayThan) {
+    <span corePageMeta class="production-group-detail__meta">
+      <core-tag [tone]="statusTone[g.status]">{{ statusLabel[g.status] | translate }}</core-tag>
+      <core-tag [tone]="g.isPublic ? 'info' : 'none'">{{
+        (g.isPublic
+          ? 'nongNghiep.productionGroups.visibility.public'
+          : 'nongNghiep.productionGroups.visibility.private'
+        ) | translate
+      }}</core-tag>
+    </span>
+  }
+  <div corePageActions>
+    @if (g && !thayThan) {
+      @if (canEdit()) {
+        <a
+          coreButton
+          variant="secondary"
+          [routerLink]="[listRoute, g.id, 'edit']"
+          queryParamsHandling="preserve"
+          [state]="editState"
+        >
+          <core-icon name="edit" />{{
+            'nongNghiep.productionGroups.detail.action.edit' | translate
+          }}
+        </a>
+      }
+      @if (menuItems().length > 0) {
+        <button
+          coreIconButton
+          variant="ghost"
+          type="button"
+          [coreMenuTriggerFor]="pageMenu"
+          [attr.aria-label]="'nongNghiep.productionGroups.detail.action.more' | translate"
+          [coreTooltip]="'nongNghiep.productionGroups.detail.action.more' | translate"
+        >
+          <core-icon name="overflow" />
+        </button>
+        <ng-template #pageMenu>
+          <core-menu-list
+            [items]="menuItems()"
+            [ariaLabel]="'nongNghiep.productionGroups.detail.action.more' | translate"
+            (selected)="onMenu($event, g)"
+          />
+        </ng-template>
+      }
+    }
+  </div>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.productionGroups.detail.notFound' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.productionGroups.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <div class="production-group-detail__body">
+    <!-- Dải ba thẻ số (Pha 2 thêm "Mùa vụ đang chạy": bốn cột). Số do máy chủ tính, FE không tự cộng. -->
+    <core-grid [columns]="12" gap="md">
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.productionGroups.stat.householdCount' | translate"
+          [value]="g?.householdCount ?? 0 | coreNumber"
+          icon="people-connected"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.productionGroups.stat.totalArea' | translate"
+          [value]="g?.totalAreaHa ?? 0 | coreNumber: { maximumFractionDigits: 4 }"
+          [unit]="'nongNghiep.chung.donVi.ha' | translate"
+          icon="map-2"
+          iconTone="accent"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 4 }" [state]="cardState()">
+        @if (g && g.productionCapacity !== null) {
+          <core-stat
+            [label]="'nongNghiep.productionGroups.stat.productionCapacity' | translate"
+            [value]="g.productionCapacity | coreNumber: { maximumFractionDigits: 2 }"
+            [unit]="'nongNghiep.chung.donVi.tanHa' | translate"
+            icon="bar-chart"
+            iconTone="cat-2"
+          />
+        } @else {
+          <core-stat
+            [label]="'nongNghiep.productionGroups.stat.productionCapacity' | translate"
+            [value]="'nongNghiep.chung.nangLuc.dangCapNhat' | translate"
+            icon="bar-chart"
+            iconTone="cat-2"
+          />
+        }
+      </core-card>
+    </core-grid>
+
+    <core-card
+      [title]="'nongNghiep.productionGroups.detail.info' | translate"
+      [state]="cardState()"
+    >
+      @if (g) {
+        <dl coreDescriptions>
+          <div coreDescription [label]="'nongNghiep.productionGroups.form.field.code' | translate">
+            {{ g.code }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.productionGroups.form.field.name' | translate">
+            {{ g.name }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.productionGroups.form.field.field' | translate">
+            {{ 'nongNghiep.chung.linhVuc.' + g.field | translate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.productionGroups.form.field.cropSpecies' | translate"
+          >
+            {{ g.cropSpeciesName }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.productionGroups.form.field.mainProduct' | translate"
+          >
+            {{ g.mainProductName | coreText }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.productionGroups.form.field.standard' | translate"
+          >
+            {{ 'nongNghiep.productionGroups.standard.' + g.standard | translate }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.productionGroups.form.field.plantingAreaCode' | translate"
+          >
+            {{ g.plantingAreaCode | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.productionGroups.column.address' | translate">
+            {{ addressText(g) | coreText }}
+            @if (!g.address.inCatalog) {
+              <core-tag tone="none">{{
+                'nongNghiep.chung.diaChi.khongConTrongDanhMuc' | translate
+              }}</core-tag>
+            }
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.productionGroups.form.field.longitude' | translate"
+          >
+            {{
+              g.longitude === null
+                ? ''
+                : (g.longitude | coreNumber: { maximumFractionDigits: 6 } | coreText)
+            }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.productionGroups.form.field.latitude' | translate"
+          >
+            {{
+              g.latitude === null
+                ? ''
+                : (g.latitude | coreNumber: { maximumFractionDigits: 6 } | coreText)
+            }}
+          </div>
+          <div
+            coreDescription
+            [label]="'nongNghiep.productionGroups.column.visibility' | translate"
+          >
+            {{
+              (g.isPublic
+                ? 'nongNghiep.productionGroups.visibility.public'
+                : 'nongNghiep.productionGroups.visibility.private'
+              ) | translate
+            }}
+          </div>
+        </dl>
+      }
+    </core-card>
+
+    @if (activeTab(); as tab) {
+      <core-tabs
+        [label]="'nongNghiep.productionGroups.tabs.label' | translate"
+        [value]="tab"
+        (valueChange)="setTab($event)"
+      >
+        @for (t of tabs(); track t) {
+          <core-tab [value]="t" [label]="'nongNghiep.productionGroups.tabs.' + t | translate">
+            @if (t === tab) {
+              @switch (t) {
+                @case ('households') {
+                  <app-household-list [groupId]="id" />
+                }
+                @case ('board') {
+                  <app-board-tab [groupId]="id" />
+                }
+                @case ('plots') {
+                  <app-plot-list [groupId]="id" />
+                }
+              }
+            }
+          </core-tab>
+        }
+      </core-tabs>
+    }
+  </div>
+}
+
+<core-dialog-confirm
+  [open]="confirm.request() !== null"
+  [severity]="confirm.request()?.severity ?? 'danger'"
+  [title]="confirm.request()?.title ?? ''"
+  [message]="confirm.request()?.message ?? ''"
+  [confirmLabel]="confirm.request()?.confirmLabel ?? ''"
+  [loading]="confirm.busy()"
+  [error]="confirm.error()"
+  (confirmed)="confirm.confirm()"
+  (cancelled)="confirm.cancel()"
+/>

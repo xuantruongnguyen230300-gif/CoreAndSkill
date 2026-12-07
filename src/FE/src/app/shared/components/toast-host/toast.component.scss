@@ -1,6 +1,7 @@
 // Design/Components/Toast.md — nổi ở top layer, GÓC PHẢI DƯỚI khung nhìn, xếp cột (toast mới ở dưới cùng). Thẻ bo góc,
 // nền nhạt theo tone trên nền khối nổi + viền đầu dòng đậm theo tone, icon tone đầu dòng, bóng `--core-elevation-pop`;
-// vào và ra bằng `opacity` (vào kèm trượt nhẹ). Không `z-index`: phần tử chủ là `popover="manual"`, lên đầu top layer
+// vào: mờ cộng trượt ngang từ phải, đường cong nảy; ra: mờ cộng trượt sang phải; toast còn lại dồn chỗ bằng FLIP (toast.component.ts).
+// Nhịp đọc token vai toast (DESIGN.md §7). Không `z-index`: phần tử chủ là `popover="manual"`, lên đầu top layer
 // bằng mã. Không `backdrop-filter`.
 @use './token' as tp;
 
@@ -51,8 +52,12 @@
       var(--core-typography-leading) var(--core-font-family-sans);
     cursor: pointer;
     pointer-events: auto;
-    transition: opacity var(--core-motion-duration-normal) var(--core-motion-ease-standard);
-    animation: toast-vao var(--core-motion-duration-normal) var(--core-motion-ease-standard);
+    // Chiều ra: mờ cộng trượt sang phải (khối `.toast--dong`). Chiều vào là hoạt cảnh `toast-vao`; dồn chỗ là FLIP do mã
+    // chạy trên `transform` (toast.component.ts) — không `transition` nào cho nó ở đây.
+    transition:
+      opacity var(--core-motion-duration-toast-exit) var(--core-motion-ease-toast-exit),
+      transform var(--core-motion-duration-toast-exit) var(--core-motion-ease-toast-exit);
+    animation: toast-vao var(--core-motion-duration-toast-enter) var(--core-motion-ease-toast-enter);
   }
 
   .toast[data-tone='thanhCong'] {
@@ -73,8 +78,17 @@
     --_tone-border: #{tp.$border-danger};
   }
 
+  // Đang ra: rời luồng bố cục ngay (mã đo chỗ đứng cuối cùng vào `--_ra-cuoi`, `--_ra-rong` trước khi gắn lớp) để toast còn
+  // lại dồn chỗ cùng lúc toast này mờ ra, không đợi nó rời DOM. Bám mép dưới của vùng — vùng neo ở đáy nên mép dưới đứng yên.
   .toast--dong {
+    position: absolute;
+    inset-block-end: var(--_ra-cuoi, 0);
+    inset-inline: auto 0;
+    inline-size: var(--_ra-rong, auto);
     opacity: 0;
+    transform: translateX(var(--core-motion-distance-toast));
+    animation: none;
+    pointer-events: none;
   }
 
   .toast__icon {
@@ -114,10 +128,11 @@
     display: flex;
   }
 
+  // Vào: từ bên phải một khoảng trượt của vai toast về chỗ (P1 của ADR-0173: không đọc token khoảng cách).
   @keyframes toast-vao {
     from {
       opacity: 0;
-      transform: translateY(var(--core-space-gap-lg));
+      transform: translateX(var(--core-motion-distance-toast));
     }
   }
 

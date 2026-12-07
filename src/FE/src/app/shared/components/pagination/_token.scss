@@ -3,7 +3,9 @@
 
 $height: var(--core-pagination-height, 2.625rem);
 $item-size: var(--core-pagination-item-size, var(--core-size-control-sm));
-$item-width: var(--core-pagination-item-width, var(--core-size-control-md));
+// Nút số trang bo viên thuốc (bộ Pastel, ADR-0170): tròn ở cỡ `$item-size`, giãn thành viên thuốc từ ba chữ số; ô chọn cỡ
+// trang, ô *Tới trang* giữ `--core-radius-control` như ô nhập.
+$item-radius: var(--core-pagination-item-radius, var(--core-radius-pill));
 $gap: var(--core-pagination-gap, var(--core-space-gap-sm));
 $current-bg: var(--core-pagination-current-bg, var(--core-color-bg-primary));
 $current-text: var(--core-pagination-current-text, var(--core-color-text-on-primary));

@@ -1,0 +1,188 @@
+<core-page-header
+  [title]="'nongNghiep.purchaseOrders.title' | translate"
+  [description]="'nongNghiep.purchaseOrders.description' | translate"
+/>
+
+<!-- Dải chế độ xem ĐẶT NGOÀI và TRÊN khối danh sách, kèm số đếm do máy chủ tính (ngoại lệ 1 của spec màn 66). -->
+<core-segmented
+  class="po-list__modes"
+  [label]="'nongNghiep.chung.cheDoXem.nhom' | translate"
+  showLabel
+  [options]="modeOptions()"
+  [value]="mode()"
+  (selected)="setMode($event)"
+/>
+
+<core-data-grid
+  [label]="'nongNghiep.purchaseOrders.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns()"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [toolbarBusy]="toolbarBusy()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="code" [coreDataGridCellOf]="list.rows()" let-o
+    ><a class="po-list__link" [routerLink]="[route, o.id]" queryParamsHandling="preserve">{{
+      o.code
+    }}</a>
+  </ng-template>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.name
+  }}</ng-template>
+  <ng-template coreDataGridCell="agriProductName" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.agriProductName
+  }}</ng-template>
+  <ng-template coreDataGridCell="productionGroupName" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.productionGroupName
+  }}</ng-template>
+  <ng-template coreDataGridCell="seasonName" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.seasonName
+  }}</ng-template>
+  <ng-template coreDataGridCell="procurementPlanName" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.procurementPlanName | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="procurementPeriodName" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.procurementPeriodName | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="harvestRound" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.harvestRound
+  }}</ng-template>
+  <ng-template coreDataGridCell="householdName" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.householdName
+  }}</ng-template>
+  <ng-template coreDataGridCell="plotName" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.plotName | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="totalAmount" [coreDataGridCellOf]="list.rows()" let-o>{{
+    o.totalAmount | coreNumber: { maximumFractionDigits: 0 }
+  }}</ng-template>
+  <ng-template coreDataGridCell="purchaseDate" [coreDataGridCellOf]="list.rows()" let-o>{{
+    date(o.purchaseDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="completedDate" [coreDataGridCellOf]="list.rows()" let-o>{{
+    date(o.completedDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-o>
+    <core-tag [tone]="tags[o.status].tone">{{ tags[o.status].labelKey | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2, C1): `edit` và `delete` — CHỈ phiếu Lưu nháp; phiếu Hoàn thành và nông hộ thì không vẽ. -->
+<ng-template #tplRowActions let-o>
+  @if (canEditRow(o)) {
+    <button
+      type="button"
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="'nongNghiep.purchaseOrders.row.editLabel' | translate: { name: o.code }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+      (click)="startEdit(o)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  @if (canDeleteRow(o)) {
+    <button
+      type="button"
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="'nongNghiep.purchaseOrders.row.deleteLabel' | translate: { name: o.code }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.xoa' | translate"
+      (click)="startDelete(o)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.purchaseOrders.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="visibleDefs()"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="
+        (scoped()
+          ? 'nongNghiep.purchaseOrders.empty.householdTitle'
+          : 'nongNghiep.purchaseOrders.empty.title'
+        ) | translate
+      "
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+          {{ 'nongNghiep.purchaseOrders.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.purchaseOrders.noResults.title' | translate"
+      [description]="'nongNghiep.purchaseOrders.noResults.description' | translate"
+    >
+      <button coreEmptyActions coreButton variant="secondary" type="button" (click)="clearAll()">
+        {{ 'nongNghiep.purchaseOrders.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.purchaseOrders.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-confirm-action-dialog [store]="confirm" />

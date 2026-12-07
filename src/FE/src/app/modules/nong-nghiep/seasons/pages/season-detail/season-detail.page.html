@@ -1,0 +1,166 @@
+@let s = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="!thayThan && s ? s.name : ('nongNghiep.seasons.title' | translate)"
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (s && !thayThan) {
+    <span corePageMeta>
+      <core-tag [tone]="statusTags[s.status].tone">{{
+        statusTags[s.status].labelKey | translate
+      }}</core-tag>
+    </span>
+  }
+  <div corePageActions>
+    @if (s && !thayThan) {
+      @if (showLaunch()) {
+        <button coreButton variant="primary" type="button" (click)="openLaunch(s)">
+          <core-icon name="media-play" />{{ 'nongNghiep.seasons.detail.action.launch' | translate }}
+        </button>
+      }
+      @if (showComplete()) {
+        <button coreButton variant="primary" type="button" (click)="openComplete(s)">
+          <core-icon name="status-completed" />{{
+            'nongNghiep.seasons.detail.action.complete' | translate
+          }}
+        </button>
+      }
+      @if (showEdit()) {
+        <a
+          coreButton
+          variant="secondary"
+          [routerLink]="[listRoute, s.id, 'edit']"
+          queryParamsHandling="preserve"
+        >
+          <core-icon name="edit" />{{ 'nongNghiep.seasons.detail.action.edit' | translate }}
+        </a>
+      }
+      @if (menuItems().length > 0) {
+        <button
+          coreIconButton
+          variant="ghost"
+          type="button"
+          [coreMenuTriggerFor]="pageMenu"
+          [attr.aria-label]="'nongNghiep.seasons.detail.action.more' | translate"
+          [coreTooltip]="'nongNghiep.seasons.detail.action.more' | translate"
+        >
+          <core-icon name="overflow" />
+        </button>
+        <ng-template #pageMenu>
+          <core-menu-list
+            [items]="menuItems()"
+            [ariaLabel]="'nongNghiep.seasons.detail.action.more' | translate"
+            (selected)="onMenu($event, s)"
+          />
+        </ng-template>
+      }
+    }
+  </div>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.seasons.detail.notFound' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.seasons.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else {
+  <div class="season-detail__body">
+    @if (closedNotice) {
+      <core-alert tone="info">{{ 'nongNghiep.seasons.form.closedNotice' | translate }}</core-alert>
+    }
+    @if (s?.status === 'cancelled') {
+      <core-alert tone="warning">{{
+        (s?.cancelReason
+          ? 'nongNghiep.seasons.detail.cancelledNoticeReason'
+          : 'nongNghiep.seasons.detail.cancelledNotice'
+        ) | translate: { reason: s?.cancelReason }
+      }}</core-alert>
+    }
+
+    <!-- Bốn thẻ số do máy chủ tính (MV-BR-10): FE không tự cộng. -->
+    <core-grid [columns]="12" gap="md">
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 3 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.seasons.detail.stat.households' | translate"
+          [value]="s?.householdCount ?? 0 | coreNumber"
+          icon="people-connected"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 3 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.seasons.detail.stat.plots' | translate"
+          [value]="s?.plotCount ?? 0 | coreNumber"
+          icon="map-fill"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 3 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.seasons.detail.stat.area' | translate"
+          [value]="s?.areaHa ?? 0 | coreNumber: { maximumFractionDigits: 4 }"
+          [unit]="'nongNghiep.chung.donVi.ha' | translate"
+          icon="map-2"
+          iconTone="brand"
+        />
+      </core-card>
+      <core-card [coreSpan]="{ base: 12, sm: 6, lg: 3 }" [state]="cardState()">
+        <core-stat
+          [label]="'nongNghiep.seasons.detail.stat.expectedYield' | translate"
+          [value]="s && s.expectedYield !== null ? yieldText(s) : '—'"
+          icon="bar-chart"
+          iconTone="brand"
+        />
+      </core-card>
+    </core-grid>
+
+    @if (s) {
+      <core-tabs
+        [label]="'nongNghiep.seasons.detail.tabs.label' | translate"
+        [value]="activeTab()"
+        (valueChange)="setTab($event)"
+      >
+        <core-tab value="overview" [label]="'nongNghiep.seasons.detail.tabs.overview' | translate">
+          @if (activeTab() === 'overview') {
+            <app-season-overview [season]="s" [processLink]="processLink()" [related]="related()" />
+          }
+        </core-tab>
+        <core-tab value="plots" [label]="'nongNghiep.seasons.detail.tabs.plots' | translate">
+          @if (activeTab() === 'plots') {
+            <app-season-plots-tab [plots]="s.plots" [canPick]="showPick()" (pick)="openPicker(s)" />
+          }
+        </core-tab>
+      </core-tabs>
+    }
+  </div>
+}
+
+<app-season-launch-dialog [store]="launch" />
+<app-reason-dialog [store]="reason" />
+<app-plot-picker-dialog [store]="picker" />
+<app-confirm-action-dialog [store]="confirm" />

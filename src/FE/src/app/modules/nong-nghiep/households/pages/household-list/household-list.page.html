@@ -1,0 +1,13 @@
+@if (redirecting()) {
+  <!-- Chờ chuyển hướng tới hồ sơ của mình: giữ chỗ khung trang, không nháy danh sách (spec màn 51). -->
+  <div role="status" [attr.aria-label]="'chung.dangTai' | translate">
+    <core-skeleton variant="heading" width="medium" />
+    <core-skeleton variant="block" />
+  </div>
+} @else {
+  <core-page-header
+    [title]="'nongNghiep.households.title' | translate"
+    [description]="'nongNghiep.households.description' | translate"
+  />
+  <app-household-list />
+}

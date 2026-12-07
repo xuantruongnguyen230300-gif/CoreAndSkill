@@ -3,12 +3,12 @@
 @use './token' as tp;
 
 @layer core.components {
-  .core-timeline {
+  core-timeline.core-timeline {
     display: flex;
     flex-direction: column;
   }
 
-  .core-timeline__item {
+  core-timeline .core-timeline__item {
     --_marker: #{tp.$marker-border};
     --_size: var(--core-size-control-sm);
 
@@ -19,30 +19,30 @@
     padding-block-end: var(--core-space-gap-lg);
   }
 
-  .core-timeline__item[data-tone='success'] {
+  core-timeline .core-timeline__item[data-tone='success'] {
     --_marker: #{tp.$marker-success};
   }
 
-  .core-timeline__item[data-tone='warning'] {
+  core-timeline .core-timeline__item[data-tone='warning'] {
     --_marker: #{tp.$marker-warning};
   }
 
-  .core-timeline__item[data-tone='danger'] {
+  core-timeline .core-timeline__item[data-tone='danger'] {
     --_marker: #{tp.$marker-danger};
   }
 
-  .core-timeline__item[data-tone='brand'] {
+  core-timeline .core-timeline__item[data-tone='brand'] {
     --_marker: #{tp.$marker-brand};
   }
 
   // Bỏ qua: đứng sau các tông để thắng mọi tông. Hình (viền nét đứt, icon bỏ qua) và chữ "Bỏ qua:" mang nghĩa;
   // màu nhạt chỉ bổ trợ.
-  .core-timeline__item[data-skipped] {
+  core-timeline .core-timeline__item[data-skipped] {
     --_marker: #{tp.$marker-skipped};
   }
 
   // Đường nối tới mục kế; mục cuối không có.
-  .core-timeline__item:not(:last-child)::before {
+  core-timeline .core-timeline__item:not(:last-child)::before {
     content: '';
     position: absolute;
     inset-block: var(--_size) 0;
@@ -50,7 +50,7 @@
     border-inline-start: var(--core-border-width-default) solid #{tp.$line};
   }
 
-  .core-timeline__marker {
+  core-timeline .core-timeline__marker {
     --core-icon-size: var(--core-size-icon-sm);
 
     display: inline-grid;
@@ -64,42 +64,42 @@
     color: var(--_marker);
   }
 
-  .core-timeline__content {
+  core-timeline .core-timeline__content {
     display: grid;
     gap: var(--core-space-0-5);
     padding-block-start: var(--core-space-0-5);
   }
 
-  .core-timeline__title {
+  core-timeline .core-timeline__title {
     margin: 0;
     color: tp.$title-text;
     font: var(--core-typography-label-md-weight) var(--core-typography-label-md-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-timeline__time {
+  core-timeline .core-timeline__time {
     margin: 0;
     color: tp.$time-text;
     font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-timeline__body:empty {
+  core-timeline .core-timeline__body:empty {
     display: none;
   }
 
-  .core-timeline__body {
+  core-timeline .core-timeline__body {
     color: var(--core-color-text-default);
     font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-timeline__item[data-skipped] .core-timeline__marker {
+  core-timeline .core-timeline__item[data-skipped] .core-timeline__marker {
     border-style: dashed;
   }
 
-  .core-timeline__item[data-skipped] .core-timeline__title,
-  .core-timeline__item[data-skipped] .core-timeline__body {
+  core-timeline .core-timeline__item[data-skipped] .core-timeline__title,
+  core-timeline .core-timeline__item[data-skipped] .core-timeline__body {
     color: tp.$skipped-text;
   }
 }

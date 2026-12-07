@@ -12,6 +12,10 @@ verified: chua-doi-chieu
 
 **Lượt 2026-11-18 — [ADR-0159](../../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 1–3, 10, 11, 16 (người dùng chốt cùng ngày).** Màn ma trận phân quyền chung đã bỏ; quyền của **một** vai trò sửa ở mục mới *Chi tiết vai trò* (`/quan-tri/vai-tro/:id`) — tên, mô tả, bảng quyền màn hình × thao tác ([CheckMatrix.md](../Components/CheckMatrix.md)), danh sách người dùng thuộc vai trò. Danh sách: tên vai trò là lối vào trang chi tiết; "Thêm mới" tạo xong thì mở trang chi tiết của vai trò vừa tạo; mục menu "Ma trận phân quyền" của Toolbar bỏ; mục "Đổi tên" của menu hàng thành "Sửa…" mở cùng hộp với trang chi tiết (tên và mô tả). Khoá quyền theo bảng quyết định 3: `core.role.write` tách thành `core.role.create`, `core.role.update`, `core.role.delete`; `core.permission.write` thành `core.role.grant`. Mã đã về cho danh sách và trang chi tiết (đọc mã 2026-11-18, chưa chạy test, chưa chạy với BE thật) — bảng "Có thật hôm nay" ghi từng khoản đã neo; mục nào chưa có hàng ở đó thì chưa ai đối chiếu với mã.
 
+**Lượt 2026-11-27 — "tích tất cả" ở bảng quyền** (người dùng chốt cùng ngày, qua phiên chính). 🚧 Bảng quyền của trang chi tiết có ô tổng đủ ba kiểu — ô "Chọn tất cả" cho cả bảng, ô đầu mỗi cột (một thao tác cho mọi màn hình), ô đầu mỗi hàng và mỗi nhóm menu (mọi thao tác của một màn hay một nhóm); trạng thái hỗn hợp; tôn trọng ô khoá và luật *Xem* — hình và luật ở [CheckMatrix.md](../Components/CheckMatrix.md) mục *Ô tổng*, màn này chỉ ghi chỗ ghép (mục *Chi tiết vai trò*). Mã đã về (đọc mã 2026-11-27: ô tổng nằm trong `core-check-matrix`, màn không truyền gì thêm); test chưa chạy, chưa ai đối chiếu trọn.
+
+**Lượt 2026-11-23 — màu của vai trò** (người dùng chọn cùng ngày, rồi **tạm dừng**, chưa bỏ). 📐 Đích đến đang tạm dừng: vai trò mang một tông phân loại lưu trên bản ghi ([DESIGN.md](../DESIGN.md) §2, đoạn *Chọn `n`*), để nhãn vai trò ở màn Người dùng tô cùng một màu ở mọi nơi ([10-nguoi-dung.md](./10-nguoi-dung.md)); hộp "Thêm vai trò" / "Sửa vai trò" thêm nhóm "Màu". **Không dựng** phần này tới khi hướng mở lại ([DESIGN.md](../DESIGN.md) §2, đoạn *Chọn `n`*; trong lúc tạm dừng nhãn vai trò tông `none`); chưa có ADR, chưa có trường trong hợp đồng. Danh sách và trang chi tiết vai trò không đổi ở lượt này (*Cần chốt* 10).
+
 Quản trị đơn vị xem, tìm vai trò của đơn vị hiện hành; tạo, sửa tên và mô tả, xoá vai trò — bước 1–2 của [P1](../../luong/P1-tao-vai-tro-va-gan-quyen.md); cấp quyền ở trang chi tiết vai trò (bước 3–5). Hai màn — danh sách và chi tiết —, một hộp thoại dùng chung (thêm, sửa), hai hộp xác nhận, thanh chân lưu quyền. Nghiệp vụ: [roles.md](../../contracts/roles.md), [permissions.md](../../contracts/permissions.md) — không chép lại. Bố cục danh sách theo [ListScreen.md](../Templates/ListScreen.md); chế độ xem đã lưu theo [ViewManager.md](../Components/ViewManager.md) và [list-views.md](../../contracts/list-views.md).
 
 > **Khung:** khung ứng dụng ([00-khung-ung-dung.md](./00-khung-ung-dung.md))
@@ -29,7 +33,7 @@ Quản trị đơn vị xem, tìm vai trò của đơn vị hiện hành; tạo,
 | Thanh công cụ trong khung | Có (đọc mã 2026-11-16) — `.html`: chuỗi `[toolbarConfig]="toolbarConfig()"`, `[viewsTemplate]="tplXem"`, không còn chuỗi `chipsTemplate` (chip đơn vị đã bỏ 2026-11-17); `.ts`: chuỗi `search: { placeholderKey: 'vaiTro.timKiem.nhan' },`, `views: true,`, `primary: {` | Có đủ. Không `count`, `itemLabel` (xem *Cần chốt* 6) |
 | Chế độ xem đã lưu | Có (đọc mã 2026-11-16) — `.html`: chuỗi `<core-view-manager [views]="xem" />`; `.ts`: chuỗi `const KHOA_DANH_SACH = 'core.roles'`, chuỗi `...listViewTargets(this.store),`; `shared/components/list-view/list-view-targets.ts`: chuỗi `pageSize: q.pageSize,` (chế độ xem mang `pageSize`) | 📐 Việc kiểm với BE thật (hai endpoint ở [list-views.md](../../contracts/list-views.md)) chưa chạy — phụ thuộc môi trường |
 | Liên kết sang ma trận, nút chính, tạo xong mở chi tiết (ADR-0159) 🚧 | Có (đọc mã 2026-11-18, chưa chạy test): `.ts`: chuỗi `hidden: !this.auth.coQuyen('core.role.create'),` trong `primary`; không còn khối `links` (chú thích `Không khai \`links\``); tạo xong — `ketThucHop`, chuỗi `daTao: (id) =>` rồi `this.router.navigate([id], {` kèm `queryParamsHandling: 'preserve',` | Chưa chạy với BE thật |
-| Menu hàng, mục khoá; ô tên là liên kết (ADR-0159) 🚧 | Có (đọc mã 2026-11-18, chưa chạy test) — `.ts`, hàm `mucMenu`: chuỗi `if (this.coSua()) {` (mục `sua`, chuỗi `icon: 'edit'`, không khoá theo `isSystem`), chuỗi `if (this.coXoa()) {` (chuỗi `icon: 'delete',`, chuỗi `danger: true,`, chuỗi `disabledReason: vt.isSystem ? lyDoHeThong : vt.userCount > 0 ? lyDoDangDung : undefined`); `coSua` đọc `core.role.update`, `coXoa` đọc `core.role.delete`; `.html`: chuỗi `[routerLink]="[vt.id]" queryParamsHandling="preserve"` ở ô `name`; menu hàng không tiêu đề, mục `danger` dồn cuối sau vạch ngăn nhưng không đỏ ([Menu.md](../Components/Menu.md)) | Chưa so nhãn "Sửa…" với khoá `vaiTro.menu.sua` (còn *Chờ duyệt:*) |
+| Menu hàng, mục khoá; ô tên là liên kết (ADR-0159) 🚧 | Có (đọc mã 2026-11-18, chưa chạy test) — `.ts`, hàm `mucMenu`: chuỗi `if (this.coSua()) {` (mục `sua`, chuỗi `icon: 'edit'`, không khoá theo `isSystem`), chuỗi `if (this.coXoa()) {` (chuỗi `icon: 'delete',`, chuỗi `danger: true,`, chuỗi `disabledReason: vt.isSystem ? lyDoHeThong : vt.userCount > 0 ? lyDoDangDung : undefined`); `coSua` đọc `core.role.update`, `coXoa` đọc `core.role.delete`; `.html`: chuỗi `[routerLink]="[vt.id]" queryParamsHandling="preserve"` ở ô `name`; menu hàng không tiêu đề, mục `danger` dồn cuối sau vạch ngăn nhưng không đỏ ([Menu.md](../Components/Menu.md)) | Chưa so nhãn "Sửa…" với khoá `vaiTro.menu.sua` (câu đã duyệt 2026-12-04) |
 | Thông báo trong hộp thoại; khối rỗng và lỗi | `.html`: chuỗi `<core-alert` (hai chỗ), chuỗi `tone="warning"`, chuỗi `coreAlertActions`; `<core-empty-state` với chuỗi `size="sm"` và chuỗi `coreEmptyActions` | Không còn nợ — đã là `core-alert` ([Alert.md](../Components/Alert.md)) và `core-empty-state` ([EmptyState.md](../Components/EmptyState.md)) |
 | Ngày tạo | `.html`: chuỗi `vt.createdAt \| coreDate` | Không còn nợ — pipe `coreDate` của [Format.md](../Components/Format.md). Chưa kiểm cột căn cuối trên bản chạy |
 | Hộp xoá, hộp xác nhận bỏ thay đổi chưa lưu | `.html`: chuỗi `<core-dialog-confirm` với `severity="danger"` và `severity="ask"` | Giữ |
@@ -37,6 +41,7 @@ Quản trị đơn vị xem, tìm vai trò của đơn vị hiện hành; tạo,
 | Ca xung đột đồng thời khi đổi tên | `.html`: chuỗi `hop.taiLaiSauXungDot(`; `hop-vai-tro.store.ts` (thư mục `state/` của miền vai trò): chuỗi `CORE.CONCURRENCY.CONFLICT` | Giữ — hành vi ở mục Trạng thái |
 | Hộp thoại và hộp xác nhận theo Fiori | Có (đọc mã 2026-11-12) — hộp `<core-dialog` có chân nút nhấn mạnh trước, Huỷ sau và **không nút ✕** ([Dialog.md](../Components/Dialog.md)); `hop.huy()` khi form đã gõ dở thì hỏi rời (`this.form.dirty` ở `state/hop-vai-tro.store.ts`); hộp xác nhận `<core-dialog-confirm` `severity="danger"` — nút xác nhận nhấn mạnh, không đỏ | Không còn nợ |
 | Phân trang số, `page` và `pageSize` trên URL (ADR-0152 quyết định 4) | Có (đọc mã 2026-11-16) — `danh-sach-vai-tro.page.html`: chuỗi `(pageStateChange)="list.setPaging($event)"` và chuỗi `(retry)="list.reload({ keepPage: true })"`; `src/FE/src/app/core/list/list-state.store.ts`: chuỗi `setPaging(change: ListPagingChange): void {`; không còn `loadMore`. `danh-sach-vai-tro.page.ts`: tạo xong gọi `this.list.reload()` (về trang 1), đổi tên và xoá gọi `this.list.reload({ keepPage: true })` — xem đoạn *Tham số URL* | Có đủ; chưa chạy với BE thật |
+| Ô "Màu" của hộp Thêm / Sửa vai trò — tông lưu trên vai trò (lượt 2026-11-23) | Chưa có (đọc mã 2026-11-23): hộp có hai trường — `src/FE/src/app/platform/quan-tri/vai-tro/components/hop-vai-tro/hop-vai-tro.component.html`, chuỗi `id="hop-vai-tro-form"`, chuỗi `vaiTro.form.moTa`; không có `core-radio-group` | 📐 Tạm dừng — nhóm chọn tông theo [Tag.md](../Components/Tag.md) mục *Ô chọn tông phân loại trong form*; không dựng tới khi hướng tông lưu trên bản ghi mở lại ([DESIGN.md](../DESIGN.md) §2, đoạn *Chọn `n`*) |
 | Seam cột dự án; cột chọn | Có (đọc mã 2026-11-16) — `src/FE/src/app/platform/config/cot-mo-rong.ts`: chuỗi `export function sangCotDataGrid`; `danh-sach-vai-tro.page.html`: chuỗi `@for (c of cotMoRong; track c.key) {` — một mẫu `coreDataGridCell` lặp theo danh sách, in `c.value(vt)`; `danh-sach-vai-tro.page.ts`: chuỗi `...sangCotDataGrid(this.cotMoRong),`. Cột chọn chỉ vẽ khi `toolbarConfig.bulk` có mục (`data-grid-columns.ts`: chuỗi `export function coCotChon`) — màn này không khai | Có đủ |
 
 ---
@@ -104,7 +109,7 @@ Tham số URL: `page`, `pageSize`, `sortBy` (`name` · `createdAt`), `sortDescen
 | `isSystem = true` (`CORE.ROLE.SYSTEM_IMMUTABLE`) | Xoá. "Sửa…" **không** khoá — mô tả của vai trò hệ thống đổi được; ô "Tên vai trò" trong hộp chỉ đọc ([roles.md](../../contracts/roles.md) §3, ADR-0159 quyết định 16) | `vaiTro.menu.lyDoHeThong` |
 | `userCount > 0` (`CORE.ROLE.IN_USE`; card cho `userCount` để cảnh báo **trước** khi bấm) | Xoá | `vaiTro.menu.lyDoDangDung` — tham số `soNguoi` từ `userCount` |
 
-**Hộp thoại "Thêm vai trò" / "Sửa vai trò"** — `Dialog` cỡ `sm`, hai trường, một cột; dùng chung cho danh sách (nút chính, mục "Sửa…" của hàng) và trang chi tiết (nút "Sửa…" đầu trang):
+**Hộp thoại "Thêm vai trò" / "Sửa vai trò"** — `Dialog` cỡ `sm`, hai trường — trường thứ ba "Màu" là đích đến đang tạm dừng (📐, lượt 2026-11-23) —, một cột; dùng chung cho danh sách (nút chính, mục "Sửa…" của hàng) và trang chi tiết (nút "Sửa…" đầu trang):
 
 ```text
 - core-dialog size="sm" — tiêu đề theo ca; dirty khi đã gõ
@@ -115,12 +120,17 @@ Tham số URL: `page`, `pageSize`, `sortBy` (`name` · `createdAt`), `sortDescen
       - input[coreInput] text, autocomplete off
       - hộp sửa, vai trò isSystem: readonly (hình chỉ đọc chung của FormField), hint "Vai trò hệ thống không đổi tên được."
     - core-form-field "Mô tả" — không bắt buộc; textarea[coreInput], bộ đếm ký tự trần 500 (roles.md §2, §3)
+    - core-radio-group "Màu" — 📐 TẠM DỪNG (lượt 2026-11-23; không dựng tới khi hướng tông lưu trên bản ghi mở lại — DESIGN.md §2 *Chọn n*):
+        nhóm chọn tông theo Tag.md mục *Ô chọn tông phân loại trong form* —
+        dọc, sáu core-radio, nhãn mỗi phương án là core-tag cat-<n> mang tên màu;
+        hộp tạo: không chọn sẵn, không bắt buộc, gợi ý "để trống thì hệ thống tự chọn"; hộp sửa: chọn sẵn tông đang lưu;
+        vai trò isSystem: sửa được như "Mô tả" (Cần chốt 10)
   - đầu: tiêu đề — KHÔNG nút ✕
   - chân (dồn phải): theo luật chân hộp hiện hành của Dialog.md — nút chính "Lưu" type="submit" form="hop-vai-tro-form" · "Huỷ"
       (loading khi đang gửi; hộp không đóng được khi đang gửi)
 ```
 
-Thân bọc trong `<form id="hop-vai-tro-form">`; Enter trong ô "Tên vai trò" gửi form, Enter trong ô "Mô tả" xuống dòng — [Dialog.md](../Components/Dialog.md) mục *Hộp thoại có form* (người dùng chốt 2026-11-11). Hộp sửa **luôn gửi cả hai trường** cùng `version` của dòng (hay của trang chi tiết): card ghi `description` vắng là ghi `null` ([roles.md](../../contracts/roles.md) §3), nên một hộp chỉ gửi tên sẽ xoá mất mô tả.
+Thân bọc trong `<form id="hop-vai-tro-form">`; Enter trong ô "Tên vai trò" gửi form, Enter trong ô "Mô tả" xuống dòng — [Dialog.md](../Components/Dialog.md) mục *Hộp thoại có form* (người dùng chốt 2026-11-11). Hộp sửa **luôn gửi cả hai trường** cùng `version` của dòng (hay của trang chi tiết): card ghi `description` vắng là ghi `null` ([roles.md](../../contracts/roles.md) §3), nên một hộp chỉ gửi tên sẽ xoá mất mô tả. 📐 Tạm dừng cùng nhóm "Màu" (DESIGN.md §2 *Chọn n*): khi hướng mở lại, hộp sửa gửi thêm tông đang chọn, hộp tạo gửi tông khi người dùng chọn, để trống thì máy chủ cấp — tên trường và cách máy chủ xử lý trường vắng chưa có ADR. Thứ tự `Tab` hôm nay: Tên vai trò → Mô tả → chân hộp; khi có nhóm Màu thì nó đứng sau Mô tả (một điểm dừng, mũi tên đổi màu).
 
 Tạo xong: đóng hộp, `Toast` `success`, **mở trang chi tiết** của vai trò vừa tạo (`/quan-tri/vai-tro/:id`, `id` từ `data.id` của response 201 — [roles.md](../../contracts/roles.md) §2), mang theo truy vấn của danh sách để nút quay lại về đúng chỗ. Sửa xong ở danh sách: đóng hộp, `Toast` `success`, tải lại danh sách giữ trang đang xem (`reload({ keepPage: true })`). Vai trò mới **không có quyền nào** — `Toast` tạo nhắc bước tick quyền, và trang chi tiết đưa người dùng tới đúng bảng đó. Đóng hộp khi đã gõ dở: hộp xác nhận mức `ask` dùng chung (`chung.roiTrang.*`), màn không tự dựng.
 
@@ -144,17 +154,18 @@ Câu không ghi nguồn: người dùng duyệt 2026-09-15 ([Screen.md](../Templ
 | Tên cột hành động (ẩn thị giác) — do `DataGrid` đặt | Thao tác | `chung.luoi.thaoTac` |
 | `Tag` loại | Vai trò hệ thống | `vaiTro.loai.heThong` |
 | `aria-label` nút mở menu hàng | Hành động cho vai trò {{ten}} | `vaiTro.menu.moMenu` |
-| Mục menu | *Chờ duyệt:* Sửa… · Xoá | `vaiTro.menu.sua` · `vaiTro.menu.xoa` |
+| Mục menu | Sửa… · Xoá | `vaiTro.menu.sua` · `vaiTro.menu.xoa` |
 | Lý do khoá — vai trò hệ thống (chỉ còn mục "Xoá" dùng) | Vai trò hệ thống không đổi tên hay xoá được. | `vaiTro.menu.lyDoHeThong` |
 | Lý do khoá — còn người dùng | Còn {{soNguoi}} người dùng mang vai trò này. | `vaiTro.menu.lyDoDangDung` |
-| Tiêu đề hộp thoại tạo · sửa | Thêm vai trò · *Chờ duyệt:* Sửa vai trò {{ten}} | `vaiTro.form.tieuDeTao` · `vaiTro.form.tieuDeSua` |
-| Nhãn trường | Tên vai trò · *Chờ duyệt:* Mô tả | `vaiTro.form.ten` · `vaiTro.form.moTa` |
-| Gợi ý ô tên chỉ đọc (vai trò hệ thống, hộp sửa) | *Chờ duyệt:* Vai trò hệ thống không đổi tên được. | `vaiTro.form.tenHeThong` |
+| Tiêu đề hộp thoại tạo · sửa | Thêm vai trò · Sửa vai trò {{ten}} | `vaiTro.form.tieuDeTao` · `vaiTro.form.tieuDeSua` |
+| Nhãn trường | Tên vai trò · Mô tả | `vaiTro.form.ten` · `vaiTro.form.moTa` |
+| Gợi ý ô tên chỉ đọc (vai trò hệ thống, hộp sửa) | Vai trò hệ thống không đổi tên được. | `vaiTro.form.tenHeThong` |
+| 📐 Tạm dừng — nhãn nhóm "Màu", tên sáu màu, gợi ý hộp tạo (lượt 2026-11-23) | Câu của khoá chung — [Tag.md](../Components/Tag.md) mục *Ô chọn tông phân loại trong form*; màn không khai lại | `chung.mauPhanLoai.*` |
 | Nút hộp thoại | Huỷ · Lưu | `chung.huy` · `chung.luu` |
 | Thân `Alert` xung đột đồng thời (hộp đổi tên) | Câu dùng chung của mã — không có câu riêng cho vai trò | `loi.CORE.CONCURRENCY.CONFLICT` |
 | Nút ở `Alert` xung đột đồng thời | Tải lại — cùng câu, cùng vai với nút ở [03-ho-so-ca-nhan.md](./03-ho-so-ca-nhan.md) §Câu chữ; tách khỏi `chung.thuLai` vì đây là tải lại dữ liệu sau xung đột, không phải thử lại yêu cầu đã hỏng | `vaiTro.hanhDong.taiLai` |
-| Toast tạo thành công | *Chờ duyệt:* Đã tạo vai trò {{ten}}. Vai trò mới chưa có quyền nào — tick quyền ở bảng Quyền rồi bấm Lưu quyền. | `vaiTro.thongBao.taoThanhCong` |
-| Toast sửa thành công (danh sách và trang chi tiết) | *Chờ duyệt:* Đã lưu vai trò {{ten}}. | `vaiTro.thongBao.suaThanhCong` |
+| Toast tạo thành công | Đã tạo vai trò {{ten}}. Vai trò mới chưa có quyền nào — tick quyền ở bảng Quyền rồi bấm Lưu quyền. | `vaiTro.thongBao.taoThanhCong` |
+| Toast sửa thành công (danh sách và trang chi tiết) | Đã lưu vai trò {{ten}}. | `vaiTro.thongBao.suaThanhCong` |
 | Tiêu đề xác nhận xoá | Xoá vai trò {{ten}}? | `vaiTro.xoa.tieuDe` |
 | Mô tả · nút xác nhận xoá | Không khôi phục được vai trò sau khi xoá. · Xoá vai trò | `vaiTro.xoa.moTa` · `vaiTro.xoa.xacNhan` |
 | Toast xoá thành công | Đã xoá vai trò {{ten}}. | `vaiTro.thongBao.xoaThanhCong` |
@@ -247,6 +258,7 @@ Chưa có ảnh nào.
 | 7 | Người dùng nói *bấm vào dòng là mở trang chi tiết*. `DataGrid` hôm nay chỉ có lối vào chi tiết là liên kết ở ô định danh, không có bấm cả dòng ([DataGrid.md](../Components/DataGrid.md) mục *Do / Don't*); spec đặt liên kết ở ô "Tên vai trò". Thêm bấm cả dòng là một biến thể mới của `DataGrid` (đụng cả nút tràn và ô chọn trong dòng) — có làm không? | Người dùng (hình dạng thư viện) |
 | 8 | Trang chi tiết có cần mục "Xoá" ở đầu trang không? Nguồn chỉ nêu tên, mô tả, bảng quyền, thành viên; spec để "Xoá" chỉ ở danh sách | Người dùng |
 | 9 | Mục "Đổi tên" của menu hàng thành "Sửa…" mở cùng hộp tên + mô tả với trang chi tiết — `design-expert` chọn để không có hộp chỉ gửi tên (card ghi `description` vắng là ghi `null`). Giữ, hay bỏ hẳn sửa ở danh sách? | Người dùng |
+| 10 | **Ô "Màu" (lượt 2026-11-23) — 📐 tạm dừng cùng hướng tông lưu trên bản ghi ([DESIGN.md](../DESIGN.md) §2, đoạn *Chọn `n`*); các câu dưới chỉ trả lời khi hướng mở lại.** (a) Vai trò hệ thống đổi được màu không — spec cho đổi như "Mô tả", vì màu chỉ là trình bày; khoá ở máy chủ thì nhóm thành chỉ đọc theo `RadioGroup.md`. (b) Tên trường tông, hộp tạo gửi trường vắng thì máy chủ cấp — chưa có ADR, hướng đang tạm dừng. (c) Câu chữ chờ duyệt và trần sáu phương án: [Tag.md](../Components/Tag.md) *Cần chốt* 9. (d) Danh sách vai trò có nên hiện tên vai trò bằng nhãn màu để người dùng thấy màu đã chọn không — spec chưa đổi danh sách | (a), (d) người dùng; (b) `architect` |
 
 ## Chi tiết vai trò (`/quan-tri/vai-tro/:id`)
 
@@ -261,6 +273,7 @@ Ba phần: **Thông tin** (tên, mô tả), **Quyền** (bảng màn hình × th
 | Tuyến, guard | `vai-tro.routes.ts`: tuyến `path: ':id'` với chuỗi `canDeactivate: [unsavedChangesGuard],` và `permissionGuard('core.role.read')` | Chưa so tiền tố `/quan-tri/vai-tro` ở tuyến cha |
 | Khung trang, ba phần, thanh chân | `pages/chi-tiet/chi-tiet-vai-tro.page.html`: chuỗi `<core-page-header`, chuỗi `<core-object-page navigation="anchors">`, ba chuỗi `id="thong-tin"`, `id="quyen"`, `id="nguoi-dung"`, chuỗi `<core-action-bar coreObjectPageFooter>` bọc trong `@if (coGrant()) {`; không nút primary ở đầu trang | Chưa so từng dòng sơ đồ |
 | Bảng quyền | cùng `.html`, chuỗi `<core-check-matrix` với `[requiredColumn]="cotXem"`, `[readonly]="!coGrant()"`, `[invalid]="ct.oLoi()"`; dựng `groups` ở `state/bang-quyen-vai-tro.ts`, ô khoá riêng chuỗi `lockedReason: laHeThong && a.code === MA_KHOA_PHAN_QUYEN`; nhãn cột chuỗi `permission.action.` | Component: [CheckMatrix.md](../Components/CheckMatrix.md) |
+| Ô tổng của bảng quyền ("tích tất cả", người dùng chốt 2026-11-27) 🚧 | Màn **không truyền gì thêm**: `<core-check-matrix` ở `.html` không có input nào cho ô tổng (đọc mã 2026-11-27); ô tổng nằm trong component — `shared/components/check-matrix/src/check-matrix.html`, chuỗi `data-bulk="all"`; ca của component `check-matrix.o-tong.spec.ts`; chưa có ca ở mức trang chi tiết vai trò, chưa chạy test | Chạy test, so từng khoản mục *Ô tổng* của component với bản chạy; ca đo trên vai trò hệ thống, vai trò thiếu `core.role.grant`, tải lại sau 409 — `test-engineer` |
 | Xác nhận gỡ quyền, lỗi lưu, xung đột | cùng `.html`: chuỗi `<core-dialog-confirm` kèm `severity="warning"`, chuỗi `coreLiveRegion="assertive"` chứa `core-alert` xung đột; `state/chi-tiet-vai-tro.store.ts` giữ luồng | Chưa so luồng lưu, áp lại sau 409 với hai bảng của mục *Luồng lưu quyền* |
 | Khu Người dùng | cùng `.html`: chuỗi `<app-khu-nguoi-dung-vai-tro`; thiếu quyền thì chuỗi `chi-tiet-vai-tro__khong-quyen`; liên kết chuỗi `routerLink="/quan-tri/nguoi-dung"` kèm `[queryParams]="{ roleId: id }"`; `state/thanh-vien-vai-tro.store.ts` | Chưa so cột, trang và cỡ trang không lên URL |
 | Hộp "Sửa vai trò", không tìm thấy | cùng `.html`: chuỗi `<app-hop-vai-tro`; chuỗi `variant="record-not-found"` | Chưa so ca 409 trong hộp |
@@ -297,6 +310,8 @@ Ba phần: **Thông tin** (tên, mô tả), **Quyền** (bảng màn hình × th
               extras — action không isStandard → ô có nhãn ở cột "Khác", nhãn = bản dịch nameKey của action, thiếu → code
               cell.key = permissionId; baseline = granted
             requiredColumn "read"
+            ô tổng (CheckMatrix.md mục Ô tổng) — màn không truyền gì thêm: ô "Chọn tất cả" ở ô góc; một ô đầu mỗi cột
+                chuẩn (không cột "Khác"); một ô đầu mỗi nhóm moduleKey và mỗi hàng màn hình; chỉ chạm ô đổi được
             readonly khi thiếu core.role.grant — readonlyReason vaiTro.quyen.lyDoChiXem
             ô khoá riêng: isSystem × ô core.role.grant — lockedReason vaiTro.quyen.lyDoKhoaHeThong
                 (CheckMatrix tự khoá ô Xem cùng hàng, cùng câu)
@@ -324,6 +339,7 @@ Dữ liệu lúc mở trang: `GET /api/v1/core/roles/{id}` ([roles.md](../../con
 | Tên, mô tả sửa qua hộp "Sửa vai trò" (form ngắn → `Dialog`), **không** sửa tại chỗ: hai đường ghi tách nhau theo card — `PUT /roles/{id}` cho tên, mô tả; `PUT …/permissions` cho quyền — nên mỗi nút lưu là đúng một lời gọi, không có ca nửa lưu được nửa hỏng | [roles.md](../../contracts/roles.md) §2 (*hai bước tách nhau*), §3; [Dialog.md](../Components/Dialog.md) *Khi nào dùng* |
 | Bảng quyền là `CheckMatrix`, hàng dựng từ **danh mục** trong response — kể cả màn chưa tick ô nào; không dựng từ menu | [permissions.md](../../contracts/permissions.md) §2 điểm 2; ADR-0159 quyết định 1 |
 | Tick một thao tác tự tick *Xem* cùng màn; bỏ *Xem* bỏ cả hàng — chỉ ở FE, qua `requiredColumn` | ADR-0159 quyết định 2, Q7; [permissions.md](../../contracts/permissions.md) §6 |
+| **Tích tất cả** (người dùng chốt 2026-11-27): ô tổng đủ ba kiểu — cả bảng, mỗi cột, mỗi hàng và nhóm — đều của `CheckMatrix`, trang không dựng ô nào. Bật ô tổng của một thao tác hay một hàng tự bật *Xem* cùng hàng, đúng luật dòng trên; tắt ô tổng của *Xem* bỏ cả hàng của mọi màn. Ô `core.role.grant` của vai trò hệ thống đứng ngoài phạm vi (khoá), nên "Chọn tất cả" ở vai trò hệ thống không đụng nó. Ô tổng không có khoá, không vào `entries` — `PUT` vẫn gửi mọi ô đã tải như cũ; "Huỷ thay đổi" đưa mọi ô về mốc, ô tổng tự đổi theo | ADR-0159 quyết định 2; [CheckMatrix.md](../Components/CheckMatrix.md) mục *Ô tổng*; [permissions.md](../../contracts/permissions.md) §3 luật 3 |
 | Ô `core.role.grant` của vai trò hệ thống khoá kèm lý do, thay vì cho bỏ tick rồi nhận 422 `CORE.PERMISSION.SYSTEM_ROLE_CANNOT_LOSE_GRANT`; mã vẫn có chỗ hiện ở bảng lỗi phòng dữ liệu lệch | ADR-0159 quyết định 16; [permissions.md](../../contracts/permissions.md) §6 |
 | Thanh lưu là `ActionBar` dính đáy ở khe `[coreObjectPageFooter]`, không ở `PageHeader`: bảng dài, người dùng ở hàng cuối vẫn thấy nút kết thúc và chữ báo còn thay đổi. Thanh dính đáy giữ dù `windows`, `layout` — macOS khuyên tránh hành động ở đáy cửa sổ: mặc định theo đề xuất, như màn ma trận cũ, người dùng chưa duyệt riêng ([DESIGN.md](../DESIGN.md) §10 câu 4) | [ActionBar.md](../Components/ActionBar.md); [ObjectPage.md](../Components/ObjectPage.md) biến thể *Có thanh chân* |
 | Khu Người dùng là `DataGrid` không Toolbar, trang không lên URL: đây là khu phụ của một trang chi tiết; tìm, lọc đầy đủ ở màn Người dùng qua liên kết "Mở trong màn Người dùng" (lọc sẵn `roleId`) | [DataGrid.md](../Components/DataGrid.md) `toolbarConfig` `null`; [10-nguoi-dung.md](./10-nguoi-dung.md) tham số URL `roleId` |
@@ -362,40 +378,40 @@ PUT /roles/{id}/permissions — version = token của trang; entries = MỌI ô 
 
 ### Câu chữ
 
-Câu không ghi nguồn là câu đã duyệt ở màn ma trận cũ hay ở mẫu bảng quyền người dùng duyệt 2026-11-18; câu đổi chữ hay mới mang *Chờ duyệt:* ([../CLAUDE.md](../CLAUDE.md) §8).
+Câu không ghi nguồn là câu đã duyệt ở màn ma trận cũ hay ở mẫu bảng quyền người dùng duyệt 2026-11-18; câu đổi chữ hay mới mang ([../CLAUDE.md](../CLAUDE.md) §8).
 
 | Phần tử | Câu hiển thị | Khoá i18n |
 | --- | --- | --- |
-| Tiêu đề tab | *Chờ duyệt:* Chi tiết vai trò | `vaiTro.chiTiet.tieuDeTab` |
+| Tiêu đề tab | Chi tiết vai trò | `vaiTro.chiTiet.tieuDeTab` |
 | Tiêu đề trang | {{name}} — dữ liệu | — |
-| `aria-label` nút quay lại · đường dẫn | *Chờ duyệt:* Quay lại danh sách vai trò · Vai trò | `vaiTro.chiTiet.quayLai` · `vaiTro.tieuDe` |
+| `aria-label` nút quay lại · đường dẫn | Quay lại danh sách vai trò · Vai trò | `vaiTro.chiTiet.quayLai` · `vaiTro.tieuDe` |
 | `Tag` vai trò hệ thống | Vai trò hệ thống | `vaiTro.loai.heThong` |
-| Nút đầu trang | *Chờ duyệt:* Sửa… | `vaiTro.hanhDong.sua` |
-| Tiêu đề ba phần, nhãn ba neo | *Chờ duyệt:* Thông tin · Quyền · Người dùng | `vaiTro.chiTiet.phanThongTin` · `vaiTro.chiTiet.phanQuyen` · `vaiTro.chiTiet.phanNguoiDung` |
-| Nhãn trường chỉ đọc | Tên vai trò · *Chờ duyệt:* Mô tả · Loại · Số người dùng · Ngày tạo | `vaiTro.form.ten` · `vaiTro.form.moTa` · `vaiTro.cot.loai` · `vaiTro.cot.soNguoiDung` · `vaiTro.cot.ngayTao` |
-| Tên bảng quyền (`label`) | *Chờ duyệt:* Quyền của vai trò {{ten}} | `vaiTro.quyen.nhanBang` |
+| Nút đầu trang | Sửa… | `vaiTro.hanhDong.sua` |
+| Tiêu đề ba phần, nhãn ba neo | Thông tin · Quyền · Người dùng | `vaiTro.chiTiet.phanThongTin` · `vaiTro.chiTiet.phanQuyen` · `vaiTro.chiTiet.phanNguoiDung` |
+| Nhãn trường chỉ đọc | Tên vai trò · Mô tả · Loại · Số người dùng · Ngày tạo | `vaiTro.form.ten` · `vaiTro.form.moTa` · `vaiTro.cot.loai` · `vaiTro.cot.soNguoiDung` · `vaiTro.cot.ngayTao` |
+| Tên bảng quyền (`label`) | Quyền của vai trò {{ten}} | `vaiTro.quyen.nhanBang` |
 | Tiêu đề cột đầu · cột "Khác" | Màn hình · Khác | `vaiTro.quyen.cotManHinh` · `vaiTro.quyen.cotKhac` |
 | Tiêu đề sáu cột chuẩn — khoá chung của card [permissions.md](../../contracts/permissions.md) §1, không khoá riêng của màn | Xem · Thêm · Sửa · Xoá · Xuất · Nhập | `permission.action.read` · `.create` · `.update` · `.delete` · `.export` · `.import` |
-| Nhãn nhóm Core | *Chờ duyệt:* Quản trị — chữ của mẫu đã duyệt cho nhóm các màn Core | `permission.group.core` |
-| Nhãn nhóm của module, nhãn hàng, nhãn ô riêng | Bản dịch khoá **đến từ dữ liệu**: `permission.group.<moduleKey>`, `nameKey` của màn, `nameKey` của thao tác; thiếu bản dịch thì hiện `moduleKey`, `resourceKey`, `code` | `permission.*`, `resource.*` |
-| `Alert` chỉ đọc | *Chờ duyệt:* Bạn đang xem bảng quyền ở chế độ chỉ đọc. Cần quyền sửa phân quyền để thay đổi. | `vaiTro.quyen.chiXem` |
+| Nhãn nhóm Core | Quản trị — chữ của mẫu đã duyệt cho nhóm các màn Core | `permission.group.core` |
+| Nhãn nhóm của module, nhãn hàng, nhãn ô riêng | Bản dịch khoá **đến từ dữ liệu**: `permission.group.<moduleKey>`, `nameKey` của màn, `nameKey` của thao tác; thiếu bản dịch thì hiện `moduleKey`, `resourceKey`, `code`. Module `trung-tam-day-them` không còn hàng tài nguyên `trung-tam.reports` (quyền gỡ hẳn 2026-11-27, người dùng đổi Q-53 — [43-trung-tam-trang-chu-doanh-thu.md](./43-trung-tam-trang-chu-doanh-thu.md)) | `permission.*`, `resource.*` |
+| `Alert` chỉ đọc | Bạn đang xem bảng quyền ở chế độ chỉ đọc. Cần quyền sửa phân quyền để thay đổi. | `vaiTro.quyen.chiXem` |
 | Lý do ô khoá — thiếu quyền sửa | Cần quyền sửa phân quyền để thay đổi ô này. | `vaiTro.quyen.lyDoChiXem` |
 | Lý do ô khoá — vai trò hệ thống | Vai trò hệ thống luôn giữ quyền sửa phân quyền. | `vaiTro.quyen.lyDoKhoaHeThong` |
-| Nút thanh chân — "Huỷ thay đổi" trước, "Lưu quyền" cuối | Huỷ thay đổi · *Chờ duyệt:* Lưu quyền | `vaiTro.quyen.huyThayDoi` · `vaiTro.quyen.luu` |
+| Nút thanh chân — "Huỷ thay đổi" trước, "Lưu quyền" cuối | Huỷ thay đổi · Lưu quyền | `vaiTro.quyen.huyThayDoi` · `vaiTro.quyen.luu` |
 | Tên thanh chân (landmark) | Thanh thao tác | `chung.thanhThaoTac.nhan` |
 | Chữ trạng thái thanh chân · lý do hai nút khoá | Có thay đổi chưa lưu · Chưa có thay đổi nào. | `vaiTro.quyen.coThayDoi` · `vaiTro.quyen.chuaDoi` |
 | Xác nhận gỡ quyền — tiêu đề | Gỡ {{soLuong}} quyền đã cấp? | `vaiTro.quyen.xacNhanGo.tieuDe` |
-| Xác nhận gỡ quyền — mô tả · nút | *Chờ duyệt:* Người dùng mang vai trò này mất quyền tương ứng từ thao tác kế tiếp của họ. · Lưu và gỡ quyền | `vaiTro.quyen.xacNhanGo.moTa` · `vaiTro.quyen.xacNhanGo.xacNhan` |
-| Toast lưu quyền | *Chờ duyệt:* Đã lưu quyền của vai trò {{ten}}. | `vaiTro.thongBao.luuQuyenThanhCong` |
-| `Alert` 409 — tiêu đề · thân · nút | Dữ liệu đã thay đổi · *Chờ duyệt:* Người khác vừa sửa vai trò này. Tải lại để xem dữ liệu mới; các ô bạn đã đổi được áp lại để bạn xem trước khi lưu lần nữa. · Tải lại | `vaiTro.quyen.xungDot.tieuDe` · `vaiTro.quyen.xungDot.noiDung` · `vaiTro.hanhDong.taiLai` |
-| Khu Người dùng — liên kết | *Chờ duyệt:* Mở trong màn Người dùng | `vaiTro.chiTiet.moManNguoiDung` |
-| Khu Người dùng — tên lưới · cột | *Chờ duyệt:* Người dùng mang vai trò {{ten}} · Tên đăng nhập · Họ tên · Email · Trạng thái | `vaiTro.chiTiet.bangNguoiDung` · `nguoiDung.cot.tenDangNhap` · `nguoiDung.cot.hoTen` · `nguoiDung.cot.email` · `nguoiDung.cot.trangThai` |
-| Khu Người dùng — rỗng | *Chờ duyệt:* Chưa có người dùng nào mang vai trò này. · Gán vai trò ở form Thêm hay Sửa người dùng. | `vaiTro.chiTiet.nguoiDungTrong.tieuDe` · `vaiTro.chiTiet.nguoiDungTrong.moTa` |
-| Khu Người dùng — thiếu `core.user.read` | *Chờ duyệt:* {{soNguoi}} người dùng mang vai trò này. Cần quyền xem người dùng để thấy danh sách. | `vaiTro.chiTiet.nguoiDungKhongQuyen` |
-| Khu Người dùng — lỗi tải · nút | *Chờ duyệt:* Không tải được danh sách người dùng · Thử lại | `vaiTro.chiTiet.nguoiDungLoi` · `chung.thuLai` |
-| Lỗi tải trang · không tìm thấy (tiêu đề · mô tả · nút) | *Chờ duyệt:* Không tải được vai trò · Không tìm thấy vai trò này. · Vai trò có thể đã bị xoá. Quay lại danh sách để tìm vai trò. · Về danh sách vai trò | `vaiTro.chiTiet.loiTai` · `vaiTro.chiTiet.khongTimThay` · `vaiTro.chiTiet.khongTimThayMoTa` · `vaiTro.chiTiet.veDanhSach` |
+| Xác nhận gỡ quyền — mô tả · nút | Người dùng mang vai trò này mất quyền tương ứng từ thao tác kế tiếp của họ. · Lưu và gỡ quyền | `vaiTro.quyen.xacNhanGo.moTa` · `vaiTro.quyen.xacNhanGo.xacNhan` |
+| Toast lưu quyền | Đã lưu quyền của vai trò {{ten}}. | `vaiTro.thongBao.luuQuyenThanhCong` |
+| `Alert` 409 — tiêu đề · thân · nút | Dữ liệu đã thay đổi · Người khác vừa sửa vai trò này. Tải lại để xem dữ liệu mới; các ô bạn đã đổi được áp lại để bạn xem trước khi lưu lần nữa. · Tải lại | `vaiTro.quyen.xungDot.tieuDe` · `vaiTro.quyen.xungDot.noiDung` · `vaiTro.hanhDong.taiLai` |
+| Khu Người dùng — liên kết | Mở trong màn Người dùng | `vaiTro.chiTiet.moManNguoiDung` |
+| Khu Người dùng — tên lưới · cột | Người dùng mang vai trò {{ten}} · Tên đăng nhập · Họ tên · Email · Trạng thái | `vaiTro.chiTiet.bangNguoiDung` · `nguoiDung.cot.tenDangNhap` · `nguoiDung.cot.hoTen` · `nguoiDung.cot.email` · `nguoiDung.cot.trangThai` |
+| Khu Người dùng — rỗng | Chưa có người dùng nào mang vai trò này. · Gán vai trò ở form Thêm hay Sửa người dùng. | `vaiTro.chiTiet.nguoiDungTrong.tieuDe` · `vaiTro.chiTiet.nguoiDungTrong.moTa` |
+| Khu Người dùng — thiếu `core.user.read` | {{soNguoi}} người dùng mang vai trò này. Cần quyền xem người dùng để thấy danh sách. | `vaiTro.chiTiet.nguoiDungKhongQuyen` |
+| Khu Người dùng — lỗi tải · nút | Không tải được danh sách người dùng · Thử lại | `vaiTro.chiTiet.nguoiDungLoi` · `chung.thuLai` |
+| Lỗi tải trang · không tìm thấy (tiêu đề · mô tả · nút) | Không tải được vai trò · Không tìm thấy vai trò này. · Vai trò có thể đã bị xoá. Quay lại danh sách để tìm vai trò. · Về danh sách vai trò | `vaiTro.chiTiet.loiTai` · `vaiTro.chiTiet.khongTimThay` · `vaiTro.chiTiet.khongTimThayMoTa` · `vaiTro.chiTiet.veDanhSach` |
 | Câu hỏi khi rời trang | Rời trang? Thay đổi chưa lưu sẽ mất. · nút Rời đi | `chung.roiTrang.*` |
-| Chữ của bảng: ô vắng, "đã đổi", câu đọc khi tự bật, tự bỏ | Do `CheckMatrix` đọc từ `chung.bangDanhDau.*` — trang không khai lại | [CheckMatrix.md](../Components/CheckMatrix.md) mục *Khoá i18n* |
+| Chữ của bảng: ô vắng, "đã đổi", câu đọc khi tự bật, tự bỏ; tên truy cập và câu đọc của ô tổng ("Chọn tất cả các ô", "Chọn cột … cho mọi hàng", "Chọn mọi ô của nhóm …", "Chọn mọi ô của …", "Đã chọn … ô (…)") | Do `CheckMatrix` đọc từ `chung.bangDanhDau.*` — trang không khai lại; câu của ô tổng còn ở bảng khoá của component | [CheckMatrix.md](../Components/CheckMatrix.md) mục *Khoá i18n* |
 
 Mã lỗi → chỗ hiện (câu sống ở `loi.<mã>`). Hai lời đọc đầu trang, `PUT …/permissions` và lời đọc của khu Người dùng mang `MAN_TU_HIEN_LOI`; lớp lỗi xuyên suốt giữ đường chung ([fe-api-client.md](../../quy-uoc/fe-api-client.md) §2.2).
 
@@ -422,6 +438,7 @@ Mã lỗi → chỗ hiện (câu sống ở `loi.<mã>`). Hai lời đọc đầ
 - **kiểm tra dữ liệu:** bảng quyền không có ô nhập chữ nên không có lỗi phía client; `PermissionId` lạ tô viền đúng ô. Hộp "Sửa vai trò": theo mục Danh sách.
 - **403:** thiếu `core.role.read` — `permissionGuard` đưa tới trang Không có quyền ([02-trang-loi.md](./02-trang-loi.md)), trang không dựng. Có quyền đọc, thiếu `core.role.grant` — `Alert` `info`, bảng `readonly`, **không vẽ thanh chân**. Mất quyền ghi giữa phiên — `PUT` trả 403, đường chung; ô đã đổi giữ, thanh chân biến mất khi tập quyền mới về.
 - **đang lưu:** "Lưu quyền" `loading`; ô không khoá; bấm hai lần chỉ gửi một lần.
+- **ô tổng của bảng quyền** (🚧, 2026-11-27): ô nào cũng theo trạng thái ô tổng của [CheckMatrix.md](../Components/CheckMatrix.md). Trên trang này: lần đầu đang tải — chưa vẽ; có hàng nhưng thiếu `core.role.grant` — vẽ `readonly`, lý do `vaiTro.quyen.lyDoChiXem`; tải lại sau "Tải lại" (409) — `readonly` kèm `chung.bangDanhDau.dangTaiLai`; vai trò hệ thống — vẽ bình thường, ô `core.role.grant` đứng ngoài phạm vi. Ô tổng không nằm trong bảng *Áp lại sau 409*: chỉ ô riêng lẻ được áp lại, ô tổng tính lại từ ô. Bỏ cả hàng, cả cột *Xem*, hay "Chọn tất cả" rồi bỏ tất cả có thể gỡ nhiều quyền cùng lúc — hộp xác nhận gỡ quyền vẫn đếm đúng số ô chuyển từ có → không khi bấm "Lưu quyền"; chấm "đã đổi" hiện ở từng ô đổi.
 
 ### Responsive
 
@@ -457,8 +474,9 @@ Chưa có ảnh nào.
 | 10 | Hai lời đọc đầu trang (`GET /roles/{id}`, `GET …/permissions`) cùng trả `version`; trang so hai giá trị để không ghép tên của lần đọc cũ với token mới. Card có nên cho `GET …/permissions` trả luôn `name`, `description` để trang đọc một lần? | `architect` |
 | 11 | Thứ tự sáu cột chuẩn: spec lấy theo thứ tự đầu tiên xuất hiện của các `action` mang `isStandard` trong response. [permissions.md](../../contracts/permissions.md) §4 chưa nói `actions[]` của một màn được sắp theo thứ tự chuẩn. Card có chốt thứ tự đó, hay trả thêm danh sách thao tác chuẩn kèm khoá nhãn? Nhãn cột đã chốt là khoá chung `permission.action.<action>` theo [permissions.md](../../contracts/permissions.md) §1 (mã đã dùng khoá này — `bang-quyen-vai-tro.ts`, chuỗi ``dich(`permission.action.${action}`, action)``); còn lại câu hỏi thứ tự của `actions[]` | `architect` |
 | 12 | Nhãn nhóm Core — mẫu đã duyệt ghi "Quản trị"; một nhóm cho mọi màn Core (người dùng, vai trò, nhật ký hoạt động) theo ADR-0159 quyết định 1 | Người dùng |
-| 13 | Duyệt các câu `*Chờ duyệt:*` của cả tệp: `grep -n '\*Chờ duyệt:\*' docs/Design/Screens/11-vai-tro.md`; PASS trước khi dựng = không in dòng nào | Người dùng |
+| 13 | ~~Duyệt các câu chờ duyệt của cả tệp~~ **Đã trả lời 2026-12-04 (người dùng): duyệt toàn bộ, tiền tố đã gỡ** | Đã trả lời |
 | 14 | Thanh chân dính đáy mang "Lưu quyền" — mặc định theo đề xuất như màn ma trận cũ, người dùng chưa duyệt riêng ([DESIGN.md](../DESIGN.md) §10 câu 4) | Người dùng |
+| 15 | ~~Ô "Chọn tất cả" bật cả cột "Khác" và quyền nhạy cảm bằng một cú bấm, không hỏi~~ **Đã trả lời 2026-11-27 (người dùng, qua phiên chính): giữ nguyên, không hỏi.** Ô tổng cả bảng, nhóm, hàng gồm cả cột "Khác"; không hộp xác nhận khi bật hàng loạt. Lưới an toàn: chưa lưu cho tới khi bấm "Lưu quyền", và nút "Huỷ thay đổi" ([CheckMatrix.md](../Components/CheckMatrix.md) *Cần chốt* 6 cùng đóng). Hộp xác nhận chỉ khi **gỡ** quyền lúc lưu, như cũ | Đã trả lời |
 
 ## Điểm mở rộng cho dự án hạ nguồn
 
@@ -492,3 +510,8 @@ Ngoài ngoại lệ chung của khuôn ở [ListScreen.md](../Templates/ListScre
 | 2026-11-18 | Vai trò không có trang chi tiết; quyền cấp ở màn ma trận chung; menu "…" của Toolbar có liên kết "Ma trận phân quyền"; menu hàng "Đổi tên" một ô; một khoá `core.role.write` → mục *Chi tiết vai trò* (tên, mô tả, bảng quyền `CheckMatrix`, người dùng thuộc vai trò); tên vai trò là liên kết sang chi tiết; "Thêm mới" tạo xong mở chi tiết; liên kết ma trận bỏ; "Đổi tên" thành "Sửa…" hai ô (tên, mô tả); khoá `core.role.create`, `core.role.update`, `core.role.delete`, `core.role.grant` | Người dùng chốt 2026-11-18 — [ADR-0159](../../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 1–3, 10, 11, 16; "Sửa…" hai ô là lựa chọn của `design-expert` để không có hộp chỉ gửi tên (*Cần chốt* 9) |
 | 2026-11-18 (lượt dọn sau thi công) | Nhãn sáu cột chuẩn ghi `vaiTro.quyen.thaoTac.<action>` → khoá chung `permission.action.<action>`; mục *Chi tiết vai trò* `📐` → `🚧` có bảng *Có thật hôm nay*; hai hàng danh sách (nút chính, menu hàng) khớp mã sau ADR-0159 | Card [permissions.md](../../contracts/permissions.md) §1 quy định khoá chung (bậc nguồn 1) và mã đã dùng nó; mã chi tiết vai trò đã về (đọc mã 2026-11-18) |
 | 2026-11-18 | Lỗi thường, 429 ở danh sách: hộp thông báo lỗi của interceptor → toast đỏ, vàng; lỗi nặng giữ hộp | Người dùng chốt 2026-11-18 (quyết định 3) — [`fe-api-client.md`](../../quy-uoc/fe-api-client.md) §2.2, đoạn *Kênh hiện lỗi* |
+| 2026-11-23 | Hộp "Thêm vai trò" / "Sửa vai trò" hai trường → ba trường, thêm nhóm "Màu" chọn tông `cat-<n>` lưu trên vai trò: hộp tạo để trống thì máy chủ cấp, hộp sửa chọn sẵn tông đang lưu | Người dùng chốt 2026-11-23 tông của vai trò lưu trên bản ghi, đổi ở form ([DESIGN.md](../DESIGN.md) §2, đoạn *Chọn `n`*); nhãn vai trò tô màu ở màn Người dùng ([10-nguoi-dung.md](./10-nguoi-dung.md)) |
+| 2026-11-23 (sau) | Nhóm "Màu" của hộp vai trò, đã chốt → **tạm dừng**, chưa bỏ: đánh dấu 📐, không dựng; hộp giữ hai trường | Người dùng tạm dừng hướng tông lưu trên bản ghi cùng ngày (qua phiên chính); [DESIGN.md](../DESIGN.md) §2, đoạn *Chọn `n`* |
+| 2026-11-27 | Bảng quyền bật từng ô → thêm ô tổng đủ ba kiểu của `CheckMatrix` ("Chọn tất cả" cả bảng, ô đầu cột, ô đầu hàng và nhóm), hỗn hợp, bỏ qua ô khoá, theo luật *Xem*; màn không truyền thêm gì; *Cần chốt* 15 mở | Người dùng chốt 2026-11-27 (qua phiên chính); hình và luật ở [CheckMatrix.md](../Components/CheckMatrix.md) mục *Ô tổng*. Mã đã về cùng ngày (đọc mã 2026-11-27) — test chưa chạy, chưa đối chiếu trọn |
+| 2026-11-27 (sau) | *Cần chốt* 15 mở → **đóng**: "Chọn tất cả" giữ nguyên, gồm cả cột "Khác", không hộp xác nhận khi bật hàng loạt; hộp xác nhận chỉ khi gỡ quyền lúc lưu như cũ | Người dùng chốt 2026-11-27 (qua phiên chính): lưới an toàn là chưa lưu cho tới khi bấm "Lưu quyền" và nút "Huỷ thay đổi" |
+| 2026-11-27 (sau) | Dòng ví dụ ở bảng *Câu chữ*: hàng tài nguyên `trung-tam.reports` mang nhãn "Trang chủ doanh thu" (đổi từ "Báo cáo nhanh") → **không còn hàng đó**: người dùng đổi Q-53, quyền `trung-tam.reports` gỡ hẳn | Người dùng 2026-11-27 (qua phiên chính) |

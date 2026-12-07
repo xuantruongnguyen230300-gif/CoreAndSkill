@@ -1,3 +1,4 @@
+import { provideBoQuaThongBao } from '../notifications/notifications.testing';
 import localeVi from '@angular/common/locales/vi';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -94,6 +95,7 @@ describe('ShellComponent — icon của menu trái theo tên máy chủ trả', 
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
+        provideBoQuaThongBao(),
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),

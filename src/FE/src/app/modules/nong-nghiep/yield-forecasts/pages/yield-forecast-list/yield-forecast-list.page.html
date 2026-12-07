@@ -1,0 +1,188 @@
+<core-page-header
+  [title]="'nongNghiep.yieldForecasts.title' | translate"
+  [description]="'nongNghiep.yieldForecasts.description' | translate"
+/>
+
+@if (householdInactive()) {
+  <core-alert tone="warning">{{
+    'nongNghiep.households.mine.inactiveNotice' | translate
+  }}</core-alert>
+}
+
+<!-- Dải tổng đặt NGOÀI, phía trên khối danh sách (ngoại lệ 1 của spec màn 52): số do máy chủ tính trên toàn bộ kết quả khớp bộ lọc. -->
+<app-summary-strip
+  [label]="'nongNghiep.yieldForecasts.stat.group' | translate"
+  [items]="summaryItems()"
+  [state]="summaryState()"
+  (retry)="reload()"
+/>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không Nhập, Xuất (spec màn 59). -->
+<core-data-grid
+  [label]="'nongNghiep.yieldForecasts.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-p
+    ><a class="yield-list__link" [routerLink]="[route, p.id]" queryParamsHandling="preserve">{{
+      p.name
+    }}</a>
+  </ng-template>
+  <ng-template coreDataGridCell="periodType" [coreDataGridCellOf]="list.rows()" let-p>{{
+    'nongNghiep.yieldForecasts.cycle.' + p.cycle | translate
+  }}</ng-template>
+  <ng-template coreDataGridCell="startDate" [coreDataGridCellOf]="list.rows()" let-p>{{
+    date(p.startDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="endDate" [coreDataGridCellOf]="list.rows()" let-p>{{
+    date(p.endDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="forecast" [coreDataGridCellOf]="list.rows()" let-p>
+    @if (p.forecast !== null) {
+      {{ p.forecast | coreUnit: (p.unit ? unit(p.unit) : '') : { maximumFractionDigits: 4 } }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-p>
+    <core-tag [tone]="statusTags[p.status].tone">{{
+      statusTags[p.status].labelKey | translate
+    }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2, C1): `edit` và `locked` (Đóng kỳ…) — nút không áp dụng cho trạng thái hay quyền thì không vẽ. -->
+<ng-template #tplRowActions let-p>
+  @if (canEditRow(p)) {
+    <button
+      type="button"
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="'nongNghiep.yieldForecasts.row.editLabel' | translate: { name: p.name }"
+      [coreTooltip]="'nongNghiep.yieldForecasts.row.edit' | translate"
+      (click)="startEdit(p)"
+    >
+      <core-icon name="edit" />
+    </button>
+  }
+  @if (canCloseRow(p)) {
+    <button
+      type="button"
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="'nongNghiep.yieldForecasts.row.closeLabel' | translate: { name: p.name }"
+      [coreTooltip]="'nongNghiep.yieldForecasts.row.close' | translate"
+      (click)="startClose(p)"
+    >
+      <core-icon name="locked" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.yieldForecasts.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip chỉ đọc của tài khoản liên kết nông hộ đứng trước; chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". -->
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="
+        (scoped()
+          ? 'nongNghiep.yieldForecasts.empty.householdTitle'
+          : 'nongNghiep.yieldForecasts.empty.title'
+        ) | translate
+      "
+      [description]="
+        (scoped()
+          ? 'nongNghiep.yieldForecasts.empty.householdDescription'
+          : 'nongNghiep.yieldForecasts.empty.description'
+        ) | translate
+      "
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+          {{ 'nongNghiep.yieldForecasts.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.yieldForecasts.noResults.title' | translate"
+      [description]="'nongNghiep.yieldForecasts.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.yieldForecasts.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.yieldForecasts.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-yield-period-form-dialog [store]="form" />
+<app-confirm-action-dialog [store]="confirm" />

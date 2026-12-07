@@ -1782,8 +1782,8 @@ rm -rf "$d42_tmp" 2>/dev/null
 section "§28 Thư mục component ⊆ spec sống ∧ ⊆ hàng bảng §3.2 của COMPONENTS.md (đồng bộ thư mục ↔ mục lục)"
 # Cổng đồng bộ chiều thư mục → docs mà COMPONENTS.md ghi là "chưa có cổng" (ADR-0143 quyết định 9 bước 8). Quan hệ là
 # BAO HÀM, không phải bằng nhau: spec và hàng `📐` chưa có thư mục là hợp lệ, nên chiều ngược không xét.
-#   - thư mục: mọi thư mục con trực tiếp của src/FE/src/app/shared/components, trừ `__screenshots__` (tệp lẻ như
-#     do-token.testing.* không phải thư mục nên không vào tập);
+#   - thư mục: mọi thư mục con trực tiếp của src/FE/src/app/shared/components, trừ `__screenshots__` (tệp lẻ không
+#     phải thư mục nên không vào tập);
 #   - spec sống: tên tệp docs/Design/Components/*.md bỏ đuôi, PascalCase → kebab-case, bỏ spec `kind: lich-su`;
 #   - hàng bảng: ô đầu dạng `Tên` của bảng §3.2 (tiêu đề `### 3.2`), cùng phép đổi tên;
 #   - loại: thư mục thành phần con/host ĐỌC TỪ bảng "Thư mục | Thuộc về" ngay dưới dòng "Thư mục sau không có spec riêng"

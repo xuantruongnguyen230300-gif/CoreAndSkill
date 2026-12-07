@@ -1,0 +1,33 @@
+// src/styles/_mo-cheo.scss — mờ chéo skeleton → nội dung dùng chung (DESIGN.md §7 hàng *Skeleton → nội dung*, vai
+// `skeleton-crossfade`; ADR-0173). Hai nửa, mỗi nửa một dấu do hàm của Core gắn (`shared/components/skeleton/src/chieu-ra.ts`):
+//   • `data-core-skeleton-ra` — `coreSkeletonRa`, gắn vào `(animate.leave)` của khung giữ chỗ bị `@if` gỡ: khung rời luồng
+//     tại chỗ, mờ ra chồng lên nội dung thật;
+//   • `data-core-mo-vao` — `coreNoiDungVao`, gắn vào `(animate.enter)` của gốc nội dung thay nó: mờ vào cùng nhịp.
+// Chỉ `opacity`. Hai phần tử mang `data-core-fade` (ra khỏi khối giảm chuyển động F63): khi giảm chuyển động chỉ còn mờ 100 ms
+// theo token anh em `-duration-reduced`. Tên keyframe ra kết thúc bằng `-ra` — hàm chờ hoạt cảnh nhận ra chúng theo đó.
+// Component có nhịp riêng cùng thuộc tính (`core-skeleton` mờ chậm, hàng giữ chỗ của lưới) tự đè bằng luật cụ thể hơn.
+
+@layer core.components {
+  [data-core-skeleton-ra] {
+    pointer-events: none;
+    animation: core-mo-cheo-ra var(--core-motion-duration-skeleton-crossfade)
+      var(--core-motion-ease-standard) both;
+  }
+
+  [data-core-mo-vao] {
+    animation: core-mo-cheo-vao var(--core-motion-duration-skeleton-crossfade)
+      var(--core-motion-ease-standard) backwards;
+  }
+
+  @keyframes core-mo-cheo-ra {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes core-mo-cheo-vao {
+    from {
+      opacity: 0;
+    }
+  }
+}

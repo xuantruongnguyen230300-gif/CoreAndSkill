@@ -1,0 +1,105 @@
+@let s = store();
+@if (!s.locked() && !s.closed() && s.missingPriceCount() > 0) {
+  <core-alert tone="info">{{
+    'nongNghiep.procurementPlans.form.batch.missingPrice'
+      | translate: { count: s.missingPriceCount() }
+  }}</core-alert>
+}
+<app-repeat-rows
+  [array]="s.periods"
+  [legend]="'nongNghiep.procurementPlans.form.section.batches' | translate"
+  [rowName]="'nongNghiep.procurementPlans.form.batch.rowName' | translate"
+  [addLabel]="'nongNghiep.procurementPlans.form.batch.add' | translate"
+  [readonlyRows]="s.locked()"
+  (addRequested)="s.addPeriod()"
+  (removeRequested)="s.removePeriod($event)"
+>
+  <ng-template let-control let-i="index">
+    @let r = row(control);
+    <core-grid gap="lg" [formGroup]="r">
+      <core-form-field
+        required
+        [coreSpan]="wide"
+        [label]="'nongNghiep.procurementPlans.form.batch.name' | translate"
+        [error]="s.periodError(r, 'name')"
+      >
+        <input
+          coreInput
+          autocomplete="off"
+          [attr.maxlength]="max.periodName"
+          [id]="'plan-period-' + i + '-name'"
+          formControlName="name"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="narrow"
+        [label]="'nongNghiep.procurementPlans.form.batch.startDate' | translate"
+        [error]="s.periodError(r, 'startDate')"
+      >
+        <core-date-picker [id]="'plan-period-' + i + '-start'" formControlName="startDate" />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="narrow"
+        [label]="'nongNghiep.procurementPlans.form.batch.endDate' | translate"
+        [error]="s.periodError(r, 'endDate')"
+      >
+        <core-date-picker [id]="'plan-period-' + i + '-end'" formControlName="endDate" />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="narrow"
+        [label]="'nongNghiep.procurementPlans.form.batch.forecast' | translate"
+        [error]="s.periodError(r, 'forecastQuantity')"
+      >
+        <input
+          coreInput
+          inputmode="decimal"
+          autocomplete="off"
+          [id]="'plan-period-' + i + '-forecast'"
+          formControlName="forecastQuantity"
+        />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="narrow"
+        [label]="'nongNghiep.procurementPlans.form.batch.plannedQty' | translate"
+        [error]="s.periodError(r, 'plannedQuantity')"
+      >
+        <input
+          coreInput
+          inputmode="decimal"
+          autocomplete="off"
+          [id]="'plan-period-' + i + '-planned'"
+          formControlName="plannedQuantity"
+        />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="narrow"
+        [label]="'nongNghiep.procurementPlans.form.batch.unitPrice' | translate"
+        [error]="s.periodError(r, 'unitPrice')"
+      >
+        <input
+          coreInput
+          inputmode="numeric"
+          autocomplete="off"
+          [id]="'plan-period-' + i + '-price'"
+          formControlName="unitPrice"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="narrow"
+        [label]="'nongNghiep.procurementPlans.form.batch.owner' | translate"
+        [error]="s.periodError(r, 'responsibleUserId')"
+      >
+        <core-combobox
+          [id]="'plan-period-' + i + '-owner'"
+          searchMode="server"
+          formControlName="responsibleUserId"
+          [options]="s.userOptions()"
+          (query)="s.searchUsers($event)"
+        />
+      </core-form-field>
+    </core-grid>
+  </ng-template>
+</app-repeat-rows>

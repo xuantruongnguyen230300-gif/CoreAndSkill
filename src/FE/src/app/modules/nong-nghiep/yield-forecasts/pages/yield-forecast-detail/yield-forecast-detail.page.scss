@@ -1,0 +1,25 @@
+// Trang chi tiết cuộn theo `main`: các khối xếp dọc, khe `--core-space-section-sm` (spec màn 59, *Sơ đồ bố cục*).
+.yield-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-section-sm);
+}
+
+.yield-detail__entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+}
+
+// Tiêu đề khối bảng: vai heading-sm của DESIGN.md.
+.yield-detail__title {
+  margin: 0;
+  font: var(--core-typography-heading-sm-weight) var(--core-typography-heading-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+  color: var(--core-color-text-strong);
+}
+
+// Liên kết sang chi tiết mùa vụ: màu link của DESIGN.md.
+.yield-detail__link {
+  color: var(--core-color-text-link);
+}

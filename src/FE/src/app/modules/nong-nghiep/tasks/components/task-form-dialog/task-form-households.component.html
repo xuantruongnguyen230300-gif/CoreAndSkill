@@ -1,0 +1,44 @@
+@let s = store();
+@if (s.isEdit()) {
+  @if (s.editTarget(); as target) {
+    <p class="task-form__note">
+      {{
+        'nongNghiep.tasks.form.households.editNote'
+          | translate: { plot: target.plotName, household: target.householdName }
+      }}
+    </p>
+  }
+} @else if (!s.form.controls.seasonId.value) {
+  <p class="task-form__note">
+    {{ 'nongNghiep.tasks.form.households.pickSeasonFirst' | translate }}
+  </p>
+} @else {
+  <p class="task-form__note" role="status">
+    {{
+      'nongNghiep.tasks.form.households.summary'
+        | translate: { plots: s.selection().plots, households: s.selection().households }
+    }}
+  </p>
+  @if (!s.plotsLoading() && s.plots().length === 0) {
+    <p class="task-form__note">
+      {{ 'nongNghiep.tasks.form.households.empty' | translate }}
+    </p>
+  } @else {
+    <core-value-help
+      multiple
+      searchMode="local"
+      [items]="s.plots()"
+      [loading]="s.plotsLoading()"
+      [columns]="columns()"
+      [itemKey]="itemKey"
+      [itemLabel]="itemLabel"
+      [caption]="'nongNghiep.tasks.form.tabs.households' | translate"
+      [texts]="valueHelpTexts()"
+      [values]="s.plotIds()"
+      (valuesChange)="s.setPlotIds($event)"
+    />
+  }
+  @if (s.plotsError(); as message) {
+    <p class="task-form__error" role="alert">{{ message }}</p>
+  }
+}

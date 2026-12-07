@@ -496,3 +496,13 @@ Hai lưới này bắt hai lớp lỗi khác nhau: E5 bắt người viết enti
 đã áp**, nên chúng bắt được cả ca một script SQL viết tay tạo bảng hoặc index mà không ai nhìn.
 
 Vì sao danh sách miễn trừ xuất hiện hai lần (bảng §1.3 và phép (5) trong `database/van-hanh/nghiem-thu.sql`): một câu SQL không đọc được bảng markdown.
+
+**Vì sao ngoại lệ của module là dấu trên index, không là tên trong tệp nghiệm thu** (người dùng chốt 2026-11-22). Tệp nghiệm thu
+thuộc vùng Core và đi theo Core sang dự án khác; ghi tên index của một module vào đó là Core biết tên module, và mỗi module mới
+phải sửa vùng Core. Dấu nằm trên chính index: module tự gắn, tự gỡ khi bỏ index, và lý do đọc được ngay trong database. Dấu không
+có tác dụng trên `core` để module không miễn hộ Core được; ba ngoại lệ của `core` vẫn khai bằng tên trong tệp. Cái giá: ai có quyền
+`COMMENT ON INDEX` trên schema module là miễn được phép (3) cho index đó — người soát script module phải đọc lý do sau dấu, và
+không phép nào kiểm lý do có đúng hay không.
+
+Vì sao chốt tập đầu vào có vế `core` riêng: khi đã có schema module, tổng số ứng viên khác 0 ngay cả lúc phép mất toàn bộ đầu
+vào ở `core` — ví dụ bộ lọc thuộc tính bị sửa hỏng mà index module tình cờ vẫn khớp.

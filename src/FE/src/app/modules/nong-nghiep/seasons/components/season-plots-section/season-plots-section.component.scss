@@ -1,0 +1,32 @@
+// Hàng đầu: chữ phụ đã chọn và nút "Chọn vườn…" (xuống dòng khi hẹp).
+.season-plots__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--core-space-gap-md);
+  margin-block-end: var(--core-space-gap-md);
+}
+
+.season-plots__summary,
+.season-plots__hint {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.season-plots__hint {
+  margin-block-end: var(--core-space-gap-md);
+}
+
+.season-plots__empty {
+  color: var(--core-color-text-subtle);
+}
+
+// Lỗi cả khối: biểu tượng cộng chữ, dưới bảng (không chỉ màu).
+.season-plots__error {
+  display: flex;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+  margin: var(--core-space-gap-md) 0 0;
+  color: var(--core-color-text-danger);
+}

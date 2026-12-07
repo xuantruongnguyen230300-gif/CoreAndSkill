@@ -1,0 +1,102 @@
+// Trình dựng cấu trúc hai cấp (spec màn 75). Chỉ token ngữ nghĩa (luật F71). Hẹp: dòng xuống hàng, nút ở hàng dưới.
+:host {
+  display: block;
+}
+
+.set-structure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-md);
+}
+
+.set-structure__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--core-space-gap-md);
+}
+
+.set-structure__count,
+.set-structure__empty {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+  font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+    var(--core-typography-leading) var(--core-font-family-sans);
+}
+
+.set-structure__issues {
+  margin: 0;
+  padding-inline-start: var(--core-space-5);
+}
+
+.set-structure__groups,
+.set-structure__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-structure__items {
+  padding-inline-start: var(--core-space-6);
+}
+
+.set-structure__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--core-space-gap-sm);
+  padding: var(--core-space-inset-sm);
+  border-radius: var(--core-radius-container);
+  background: var(--core-color-bg-subtle);
+}
+
+.set-structure__row,
+.set-structure__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--core-space-gap-sm);
+  min-inline-size: 0;
+}
+
+.set-structure__no {
+  flex: none;
+  color: var(--core-color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.set-structure__name,
+.set-structure__content {
+  flex: 1 1 var(--core-layout-item-min-sm);
+  min-inline-size: 0;
+  color: var(--core-color-text-default);
+  overflow-wrap: anywhere;
+}
+
+.set-structure__content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-structure__code {
+  color: var(--core-color-text-subtle);
+}
+
+.set-structure__weight,
+.set-structure__level {
+  flex: none;
+  inline-size: var(--core-layout-item-min-sm);
+}
+
+.set-structure__total {
+  margin: 0;
+  color: var(--core-color-text-subtle);
+}
+
+.set-structure__total--bad {
+  color: var(--core-color-text-danger);
+}

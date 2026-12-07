@@ -1,0 +1,98 @@
+<core-dialog
+  [open]="record() !== null"
+  size="lg"
+  [title]="'nongNghiep.harvests.detail.title' | translate"
+  initialFocus="container"
+  (closed)="closed.emit()"
+>
+  @if (record(); as r) {
+    <dl coreDescriptions [columns]="2">
+      @if (r.mode === 'plan') {
+        <div coreDescription [label]="'nongNghiep.harvests.column.round' | translate">
+          {{ r.roundName | coreText }}
+        </div>
+      }
+      @if (!scoped()) {
+        <div coreDescription [label]="'nongNghiep.harvests.column.group' | translate">
+          {{ r.productionGroupName }}
+        </div>
+      }
+      <div coreDescription [label]="'nongNghiep.harvests.column.season' | translate">
+        {{ r.seasonName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.detail.kindLabel' | translate">
+        {{
+          (r.mode === 'plan'
+            ? 'nongNghiep.harvests.detail.kind.plan'
+            : 'nongNghiep.harvests.detail.kind.other'
+          ) | translate
+        }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.column.startDate' | translate">
+        {{ r.startDate | coreDate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.column.endDate' | translate">
+        {{ r.endDate | coreDate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.column.householdCount' | translate">
+        {{ r.householdCount | coreNumber }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.column.roundCount' | translate">
+        {{ r.roundCount | coreNumber }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.column.forecast' | translate">
+        @if (r.forecastQuantity !== null) {
+          {{ r.forecastQuantity | coreNumber: { maximumFractionDigits: 4 } }} {{ unit() }}
+        } @else {
+          {{ '' | coreText }}
+        }
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.column.purchased' | translate">
+        {{ r.purchasedQuantity | coreNumber: { maximumFractionDigits: 4 } }} {{ unit() }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.harvests.column.status' | translate">
+        <core-tag [tone]="tag().tone">{{ tag().labelKey | translate }}</core-tag>
+      </div>
+    </dl>
+
+    <h3 class="harvest-view__title">
+      {{ 'nongNghiep.harvests.detail.byHouseholdTitle' | translate }}
+    </h3>
+    <core-table-scroll [label]="'nongNghiep.harvests.detail.byHouseholdTitle' | translate">
+      <table coreTable>
+        <caption class="core-visually-hidden">
+          {{
+            'nongNghiep.harvests.detail.byHouseholdTitle' | translate
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              {{ 'nongNghiep.harvests.detail.byHousehold.household' | translate }}
+            </th>
+            <th scope="col" class="core-table__num">
+              {{ 'nongNghiep.harvests.detail.byHousehold.yield' | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of r.households; track h.householdId) {
+            <tr>
+              <th scope="row">{{ h.householdName | coreText }}</th>
+              <td class="core-table__num">
+                {{ h.purchasedQuantity | coreNumber: { maximumFractionDigits: 4 } }} {{ unit() }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="2">{{ 'nongNghiep.chung.khongCoDuLieu' | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </core-table-scroll>
+  }
+  <button coreButton coreDialogFooter type="button" (click)="closed.emit()">
+    {{ 'chung.dong' | translate }}
+  </button>
+</core-dialog>

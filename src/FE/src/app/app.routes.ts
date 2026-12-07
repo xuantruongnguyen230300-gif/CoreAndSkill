@@ -2,8 +2,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { mustChangePasswordGuard } from './core/guards/must-change-password.guard';
-import { SAMPLE_CATALOG_ROUTES } from './sample-catalog.assembly';
-import { TRUNG_BAY_ROUTES } from './trung-bay.routes';
+import { TRUNG_BAY_DO_ROUTES, TRUNG_BAY_ROUTES } from './trung-bay.routes';
 
 /**
  * quy-uoc/fe-routing-guard.md §2.1. Chuyển hướng URL gốc `/` là phần tử ĐẦU; nhánh xác thực khai
@@ -38,6 +37,12 @@ export const routes: Routes = [
         path: 'ho-so',
         loadChildren: () => import('./platform/ho-so/ho-so.routes').then((m) => m.HO_SO_ROUTES),
       },
+      // Khu thông báo trong ứng dụng (Design/Screens/78): trang đầy đủ, lối vào là chuông ở thanh đầu — không mục menu.
+      {
+        path: 'thong-bao',
+        loadChildren: () =>
+          import('./platform/notifications/notifications.routes').then((m) => m.NOTIFICATIONS_ROUTES),
+      },
       // URL của CẢ khu (không trỏ màn cụ thể) → /trang-chu; khai TRƯỚC loadChildren cùng path, pathMatch 'full'
       // để màn con vẫn vào được — docs/audit/2026-10-05-nhanh-path-rong-khong-component-nuot-url-goc.md mục 3.
       { path: 'quan-tri', pathMatch: 'full', redirectTo: '/trang-chu' },
@@ -55,8 +60,24 @@ export const routes: Routes = [
           import('./platform/he-thong/he-thong.routes').then((m) => m.HE_THONG_ROUTES),
       },
       // Route nghiệp vụ — mỗi module một dòng, không import component trực tiếp (fe-architecture.md §2.4).
-      // Module ví dụ: tuyến từ tệp lắp ráp; bản production, e2e thay tệp đó bằng mảng rỗng (ADR-0155, luật F68).
-      ...SAMPLE_CATALOG_ROUTES,
+      // Module thật `trung-tam` (ADR-0167 quyết định 7). URL của cả khu về /trang-chu, khai TRƯỚC loadChildren cùng path.
+      { path: 'trung-tam', pathMatch: 'full', redirectTo: '/trang-chu' },
+      {
+        path: 'trung-tam',
+        loadChildren: () =>
+          import('./modules/trung-tam/trung-tam.routes').then((m) => m.TRUNG_TAM_ROUTES),
+      },
+      // Module `nong-nghiep` (ADR-0176 quyết định 2): khung pha 0, tuyến con thêm theo pha. Cùng khuôn với `trung-tam`.
+      { path: 'nong-nghiep', pathMatch: 'full', redirectTo: '/trang-chu' },
+      {
+        path: 'nong-nghiep',
+        loadChildren: () =>
+          import('./modules/nong-nghiep/nong-nghiep.routes').then((m) => m.NONG_NGHIEP_ROUTES),
+      },
+
+      // Trang đo kính mờ — TRONG khung, sau authGuard (ADR-0171 quyết định 4, luật F68). Mảng rỗng ở build
+      // production. Khai TRƯỚC '**' của khung.
+      ...TRUNG_BAY_DO_ROUTES,
 
       // Trang lỗi nằm TRONG khung (§1). '**' là dòng cuối.
       {

@@ -1,0 +1,113 @@
+@let s = store();
+<core-grid gap="lg" [formGroup]="s.form">
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [readonly]="s.isEdit()"
+    [label]="'nongNghiep.productionGroups.form.field.code' | translate"
+    [hint]="
+      s.isEdit() ? ('nongNghiep.productionGroups.form.hint.codeLocked' | translate) : undefined
+    "
+    [error]="s.errors().code"
+  >
+    <input
+      coreInput
+      id="group-form-code"
+      autocomplete="off"
+      [attr.maxlength]="max.groupCode"
+      formControlName="code"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.productionGroups.form.field.name' | translate"
+    [error]="s.errors().name"
+  >
+    <input
+      coreInput
+      id="group-form-name"
+      autocomplete="off"
+      [attr.maxlength]="max.groupName"
+      formControlName="name"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.productionGroups.form.field.field' | translate"
+  >
+    <select coreInput id="group-form-field" formControlName="field">
+      <option value="CROP">{{ 'nongNghiep.chung.linhVuc.crop' | translate }}</option>
+    </select>
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.productionGroups.form.field.standard' | translate"
+    [error]="s.errors().standard"
+  >
+    <core-combobox
+      [id]="ids.standard"
+      searchMode="local"
+      formControlName="standard"
+      [options]="s.standardOptions()"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.productionGroups.form.field.cropSpecies' | translate"
+    [error]="s.errors().cropSpeciesId"
+  >
+    <core-combobox
+      [id]="ids.cropSpeciesId"
+      searchMode="local"
+      formControlName="cropSpeciesId"
+      [options]="s.speciesOptions()"
+      [loading]="s.optionsLoading()"
+    />
+  </core-form-field>
+  <core-form-field
+    required
+    [coreSpan]="half"
+    [label]="'nongNghiep.productionGroups.form.field.mainProduct' | translate"
+    [hint]="
+      s.productsDisabled()
+        ? ('nongNghiep.productionGroups.form.hint.chooseSpeciesFirst' | translate)
+        : undefined
+    "
+    [error]="s.errors().mainProductId"
+  >
+    <core-combobox
+      [id]="ids.mainProductId"
+      searchMode="local"
+      formControlName="mainProductId"
+      [options]="s.productOptions()"
+    />
+  </core-form-field>
+  <core-form-field
+    [coreSpan]="half"
+    [label]="'nongNghiep.productionGroups.form.field.plantingAreaCode' | translate"
+    [error]="s.errors().plantingAreaCode"
+  >
+    <input
+      coreInput
+      id="group-form-planting-area"
+      autocomplete="off"
+      [attr.maxlength]="max.plantingAreaCode"
+      formControlName="plantingAreaCode"
+    />
+  </core-form-field>
+  <core-checkbox
+    [coreSpan]="half"
+    [label]="'nongNghiep.productionGroups.form.field.isPublic' | translate"
+    [hint]="'nongNghiep.productionGroups.form.hint.isPublic' | translate"
+    formControlName="isPublic"
+  />
+  <core-checkbox
+    [coreSpan]="half"
+    [label]="'nongNghiep.chung.trangThai.active' | translate"
+    formControlName="isActive"
+  />
+</core-grid>

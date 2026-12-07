@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  type AnimationCallbackEvent,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -11,18 +12,25 @@ import {
   inject,
   input,
   isDevMode,
+  linkedSignal,
 } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { displayNumber } from '../../../pipes/format/format-number';
 import { FORMAT_DEFAULTS } from '../../../pipes/format/format-pipes';
+import { chieuRaLopNoi } from '../../chuyen-dong-lop-noi';
 import { CoreIcon, CoreIconName } from '../../icon/public-api';
 import { coreDeferredLoading } from '../../skeleton/public-api';
+import { CoreTooltip } from '../../tooltip/public-api';
 
 let nextId = 0;
 
 /** `ready` shows the body; the others replace it with a skeleton or a message. */
 export type CoreCardState = 'ready' | 'loading' | 'empty' | 'error';
+
+/** Tones of the `core-stat` icon circle (Card.md, table *Tông ô biểu tượng*). */
+type StatIconTone =
+  'brand' | 'accent' | 'cat-1' | 'cat-2' | 'cat-3' | 'cat-4' | 'cat-5' | 'cat-6' | 'danger';
 
 /** Interactive content that must not sit inside a `clickable` card (it would be nested in the card's link area). */
 const INTERACTIVE =
@@ -95,9 +103,14 @@ const INTERACTIVE =
         <ng-content select="[coreCardKpi]" />
       </div>
     }
-    <div class="core-card__body" [hidden]="!isReady()"><ng-content /></div>
+    <div class="core-card__body" data-core-fade [hidden]="!isReady()"><ng-content /></div>
     @if (!isReady()) {
-      <div class="core-card__state" [attr.data-state]="view()">
+      <div
+        class="core-card__state"
+        data-core-fade
+        [attr.data-state]="view()"
+        (animate.leave)="chieuRaTrangThai($event)"
+      >
         @switch (view()) {
           @case ('loading') {
             @if (showSkeleton()) {
@@ -143,7 +156,7 @@ const INTERACTIVE =
       </div>
     }
   `,
-  styleUrl: './card.scss',
+  styleUrls: ['./card.scss', './card.the-so-lieu.scss', './card.chuyen-dong.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -152,6 +165,7 @@ const INTERACTIVE =
     '[attr.data-fill]': 'fill() || null',
     '[attr.data-clickable]': 'isClickable() || null',
     '[attr.data-state]': 'state()',
+    '[attr.data-crossfade]': 'vuaTaiXong() || null',
     '[attr.aria-busy]': 'state() === "loading" || null',
     '[attr.title]': 'null',
     // Keep a role / aria-labelledby the app wrote on the host itself when `region` is off.
@@ -224,6 +238,15 @@ export class CoreCard {
     this.showSkeleton() ? 'loading' : this.state(),
   );
   protected readonly isReady = computed(() => this.view() === 'ready');
+  /**
+   * `true` từ lúc thân vừa hết `loading` mà khung giữ chỗ đã thật sự hiện (`showSkeleton()`, không phải `view()`) cho tới khi nguồn đổi lại: thân mờ vào cùng lúc
+   * thanh giữ chỗ mờ ra (DESIGN.md §7, hàng *Skeleton → nội dung*). Lần dựng đầu, hay `loading` ngắn hơn `delay` nên chưa
+   * vẽ thanh nào, không có mờ chéo. CSS đọc dấu `data-crossfade` ở host.
+   */
+  protected readonly vuaTaiXong = linkedSignal<{ khung: boolean; xong: boolean }, boolean>({
+    source: computed(() => ({ khung: this.showSkeleton(), xong: this.isReady() })),
+    computation: (nay, truoc) => nay.xong && truoc?.source.khung === true,
+  });
   protected readonly isClickable = computed(
     () => this.clickable() && this.link() !== undefined && !!this.title(),
   );
@@ -257,6 +280,18 @@ export class CoreCard {
     this.title() ? `${this.viewAllId} ${this.headingId}` : this.viewAllId,
   );
 
+  /**
+   * Khối trạng thái ra: rời luồng ngay tại chỗ nó đứng (một phần tử con của cột flex không có chỗ tĩnh đúng khi chuyển
+   * thành `absolute`), nên thân hiện ra đúng chỗ mà không làm thẻ cao gấp đôi. Phần còn lại — `inert`, giữ tới hết hoạt cảnh
+   * `-ra` — là chiều ra chung của Core.
+   */
+  protected chieuRaTrangThai(event: AnimationCallbackEvent): void {
+    const el = event.target as HTMLElement;
+    el.style.setProperty('--_ra-tren', `${el.offsetTop}px`);
+    el.style.setProperty('--_ra-rong', `${el.offsetWidth}px`);
+    chieuRaLopNoi(event);
+  }
+
   protected readonly hostRole = inject(new HostAttributeToken('role'), { optional: true });
   // Giữ trên một dòng: cổng F11 đọc từng dòng.
   // prettier-ignore
@@ -284,7 +319,7 @@ export class CoreCard {
  */
 @Component({
   selector: 'core-stat',
-  imports: [CoreIcon, TranslatePipe],
+  imports: [CoreIcon, CoreTooltip, TranslatePipe],
   template: `
     @if (icon(); as name) {
       <span class="core-stat__icon" aria-hidden="true"><core-icon [name]="name" /></span>
@@ -294,9 +329,21 @@ export class CoreCard {
         <p class="core-stat__label">{{ label() }}</p>
       }
       <p class="core-stat__value">
-        {{ value() }}
-        @if (unit()) {
-          <span class="core-stat__unit">{{ unit() }}</span>
+        @if (fullValue(); as full) {
+          <span class="core-stat__figure" [coreTooltip]="full">
+            <span aria-hidden="true">
+              {{ value() }}
+              @if (unit()) {
+                <span class="core-stat__unit">{{ unit() }}</span>
+              }
+            </span>
+            <span class="core-visually-hidden">{{ full }}</span>
+          </span>
+        } @else {
+          {{ value() }}
+          @if (unit()) {
+            <span class="core-stat__unit">{{ unit() }}</span>
+          }
         }
       </p>
       @if (delta()) {
@@ -308,13 +355,17 @@ export class CoreCard {
             <span class="core-stat__caption">{{ caption() }}</span>
           }
         </p>
+      } @else if (caption()) {
+        <p class="core-stat__delta">
+          <span class="core-stat__caption">{{ caption() }}</span>
+        </p>
       }
     </div>
   `,
   styleUrl: './stat.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'core-stat' },
+  host: { class: 'core-stat', '[attr.data-icon-tone]': 'iconTone()' },
 })
 export class CoreStat {
   /** Name of the metric. Leave out when the stat is the numeric header of a card (`coreCardKpi`). */
@@ -322,12 +373,23 @@ export class CoreStat {
   /** Pre-formatted value (`@core/ui/format`), e.g. "1.284". */
   readonly value = input.required<string>();
   readonly unit = input<string>();
+  /**
+   * Full figure when `value` is shortened — "7.500.000 ₫" for `value` "7,5", `unit` "triệu ₫" (Card.md, input `fullValue`).
+   * Pre-formatted like `value`; the component never formats numbers. Set: the full figure is the hover hint, and it replaces
+   * the visible figure in the accessible name (the visible figure becomes `aria-hidden`). `null`: the look and name of today.
+   */
+  readonly fullValue = input<string | null>(null);
   readonly icon = input<CoreIconName>();
+  /**
+   * Tone of the icon circle, chosen by the metric's group, not by its trend (Card.md, ADR-0165). `brand` keeps the
+   * default look; `danger` only when the metric itself is work to do. Only matters when `icon` is set.
+   */
+  readonly iconTone = input<StatIconTone>('brand');
   /** Pre-formatted change, e.g. "2,1%". */
   readonly delta = input<string>();
   readonly trend = input<'up' | 'down' | 'flat'>('flat');
   readonly deltaTone = input<'positive' | 'negative' | 'neutral'>('neutral');
-  /** e.g. "so với tháng trước". */
+  /** e.g. "so với tháng trước". Without `delta` it stands alone (a note under the figure: "Số hiện tại, không đổi theo tháng chọn"). */
   readonly caption = input<string>();
 
   protected readonly trendIcon = computed<CoreIconName>(() =>

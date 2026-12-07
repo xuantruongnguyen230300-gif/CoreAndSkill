@@ -1,0 +1,204 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="lg"
+  [title]="s.titleKey() | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form #formEl id="yield-period-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      <core-form-field
+        required
+        coreSpan="full"
+        [readonly]="s.isEdit()"
+        [label]="'nongNghiep.yieldForecasts.form.field.season' | translate"
+        [error]="s.errors().seasonId"
+      >
+        <core-combobox
+          [id]="ids.seasonId"
+          searchMode="local"
+          formControlName="seasonId"
+          [options]="s.seasonOptions()"
+          [loading]="s.seasonsLoading()"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [readonly]="s.onlyEndEditable()"
+        [label]="'nongNghiep.yieldForecasts.form.field.cycle' | translate"
+        [error]="s.errors().cycle"
+      >
+        <select coreInput id="yield-period-cycle" formControlName="cycle">
+          <option value=""></option>
+          @for (c of cycles(); track c.value) {
+            <option [value]="c.value">{{ c.label }}</option>
+          }
+        </select>
+      </core-form-field>
+      <!-- Ô trống giữ chỗ trên lưới hai cột (spec màn 59): không phần tử. -->
+      <div [coreSpan]="half" aria-hidden="true"></div>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [readonly]="s.onlyEndEditable()"
+        [label]="'nongNghiep.yieldForecasts.form.field.startDate' | translate"
+        [hint]="s.seasonHint() ?? undefined"
+        [error]="s.errors().startDate"
+      >
+        <core-date-picker
+          [id]="ids.startDate"
+          [min]="s.limits().start"
+          [max]="s.limits().end"
+          formControlName="startDate"
+        />
+      </core-form-field>
+      <core-form-field
+        required
+        [coreSpan]="half"
+        [label]="'nongNghiep.yieldForecasts.form.field.endDate' | translate"
+        [error]="s.errors().endDate"
+      >
+        <core-date-picker
+          [id]="ids.endDate"
+          [min]="s.minEnd()"
+          [max]="s.limits().end"
+          formControlName="endDate"
+        />
+      </core-form-field>
+
+      <fieldset class="yield-period__info" coreSpan="full">
+        <legend class="yield-period__heading">
+          {{ 'nongNghiep.yieldForecasts.form.group.fromSeason' | translate }}
+        </legend>
+        <core-grid gap="md">
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.yieldForecasts.form.field.cropSpecies' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="yield-period-species"
+              [value]="s.info().cropSpecies"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.yieldForecasts.form.field.variety' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="yield-period-variety"
+              [value]="s.info().variety"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.yieldForecasts.form.field.mainProduct' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="yield-period-product"
+              [value]="s.info().mainProduct"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.yieldForecasts.form.field.process' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="yield-period-process"
+              [value]="s.info().process"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.yieldForecasts.form.field.standard' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="yield-period-standard"
+              [value]="s.info().standard"
+            />
+          </core-form-field>
+          <core-form-field
+            readonly
+            [coreSpan]="half"
+            [label]="'nongNghiep.yieldForecasts.form.field.expectedYield' | translate"
+          >
+            <input
+              coreInput
+              readonly
+              tabindex="-1"
+              id="yield-period-expected"
+              [value]="s.info().expectedYield"
+            />
+          </core-form-field>
+        </core-grid>
+      </fieldset>
+    </core-grid>
+  </form>
+  <!-- Chân dồn phải: [Huỷ] TRƯỚC, [Lưu và thêm mới] (chỉ Thêm), [Lưu] primary SAU, ngoài cùng phải (K3). -->
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  @if (!s.isEdit()) {
+    <button
+      coreButton
+      coreDialogFooter
+      type="button"
+      [disabled]="s.saving() || s.stale()"
+      (click)="s.submitAndNew()"
+    >
+      {{ 'nongNghiep.yieldForecasts.form.action.saveAndNew' | translate }}
+    </button>
+  }
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="yield-period-form"
+    [loading]="s.saving()"
+    [disabled]="s.stale()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

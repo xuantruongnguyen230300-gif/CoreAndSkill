@@ -17,6 +17,7 @@ import {
 } from '../../core/hien-loi/ben-hien-loi.testing';
 import type { KetQuaNhap, NguonNhapTep, SuKienNhap } from '../../core/nhap-tep/nhap-tep.model';
 import { ToastService } from '../../core/toast/toast.service';
+import { choChuyenDongXong } from '../components/chuyen-dong.testing';
 import type { ToolbarActionEvent } from '../components/toolbar/public-api';
 import { type CauHinhLuongNhap, NhapTepService } from './nhap-tep.service';
 
@@ -79,6 +80,13 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
     TestBed.tick();
     await fixture.whenStable();
     TestBed.tick();
+  };
+
+  /** Sau một lệnh đóng form: `closed` (nên tải lại lưới, báo toast) phát SAU chiều ra của hộp — chờ hoạt cảnh xong rồi vẽ lại. */
+  const veSauDong = async (): Promise<void> => {
+    await ve();
+    await choChuyenDongXong();
+    await ve();
   };
 
   function dung(rieng: Partial<NguonNhapTep> = {}, titleKey?: string): void {
@@ -185,7 +193,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
       nhap.xuLy(SU_KIEN_NHAP);
       await ve();
       hop()!.querySelector<HTMLButtonElement>('[data-role="cancel"]')!.click();
-      await ve();
+      await veSauDong();
       expect(hop()).toBeNull();
       expect(reload).not.toHaveBeenCalled();
       expect(toast.danhSach()).toEqual([]);
@@ -211,7 +219,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
     it('không dòng lỗi, không cột bỏ qua: tải lại lưới, toast thường "Đã thêm N"; không còn toast nào khác', async () => {
       await nhapTep();
       sk$.next({ type: 'result', result: ketQua({ succeeded: 1234 }) });
-      await ve();
+      await veSauDong();
       expect(hop()).toBeNull();
       expect(reload).toHaveBeenCalledTimes(1);
       expect(toast.danhSach()).toHaveLength(1);
@@ -223,7 +231,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
     it('không dòng nào được thêm: không tải lại lưới', async () => {
       await nhapTep();
       sk$.next({ type: 'result', result: ketQua({ succeeded: 0, failedCount: 5 }) });
-      await ve();
+      await veSauDong();
       expect(reload).not.toHaveBeenCalled();
     });
 
@@ -250,7 +258,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
         type: 'result',
         result: ketQua({ succeeded: 3, failedCount: 2, resultFileId: 'f-1' }),
       });
-      await ve();
+      await veSauDong();
 
       expect(reload).toHaveBeenCalledTimes(1);
       const t = toast.danhSach().at(-1)!;
@@ -270,7 +278,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
       dung({ downloadResultFile: tai });
       await nhapTep();
       sk$.next({ type: 'result', result: ketQua({ failedCount: 1, resultFileId: 'f-1' }) });
-      await ve();
+      await veSauDong();
       toast.kichHoat(toast.danhSach().at(-1)!.id, 'tai-dong-loi');
       expect(hien.daHien).toHaveLength(1);
     });
@@ -280,7 +288,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
       dung({ downloadResultFile: tai });
       await nhapTep();
       sk$.next({ type: 'result', result: ketQua({ failedCount: 1, resultFileId: 'f-1' }) });
-      await ve();
+      await veSauDong();
       toast.kichHoat(toast.danhSach().at(-1)!.id, 'tai-dong-loi');
       expect(hien.daHien).toEqual([]);
     });
@@ -288,7 +296,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
     it('có dòng lỗi nhưng thiếu resultFileId hay downloadResultFile: toast cảnh báo, KHÔNG nút', async () => {
       await nhapTep();
       sk$.next({ type: 'result', result: ketQua({ failedCount: 2, resultFileId: 'f-1' }) });
-      await ve();
+      await veSauDong();
       const t = toast.danhSach().at(-1)!;
       expect(t.tone).toBe('canhBao');
       expect(t.action).toBeUndefined();
@@ -297,7 +305,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
     it('chỉ có cột bị bỏ qua: toast thông tin, summary "Đã thêm N", details nêu tên cột đúng chữ, không nút', async () => {
       await nhapTep();
       sk$.next({ type: 'result', result: ketQua({ ignoredColumns: ['Khối', 'Ngày tạo'] }) });
-      await ve();
+      await veSauDong();
       const t = toast.danhSach().at(-1)!;
       expect(t.tone).toBe('thongTin');
       expect(t.summary).toBe('Đã thêm 5 dòng.');
@@ -311,7 +319,7 @@ describe('NhapTepService — luồng nhập tệp bằng form (ADR-0158 quyết 
         type: 'result',
         result: ketQua({ succeeded: 1, failedCount: 4, ignoredColumns: ['Khối'] }),
       });
-      await ve();
+      await veSauDong();
       const t = toast.danhSach().at(-1)!;
       expect(t.tone).toBe('canhBao');
       expect(t.summary).toBe('Đã thêm 1 dòng · 4 dòng lỗi');

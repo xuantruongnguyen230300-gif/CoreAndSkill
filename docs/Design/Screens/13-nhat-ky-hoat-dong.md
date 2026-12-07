@@ -13,7 +13,7 @@ verified: chua-doi-chieu
 | Tuyến, quyền | Có (đọc mã 2026-11-18) — `src/FE/src/app/platform/quan-tri/nhat-ky-hoat-dong/nhat-ky-hoat-dong.routes.ts`: hai tuyến (`''`, `':id'`), cả hai chuỗi `permissionGuard('core.audit.read')` | Chưa so tiền tố `/quan-tri/nhat-ky-hoat-dong` ở tuyến cha |
 | Danh sách: khối lưới, bộ lọc, chip | Có (đọc mã 2026-11-18) — `pages/danh-sach/danh-sach-nhat-ky.page.html`: chuỗi `<core-data-grid`, `<core-filter`, `<core-date-range-picker`, chuỗi `<core-chip-khoa [chips]="loc.chipCoDinh()" />` rồi `<core-filter-chips`; `state/loc-nhat-ky.store.ts` giữ điều kiện lọc | Chưa so từng câu chữ, thứ tự cột, ca khoảng thời gian quá trần với mục *Danh sách* |
 | Chi tiết | Có (đọc mã 2026-11-18) — `pages/chi-tiet/chi-tiet-nhat-ky.page.html`: chuỗi `<core-object-page navigation="anchors">`, chuỗi `variant="record-not-found"`; `chi-tiet-nhat-ky.page.ts`: chuỗi `const MA_KHONG_TIM_THAY = 'CORE.AUDIT_LOG.NOT_FOUND';`; khối giá trị trước, sau ở `components/khoi-gia-tri-nhat-ky/` | Chưa so từng câu chữ và ca lỗi tải |
-| Nhãn thao tác, loại đối tượng; câu lỗi | Có khoá (đọc `src/FE/public/i18n/vi.json` 2026-11-18): chuỗi `"enter": "Vào làm việc trong đơn vị"`, chuỗi `"NOT_FOUND": "Không tìm thấy dòng nhật ký này."` dưới `AUDIT_LOG` | Câu mới còn *Chờ duyệt:* — người dùng duyệt khi thử tay |
+| Nhãn thao tác, loại đối tượng; câu lỗi | Có khoá (đọc `src/FE/public/i18n/vi.json` 2026-11-18): chuỗi `"enter": "Vào làm việc trong đơn vị"`, chuỗi `"NOT_FOUND": "Không tìm thấy dòng nhật ký này."` dưới `AUDIT_LOG` | Câu mới còn — người dùng duyệt khi thử tay |
 | BE: hai endpoint | Có (đọc mã 2026-11-18) — `src/BE/Core/CoreAndSkill.Core.Web/Controllers/AuditLogsController.cs`, chuỗi `[RequirePermission(CorePermissions.AuditRead)]`; thẻ hợp đồng [audit-logs.md](../../contracts/audit-logs.md) | Chưa gọi thử thật |
 
 Người có quyền xem nhật ký đọc **ai đã làm gì, lúc nào, trên đối tượng nào** trong đơn vị đang làm việc — chỉ đọc. Hai màn: **danh sách** lọc theo khoảng thời gian, người làm, loại thao tác; **chi tiết** một dòng với giá trị trước và sau, địa chỉ IP, mã truy vết. Vào chi tiết từ liên kết ở ô *Thời điểm*, quay lại bằng nút quay lại về đúng danh sách cũ. Nghiệp vụ: ADR-0161, [N6](../../luong/N6-nhat-ky-kiem-toan.md), cột của bảng nhật ký ở [schema-core.md](../../database/schema-core.md) §9.4 — không chép lại. Thẻ hợp đồng của hai endpoint do lô tài liệu của ADR-0161 viết; tới khi có thẻ, tên tham số và trường đọc ở ADR-0161 quyết định 1–2.
@@ -90,31 +90,31 @@ Tham số URL: `page`, `pageSize`, từ khoá ô tìm (tên do `ListStateStore` 
 
 ### Câu chữ
 
-Mọi câu mới mang *Chờ duyệt:* ([../CLAUDE.md](../CLAUDE.md) §8). Câu không mang tiền tố: tên màn và tên bốn cột người dùng chốt 2026-11-18; khoá dùng chung đã duyệt.
+Người dùng duyệt toàn bộ câu chữ ngày 2026-12-04; ô không còn tiền tố là câu đã chốt ([../CLAUDE.md](../CLAUDE.md) §8). Tên màn và tên bốn cột người dùng chốt 2026-11-18; khoá dùng chung đã duyệt.
 
 | Phần tử | Câu hiển thị | Khoá i18n | Nguồn |
 | --- | --- | --- | --- |
 | Mục menu · tiêu đề màn · tiêu đề tab | Nhật ký hoạt động | `menu.quan-tri-nhat-ky-hoat-dong` · `nhatKy.tieuDe` | ADR-0161. Khoá menu theo dạng BE cấp ([fe-ui-conventions.md](../../quy-uoc/fe-ui-conventions.md) §5.3) |
-| Mô tả dưới tiêu đề | *Chờ duyệt:* Ai đã làm gì, lúc nào, trên đối tượng nào trong đơn vị. Nhật ký chỉ xem, không sửa được. | `nhatKy.moTa` | ADR-0161 *Bối cảnh* |
-| Nhãn ô tìm · placeholder (cùng một câu) | *Chờ duyệt:* Tìm theo tên đăng nhập người làm | `nhatKy.timKiem.nhan` | ADR-0161 quyết định 4 |
-| Tiêu đề panel lọc (`title` của `core-filter`) | *Chờ duyệt:* Lọc nhật ký hoạt động | `nhatKy.loc.tieuDe` | [Filter.md](../Components/Filter.md) mục *API*, dòng `title` |
-| Nhãn hai trường lọc | *Chờ duyệt:* Khoảng thời gian · Loại thao tác | `nhatKy.loc.khoangThoiGian` · `nhatKy.loc.loaiThaoTac` | ADR-0161 quyết định 8 |
-| Placeholder ô *Loại thao tác* | *Chờ duyệt:* Gõ tên thao tác để tìm | `nhatKy.loc.loaiThaoTacGoiY` | [Combobox.md](../Components/Combobox.md) mục *API*, dòng `placeholder` |
-| Chip khoảng thời gian — hai ngày qua `coreDate` | *Chờ duyệt:* Thời gian: {{tu}} – {{den}} | `nhatKy.loc.chipThoiGian` | [Filter.md](../Components/Filter.md) — nhãn chip "Tên điều kiện: giá trị" |
-| Lý do chip khoảng không gỡ được (`lockReason`) | *Chờ duyệt:* Nhật ký luôn lọc theo khoảng thời gian. Đổi khoảng trong Bộ lọc. | `nhatKy.loc.lyDoChipThoiGian` | ADR-0161 quyết định 1 |
-| Chip loại thao tác | *Chờ duyệt:* Thao tác: {{nhan}} | `nhatKy.loc.chipThaoTac` | — |
-| Lỗi quá trần — ở panel và từ máy chủ; tham số trùng tên `messageParams` | *Chờ duyệt:* Khoảng thời gian dài tối đa {{MaxDays}} ngày. | `loi.CORE.VALIDATION.DATE_RANGE_TOO_LONG` | ADR-0161 quyết định 1 — mã dùng chung cho mọi bộ lọc khoảng ngày về sau |
-| Lỗi khoảng đảo — chỉ từ máy chủ | *Chờ duyệt:* Ngày cuối phải sau ngày đầu. | `loi.CORE.VALIDATION.DATE_RANGE_INVALID` | ADR-0161 quyết định 1 |
+| Mô tả dưới tiêu đề | Ai đã làm gì, lúc nào, trên đối tượng nào trong đơn vị. Nhật ký chỉ xem, không sửa được. | `nhatKy.moTa` | ADR-0161 *Bối cảnh* |
+| Nhãn ô tìm · placeholder (cùng một câu) | Tìm theo tên đăng nhập người làm | `nhatKy.timKiem.nhan` | ADR-0161 quyết định 4 |
+| Tiêu đề panel lọc (`title` của `core-filter`) | Lọc nhật ký hoạt động | `nhatKy.loc.tieuDe` | [Filter.md](../Components/Filter.md) mục *API*, dòng `title` |
+| Nhãn hai trường lọc | Khoảng thời gian · Loại thao tác | `nhatKy.loc.khoangThoiGian` · `nhatKy.loc.loaiThaoTac` | ADR-0161 quyết định 8 |
+| Placeholder ô *Loại thao tác* | Gõ tên thao tác để tìm | `nhatKy.loc.loaiThaoTacGoiY` | [Combobox.md](../Components/Combobox.md) mục *API*, dòng `placeholder` |
+| Chip khoảng thời gian — hai ngày qua `coreDate` | Thời gian: {{tu}} – {{den}} | `nhatKy.loc.chipThoiGian` | [Filter.md](../Components/Filter.md) — nhãn chip "Tên điều kiện: giá trị" |
+| Lý do chip khoảng không gỡ được (`lockReason`) | Nhật ký luôn lọc theo khoảng thời gian. Đổi khoảng trong Bộ lọc. | `nhatKy.loc.lyDoChipThoiGian` | ADR-0161 quyết định 1 |
+| Chip loại thao tác | Thao tác: {{nhan}} | `nhatKy.loc.chipThaoTac` | — |
+| Lỗi quá trần — ở panel và từ máy chủ; tham số trùng tên `messageParams` | Khoảng thời gian dài tối đa {{MaxDays}} ngày. | `loi.CORE.VALIDATION.DATE_RANGE_TOO_LONG` | ADR-0161 quyết định 1 — mã dùng chung cho mọi bộ lọc khoảng ngày về sau |
+| Lỗi khoảng đảo — chỉ từ máy chủ | Ngày cuối phải sau ngày đầu. | `loi.CORE.VALIDATION.DATE_RANGE_INVALID` | ADR-0161 quyết định 1 |
 | Lỗi thiếu khoảng | Câu của validator bắt buộc | `loi.CORE.CLIENT.VALIDATION_REQUIRED` | [fe-ui-conventions.md](../../quy-uoc/fe-ui-conventions.md) §5.3 |
-| Tên truy cập của bảng (`label` của `DataGrid`) | *Chờ duyệt:* Nhật ký hoạt động của đơn vị | `nhatKy.bang.caption` | — |
+| Tên truy cập của bảng (`label` của `DataGrid`) | Nhật ký hoạt động của đơn vị | `nhatKy.bang.caption` | — |
 | Cột | Thời điểm · Người làm · Thao tác · Đối tượng | `nhatKy.cot.thoiDiem` · `nhatKy.cot.nguoiLam` · `nhatKy.cot.thaoTac` · `nhatKy.cot.doiTuong` | Người dùng chốt 2026-11-18 |
-| `Tag` người làm thuộc đơn vị khác | *Chờ duyệt:* Đơn vị khác | `nhatKy.nguoiLam.donViKhac` | ADR-0161 quyết định 3 |
+| `Tag` người làm thuộc đơn vị khác | Đơn vị khác | `nhatKy.nguoiLam.donViKhac` | ADR-0161 quyết định 3 |
 | Nhãn thao tác — ô *Thao tác*, chip, ô chọn, tiêu đề trang chi tiết | Bảng *Nhãn thao tác* dưới | `nhatKy.thaoTac.<mã>` | ADR-0161 quyết định 9 |
 | Nhãn loại đối tượng — trang chi tiết | Bảng *Nhãn loại đối tượng* dưới | `nhatKy.doiTuong.<loại>` | ADR-0161 quyết định 9 |
-| Rỗng — khoảng mặc định, không điều kiện nào khác (tiêu đề · mô tả) | *Chờ duyệt:* Không có hoạt động nào trong {{soNgay}} ngày gần nhất · Mở Bộ lọc để chọn khoảng thời gian khác. | `nhatKy.trong.tieuDe` · `nhatKy.trong.moTa` | — |
-| Rỗng — có điều kiện người dùng đặt (tiêu đề · mô tả) | *Chờ duyệt:* Không có hoạt động nào khớp điều kiện · Đổi điều kiện, hoặc xoá bộ lọc để về {{soNgay}} ngày gần nhất. | `nhatKy.khongKetQua.tieuDe` · `nhatKy.khongKetQua.moTa` | — |
+| Rỗng — khoảng mặc định, không điều kiện nào khác (tiêu đề · mô tả) | Không có hoạt động nào trong {{soNgay}} ngày gần nhất · Mở Bộ lọc để chọn khoảng thời gian khác. | `nhatKy.trong.tieuDe` · `nhatKy.trong.moTa` | — |
+| Rỗng — có điều kiện người dùng đặt (tiêu đề · mô tả) | Không có hoạt động nào khớp điều kiện · Đổi điều kiện, hoặc xoá bộ lọc để về {{soNgay}} ngày gần nhất. | `nhatKy.khongKetQua.tieuDe` · `nhatKy.khongKetQua.moTa` | — |
 | Nút xoá bộ lọc · nút thử lại | Xoá bộ lọc · Thử lại | `chung.xoaBoLoc` · `chung.thuLai` | Khoá dùng chung đã có |
-| Tiêu đề khối lỗi tải danh sách | *Chờ duyệt:* Không tải được nhật ký hoạt động | `nhatKy.loi.taiThatBai` | — |
+| Tiêu đề khối lỗi tải danh sách | Không tải được nhật ký hoạt động | `nhatKy.loi.taiThatBai` | — |
 | Thân khối lỗi | Không có — interceptor hiện hộp thông báo lỗi kèm `traceId` | — | Như [11-vai-tro.md](./11-vai-tro.md) §Câu chữ |
 | Nút Bộ lọc, "Xoá hết", "Áp dụng", tên nhóm chip, nút gỡ chip | Do `Filter` đọc từ khoá dùng chung — màn không khai lại | `chung.loc.*` · `chung.locChip.*` | [Filter.md](../Components/Filter.md) mục *Khoá i18n* |
 | Câu đọc lên của lưới và thanh phân trang | Do `core-data-grid`, `core-pagination` đọc; màn không đặt vùng `aria-live` nào | `chung.luoi.*` · `chung.phanTrang.*` | [DataGrid.md](../Components/DataGrid.md) mục *Khoá i18n* |
@@ -125,31 +125,31 @@ Mọi câu mới mang *Chờ duyệt:* ([../CLAUDE.md](../CLAUDE.md) §8). Câu 
 
 | Mã | Nhãn | Ghi chú |
 | --- | --- | --- |
-| `core.user.login` | *Chờ duyệt:* Đăng nhập | Mã mới, ADR-0161 quyết định 11 — người dùng chốt ghi đăng nhập thành công |
-| `core.user.logout` | *Chờ duyệt:* Đăng xuất | Mã mới, ADR-0161 quyết định 11 |
-| `core.user.session_revoke` | *Chờ duyệt:* Buộc đăng xuất | [ADR-0160](../../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md); cùng chữ mục menu ở [10-nguoi-dung.md](./10-nguoi-dung.md), bỏ `…` |
-| `core.user.create` | *Chờ duyệt:* Tạo người dùng | |
-| `core.user.update` | *Chờ duyệt:* Sửa thông tin người dùng | Mã mới, ADR-0161 quyết định 12 |
-| `core.user.delete` | *Chờ duyệt:* Xoá người dùng | |
-| `core.user.lock` | *Chờ duyệt:* Khoá tài khoản | Cùng chữ nút ở [10-nguoi-dung.md](./10-nguoi-dung.md) |
-| `core.user.unlock` | *Chờ duyệt:* Mở khoá tài khoản | |
-| `core.user.password_change` | *Chờ duyệt:* Đổi mật khẩu | Sinh khi mật khẩu đổi, ai đổi cũng vậy — người làm cho biết tự đổi hay quản trị đặt lại |
-| `core.user.role_assign` | *Chờ duyệt:* Đổi vai trò của người dùng | Gán và gỡ cùng một mã |
-| `core.user.permission_bypass_renounce` | *Chờ duyệt:* Từ bỏ cờ đặc quyền | Mã mới, ADR-0161 quyết định 13; cùng chữ nút ở [03-ho-so-ca-nhan.md](./03-ho-so-ca-nhan.md) |
-| `core.user.export` | *Chờ duyệt:* Xuất danh sách người dùng | |
-| `core.role.create` | *Chờ duyệt:* Tạo vai trò | |
-| `core.role.rename` | *Chờ duyệt:* Đổi tên vai trò | |
-| `core.role.delete` | *Chờ duyệt:* Xoá vai trò | |
-| `core.permission.matrix_update` | *Chờ duyệt:* Sửa quyền của vai trò | |
-| `core.tenant.create` | *Chờ duyệt:* Tạo đơn vị | |
-| `core.tenant.activate` | *Chờ duyệt:* Bật lại hoạt động đơn vị | Cùng chữ mục menu ở [20-don-vi.md](./20-don-vi.md) |
-| `core.tenant.deactivate` | *Chờ duyệt:* Ngưng hoạt động đơn vị | Cùng chữ mục menu ở [20-don-vi.md](./20-don-vi.md) |
-| `core.tenant.admin_recovery_reset` | *Chờ duyệt:* Khôi phục quản trị đơn vị | |
-| `core.tenant.admin_create` | *Chờ duyệt:* Tạo quản trị đơn vị | |
-| `core.tenant.seed_defaults` | *Chờ duyệt:* Bổ sung dữ liệu mặc định | |
-| `core.tenant.enter` | *Chờ duyệt:* Vào làm việc trong đơn vị | [ADR-0159](../../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 19; mã đã có ở `AuditActionCodes.cs`, chuỗi `"core.tenant.enter"`. Cùng chữ mục menu ở [20-don-vi.md](./20-don-vi.md) |
-| `core.tenant.leave` | *Chờ duyệt:* Thoát khỏi đơn vị đang làm việc | Như hàng trên, chuỗi `"core.tenant.leave"` |
-| `core.outbox.replay` | *Chờ duyệt:* Phát lại sự kiện | |
+| `core.user.login` | Đăng nhập | Mã mới, ADR-0161 quyết định 11 — người dùng chốt ghi đăng nhập thành công |
+| `core.user.logout` | Đăng xuất | Mã mới, ADR-0161 quyết định 11 |
+| `core.user.session_revoke` | Buộc đăng xuất | [ADR-0160](../../adr/0160-dang-xuat-xoay-security-stamp-huy-moi-phien-quan-tri-buoc-dang-xuat-mot-nguoi-khong-them-bang-phien.md); cùng chữ mục menu ở [10-nguoi-dung.md](./10-nguoi-dung.md), bỏ `…` |
+| `core.user.create` | Tạo người dùng | |
+| `core.user.update` | Sửa thông tin người dùng | Mã mới, ADR-0161 quyết định 12 |
+| `core.user.delete` | Xoá người dùng | |
+| `core.user.lock` | Khoá tài khoản | Cùng chữ nút ở [10-nguoi-dung.md](./10-nguoi-dung.md) |
+| `core.user.unlock` | Mở khoá tài khoản | |
+| `core.user.password_change` | Đổi mật khẩu | Sinh khi mật khẩu đổi, ai đổi cũng vậy — người làm cho biết tự đổi hay quản trị đặt lại |
+| `core.user.role_assign` | Đổi vai trò của người dùng | Gán và gỡ cùng một mã |
+| `core.user.permission_bypass_renounce` | Từ bỏ cờ đặc quyền | Mã mới, ADR-0161 quyết định 13; cùng chữ nút ở [03-ho-so-ca-nhan.md](./03-ho-so-ca-nhan.md) |
+| `core.user.export` | Xuất danh sách người dùng | |
+| `core.role.create` | Tạo vai trò | |
+| `core.role.rename` | Đổi tên vai trò | |
+| `core.role.delete` | Xoá vai trò | |
+| `core.permission.matrix_update` | Sửa quyền của vai trò | |
+| `core.tenant.create` | Tạo đơn vị | |
+| `core.tenant.activate` | Bật lại hoạt động đơn vị | Cùng chữ mục menu ở [20-don-vi.md](./20-don-vi.md) |
+| `core.tenant.deactivate` | Ngưng hoạt động đơn vị | Cùng chữ mục menu ở [20-don-vi.md](./20-don-vi.md) |
+| `core.tenant.admin_recovery_reset` | Khôi phục quản trị đơn vị | |
+| `core.tenant.admin_create` | Tạo quản trị đơn vị | |
+| `core.tenant.seed_defaults` | Bổ sung dữ liệu mặc định | |
+| `core.tenant.enter` | Vào làm việc trong đơn vị | [ADR-0159](../../adr/0159-quyen-theo-man-hinh-va-thao-tac-tren-danh-muc-co-san-trang-chi-tiet-vai-tro-thay-ma-tran-form-nguoi-dung-mang-vai-tro-van-hanh-toan-quyen-moi-don-vi.md) quyết định 19; mã đã có ở `AuditActionCodes.cs`, chuỗi `"core.tenant.enter"`. Cùng chữ mục menu ở [20-don-vi.md](./20-don-vi.md) |
+| `core.tenant.leave` | Thoát khỏi đơn vị đang làm việc | Như hàng trên, chuỗi `"core.tenant.leave"` |
+| `core.outbox.replay` | Phát lại sự kiện | |
 
 Bảng phải phủ mọi mã thao tác của Core. Liệt kê mã đang có trong mã BE — PASS khi mọi mã in ra có một hàng ở bảng trên (mã mới của ADR-0161 chưa vào mã BE nên chỉ có ở bảng):
 
@@ -163,11 +163,11 @@ Mã thao tác do module ghi — kể cả loại việc nhập tệp mà lệnh 
 
 | `targetType` | Nhãn |
 | --- | --- |
-| `core.user` | *Chờ duyệt:* Người dùng |
-| `core.role` | *Chờ duyệt:* Vai trò |
-| `core.tenant` | *Chờ duyệt:* Đơn vị |
-| `core.job` | *Chờ duyệt:* Việc chạy nền |
-| `core.outbox_message` | *Chờ duyệt:* Sự kiện chờ gửi |
+| `core.user` | Người dùng |
+| `core.role` | Vai trò |
+| `core.tenant` | Đơn vị |
+| `core.job` | Việc chạy nền |
+| `core.outbox_message` | Sự kiện chờ gửi |
 
 Mã lỗi → chỗ hiện (câu sống ở `loi.<mã>`). Request danh sách **không** mang `MAN_TU_HIEN_LOI`; request chi tiết **mang** — trang tự hiện, lớp lỗi xuyên suốt giữ đường chung ([fe-api-client.md](../../quy-uoc/fe-api-client.md) §2.2).
 
@@ -228,7 +228,7 @@ Chưa có — màn chưa dựng ở `src/FE`, không có gì để chụp.
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Duyệt mọi câu mang *Chờ duyệt:* của cả tệp — gồm bảng *Nhãn thao tác*, *Nhãn loại đối tượng*; lệnh tìm ở [../CLAUDE.md](../CLAUDE.md) §8 | Người dùng |
+| 1 | Duyệt mọi câu mang của cả tệp — gồm bảng *Nhãn thao tác*, *Nhãn loại đối tượng*; lệnh tìm ở [../CLAUDE.md](../CLAUDE.md) §8 | Người dùng |
 | 2 | Lọc *người làm* đặt ở **ô tìm** của thanh công cụ (áp ngay khi gõ, khớp một phần tên đăng nhập), không phải một trường trong panel Bộ lọc — mục *Quyết định bố cục* hàng 1. Giữ, hay chuyển vào panel và màn không có ô tìm (khi đó cần một hàng ngoại lệ ở [ListScreen.md](../Templates/ListScreen.md) §3)? Khuyến nghị: giữ | Người dùng |
 | 3 | Bấm cả dòng để mở chi tiết — cùng câu hỏi với [11-vai-tro.md](./11-vai-tro.md) *Cần chốt* 7, trả lời một lần cho mọi màn | Người dùng (hình dạng thư viện) |
 | 4 | Có cần xem **cũ trước** trong một khoảng không? Hôm nay cột *Thời điểm* không sắp xếp được, luôn mới nhất trước. Cần thì cột thành `sortable` và bước *bỏ sắp xếp* của lưới trả về mới nhất trước | Người dùng |
@@ -294,19 +294,19 @@ Dữ liệu lúc mở trang: `GET /api/v1/core/audit-logs/{id}` mang `MAN_TU_HIE
 
 | Phần tử | Câu hiển thị | Khoá i18n |
 | --- | --- | --- |
-| Tiêu đề tab | *Chờ duyệt:* Chi tiết hoạt động | `nhatKy.chiTiet.tieuDeTab` |
+| Tiêu đề tab | Chi tiết hoạt động | `nhatKy.chiTiet.tieuDeTab` |
 | Tiêu đề trang · mục cuối của đường dẫn | Nhãn thao tác của dòng — bảng *Nhãn thao tác* ở mục Danh sách | `nhatKy.thaoTac.<mã>` |
-| `aria-label` nút quay lại · mục đầu của đường dẫn | *Chờ duyệt:* Quay lại nhật ký hoạt động · Nhật ký hoạt động | `nhatKy.chiTiet.quayLai` · `nhatKy.tieuDe` |
-| Tiêu đề hai phần, nhãn hai neo | *Chờ duyệt:* Thông tin · Giá trị trước và sau | `nhatKy.chiTiet.phanThongTin` · `nhatKy.chiTiet.phanGiaTri` |
+| `aria-label` nút quay lại · mục đầu của đường dẫn | Quay lại nhật ký hoạt động · Nhật ký hoạt động | `nhatKy.chiTiet.quayLai` · `nhatKy.tieuDe` |
+| Tiêu đề hai phần, nhãn hai neo | Thông tin · Giá trị trước và sau | `nhatKy.chiTiet.phanThongTin` · `nhatKy.chiTiet.phanGiaTri` |
 | Nhãn trường dùng lại tên cột | Thời điểm · Người làm · Thao tác · Đối tượng | `nhatKy.cot.thoiDiem` · `nhatKy.cot.nguoiLam` · `nhatKy.cot.thaoTac` · `nhatKy.cot.doiTuong` |
-| Nhãn trường mới | *Chờ duyệt:* Mã thao tác · Loại đối tượng · Mã đối tượng · Địa chỉ IP · Mã truy vết | `nhatKy.chiTiet.maThaoTac` · `nhatKy.chiTiet.loaiDoiTuong` · `nhatKy.chiTiet.maDoiTuong` · `nhatKy.chiTiet.diaChiIp` · `nhatKy.chiTiet.maTruyVet` |
+| Nhãn trường mới | Mã thao tác · Loại đối tượng · Mã đối tượng · Địa chỉ IP · Mã truy vết | `nhatKy.chiTiet.maThaoTac` · `nhatKy.chiTiet.loaiDoiTuong` · `nhatKy.chiTiet.maDoiTuong` · `nhatKy.chiTiet.diaChiIp` · `nhatKy.chiTiet.maTruyVet` |
 | `Tag` người làm thuộc đơn vị khác | Như mục Danh sách | `nhatKy.nguoiLam.donViKhac` |
-| Tiêu đề hai khối giá trị | *Chờ duyệt:* Trước · Sau | `nhatKy.chiTiet.truoc` · `nhatKy.chiTiet.sau` |
-| Khối không có giá trị | *Chờ duyệt:* Không ghi giá trị trước. · Không ghi giá trị sau. | `nhatKy.chiTiet.khongCoTruoc` · `nhatKy.chiTiet.khongCoSau` |
-| Nhãn mục khi gốc không phải đối tượng | *Chờ duyệt:* Giá trị | `nhatKy.chiTiet.giaTri` |
-| Không tìm thấy — tiêu đề · mô tả · liên kết | *Chờ duyệt:* Không tìm thấy dòng nhật ký này · Dòng không có trong nhật ký của đơn vị đang làm việc. · Về nhật ký hoạt động | `nhatKy.chiTiet.khongTimThay` · `nhatKy.chiTiet.khongTimThayMoTa` · `nhatKy.chiTiet.veDanhSach` |
-| Lỗi tải — tiêu đề · nút | *Chờ duyệt:* Không tải được dòng nhật ký · Thử lại | `nhatKy.chiTiet.loiTai` · `chung.thuLai` |
-| Câu của mã `CORE.AUDIT_LOG.NOT_FOUND` — câu dùng chung của mã, khai ở nhánh `loi` ([fe-ui-conventions.md](../../quy-uoc/fe-ui-conventions.md) §5.3); thân trang khi không tìm thấy dùng hai khoá `nhatKy.chiTiet.khongTimThay*` ở hàng trên | *Chờ duyệt:* Không tìm thấy dòng nhật ký này. | `loi.CORE.AUDIT_LOG.NOT_FOUND` |
+| Tiêu đề hai khối giá trị | Trước · Sau | `nhatKy.chiTiet.truoc` · `nhatKy.chiTiet.sau` |
+| Khối không có giá trị | Không ghi giá trị trước. · Không ghi giá trị sau. | `nhatKy.chiTiet.khongCoTruoc` · `nhatKy.chiTiet.khongCoSau` |
+| Nhãn mục khi gốc không phải đối tượng | Giá trị | `nhatKy.chiTiet.giaTri` |
+| Không tìm thấy — tiêu đề · mô tả · liên kết | Không tìm thấy dòng nhật ký này · Dòng không có trong nhật ký của đơn vị đang làm việc. · Về nhật ký hoạt động | `nhatKy.chiTiet.khongTimThay` · `nhatKy.chiTiet.khongTimThayMoTa` · `nhatKy.chiTiet.veDanhSach` |
+| Lỗi tải — tiêu đề · nút | Không tải được dòng nhật ký · Thử lại | `nhatKy.chiTiet.loiTai` · `chung.thuLai` |
+| Câu của mã `CORE.AUDIT_LOG.NOT_FOUND` — câu dùng chung của mã, khai ở nhánh `loi` ([fe-ui-conventions.md](../../quy-uoc/fe-ui-conventions.md) §5.3); thân trang khi không tìm thấy dùng hai khoá `nhatKy.chiTiet.khongTimThay*` ở hàng trên | Không tìm thấy dòng nhật ký này. | `loi.CORE.AUDIT_LOG.NOT_FOUND` |
 | Tên khoá trong giá trị trước, sau | Dữ liệu, **không** qua khoá dịch | — |
 
 Mã lỗi → chỗ hiện: bảng ở mục Danh sách, hàng *chi tiết*.
@@ -342,7 +342,7 @@ Chưa có — màn chưa dựng ở `src/FE`, không có gì để chụp.
 
 | # | Câu hỏi | Ai trả lời được |
 | --- | --- | --- |
-| 1 | Câu *Chờ duyệt:* của mục này — gom ở *Cần chốt* 1 của mục Danh sách | Người dùng |
+| 1 | Câu của mục này — gom ở *Cần chốt* 1 của mục Danh sách | Người dùng |
 | 2 | Hiện giây ở *Thời điểm* — *Cần chốt* 5 của mục Danh sách | Người dùng |
 
 ---
@@ -356,4 +356,4 @@ Không có. Chuẩn đo là các trang HIG của khuôn danh sách — `lists-an
 | Quyết định | Nội dung |
 | --- | --- |
 | Viết spec (2026-11-18, ADR-0161; người dùng chốt tuyến, quyền, cột, bộ lọc, khoảng 7 ngày, trần 366 ngày, xem chi tiết, chỉ đọc, không xuất) | Danh sách theo khuôn danh sách; chi tiết là trang riêng — lý do ở mục *Quyết định bố cục* hàng 7; icon menu `history` |
-| 2026-11-18 (lượt dọn sau thi công) | Nhãn `📐` cấp tệp → `🚧`; thêm bảng *Có thật hôm nay*; thêm hai nhãn thao tác `core.tenant.enter`, `core.tenant.leave` và câu `loi.CORE.AUDIT_LOG.NOT_FOUND`, đều *Chờ duyệt:* | Mã hai màn đã về (đọc mã 2026-11-18); mã `core.tenant.enter`, `core.tenant.leave` đã có ở `AuditActionCodes.cs` nên bảng *Nhãn thao tác* phải phủ chúng |
+| 2026-11-18 (lượt dọn sau thi công) | Nhãn `📐` cấp tệp → `🚧`; thêm bảng *Có thật hôm nay*; thêm hai nhãn thao tác `core.tenant.enter`, `core.tenant.leave` và câu `loi.CORE.AUDIT_LOG.NOT_FOUND`, đều | Mã hai màn đã về (đọc mã 2026-11-18); mã `core.tenant.enter`, `core.tenant.leave` đã có ở `AuditActionCodes.cs` nên bảng *Nhãn thao tác* phải phủ chúng |

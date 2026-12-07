@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CoreButton } from '../../../../shared/components/button/public-api';
@@ -24,6 +25,7 @@ import { TrungBayMucComponent } from '../trung-bay-muc/trung-bay-muc.component';
 @Component({
   selector: 'app-mau-menu',
   imports: [
+    RouterLink,
     TranslatePipe,
     CoreButton,
     CoreIcon,

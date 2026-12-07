@@ -4,7 +4,7 @@
 @layer core.components {
   // Dòng chân: luôn có chỗ cho một dòng (rỗng khi không dùng) nên hiện lỗi không đẩy phần tử bên dưới.
   // Thông điệp (hoặc hướng dẫn) ở đầu dòng, bộ đếm ở cuối dòng.
-  .core-form-field__footer {
+  core-form-field .core-form-field__footer {
     display: flex;
     align-items: flex-start;
     gap: var(--core-space-gap-sm);
@@ -13,22 +13,22 @@
     padding-block-start: var(--core-space-gap-xs);
   }
 
-  .core-form-field__notes {
+  core-form-field .core-form-field__notes {
     display: flex;
     flex: 1;
     min-inline-size: 0;
   }
 
-  .core-form-field__hint,
-  .core-form-field__message,
-  .core-form-field__counter {
+  core-form-field .core-form-field__hint,
+  core-form-field .core-form-field__message,
+  core-form-field .core-form-field__counter {
     margin: 0;
     font: var(--core-typography-caption-weight) var(--core-typography-caption-size) /
       var(--core-typography-leading) var(--core-font-family-sans);
   }
 
-  .core-form-field__hint,
-  .core-form-field__message {
+  core-form-field .core-form-field__hint,
+  core-form-field .core-form-field__message {
     display: flex;
     align-items: center;
     gap: var(--core-space-gap-xs);
@@ -36,23 +36,23 @@
     max-inline-size: 100%;
   }
 
-  .core-form-field__message > .core-icon {
+  core-form-field .core-form-field__message > .core-icon {
     flex: none;
   }
 
   // Dài hơn một dòng thì cắt bằng "…"; toàn văn ở `aria-describedby` và Tooltip.
-  .core-form-field__line-text {
+  core-form-field .core-form-field__line-text {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .core-form-field__hint {
+  core-form-field .core-form-field__hint {
     color: tp.$hint-text;
   }
 
-  .core-form-field__message[data-status='error'] {
+  core-form-field .core-form-field__message[data-status='error'] {
     color: tp.$error-text;
 
     > .core-icon {
@@ -60,7 +60,7 @@
     }
   }
 
-  .core-form-field__message[data-status='warning'] {
+  core-form-field .core-form-field__message[data-status='warning'] {
     color: tp.$warning-text;
 
     > .core-icon {
@@ -68,7 +68,7 @@
     }
   }
 
-  .core-form-field__message[data-status='info'] {
+  core-form-field .core-form-field__message[data-status='info'] {
     color: tp.$info-text;
 
     > .core-icon {
@@ -76,7 +76,7 @@
     }
   }
 
-  .core-form-field__message[data-status='success'] {
+  core-form-field .core-form-field__message[data-status='success'] {
     color: tp.$success-text;
 
     > .core-icon {
@@ -84,7 +84,7 @@
     }
   }
 
-  .core-form-field__counter {
+  core-form-field .core-form-field__counter {
     flex: none;
     margin-inline-start: auto;
     color: tp.$counter-text;

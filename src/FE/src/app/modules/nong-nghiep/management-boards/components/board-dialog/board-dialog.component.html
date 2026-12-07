@@ -1,0 +1,90 @@
+@let s = store();
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="s.confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="s.discard()"
+  (cancelled)="s.keepEditing()"
+/>
+
+<core-dialog
+  [open]="s.open()"
+  size="md"
+  [title]="s.titleKey() | translate"
+  [dirty]="s.form.dirty"
+  [loading]="s.saving()"
+  [loadingBlocksClose]="s.saving()"
+  (closed)="s.close()"
+  (dismissAttempted)="s.cancel()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form #formEl id="board-dialog-form" [formGroup]="s.form" (ngSubmit)="s.submit()" novalidate>
+    <core-grid gap="lg">
+      <core-form-field
+        coreSpan="full"
+        required
+        [readonly]="s.isEdit()"
+        [label]="'nongNghiep.managementBoards.form.field.household' | translate"
+        [error]="s.errors().householdId"
+      >
+        <core-combobox
+          id="board-dialog-household"
+          searchMode="local"
+          formControlName="householdId"
+          [options]="s.householdOptions()"
+          [loading]="s.optionsLoading()"
+        />
+      </core-form-field>
+      <core-form-field
+        coreSpan="full"
+        required
+        [label]="'nongNghiep.managementBoards.form.field.roleType' | translate"
+        [error]="s.errors().roleType"
+      >
+        <input
+          coreInput
+          id="board-dialog-role-type"
+          autocomplete="off"
+          [attr.maxlength]="max.roleType"
+          formControlName="roleType"
+        />
+      </core-form-field>
+      <core-form-field
+        coreSpan="full"
+        required
+        [label]="'nongNghiep.managementBoards.form.field.roleName' | translate"
+        [error]="s.errors().roleName"
+      >
+        <input
+          coreInput
+          id="board-dialog-role-name"
+          autocomplete="off"
+          [attr.maxlength]="max.roleName"
+          formControlName="roleName"
+        />
+      </core-form-field>
+    </core-grid>
+  </form>
+  <!-- Chân dồn phải: [Huỷ] kiểu mặc định TRƯỚC, [Lưu] primary SAU, ngoài cùng phải (K3). -->
+  <button coreButton coreDialogFooter type="button" [disabled]="s.saving()" (click)="s.cancel()">
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="board-dialog-form"
+    [loading]="s.saving()"
+  >
+    {{ 'chung.luu' | translate }}
+  </button>
+</core-dialog>

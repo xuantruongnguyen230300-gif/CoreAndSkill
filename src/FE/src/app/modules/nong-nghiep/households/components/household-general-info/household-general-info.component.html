@@ -1,0 +1,39 @@
+@let h = household();
+<dl coreDescriptions>
+  <div coreDescription [label]="'nongNghiep.households.form.field.name' | translate">
+    {{ h.name }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.phone' | translate">
+    {{ h.phone | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.email' | translate">
+    {{ h.email | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.gender' | translate">
+    @if (genderKey(h); as key) {
+      {{ key | translate }}
+    } @else {
+      {{ '' | coreText }}
+    }
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.birthDate' | translate">
+    {{ h.dateOfBirth | coreDate }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.idNumber' | translate">
+    {{ h.idNumber | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.idIssuePlace' | translate">
+    {{ h.idIssuePlace | coreText }}
+  </div>
+  <div coreDescription [label]="'nongNghiep.households.form.field.idIssueDate' | translate">
+    {{ h.idIssueDate | coreDate }}
+  </div>
+  <div coreDescription full [label]="'nongNghiep.households.form.field.address' | translate">
+    {{ addressText(h) | coreText }}
+    @if (!h.address.inCatalog) {
+      <core-tag tone="none">{{
+        'nongNghiep.chung.diaChi.khongConTrongDanhMuc' | translate
+      }}</core-tag>
+    }
+  </div>
+</dl>

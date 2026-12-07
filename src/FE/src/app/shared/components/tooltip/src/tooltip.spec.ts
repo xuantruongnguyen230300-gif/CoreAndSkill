@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { ApplicationRef, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { CoreTooltip } from './tooltip';
 
 @Component({
@@ -94,6 +94,31 @@ describe('CoreTooltip', () => {
     // With no tooltip open, Escape goes through as usual.
     extra.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(fixture.componentInstance.containerKeys).toBe(1);
+  });
+
+  it('rê chuột, ra khỏi nút, bấm KHÔNG hẹn lượt tính lại của ứng dụng — bộ nghe là DOM thuần (ADR-0146 quyết định 4)', async () => {
+    // Ứng dụng không zone: bộ nghe do Angular dựng (`host`, `(sự kiện)`) đánh dấu view bẩn và giữ ứng dụng "chưa ổn định" tới khi
+    // tính lại xong. Bộ nghe của lời chú chạy mỗi lần chuột qua một ô của lưới nên không được là loại đó.
+    const { fixture, same, extra } = setup();
+    const app = TestBed.inject(ApplicationRef);
+    await app.whenStable();
+    const oDinh = (): boolean => {
+      let on = false;
+      app.isStable.subscribe((s) => (on = s)).unsubscribe();
+      return on;
+    };
+    expect(oDinh()).toBe(true);
+    // Đối chứng: một bộ nghe Angular thật (`(keydown)` ở khung bọc) làm ứng dụng chưa ổn định.
+    (fixture.nativeElement as HTMLElement)
+      .querySelector('div')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    expect(oDinh()).toBe(false);
+    await app.whenStable();
+    for (const ten of ['pointerover', 'mouseenter', 'mouseleave', 'click']) {
+      same.dispatchEvent(new Event(ten, { bubbles: ten === 'pointerover' || ten === 'click' }));
+      extra.dispatchEvent(new Event(ten, { bubbles: ten === 'pointerover' || ten === 'click' }));
+    }
+    expect(oDinh()).toBe(true);
   });
 });
 

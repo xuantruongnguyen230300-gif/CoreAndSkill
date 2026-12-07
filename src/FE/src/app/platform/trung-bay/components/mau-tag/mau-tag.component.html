@@ -1,11 +1,19 @@
 <app-trung-bay-muc
   ma="tag"
   tieuDe="Tag và Badge"
-  moTa="Tag là nhãn trạng thái năm tông (chữ màu kèm icon); Badge là số đếm."
+  moTa="Tag là nhãn trạng thái năm tông (chữ màu kèm icon), một tông nhấn và sáu tông phân loại; Badge là số đếm."
   tuongTac
 >
   <app-trung-bay-hang tieuDe="Năm tông">
     @for (t of tong; track t.tone) {
+      <app-trung-bay-mau [nhan]="t.tone">
+        <core-tag [tone]="t.tone">{{ t.chu }}</core-tag>
+      </app-trung-bay-mau>
+    }
+  </app-trung-bay-hang>
+
+  <app-trung-bay-hang tieuDe="Tông nhấn và phân loại — không mang nghĩa trạng thái, không icon">
+    @for (t of tongPhanLoai; track t.tone) {
       <app-trung-bay-mau [nhan]="t.tone">
         <core-tag [tone]="t.tone">{{ t.chu }}</core-tag>
       </app-trung-bay-mau>
@@ -52,6 +60,9 @@
     </app-trung-bay-mau>
     <app-trung-bay-mau nhan="badge · brand">
       <core-badge [value]="3" tone="brand" />
+    </app-trung-bay-mau>
+    <app-trung-bay-mau nhan="badge · accent">
+      <core-badge value="Mới" tone="accent" />
     </app-trung-bay-mau>
     <app-trung-bay-mau nhan="Vượt max → 99+">
       <core-badge [value]="120" tone="danger" label="Thông báo chưa đọc" />

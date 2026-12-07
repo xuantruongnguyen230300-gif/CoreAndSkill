@@ -10,15 +10,15 @@
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'coreandskill_owner') THEN
-    CREATE ROLE coreandskill_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'manager_green_owner') THEN
+    CREATE ROLE manager_green_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'coreandskill_app') THEN
-    CREATE ROLE coreandskill_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'manager_green_app') THEN
+    CREATE ROLE manager_green_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
   END IF;
 END $$;
 
-ALTER ROLE coreandskill_owner PASSWORD 'coreandskill_owner';
-ALTER ROLE coreandskill_app PASSWORD 'coreandskill_app';
+ALTER ROLE manager_green_owner PASSWORD 'manager_green_owner';
+ALTER ROLE manager_green_app PASSWORD 'manager_green_app';
 
-CREATE DATABASE coreandskill_dev OWNER coreandskill_owner ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE manager_green_dev OWNER manager_green_owner ENCODING 'UTF8' TEMPLATE template0;

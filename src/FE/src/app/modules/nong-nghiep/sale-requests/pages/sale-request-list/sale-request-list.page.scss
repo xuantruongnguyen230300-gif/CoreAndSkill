@@ -1,0 +1,10 @@
+// Màn danh sách lấp chiều cao của `main` bằng `[coreFill]` (hostDirectives, Templates/ListScreen.md §4): cột flex dọc; host của
+// `core-data-grid` tự ăn phần còn lại. Khe giữa PageHeader và khối lưới là `--core-space-section-sm`.
+:host {
+  gap: var(--core-space-section-sm);
+}
+
+// Liên kết ở ô Mã phiếu: màu link của DESIGN.md.
+.sale-list__link {
+  color: var(--core-color-text-link);
+}

@@ -1,0 +1,58 @@
+@let s = store();
+<div [formGroup]="s.form">
+  <div class="warehouse-config__stack">
+    <core-card [title]="'nongNghiep.materialWarehouseConfig.type.company' | translate">
+      <p class="warehouse-config__hint">
+        {{ 'nongNghiep.produceWarehouseConfig.type.companyDesc' | translate }}
+      </p>
+      <core-radio-group
+        orientation="horizontal"
+        id="warehouse-config-company-type"
+        [label]="'nongNghiep.materialWarehouseConfig.type.company' | translate"
+        [hint]="
+          locked('companyWarehouseType')
+            ? ('nongNghiep.materialWarehouseConfig.hint.locked' | translate)
+            : ('nongNghiep.materialWarehouseConfig.type.hint' | translate)
+        "
+        formControlName="companyWarehouseType"
+      >
+        <core-radio
+          value="PHYSICAL"
+          [label]="'nongNghiep.materialWarehouseConfig.type.physical' | translate"
+        />
+        <core-radio
+          value="VIRTUAL"
+          [label]="'nongNghiep.materialWarehouseConfig.type.virtual' | translate"
+        />
+      </core-radio-group>
+    </core-card>
+
+    <core-card [title]="'nongNghiep.produceWarehouseConfig.groupWarehouse.title' | translate">
+      <core-checkbox
+        id="warehouse-config-use-group"
+        [label]="'nongNghiep.produceWarehouseConfig.groupWarehouse.label' | translate"
+        [hint]="
+          locked('useGroupWarehouse')
+            ? ('nongNghiep.produceWarehouseConfig.groupWarehouse.lockedHint' | translate)
+            : ('nongNghiep.produceWarehouseConfig.groupWarehouse.hint' | translate)
+        "
+        formControlName="useGroupWarehouse"
+      />
+    </core-card>
+
+    <core-card [title]="'nongNghiep.materialWarehouseConfig.type.household' | translate">
+      <p class="warehouse-config__hint">
+        {{ 'nongNghiep.materialWarehouseConfig.type.householdDesc' | translate }}
+      </p>
+      <core-radio-group
+        [label]="'nongNghiep.materialWarehouseConfig.type.household' | translate"
+        [formControl]="s.virtualType"
+      >
+        <core-radio
+          value="VIRTUAL"
+          [label]="'nongNghiep.materialWarehouseConfig.type.virtual' | translate"
+        />
+      </core-radio-group>
+    </core-card>
+  </div>
+</div>

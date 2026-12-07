@@ -3,19 +3,19 @@
 @use './token' as tp;
 
 @mixin tai {
-  .core-table[data-loading] {
+  table[coreTable].core-table[data-loading] {
     cursor: progress;
   }
 
-  .core-table[data-loading] tbody:not(.core-table-placeholder) {
+  table[coreTable].core-table[data-loading] tbody:not(.core-table-placeholder) {
     pointer-events: none;
   }
 
-  .core-table-placeholder td {
+  table[coreTable] .core-table-placeholder td {
     block-size: tp.$row-height;
   }
 
-  .core-table__placeholder-bar {
+  table[coreTable] .core-table__placeholder-bar {
     display: block;
     inline-size: 72%;
     block-size: calc(var(--core-size-icon-sm) * 0.75);
@@ -25,12 +25,24 @@
       var(--core-motion-ease-standard) infinite alternate;
   }
 
-  .core-table-placeholder tr:nth-child(odd) td:nth-child(3n + 2) .core-table__placeholder-bar,
-  .core-table-placeholder tr:nth-child(even) td:nth-child(3n + 1) .core-table__placeholder-bar {
+  table[coreTable]
+    .core-table-placeholder
+    tr:nth-child(odd)
+    td:nth-child(3n + 2)
+    .core-table__placeholder-bar,
+  table[coreTable]
+    .core-table-placeholder
+    tr:nth-child(even)
+    td:nth-child(3n + 1)
+    .core-table__placeholder-bar {
     inline-size: 48%;
   }
 
-  .core-table-placeholder tr:nth-child(3n) td:nth-child(odd) .core-table__placeholder-bar {
+  table[coreTable]
+    .core-table-placeholder
+    tr:nth-child(3n)
+    td:nth-child(odd)
+    .core-table__placeholder-bar {
     inline-size: 86%;
   }
 

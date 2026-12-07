@@ -1,0 +1,181 @@
+@let s = store();
+<ng-container [formGroup]="s.form">
+  <core-grid gap="lg">
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.name' | translate"
+      [error]="s.errors().name"
+    >
+      <input
+        coreInput
+        autocomplete="off"
+        id="process-form-name"
+        [attr.maxlength]="max.name"
+        formControlName="name"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.field' | translate"
+    >
+      <select coreInput formControlName="field">
+        <option value="CROP">{{ 'nongNghiep.chung.linhVuc.crop' | translate }}</option>
+      </select>
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.cropSpecies' | translate"
+      [error]="s.errors().cropSpeciesId"
+    >
+      <core-combobox
+        searchMode="local"
+        [id]="ids.cropSpeciesId"
+        formControlName="cropSpeciesId"
+        [options]="s.speciesOptions()"
+        [loading]="s.optionsLoading()"
+      />
+    </core-form-field>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.variety' | translate"
+      [hint]="
+        s.varietiesDisabled()
+          ? ('nongNghiep.productionProcesses.form.hint.chooseSpeciesFirst' | translate)
+          : undefined
+      "
+    >
+      <core-combobox
+        searchMode="local"
+        clearable
+        formControlName="cropVarietyId"
+        [options]="s.varietyOptions()"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.standard' | translate"
+      [error]="s.errors().standard"
+    >
+      <core-combobox
+        searchMode="local"
+        [id]="ids.standard"
+        formControlName="standard"
+        [options]="s.standardOptions()"
+      />
+    </core-form-field>
+    <div [coreSpan]="half" class="process-basic-fields__regions">
+      <core-form-field
+        required
+        [label]="'nongNghiep.productionProcesses.form.field.regions' | translate"
+        [error]="s.errors().provinceCodes"
+      >
+        <core-combobox
+          searchMode="local"
+          multiple
+          [id]="ids.provinceCodes"
+          formControlName="provinceCodes"
+          [options]="s.provinceOptions()"
+        />
+      </core-form-field>
+      <core-checkbox
+        [label]="'nongNghiep.productionProcesses.form.allRegions' | translate"
+        [checked]="s.allProvincesChecked()"
+        [indeterminate]="s.someProvincesChecked()"
+        (checkedChange)="s.setAllProvinces($event)"
+      />
+      @if (s.someProvincesChecked()) {
+        <span class="process-basic-fields__hint">{{
+          'nongNghiep.productionProcesses.form.regionsSelected'
+            | translate: { count: s.provinceCount() }
+        }}</span>
+      }
+    </div>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.expectedYield' | translate"
+      [hint]="'nongNghiep.productionProcesses.form.hint.expectedYield' | translate"
+      [error]="s.errors().expectedYield"
+    >
+      <input
+        coreInput
+        numeric
+        inputmode="decimal"
+        autocomplete="off"
+        id="process-form-yield"
+        formControlName="expectedYield"
+      />
+    </core-form-field>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.yieldUnit' | translate"
+      [error]="s.errors().yieldUnit"
+    >
+      <select coreInput id="process-form-yield-unit" formControlName="yieldUnit">
+        <option [ngValue]="null">{{ 'nongNghiep.chung.chon.chonGiaTri' | translate }}</option>
+        @for (u of yieldUnits; track u) {
+          <option [value]="u">{{ 'nongNghiep.chung.donVi.' + u | translate }}</option>
+        }
+      </select>
+    </core-form-field>
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.baseUnit' | translate"
+      [hint]="'nongNghiep.productionProcesses.form.hint.baseUnit' | translate"
+    >
+      <input coreInput readonly tabindex="-1" [value]="baseUnitText() || '—'" />
+    </core-form-field>
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.totalDays' | translate"
+      [hint]="'nongNghiep.productionProcesses.form.hint.totalDays' | translate"
+    >
+      <input
+        coreInput
+        readonly
+        tabindex="-1"
+        [value]="s.editing() ? s.editing()!.totalDays : '—'"
+      />
+    </core-form-field>
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="'nongNghiep.productionProcesses.form.field.version' | translate"
+    >
+      <input
+        coreInput
+        readonly
+        tabindex="-1"
+        [value]="
+          s.editing() && s.editing()!.publishedVersionNo > 0
+            ? ('nongNghiep.productionProcesses.version.label'
+              | translate: { n: s.editing()!.publishedVersionNo })
+            : ('nongNghiep.productionProcesses.status.draft' | translate)
+        "
+      />
+    </core-form-field>
+    <core-checkbox
+      coreSpan="full"
+      [label]="'nongNghiep.productionProcesses.form.field.requireApproval' | translate"
+      formControlName="requireTaskApproval"
+    />
+    <core-form-field
+      coreSpan="full"
+      counter
+      [label]="'nongNghiep.productionProcesses.form.field.description' | translate"
+      [error]="s.errors().description"
+    >
+      <textarea
+        coreInput
+        rows="3"
+        [attr.maxlength]="max.description"
+        formControlName="description"
+      ></textarea>
+    </core-form-field>
+  </core-grid>
+</ng-container>

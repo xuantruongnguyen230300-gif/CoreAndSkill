@@ -1,0 +1,190 @@
+<core-page-header
+  [title]="'nongNghiep.diseaseDiaries.title' | translate"
+  [description]="'nongNghiep.diseaseDiaries.description' | translate"
+/>
+
+@if (householdInactive()) {
+  <core-alert tone="warning">{{
+    'nongNghiep.households.mine.inactiveNotice' | translate
+  }}</core-alert>
+}
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không dải tổng, không cột chọn, không Nhập, Xuất (spec màn 58). -->
+<core-data-grid
+  [label]="'nongNghiep.diseaseDiaries.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns()"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="recordedDate" [coreDataGridCellOf]="list.rows()" let-d
+    ><button
+      type="button"
+      class="diary-list__link"
+      [attr.aria-busy]="openingId() === d.id || null"
+      (click)="openDetail(d)"
+    >
+      {{ date(d.recordedDate) }}
+    </button>
+  </ng-template>
+  <ng-template coreDataGridCell="household" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.householdName
+  }}</ng-template>
+  <ng-template coreDataGridCell="disease" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.diseaseName
+  }}</ng-template>
+  <ng-template coreDataGridCell="plot" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.plotName
+  }}</ng-template>
+  <ng-template coreDataGridCell="season" [coreDataGridCellOf]="list.rows()" let-d>{{
+    d.seasonName
+  }}</ng-template>
+  <ng-template coreDataGridCell="requisitionStatus" [coreDataGridCellOf]="list.rows()" let-d>
+    <core-tag [tone]="statusTags[d.requisitionStatus].tone">{{
+      statusTags[d.requisitionStatus].labelKey | translate
+    }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2): `show` luôn có; `paper-plane` chỉ khi Không yêu cầu hay Từ chối và có quyền. Không `edit`, không `delete`. -->
+<ng-template #tplRowActions let-d>
+  <button
+    type="button"
+    coreIconButton
+    variant="ghost"
+    size="sm"
+    [loading]="openingId() === d.id"
+    [attr.aria-label]="
+      'nongNghiep.diseaseDiaries.row.viewLabel' | translate: { date: date(d.recordedDate) }
+    "
+    [coreTooltip]="'nongNghiep.chung.hanhDong.xem' | translate"
+    (click)="openDetail(d)"
+  >
+    <core-icon name="show" />
+  </button>
+  @if (canRequestFor(d)) {
+    <button
+      type="button"
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [attr.aria-label]="'nongNghiep.diseaseDiaries.row.request' | translate"
+      [coreTooltip]="'nongNghiep.diseaseDiaries.row.request' | translate"
+      (click)="startRequest(d)"
+    >
+      <core-icon name="paper-plane" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.diseaseDiaries.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="panelDefs()"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip chỉ đọc của tài khoản liên kết nông hộ đứng trước; chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". -->
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="
+        (scoped()
+          ? 'nongNghiep.diseaseDiaries.empty.householdTitle'
+          : 'nongNghiep.diseaseDiaries.empty.title'
+        ) | translate
+      "
+      [description]="
+        (scoped()
+          ? 'nongNghiep.diseaseDiaries.empty.householdDescription'
+          : 'nongNghiep.diseaseDiaries.empty.description'
+        ) | translate
+      "
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+          {{ 'nongNghiep.diseaseDiaries.action.add' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.diseaseDiaries.noResults.title' | translate"
+      [description]="'nongNghiep.diseaseDiaries.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.diseaseDiaries.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.diseaseDiaries.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-disease-diary-detail-dialog
+  [diary]="viewing()"
+  [regulationCase]="regulationCase()"
+  [canRequest]="viewingCanRequest()"
+  [scoped]="scoped()"
+  (closed)="closeDetail()"
+  (requestRequested)="requestFromDetail()"
+/>
+<app-disease-diary-form-dialog [store]="form" />
+<app-confirm-action-dialog [store]="confirm" />

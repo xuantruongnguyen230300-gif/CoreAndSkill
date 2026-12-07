@@ -8,6 +8,7 @@ import {
 } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 
+import { choChuyenDongXong, laDangRa } from '../../chuyen-dong.testing';
 import { CoreFilter } from './filter';
 import { CoreFilterChip, CoreFilterChips } from './filter-chips';
 import { CoreFilterState } from './filter-state';
@@ -123,7 +124,10 @@ class Host {
 }
 
 describe('CoreFilter + CoreFilterChips', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [dich()] }));
+  beforeEach(() =>
+    // TestBed tắt `animate.leave` sẵn: bật để hàm chiều ra của Core chạy thật (ADR-0173 quyết định 10).
+    TestBed.configureTestingModule({ animationsEnabled: true, providers: [dich()] }),
+  );
   afterEach(() =>
     document.querySelectorAll('.cdk-overlay-container').forEach((c) => (c.innerHTML = '')),
   );
@@ -142,7 +146,22 @@ describe('CoreFilter + CoreFilterChips', () => {
       await new Promise((r) => setTimeout(r));
       fixture.detectChanges();
     };
-    return { fixture, host: fixture.componentInstance, el, trigger, panel, button, stable };
+    /** Sau một lệnh đóng: chờ hết chiều ra rồi cho Angular gỡ bảng. */
+    const sauDong = async () => {
+      await stable();
+      await choChuyenDongXong();
+      fixture.detectChanges();
+    };
+    return {
+      fixture,
+      host: fixture.componentInstance,
+      el,
+      trigger,
+      panel,
+      button,
+      stable,
+      sauDong,
+    };
   }
 
   it('nút lọc chỉ có icon phễu, tên truy cập là aria-label, mở bảng hộp thoại KHÔNG modal có tên', async () => {
@@ -169,7 +188,7 @@ describe('CoreFilter + CoreFilterChips', () => {
   });
 
   it('mở bảng: focus vào trường đầu; Esc đóng và trả focus về nút lọc, KHÔNG áp', async () => {
-    const { host, trigger, panel, stable } = setup();
+    const { host, trigger, panel, stable, sauDong } = setup();
     trigger.click();
     await stable();
     const truong = panel()!.querySelector<HTMLInputElement>('input.inactive')!;
@@ -177,19 +196,74 @@ describe('CoreFilter + CoreFilterChips', () => {
     truong.click();
     truong.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await stable();
-    expect(panel()).toBeNull();
+    // Trạng thái và focus đổi NGAY lúc lệnh đóng; bảng còn ở chiều ra tới hết hoạt cảnh.
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger);
+    await sauDong();
+    expect(panel()).toBeNull();
     expect(host.state.activeCount()).toBe(0);
   });
 
+  describe('chiều ra (ADR-0173 quyết định 4.1: đóng bằng detach(), animate.leave giữ bảng)', () => {
+    const be = (p: () => HTMLElement | null) => p()!.closest<HTMLElement>('.core-filter__surface')!;
+
+    it('đóng bằng "Huỷ": bảng còn trong DOM mang inert và data-ra tới hết hoạt cảnh, rồi mới gỡ (bắt người sửa quay về dispose() trần)', async () => {
+      const { trigger, panel, button, stable, sauDong } = setup();
+      trigger.click();
+      await stable();
+      await choChuyenDongXong();
+      const be1 = be(panel);
+      button('Huỷ').click();
+      await stable();
+      expect(be1.isConnected, 'bảng còn tới hết chiều ra').toBe(true);
+      expect(laDangRa(be1)).toBe(true);
+      await sauDong();
+      expect(be1.isConnected).toBe(false);
+    });
+
+    it('bảng đang ra không nhận focus: trường trong nó không focus được (inert)', async () => {
+      const { trigger, panel, button, stable, sauDong } = setup();
+      trigger.click();
+      await stable();
+      await choChuyenDongXong();
+      const truong = panel()!.querySelector<HTMLInputElement>('input.inactive')!;
+      button('Huỷ').click();
+      await stable();
+      truong.focus();
+      expect(document.activeElement).not.toBe(truong);
+      await sauDong();
+    });
+
+    it('mở lại lúc bảng cũ còn đang ra: bảng cũ gỡ ngay, chỉ còn một bảng đang mở, không inert', async () => {
+      const { trigger, button, stable, sauDong } = setup();
+      trigger.click();
+      await stable();
+      await choChuyenDongXong();
+      button('Huỷ').click();
+      await stable();
+      expect(document.querySelectorAll('.core-filter__surface')).toHaveLength(1);
+
+      trigger.click();
+      await stable();
+
+      const be2 = document.querySelectorAll<HTMLElement>('.core-filter__surface');
+      expect(be2).toHaveLength(1);
+      expect(laDangRa(be2[0])).toBe(false);
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      await choChuyenDongXong();
+      expect(document.querySelectorAll('.core-filter__surface')).toHaveLength(1);
+      await sauDong();
+    });
+  });
+
   it('không bẫy focus: Tab ra khỏi trường cuối đóng bảng và đi tiếp sau nút lọc; Shift+Tab ở trường đầu dừng ở nút', async () => {
-    const { trigger, panel, button, stable } = setup();
+    const { trigger, panel, button, stable, sauDong } = setup();
     trigger.click();
     await stable();
     const ap = button('Áp dụng');
     ap.focus();
     ap.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
-    await stable();
+    await sauDong();
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(trigger);
     trigger.click();
@@ -202,7 +276,7 @@ describe('CoreFilter + CoreFilterChips', () => {
       cancelable: true,
     });
     dau.dispatchEvent(ev);
-    await stable();
+    await sauDong();
     expect(ev.defaultPrevented).toBe(true);
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(trigger);
@@ -218,13 +292,13 @@ describe('CoreFilter + CoreFilterChips', () => {
   });
 
   it('applies on "Áp dụng": số điều kiện nổi ở góc nút (không đổi màu), tên truy cập nêu số, hiện chip', async () => {
-    const { host, el, trigger, panel, button, stable } = setup();
+    const { host, el, trigger, panel, button, stable, sauDong } = setup();
     trigger.click();
     await stable();
     panel()!.querySelector<HTMLInputElement>('input.inactive')!.click();
     expect(host.state.activeCount()).toBe(0);
     button('Áp dụng').click();
-    await stable();
+    await sauDong();
     expect(panel()).toBeNull();
     expect(host.state.activeCount()).toBe(1);
     expect(trigger.hasAttribute('data-active')).toBe(true);
@@ -274,12 +348,12 @@ describe('CoreFilter + CoreFilterChips', () => {
   });
 
   it('"Huỷ" closes without applying, and the draft restarts from what is applied next time', async () => {
-    const { host, trigger, panel, button, stable } = setup();
+    const { host, trigger, panel, button, stable, sauDong } = setup();
     trigger.click();
     await stable();
     panel()!.querySelector<HTMLInputElement>('input.inactive')!.click();
     button('Huỷ').click();
-    await stable();
+    await sauDong();
     expect(panel()).toBeNull();
     expect(host.state.activeCount()).toBe(0);
     trigger.click();
@@ -315,7 +389,9 @@ describe('CoreFilter + CoreFilterChips', () => {
 });
 
 describe('CoreFilterChips', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [dich()] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({ animationsEnabled: true, providers: [dich()] }),
+  );
   afterEach(() =>
     document.querySelectorAll('.cdk-overlay-container').forEach((c) => (c.innerHTML = '')),
   );
@@ -384,13 +460,27 @@ describe('CoreFilterChips', () => {
     const conLai = [...pane.querySelectorAll<HTMLButtonElement>('button.core-filter-chip')];
     expect(conLai.length).toBe(2 - hien.length);
     expect(document.activeElement).toBe(conLai[0]);
+    // Chip ở pane và chip ở hàng chính cùng một hình (hai vế selector của cùng một luật, F55).
+    const chipHang = getComputedStyle(el.querySelector<HTMLElement>('.core-filter-chip')!);
+    const chipPane = getComputedStyle(conLai[0]);
+    expect(chipPane.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    for (const k of [
+      'backgroundColor',
+      'borderTopLeftRadius',
+      'fontSize',
+      'paddingRight',
+    ] as const) {
+      expect(chipPane[k], k).toBe(chipHang[k]);
+    }
     // Esc đóng, focus về "+N".
     conLai[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     await new Promise((r) => setTimeout(r, 30));
-    expect(document.querySelector('.core-filter-chips-pane')).toBeNull();
+    // Focus về "+N" và trạng thái đổi NGAY; danh sách còn ở chiều ra tới hết hoạt cảnh.
     expect(document.activeElement).toBe(them);
     expect(them.getAttribute('aria-expanded')).toBe('false');
+    await choChuyenDongXong();
+    expect(document.querySelector('.core-filter-chips-pane')).toBeNull();
   });
 
   it('hàng quá hẹp để chứa nổi một chip: gộp thành "+N", không để chip bị cắt còn một hai ký tự', async () => {
@@ -432,6 +522,7 @@ describe('CoreFilterChips', () => {
     fixture.detectChanges();
     await new Promise((r) => setTimeout(r, 60));
     fixture.detectChanges();
+    await choChuyenDongXong();
     expect(host.state.activeCount()).toBe(1);
     if (conLai === 1)
       expect(

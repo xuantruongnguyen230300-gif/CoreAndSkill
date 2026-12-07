@@ -2,7 +2,11 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '../ha-tang/fixture';
 import { DUNG_SAI_PX, choTrangYen, docToken } from '../ha-tang/lop-a/chung';
-import { kichBanQuanTriDonVi, kichBanVanHanhHeThong } from '../du-lieu-gia/kich-ban';
+import {
+  kichBanChaoCore,
+  kichBanQuanTriDonVi,
+  kichBanVanHanhHeThong,
+} from '../du-lieu-gia/kich-ban';
 import {
   dangXuatThanhCong,
   menuLoiTai,
@@ -11,7 +15,13 @@ import {
   menuRong,
   meDaDangNhap,
   phienQuanTriDonVi,
+  QUYEN_QUAN_TRI_DON_VI,
 } from '../du-lieu-gia/phien';
+import {
+  kichBanTrangNongHo,
+  tongQuanNongNghiep,
+  tongQuanNongNghiepDto,
+} from '../du-lieu-gia/trang-chu-nong-nghiep';
 import { danhSachDonViDangNhap } from '../du-lieu-gia/don-vi-dang-nhap';
 import { hoSoDayDu } from '../du-lieu-gia/ho-so';
 import { TRACE_ID_GIA } from '../ha-tang/envelope';
@@ -26,6 +36,70 @@ test.describe('trang chủ và khung ứng dụng — ca khói', () => {
   test('quản trị đơn vị: vào /trang-chu, đúng một h1', async ({ page, apiGia }) => {
     apiGia.khaiBao(...kichBanQuanTriDonVi());
     await vaoVaKiemMotH1(page, '/trang-chu');
+  });
+
+  // Trang chủ Nông nghiệp (Screens/79, ADR-0175 quyết định 3): người dùng đơn vị không liên kết nông hộ thấy dashboard
+  // đơn vị — khối nào vẽ do máy chủ quyết (khối thiếu quyền nguồn là `null`), trang không đòi quyền riêng.
+  test('quản trị đơn vị (không liên kết nông hộ): /trang-chu là dashboard đơn vị — bảy thẻ số, ba biểu đồ, bảng việc quá hạn', async ({
+    page,
+    apiGia,
+  }) => {
+    apiGia.khaiBao(...kichBanQuanTriDonVi());
+    await vaoVaKiemMotH1(page, '/trang-chu');
+    await expect(page.locator('h1')).toHaveText('Trang chủ');
+    await expect(page.locator('main core-stat')).toHaveCount(7);
+    await expect(page.locator('main core-chart')).toHaveCount(3);
+    const bang = page.locator('main app-home-overdue-block');
+    await expect(bang).toHaveCount(1);
+    await expect(bang.locator('h2')).toHaveText('Công việc quá hạn nhiều nhất');
+    await expect(bang).toContainText('Bón phân');
+    await expect(bang).toContainText('Tưới nước');
+    // Không còn trang chào của Core cho người dùng đơn vị: không <nav> lối tắt.
+    await expect(page.locator('main nav[aria-label="Lối tắt"]')).toHaveCount(0);
+  });
+
+  test('thiếu quyền mọi nguồn (mọi khối null): rơi về trang chào của Core, có <nav> lối tắt', async ({
+    page,
+    apiGia,
+  }) => {
+    apiGia.khaiBao(
+      ...kichBanQuanTriDonVi(),
+      tongQuanNongNghiep({
+        ...tongQuanNongNghiepDto(),
+        seasonsRunning: null,
+        overdueTasks: null,
+        pendingTasks: null,
+        pendingRequisitions: null,
+        pendingProduceReceipts: null,
+        households: null,
+        plotAreaHa: null,
+        tasksByStatus: null,
+        seasonsByStatus: null,
+        diaryMonths: null,
+        topOverdueTasks: null,
+      }),
+    );
+    await vaoVaKiemMotH1(page, '/trang-chu');
+    await expect(page.locator('main core-stat')).toHaveCount(0);
+    await expect(page.locator('main core-chart')).toHaveCount(0);
+    await expect(page.locator('main nav[aria-label="Lối tắt"]')).toHaveCount(1);
+  });
+
+  test('tài khoản Nông hộ (liên kết một hộ): /trang-chu là trang của hộ — năm thẻ số, bảng việc cần làm, không biểu đồ', async ({
+    page,
+    apiGia,
+  }) => {
+    apiGia.khaiBao(...kichBanQuanTriDonVi(), ...kichBanTrangNongHo());
+    await vaoVaKiemMotH1(page, '/trang-chu');
+    await expect(page.locator('h1')).toHaveText('Trang chủ');
+    await expect(page.getByText('Số liệu của nông hộ Nguyễn Thị Xuân.')).toHaveCount(1);
+    await expect(page.locator('main core-stat')).toHaveCount(5);
+    await expect(page.locator('main core-chart')).toHaveCount(0);
+    const viec = page.locator('main app-home-todo-block');
+    await expect(viec).toHaveCount(1);
+    await expect(viec.locator('h2')).toHaveText('Việc cần làm của tôi');
+    await expect(viec).toContainText('Bón phân');
+    await expect(viec).toContainText('Làm cỏ');
   });
 
   test('URL gốc / chuyển sang trang chủ, đúng một h1', async ({ page, apiGia }) => {
@@ -96,14 +170,14 @@ phuManTrongKhung(MAN, [
   },
   {
     ten: 'khung đang tải menu',
-    mo: moManDangTai('/trang-chu', kichBanQuanTriDonVi(), menuQuanTriDonVi(), {
+    mo: moManDangTai('/trang-chu', kichBanChaoCore(), menuQuanTriDonVi(), {
       chiBao: 'core-sidenav [aria-busy="true"]',
     }),
   },
-  { ten: 'khung menu rỗng', mo: moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuRong()]) },
+  { ten: 'khung menu rỗng', mo: moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuRong()]) },
   {
     ten: 'khung lỗi tải menu',
-    mo: moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuLoiTai()]),
+    mo: moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuLoiTai()]),
   },
 ]);
 
@@ -128,11 +202,13 @@ test.describe('khung ứng dụng — thương hiệu ở thanh trên cùng', ()
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', kichBanQuanTriDonVi())(page, apiGia);
+    await moManVaoH1('/trang-chu', kichBanChaoCore())(page, apiGia);
     const brand = page.locator('core-topbar core-brand');
     const o = brand.locator('.core-brand__mark');
-    await expect(o).toHaveText('CS');
-    await expect(brand.locator('.core-brand__name')).toHaveText('CoreAndSkill');
+    // Khẳng định quan hệ, không giá trị: tệp Core không mang tên sản phẩm (ADR-0176).
+    await expect(o).toHaveText(/^\S{1,3}$/);
+    const tenSanPham = ((await brand.locator('.core-brand__name').textContent()) ?? '').trim();
+    expect(tenSanPham, 'tên sản phẩm khác rỗng').not.toBe('');
     await expect(brand.locator('.core-brand__subtitle')).toHaveText('Đơn vị mẫu');
     const hop = (await o.boundingBox())!;
     expect(hop.width).toBe(hop.height);
@@ -144,8 +220,10 @@ test.describe('khung ứng dụng — thương hiệu ở thanh trên cùng', ()
     await expect(o).toBeVisible();
     const ten = (await brand.locator('.core-brand__name').boundingBox())!;
     expect(ten.width).toBeLessThanOrEqual(1);
+    // Tên truy cập của liên kết trang chủ chứa đúng chuỗi tên sản phẩm đọc ở trên.
+    const thoat = tenSanPham.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await expect(page.locator('core-topbar a[href="/trang-chu"]')).toHaveAccessibleName(
-      /CoreAndSkill/,
+      new RegExp(thoat),
     );
   });
 });
@@ -155,7 +233,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', kichBanQuanTriDonVi())(page, apiGia);
+    await moManVaoH1('/trang-chu', kichBanChaoCore())(page, apiGia);
     await expect(page.locator('h1')).toHaveText('Trang chủ');
     await expect(
       page.getByText('Xin chào, Nguyễn Văn An. Bạn đang làm việc tại Đơn vị mẫu.', { exact: true }),
@@ -168,7 +246,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', kichBanQuanTriDonVi())(page, apiGia);
+    await moManVaoH1('/trang-chu', kichBanChaoCore())(page, apiGia);
     await expect(page.locator(LOI_TAT)).toHaveCount(1);
     const nhan = await page
       .locator('nav[aria-label]')
@@ -183,7 +261,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', kichBanQuanTriDonVi())(page, apiGia);
+    await moManVaoH1('/trang-chu', kichBanChaoCore())(page, apiGia);
     const the = page.locator(THE_LOI_TAT);
     await expect(the).toHaveCount(1);
     await expect(the.locator('h2')).toHaveText('Quản trị');
@@ -197,7 +275,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', kichBanQuanTriDonVi())(page, apiGia);
+    await moManVaoH1('/trang-chu', kichBanChaoCore())(page, apiGia);
     const lienKet = page.locator(`${THE_LOI_TAT} ul a`);
     await expect(lienKet).toHaveCount(2);
     for (let i = 0; i < 2; i++) {
@@ -211,7 +289,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuLoiTatNhieuDang()])(page, apiGia);
+    await moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuLoiTatNhieuDang()])(page, apiGia);
     const the = page.locator(THE_LOI_TAT);
     await expect(
       the,
@@ -230,7 +308,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuLoiTatNhieuDang()])(page, apiGia);
+    await moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuLoiTatNhieuDang()])(page, apiGia);
     for (const href of ['/he-thong/don-vi', '/quan-tri/vai-tro']) {
       const icon = page.locator(`${LOI_TAT} a[href="${href}"] core-icon`);
       await expect(icon, href).toHaveCount(1);
@@ -247,7 +325,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuLoiTatNhieuDang()])(page, apiGia);
+    await moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuLoiTatNhieuDang()])(page, apiGia);
     const hop = async () => {
       await choTrangYen(page);
       const the = page.locator(THE_LOI_TAT);
@@ -277,7 +355,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    const don = await moManDangTai('/trang-chu', kichBanQuanTriDonVi(), menuQuanTriDonVi(), {
+    const don = await moManDangTai('/trang-chu', kichBanChaoCore(), menuQuanTriDonVi(), {
       chiBao: `main core-card [aria-busy="true"], main core-card[aria-busy="true"]`,
     })(page, apiGia);
     try {
@@ -311,7 +389,7 @@ test.describe('trang chủ — theo spec màn', () => {
   });
 
   test('rỗng (menu rỗng hẳn): cũng EmptyState no-permission', async ({ page, apiGia }) => {
-    await moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuRong()])(page, apiGia);
+    await moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuRong()])(page, apiGia);
     await expect(page.locator('main core-empty-state')).toHaveAttribute(
       'data-variant',
       'no-permission',
@@ -323,7 +401,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuLoiTai()])(page, apiGia);
+    await moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuLoiTai()])(page, apiGia);
     // 5xx thuộc lớp lỗi xuyên suốt: hộp thông báo lỗi kèm traceId (ADR-0142), khối lỗi của trang không lặp câu.
     await nutDongHop(await kiemMotHopLoi(page, TRACE_ID_GIA)).click();
     await expect(moiHopThongBao(page)).toHaveCount(0);
@@ -339,7 +417,7 @@ test.describe('trang chủ — theo spec màn', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', [...kichBanQuanTriDonVi(), menuLoiTai()])(page, apiGia);
+    await moManVaoH1('/trang-chu', [...kichBanChaoCore(), menuLoiTai()])(page, apiGia);
     await nutDongHop(await kiemMotHopLoi(page, TRACE_ID_GIA)).click();
     let giaiPhong!: () => void;
     const cho = new Promise<void>((xong) => (giaiPhong = xong));
@@ -372,7 +450,7 @@ test.describe('khung — menu tài khoản', () => {
     page,
     apiGia,
   }) => {
-    await moManVaoH1('/trang-chu', kichBanQuanTriDonVi())(page, apiGia);
+    await moManVaoH1('/trang-chu', kichBanChaoCore())(page, apiGia);
     const nut = nutTaiKhoan(page);
     await expect(nut).toHaveAttribute('aria-haspopup', 'dialog');
 

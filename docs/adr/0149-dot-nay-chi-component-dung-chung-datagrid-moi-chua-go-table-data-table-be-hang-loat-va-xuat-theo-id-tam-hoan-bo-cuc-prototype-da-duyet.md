@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0149 — Đợt đổi giao diện chỉ làm component dùng chung dưới `shared/components/`: `DataGrid`, `Toolbar`, `Pagination` là component mới, `table` và `data-table` đánh dấu bị thay nhưng chưa gỡ cho tới khi màn cuối chuyển; mọi việc ở màn nghiệp vụ và BE của hành động hàng loạt, xuất theo id tạm hoãn tới lượt chuyển màn; các quyết định bố cục của prototype được người dùng duyệt, trừ công tắc mật độ; màn đơn vị không có hành động hàng loạt; chuyển động không chạm màu
 
-> **Trạng thái:** Đã chấp nhận (2026-11-13) · Sửa một phần bởi [ADR-0152](0152-mo-luot-chuyen-man-ba-danh-sach-sang-datagrid-phan-trang-so-toolbar-chi-hanh-dong-co-be-go-data-table-roi-table-cuoi-luot.md) (2026-11-16)
+> **Trạng thái:** Đã chấp nhận (2026-11-13) · Sửa một phần bởi [ADR-0152](0152-mo-luot-chuyen-man-ba-danh-sach-sang-datagrid-phan-trang-so-toolbar-chi-hanh-dong-co-be-go-data-table-roi-table-cuoi-luot.md) (2026-11-16) · Tạm hoãn một phần bởi [ADR-0173](0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md) (2026-11-26)
 
 ## Bối cảnh
 

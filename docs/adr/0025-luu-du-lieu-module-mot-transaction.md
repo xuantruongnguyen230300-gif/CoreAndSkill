@@ -6,7 +6,9 @@ verified: chua-doi-chieu
 
 # ADR-0025 — Dữ liệu module lưu bằng DbContext riêng không mang Identity, nhưng commit trong MỘT transaction trên MỘT kết nối cùng outbox và nhật ký của Core
 
-> **Trạng thái:** Đã chấp nhận (2026-09-14)
+> **Trạng thái:** Đã chấp nhận (2026-09-14) · Bổ sung bởi [ADR-0166](0166-dbcontext-cua-module-dang-ky-qua-ham-cong-khai-cua-core-infrastructure-dung-chung-cau-hinh-voi-coredbcontext-unitofwork-lay-chien-luoc-tu-coredbcontext.md) (2026-11-21)
+>
+> ADR-0166: đường `DbContext` của module vào hợp đồng này — một hàm đăng ký công khai, `UnitOfWork` không phụ thuộc thứ tự đăng ký.
 
 ## Bối cảnh
 

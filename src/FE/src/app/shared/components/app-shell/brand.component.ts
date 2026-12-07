@@ -4,7 +4,7 @@ import { CoreShellState } from './shell-state';
 
 /**
  * Thương hiệu ở thanh đầu (Design/Components/AppShell.md mục *Thương hiệu*, người dùng chốt 2026-11-17): ô logo vuông
- * bo góc nền màu nhấn mang chữ viết tắt, tên sản phẩm đậm, tên đơn vị nhỏ bên dưới. `logoUrl` thay ô chữ; mặc định
+ * bo góc nền màu chủ đạo mang chữ viết tắt, tên sản phẩm đậm, tên đơn vị nhỏ bên dưới. `logoUrl` thay ô chữ; mặc định
  * của Core là chữ, không ảnh. Lúc dải điều hướng ở dạng dải icon chỉ còn ô logo — chữ ẩn thị giác chứ không gỡ, nên
  * liên kết bọc nó vẫn có tên truy cập.
  *
@@ -19,11 +19,12 @@ import { CoreShellState } from './shell-state';
   host: {
     class: 'core-brand',
     '[attr.data-compact]': 'gon() || null',
+    '[attr.data-tren-cot]': 'state?.coCot() || null',
     '[attr.data-logo]': 'logoUrl() ? "" : null',
   },
 })
 export class CoreBrand {
-  private readonly state = inject(CoreShellState, { optional: true });
+  protected readonly state = inject(CoreShellState, { optional: true });
 
   /** Tên sản phẩm — chữ đậm; một phần của tên truy cập của liên kết bọc nó. */
   readonly name = input.required<string>();

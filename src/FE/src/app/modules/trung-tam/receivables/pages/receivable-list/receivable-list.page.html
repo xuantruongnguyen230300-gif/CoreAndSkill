@@ -1,0 +1,225 @@
+<core-page-header
+  [title]="'trungTam.receivables.title' | translate"
+  [description]="'trungTam.receivables.description' | translate"
+/>
+
+<!-- Dải tổng của toàn bộ khoản khớp bộ lọc, nằm NGOÀI khối danh sách (Ngoại lệ 2): DataGrid chưa có khe cho dải tổng. -->
+<app-receivable-totals
+  [totals]="totals.totals()"
+  [view]="totals.view()"
+  (retry)="list.reload({ keepPage: true })"
+/>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không chế độ xem (K1). -->
+<core-data-grid
+  [label]="'trungTam.receivables.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortBy() === null ? true : list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [toolbarBusy]="toolbarBusy()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="filter.removableChips().length > 0 ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="list.reload({ keepPage: true })"
+>
+  <ng-template coreDataGridCell="student" [coreDataGridCellOf]="list.rows()" let-r
+    ><core-avatar [name]="r.studentName" /><a
+      class="receivable-list__link"
+      [routerLink]="[r.id]"
+      queryParamsHandling="preserve"
+      >{{ r.studentName }}</a
+    ></ng-template
+  >
+  <ng-template coreDataGridCell="class" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.className
+  }}</ng-template>
+  <ng-template coreDataGridCell="billingMonth" [coreDataGridCellOf]="list.rows()" let-r>{{
+    month(r)
+  }}</ng-template>
+  <ng-template coreDataGridCell="amount" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.amount | coreMoney
+  }}</ng-template>
+  <ng-template coreDataGridCell="paid" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.paid | coreMoney
+  }}</ng-template>
+  <ng-template coreDataGridCell="remaining" [coreDataGridCellOf]="list.rows()" let-r>{{
+    r.remaining | coreMoney
+  }}</ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-r>
+    <app-receivable-status-tag [status]="r.status" />
+  </ng-template>
+  <ng-template coreDataGridCell="referenceCode" [coreDataGridCellOf]="list.rows()" let-r
+    ><span class="receivable-list__code">{{ r.referenceCode }}</span></ng-template
+  >
+</core-data-grid>
+
+<!-- Cột hành động (K2): nút thu tiền (chỉ icon) + nút tràn ⋯ — mỗi mục một khoá, thiếu khoá thì không vẽ. Khoản đã đóng đủ thì
+     nút thu tiền vô hiệu kèm lý do ở lời chú (`[disabled]` của Button dùng `aria-disabled`: nút vẫn nhận focus để đọc lý do). -->
+<ng-template #tplRowActions let-r>
+  @if (canRecord()) {
+    @let closed = r.remaining <= 0;
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [disabled]="closed"
+      [attr.aria-label]="
+        'trungTam.receivables.row.recordLabel' | translate: { name: r.studentName, month: month(r) }
+      "
+      [coreTooltip]="
+        (closed
+          ? 'trungTam.receivables.action.recordPaymentDisabled'
+          : 'trungTam.receivables.action.recordPayment'
+        ) | translate
+      "
+      (click)="openPayment(r)"
+    >
+      <core-icon name="money-bills" />
+    </button>
+  }
+  @let items = menuItems(r);
+  @if (items.length > 0) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [coreMenuTriggerFor]="rowMenu"
+      [attr.aria-label]="
+        'trungTam.receivables.row.moreLabel' | translate: { name: r.studentName, month: month(r) }
+      "
+      [coreTooltip]="'trungTam.receivables.action.more' | translate"
+    >
+      <core-icon name="overflow" />
+    </button>
+    <ng-template #rowMenu>
+      <core-menu-list
+        [items]="items"
+        [ariaLabel]="
+          'trungTam.receivables.row.moreLabel' | translate: { name: r.studentName, month: month(r) }
+        "
+        (selected)="onMenu($event, r)"
+      />
+    </ng-template>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'trungTam.receivables.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="filter.open()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-receivable-filter-panel
+      [month]="filter.filters.draft().month"
+      [months]="filter.months()"
+      [classId]="filter.filters.draft().classId"
+      [classOptions]="filter.classOptions()"
+      [classesLoading]="filter.classesLoading()"
+      [studentId]="filter.filters.draft().studentId"
+      [studentOptions]="filter.students.options()"
+      [studentLoading]="filter.students.loading()"
+      [studentError]="filter.students.error()"
+      [status]="filter.filters.draft().status"
+      (monthChange)="filter.chooseMonth($event)"
+      (classChange)="filter.chooseClass($event)"
+      (studentChange)="filter.chooseStudent($event)"
+      (studentQuery)="filter.students.search($event)"
+      (studentRetry)="filter.students.retry()"
+      (statusToggle)="filter.toggleStatus($event.value, $event.on)"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". Không chip đơn vị. -->
+<ng-template #tplChips>
+  <core-filter-chips
+    [chips]="filter.removableChips()"
+    (remove)="filter.removeChip($event)"
+    (clearAll)="filter.clearAll()"
+  />
+</ng-template>
+
+<!-- Ba ca rỗng KHÁC câu chữ, không gộp: chưa có khoản (CH-TB-09), lọc không ra (CH-TB-10), không có khoản nợ (HP-AC-04.4). -->
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'trungTam.receivables.empty.title' | translate"
+      [description]="'trungTam.receivables.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openCreate()">
+          {{ 'trungTam.receivables.action.createMonthly' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else if (filter.isDebtOnly()) {
+    <core-empty-state
+      variant="no-results"
+      [title]="'trungTam.receivables.noDebt.title' | translate"
+      [description]="'trungTam.receivables.noDebt.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'trungTam.receivables.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'trungTam.receivables.noResults.title' | translate"
+      [description]="'trungTam.receivables.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'trungTam.receivables.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state variant="error" [title]="'trungTam.receivables.error.loadFailed' | translate">
+    <button
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      type="button"
+      (click)="list.reload({ keepPage: true })"
+    >
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<!-- Sáu hộp thoại: store giữ trạng thái, hộp nhận giá trị. -->
+<app-receivable-dialogs />

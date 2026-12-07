@@ -1,4 +1,5 @@
 @let dangTaiLai = 'chung.bangDanhDau.dangTaiLai' | translate;
+@let khongDoiDuoc = 'chung.bangDanhDau.khongDoiDuoc' | translate;
 <div class="core-check-matrix__frame">
   <div class="core-check-matrix__scroll" role="region" tabindex="0" [attr.aria-label]="label()">
     <table class="core-check-matrix__table" [attr.aria-busy]="loading() || null">
@@ -9,9 +10,45 @@
       </caption>
       <thead>
         <tr>
-          <th scope="col" class="core-check-matrix__corner">{{ rowHeaderLabel() }}</th>
+          <th scope="col" class="core-check-matrix__corner">
+            <span class="core-check-matrix__head-line">
+              @if (hienOTong()) {
+                @let tatCa = bulk(allEntries(), label(), dangTaiLai, khongDoiDuoc);
+                <span class="core-check-matrix__bulk" data-bulk="all">
+                  <core-checkbox
+                    hideLabel
+                    [coreTooltip]="tatCa.lock ?? ''"
+                    [checked]="tatCa.state === 'checked'"
+                    [indeterminate]="tatCa.state === 'mixed'"
+                    [readonly]="tatCa.lock !== null"
+                    [label]="'chung.bangDanhDau.chonTatCa' | translate"
+                    (toggled)="onBulk(tatCa)"
+                  />
+                </span>
+              }
+              <span>{{ rowHeaderLabel() }}</span>
+            </span>
+          </th>
           @for (col of columns(); track col.key) {
-            <th scope="col" class="core-check-matrix__col">{{ col.label }}</th>
+            <th scope="col" class="core-check-matrix__col">
+              <span class="core-check-matrix__head-line">
+                @if (hienOTong()) {
+                  @let cot = bulk(columnEntries(col.key), col.label, dangTaiLai, khongDoiDuoc);
+                  <span class="core-check-matrix__bulk" [attr.data-bulk]="'col:' + col.key">
+                    <core-checkbox
+                      hideLabel
+                      [coreTooltip]="cot.lock ?? ''"
+                      [checked]="cot.state === 'checked'"
+                      [indeterminate]="cot.state === 'mixed'"
+                      [readonly]="cot.lock !== null"
+                      [label]="'chung.bangDanhDau.chonCot' | translate: { cot: col.label }"
+                      (toggled)="onBulk(cot)"
+                    />
+                  </span>
+                }
+                <span>{{ col.label }}</span>
+              </span>
+            </th>
           }
           @if (hasExtras()) {
             <th scope="col" class="core-check-matrix__col core-check-matrix__col--extra">
@@ -49,16 +86,46 @@
           <tbody [attr.data-group-key]="nhom.key">
             <tr class="core-check-matrix__group-row">
               <th scope="rowgroup" [attr.colspan]="colCount()">
-                <span class="core-check-matrix__group">{{ nhom.label }}</span>
+                <span class="core-check-matrix__group-bar">
+                  @let theoNhom = bulk(groupEntries(nhom), nhom.label, dangTaiLai, khongDoiDuoc);
+                  <span class="core-check-matrix__bulk" [attr.data-bulk]="'group:' + nhom.key">
+                    <core-checkbox
+                      hideLabel
+                      [coreTooltip]="theoNhom.lock ?? ''"
+                      [checked]="theoNhom.state === 'checked'"
+                      [indeterminate]="theoNhom.state === 'mixed'"
+                      [readonly]="theoNhom.lock !== null"
+                      [label]="'chung.bangDanhDau.chonNhom' | translate: { nhom: nhom.label }"
+                      (toggled)="onBulk(theoNhom)"
+                    />
+                  </span>
+                  <span class="core-check-matrix__group">{{ nhom.label }}</span>
+                </span>
               </th>
             </tr>
             @for (hang of nhom.rows; track hang.key) {
               <tr [attr.data-row-key]="hang.key">
                 <th scope="row" class="core-check-matrix__row-head">
-                  <span class="core-check-matrix__row-label">{{ hang.label }}</span>
-                  @if (hang.hint) {
-                    <span class="core-check-matrix__hint">{{ hang.hint }}</span>
-                  }
+                  <span class="core-check-matrix__head-line">
+                    @let theoHang = bulk(rowEntries(hang), hang.label, dangTaiLai, khongDoiDuoc);
+                    <span class="core-check-matrix__bulk" [attr.data-bulk]="'row:' + hang.key">
+                      <core-checkbox
+                        hideLabel
+                        [coreTooltip]="theoHang.lock ?? ''"
+                        [checked]="theoHang.state === 'checked'"
+                        [indeterminate]="theoHang.state === 'mixed'"
+                        [readonly]="theoHang.lock !== null"
+                        [label]="'chung.bangDanhDau.chonHang' | translate: { hang: hang.label }"
+                        (toggled)="onBulk(theoHang)"
+                      />
+                    </span>
+                    <span class="core-check-matrix__row-text">
+                      <span class="core-check-matrix__row-label">{{ hang.label }}</span>
+                      @if (hang.hint) {
+                        <span class="core-check-matrix__hint">{{ hang.hint }}</span>
+                      }
+                    </span>
+                  </span>
                 </th>
                 @for (col of columns(); track col.key) {
                   <td class="core-check-matrix__cell">
@@ -133,7 +200,7 @@
   </div>
   <core-busy-indicator [busy]="firstLoad()" />
 </div>
-<!-- Vùng đọc riêng của component: tự bật, tự bỏ theo cột bắt buộc. Focus ở yên ô người dùng vừa bấm. -->
+<!-- Vùng đọc riêng của component: tự bật, tự bỏ theo cột bắt buộc, và số ô đổi sau một lần bấm ô tổng. Focus ở yên ô người dùng vừa bấm. -->
 <span class="core-visually-hidden" role="status" aria-live="polite">
   @switch (announcement()?.kind) {
     @case ('tuBat') {
@@ -141,6 +208,12 @@
     }
     @case ('tuBoHang') {
       {{ 'chung.bangDanhDau.tuBoHang' | translate: announcement() }}
+    }
+    @case ('chonNhieu') {
+      {{ 'chung.bangDanhDau.chonNhieu' | translate: announcement() }}
+    }
+    @case ('boNhieu') {
+      {{ 'chung.bangDanhDau.boNhieu' | translate: announcement() }}
     }
   }
 </span>

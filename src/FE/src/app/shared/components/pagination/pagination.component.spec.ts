@@ -12,7 +12,7 @@ import { type Observable, of } from 'rxjs';
 import type { CorePageSize } from './page-items';
 import { CorePagination, type CorePageState } from './pagination.component';
 import { PaginationHarness } from './pagination.harness';
-import { giaTriToken } from '../do-token.testing';
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 
 // Câu của bảng *Khoá i18n* ở Design/Components/Pagination.md.
 const BAN_DICH: TranslationObject = {

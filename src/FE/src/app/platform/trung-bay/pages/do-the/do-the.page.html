@@ -1,0 +1,24 @@
+<core-page-header title="Đo kính mờ — thẻ" />
+
+<!-- Thẻ số liệu đúng khuôn Card.md: `core-card` không `title`, không `coreCardKpi`, `core-stat` là con duy nhất của thân — thẻ
+     này không làm mờ. Xen đủ chín tông. -->
+<core-grid columns="auto" minItem="md" gap="md">
+  @for (s of soLieu; track s.id) {
+    <core-card>
+      <core-stat [label]="s.tieuDe" [value]="s.giaTri" icon="group" [iconTone]="s.tong" />
+    </core-card>
+  }
+</core-grid>
+
+<core-grid columns="auto" minItem="lg" gap="md">
+  @for (t of the; track t.id) {
+    <core-card [title]="t.tieuDe" [subtitle]="t.phuDe" [headingLevel]="2">
+      @if (t.hoatDong) {
+        <core-tag coreCardStatus tone="success">Hoạt động</core-tag>
+      }
+      @for (d of t.doan; track $index) {
+        <p class="doan">{{ d }}</p>
+      }
+    </core-card>
+  }
+</core-grid>

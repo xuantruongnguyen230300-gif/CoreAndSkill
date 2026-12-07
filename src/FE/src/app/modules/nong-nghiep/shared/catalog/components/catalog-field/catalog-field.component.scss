@@ -1,0 +1,4 @@
+// Phần tử chủ không vẽ gì: ô con (`core-form-field`, `core-checkbox`) là ô của `core-grid` chứa nó.
+:host {
+  display: contents;
+}

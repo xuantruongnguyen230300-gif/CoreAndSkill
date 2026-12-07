@@ -1,0 +1,128 @@
+<!-- Hộp hỏi khai TRƯỚC hộp chính: "Rời khỏi" đóng cả hai trong một lượt (Dialog.md *Accessibility*). -->
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discardConfirmed.emit()"
+  (cancelled)="discardCancelled.emit()"
+/>
+
+<core-dialog
+  [open]="open()"
+  size="md"
+  [title]="'trungTam.receivables.payment.title' | translate"
+  [dirty]="form().dirty"
+  [loading]="saving()"
+  [loadingBlocksClose]="saving()"
+  (closed)="closed.emit()"
+  (dismissAttempted)="dismissAttempted.emit()"
+>
+  <div class="receivable-payment-dialog__error" coreLiveRegion="assertive">
+    @if (error(); as message) {
+      <core-alert tone="danger">{{ message }}</core-alert>
+    }
+  </div>
+  <form
+    #formEl
+    id="receivable-payment-form"
+    [formGroup]="form()"
+    (ngSubmit)="submitted.emit()"
+    novalidate
+  >
+    <core-grid gap="lg">
+      @if (receivable(); as r) {
+        <div coreSpan="full">
+          <dl coreDescriptions [columns]="2">
+            <div coreDescription [label]="'trungTam.receivables.column.student' | translate">
+              {{ r.studentName }}
+            </div>
+            <div coreDescription [label]="'trungTam.receivables.column.class' | translate">
+              {{ r.className }}
+            </div>
+            <div coreDescription [label]="'trungTam.receivables.column.billingMonth' | translate">
+              {{ month() }}
+            </div>
+            <div coreDescription [label]="'trungTam.receivables.payment.remaining' | translate">
+              {{ r.remaining | coreMoney }}
+            </div>
+          </dl>
+        </div>
+      }
+      <core-form-field
+        [coreSpan]="half"
+        required
+        [label]="'trungTam.receivables.payment.field.amount' | translate"
+        [hint]="amountHint()"
+        [error]="errors().amount"
+      >
+        <input
+          coreInput
+          numeric
+          id="receivable-payment-amount"
+          inputmode="numeric"
+          autocomplete="off"
+          [attr.maxlength]="max.amount"
+          formControlName="amount"
+        />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="half"
+        required
+        [label]="'trungTam.receivables.payment.field.paidAt' | translate"
+        [error]="errors().paidDate"
+      >
+        <core-date-picker id="receivable-payment-paidDate" formControlName="paidDate" />
+      </core-form-field>
+      <core-radio-group
+        coreSpan="full"
+        orientation="horizontal"
+        required
+        id="receivable-payment-source"
+        [label]="'trungTam.receivables.payment.field.source' | translate"
+        formControlName="source"
+      >
+        @for (s of sources; track s.value) {
+          <core-radio [value]="s.value" [label]="s.labelKey | translate" />
+        }
+      </core-radio-group>
+      <core-form-field
+        coreSpan="full"
+        counter
+        [label]="'trungTam.receivables.payment.field.note' | translate"
+        [error]="errors().note"
+      >
+        <textarea
+          coreInput
+          id="receivable-payment-note"
+          rows="3"
+          [attr.maxlength]="max.note"
+          formControlName="note"
+        ></textarea>
+      </core-form-field>
+    </core-grid>
+  </form>
+  <!-- Chân dồn phải: [Huỷ] kiểu mặc định TRƯỚC, [Ghi nhận] primary SAU, ngoài cùng phải (K3). -->
+  <button
+    coreButton
+    coreDialogFooter
+    type="button"
+    [disabled]="saving()"
+    (click)="cancelled.emit()"
+  >
+    {{ 'chung.huy' | translate }}
+  </button>
+  <button
+    coreButton
+    coreDialogFooter
+    variant="primary"
+    type="submit"
+    form="receivable-payment-form"
+    [loading]="saving()"
+    [disabled]="stale()"
+  >
+    {{ 'trungTam.receivables.payment.submit' | translate }}
+  </button>
+</core-dialog>

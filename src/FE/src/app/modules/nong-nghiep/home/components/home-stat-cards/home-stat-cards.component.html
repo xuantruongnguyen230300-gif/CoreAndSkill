@@ -1,0 +1,21 @@
+<core-grid [columns]="12" gap="md">
+  @for (item of items(); track item.key) {
+    <core-card
+      [coreSpan]="span()"
+      [title]="item.label"
+      [headingLevel]="2"
+      [link]="item.link ?? undefined"
+      [queryParams]="item.queryParams ?? undefined"
+      [clickable]="item.link !== null"
+    >
+      <core-stat
+        coreCardKpi
+        [value]="item.value"
+        [unit]="item.unit ?? undefined"
+        [icon]="item.icon"
+        [iconTone]="item.tone"
+        [caption]="item.caption ?? undefined"
+      />
+    </core-card>
+  }
+</core-grid>

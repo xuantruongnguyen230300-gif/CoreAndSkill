@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CoreSearch, coreFold, coreMatches } from './search';
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 
 describe('coreFold / coreMatches', () => {
   it('folds Vietnamese diacritics and case', () => {

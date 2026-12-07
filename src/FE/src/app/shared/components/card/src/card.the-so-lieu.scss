@@ -1,0 +1,20 @@
+// Design/Components/Card.md mục `core-stat` — nền của THẺ SỐ LIỆU (`core-card` không tiêu đề mà thân chỉ chứa một `core-stat`).
+// Tệp style thứ hai của `CoreCard` (cạnh card.scss, như data-grid.o-chon.scss): chín tông × một luật mỗi tông đã chiếm gần
+// 3 kB, nên tách ra để card.scss và tệp này mỗi tệp dưới trần `anyComponentStyle` 8 kB (F14). Cùng lớp `core.components`,
+// cùng nhận dạng thẻ số liệu (`_the-so-lieu.scss`); độ đặc hiệu cao hơn mọi nền khác của thẻ nên thứ tự nạp giữa hai tệp
+// không có nghĩa. F55: mọi selector mở đầu bằng `core-card`.
+@use '../token' as tp;
+@use './the-so-lieu' as sl;
+
+@layer core.components {
+  core-card {
+    // Thẻ số liệu (ADR-0170 quyết định 5, ADR-0171 quyết định 2): nền dải chuyển sắc theo `data-icon-tone` của `core-stat`,
+    // đặc, một hướng 135deg; KHÔNG làm mờ — `backdrop-filter: none` ở _kinh.scss, cùng chỗ với kính. Selector nặng hơn nền
+    // đặc, nền trong mờ và khối giảm trong suốt nên thắng cả ba.
+    @each $tone in sl.$tones {
+      &.core-card#{sl.$chon}:has(> .core-card__body > core-stat[data-icon-tone='#{$tone}']) {
+        background: linear-gradient(sl.$angle, tp.stat-bg($tone) 0%, tp.stat-bg-end($tone) 100%);
+      }
+    }
+  }
+}

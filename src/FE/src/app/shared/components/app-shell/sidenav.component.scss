@@ -1,7 +1,13 @@
-// Design/Components/AppShell.md §Kích thước, §Trạng thái — dải điều hướng: mục nền trong suốt, rê đổi nền tức thì, mục
-// chọn nền nhạt xanh chữ đậm hơn (không vạch mép trái), hai cỡ mục (cấp một, con), đổi bề rộng tức thì.
+// Design/Components/AppShell.md §Kích thước, §Trạng thái — dải điều hướng trên cột tối (ADR-0170): mục nền trong suốt,
+// rê đổi nền mượt hai chiều (LW15, vai `item-hover`), mục chọn là dải ngang chuyển sắc chữ trắng kèm quầng dưới, hai cỡ
+// mục (cấp một, con). Mức Rõ (ADR-0173): bề rộng dải đổi một lần, cây mới mờ vào CHỈ khi người dùng bấm ☰ (`data-doi-dai`,
+// vai `sidebar`); nhóm mở, đóng giãn chiều cao bằng `grid-template-rows` (vai `expand`, `expand-content`), mũi tên xoay.
 // Dải icon và flyout ở `_sidenav-rail.scss`.
+//
+// Nền cột: khi có khung từ 600px (`data-trong-cot`) cột do khung vẽ liền từ đỉnh tới đáy dưới cả phần đầu thanh đầu,
+// dải để trong suốt. Dưới 600px (dải phủ) hay đứng ngoài khung, dải tự vẽ nền cột của nó.
 @use './token' as tp;
+@use './nen';
 @use './sidenav-rail';
 
 @layer core.components {
@@ -19,7 +25,26 @@
     block-size: 100%;
     min-block-size: 0;
     border-inline-end: var(--core-border-width-default) solid tp.$sidenav-border;
-    background: tp.$sidenav-bg;
+    @include nen.nen-cot-thanh-ben;
+  }
+
+  :host([data-trong-cot]) {
+    background: none;
+  }
+
+  // Bề rộng dải đổi MỘT LẦN, không chuyển tiếp (người dùng chốt 2026-11-26 sau phép đo ADR-0173 qđ 9). Chỉ khi người dùng bấm ☰
+  // — `data-doi-dai` do khung gắn đúng quãng đó; tự thu hẹp khi đổi cỡ cửa sổ không mang dấu — nội dung dải mới (cây đầy đủ
+  // hay dải icon: hai cây khác nhau, dựng lại khi đổi) mờ vào; dải cũ gỡ ngay.
+  :host([data-doi-dai]) .core-sidenav__list,
+  :host([data-doi-dai]) .core-sidenav__chan {
+    animation: core-sidenav-vao var(--core-motion-duration-sidebar) var(--core-motion-ease-standard)
+      backwards;
+  }
+
+  @keyframes core-sidenav-vao {
+    from {
+      opacity: 0;
+    }
   }
 
   :host([data-rail]) {
@@ -63,6 +88,40 @@
     padding-inline-start: tp.$child-indent;
   }
 
+  // Nhóm mở, đóng (vai `expand`): khung lưới giãn chiều cao 0fr ↔ 1fr — ngoại lệ bố cục có tên, ô đo riêng và là chỗ giảm đầu
+  // tiên khi vượt ngân sách. Nội dung (`ul`) mờ và trượt xuống một khoảng; nhóm đóng thì `visibility: hidden` sau khi chuyển tiếp
+  // xong (cùng thời lượng nội dung) nên không còn nhìn thấy, không nhận chuột. Đóng thì `inert` do template gắn.
+  .core-sidenav__gop {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--core-motion-duration-expand)
+      var(--core-motion-ease-standard);
+  }
+
+  .core-sidenav__gop[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  .core-sidenav__con {
+    min-block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--core-motion-distance-expand-content)));
+    visibility: hidden;
+    transition:
+      opacity var(--core-motion-duration-expand-content) var(--core-motion-ease-expand-content),
+      transform var(--core-motion-duration-expand-content) var(--core-motion-ease-expand-content),
+      visibility 0s linear var(--core-motion-duration-expand-content);
+  }
+
+  .core-sidenav__gop[data-open] > .core-sidenav__con {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    // Mở: hiện ngay, không chờ — `visibility` rời danh sách chuyển tiếp.
+    transition-property: opacity, transform;
+  }
+
   .core-sidenav__heading {
     padding: var(--core-space-inset-md) var(--core-space-inset-md) var(--core-space-gap-xs);
     color: tp.$heading-text;
@@ -73,7 +132,7 @@
   .core-sidenav__vach {
     block-size: var(--core-border-width-default);
     margin: var(--core-space-gap-sm) var(--core-space-inset-md);
-    background: tp.$sidenav-border;
+    background: tp.$sidenav-divider;
   }
 
   // ---------- mục ----------
@@ -96,6 +155,9 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color var(--core-motion-duration-item-hover) var(--core-motion-ease-standard),
+      color var(--core-motion-duration-item-hover) var(--core-motion-ease-standard);
   }
 
   .core-sidenav__con .core-sidenav__item {
@@ -106,7 +168,7 @@
     color: tp.$heading-text;
   }
 
-  // Rê và nhấn: đổi nền tức thì, không chuyển tiếp (DESIGN.md §7).
+  // Rê và nhấn: đổi nền, chữ mượt hai chiều (DESIGN.md §7 hàng *Mục danh sách*, LW15).
   @media (hover: hover) {
     .core-sidenav__item:not(.is-disabled, .is-active, .has-active):hover {
       background-color: tp.$item-bg-hover;
@@ -117,9 +179,9 @@
     background-color: tp.$item-bg-hover;
   }
 
-  // Vòng focus vẽ VÀO TRONG, bo theo mục.
+  // Vòng focus vẽ VÀO TRONG, bo theo mục; trắng trên cột tối (`--core-focus-ring-color-sidebar`).
   .core-sidenav__item:focus-visible {
-    outline: var(--core-focus-ring-width) solid var(--core-focus-ring-color);
+    outline: var(--core-focus-ring-width) solid tp.$sidenav-focus-ring;
     outline-offset: calc(-1 * var(--core-focus-ring-width));
   }
 
@@ -127,6 +189,15 @@
   .core-sidenav__mo {
     flex: none;
     color: tp.$item-icon;
+  }
+
+  // Mũi tên nhóm: một icon, xoay 90° khi nhóm mở cùng nhịp khung giãn (vai `expand`).
+  .core-sidenav__mo {
+    transition: transform var(--core-motion-duration-expand) var(--core-motion-ease-standard);
+  }
+
+  .core-sidenav__item[aria-expanded='true'] > .core-sidenav__mo {
+    transform: rotate(90deg);
   }
 
   .core-sidenav__label {
@@ -149,10 +220,13 @@
     text-align: center;
   }
 
-  // ---------- mục chọn: nền nhạt xanh + chữ đậm hơn ở mọi cấp; nhóm đóng chứa mục chọn mang cùng hình ----------
+  // ---------- mục chọn: dải ngang chuyển sắc + chữ trắng đậm hơn + quầng dưới, ở mọi cấp; nhóm đóng chứa mục chọn mang cùng hình ----------
+  // Nền đặc `-bg-sidebar-selected` là hình dự phòng khi trình duyệt bỏ dải.
   .core-sidenav__item.is-active,
   .core-sidenav__item.has-active {
     background-color: tp.$item-active-bg;
+    background-image: linear-gradient(90deg, tp.$item-active-bg 0%, tp.$item-active-bg-end 100%);
+    box-shadow: tp.$item-active-shadow;
     color: tp.$item-active-text;
     font-weight: var(--core-typography-heading-xs-weight);
   }
@@ -168,9 +242,10 @@
     cursor: default;
   }
 
-  // Chân dải: chỉ là khe chứa; vạch trên và đệm do `Footer` biến thể `sidebar` tự vẽ (`--core-footer-border`).
+  // Chân dải: khe chứa kèm đệm của dải; `Footer` biến thể `sidebar` là một hộp trong đệm đó, không chạm mép (Footer.md).
   .core-sidenav__chan {
     flex: none;
+    padding: tp.$sidenav-padding;
   }
 
   @media (forced-colors: active) {

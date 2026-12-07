@@ -1,0 +1,19 @@
+<section class="home-block" [attr.aria-labelledby]="titleId">
+  <core-inline class="home-block__head" justify="between" align="end" gap="md">
+    <div class="home-block__titles">
+      <h2 [id]="titleId" class="home-block__title">{{ title() }}</h2>
+      @if (subtitle(); as sub) {
+        <p class="home-block__subtitle">{{ sub }}</p>
+      }
+    </div>
+    @if (link(); as to) {
+      @if (showLink()) {
+        <a coreButton variant="ghost" size="sm" [routerLink]="[to]" [queryParams]="queryParams()">
+          {{ viewAllLabel() }}
+          <core-icon name="slim-arrow-right" aria-hidden="true" />
+        </a>
+      }
+    }
+  </core-inline>
+  <ng-content />
+</section>

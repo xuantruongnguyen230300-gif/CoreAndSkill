@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { giaTriToken } from '../../../core/theme/do-token.testing';
 import { CoreFooter } from './footer.component';
 
 /** Design/Components/Footer.md §Phiên bản hiển thị (Q59). */
@@ -64,6 +65,36 @@ describe('CoreFooter — biến thể sidebar', () => {
     const dsSpan = Array.from(goc.querySelectorAll('.footer__trai > span'));
     expect(dsSpan.map((s) => s.textContent)).toStrictEqual(['© 2026 Core', 'Phiên bản ac807bd']);
     expect(goc.querySelector('footer')?.classList.contains('footer--sidebar')).toBe(true);
+  });
+
+  // Bộ Pastel (ADR-0170, Footer.md mục *Biến thể*, hàng `sidebar`): chân dải là MỘT HỘP trên cột tối — nền trong mờ,
+  // viền quanh, bo `--core-radius-control`, cả hai dòng chữ theo `--core-footer-sidebar-text`; so với bí danh ngữ nghĩa.
+  it('hộp trên cột tối: nền, viền, bo góc, chữ theo token của cột; không làm mờ phía sau', async () => {
+    await TestBed.configureTestingModule({
+      imports: [CoreFooter],
+      providers: [provideZonelessChangeDetection()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CoreFooter);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.componentRef.setInput('variant', 'sidebar');
+    fixture.componentRef.setInput('size', 'sm');
+    fixture.componentRef.setInput('copyright', '© 2026 Core');
+    fixture.componentRef.setInput('version', 'Phiên bản ac807bd');
+    fixture.detectChanges();
+
+    const kieu = getComputedStyle(
+      (fixture.nativeElement as HTMLElement).querySelector('footer') as HTMLElement,
+    );
+    expect(kieu.backgroundColor).toBe(
+      giaTriToken('backgroundColor', '--core-color-bg-sidebar-footer'),
+    );
+    expect(kieu.borderTopColor).toBe(giaTriToken('borderTopColor', '--core-color-border-sidebar'));
+    expect(kieu.borderTopLeftRadius).toBe(
+      giaTriToken('borderTopLeftRadius', '--core-radius-control'),
+    );
+    expect(kieu.color).toBe(giaTriToken('color', '--core-color-text-on-sidebar'));
+    expect(kieu.backdropFilter).toBe('none');
+    (fixture.nativeElement as HTMLElement).remove();
   });
 });
 
@@ -157,7 +188,7 @@ describe('CoreFooter — trống và vạch', () => {
     }
   });
 
-  it('auth không vạch dù showDivider mặc định true; sidebar tự vẽ vạch hairline bằng --core-footer-border của chính nó', () => {
+  it('auth không vạch dù showDivider mặc định true; sidebar không vẽ vạch trên riêng — viền quanh hộp thay nó (Pastel, ADR-0170)', () => {
     fixture.componentRef.setInput('copyright', '© 2026 Core');
     fixture.componentRef.setInput('variant', 'auth');
     fixture.detectChanges();
@@ -165,8 +196,10 @@ describe('CoreFooter — trống và vạch', () => {
     expect(getComputedStyle(dai()).borderBlockStartWidth, 'auth').toBe('0px');
     fixture.componentRef.setInput('variant', 'sidebar');
     fixture.detectChanges();
-    expect(getComputedStyle(dai()).borderBlockStartWidth, 'sidebar').toBe('1px');
-    expect(getComputedStyle(dai()).borderBlockStartStyle, 'sidebar').toBe('solid');
+    for (const canh of ['Top', 'Right', 'Bottom', 'Left'] as const) {
+      expect(getComputedStyle(dai())[`border${canh}Width`], canh).toBe('1px');
+      expect(getComputedStyle(dai())[`border${canh}Style`], canh).toBe('solid');
+    }
   });
 
   it('nền trong suốt — lấy nền của vùng chứa', () => {

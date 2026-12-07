@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { CoreIcon } from '../../icon/public-api';
 import { CoreTooltip } from '../../tooltip/public-api';
 import { CoreButton, CoreButtonType, CoreButtonVariant } from './button';
 
@@ -33,6 +34,16 @@ class Host {
     event.preventDefault();
     this.submits++;
   }
+}
+
+@Component({
+  imports: [CoreButton, CoreIcon],
+  template: `
+    <button coreIconButton aria-label="Sửa hồ sơ" [loading]="loading()"><core-icon name="edit" /></button>
+  `,
+})
+class IconOnlyHost {
+  readonly loading = signal(false);
 }
 
 describe('CoreButton', () => {
@@ -132,6 +143,26 @@ describe('CoreButton', () => {
         true,
       );
       expect(button.querySelector('.core-button__content')?.textContent).toContain('Lưu hồ sơ');
+    });
+
+    it('nút chỉ-icon: icon là con trực tiếp, không `<span>` bọc — nhân với số hàng của lưới (ADR-0146 quyết định 2) — và vẫn ẩn lúc tải', () => {
+      const fixture = TestBed.createComponent(IconOnlyHost);
+      fixture.detectChanges();
+      const nut: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+      expect(nut.querySelector('.core-button__content')).toBeNull();
+      expect([...nut.children].map((c) => c.localName)).toEqual(['core-icon']);
+      fixture.componentInstance.loading.set(true);
+      fixture.detectChanges();
+      expect(nut.querySelector('.core-button__content')).toBeNull();
+      expect([...nut.children].map((c) => c.localName)).toEqual(['span', 'core-icon']);
+      // Còn trong luồng và trong cây truy cập, chỉ mờ đi — như `.core-button__content` của nút có chữ.
+      const icon = nut.querySelector('core-icon')!;
+      expect(getComputedStyle(icon).opacity).toBe('0');
+      expect(getComputedStyle(icon).display).not.toBe('none');
+      fixture.componentInstance.loading.set(false);
+      fixture.detectChanges();
+      expect([...nut.children].map((c) => c.localName)).toEqual(['core-icon']);
+      expect(getComputedStyle(icon).opacity).toBe('1');
     });
 
     it('blocks activation and removes the spinner when done', () => {

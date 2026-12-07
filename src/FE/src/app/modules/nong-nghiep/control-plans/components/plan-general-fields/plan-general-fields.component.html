@@ -1,0 +1,112 @@
+@let s = store();
+<div [formGroup]="s.form">
+  <core-grid gap="lg">
+    <core-form-field
+      [coreSpan]="half"
+      readonly
+      [label]="'nongNghiep.controlPlans.form.field.code' | translate"
+      [hint]="'nongNghiep.controlPlans.form.codeHint' | translate"
+    >
+      <input
+        coreInput
+        id="plan-form-code"
+        readonly
+        tabindex="-1"
+        [value]="s.editing()?.code ?? ''"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="!s.fullEdit()"
+      [hint]="s.fullEdit() ? undefined : ('nongNghiep.controlPlans.form.locked' | translate)"
+      [label]="'nongNghiep.controlPlans.form.field.name' | translate"
+      [error]="s.errors().name"
+    >
+      <input
+        coreInput
+        id="plan-form-name"
+        autocomplete="off"
+        [attr.maxlength]="s.max.name"
+        formControlName="name"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="!s.fullEdit()"
+      [label]="'nongNghiep.controlPlans.form.field.questionSet' | translate"
+      [error]="s.errors().questionSetId"
+    >
+      <core-combobox
+        id="plan-form-question-set"
+        searchMode="local"
+        formControlName="questionSetId"
+        [options]="s.questionSetOptions()"
+        [loading]="s.setsLoading()"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="!s.fullEdit()"
+      [label]="'nongNghiep.controlPlans.form.field.frequency' | translate"
+      [error]="s.errors().frequency"
+    >
+      <select coreInput id="plan-form-frequency" formControlName="frequency">
+        <option value="">{{ 'nongNghiep.chung.chon.chonGiaTri' | translate }}</option>
+        @for (f of frequencies; track f) {
+          <option [value]="f">{{ 'nongNghiep.controlPlans.frequency.' + f | translate }}</option>
+        }
+      </select>
+    </core-form-field>
+    <core-form-field
+      required
+      coreSpan="full"
+      [label]="'nongNghiep.controlPlans.form.field.assessors' | translate"
+      [error]="s.errors().assessorUserIds"
+    >
+      <core-combobox
+        id="plan-form-assessors"
+        searchMode="server"
+        multiple
+        formControlName="assessorUserIds"
+        [options]="s.staffOptions()"
+        [loading]="s.staffLoading()"
+        (query)="s.searchStaff($event)"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="!s.fullEdit()"
+      [label]="'nongNghiep.controlPlans.form.field.startDate' | translate"
+      [error]="s.errors().startDate"
+    >
+      <core-date-picker id="plan-form-start" formControlName="startDate" />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [readonly]="!s.fullEdit()"
+      [label]="'nongNghiep.controlPlans.form.field.endDate' | translate"
+      [error]="s.errors().endDate"
+    >
+      <core-date-picker id="plan-form-end" formControlName="endDate" />
+    </core-form-field>
+    <core-form-field
+      coreSpan="full"
+      counter
+      [label]="'nongNghiep.controlPlans.form.field.note' | translate"
+      [error]="s.errors().note"
+    >
+      <textarea
+        coreInput
+        id="plan-form-note"
+        rows="3"
+        [attr.maxlength]="s.max.note"
+        formControlName="note"
+      ></textarea>
+    </core-form-field>
+  </core-grid>
+</div>

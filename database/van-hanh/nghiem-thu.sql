@@ -173,23 +173,38 @@ BEGIN
   END IF;
 END $nt$;
 
--- [S11-2-cot-audit] schema-core.md muc 11 phep (2): moi bang core ke thua BaseEntity phai du 5 cot audit.
--- Danh sach la danh sach bang cua cac script da co. Bang tao o pha sau them vao day CUNG LUOT voi script tao no - them som
+-- Bon phep S11-2, S11-3, S11-5, S11-6 duoi day chay tren schema core VA MOI schema thuoc role chu (ADR-0167 quyet dinh 8, H1) - cung
+-- cach cap-quyen.sql chon schema ung dung: schema co nspowner la role chu. Module moi khong phai sua tep nay (tru ngoai le co ten o S11-3).
+
+-- [S11-2-cot-audit] schema-core.md muc 11 phep (2): moi bang ke thua BaseEntity phai du 5 cot audit.
+-- Schema core: danh sach la danh sach bang cua cac script da co. Bang tao o pha sau them vao day CUNG LUOT voi script tao no - them som
 -- thi phep nay do oan. core.outbox_message KHONG co o day: no khong mang khoi audit (schema-core.md muc 8).
+-- Moi schema khac cua role chu (schema module): MOI bang deu phai du 5 cot, tru bang lich su migration EF (__ef_migrations_history).
 DO $nt$
 DECLARE
+  vai_chu constant text := current_setting('coreandskill.vai_chu');
   lech text;
 BEGIN
-  SELECT string_agg(format('core.%s thieu cot %s', t.tbl, array_to_string(thieu.cot, ', ')), '; ' ORDER BY t.tbl)
+  SELECT string_agg(format('%s.%s thieu cot %s', t.sch, t.tbl, array_to_string(thieu.cot, ', ')), '; ' ORDER BY t.sch, t.tbl)
   INTO lech
-  FROM (VALUES ('permission'), ('permission_resource'), ('role_permission'),
-               ('menu_item'),
-               ('file'), ('job'), ('notification'), ('notification_recipient'),
-               ('user_list_view')) AS t(tbl)
+  FROM (
+    SELECT 'core'::text AS sch, v.tbl
+    FROM (VALUES ('permission'), ('permission_resource'), ('role_permission'),
+                 ('menu_item'),
+                 ('file'), ('job'), ('notification'), ('notification_recipient'),
+                 ('user_list_view')) AS v(tbl)
+    UNION ALL
+    SELECT n.nspname::text, c.relname::text
+    FROM pg_catalog.pg_namespace n
+    JOIN pg_catalog.pg_class c ON c.relnamespace = n.oid AND c.relkind IN ('r', 'p')
+    WHERE pg_catalog.pg_get_userbyid(n.nspowner) = vai_chu
+      AND n.nspname <> 'core'
+      AND c.relname <> '__ef_migrations_history'
+  ) AS t(sch, tbl)
   CROSS JOIN LATERAL (
     SELECT ARRAY(SELECT c FROM unnest(ARRAY['created_at', 'created_by', 'updated_at', 'updated_by', 'is_deleted']) c
                  WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns
-                                   WHERE table_schema = 'core'
+                                   WHERE table_schema = t.sch
                                      AND table_name   = t.tbl
                                      AND column_name  = c)) AS cot
   ) thieu
@@ -204,18 +219,32 @@ END $nt$;
 -- Va hai index cua core.app_user tu khi bang co is_deleted (ADR-0154 quyet dinh 3): UserNameIndex DU DONG co chu dich - ten dang
 -- nhap cua tai khoan da xoa khong dung lai duoc; EmailIndex khong doi - xoa dat email ve NULL nen dong da xoa khong giu email.
 -- Loc theo THUOC TINH (unique + bang co cot is_deleted), KHONG theo ten. Khoa chinh bi loai bang pg_index.indisprimary.
--- Nhanh chot tap dau vao: bo loc khop 0 index thi phep nay dang khong kiem gi - do, khong phai xanh.
+-- Ngoai le cua schema core: ba index khai theo bo ba (schema, bang, index) o ben duoi - mot index cung ten o schema khac van phai loc.
+-- Ngoai le cua schema KHAC (schema module): do MODULE tu gan DAU, khong khai o day. Dau la COMMENT cua chinh index, bat dau bang
+-- `nghiem-thu:unique-khong-loc-is-deleted` roi ly do (COMMENT ON INDEX <schema>.<index> IS 'nghiem-thu:unique-khong-loc-is-deleted - <ly do>').
+-- Dau CHI co hieu luc ngoai schema core: dat tren index cua core thi bi bo qua, de module khong tu mien cho core. Module them index khong
+-- loc is_deleted co chu dich thi them dau CUNG script voi index do; thieu dau thi phep nay do.
+-- Nhanh chot tap dau vao: bo loc khop 0 index thi phep nay dang khong kiem gi - do, khong phai xanh; rieng schema core cung phai co ung vien
+-- (schema bat buoc, mat ung vien o core la mat phep kiem chinh no).
 DO $nt$
 DECLARE
-  so_ung_vien integer;
-  lech        text;
+  vai_chu constant text := current_setting('coreandskill.vai_chu');
+  so_ung_vien      integer;
+  so_ung_vien_core integer;
+  lech             text;
 BEGIN
   WITH ung_vien AS (
-    SELECT i.indexname,
+    SELECT i.schemaname, i.indexname,
            (i.indexdef LIKE '%is_deleted%'
-            OR (i.tablename, i.indexname) IN (('app_user', 'UserNameIndex'), ('app_user', 'EmailIndex'))) AS co_loc
+            OR (i.schemaname, i.tablename, i.indexname) IN (('core', 'app_user', 'UserNameIndex'),
+                                                            ('core', 'app_user', 'EmailIndex'),
+                                                            ('core', 'permission_resource', 'uq_permission_resource_key'))
+            OR (i.schemaname <> 'core'
+                AND starts_with(coalesce(pg_catalog.obj_description(format('%I.%I', i.schemaname, i.indexname)::regclass, 'pg_class'), ''),
+                                'nghiem-thu:unique-khong-loc-is-deleted'))) AS co_loc
     FROM pg_indexes i
-    WHERE i.schemaname = 'core'
+    WHERE (i.schemaname = 'core'
+           OR i.schemaname IN (SELECT n.nspname FROM pg_catalog.pg_namespace n WHERE pg_catalog.pg_get_userbyid(n.nspowner) = vai_chu))
       AND i.indexdef LIKE '%UNIQUE%'
       AND NOT EXISTS (
             SELECT 1 FROM pg_index x
@@ -227,12 +256,13 @@ BEGIN
               AND c.table_name   = i.tablename
               AND c.column_name  = 'is_deleted')
   )
-  SELECT count(*), string_agg(indexname, ', ' ORDER BY indexname) FILTER (WHERE NOT co_loc AND indexname <> 'uq_permission_resource_key')
-  INTO so_ung_vien, lech
+  SELECT count(*), count(*) FILTER (WHERE schemaname = 'core'),
+         string_agg(format('%I.%I', schemaname, indexname), ', ' ORDER BY schemaname, indexname) FILTER (WHERE NOT co_loc)
+  INTO so_ung_vien, so_ung_vien_core, lech
   FROM ung_vien;
 
-  IF so_ung_vien = 0 THEN
-    RAISE EXCEPTION 'NGHIEM THU LECH [S11-3-unique-loc-is-deleted] KHONG CO UNIQUE INDEX NAO TREN BANG CO is_deleted - phep kiem dang khong kiem gi';
+  IF so_ung_vien = 0 OR so_ung_vien_core = 0 THEN
+    RAISE EXCEPTION 'NGHIEM THU LECH [S11-3-unique-loc-is-deleted] KHONG CO UNIQUE INDEX NAO TREN BANG CO is_deleted (tong %, o schema core %) - phep kiem dang khong kiem gi', so_ung_vien, so_ung_vien_core;
   END IF;
   IF lech IS NOT NULL THEN
     RAISE EXCEPTION 'NGHIEM THU LECH [S11-3-unique-loc-is-deleted] unique index khong loc theo is_deleted: %', lech;
@@ -259,55 +289,64 @@ BEGIN
 END $nt$;
 
 -- [S11-5-tenant-id] schema-core.md muc 11 phep (5): moi bang core phai co tenant_id, TRU danh sach mien tru o schema-core.md muc 1.3.
--- Danh sach mien tru la ban sao cua bang o muc 1.3 - them mot bang vao mot cho thi phai them vao cho kia cung luot.
+-- Danh sach mien tru la ban sao cua bang o muc 1.3 - them mot bang vao mot cho thi phai them vao cho kia cung luot. Danh sach nay CHI ap
+-- cho schema core. Moi schema khac cua role chu (schema module): moi bang deu phai co tenant_id, tru bang lich su migration EF.
 DO $nt$
 DECLARE
+  vai_chu constant text := current_setting('coreandskill.vai_chu');
   lech text;
 BEGIN
-  SELECT string_agg(format('core.%I', t.table_name), ', ' ORDER BY t.table_name)
+  SELECT string_agg(format('%I.%I', t.table_schema, t.table_name), ', ' ORDER BY t.table_schema, t.table_name)
   INTO lech
   FROM information_schema.tables t
-  WHERE t.table_schema = 'core'
+  JOIN pg_catalog.pg_namespace n ON n.nspname = t.table_schema
+  WHERE (t.table_schema = 'core' OR pg_catalog.pg_get_userbyid(n.nspowner) = vai_chu)
     AND t.table_type   = 'BASE TABLE'
-    AND t.table_name NOT IN ('tenant', 'permission', 'permission_resource',
-                             'schema_script_history', '__ef_migrations_history',
-                             'data_protection_key')
+    AND t.table_name  <> '__ef_migrations_history'
+    AND NOT (t.table_schema = 'core'
+             AND t.table_name IN ('tenant', 'permission', 'permission_resource',
+                                  'schema_script_history', 'data_protection_key'))
     AND NOT EXISTS (SELECT 1 FROM information_schema.columns c
-                    WHERE c.table_schema = 'core'
+                    WHERE c.table_schema = t.table_schema
                       AND c.table_name   = t.table_name
                       AND c.column_name  = 'tenant_id');
   IF lech IS NOT NULL THEN
-    RAISE EXCEPTION 'NGHIEM THU LECH [S11-5-tenant-id] bang core khong co tenant_id (chua cach ly tenant): %', lech;
+    RAISE EXCEPTION 'NGHIEM THU LECH [S11-5-tenant-id] bang khong co tenant_id (chua cach ly tenant): %', lech;
   END IF;
 END $nt$;
 
 -- [S11-6-unique-gom-tenant-id] schema-core.md muc 11 phep (6) - luat M3: moi index DUY NHAT tren bang co tenant_id phai GOM tenant_id.
 -- Khoa chinh bi loai bang pg_index.indisprimary - cung ly do phep (3). Nhanh chot tap dau vao: cung ly do phep (3).
+-- Chay tren schema core va moi schema thuoc role chu (cung cach phep (2)); schema core van phai co ung vien rieng.
 DO $nt$
 DECLARE
-  so_ung_vien integer;
-  lech        text;
+  vai_chu constant text := current_setting('coreandskill.vai_chu');
+  so_ung_vien      integer;
+  so_ung_vien_core integer;
+  lech             text;
 BEGIN
   WITH ung_vien AS (
-    SELECT i.indexname, (i.indexdef LIKE '%tenant_id%') AS co_tenant
+    SELECT i.schemaname, i.indexname, (i.indexdef LIKE '%tenant_id%') AS co_tenant
     FROM   pg_indexes i
-    WHERE  i.schemaname = 'core'
+    WHERE  (i.schemaname = 'core'
+            OR i.schemaname IN (SELECT n.nspname FROM pg_catalog.pg_namespace n WHERE pg_catalog.pg_get_userbyid(n.nspowner) = vai_chu))
       AND  i.indexdef LIKE '%UNIQUE%'
       AND  NOT EXISTS (
              SELECT 1 FROM pg_index x
              WHERE x.indexrelid = format('%I.%I', i.schemaname, i.indexname)::regclass
                AND x.indisprimary)
       AND  EXISTS (SELECT 1 FROM information_schema.columns c
-                   WHERE c.table_schema = 'core'
+                   WHERE c.table_schema = i.schemaname
                      AND c.table_name   = i.tablename
                      AND c.column_name  = 'tenant_id')
   )
-  SELECT count(*), string_agg(indexname, ', ' ORDER BY indexname) FILTER (WHERE NOT co_tenant)
-  INTO so_ung_vien, lech
+  SELECT count(*), count(*) FILTER (WHERE schemaname = 'core'),
+         string_agg(format('%I.%I', schemaname, indexname), ', ' ORDER BY schemaname, indexname) FILTER (WHERE NOT co_tenant)
+  INTO so_ung_vien, so_ung_vien_core, lech
   FROM ung_vien;
 
-  IF so_ung_vien = 0 THEN
-    RAISE EXCEPTION 'NGHIEM THU LECH [S11-6-unique-gom-tenant-id] KHONG CO UNIQUE INDEX NAO TREN BANG CO tenant_id - phep kiem dang khong kiem gi';
+  IF so_ung_vien = 0 OR so_ung_vien_core = 0 THEN
+    RAISE EXCEPTION 'NGHIEM THU LECH [S11-6-unique-gom-tenant-id] KHONG CO UNIQUE INDEX NAO TREN BANG CO tenant_id (tong %, o schema core %) - phep kiem dang khong kiem gi', so_ung_vien, so_ung_vien_core;
   END IF;
   IF lech IS NOT NULL THEN
     RAISE EXCEPTION 'NGHIEM THU LECH [S11-6-unique-gom-tenant-id] unique index khong gom tenant_id: %', lech;

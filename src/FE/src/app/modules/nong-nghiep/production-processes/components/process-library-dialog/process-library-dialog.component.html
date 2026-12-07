@@ -1,0 +1,144 @@
+@let s = store();
+<core-dialog
+  [open]="s.open()"
+  size="lg"
+  [title]="'nongNghiep.productionProcesses.library.title' | translate"
+  [loading]="s.copying()"
+  [loadingBlocksClose]="s.copying()"
+  (closed)="s.close()"
+>
+  <div coreLiveRegion="assertive">
+    @if (s.copyError(); as message) {
+      <core-alert tone="danger">
+        {{ message }}
+        @if (s.speciesIssue() && speciesLink(); as link) {
+          <a coreAlertActions coreButton variant="secondary" size="sm" [routerLink]="link">{{
+            'nongNghiep.productionProcesses.library.openSpecies' | translate
+          }}</a>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (s.loadFailed()) {
+    <core-alert tone="danger">
+      {{ 'nongNghiep.productionProcesses.library.loadFailed' | translate }}
+      <button
+        coreAlertActions
+        coreButton
+        variant="secondary"
+        size="sm"
+        type="button"
+        (click)="s.reload()"
+      >
+        {{ 'chung.thuLai' | translate }}
+      </button>
+    </core-alert>
+  } @else if (!s.loading() && s.items().length === 0) {
+    <core-empty-state
+      variant="first-use"
+      size="sm"
+      [title]="'nongNghiep.productionProcesses.library.empty' | translate"
+    />
+  } @else {
+    <core-value-help
+      searchMode="local"
+      [items]="s.items()"
+      [loading]="s.loading()"
+      [columns]="columns()"
+      [itemKey]="itemKey"
+      [itemLabel]="itemLabel"
+      [caption]="'nongNghiep.productionProcesses.library.title' | translate"
+      [texts]="valueHelpTexts()"
+      [value]="s.selectedKey()"
+      (valueChange)="s.select($event)"
+    />
+
+    <!-- Xem trước cấu trúc: xếp DƯỚI danh sách ở mọi bề rộng; cây chỉ đọc cuộn trong khối của nó. -->
+    <section class="process-library__preview">
+      <h3 class="process-library__heading">
+        {{ 'nongNghiep.productionProcesses.library.preview' | translate }}
+      </h3>
+      @if (s.selectedKey() === null) {
+        <p class="process-library__hint">
+          {{ 'nongNghiep.productionProcesses.library.pick' | translate }}
+        </p>
+      } @else if (s.previewLoading()) {
+        <core-skeleton shape="rect" class="process-library__skeleton" />
+      } @else if (s.previewFailed()) {
+        <core-alert tone="danger">
+          {{ 'nongNghiep.productionProcesses.library.previewFailed' | translate }}
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="s.retryPreview()"
+          >
+            {{ 'chung.thuLai' | translate }}
+          </button>
+        </core-alert>
+      } @else {
+        @if (s.preview(); as p) {
+          <dl coreDescriptions [columns]="2">
+            <div
+              coreDescription
+              [label]="'nongNghiep.productionProcesses.form.field.cropSpecies' | translate"
+            >
+              {{ p.cropSpeciesName }}
+            </div>
+            <div
+              coreDescription
+              [label]="'nongNghiep.productionProcesses.form.field.standard' | translate"
+            >
+              {{ standardText(p.standard) }}
+            </div>
+            <div
+              coreDescription
+              [full]="true"
+              [multiline]="true"
+              [label]="'nongNghiep.productionProcesses.form.field.description' | translate"
+            >
+              {{ p.description || '—' }}
+            </div>
+          </dl>
+          @if (p.tree; as tree) {
+            <div class="process-library__tree">
+              <app-process-structure
+                readonly
+                idPrefix="process-library"
+                [showLevels]="false"
+                [viewTasks]="false"
+                [tree]="tree"
+                [collapsed]="s.collapsed()"
+                (toggleNode)="s.toggle($event)"
+                (expandAll)="s.expandAll()"
+                (collapseAll)="s.collapseAll()"
+              />
+            </div>
+          }
+        }
+      }
+    </section>
+  }
+
+  <span class="core-visually-hidden" role="status" aria-live="polite">{{ s.announcement() }}</span>
+
+  <button coreButton coreDialogFooter type="button" [disabled]="s.copying()" (click)="s.close()">
+    {{ 'chung.dong' | translate }}
+  </button>
+  @if (canCopy()) {
+    <button
+      coreButton
+      coreDialogFooter
+      variant="primary"
+      type="button"
+      [loading]="s.copying()"
+      [disabled]="!s.canCopy()"
+      (click)="s.copy()"
+    >
+      <core-icon name="duplicate" />{{ 'nongNghiep.productionProcesses.library.copy' | translate }}
+    </button>
+  }
+</core-dialog>

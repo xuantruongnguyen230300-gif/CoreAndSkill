@@ -1,0 +1,155 @@
+@let s = store();
+<core-grid gap="lg" [formGroup]="s.form">
+  @if (part() === 'general') {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.group' | translate"
+      [error]="s.errors().productionGroupId"
+    >
+      <core-combobox
+        [id]="ids.productionGroupId"
+        searchMode="local"
+        formControlName="productionGroupId"
+        [options]="s.groupOptions()"
+        [loading]="s.options.groupsLoading()"
+      />
+    </core-form-field>
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.name' | translate"
+      [error]="s.errors().name"
+    >
+      <input
+        coreInput
+        id="season-form-name"
+        autocomplete="off"
+        [attr.maxlength]="max.name"
+        formControlName="name"
+      />
+    </core-form-field>
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.field' | translate"
+    >
+      <input
+        coreInput
+        readonly
+        tabindex="-1"
+        id="season-form-field"
+        [value]="'nongNghiep.chung.linhVuc.crop' | translate"
+      />
+    </core-form-field>
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.cropSpecies' | translate"
+    >
+      <input coreInput readonly tabindex="-1" id="season-form-species" [value]="s.speciesName()" />
+    </core-form-field>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.variety' | translate"
+      [hint]="s.groupChosen() ? undefined : chooseGroupFirst()"
+      [error]="s.errors().cropVarietyId"
+    >
+      <core-combobox
+        [id]="ids.cropVarietyId"
+        searchMode="local"
+        clearable
+        formControlName="cropVarietyId"
+        [options]="s.varietyOptions()"
+        [loading]="s.options.speciesLoading()"
+      />
+    </core-form-field>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.region' | translate"
+      [error]="s.errors().provinceCode"
+    >
+      <core-combobox
+        [id]="ids.provinceCode"
+        searchMode="local"
+        clearable
+        formControlName="provinceCode"
+        [options]="s.provinceOptions()"
+      />
+    </core-form-field>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.seasonType' | translate"
+      [error]="s.errors().seasonType"
+    >
+      <select coreInput id="season-form-type" formControlName="seasonType">
+        <option value=""></option>
+        <option value="main">{{ 'nongNghiep.seasons.seasonType.main' | translate }}</option>
+        <option value="offSeason">
+          {{ 'nongNghiep.seasons.seasonType.offSeason' | translate }}
+        </option>
+      </select>
+    </core-form-field>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.mainProduct' | translate"
+      [hint]="s.groupChosen() ? undefined : chooseGroupFirst()"
+      [error]="s.errors().mainProductId"
+    >
+      <core-combobox
+        [id]="ids.mainProductId"
+        searchMode="local"
+        clearable
+        formControlName="mainProductId"
+        [options]="s.productOptions()"
+      />
+    </core-form-field>
+  } @else {
+    <core-form-field
+      required
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.process' | translate"
+      [hint]="
+        s.groupChosen() ? ('nongNghiep.seasons.form.hint.process' | translate) : chooseGroupFirst()
+      "
+      [error]="s.errors().processId"
+    >
+      <core-combobox
+        [id]="ids.processId"
+        searchMode="local"
+        formControlName="processId"
+        [options]="s.processOptions()"
+        [loading]="s.options.speciesLoading()"
+      />
+    </core-form-field>
+    <core-form-field
+      readonly
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.standard' | translate"
+    >
+      <input
+        coreInput
+        readonly
+        tabindex="-1"
+        id="season-form-standard"
+        [value]="
+          s.standard() ? ('nongNghiep.productionGroups.standard.' + s.standard() | translate) : ''
+        "
+      />
+    </core-form-field>
+    <core-form-field
+      [coreSpan]="half"
+      [label]="'nongNghiep.seasons.form.field.regulation' | translate"
+      [hint]="'nongNghiep.seasons.form.hint.regulation' | translate"
+      [error]="s.errors().diseaseRegulationId"
+    >
+      <core-combobox
+        [id]="ids.diseaseRegulationId"
+        searchMode="local"
+        clearable
+        formControlName="diseaseRegulationId"
+        [options]="s.regulationOptions()"
+      />
+    </core-form-field>
+  }
+</core-grid>

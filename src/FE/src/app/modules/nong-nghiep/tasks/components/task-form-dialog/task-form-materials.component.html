@@ -1,0 +1,53 @@
+@let s = store();
+<app-repeat-rows
+  [array]="s.materials.rows"
+  [legend]="'nongNghiep.tasks.form.tabs.materials' | translate"
+  [rowName]="'nongNghiep.tasks.form.material.item' | translate"
+  [addLabel]="'nongNghiep.tasks.form.material.add' | translate"
+  (addRequested)="s.materials.add()"
+  (removeRequested)="s.materials.remove($event)"
+>
+  <ng-template let-row let-i="index">
+    <core-grid gap="md">
+      <core-form-field
+        coreSpan="full"
+        [label]="'nongNghiep.tasks.form.material.item' | translate"
+        [error]="s.materials.errors(i).material"
+      >
+        <core-combobox
+          searchMode="local"
+          [formControl]="$any(row).controls.material"
+          [options]="s.materials.optionsFor(i)"
+          [loading]="s.materials.loading()"
+        />
+      </core-form-field>
+      <core-form-field
+        [coreSpan]="half()"
+        [label]="'nongNghiep.tasks.form.material.norm' | translate: { unit: unit() }"
+        [error]="s.materials.errors(i).norm"
+      >
+        <input
+          coreInput
+          numeric
+          inputmode="decimal"
+          autocomplete="off"
+          [formControl]="$any(row).controls.norm"
+        />
+      </core-form-field>
+      <core-form-field
+        readonly
+        [coreSpan]="{ base: 'full', sm: 3 }"
+        [label]="'nongNghiep.tasks.form.material.unit' | translate"
+      >
+        <input coreInput readonly tabindex="-1" [value]="s.materials.unitOf(i)" />
+      </core-form-field>
+      <core-form-field
+        readonly
+        [coreSpan]="{ base: 'full', sm: 3 }"
+        [label]="'nongNghiep.tasks.form.material.baseUnit' | translate"
+      >
+        <input coreInput readonly tabindex="-1" [value]="unit() || '—'" />
+      </core-form-field>
+    </core-grid>
+  </ng-template>
+</app-repeat-rows>

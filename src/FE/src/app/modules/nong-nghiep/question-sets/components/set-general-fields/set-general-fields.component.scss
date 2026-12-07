@@ -1,0 +1,12 @@
+// Hàng "Mã + Đặt mã tự động": ô co giãn, nút căn đáy với ô (spec màn 75). Chỉ token ngữ nghĩa (luật F71).
+.set-general__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--core-space-gap-md);
+}
+
+.set-general__code-field {
+  flex: 1 1 var(--core-layout-item-min-sm);
+  min-inline-size: 0;
+}

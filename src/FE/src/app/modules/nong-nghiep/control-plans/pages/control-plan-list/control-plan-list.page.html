@@ -1,0 +1,147 @@
+<core-page-header
+  [title]="'nongNghiep.controlPlans.title' | translate"
+  [description]="'nongNghiep.controlPlans.description' | translate"
+/>
+
+<core-data-grid
+  [label]="'nongNghiep.controlPlans.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="filter.removableChips().length > 0 ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-s>
+    <a [routerLink]="[route, s.id]" queryParamsHandling="preserve">{{ s.name }}</a>
+    <span class="core-text-subtle"> {{ s.code }}</span>
+  </ng-template>
+  <ng-template coreDataGridCell="frequency" [coreDataGridCellOf]="list.rows()" let-s>{{
+    'nongNghiep.controlPlans.frequency.' + s.frequency | translate
+  }}</ng-template>
+  <ng-template coreDataGridCell="startDate" [coreDataGridCellOf]="list.rows()" let-s>{{
+    date(s.startDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="endDate" [coreDataGridCellOf]="list.rows()" let-s>{{
+    date(s.endDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="households" [coreDataGridCellOf]="list.rows()" let-s>{{
+    s.householdCount | coreNumber
+  }}</ng-template>
+  <ng-template coreDataGridCell="assessors" [coreDataGridCellOf]="list.rows()" let-s>
+    <span [coreTooltip]="assessorFull(s)">{{ assessorText(s) }}</span>
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-s>
+    <core-tag [tone]="tags[s.status].tone">{{ tags[s.status].labelKey | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (C1): `edit` và `overflow` — mục không áp dụng cho trạng thái của dòng hay thiếu khoá thì không vẽ. -->
+<ng-template #tplRowActions let-s>
+  @if (canEditRow(s)) {
+    <a
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [routerLink]="[route, s.id, 'edit']"
+      queryParamsHandling="preserve"
+      [attr.aria-label]="'nongNghiep.controlPlans.row.editLabel' | translate: { name: s.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+    >
+      <core-icon name="edit" />
+    </a>
+  }
+  <app-row-menu
+    [items]="menuItems(s)"
+    [ariaLabel]="'nongNghiep.controlPlans.row.moreLabel' | translate: { name: s.name }"
+    [tooltip]="'nongNghiep.controlPlans.row.more' | translate"
+    (selected)="onMenu($event, s)"
+  />
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.controlPlans.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  <core-filter-chips
+    [chips]="filter.removableChips()"
+    (remove)="filter.removeChip($event)"
+    (clearAll)="filter.clearAll()"
+  />
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.controlPlans.empty.title' | translate"
+      [description]="'nongNghiep.controlPlans.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <button coreEmptyActions coreButton variant="primary" type="button" (click)="openAdd()">
+          {{ 'nongNghiep.controlPlans.create' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.controlPlans.noResults.title' | translate"
+      [description]="'nongNghiep.controlPlans.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.controlPlans.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.controlPlans.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<app-confirm-action-dialog [store]="confirm" />

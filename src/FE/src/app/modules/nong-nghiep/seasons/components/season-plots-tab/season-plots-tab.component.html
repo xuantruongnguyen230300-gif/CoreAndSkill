@@ -1,0 +1,52 @@
+<core-data-grid
+  [label]="'nongNghiep.seasons.form.plots.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [emptyTemplate]="tplEmpty"
+  (toolbarAction)="onToolbar($event)"
+>
+  <ng-template coreDataGridCell="household" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.householdName
+  }}</ng-template>
+  <ng-template coreDataGridCell="plot" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.plotName
+  }}</ng-template>
+  <ng-template coreDataGridCell="address" [coreDataGridCellOf]="list.rows()" let-p>{{
+    address(p) | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="area" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.areaHa | coreNumber: { maximumFractionDigits: 4 }
+  }}</ng-template>
+</core-data-grid>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="emptyTitleKey() | translate"
+      [description]="
+        canPick() ? ('nongNghiep.seasons.detail.plots.emptyDescription' | translate) : null
+      "
+    >
+      @if (canPick()) {
+        <button coreEmptyActions coreButton variant="secondary" type="button" (click)="pick.emit()">
+          {{ 'nongNghiep.seasons.form.plots.choose' | translate }}
+        </button>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.seasons.detail.plots.noResults' | translate"
+    />
+  }
+</ng-template>

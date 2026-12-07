@@ -19,6 +19,14 @@ public sealed class OperationsScriptsDatabaseTests(OperationsDatabaseFixture db,
 {
     private const string PermissionDenied = "42501";
 
+    // Schema "module" giả của chủ, với MỘT bảng đúng mọi quy tắc của S11-2/3/5/6: tenant_id, đủ năm cột audit, khoá chính (bị loại khỏi S11-3/6).
+    // Mở đầu bằng SET ROLE để MỌI đối tượng (kể cả bảng/index phá thêm phía sau trong cùng chuỗi -c) thuộc chủ như script module thật:
+    // information_schema chỉ hiện cột của bảng mà tài khoản chạy nghiệm thu có quyền, bảng thuộc `postgres` làm S11-2 báo thiếu đủ năm cột.
+    private const string ModuleSchemaWithCompliantTable =
+        "SET ROLE coreandskill_owner; CREATE SCHEMA canary_mod; " +
+        "CREATE TABLE canary_mod.thing (id uuid PRIMARY KEY, tenant_id uuid NOT NULL, name text, created_at timestamptz, " +
+        "created_by text, updated_at timestamptz, updated_by text, is_deleted boolean NOT NULL DEFAULT false); ";
+
     private static readonly string GrantScript = OperationsDatabaseFixture.DatabasePath("van-hanh", "cap-quyen.sql");
     private static readonly string VerifyScript = OperationsDatabaseFixture.DatabasePath("van-hanh", "nghiem-thu.sql");
 
@@ -161,10 +169,14 @@ public sealed class OperationsScriptsDatabaseTests(OperationsDatabaseFixture db,
     {
         var database = await db.CreateDatabaseAsync();
 
-        // Một schema "module" giả, do chủ tạo — tên chỉ có ở ca này, không có ở tệp .sql nào.
+        // Một schema "module" giả, do chủ tạo — tên chỉ có ở ca này, không có ở tệp .sql nào. Bảng của nó mang đủ tenant_id và năm cột
+        // audit: tệp nghiệm thu soát S11-2 và S11-5 trên MỌI schema thuộc chủ (H1), nên ca "tệp xanh" bên dưới cần một bảng đúng chuẩn.
         await db.RunSqlOrThrowAsync(database, """
             CREATE SCHEMA fake_module;
-            CREATE TABLE fake_module.thing (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, label text NOT NULL);
+            CREATE TABLE fake_module.thing (
+                id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, label text NOT NULL,
+                tenant_id uuid, created_at timestamptz, created_by text, updated_at timestamptz, updated_by text,
+                is_deleted boolean NOT NULL DEFAULT false);
             CREATE TABLE fake_module.__ef_migrations_history (migration_id varchar(150) PRIMARY KEY, product_version varchar(32) NOT NULL);
             """, asOwner: true);
         (await db.RunFileAsync(database, GrantScript, asOwner: true)).ExitCode.ShouldBe(0);
@@ -231,6 +243,26 @@ public sealed class OperationsScriptsDatabaseTests(OperationsDatabaseFixture db,
     // Ngoại lệ của core.app_user (ADR-0154 quyết định 3) chỉ là ĐÚNG hai index đã khai — UserNameIndex, EmailIndex xanh ở bước "database
     // sạch" phía dưới; một unique index thứ ba trên cùng bảng, không lọc is_deleted, vẫn đỏ.
     [InlineData("CREATE UNIQUE INDEX canary_app_user_phone ON core.app_user (tenant_id, phone_number)", "[S11-3-unique-loc-is-deleted]", "canary_app_user_phone")]
+    // H1 (ADR-0167 quyết định 8): bốn phép S11-2, S11-3, S11-5, S11-6 chạy trên MỌI schema thuộc chủ, không riêng `core`. Bốn canary dưới đây
+    // dựng một schema "module" giả do chủ sở hữu, phá đúng một quy tắc mỗi lần; bảng nền ModuleSchemaWithCompliantTable đúng cả bốn.
+    [InlineData(ModuleSchemaWithCompliantTable + "CREATE UNIQUE INDEX canary_mod_name ON canary_mod.thing (tenant_id, name)",
+        "[S11-3-unique-loc-is-deleted]", "canary_mod.canary_mod_name")]
+    // Dấu "unique không lọc is_deleted có chủ đích" (COMMENT bắt đầu bằng `nghiem-thu:unique-khong-loc-is-deleted`) chỉ có hiệu lực NGOÀI
+    // schema core: trên index của core nó bị bỏ qua, nên module không tự miễn cho core được. Dấu viết sai tiền tố cũng không miễn được.
+    [InlineData("CREATE UNIQUE INDEX canary_core_marked ON core.file (storage_key); " +
+        "COMMENT ON INDEX core.canary_core_marked IS 'nghiem-thu:unique-khong-loc-is-deleted - core khong tu mien duoc'",
+        "[S11-3-unique-loc-is-deleted]", "core.canary_core_marked")]
+    [InlineData(ModuleSchemaWithCompliantTable + "CREATE UNIQUE INDEX canary_mod_wrong_marker ON canary_mod.thing (tenant_id, name); " +
+        "COMMENT ON INDEX canary_mod.canary_mod_wrong_marker IS 'khong phai dau nghiem-thu:unique-khong-loc-is-deleted'",
+        "[S11-3-unique-loc-is-deleted]", "canary_mod.canary_mod_wrong_marker")]
+    [InlineData(ModuleSchemaWithCompliantTable + "CREATE UNIQUE INDEX canary_mod_uniq_no_tenant ON canary_mod.thing (name) WHERE is_deleted = false",
+        "[S11-6-unique-gom-tenant-id]", "canary_mod.canary_mod_uniq_no_tenant")]
+    [InlineData(ModuleSchemaWithCompliantTable
+        + "CREATE TABLE canary_mod.no_tenant (id uuid PRIMARY KEY, created_at timestamptz, created_by text, updated_at timestamptz, updated_by text, is_deleted boolean NOT NULL DEFAULT false)",
+        "[S11-5-tenant-id]", "canary_mod.no_tenant")]
+    [InlineData(ModuleSchemaWithCompliantTable
+        + "CREATE TABLE canary_mod.no_audit (id uuid PRIMARY KEY, tenant_id uuid NOT NULL, created_at timestamptz, created_by text, updated_at timestamptz, updated_by text)",
+        "[S11-2-cot-audit]", "canary_mod.no_audit thieu cot is_deleted")]
     [InlineData("CREATE TABLE core.canary_no_tenant (id integer); ALTER TABLE core.canary_no_tenant OWNER TO coreandskill_owner", "[S11-5-tenant-id]", "core.canary_no_tenant")]
     // S11-4 (luật E5): foreign key vượt ranh giới schema, cả hai chiều — core trỏ ra ngoài, và schema khác trỏ vào core.
     [InlineData(
@@ -285,6 +317,74 @@ public sealed class OperationsScriptsDatabaseTests(OperationsDatabaseFixture db,
         await db.RunSqlOrThrowAsync(database,
             "CREATE SCHEMA canary_ext; CREATE TABLE canary_ext.parent (id integer PRIMARY KEY); " +
             "CREATE TABLE canary_ext.child (id integer PRIMARY KEY, parent_id integer REFERENCES canary_ext.parent (id))");
+        var result = await db.RunFileAsync(database, VerifyScript, asOwner: true);
+
+        result.ExitCode.ShouldBe(0, result.Output);
+    }
+
+    // Đối chứng của bốn canary H1: một schema thuộc chủ làm ĐÚNG quy tắc — bảng đủ tenant_id và audit, unique index lọc is_deleted và có
+    // tenant_id, kèm bảng lịch sử migration EF (được miễn S11-2/S11-5) — thì tệp vẫn xanh. Thiếu ca này thì bốn canary chỉ chứng minh
+    // "thêm schema của chủ nào cũng đỏ".
+    [Fact]
+    public async Task VerifyScript_WithAnOwnerSchemaThatFollowsTheRules_StaysGreen()
+    {
+        var database = await db.CreateDatabaseAsync();
+        await db.RunSqlOrThrowAsync(database,
+            ModuleSchemaWithCompliantTable +
+            "CREATE UNIQUE INDEX ok_mod_name ON canary_mod.thing (tenant_id, name) WHERE is_deleted = false; " +
+            "CREATE TABLE canary_mod.__ef_migrations_history (migration_id varchar(150) PRIMARY KEY, product_version varchar(32) NOT NULL)", asOwner: true);
+        (await db.RunFileAsync(database, GrantScript, asOwner: true)).ExitCode.ShouldBe(0);
+
+        var result = await db.RunFileAsync(database, VerifyScript, asOwner: true);
+
+        result.ExitCode.ShouldBe(0, result.Output);
+    }
+
+    // Đối chứng của canary `canary_mod_name` (index ngoài core, không lọc is_deleted, KHÔNG dấu → đỏ): cùng index NHƯNG module tự gắn dấu
+    // lên chính nó thì phép S11-3 xanh. Không ghi cứng tên module nào trong tệp nghiệm thu — dấu do module mang.
+    [Fact]
+    public async Task VerifyScript_ANonCoreUniqueIndexWithoutIsDeletedFilter_StaysGreenOnlyWhenItCarriesTheMarker()
+    {
+        var database = await db.CreateDatabaseAsync();
+        await db.RunSqlOrThrowAsync(database,
+            ModuleSchemaWithCompliantTable + "CREATE UNIQUE INDEX canary_mod_marked ON canary_mod.thing (tenant_id, name)", asOwner: true);
+        (await db.RunFileAsync(database, GrantScript, asOwner: true)).ExitCode.ShouldBe(0);
+
+        var unmarked = await db.RunFileAsync(database, VerifyScript, asOwner: true);
+        unmarked.ExitCode.ShouldNotBe(0, unmarked.Output);
+        unmarked.Output.ShouldContain("[S11-3-unique-loc-is-deleted]");
+        unmarked.Output.ShouldContain("canary_mod.canary_mod_marked");
+
+        await db.RunSqlOrThrowAsync(database,
+            "COMMENT ON INDEX canary_mod.canary_mod_marked IS 'nghiem-thu:unique-khong-loc-is-deleted - ma duy nhat vinh vien, tinh ca dong da xoa'", asOwner: true);
+        var marked = await db.RunFileAsync(database, VerifyScript, asOwner: true);
+
+        marked.ExitCode.ShouldBe(0, marked.Output);
+    }
+
+    // Thứ thật: áp CHÍNH các script module của repo (database/scripts/modules/*/*.sql) lên database sạch rồi cấp quyền và nghiệm thu — tệp phải
+    // xanh. Ca này canh hai thứ: script module hiện có không vi phạm bốn phép, và ngoại lệ có tên của S11-3 (unique không lọc is_deleted có
+    // chủ đích) được miễn nhờ DẤU mà chính script module gắn lên index — tệp nghiệm thu không ghi cứng tên module nào.
+    [Fact]
+    public async Task VerifyScript_AfterApplyingTheRepoModuleScripts_ExitsZero()
+    {
+        // MỘT định nghĩa thứ tự áp (khớp vh_liet_ke_script của bộ cài): PostgresFixture.ListScriptsInApplyOrder — Core rồi module, chỉ tệp nằm
+        // trực tiếp trong thư mục module. Database của ca này dựng từ template ĐÃ có schema Core, nên bỏ phần Core, giữ phần module.
+        var scriptsRoot = PostgresFixture.LocateScriptsRoot();
+        var coreDirectory = Path.GetFullPath(Path.Combine(scriptsRoot, "core"));
+        var scripts = PostgresFixture.ListScriptsInApplyOrder(scriptsRoot)
+            .Where(path => !string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), coreDirectory, StringComparison.Ordinal))
+            .ToList();
+        scripts.ShouldNotBeEmpty("repo không có script module nào — ca này không kiểm gì (luật T6)");
+
+        var database = await db.CreateDatabaseAsync();
+        foreach (var script in scripts)
+        {
+            var applied = await db.RunFileAsync(database, script, asOwner: true, stripBom: true);
+            applied.ExitCode.ShouldBe(0, $"{Path.GetFileName(script)}: {applied.Output}");
+        }
+
+        (await db.RunFileAsync(database, GrantScript, asOwner: true)).ExitCode.ShouldBe(0);
         var result = await db.RunFileAsync(database, VerifyScript, asOwner: true);
 
         result.ExitCode.ShouldBe(0, result.Output);

@@ -1,5 +1,5 @@
 // Design/Components/AppShell.md §Biến thể — dải icon (mỗi mục chỉ icon, nhãn ẩn nhưng vẫn là tên truy cập) và flyout
-// của mục cha. Đổi bề rộng tức thì. Partial của `sidenav.component.scss`.
+// của mục cha. Bề rộng đổi một lần; cây mới mờ vào khi người dùng bấm ☰ (`sidenav.component.scss`). Partial của `sidenav.component.scss`.
 @use './token' as tp;
 
 @layer core.components {
@@ -45,7 +45,7 @@
   }
 
   .core-sidenav__flyout .is-active {
-    color: tp.$item-active-text;
+    color: tp.$flyout-active-text;
     font-weight: var(--core-typography-heading-xs-weight);
   }
 }

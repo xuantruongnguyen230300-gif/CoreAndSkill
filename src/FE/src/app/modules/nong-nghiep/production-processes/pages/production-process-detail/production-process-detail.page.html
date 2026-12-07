@@ -1,0 +1,220 @@
+@let p = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="!thayThan && p ? p.name : ('nongNghiep.productionProcesses.title' | translate)"
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (p && !thayThan) {
+    <span corePageMeta class="production-process-detail__meta">
+      <core-tag [tone]="statusTags[p.status].tone">{{
+        statusTags[p.status].labelKey | translate
+      }}</core-tag>
+      @if (p.publishedVersionNo > 0) {
+        <core-tag tone="none">{{
+          'nongNghiep.productionProcesses.version.label' | translate: { n: p.publishedVersionNo }
+        }}</core-tag>
+      }
+      @if (versionNo === null && p.hasUnpublishedChanges) {
+        <core-tag [tone]="unpublishedTag.tone">{{ unpublishedTag.labelKey | translate }}</core-tag>
+      }
+    </span>
+  }
+  <div corePageActions>
+    @if (p && !thayThan) {
+      @if (versionNo !== null) {
+        <a coreButton variant="secondary" [routerLink]="[listRoute, p.id]">{{
+          'nongNghiep.productionProcesses.versionView.backToCurrent' | translate
+        }}</a>
+      } @else {
+        @if (canPublish()) {
+          <button coreButton variant="primary" type="button" (click)="publish()">
+            <core-icon name="upload-to-cloud" />{{
+              'nongNghiep.productionProcesses.detail.action.publish' | translate
+            }}
+          </button>
+        }
+        @if (canUpdate()) {
+          <a coreButton variant="secondary" [routerLink]="[listRoute, p.id, 'edit']">
+            <core-icon name="edit" />{{
+              'nongNghiep.productionProcesses.detail.action.edit' | translate
+            }}
+          </a>
+        }
+        @if (menuItems().length > 0) {
+          <button
+            coreIconButton
+            variant="ghost"
+            type="button"
+            [coreMenuTriggerFor]="pageMenu"
+            [attr.aria-label]="'nongNghiep.productionProcesses.detail.action.more' | translate"
+            [coreTooltip]="'nongNghiep.productionProcesses.detail.action.more' | translate"
+          >
+            <core-icon name="overflow" />
+          </button>
+          <ng-template #pageMenu>
+            <core-menu-list
+              [items]="menuItems()"
+              [ariaLabel]="'nongNghiep.productionProcesses.detail.action.more' | translate"
+              (selected)="onMenu($event)"
+            />
+          </ng-template>
+        }
+      }
+    }
+  </div>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="
+      (thayThan === 'version'
+        ? 'nongNghiep.productionProcesses.versionView.notFound'
+        : 'nongNghiep.productionProcesses.detail.notFound'
+      ) | translate
+    "
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="thayThan === 'version' ? [listRoute, id] : [listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{
+        (thayThan === 'version'
+          ? 'nongNghiep.productionProcesses.versionView.backToCurrent'
+          : 'nongNghiep.chung.khongConTonTai.quayVe'
+        ) | translate
+      }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="'nongNghiep.productionProcesses.error.loadOneFailed' | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else if (p) {
+  @if (versionNo !== null) {
+    <core-alert tone="info">{{
+      'nongNghiep.productionProcesses.versionView.notice' | translate: { version: versionNo }
+    }}</core-alert>
+  } @else {
+    @if (p.hasUnpublishedChanges) {
+      <core-alert tone="info">{{
+        'nongNghiep.productionProcesses.detail.unpublishedNotice'
+          | translate: { version: p.publishedVersionNo }
+      }}</core-alert>
+    }
+    @if (p.status === 'active') {
+      <core-alert tone="info">{{
+        'nongNghiep.productionProcesses.detail.pinNotice' | translate
+      }}</core-alert>
+    }
+  }
+
+  <core-object-page navigation="anchors">
+    <core-object-page-section
+      id="production-process-detail-basic"
+      [title]="'nongNghiep.productionProcesses.form.section.basic' | translate"
+    >
+      <app-process-basic-info [process]="p" />
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="production-process-detail-structure"
+      [title]="'nongNghiep.productionProcesses.form.section.structure' | translate"
+    >
+      @if (p.tree; as tree) {
+        <app-process-structure
+          readonly
+          idPrefix="process-detail"
+          [showLevels]="false"
+          [tree]="tree"
+          [collapsed]="detail.collapsed()"
+          (toggleNode)="detail.toggle($event)"
+          (expandAll)="detail.expandAll()"
+          (collapseAll)="detail.collapseAll()"
+          (openTask)="openTask($event)"
+        />
+      }
+    </core-object-page-section>
+
+    @if (versionNo === null) {
+      <core-object-page-section
+        id="production-process-detail-versions"
+        [title]="'nongNghiep.productionProcesses.detail.versions' | translate"
+      >
+        @let versions = detail.versions();
+        @if (detail.versionsFailed()) {
+          <core-alert tone="danger">{{
+            'nongNghiep.productionProcesses.detail.versionsFailed' | translate
+          }}</core-alert>
+        } @else if (versions === null || versions.length === 0) {
+          <p class="production-process-detail__empty">
+            {{
+              (versions === null
+                ? 'chung.dangTai'
+                : 'nongNghiep.productionProcesses.detail.noVersion'
+              ) | translate
+            }}
+          </p>
+        } @else {
+          <core-timeline>
+            @for (v of versions; track v.versionNo) {
+              <core-timeline-item
+                icon="history"
+                [tone]="
+                  v.versionNo === p.publishedVersionNo && p.status === 'active'
+                    ? 'success'
+                    : 'neutral'
+                "
+                [title]="
+                  'nongNghiep.productionProcesses.detail.versionItem'
+                    | translate: { version: v.versionNo }
+                "
+                [time]="
+                  (v.publishedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' }) +
+                  ' · ' +
+                  (v.publishedBy ?? '—')
+                "
+                [dateTime]="v.publishedAt"
+              >
+                <span class="production-process-detail__version-meta">
+                  {{
+                    'nongNghiep.productionProcesses.detail.versionStats'
+                      | translate: { tasks: v.taskCount, days: v.totalDays }
+                  }}
+                  @if (v.versionNo === p.publishedVersionNo && p.status === 'active') {
+                    <core-tag tone="success">{{
+                      'nongNghiep.productionProcesses.detail.currentTag' | translate
+                    }}</core-tag>
+                  }
+                  <a
+                    class="production-process-detail__link"
+                    [routerLink]="[listRoute, p.id, 'versions', v.versionNo]"
+                    >{{ 'nongNghiep.productionProcesses.detail.versionView' | translate }}</a
+                  >
+                </span>
+              </core-timeline-item>
+            }
+          </core-timeline>
+        }
+      </core-object-page-section>
+    }
+  </core-object-page>
+}
+
+<app-process-task-dialog [store]="task" />
+
+<app-confirm-action-dialog [store]="confirm" />

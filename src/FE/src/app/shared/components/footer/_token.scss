@@ -9,6 +9,11 @@ $font: var(
 );
 $text: var(--core-footer-text, var(--core-color-text-subtle));
 $border: var(--core-footer-border, var(--core-color-border-default));
+// Biến thể `sidebar` trên cột tối (ADR-0170): chân dải là một hộp trong mờ có viền và bo góc, chữ theo cột.
+$sidebar-bg: var(--core-footer-sidebar-bg, var(--core-color-bg-sidebar-footer));
+$sidebar-border: var(--core-footer-sidebar-border, var(--core-color-border-sidebar));
+$sidebar-text: var(--core-footer-sidebar-text, var(--core-color-text-on-sidebar));
+$sidebar-radius: var(--core-footer-sidebar-radius, var(--core-radius-control));
 $link-text: var(--core-footer-link-text, var(--core-color-text-subtle));
 $link-text-hover: var(--core-footer-link-text-hover, var(--core-color-text-link));
 $link-text-active: var(--core-footer-link-text-active, var(--core-color-text-link-hover));

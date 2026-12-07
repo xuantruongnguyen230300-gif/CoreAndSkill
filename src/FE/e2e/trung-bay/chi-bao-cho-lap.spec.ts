@@ -12,6 +12,11 @@ import { vaoTrungBay } from './ca-trung-bay';
 // `playwright.config.ts` đặt sẵn `reducedMotion: 'reduce'`. Thời lượng mong đợi đọc từ token qua `docThoiLuong`,
 // không chép con số.
 
+// Ca này ĐO chính nhịp hoạt cảnh (thời lượng, số lần lặp) dưới từng chế độ giảm chuyển động, nên KHÔNG nạp tệp style tắt chuyển
+// động của lưới (ADR-0173 quyết định 10): tệp đó ép `animation-iteration-count: 1` lên phần tử không mang `data-core-loop` — skeleton —
+// nên ca "không giảm chuyển động — skeleton lặp vô hạn" đỏ vì phép đo bị đổi chứ không vì sản phẩm. Chế độ giảm do `emulateMedia` của từng ca đặt.
+test.use({ tatChuyenDong: false });
+
 interface HoatAnh {
   readonly ten: string;
   readonly thoiLuong: string;

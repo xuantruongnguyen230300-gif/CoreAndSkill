@@ -1,0 +1,177 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="listRoute"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+  @if (store.editing(); as plan) {
+    <span corePageMeta>
+      <core-tag [tone]="statusTags[plan.status].tone">{{
+        statusTags[plan.status].labelKey | translate
+      }}</core-tag>
+    </span>
+  }
+</core-page-header>
+
+<span class="core-visually-hidden" role="status">{{
+  quaNguongTai() ? ('chung.dangTai' | translate) : ''
+}}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="'nongNghiep.chung.khongConTonTai.title' | translate"
+    [description]="'nongNghiep.chung.khongConTonTai.description' | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="listRoute"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.khongConTonTai.quayVe' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <div coreLiveRegion="assertive">
+    @if (store.loadError()) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="danger">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (!store.fullEdit()) {
+    <core-alert tone="warning">{{
+      'nongNghiep.controlPlans.form.lockedNotice' | translate
+    }}</core-alert>
+  }
+
+  @if (!store.loadError()) {
+    <div class="control-plan-form__body">
+      <form
+        #formEl
+        id="control-plan-form"
+        [formGroup]="store.form"
+        (ngSubmit)="saveDraft()"
+        novalidate
+      >
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="control-plan-form-general"
+            [title]="'nongNghiep.controlPlans.form.section.general' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-plan-general-fields [store]="store" />
+          </core-object-page-section>
+
+          <core-object-page-section
+            id="control-plan-form-households"
+            [title]="'nongNghiep.controlPlans.form.section.households' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-plan-households [store]="store" (pick)="openPick()" />
+          </core-object-page-section>
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter>
+              <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              @if (canLock()) {
+                <button
+                  coreButton
+                  type="button"
+                  [disabled]="store.saving() || store.stale()"
+                  (click)="askLock()"
+                >
+                  {{ 'nongNghiep.controlPlans.form.lockAction' | translate }}
+                </button>
+              }
+              <button
+                coreButton
+                variant="primary"
+                type="submit"
+                form="control-plan-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale()"
+              >
+                {{ 'nongNghiep.controlPlans.form.saveDraft' | translate }}
+              </button>
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<!-- Hộp chọn nông hộ: nông hộ Hoạt động chưa có trong kế hoạch; [Thêm] đưa vào bảng, chưa lưu (spec màn 76). -->
+<app-pick-dialog
+  [open]="pickOpen()"
+  [title]="'nongNghiep.controlPlans.pick.title' | translate"
+  [caption]="'nongNghiep.controlPlans.pick.title' | translate"
+  [confirmLabel]="'nongNghiep.controlPlans.pick.confirm' | translate"
+  [emptyText]="
+    (allHouseholdsEmpty()
+      ? 'nongNghiep.controlPlans.pick.none'
+      : 'nongNghiep.controlPlans.pick.exhausted'
+    ) | translate
+  "
+  [errorText]="'nongNghiep.controlPlans.pick.error' | translate"
+  [items]="householdItems()"
+  [columns]="householdColumns()"
+  [itemKey]="householdKey"
+  [itemLabel]="householdLabel"
+  [loading]="pickLoading()"
+  [failed]="pickFailed()"
+  (confirmed)="onPicked($event)"
+  (cancelled)="closePick()"
+  (retry)="loadHouseholds()"
+/>
+
+<app-confirm-action-dialog [store]="confirm" />
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

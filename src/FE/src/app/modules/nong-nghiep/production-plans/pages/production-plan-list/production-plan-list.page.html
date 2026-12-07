@@ -1,0 +1,133 @@
+<core-page-header
+  [title]="'nongNghiep.productionPlans.title' | translate"
+  [description]="'nongNghiep.productionPlans.description' | translate"
+/>
+
+<!-- Dải tổng đặt NGOÀI, phía trên khối danh sách (ngoại lệ 1 của spec màn 52): số do máy chủ tính trên toàn bộ kết quả khớp bộ lọc. -->
+<app-summary-strip
+  [label]="'nongNghiep.productionPlans.stat.group' | translate"
+  [items]="summaryItems()"
+  [state]="summaryState()"
+  (retry)="reload()"
+/>
+
+<!-- Màn chỉ đọc: không Thêm mới, không cột hành động, không Nhập, Xuất (spec màn 56). -->
+<core-data-grid
+  [label]="'nongNghiep.productionPlans.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="name" [coreDataGridCellOf]="list.rows()" let-p
+    ><a
+      class="production-plan-list__link"
+      [routerLink]="[route, p.id]"
+      queryParamsHandling="preserve"
+      >{{ p.name }}</a
+    >
+  </ng-template>
+  <ng-template coreDataGridCell="season" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.seasonName
+  }}</ng-template>
+  <ng-template coreDataGridCell="process" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.processName
+  }}</ng-template>
+  <ng-template coreDataGridCell="startDate" [coreDataGridCellOf]="list.rows()" let-p>{{
+    date(p.startDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="expectedEnd" [coreDataGridCellOf]="list.rows()" let-p>{{
+    date(p.expectedEndDate)
+  }}</ng-template>
+  <ng-template coreDataGridCell="householdCount" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.householdCount | coreNumber
+  }}</ng-template>
+  <ng-template coreDataGridCell="plotCount" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.plotCount | coreNumber
+  }}</ng-template>
+  <ng-template coreDataGridCell="area" [coreDataGridCellOf]="list.rows()" let-p>{{
+    p.areaHa | coreUnit: ('nongNghiep.chung.donVi.ha' | translate) : { maximumFractionDigits: 4 }
+  }}</ng-template>
+</core-data-grid>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.productionPlans.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="filter.open()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="{}"
+      (rangeChange)="setRange($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<!-- Chưa có: KHÔNG nút (không có thao tác tạo — KHSX-AC-01.6); lọc không ra: nút xoá tìm kiếm và bộ lọc. -->
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.productionPlans.empty.title' | translate"
+      [description]="'nongNghiep.productionPlans.empty.description' | translate"
+    />
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.productionPlans.noResults.title' | translate"
+      [description]="'nongNghiep.productionPlans.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.productionPlans.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.productionPlans.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>

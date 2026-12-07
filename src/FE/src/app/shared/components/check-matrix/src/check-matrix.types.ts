@@ -30,7 +30,21 @@ export interface CheckMatrixGroup {
   readonly rows: readonly CheckMatrixRow[];
 }
 
-/** Câu đọc lên khi một lần bấm kéo theo ô khác (vùng `role="status"`). */
+/**
+ * Câu đọc lên khi một lần bấm kéo theo ô khác, hay khi ô tổng đổi nhiều ô một lượt (vùng `role="status"`).
+ * `phamVi` là nhãn của thứ ô tổng nói tới (cả bảng, một cột, một hàng, một nhóm); `soO` là số ô thật sự đổi.
+ */
 export type CheckMatrixAnnouncement =
   | { readonly kind: 'tuBat'; readonly cot: string; readonly hang: string }
-  | { readonly kind: 'tuBoHang'; readonly hang: string };
+  | { readonly kind: 'tuBoHang'; readonly hang: string }
+  | { readonly kind: 'chonNhieu'; readonly phamVi: string; readonly soO: number }
+  | { readonly kind: 'boNhieu'; readonly phamVi: string; readonly soO: number };
+
+/** Một ô cùng hàng của nó — đơn vị mà ô tổng ("chọn tất cả") làm việc trên. */
+export interface CheckMatrixEntry {
+  readonly row: CheckMatrixRow;
+  readonly cell: CheckMatrixCell;
+}
+
+/** Trạng thái hiển thị của một ô tổng; `none` là không có ô nào đổi được (ô tổng chỉ đọc). */
+export type CheckMatrixBulkState = 'checked' | 'mixed' | 'unchecked' | 'none';

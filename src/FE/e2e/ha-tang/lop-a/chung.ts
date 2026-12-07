@@ -59,7 +59,7 @@ export const DUNG_SAI_PX = 0.5;
  * đọc — nên `var()` không giải được, và trình duyệt lặng lẽ trả giá trị như khi thuộc tính không đặt (`width` →
  * `auto`, `color` → màu kế thừa): phép dò cũ vẫn "chạy" mà đo sai. Hàm ném lỗi nêu tên token thay vì trả giá trị ấy.
  * Phép đo so với bí danh ngữ nghĩa ở `docs/Design/DESIGN.md` §12.5 cột *Bí danh*. Token dự án tự gán ở `:root` vẫn
- * qua (có giá trị khai). Hàm dò tương ứng của spec Vitest: `shared/components/do-token.testing.ts`.
+ * qua (có giá trị khai). Hàm dò tương ứng của spec Vitest: `core/theme/do-token.testing.ts`.
  */
 export async function docToken(
   page: Page,

@@ -1,0 +1,201 @@
+<core-page-header
+  [title]="'nongNghiep.productionGroups.title' | translate"
+  [description]="'nongNghiep.productionGroups.description' | translate"
+/>
+
+<!-- Một khung lưới ăn phần cao còn lại: Toolbar ở đầu, Pagination ở đáy; không cột chọn, không Nhập, Xuất (spec màn 49). -->
+<core-data-grid
+  [label]="'nongNghiep.productionGroups.table.caption' | translate"
+  [rowKey]="rowKey"
+  [columns]="columns"
+  [rows]="list.rows()"
+  [totalCount]="list.totalCount()"
+  [state]="list.gridState()"
+  [page]="list.page()"
+  [pageSize]="list.pageSize()"
+  (pageStateChange)="list.setPaging($event)"
+  [sortBy]="list.sortBy() ?? defaultSort"
+  [sortDescending]="list.sortDescending()"
+  (sortChange)="list.setSort($event.sortBy, $event.sortDescending)"
+  [searchText]="list.query().searchText ?? ''"
+  (searchTextChange)="list.setSearchText($event)"
+  [toolbarConfig]="toolbarConfig()"
+  [filterTemplate]="tplFilter"
+  [chipsTemplate]="chipsTemplateOn() ? tplChips : null"
+  [emptyTemplate]="tplEmpty"
+  [errorTemplate]="tplError"
+  [rowActionsTemplate]="rowActions()"
+  (toolbarAction)="onToolbar($event)"
+  (retry)="reload()"
+>
+  <ng-template coreDataGridCell="code" [coreDataGridCellOf]="list.rows()" let-g
+    ><a class="production-group-list__link" [routerLink]="[route, g.id]">{{ g.code }}</a>
+  </ng-template>
+  <ng-template coreDataGridCell="field" [coreDataGridCellOf]="list.rows()" let-g>{{
+    'nongNghiep.chung.linhVuc.' + g.field | translate
+  }}</ng-template>
+  <ng-template coreDataGridCell="cropSpecies" [coreDataGridCellOf]="list.rows()" let-g>{{
+    g.cropSpeciesName
+  }}</ng-template>
+  <ng-template coreDataGridCell="standard" [coreDataGridCellOf]="list.rows()" let-g>{{
+    'nongNghiep.productionGroups.standard.' + g.standard | translate
+  }}</ng-template>
+  <ng-template coreDataGridCell="address" [coreDataGridCellOf]="list.rows()" let-g>
+    {{ addressText(g) | coreText }}
+    @if (!g.address.inCatalog) {
+      <core-tag tone="none">{{
+        'nongNghiep.chung.diaChi.khongConTrongDanhMuc' | translate
+      }}</core-tag>
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="plantingAreaCode" [coreDataGridCellOf]="list.rows()" let-g>{{
+    g.plantingAreaCode | coreText
+  }}</ng-template>
+  <ng-template coreDataGridCell="householdCount" [coreDataGridCellOf]="list.rows()" let-g>{{
+    g.householdCount | coreNumber
+  }}</ng-template>
+  <ng-template coreDataGridCell="productionCapacity" [coreDataGridCellOf]="list.rows()" let-g>
+    @if (g.productionCapacity !== null) {
+      {{
+        g.productionCapacity
+          | coreUnit: ('nongNghiep.chung.donVi.tanHa' | translate) : { maximumFractionDigits: 2 }
+      }}
+    } @else {
+      {{ 'nongNghiep.chung.nangLuc.dangCapNhat' | translate }}
+    }
+  </ng-template>
+  <ng-template coreDataGridCell="visibility" [coreDataGridCellOf]="list.rows()" let-g>
+    <core-tag [tone]="g.isPublic ? 'info' : 'none'">{{
+      (g.isPublic
+        ? 'nongNghiep.productionGroups.visibility.public'
+        : 'nongNghiep.productionGroups.visibility.private'
+      ) | translate
+    }}</core-tag>
+  </ng-template>
+  <ng-template coreDataGridCell="status" [coreDataGridCellOf]="list.rows()" let-g>
+    <core-tag [tone]="statusTone[g.status]">{{ statusLabel[g.status] | translate }}</core-tag>
+  </ng-template>
+</core-data-grid>
+
+<!-- Cột hành động (K2): hai nút chỉ-icon ghost `edit`, `delete`; mỗi nút một khoá — thiếu khoá thì không vẽ nút đó. -->
+<ng-template #tplRowActions let-g>
+  @if (canUpdate()) {
+    <a
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      [routerLink]="[route, g.id, 'edit']"
+      queryParamsHandling="preserve"
+      [attr.aria-label]="'nongNghiep.productionGroups.row.editLabel' | translate: { name: g.name }"
+      [coreTooltip]="'nongNghiep.chung.hanhDong.sua' | translate"
+    >
+      <core-icon name="edit" />
+    </a>
+  }
+  @if (canDelete()) {
+    <button
+      coreIconButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [attr.aria-label]="
+        'nongNghiep.productionGroups.row.deleteLabel' | translate: { name: g.name }
+      "
+      [coreTooltip]="'nongNghiep.chung.hanhDong.xoa' | translate"
+      (click)="askDelete(g)"
+    >
+      <core-icon name="delete" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #tplFilter>
+  <core-filter
+    [panelId]="filterPanelId"
+    [title]="'nongNghiep.productionGroups.filter.title' | translate"
+    [activeCount]="filter.activeCount()"
+    (opened)="openFilter()"
+    (applied)="filter.filters.apply()"
+    (reset)="filter.clearPanel()"
+  >
+    <app-list-filter-panel
+      [defs]="filter.defs"
+      [draft]="filter.filters.draft()"
+      [options]="filterOptions()"
+      (valueChange)="setFilter($event)"
+    />
+  </core-filter>
+</ng-template>
+
+<!-- Chip chỉ đọc của người liên kết nông hộ đứng trước; chip điều kiện gỡ được, cả chip từ khoá; từ hai chip có "Xoá bộ lọc". -->
+<ng-template #tplChips>
+  <core-chip-khoa [chips]="lockedChips()" />
+  @if (filter.removableChips().length > 0) {
+    <core-filter-chips
+      [chips]="filter.removableChips()"
+      (remove)="filter.removeChip($event)"
+      (clearAll)="filter.clearAll()"
+    />
+  }
+</ng-template>
+
+<ng-template #tplEmpty let-state="state">
+  @if (state === 'empty') {
+    <core-empty-state
+      variant="first-use"
+      [title]="'nongNghiep.productionGroups.empty.title' | translate"
+      [description]="'nongNghiep.productionGroups.empty.description' | translate"
+    >
+      @if (canCreate()) {
+        <a
+          coreEmptyActions
+          coreButton
+          variant="primary"
+          [routerLink]="[route, 'new']"
+          queryParamsHandling="preserve"
+        >
+          {{ 'nongNghiep.productionGroups.action.add' | translate }}
+        </a>
+      }
+    </core-empty-state>
+  } @else {
+    <core-empty-state
+      variant="no-results"
+      [title]="'nongNghiep.productionGroups.noResults.title' | translate"
+      [description]="'nongNghiep.productionGroups.noResults.description' | translate"
+    >
+      <button
+        coreEmptyActions
+        coreButton
+        variant="secondary"
+        type="button"
+        (click)="filter.clearAll()"
+      >
+        {{ 'nongNghiep.productionGroups.noResults.clear' | translate }}
+      </button>
+    </core-empty-state>
+  }
+</ng-template>
+
+<ng-template #tplError>
+  <core-empty-state
+    variant="error"
+    [title]="'nongNghiep.productionGroups.error.loadFailed' | translate"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="reload()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+</ng-template>
+
+<core-dialog-confirm
+  [open]="confirm.request() !== null"
+  [severity]="confirm.request()?.severity ?? 'danger'"
+  [title]="confirm.request()?.title ?? ''"
+  [message]="confirm.request()?.message ?? ''"
+  [confirmLabel]="confirm.request()?.confirmLabel ?? ''"
+  [loading]="confirm.busy()"
+  [error]="confirm.error()"
+  (confirmed)="confirm.confirm()"
+  (cancelled)="confirm.cancel()"
+/>

@@ -4,9 +4,8 @@
 // `-raised`. Đo trên Chromium thật.
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
 
-import { giaTriToken } from '../../do-token.testing';
+import { giaTriToken } from '../../../../core/theme/do-token.testing';
 import { batTheme, datVaoLopNoi } from '../../lop-noi.testing';
 import { CoreValueHelp, CoreValueHelpColumn } from './value-help';
 
@@ -107,17 +106,12 @@ describe('CoreValueHelp — hình thức', () => {
     expect(el.querySelector('.core-value-help__empty')?.textContent).toContain('Thử tìm');
   });
 
-  it('trong hộp thoại, theme tối: hàng rê đọc bg-surface-raised-hover; hàng hiện tại vẫn bg-selected', async () => {
+  it('trong hộp thoại, theme tối: hàng hiện tại vẫn bg-selected, khác bậc nền rê raised-hover (phần rê hàng: e2e/trung-bay/re-chuot-hinh-thuc.spec.ts)', async () => {
     tra = batTheme('dark');
-    const { fixture, el, hang } = await dung(false);
+    const { fixture, el } = await dung(false);
     datVaoLopNoi(fixture.nativeElement);
-    const h = hang().find((x) => x.getAttribute('aria-current') !== 'true')!;
-    await userEvent.hover(h);
-    expect(getComputedStyle(h).backgroundColor).toBe(
-      giaTriToken('backgroundColor', '--core-color-bg-surface-raised-hover'),
-    );
-    expect(
-      getComputedStyle(el.querySelector('tbody tr[aria-current="true"]')!).backgroundColor,
-    ).toBe(giaTriToken('backgroundColor', '--core-color-bg-selected'));
+    const hienTai = getComputedStyle(el.querySelector('tbody tr[aria-current="true"]')!).backgroundColor;
+    expect(hienTai).toBe(giaTriToken('backgroundColor', '--core-color-bg-selected'));
+    expect(hienTai).not.toBe(giaTriToken('backgroundColor', '--core-color-bg-surface-raised-hover'));
   });
 });

@@ -8,8 +8,8 @@ namespace CoreAndSkill.ArchTests;
 // bước của bộ dò, và điểm mù đã biết: đầu Support/NoUserFacingVietnameseStringScanner.cs — đọc ở đó, không chép
 // lại ở đây.
 //
-// Tầm quét: ProductSourceFiles.Core() — năm project Core cộng host, cùng khuôn mọi cổng quét cú pháp khác
-// (SystemActorLiteralTests, LoggerExceptionArgumentTests).
+// Tầm quét: ProductSourceFiles.CoreAndModules() — năm project Core, host và mã sản phẩm của module dưới src/BE/Modules/
+// (chỉ cổng này; các cổng quét cú pháp khác giữ ProductSourceFiles.Core()).
 //
 // Quy ước tên (docs/wiki-core/be/04-testing-strategy.md): Catches_ = bộ dò báo đỏ (có hit); Ignores_ = bộ dò bỏ qua (rỗng).
 //
@@ -25,7 +25,7 @@ public class NoUserFacingVietnameseStringTests
         var offenders = ScannedFiles()
             .SelectMany(file => NoUserFacingVietnameseStringScanner.Scan(File.ReadAllText(file), file))
             .Select(hit => $"{ProductSourceFiles.RelativePath(hit.FilePath)}:{hit.Line} · {hit.Literal} — chuỗi tiếng Việt "
-                         + "không khớp hình dạng nào trong tám hình dạng cho phép (docs/quy-uoc/be-cqrs-handler.md §7.2). "
+                         + "không khớp hình dạng nào trong bảng hình dạng cho phép (docs/quy-uoc/be-cqrs-handler.md §7.2). "
                          + "Viết lại vào một hình dạng có sẵn, hoặc xin người dùng thêm hình dạng.")
             .ToList();
 
@@ -40,16 +40,32 @@ public class NoUserFacingVietnameseStringTests
     [Fact]
     public void TheGate_SeesRealVietnameseLiterals_AndTheCatalogShape_OnRealSource()
     {
-        var classifications = ScannedFiles()
+        var scannedFiles = ScannedFiles();
+        var classifications = scannedFiles
             .SelectMany(file => NoUserFacingVietnameseStringScanner.Classify(File.ReadAllText(file), file))
             .ToList();
+
+        // Tầm mở rộng sang module: thư mục Modules/ có tệp .cs sản phẩm mà số tệp đã quét về 0 thì cổng xanh vì không đọc module.
+        var modulesDirectory = ProductSourceFiles.ModulesDirectory();
+        var modulesHaveProductFiles = Directory.Exists(modulesDirectory)
+            && Directory.EnumerateFiles(modulesDirectory, "*.cs", SearchOption.AllDirectories)
+                .Any(p => !IsBinOrObjPath(p) && !ProductSourceFiles.IsModuleTestPath(p));
+        var scannedModuleFiles = scannedFiles.Count(f => ProductSourceFiles.RelativePath(f).StartsWith("Modules/", StringComparison.Ordinal));
+        var exportTextCount = classifications.Count(c => c.Shape == NoUserFacingVietnameseStringScanner.Shape.ExportText);
 
         var total = classifications.Count;
         var perShape = Enum.GetValues<NoUserFacingVietnameseStringScanner.Shape>()
             .Select(shape => (Shape: shape, Count: classifications.Count(c => c.Shape == shape)))
             .ToList();
         var summary = string.Join(", ", perShape.Select(p => $"{p.Shape}={p.Count}"))
-                      + $", viPham={classifications.Count(c => c.Shape is null)}";
+                      + $", viPham={classifications.Count(c => c.Shape is null)}"
+                      + $", tepDaQuetDuoiModules={scannedModuleFiles}, literalHinhDang9={exportTextCount}";
+
+        if (modulesHaveProductFiles)
+        {
+            scannedModuleFiles.ShouldBeGreaterThan(0,
+                $"thư mục src/BE/Modules/ có tệp .cs sản phẩm mà số tệp đã quét dưới đó về 0 — tầm quét module bị cắt mất. Tổng xét: {total}. {summary}");
+        }
 
         total.ShouldBeGreaterThan(0,
             $"không literal tiếng Việt nào được xét trên source thật — tầm quét rỗng hay bộ nhận chữ tiếng Việt hỏng. Tổng xét: {total}. Theo hình dạng: {summary}");
@@ -594,6 +610,126 @@ public class NoUserFacingVietnameseStringTests
                 "src/BE/Core/CoreAndSkill.Core.Web/Controllers/FakeController.cs")
             .ShouldNotBeEmpty();
 
+    // ===== Detector_R8_* (T1) — Hình dạng 9: chữ của tệp xuất, chỉ mã module =====
+
+    private const string ModuleExportPath =
+        "src/BE/Modules/Canary/CoreAndSkill.Modules.Canary.Application/Exports/CanaryExport.cs";
+
+    private const string CoreExportPath =
+        "src/BE/Core/CoreAndSkill.Core.Application/Exports/CanaryExport.cs";
+
+    // Nguồn dựng sẵn: tiêu đề cột, hàm lấy giá trị (`?? "…"`) và nhánh `switch` biểu thức trong `static class CanaryExport`.
+    private const string ExportSource = """
+        namespace CoreAndSkill.Modules.Canary.Application.Exports;
+
+        internal static class CanaryExport
+        {
+            public static readonly object Column = new ExportColumn<Row>("name", "Tên lớp", r => r.Name ?? "Chưa có");
+
+            public static string Label(string c) => c switch { "a" => "Đang học", _ => c };
+        }
+        """;
+
+    [Fact]
+    public void Detector_R8_Ignores_ExportColumnAndSwitchArm_InAStaticExportClass_UnderModules()
+        => NoUserFacingVietnameseStringScanner.Scan(ExportSource, ModuleExportPath).ShouldBeEmpty();
+
+    // Cặp đỏ: Detector_R8_Ignores_ExportColumnAndSwitchArm_InAStaticExportClass_UnderModules — cùng nguồn, khác đúng
+    // ĐƯỜNG DẪN: dưới src/BE/Core/ — hình dạng 9 chỉ dành cho mã module.
+    [Fact]
+    public void Detector_R8_Catches_TheSameExportSource_UnderCore()
+        => NoUserFacingVietnameseStringScanner.Scan(ExportSource, CoreExportPath).Count.ShouldBe(3);
+
+    // Hình dạng 9 thật sự được ghi nhận (không phải khớp nhầm hình dạng khác) — cả ba literal.
+    [Fact]
+    public void Detector_R8_Classifies_TheModuleExportLiterals_AsShapeNine()
+        => NoUserFacingVietnameseStringScanner.Classify(ExportSource, ModuleExportPath)
+            .ShouldAllBe(c => c.Shape == NoUserFacingVietnameseStringScanner.Shape.ExportText);
+
+    // Cặp đỏ: cùng nhánh `switch`, khác đúng TÊN lớp — `CanaryLabels` không kết thúc bằng Export / ExportText.
+    [Fact]
+    public void Detector_R8_Catches_SwitchArm_InAStaticClassNotNamedExport()
+        => NoUserFacingVietnameseStringScanner.Scan(
+                """
+                namespace CoreAndSkill.Modules.Canary.Application.Exports;
+
+                internal static class CanaryLabels
+                {
+                    public static string Label(string c) => c switch { "a" => "Đang học", _ => c };
+                }
+                """, ModuleExportPath)
+            .ShouldNotBeEmpty();
+
+    // Cặp đỏ: cùng nhánh `switch` trong `CanaryExport`, khác đúng việc lớp không có `static`.
+    [Fact]
+    public void Detector_R8_Catches_SwitchArm_InAnExportClassThatIsNotStatic()
+        => NoUserFacingVietnameseStringScanner.Scan(
+                """
+                namespace CoreAndSkill.Modules.Canary.Application.Exports;
+
+                internal class CanaryExport
+                {
+                    public static string Label(string c) => c switch { "a" => "Đang học", _ => c };
+                }
+                """, ModuleExportPath)
+            .ShouldNotBeEmpty();
+
+    // Cặp đỏ: trong `static class CanaryExport`, hằng chuỗi — không phải đối số `ExportColumn`, không phải nhánh switch.
+    [Fact]
+    public void Detector_R8_Catches_AConstString_InAStaticExportClass()
+        => NoUserFacingVietnameseStringScanner.Scan(
+                """
+                namespace CoreAndSkill.Modules.Canary.Application.Exports;
+
+                internal static class CanaryExport
+                {
+                    public const string N = "Chưa có dữ liệu";
+                }
+                """, ModuleExportPath)
+            .ShouldNotBeEmpty();
+
+    // Cặp đỏ: trong `static class CanaryExport`, hàm trả thẳng chuỗi — lối rò sang DTO/`Result` mà điều kiện của hình dạng 9 cấm.
+    [Fact]
+    public void Detector_R8_Catches_AMethodReturningAString_InAStaticExportClass()
+        => NoUserFacingVietnameseStringScanner.Scan(
+                """
+                namespace CoreAndSkill.Modules.Canary.Application.Exports;
+
+                internal static class CanaryExport
+                {
+                    public static string M() => "Không tìm thấy";
+                }
+                """, ModuleExportPath)
+            .ShouldNotBeEmpty();
+
+    // Cặp đỏ: cùng đối số của lời gọi dựng, khác đúng TÊN kiểu được dựng — `ExportColumnLike`, không phải `ExportColumn`.
+    [Fact]
+    public void Detector_R8_Catches_ArgumentsOfANewThatIsNotExportColumn_InAStaticExportClass()
+        => NoUserFacingVietnameseStringScanner.Scan(
+                """
+                namespace CoreAndSkill.Modules.Canary.Application.Exports;
+
+                internal static class CanaryExport
+                {
+                    public static readonly object Column = new ExportColumnLike<Row>("name", "Tên lớp", r => r.Name);
+                }
+                """, ModuleExportPath)
+            .ShouldNotBeEmpty();
+
+    // Cặp đỏ: cùng `switch`, khác đúng CHỖ của literal — mẫu của nhánh (`"Đang học" => …`), không phải biểu thức kết quả.
+    [Fact]
+    public void Detector_R8_Catches_VietnameseInTheSwitchPattern_NotTheArmExpression()
+        => NoUserFacingVietnameseStringScanner.Scan(
+                """
+                namespace CoreAndSkill.Modules.Canary.Application.Exports;
+
+                internal static class CanaryExport
+                {
+                    public static string Label(string c) => c switch { "Đang học" => "a", _ => c };
+                }
+                """, ModuleExportPath)
+            .ShouldNotBeEmpty();
+
     // ---- khuôn nguồn ---------------------------------------------------------------------------------
 
     private static string Member(string member) => $$"""
@@ -678,5 +814,12 @@ public class NoUserFacingVietnameseStringTests
 
     // ---- tầm quét --------------------------------------------------------------------------------------
 
-    private static IReadOnlyList<string> ScannedFiles() => ProductSourceFiles.Core();
+    private static IReadOnlyList<string> ScannedFiles() => ProductSourceFiles.CoreAndModules();
+
+    private static bool IsBinOrObjPath(string path)
+    {
+        var separator = Path.DirectorySeparatorChar;
+        return path.Contains($"{separator}bin{separator}", StringComparison.OrdinalIgnoreCase)
+               || path.Contains($"{separator}obj{separator}", StringComparison.OrdinalIgnoreCase);
+    }
 }

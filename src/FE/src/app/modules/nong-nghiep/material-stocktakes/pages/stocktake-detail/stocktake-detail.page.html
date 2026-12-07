@@ -1,0 +1,215 @@
+@let d = detail.item();
+@let thayThan = detail.notFound();
+<core-page-header
+  [title]="
+    !thayThan && d
+      ? (k('detail.title') | translate: { docNo: d.docNo })
+      : (k('title') | translate)
+  "
+  [breadcrumb]="thayThan ? [] : breadcrumb()"
+  [loading]="quaNguongTai()"
+>
+  @if (d && !thayThan) {
+    <span corePageMeta>
+      @let tag = statusTag(d.status === 'balanced' ? 'balanced' : 'counting');
+      <core-tag [tone]="tag.tone">{{ tag.labelKey | translate }}</core-tag>
+    </span>
+  }
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (thayThan) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="k('detail.notFound') | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.phamVi.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else if (detail.loadError(); as loadError) {
+  <core-empty-state
+    variant="error"
+    [headingLevel]="2"
+    [title]="k('error.loadFailed') | translate"
+    [description]="loadError.message"
+  >
+    <button coreEmptyActions coreButton variant="secondary" type="button" (click)="detail.retry()">
+      <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+    </button>
+  </core-empty-state>
+} @else if (d) {
+  <core-object-page navigation="anchors">
+    <core-object-page-section
+      id="stocktake-detail-general"
+      [title]="'nongNghiep.chung.chungTu.section.chung' | translate"
+    >
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="k('form.field.docNo') | translate">
+          {{ d.docNo }}
+        </div>
+        <div coreDescription [label]="k('form.field.warehouse') | translate">
+          {{ d.warehouseName }}
+        </div>
+        <div coreDescription [label]="k('form.field.name') | translate">
+          {{ d.name }}
+        </div>
+        <div coreDescription [label]="k('form.field.takenAt') | translate">
+          {{ date(d.stocktakeAt.slice(0, 10)) }}
+        </div>
+        <div
+          coreDescription
+          [label]="'nongNghiep.chung.chungTu.field.ghiChu' | translate"
+          [full]="true"
+          [multiline]="true"
+        >
+          {{ d.note | coreText }}
+        </div>
+        <div
+          coreDescription
+          [label]="'nongNghiep.chung.chungTu.field.tep' | translate"
+          [full]="true"
+        >
+          <app-attachment-links [files]="d.attachments" (download)="download($event)" />
+        </div>
+      </dl>
+    </core-object-page-section>
+
+    <core-object-page-section
+      id="stocktake-detail-lines"
+      [title]="k('form.section.lines') | translate"
+    >
+      <core-table-scroll [label]="k('form.section.lines') | translate">
+        <table coreTable>
+          <caption class="core-visually-hidden">
+            {{
+              k('form.section.lines') | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ k('form.line.item') | translate }}</th>
+              @if (produce) {
+                <th scope="col">{{ k('form.line.classification') | translate }}</th>
+              }
+              <th scope="col">{{ k('form.line.lot') | translate }}</th>
+              <th scope="col">{{ k('form.line.expiry') | translate }}</th>
+              <th scope="col">{{ k('form.line.unit') | translate }}</th>
+              <th scope="col" class="core-table__num">
+                {{ k('form.line.book') | translate }}
+              </th>
+              <th scope="col" class="core-table__num">
+                {{ k('form.line.actual') | translate }}
+              </th>
+              <th scope="col">{{ k('form.line.diff') | translate }}</th>
+              <th scope="col">{{ k('form.line.reason') | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of d.lines; track line.id) {
+              <tr>
+                <th scope="row">{{ line.itemName }} ({{ line.itemCode }})</th>
+                @if (produce) {
+                  <td>{{ grade(line) | coreText }}</td>
+                }
+                <td>{{ line.lotNo | coreText }}</td>
+                <td>{{ date(line.expiryDate) | coreText }}</td>
+                <td>{{ unit(line.baseUnit) }}</td>
+                <td class="core-table__num">
+                  {{ line.bookQuantity | coreNumber: { maximumFractionDigits: 4 } }}
+                </td>
+                <td class="core-table__num">
+                  {{ line.actualQuantity | coreNumber: { maximumFractionDigits: 4 } }}
+                </td>
+                <td>
+                  @if (diffText(line); as text) {
+                    <core-tag [tone]="line.difference > 0 ? 'warning' : 'danger'">{{ text }}</core-tag>
+                  }
+                </td>
+                <td>{{ line.reason | coreText }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="9">{{ 'nongNghiep.chung.khongCoDuLieu' | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </core-table-scroll>
+    </core-object-page-section>
+
+    @if (d.generatedDocuments.length > 0) {
+      <core-object-page-section
+        id="stocktake-detail-generated"
+        [title]="k('detail.generated') | translate"
+      >
+        <ul>
+          @for (g of d.generatedDocuments; track g.id) {
+            <li>
+              <a [routerLink]="generatedLink(g.docType, g.id)">{{ g.docNo }}</a>
+            </li>
+          }
+        </ul>
+      </core-object-page-section>
+    }
+
+    <core-object-page-section
+      id="stocktake-detail-system"
+      [title]="'nongNghiep.chung.heThong.tieuDe' | translate"
+    >
+      <dl coreDescriptions [columns]="2">
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngayTao' | translate">
+          {{ d.createdAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiTao' | translate">
+          {{ d.createdBy | coreText }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.ngaySua' | translate">
+          {{ d.updatedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+        </div>
+        <div coreDescription [label]="'nongNghiep.chung.heThong.nguoiSua' | translate">
+          {{ d.updatedBy | coreText }}
+        </div>
+        @if (d.status === 'balanced') {
+          <div coreDescription [label]="'nongNghiep.chung.chungTu.heThong.nguoiGhiSo' | translate">
+            {{ d.balancedBy | coreText }}
+          </div>
+          <div coreDescription [label]="'nongNghiep.chung.chungTu.heThong.ngayGhiSo' | translate">
+            {{ d.balancedAt | coreDate: { time: true, timeZone: 'Asia/Ho_Chi_Minh' } }}
+          </div>
+        }
+      </dl>
+    </core-object-page-section>
+
+    @if (hasFooter()) {
+      <core-action-bar coreObjectPageFooter>
+        @if (canDelete()) {
+          <button coreButton type="button" (click)="openDelete(d)">
+            <core-icon name="delete" />{{ 'nongNghiep.chung.hanhDong.xoa' | translate }}
+          </button>
+        }
+        @if (canEdit()) {
+          <a coreButton [routerLink]="[listRoute, d.id, 'edit']" queryParamsHandling="preserve">
+            <core-icon name="edit" />{{ 'nongNghiep.chung.hanhDong.sua' | translate }}
+          </a>
+        }
+        @if (canBalance()) {
+          <button coreButton variant="primary" type="button" (click)="openBalance(d)">
+            <core-icon name="accept" />{{ k('action.balance') | translate }}
+          </button>
+        }
+      </core-action-bar>
+    }
+  </core-object-page>
+}
+
+<app-confirm-action-dialog [store]="confirm" />
+<app-stock-post-dialog [store]="post" />

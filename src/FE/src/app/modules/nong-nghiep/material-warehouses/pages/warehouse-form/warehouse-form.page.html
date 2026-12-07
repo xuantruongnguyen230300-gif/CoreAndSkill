@@ -1,0 +1,133 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="[listRoute]"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="store.k('detail.notFound') | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.phamVi.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <div coreLiveRegion="assertive">
+    @if (store.loadError(); as loadError) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        @if (loadError.message) {
+          {{ loadError.message }}
+        }
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="warning">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (store.loadError() === null) {
+    <div class="warehouse-form__body">
+      <form #formEl id="warehouse-form" [formGroup]="store.form" (ngSubmit)="save()" novalidate>
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="warehouse-form-basic"
+            [title]="store.k('form.section.basic') | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-warehouse-basic-fields [store]="store" />
+          </core-object-page-section>
+
+          <core-object-page-section
+            id="warehouse-form-address"
+            [title]="store.k('form.section.address') | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-address-field [state]="store.address" idPrefix="warehouse-form" />
+          </core-object-page-section>
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter [messages]="store.messages()">
+              <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              @if (!store.isEdit()) {
+                <button
+                  coreButton
+                  type="button"
+                  [disabled]="store.saving() || store.stale()"
+                  (click)="saveAndNew()"
+                >
+                  {{ 'nongNghiep.chung.hanhDong.luuVaTaoMoi' | translate }}
+                </button>
+              }
+              <button
+                coreButton
+                variant="primary"
+                type="submit"
+                form="warehouse-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale()"
+              >
+                {{ 'chung.luu' | translate }}
+              </button>
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

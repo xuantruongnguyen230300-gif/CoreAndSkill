@@ -1,0 +1,38 @@
+@let h = household();
+@if (h.productionGroupId === null) {
+  <p class="household-my-group__text">{{ 'nongNghiep.households.mine.noGroup' | translate }}</p>
+} @else {
+  @let g = group();
+  <dl coreDescriptions>
+    <div coreDescription [label]="'nongNghiep.productionGroups.column.name' | translate">
+      {{ h.productionGroupName | coreText }}
+    </div>
+    @if (g) {
+      <div
+        coreDescription
+        [label]="'nongNghiep.productionGroups.form.field.cropSpecies' | translate"
+      >
+        {{ g.cropSpeciesName }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.productionGroups.form.field.standard' | translate">
+        {{ 'nongNghiep.productionGroups.standard.' + g.standard | translate }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.productionGroups.column.address' | translate">
+        {{ groupAddressText(g) | coreText }}
+      </div>
+      <div coreDescription [label]="'nongNghiep.productionGroups.column.visibility' | translate">
+        {{
+          (g.isPublic
+            ? 'nongNghiep.productionGroups.visibility.public'
+            : 'nongNghiep.productionGroups.visibility.private'
+          ) | translate
+        }}
+      </div>
+    }
+  </dl>
+  @if (canSeeGroup()) {
+    <a coreButton variant="ghost" [routerLink]="[groupsRoute, h.productionGroupId]">
+      {{ 'nongNghiep.households.mine.viewGroup' | translate }}
+    </a>
+  }
+}

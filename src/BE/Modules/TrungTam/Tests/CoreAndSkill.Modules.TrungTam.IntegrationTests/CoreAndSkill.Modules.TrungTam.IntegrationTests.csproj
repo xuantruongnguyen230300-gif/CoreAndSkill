@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>CoreAndSkill.Modules.TrungTam.IntegrationTests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Npgsql" />
+    <!-- ADR-0121 quyết định 1: logger khai cho mọi project test BE. Project này nằm ngoài src/BE/Tests/ nên không nhận
+         src/BE/Tests/Directory.Build.props; phiên bản ở Directory.Packages.props. -->
+    <PackageReference Include="GitHubActionsTestLogger" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Host + module: bộ test này chạy endpoint của module qua host thật, giống CoreAndSkill.Core.IntegrationTests. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\CoreAndSkill.Api\CoreAndSkill.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\Core\CoreAndSkill.Core.Web\CoreAndSkill.Core.Web.csproj" />
+  </ItemGroup>
+
+  <!-- Mã test dùng chung của Core — docs/adr/0070-ma-test-dung-chung-la-tep-nguon-noi-vao-hai-project.md.
+       Cùng TỆP NGUỒN với CoreAndSkill.Core.IntegrationTests, không phải bản chép. Khai tay từng tệp, không ký tự đại diện.
+       PostgresCollection.cs phải được biên dịch Ở ĐÂY: xUnit khám phá [CollectionDefinition] theo từng assembly test. -->
+  <ItemGroup>
+    <Compile Include="..\..\..\..\Tests\Shared\PostgresFixture.cs" Link="Support\PostgresFixture.cs" />
+    <Compile Include="..\..\..\..\Tests\Shared\PostgresCollection.cs" Link="Support\PostgresCollection.cs" />
+    <Compile Include="..\..\..\..\Tests\Shared\B4DockerHost.cs" Link="Support\B4DockerHost.cs" />
+    <Compile Include="..\..\..\..\Tests\Shared\CoreWebApplicationFactory.cs" Link="Support\CoreWebApplicationFactory.cs" />
+    <Compile Include="..\..\..\..\Tests\Shared\FakeTenantSeedSource.cs" Link="Support\FakeTenantSeedSource.cs" />
+    <Compile Include="..\..\..\..\Tests\Shared\ProvisioningInTransaction.cs" Link="Support\ProvisioningInTransaction.cs" />
+    <Compile Include="..\..\..\..\Tests\Shared\CookieBrowser.cs" Link="Support\CookieBrowser.cs" />
+  </ItemGroup>
+
+</Project>

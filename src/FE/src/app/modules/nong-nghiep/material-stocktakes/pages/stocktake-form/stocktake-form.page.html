@@ -1,0 +1,234 @@
+<core-page-header [title]="store.titleKey() | translate" [breadcrumb]="breadcrumb()">
+  <a
+    coreIconButton
+    corePageBack
+    variant="ghost"
+    size="sm"
+    [routerLink]="backLink()"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'nongNghiep.chung.form.quayLai' | translate"
+    [coreTooltip]="'nongNghiep.chung.form.quayLai' | translate"
+    ><core-icon name="nav-back"
+  /></a>
+  <span corePageMeta>
+    <core-tag [tone]="tag.tone">{{ tag.labelKey | translate }}</core-tag>
+  </span>
+</core-page-header>
+
+<span class="sr-only" role="status">{{ quaNguongTai() ? ('chung.dangTai' | translate) : '' }}</span>
+
+@if (store.notFound()) {
+  <core-empty-state
+    variant="record-not-found"
+    [headingLevel]="2"
+    [title]="k('detail.notFound') | translate"
+  >
+    <a
+      coreEmptyActions
+      coreButton
+      variant="secondary"
+      [routerLink]="[listRoute]"
+      queryParamsHandling="preserve"
+    >
+      {{ 'nongNghiep.chung.phamVi.veDanhSach' | translate }}
+    </a>
+  </core-empty-state>
+} @else {
+  <div coreLiveRegion="assertive">
+    @if (store.loadError(); as loadError) {
+      <core-alert tone="danger" [title]="'nongNghiep.chung.form.loiTai' | translate">
+        @if (loadError.message) {
+          {{ loadError.message }}
+        }
+        <button
+          coreAlertActions
+          coreButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="store.reload()"
+        >
+          <core-icon name="refresh" />{{ 'chung.thuLai' | translate }}
+        </button>
+      </core-alert>
+    } @else if (store.error(); as message) {
+      <core-alert tone="warning">
+        {{ message }}
+        @if (store.stale()) {
+          <button
+            coreAlertActions
+            coreButton
+            variant="secondary"
+            size="sm"
+            type="button"
+            (click)="store.reload()"
+          >
+            {{ 'nongNghiep.chung.form.taiLai' | translate }}
+          </button>
+        }
+      </core-alert>
+    }
+  </div>
+
+  @if (store.loadError() === null) {
+    <div class="stocktake-form__body">
+      <form #formEl id="stocktake-form" [formGroup]="store.form" (ngSubmit)="save()" novalidate>
+        <core-object-page navigation="anchors">
+          <core-object-page-section
+            id="stocktake-form-general"
+            [title]="'nongNghiep.chung.chungTu.section.chung' | translate"
+            [busy]="quaNguongTai()"
+          >
+            <core-grid gap="lg">
+              <core-form-field
+                readonly
+                [coreSpan]="half"
+                [label]="k('form.field.docNo') | translate"
+              >
+                <input
+                  coreInput
+                  readonly
+                  tabindex="-1"
+                  [value]="
+                    store.editing()?.docNo ?? ('nongNghiep.chung.chungTu.soPhieu.tuSinh' | translate)
+                  "
+                />
+              </core-form-field>
+              <core-form-field
+                required
+                [coreSpan]="half"
+                [label]="k('form.field.warehouse') | translate"
+                [hint]="
+                  store.warehouseLocked() ? undefined : (k('form.hint.pickWarehouse') | translate)
+                "
+                [error]="store.errors().warehouseId"
+              >
+                <core-combobox
+                  [id]="ids.warehouseId"
+                  searchMode="local"
+                  formControlName="warehouseId"
+                  [options]="store.warehouseOptions()"
+                  [readonly]="store.warehouseLocked()"
+                />
+              </core-form-field>
+              <core-form-field
+                required
+                [coreSpan]="half"
+                [label]="k('form.field.name') | translate"
+                [error]="store.errors().name"
+              >
+                <input
+                  coreInput
+                  autocomplete="off"
+                  [id]="ids.name"
+                  [attr.maxlength]="store.max.name"
+                  formControlName="name"
+                />
+              </core-form-field>
+              <core-form-field
+                required
+                [coreSpan]="half"
+                [label]="k('form.field.takenAt') | translate"
+                [error]="store.errors().takenAt"
+              >
+                <core-date-picker [id]="ids.takenAt" formControlName="takenAt" />
+              </core-form-field>
+              <core-form-field
+                counter
+                coreSpan="full"
+                [label]="'nongNghiep.chung.chungTu.field.ghiChu' | translate"
+                [error]="store.errors().note"
+              >
+                <textarea
+                  coreInput
+                  rows="3"
+                  [id]="ids.note"
+                  [attr.maxlength]="store.max.note"
+                  formControlName="note"
+                ></textarea>
+              </core-form-field>
+            </core-grid>
+          </core-object-page-section>
+
+          @if (store.attachments.rule; as rule) {
+            <core-object-page-section
+              id="stocktake-form-files"
+              [title]="'nongNghiep.chung.chungTu.section.tep' | translate"
+              [busy]="quaNguongTai()"
+            >
+              <app-file-attachments
+                [label]="'nongNghiep.chung.chungTu.field.tep' | translate"
+                [formats]="rule.formats"
+                [maxFiles]="rule.maxFiles"
+                [files]="store.attachments.files()"
+                [error]="store.attachments.error()"
+                [disabled]="store.saving()"
+                (filesChange)="store.setAttachments($event)"
+              />
+            </core-object-page-section>
+          }
+
+          <core-object-page-section
+            id="stocktake-form-lines"
+            [title]="k('form.section.lines') | translate"
+            [busy]="quaNguongTai()"
+          >
+            <app-stocktake-lines [store]="store" (loadBookRequested)="loadBook()" />
+          </core-object-page-section>
+
+          @if (ready()) {
+            <core-action-bar coreObjectPageFooter [messages]="store.messages()">
+              <button coreButton type="button" [disabled]="store.saving()" (click)="cancel()">
+                {{ 'chung.huy' | translate }}
+              </button>
+              @if (canBalance()) {
+                <button
+                  coreButton
+                  type="button"
+                  [disabled]="store.saving() || store.stale()"
+                  (click)="openBalance()"
+                >
+                  <core-icon name="accept" />{{
+                    k('action.balance') | translate
+                  }}
+                </button>
+              }
+              <button
+                coreButton
+                variant="primary"
+                type="submit"
+                form="stocktake-form"
+                [loading]="store.saving()"
+                [disabled]="store.stale()"
+              >
+                {{ 'chung.luu' | translate }}
+              </button>
+            </core-action-bar>
+          }
+        </core-object-page>
+      </form>
+      <core-busy-indicator [busy]="quaNguongTai()" />
+    </div>
+  }
+}
+
+<app-stock-post-dialog [store]="post" />
+<core-dialog-confirm
+  [open]="confirmReload()"
+  severity="warning"
+  [title]="k('reload.title') | translate"
+  [message]="k('reload.message') | translate"
+  [confirmLabel]="k('form.action.loadBook') | translate"
+  (confirmed)="confirmLoadBook()"
+  (cancelled)="confirmReload.set(false)"
+/>
+<core-dialog-confirm
+  [open]="confirmDiscard()"
+  severity="ask"
+  [title]="'chung.roiBieuMau.tieuDe' | translate"
+  [message]="'chung.roiBieuMau.moTa' | translate"
+  [confirmLabel]="'chung.roiBieuMau.roi' | translate"
+  [cancelLabel]="'chung.roiBieuMau.o' | translate"
+  (confirmed)="discard()"
+  (cancelled)="confirmDiscard.set(false)"
+/>

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { choChuyenDongXong } from '../../chuyen-dong.testing';
 import {
   CoreColumnDef,
   CoreColumnsState,
@@ -227,7 +228,8 @@ describe('CoreTableColumnsTrigger', () => {
     );
     dialog.querySelector<HTMLInputElement>('li[data-key="phone"] input')!.click();
     button('Áp dụng').click();
-    await tick();
+    // Áp dụng khi hộp phát `closed` — sau chiều ra của hộp.
+    await choChuyenDongXong();
     fixture.detectChanges();
     expect(host.columns.isVisible('phone')).toBe(true);
     expect(host.applied).toBe(1);
@@ -237,7 +239,7 @@ describe('CoreTableColumnsTrigger', () => {
     const { fixture, dialog, button, host } = await open();
     dialog.querySelector<HTMLInputElement>('li[data-key="dept"] input')!.click();
     button('Huỷ').click();
-    await tick();
+    await choChuyenDongXong();
     fixture.detectChanges();
     expect(host.columns.isVisible('dept')).toBe(true);
     expect(host.applied).toBe(0);

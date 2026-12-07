@@ -6,7 +6,8 @@ $height-sm: var(--core-button-height-sm, var(--core-size-control-sm));
 $padding-inline-md: var(--core-button-padding-inline-md, var(--core-space-inset-lg));
 $padding-inline-sm: var(--core-button-padding-inline-sm, 0.625rem);
 $gap: var(--core-button-gap, var(--core-space-gap-md));
-$radius: var(--core-button-radius, var(--core-radius-control));
+// Viên thuốc (bộ Pastel, ADR-0170); nút chỉ-icon, vuông bằng chiều cao, nên thành tròn.
+$radius: var(--core-button-radius, var(--core-radius-pill));
 $icon-size: var(--core-button-icon-size, var(--core-size-icon-md));
 
 $primary-bg: var(--core-button-primary-bg, var(--core-color-bg-primary));

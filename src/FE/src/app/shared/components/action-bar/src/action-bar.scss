@@ -1,109 +1,113 @@
 // ActionBar — thanh dính đáy cho hành động kết thúc của trang sửa hay tạo (Design/Components/ActionBar.md, ADR-0143):
-// nút dồn phải, nút chính ngoài cùng bên phải, "Huỷ" ngay trước nó. Không bóng, không chuyển động; viền trên mảnh.
+// nút dồn phải, nút chính ngoài cùng bên phải, "Huỷ" ngay trước nó. Thanh không bóng, không chuyển động; viền trên mảnh.
+// Chuyển động chỉ ở nút (`Button`) và mục danh sách (`message-list.scss`).
 // Danh sách thông báo ở `message-list.scss`.
 @use './token' as tp;
 
 @layer core.components {
-  .core-action-bar {
-    // Chiều cao thanh, cũng là scroll-padding để control đang focus không bị thanh che (WCAG 2.4.11).
-    --_height: calc(
-      var(--core-size-control-md) + 2 * var(--core-space-inset-sm) +
-        var(--core-border-width-default)
-    );
+  core-action-bar {
+    &.core-action-bar {
+      // Chiều cao thanh, cũng là scroll-padding để control đang focus không bị thanh che (WCAG 2.4.11).
+      --_height: calc(
+        var(--core-size-control-md) + 2 * var(--core-space-inset-sm) +
+          var(--core-border-width-default)
+      );
 
-    position: sticky;
-    inset-block-end: 0;
-    z-index: var(--core-z-sticky);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--core-space-gap-sm) var(--core-space-gap-md);
-    min-block-size: var(--_height);
-    // Trong cột flex (coreFill) thanh nằm đáy dù nội dung ngắn.
-    margin-block-start: auto;
-    padding: var(--core-space-inset-sm) var(--core-space-inset-lg);
-    border-block-start: var(--core-border-width-default) solid tp.$border;
-    background: tp.$bg;
+      position: sticky;
+      inset-block-end: 0;
+      z-index: var(--core-z-sticky);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--core-space-gap-sm) var(--core-space-gap-md);
+      min-block-size: var(--_height);
+      // Trong cột flex (coreFill) thanh nằm đáy dù nội dung ngắn.
+      margin-block-start: auto;
+      padding: var(--core-space-inset-sm) var(--core-space-inset-lg);
+      border-block-start: var(--core-border-width-default) solid tp.$border;
+      background: tp.$bg;
+    }
+
+    .core-action-bar__start {
+      display: flex;
+      align-items: center;
+      gap: var(--core-space-gap-sm);
+    }
+
+    .core-action-bar__end {
+      display: flex;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--core-space-gap-sm) var(--core-space-gap-md);
+    }
+
+    .core-action-bar__status {
+      color: tp.$status-text;
+      font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
+        var(--core-typography-leading) var(--core-font-family-sans);
+    }
+
+    .core-action-bar__status:empty {
+      display: none;
+    }
+
+    .core-action-bar__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--core-space-gap-sm);
+    }
+
+    // Nút thông báo: màu của loại nặng nhất (cũng được nói bằng tên truy cập và icon), đặt bằng token tầng component của
+    // Button (nút phụ). Nền không đổi khi rê chuột.
+    .core-action-bar__messages.core-button[data-type] {
+      --core-button-secondary-bg: #{tp.$message-info-bg};
+      --core-button-secondary-bg-hover: #{tp.$message-info-bg};
+      --core-button-secondary-text: #{tp.$message-info-text};
+      --core-button-secondary-border: #{tp.$message-info-border};
+    }
+
+    .core-action-bar__messages.core-button[data-type='error'] {
+      --core-button-secondary-bg: #{tp.$message-error-bg};
+      --core-button-secondary-bg-hover: #{tp.$message-error-bg};
+      --core-button-secondary-text: #{tp.$message-error-text};
+      --core-button-secondary-border: #{tp.$message-error-border};
+    }
+
+    .core-action-bar__messages.core-button[data-type='warning'] {
+      --core-button-secondary-bg: #{tp.$message-warning-bg};
+      --core-button-secondary-bg-hover: #{tp.$message-warning-bg};
+      --core-button-secondary-text: #{tp.$message-warning-text};
+      --core-button-secondary-border: #{tp.$message-warning-border};
+    }
+
+    .core-action-bar__messages.core-button[data-type='success'] {
+      --core-button-secondary-bg: #{tp.$message-success-bg};
+      --core-button-secondary-bg-hover: #{tp.$message-success-bg};
+      --core-button-secondary-text: #{tp.$message-success-text};
+      --core-button-secondary-border: #{tp.$message-success-border};
+    }
+
+    // Rê chuột: viền dày gấp đôi thay vì đổi nền (nền mang mức nặng nhẹ).
+    @media (hover: hover) {
+      .core-action-bar__messages.core-button:hover {
+        box-shadow: inset 0 0 0 var(--core-border-width-default) var(--core-button-secondary-border);
+      }
+    }
+
+    .core-action-bar__count {
+      font-variant-numeric: tabular-nums;
+    }
   }
 
-  // Vùng cuộn giữ control đang focus phía trên thanh.
+  // Vùng cuộn giữ control đang focus phía trên thanh. Chủ thể selector là tổ tiên cuộn (`html`, `main` của khung), nằm
+  // ngoài cây DOM của `core-action-bar` — không thể mở đầu bằng selector của component (F55 không có lối đi, loại (b)).
   :where(html, .core-app-shell__main):has(.core-action-bar) {
     scroll-padding-block-end: calc(
       var(--core-size-control-md) + 2 * var(--core-space-inset-sm) +
         var(--core-border-width-default)
     );
-  }
-
-  .core-action-bar__start {
-    display: flex;
-    align-items: center;
-    gap: var(--core-space-gap-sm);
-  }
-
-  .core-action-bar__end {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--core-space-gap-sm) var(--core-space-gap-md);
-  }
-
-  .core-action-bar__status {
-    color: tp.$status-text;
-    font: var(--core-typography-body-sm-weight) var(--core-typography-body-sm-size) /
-      var(--core-typography-leading) var(--core-font-family-sans);
-  }
-
-  .core-action-bar__status:empty {
-    display: none;
-  }
-
-  .core-action-bar__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--core-space-gap-sm);
-  }
-
-  // Nút thông báo: màu của loại nặng nhất (cũng được nói bằng tên truy cập và icon), đặt bằng token tầng component của
-  // Button (nút phụ). Nền không đổi khi rê chuột.
-  .core-action-bar__messages.core-button[data-type] {
-    --core-button-secondary-bg: #{tp.$message-info-bg};
-    --core-button-secondary-bg-hover: #{tp.$message-info-bg};
-    --core-button-secondary-text: #{tp.$message-info-text};
-    --core-button-secondary-border: #{tp.$message-info-border};
-  }
-
-  .core-action-bar__messages.core-button[data-type='error'] {
-    --core-button-secondary-bg: #{tp.$message-error-bg};
-    --core-button-secondary-bg-hover: #{tp.$message-error-bg};
-    --core-button-secondary-text: #{tp.$message-error-text};
-    --core-button-secondary-border: #{tp.$message-error-border};
-  }
-
-  .core-action-bar__messages.core-button[data-type='warning'] {
-    --core-button-secondary-bg: #{tp.$message-warning-bg};
-    --core-button-secondary-bg-hover: #{tp.$message-warning-bg};
-    --core-button-secondary-text: #{tp.$message-warning-text};
-    --core-button-secondary-border: #{tp.$message-warning-border};
-  }
-
-  .core-action-bar__messages.core-button[data-type='success'] {
-    --core-button-secondary-bg: #{tp.$message-success-bg};
-    --core-button-secondary-bg-hover: #{tp.$message-success-bg};
-    --core-button-secondary-text: #{tp.$message-success-text};
-    --core-button-secondary-border: #{tp.$message-success-border};
-  }
-
-  // Rê chuột: viền dày gấp đôi thay vì đổi nền (nền mang mức nặng nhẹ).
-  @media (hover: hover) {
-    .core-action-bar__messages.core-button:hover {
-      box-shadow: inset 0 0 0 var(--core-border-width-default) var(--core-button-secondary-border);
-    }
-  }
-
-  .core-action-bar__count {
-    font-variant-numeric: tabular-nums;
   }
 }

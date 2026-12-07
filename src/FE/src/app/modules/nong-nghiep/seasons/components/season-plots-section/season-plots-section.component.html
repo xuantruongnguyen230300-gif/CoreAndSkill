@@ -1,0 +1,93 @@
+@let s = store();
+@let summary = s.plotSummary();
+@let editable = !s.locked() && !s.closed();
+<div class="season-plots__bar">
+  <p class="season-plots__summary" role="status">
+    {{
+      'nongNghiep.seasons.form.plots.summary'
+        | translate: { plots: summary.plots, households: summary.households }
+    }}
+  </p>
+  @if (editable) {
+    <button
+      coreButton
+      variant="secondary"
+      type="button"
+      [id]="chooseId"
+      [disabled]="!s.groupChosen()"
+      [attr.aria-describedby]="s.groupChosen() ? null : 'season-plots-hint'"
+      (click)="choose()"
+    >
+      <core-icon name="add" />{{ 'nongNghiep.seasons.form.plots.choose' | translate }}
+    </button>
+  }
+</div>
+@if (!s.groupChosen() && editable) {
+  <p id="season-plots-hint" class="season-plots__hint">{{ chooseHint() }}</p>
+}
+<span class="sr-only" coreLiveRegion="polite">{{ s.announcement() }}</span>
+
+<core-table-scroll [label]="'nongNghiep.seasons.form.plots.caption' | translate">
+  <table coreTable [attr.aria-label]="'nongNghiep.seasons.form.plots.caption' | translate">
+    <caption class="sr-only">
+      {{
+        'nongNghiep.seasons.form.plots.caption' | translate
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'nongNghiep.seasons.form.plots.column.household' | translate }}</th>
+        <th scope="col">{{ 'nongNghiep.seasons.form.plots.column.plot' | translate }}</th>
+        <th scope="col">{{ 'nongNghiep.seasons.form.plots.column.address' | translate }}</th>
+        <th scope="col" class="core-table__num">
+          {{ 'nongNghiep.seasons.form.plots.column.area' | translate }}
+        </th>
+        @if (editable) {
+          <th scope="col">
+            <span class="sr-only">{{ 'nongNghiep.chung.hanhDong.xoa' | translate }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of s.plots(); track p.plotId) {
+        <tr>
+          <th scope="row">{{ p.householdName }}</th>
+          <td>{{ p.plotName }}</td>
+          <td>{{ address(p) || '—' }}</td>
+          <td class="core-table__num">{{ p.areaHa | coreNumber: { maximumFractionDigits: 4 } }}</td>
+          @if (editable) {
+            <td>
+              <button
+                coreIconButton
+                variant="ghost"
+                size="sm"
+                type="button"
+                [id]="removeId(p.plotId)"
+                [attr.aria-label]="
+                  'nongNghiep.seasons.form.plots.remove' | translate: { name: p.plotName }
+                "
+                [coreTooltip]="
+                  'nongNghiep.seasons.form.plots.remove' | translate: { name: p.plotName }
+                "
+                (click)="remove(p.plotId)"
+              >
+                <core-icon name="delete" />
+              </button>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="editable ? 5 : 4" class="season-plots__empty">
+            {{ 'nongNghiep.seasons.form.plots.empty' | translate }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</core-table-scroll>
+
+@if (s.errors().plots; as message) {
+  <p class="season-plots__error" role="alert"><core-icon name="error" />{{ message }}</p>
+}

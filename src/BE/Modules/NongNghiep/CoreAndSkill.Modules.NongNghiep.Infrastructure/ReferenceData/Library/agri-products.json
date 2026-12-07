@@ -1,0 +1,110 @@
+{
+  "version": "2026-11-28",
+  "items": [
+    {
+      "key": "agri-product.tt00556-01",
+      "code": "TT00556-01",
+      "name": "Thuốc dòi tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00556"
+    },
+    {
+      "key": "agri-product.tt00070-01",
+      "code": "TT00070-01",
+      "name": "Tía tô tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00221"
+    },
+    {
+      "key": "agri-product.tt00062-01",
+      "code": "TT00062-01",
+      "name": "Rau ngót tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00212"
+    },
+    {
+      "key": "agri-product.tt00061-01",
+      "code": "TT00061-01",
+      "name": "Rau muống tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00072"
+    },
+    {
+      "key": "agri-product.tt00056-01",
+      "code": "TT00056-01",
+      "name": "Rau dền tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00071"
+    },
+    {
+      "key": "agri-product.tt00057-01",
+      "code": "TT00057-01",
+      "name": "Rau diếp cá tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00210"
+    },
+    {
+      "key": "agri-product.tt00046-01",
+      "code": "TT00046-01",
+      "name": "Mồng tơi tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00046"
+    },
+    {
+      "key": "agri-product.tt00086-02",
+      "code": "TT00086-02",
+      "name": "Ngọn rau lang",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00052"
+    },
+    {
+      "key": "agri-product.tt00044-01",
+      "code": "TT00044-01",
+      "name": "Húng quế tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00044"
+    },
+    {
+      "key": "agri-product.tt00043-01",
+      "code": "TT00043-01",
+      "name": "Húng lủi tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00184"
+    },
+    {
+      "key": "agri-product.tthungcay-01",
+      "code": "TTHUNGCAY-01",
+      "name": "Húng cây tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00563"
+    },
+    {
+      "key": "agri-product.tt00040-01",
+      "code": "TT00040-01",
+      "name": "Hành lá",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00042"
+    },
+    {
+      "key": "agri-product.tt00465-01",
+      "code": "TT00465-01",
+      "name": "Cải thìa tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00465"
+    },
+    {
+      "key": "agri-product.tt00022-01",
+      "code": "TT00022-01",
+      "name": "Cải ngọt tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00111"
+    },
+    {
+      "key": "agri-product.tt00018-01",
+      "code": "TT00018-01",
+      "name": "Cải bẹ tươi",
+      "unit": "kg",
+      "cropSpeciesKey": "crop-species.00109"
+    }
+  ]
+}
