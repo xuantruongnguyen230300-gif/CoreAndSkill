@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0168 — Migration của module được xoá dòng của **chính module** ở bốn bảng `core` khi gỡ một màn đã bỏ: chọn theo id cố định đã seed kèm ràng buộc `module_key`, xoá cứng, không bao giờ dòng của Core hay module khác; chỉ trên nhánh dự án
 
-> **Trạng thái:** Đã chấp nhận (2026-11-21)
+> **Trạng thái:** Đã chấp nhận (2026-11-21) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 
 ## Bối cảnh
 

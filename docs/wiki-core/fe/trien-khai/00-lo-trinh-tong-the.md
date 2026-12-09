@@ -21,7 +21,7 @@ verified: 2026-11-05
 | Khu thông báo trong ứng dụng, component tải tệp lên | Chưa có gì dưới `src/FE/src/app/` | Như §1 |
 | Nút xuất dữ liệu | ✅ CÓ THẬT (đối chiếu 2026-11-10): màn danh sách người dùng có nút Xuất, gọi `GET /core/users/export` kèm `columns` — `src/FE/src/app/platform/quan-tri/nguoi-dung/services/nguoi-dung.service.ts`, chuỗi `responseType: 'blob',`; lưu tệp bằng `luuTepXuat` của `src/FE/src/app/core/http/tai-tep.ts` ([`../11-grid-and-metadata.md`](../11-grid-and-metadata.md) §11, hàng *Xuất dữ liệu theo bộ lọc đang xem*) | — |
 | Module mẫu cho skill scaffold | Không ở repo Core — đúng §4.1 | Ở dự án hạ nguồn đầu tiên |
-| Module ví dụ `sample-catalog` | Không có trên nhánh `projects/trung-tam-day-them/dev` — gỡ theo [`../../../quy-uoc/repo-artifact.md`](../../../quy-uoc/repo-artifact.md) §15.6 (đọc 2026-11-22): thư mục `src/FE/src/app/modules/sample-catalog/` không có; `src/FE/eslint.boundaries.cjs`, chuỗi `BUSINESS_MODULES: ['trung-tam']` | — |
+| Module ví dụ `sample-catalog` | Không có trên nhánh `projects/manager-green/dev` — gỡ theo [`../../../quy-uoc/repo-artifact.md`](../../../quy-uoc/repo-artifact.md) §15.6 (đọc 2026-12-07): thư mục `src/FE/src/app/modules/sample-catalog/` không có; `src/FE/eslint.boundaries.cjs`, chuỗi `BUSINESS_MODULES: ['nong-nghiep']` | — |
 
 ---
 

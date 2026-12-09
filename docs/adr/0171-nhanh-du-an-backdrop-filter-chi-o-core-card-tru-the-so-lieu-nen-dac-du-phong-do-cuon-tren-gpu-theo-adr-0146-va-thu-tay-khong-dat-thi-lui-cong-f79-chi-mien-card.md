@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0171 — Nhánh dự án `projects/trung-tam-day-them/dev` cho `backdrop-filter` đúng ở bề mặt thẻ thường (`core-card`, trừ thẻ số liệu); khung `core-data-grid` lùi về nền đặc cùng ngày sau phép đo sớm; nền trong suốt và làm mờ chỉ trong `@supports`, nền đặc ngoài khối và khi `prefers-reduced-transparency: reduce`; kính giữ khi phép đo cuộn trên mã thật, chạy trên GPU, đạt ngưỡng của ADR-0146 quyết định 4 và người dùng thử tay đạt trên máy văn phòng yếu — không đạt thì lùi về nền đặc; cổng F79 miễn đúng thư mục `card/`, kiểm `@supports` và khối giảm trong suốt
 
-> **Trạng thái:** Đã chấp nhận (2026-11-23) · Bổ sung bởi [ADR-0173](0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md) (2026-11-26)
+> **Trạng thái:** Đã chấp nhận (2026-11-23) · Bổ sung bởi [ADR-0173](0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md) (2026-11-26) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 >
 > **Sửa tại chỗ cùng ngày, trước khi có dòng mã kính nào:** sau phép đo sớm trên bản xem trước, người dùng cho khung lưới lùi về nền đặc theo quyết định 5, chốt phép đo chấp nhận chạy trên GPU, và thêm lượt tự thử trên máy văn phòng yếu. Quyết định 2, 4, 5, 6 và các mục kéo theo sửa theo. Số đo và lý do: hai dòng 2026-11-23 *Khung lưới lùi về nền đặc*, *Phép đo kính chạy trên GPU* ở [`nhat-ky-quyet-dinh.md`](nhat-ky-quyet-dinh.md).
 >

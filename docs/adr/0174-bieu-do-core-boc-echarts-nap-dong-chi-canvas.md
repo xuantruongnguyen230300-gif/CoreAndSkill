@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0174 — Biểu đồ của Core là `core-chart` bọc Apache ECharts 6.1.0 sau API riêng của Core: nạp bằng `import()` động sau lần vẽ đầu, chỉ Canvas, màu, cỡ và chuyển động đọc từ token lúc chạy; tiêu đề, chú giải, bảng số là HTML của Core; không kiểu nào của ECharts lọt ra ngoài thư mục `chart`
 
-> **Trạng thái:** Đã chấp nhận (2026-11-27)
+> **Trạng thái:** Đã chấp nhận (2026-11-27) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 
 ## Bối cảnh
 

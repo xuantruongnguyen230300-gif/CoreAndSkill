@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0173 — Nhánh dự án `projects/trung-tam-day-them/dev` chạy chuyển động mức Rõ: trần 350 ms một chuyển động, 700 ms một lần dựng màn; ngoài `transform`, `opacity` chỉ cho chuyển màu trên control và mục danh sách cùng hai ngoại lệ bố cục có tên, hàng và ô lưới vẫn tức thì; chiều ra giữ phần tử bằng `animate.leave` của `@angular/core` khi CDK đóng bằng `detach()`, bằng lớp đang ra khi CDK Dialog đóng bằng `dispose()`; chuyển trang chỉ chiều vào bằng CSS lúc dựng màn, không View Transitions; đo trên màn thật, GPU, CPU 4× theo ngưỡng của ADR-0146, nền không đạt thì so chênh có/tắt, chỗ vượt thì giảm đúng chỗ đó
 
-> **Trạng thái:** Đã chấp nhận (2026-11-26)
+> **Trạng thái:** Đã chấp nhận (2026-11-26) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 >
 > **Tên tệp giữ chữ `view-transitions-goc` của bản đầu:** đổi tên là việc người dùng chốt, như ADR-0171 — tiêu đề trên mới là quyết định đang có hiệu lực.
 >

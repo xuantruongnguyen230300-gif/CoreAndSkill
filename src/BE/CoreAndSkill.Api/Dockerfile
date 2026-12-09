@@ -20,10 +20,6 @@ COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Domain/CoreAndSki
 COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Application/CoreAndSkill.Modules.NongNghiep.Application.csproj ./src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Application/
 COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Infrastructure/CoreAndSkill.Modules.NongNghiep.Infrastructure.csproj ./src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Infrastructure/
 COPY src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Endpoints/CoreAndSkill.Modules.NongNghiep.Endpoints.csproj ./src/BE/Modules/NongNghiep/CoreAndSkill.Modules.NongNghiep.Endpoints/
-COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Domain/CoreAndSkill.Modules.TrungTam.Domain.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Domain/
-COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Application/CoreAndSkill.Modules.TrungTam.Application.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Application/
-COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/CoreAndSkill.Modules.TrungTam.Infrastructure.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Infrastructure/
-COPY src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Endpoints/CoreAndSkill.Modules.TrungTam.Endpoints.csproj ./src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Endpoints/
 RUN dotnet restore src/BE/CoreAndSkill.Api/CoreAndSkill.Api.csproj
 
 COPY src/BE/ ./src/BE/

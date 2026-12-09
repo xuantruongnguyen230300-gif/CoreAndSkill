@@ -5,17 +5,13 @@ import type { Browser, Page, TestInfo } from '@playwright/test';
 
 import { cheDoXemChuaLuu } from '../du-lieu-gia/che-do-xem';
 import { hoSoMangCoDacQuyen } from '../du-lieu-gia/ho-so';
-import { kichBanQuanTriDonVi } from '../du-lieu-gia/kich-ban';
-import { danhSachNguoiDungCoDuLieu } from '../du-lieu-gia/nguoi-dung';
-import { QUYEN_QUAN_TRI_DON_VI, meQuanTriDonVi } from '../du-lieu-gia/phien';
+import { kichBanChaoCore } from '../du-lieu-gia/kich-ban';
 import {
-  ID_LOP_DIEM_DANH,
-  QUYEN_TRUNG_TAM_DO,
-  bangDiemDanhChuaLuu,
-  danhSachHocSinh,
-  lopDiemDanh,
-  xoaHocSinhThanhCong,
-} from '../du-lieu-gia/trung-tam';
+  danhSachNguoiDungCoDuLieu,
+  idNguoiDungThu,
+  xoaNguoiDungThanhCong,
+} from '../du-lieu-gia/nguoi-dung';
+import { QUYEN_QUAN_TRI_DON_VI, meVanHanhHeThong } from '../du-lieu-gia/phien';
 import type { ApiGia, CaGia } from '../ha-tang/api-gia';
 import { dangKyKhoiTaoMotLan, demCuaSo, expect, test } from './mot-cua-so';
 import { demKhungKetHop, lamTron } from './khung-ket-hop';
@@ -31,10 +27,13 @@ import type { ThongKeKetHop } from './khung-ket-hop';
 // mỗi lần chạy lệnh (đo thử: tệp trong `outputDir` mất khi chạy riêng ca `tổng hợp`).
 //
 // Màn thật, dữ liệu giả của lưới giao diện (`e2e/du-lieu-gia/`), cỡ trang 100:
-//   Người dùng (`/quan-tri/nguoi-dung`, Core) — ô 1, 4, 5, 7, 9a (dải nút), 10, và nửa của ô 8;
-//   Học sinh (`/trung-tam/students`, module) — ô 3 (xoá một dòng ra toast), ô 7, 10;
+//   Người dùng (`/quan-tri/nguoi-dung`, Core) — ô 1, 3 (xoá một dòng ra toast), 4, 5, 7, 9a (dải nút), 10, và nửa của ô 8;
 //   Hồ sơ (`/ho-so`) — ô 2 (hộp thoại trên màn có thẻ kính), 11 (skeleton → nội dung);
-//   Điểm danh (`/trung-tam/attendance`) — ô 6a (`Segmented` mỗi dòng của bảng 100 học sinh).
+//   Trang chủ — ĐO TRÊN TRANG CHÀO CỦA CORE (phiên `kichBanChaoCore`), nửa kia của ô 8 và ô 7, 11 (ADR-0176 quyết định 1.5).
+// Lượt gỡ module Trung tâm (ADR-0176 quyết định 1.5): ca đo trên màn module dời sang màn Core có cùng loại phần tử — lưới 100 dòng
+// sang màn Người dùng (ô 7, 10 vốn đã đo ở đó, bản trên màn Học sinh bỏ; ô 3 dời hẳn, xoá qua menu ⋯ của dòng). Ô 6a `Segmented` mỗi
+// dòng của bảng điểm danh TREO tới khi một màn nông nghiệp có phần tử đó (xem `test.fixme` cuối khối ca); thân ô cũ đọc bằng
+// `git show ea5f502:src/FE/e2e/hieu-nang/chuyen-dong.do-kinh.ts`.
 // CHƯA PHẢI Ô ĐO — chưa màn thật nào có thứ đó: ô 6b `Tabs` (không màn nào dùng `core-tabs`), ô 9b thẻ bấm được (không màn nào
 // dùng `core-card[clickable]`). Trang trưng bày chỉ còn dùng cho F82 (ADR-0149 quyết định 7).
 //
@@ -410,10 +409,17 @@ interface O {
   readonly chuanBi: (c: CtxO) => Promise<Vong>;
 }
 
-const meTrungTam = meQuanTriDonVi({
-  permissions: [...QUYEN_QUAN_TRI_DON_VI, ...QUYEN_TRUNG_TAM_DO],
+// Phiên của mọi ô: tài khoản vận hành chưa vào đơn vị — `/trang-chu` hiện TRANG CHÀO CỦA CORE, không phải trang chủ Nông nghiệp
+// (ADR-0176 quyết định 1.5). `kichBanChaoCore` mang sẵn quyền quản trị: lối tắt, menu và các màn Người dùng, Hồ sơ vào được.
+const kbDanhSach = [...kichBanChaoCore(), cheDoXemChuaLuu('core.users')];
+/** Như phiên trên, thêm `core.user.delete` — chỉ ô 3 dùng: mục "Xoá" của menu ⋯ hiện, hộp xác nhận → toast thành công. */
+const meCoQuyenXoaNguoiDung = meVanHanhHeThong({
+  fullName: 'Nguyễn Văn An',
+  tenantName: 'Đơn vị mẫu',
+  permissions: [...QUYEN_QUAN_TRI_DON_VI, 'core.user.delete'],
 });
-const kbDanhSach = [...kichBanQuanTriDonVi(), cheDoXemChuaLuu('core.users'), meTrungTam];
+/** Số hàng đầu của lưới mà ô 3 xoá luân phiên (mỗi vòng ba hàng, ba nhóm ba hàng) — thân ô 3 chạy trong trang nên viết thẳng số 9, giữ khớp. */
+const SO_HANG_XOA = 9;
 const CO_DONG_LUOI = 100;
 const HANG = 'core-data-grid tbody tr[data-row]';
 const LIEN_KET_TRANG_CHU = 'core-sidenav a.core-sidenav__item[href="/trang-chu"]';
@@ -441,21 +447,18 @@ async function vaoNguoiDung100(page: Page, apiGia: ApiGia): Promise<void> {
   ]);
   await expect(page.locator(HANG), 'cỡ trang 100 → 100 hàng').toHaveCount(CO_DONG_LUOI);
 }
-async function vaoHocSinh100(page: Page, apiGia: ApiGia): Promise<void> {
-  await vaoMan(page, apiGia, '/trung-tam/students?pageSize=100', [
-    ...kichBanQuanTriDonVi(),
-    meTrungTam,
-    danhSachHocSinh(),
-    ...xoaHocSinhThanhCong(12),
+/** Như `vaoNguoiDung100`, phiên có `core.user.delete` và ca `DELETE` thành công cho `SO_HANG_XOA` hàng đầu (ca khớp theo đường dẫn nguyên văn: một ca một id). */
+async function vaoNguoiDung100CoXoa(page: Page, apiGia: ApiGia): Promise<void> {
+  await vaoMan(page, apiGia, '/quan-tri/nguoi-dung?pageSize=100', [
+    ...kbDanhSach,
+    meCoQuyenXoaNguoiDung,
+    danhSachNguoiDungCoDuLieu(),
+    ...Array.from({ length: SO_HANG_XOA }, (_, i) => xoaNguoiDungThanhCong(idNguoiDungThu(i))),
   ]);
   await expect(page.locator(HANG), 'cỡ trang 100 → 100 hàng').toHaveCount(CO_DONG_LUOI);
 }
 async function vaoHoSo(page: Page, apiGia: ApiGia): Promise<void> {
-  await vaoMan(page, apiGia, '/ho-so', [
-    ...kichBanQuanTriDonVi(),
-    meTrungTam,
-    hoSoMangCoDacQuyen(),
-  ]);
+  await vaoMan(page, apiGia, '/ho-so', [...kichBanChaoCore(), hoSoMangCoDacQuyen()]);
 }
 /** Mở sẵn nhóm *Quản trị* của menu bên để liên kết *Người dùng* hiện (cú bấm thật). */
 async function moNhomMenu(page: Page): Promise<void> {
@@ -470,8 +473,8 @@ const tat = (...vai: string[]): string =>
   `:root { ${vai.map((v) => `--core-motion-duration-${v}: 0ms;`).join(' ')} }`;
 
 /**
- * Hai ô lưới 100 dòng chạy trên hai màn (Người dùng, Học sinh); `vaoMan` là hàm dựng màn. Vòng ô 7: sang trang chủ rồi quay lại
- * bằng `history.back()` — màn danh sách dựng lại, lưới lấy dữ liệu và hiện lần đầu.
+ * Ô lưới 100 dòng; `vao` là hàm dựng màn (nay chỉ màn Người dùng — màn Học sinh của module đã gỡ, ADR-0176 quyết định 1.5). Vòng ô 7:
+ * sang trang chủ rồi quay lại bằng `history.back()` — màn danh sách dựng lại, lưới lấy dữ liệu và hiện lần đầu.
  */
 function oLuoiLanDau(id: string, man: string, vao: (p: Page, a: ApiGia) => Promise<void>): O {
   return {
@@ -602,23 +605,32 @@ const O_DO: readonly O[] = [
   },
   {
     id: 'o03-toast',
-    man: 'Học sinh',
-    ten: 'ba toast vào, ra, dồn chỗ — xoá ba học sinh (hộp xác nhận → toast thành công)',
+    man: 'Người dùng',
+    ten: 'ba toast vào, ra, dồn chỗ — xoá ba người dùng (menu ⋯ → hộp xác nhận → toast thành công)',
     nenTat: tat('toast-enter', 'toast-exit', 'toast-shift'),
     // Mỗi vòng ba lần hộp xác nhận mở, đóng và ba toast: dài hơn cửa sổ 3 giây. Ô chỉ cần toast có chạy.
     minVong: 0,
     phaiCoHoatCanh: ['toast-vao'],
     chuanBi: async ({ page, apiGia }) => {
-      await vaoHocSinh100(page, apiGia);
+      await vaoNguoiDung100CoXoa(page, apiGia);
       return {
         trongTrang: async (i: number) => {
           const dk = (window as unknown as { __dk: Dk }).__dk;
           for (let k = 0; k < 3; k++) {
-            // dòng 3k..3k+2 của mỗi vòng: nút thứ ba của hàng là Xoá; danh sách giả không đổi sau xoá nên hàng luôn còn
+            // Xoá xong màn tải lại danh sách (`sauKhiXoa`): chờ lưới đủ 100 hàng rồi mới chọn hàng. Danh sách giả không đổi sau xoá
+            // nên hàng luôn còn. Hàng 3k..3k+2 của mỗi vòng (chín hàng đầu): nút ⋯ mở menu, mục "Xoá" (danger) đứng cuối menu.
+            await dk.cho(
+              () => document.querySelectorAll('core-data-grid tbody tr[data-row]').length === 100,
+              'lưới đủ 100 hàng',
+            );
             const hang = document.querySelectorAll('core-data-grid tbody tr[data-row]')[
               (k + (i % 3) * 3) % 9
             ];
-            hang.querySelectorAll<HTMLElement>('button')[2].click();
+            hang.querySelector<HTMLElement>('button[aria-haspopup="menu"]')?.click();
+            await dk.cho(() => document.querySelector('[role="menu"]') !== null, 'menu mở');
+            Array.from(document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]'))
+              .pop()
+              ?.click();
             await dk.cho(
               () => document.querySelector('cdk-dialog-container') !== null,
               'hộp xác nhận mở',
@@ -689,48 +701,7 @@ const O_DO: readonly O[] = [
       };
     },
   },
-  {
-    id: 'o06a-segmented',
-    man: 'Điểm danh',
-    ten: 'đổi lựa chọn Segmented — bảng điểm danh 100 học sinh, ba dòng một vòng',
-    nenTat: tat('thumb'),
-    phaiCoHoatCanh: ['transform'],
-    chuanBi: async ({ page, apiGia }) => {
-      await vaoMan(page, apiGia, `/trung-tam/attendance?classId=${ID_LOP_DIEM_DANH}`, [
-        ...kichBanQuanTriDonVi(),
-        meTrungTam,
-        lopDiemDanh(),
-        bangDiemDanhChuaLuu(100),
-      ]);
-      await page.locator('core-data-grid core-pagination select.chon').selectOption('100');
-      await expect(page.locator(HANG), 'cỡ trang 100 → 100 hàng').toHaveCount(CO_DONG_LUOI);
-      expect(await page.locator('core-data-grid core-segmented').count()).toBeGreaterThanOrEqual(
-        10,
-      );
-      return {
-        trongTrang: async (i: number) => {
-          const dk = (window as unknown as { __dk: Dk }).__dk;
-          const hang = document.querySelectorAll('core-data-grid tbody tr[data-row]');
-          for (let k = 0; k < 3; k++) {
-            const nhan = hang[(i * 3 + k) % 9].querySelectorAll<HTMLElement>(
-              'label.core-segmented__option',
-            );
-            if (nhan.length < 3) throw new Error('Segmented thiếu lựa chọn');
-            // Dòng được thăm lại sau ba vòng: chỉ số lựa chọn dịch một bậc mỗi lần thăm, nên mỗi cú bấm ĐỔI lựa chọn (núm có chỗ để trượt).
-            const chon = nhan[(Math.floor(i / 3) + k) % 3];
-            chon.click();
-            await dk.cho(
-              () => chon.querySelector<HTMLInputElement>('input')?.checked === true,
-              'lựa chọn được chọn',
-            );
-          }
-          await dk.ngu(380);
-        },
-      };
-    },
-  },
   oLuoiLanDau('o07-luoi-nguoi-dung', 'Người dùng', vaoNguoiDung100),
-  oLuoiLanDau('o07-luoi-hoc-sinh', 'Học sinh', vaoHocSinh100),
   {
     id: 'o08-chuyen-trang',
     bac: {
@@ -816,7 +787,6 @@ const O_DO: readonly O[] = [
     },
   },
   oCuonCotHanhDong('o10-cuon-nguoi-dung', 'Người dùng', vaoNguoiDung100),
-  oCuonCotHanhDong('o10-cuon-hoc-sinh', 'Học sinh', vaoHocSinh100),
   {
     id: 'o11-skeleton-noi-dung',
     man: 'Hồ sơ',
@@ -1155,6 +1125,13 @@ test.describe('đo chuyển động mức Rõ trên MÀN THẬT (ADR-0173 quyế
       await chayO(o, { page, apiGia, browser }, testInfo);
     });
   }
+
+  // Ô 6a TREO (ADR-0176 quyết định 1.5): `Segmented` MỖI DÒNG của một bảng 100 dòng chỉ có ở màn Điểm danh của module Trung tâm, đã
+  // gỡ; chưa màn Core nào có phần tử đó. Treo tới khi một màn nông nghiệp có `core-segmented` trong từng hàng của lưới — khi đó dựng
+  // lại ô (nền `tat('thumb')`, hoạt cảnh phải thấy `transform`, ba dòng một vòng) theo thân cũ ở `git show ea5f502:` tệp này.
+  test.fixme('o06a-segmented [Điểm danh]: TREO — chờ màn nông nghiệp có Segmented mỗi dòng (ADR-0176 quyết định 1.5)', async () => {
+    // Chủ ý rỗng: ca chỉ giữ chỗ để báo cáo hiện "treo" và lý do, không đo gì.
+  });
 
   test(`o08-tre: từ lúc bấm tới khung vẽ kế — bật và nền (page-enter về 0) xen kẽ, ${SO_BAM_MOI_LUOT} cú bấm thật × ${SO_LAN} lượt mỗi bên, CPU ${HE_SO_CPU}×`, async ({
     page,

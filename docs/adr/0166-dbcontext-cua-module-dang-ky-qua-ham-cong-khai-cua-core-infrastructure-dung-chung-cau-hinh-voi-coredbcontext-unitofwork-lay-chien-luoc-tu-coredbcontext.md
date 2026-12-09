@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0166 — `DbContext` của module đăng ký qua một hàm công khai của `Core.Infrastructure`, dùng chung đúng sáu thứ cấu hình với `CoreDbContext`; `UnitOfWork` lấy chiến lược thực thi từ `CoreDbContext`; module chưa có đường vào outbox, nhật ký thao tác của module đi qua `IAuditTrail`
 
-> **Trạng thái:** Đã chấp nhận (2026-11-21)
+> **Trạng thái:** Đã chấp nhận (2026-11-21) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 >
 > **Sửa tại chỗ cùng ngày:** người dùng chốt câu 1 của ADR-0167 — phần chạm Core của đợt ở lại nhánh `projects/trung-tam-day-them/dev`, không chuyển về `main`. ADR này vì thế chỉ sống trên nhánh và mang `scope: du-an`, như ADR-0165; dòng *Tiêu cực* về nơi thi công ghi theo câu trả lời đó.
 

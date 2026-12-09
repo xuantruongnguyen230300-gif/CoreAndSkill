@@ -60,14 +60,7 @@ export const routes: Routes = [
           import('./platform/he-thong/he-thong.routes').then((m) => m.HE_THONG_ROUTES),
       },
       // Route nghiệp vụ — mỗi module một dòng, không import component trực tiếp (fe-architecture.md §2.4).
-      // Module thật `trung-tam` (ADR-0167 quyết định 7). URL của cả khu về /trang-chu, khai TRƯỚC loadChildren cùng path.
-      { path: 'trung-tam', pathMatch: 'full', redirectTo: '/trang-chu' },
-      {
-        path: 'trung-tam',
-        loadChildren: () =>
-          import('./modules/trung-tam/trung-tam.routes').then((m) => m.TRUNG_TAM_ROUTES),
-      },
-      // Module `nong-nghiep` (ADR-0176 quyết định 2): khung pha 0, tuyến con thêm theo pha. Cùng khuôn với `trung-tam`.
+      // Module `nong-nghiep` (ADR-0176 quyết định 2). URL của cả khu về /trang-chu, khai TRƯỚC loadChildren cùng path.
       { path: 'nong-nghiep', pathMatch: 'full', redirectTo: '/trang-chu' },
       {
         path: 'nong-nghiep',

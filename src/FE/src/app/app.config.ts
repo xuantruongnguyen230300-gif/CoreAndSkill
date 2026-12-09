@@ -49,7 +49,7 @@ export const APP_I18N: CoreI18n = {
     },
   ],
   defaultLanguage: 'vi',
-  // Tầng Core, rồi tầng dự án (khoá `trungTam.*` — ADR-0167 quyết định 7; `nongNghiep.*` — ADR-0176).
+  // Tầng Core, rồi tầng dự án (khoá `nongNghiep.*` — ADR-0176).
   sources: ['/i18n/', '/i18n-app/'],
 };
 
@@ -108,7 +108,7 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useClass: CoreTitleStrategy },
 
     // Trang chủ của dự án (seam CORE_HOME, ADR-0057): trang chủ nông nghiệp của module `nong-nghiep` (dashboard đơn vị, trang
-    // Nông hộ) thay trang chào của Core. Trang chủ doanh thu của `trung-tam` vẫn nằm trong module đó, chỉ không còn được khai ở đây.
+    // Nông hộ) thay trang chào của Core.
     provideCoreHome(TRANG_CHU_DU_AN),
 
     // i18n — F0 chỉ có tầng Core (public/i18n/); tầng dự án và đổi ngôn ngữ lúc chạy thuộc F2+.

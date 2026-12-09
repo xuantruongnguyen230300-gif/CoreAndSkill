@@ -195,7 +195,7 @@ Lối vào từ liên kết ở ô tên. Chỉ đọc; từ đây người phụ
     - Descriptions columns="2" — Bộ câu hỏi (liên kết sang hộp xem bộ, chỉ khi có quyền Xem bộ) · Tần suất · Thời gian · Người phụ trách (danh sách đủ) · Ghi chú (full) · Ngưỡng đạt (lấy từ bộ)
     - dải tổng (C2) — core-card role="group" aria-label "Tiến độ đánh giá" · core-grid columns="auto" minItem="md": core-stat "Đã hoàn thành" ({{a}}/{{n}}) · "Đạt" · "Không đạt"; iconTone `brand` cho thẻ đầu, `cat-2` cho "Đạt", `danger` cho "Không đạt" — CHỈ khi kế hoạch đã chốt; "-" khi chưa có phiếu hoàn thành
     - khối phiếu đánh giá — CHỈ khi kế hoạch đã chốt và người xem là người phụ trách hay có quyền Xem kết quả (DG-AC-01.2); kế hoạch Mới: KHÔNG vẽ khối, một dòng chữ phụ "Chưa có phiếu. Chốt kế hoạch để tạo phiếu." (DG-AC-01.4)
-      - core-data-grid — toolbarConfig = null (không Toolbar, không ô tìm, không lọc; như bảng nợ ở trang chủ tệp 43), hai mươi dòng một trang
+      - core-data-grid — toolbarConfig = null (không Toolbar, không ô tìm, không lọc; như bảng nợ ở trang chủ doanh thu của module `trung-tam` đã gỡ, `ea5f502:docs/Design/Screens/43-trung-tam-trang-chu-doanh-thu.md` — gọi *tệp 43* ở dưới), hai mươi dòng một trang
         cột: Nông hộ (liên kết sang phiếu, ghim trái, grow) · Nhóm SX · Ngày thực hiện dự kiến (coreDate) · Trạng thái phiếu (tag) · Điểm (%) · Kết quả (tag Đạt/Không đạt; "—" khi chưa hoàn thành) · hành động: Button ghost "Thực hiện" (phiếu Chưa làm, Đang làm; có quyền Thực hiện và là người phụ trách; kế hoạch chưa Hủy) hay "Xem" (còn lại)
 ```
 

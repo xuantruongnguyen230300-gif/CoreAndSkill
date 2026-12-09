@@ -55,10 +55,9 @@ lệnh ghi sau `AddNewAsync` trong cùng handler phải biết dòng đầu đã
 Cùng hình dạng đã có ở một dịch vụ hạ tầng không phải repository — `TenantProvisioningService` tự lưu dòng đơn
 vị để bắt `uq_tenant_code` — nên đây là lần thứ hai của một khuôn, không phải một khuôn mới.
 
-**Bốn ngoại lệ của module `trung-tam` — module tự bắt, Core không mở rộng** (người dùng chốt 2026-11-22). Ba lệnh
-tạo và đường mở lại ghi danh của module có phép kiểm trùng chạy trước, ngoài khoá; hai lượt đồng thời cùng qua phép
-kiểm, chỉ mục duy nhất chặn lượt sau ở bước commit, và lượt đó ra 500. Mã của lần thua, người dùng chốt: ghi danh mới giữ mã trùng
-riêng mà phép kiểm trước của nó trả; ba ca còn lại nhận `CORE.CONCURRENCY.CONFLICT`, như ngoại lệ đầu của Core. Đường hợp lệ duy nhất để trả đúng mã trùng là lưu sớm ở repository
+**Ngoại lệ của module — module tự bắt, Core không mở rộng** (người dùng chốt 2026-11-22). Lệnh ghi của module có
+phép kiểm trùng chạy trước, ngoài khoá; hai lượt đồng thời cùng qua phép kiểm, chỉ mục duy nhất chặn lượt sau ở bước
+commit, và lượt đó ra 500. Đường hợp lệ duy nhất để trả đúng mã trùng là lưu sớm ở repository
 của module, vẫn trong transaction của `UnitOfWork` — đúng nguyên tắc dịch tại chỗ ghi của ADR-0089. Hai cách mở
 rộng Core — bộ xử lý ngoại lệ chung, hay `UnitOfWork` dịch lúc commit — bị loại: cả hai chỉ thấy vi phạm sau khi
 handler đã trả thành công, và không biết mã, `fieldErrors`, `messageParams` của từng endpoint (ADR-0089 phương án
@@ -69,9 +68,8 @@ Cái giá riêng của các ngoại lệ này:
 
 - `UniqueViolations` của Core là `internal`, nên module giữ helper `UniqueViolations` của riêng nó — một bản thứ hai
   của cùng phép so theo tên chỉ mục. Module thứ hai cũng cần thì đó là lúc xét đưa phép so lên Core.
-- Module chưa có project test: không test nào đối chiếu tên chỉ mục mà module bắt với tên trong script, và không
-  test PostgreSQL nào chạy ca đua. Đổi tên chỉ mục thì lần thua lặng lẽ quay về 500. Lưới đỡ tới khi chỗ đặt fixture
-  của module được quyết: người đọc diff.
+- Thiếu test PostgreSQL đối chiếu tên chỉ mục mà module bắt với tên trong script và chạy ca đua thì đổi tên chỉ mục
+  là lần thua lặng lẽ quay về 500; lưới đỡ khi đó là người đọc diff.
 - Lưu sớm đẩy **mọi** thay đổi đang chờ của `DbContext` module, không riêng dòng mới. Handler nào sửa entity khác
   của module trước lời gọi thì những thay đổi đó cũng xuống database lúc ấy, vẫn trong transaction.
 - Mỗi chỗ dịch `23505` mới là thêm một đường sinh lượt lưu hỏng —

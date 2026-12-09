@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0172 — Nhánh dự án `projects/trung-tam-day-them/dev`: từ 600px, `core-page-header` cấp 1 trong khung đưa hàng chính của nó lên thẻ của thanh đầu bằng cách dời đúng một view giữa chỗ neo tại chỗ và chỗ neo của `core-topbar`, do `CoreShellState` điều phối; đường dẫn ở lại vùng nội dung, thẻ một chiều cao ở mọi màn; API của `core-page-header` giữ, màn không sửa; dưới 600px, ngoài khung và cấp 2 vẽ tại chỗ như hôm nay
 
-> **Trạng thái:** Đã chấp nhận (2026-11-23)
+> **Trạng thái:** Đã chấp nhận (2026-11-23) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 >
 > **Sửa tại chỗ cùng ngày, trước dòng mã đầu tiên theo ADR này:** người dùng trả lời ba câu của bản đầu — đường dẫn ở lại vùng nội dung, thẻ giữ một chiều cao ở mọi màn; dưới 600px đầu trang ở vùng nội dung như hôm nay; thay đổi chỉ trên nhánh dự án. Cả ba theo đề xuất của bản đầu. Quyết định 1, 2, 3, 4, 6, 7 và các mục kéo theo sửa theo; mục *Câu chờ người dùng* của bản đầu gỡ.
 

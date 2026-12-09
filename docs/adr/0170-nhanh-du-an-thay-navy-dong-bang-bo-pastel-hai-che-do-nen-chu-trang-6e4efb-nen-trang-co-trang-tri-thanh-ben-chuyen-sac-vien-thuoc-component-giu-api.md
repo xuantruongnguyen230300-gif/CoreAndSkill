@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0170 — Nhánh dự án `projects/trung-tam-day-them/dev` thay bộ màu Navy + Đồng bằng bộ Pastel của khách, hai chế độ, làm giá trị mặc định của bảng token Core; nền mang chữ trắng dùng `#6E4EFB`, vòng focus và đồ hoạ giữ Primary `#7770E8`; nền trang sáng `#E9EDF8` có khối tròn trang trí vẽ bằng CSS; thanh bên tối chuyển sắc, thẻ số liệu nền chuyển sắc không làm mờ, màu nhấn Pink, nút, segmented, phân trang dạng viên thuốc; component giữ API. Kính mờ ở bề mặt thẻ: ADR-0171
 
-> **Trạng thái:** Đã chấp nhận (2026-11-23) · Sửa một phần bởi [ADR-0172](0172-nhanh-du-an-dau-trang-cap-mot-trong-khung-len-the-thanh-dau-bang-cach-doi-mot-view-core-page-header-giu-api-man-khong-sua.md) (2026-11-23)
+> **Trạng thái:** Đã chấp nhận (2026-11-23) · Sửa một phần bởi [ADR-0172](0172-nhanh-du-an-dau-trang-cap-mot-trong-khung-len-the-thanh-dau-bang-cach-doi-mot-view-core-page-header-giu-api-man-khong-sua.md) (2026-11-23) · Sửa một phần bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 >
 > **Sửa tại chỗ cùng ngày, trước khi có dòng mã nào theo nó:** người dùng trả lời bảy câu của bản đầu, cả bảy theo đề xuất; phần kính mờ tách sang [ADR-0171](0171-nhanh-du-an-backdrop-filter-chi-o-core-card-tru-the-so-lieu-nen-dac-du-phong-do-cuon-tren-gpu-theo-adr-0146-va-thu-tay-khong-dat-thi-lui-cong-f79-chi-mien-card.md); thẻ số liệu bỏ làm mờ. Bản đầu và lý do: dòng 2026-11-23 *Bảy câu của ADR-0170* ở [`nhat-ky-quyet-dinh.md`](nhat-ky-quyet-dinh.md).
 >

@@ -10,15 +10,6 @@ Card của các tài nguyên thuộc module dự án, tách khỏi card Core đ�
 
 | Card | Module | Nội dung |
 | --- | --- | --- |
-| [`students.md`](students.md) | `trung-tam` | Học sinh: danh sách, chi tiết, thêm, sửa kèm đóng ghi danh đang mở, xoá mềm; ghi danh đang mở của một học sinh; xuất tệp |
-| [`subjects.md`](subjects.md) | `trung-tam` | Môn học: danh sách, chi tiết, thêm, đổi tên, xoá mềm |
-| [`teachers.md`](teachers.md) | `trung-tam` | Giáo viên kèm môn dạy: danh sách, chi tiết, thêm, sửa, xoá mềm |
-| [`classes.md`](classes.md) | `trung-tam` | Lớp học kèm lịch học: danh sách, chi tiết, thêm kèm học phí ban đầu, sửa, xoá mềm; học phí lớp theo tháng: các mức đã đặt, mức hiệu lực của một tháng, đặt mức; xuất tệp |
-| [`enrollments.md`](enrollments.md) | `trung-tam` | Ghi danh học sinh vào lớp: danh sách, chi tiết, ô chọn học sinh, ghi danh, ghi ngày ra / sửa, huỷ ghi danh nhầm |
-| [`attendance.md`](attendance.md) | `trung-tam` | Điểm danh theo buổi: bảng điểm danh của (lớp, ngày), ô chọn lớp, điểm danh buổi mới, sửa buổi đã lưu; không xoá |
-| [`receivables.md`](receivables.md) | `trung-tam` | Khoản phải thu: danh sách, ba tổng theo bộ lọc, chi tiết, ô chọn lớp, ô chọn học sinh, Tạo phiếu thu tháng, sửa số phải thu, xoá khoản tạo nhầm, đánh dấu đã thanh toán; xuất tệp; học sinh còn nợ nhiều nhất của trang chủ; mã nhật ký hoạt động của Học phí |
-| [`payments.md`](payments.md) | `trung-tam` | Giao dịch thu của một khoản: danh sách, ghi nhận thu tiền, huỷ; không sửa |
-| [`reports.md`](reports.md) | `trung-tam` | Trang chủ doanh thu: tổng quan một lượt — chuỗi 12 tháng phải thu / đã thu / còn nợ / đi học, đã thu theo môn, top lớp; chỉ đọc. Bảng học sinh còn nợ nhiều nhất ở `receivables.md` §12 |
 | [`administrative-units.md`](administrative-units.md) | `nong-nghiep` | Đơn vị hành chính Tỉnh → Xã (hai endpoint chỉ đọc, `[AuthenticatedOnly]`) và hình dạng địa chỉ trên bản ghi dùng cho mọi tài nguyên có địa chỉ |
 | [`library.md`](library.md) | `nong-nghiep` | Thư viện danh mục mẫu, *Thêm từ hệ thống*: trang bản mẫu `library` và sao chép `library/copy` — hai endpoint dùng chung của mười một tài nguyên danh mục |
 | [`me-household.md`](me-household.md) | `nong-nghiep` | Phạm vi nông hộ của phiên: hồ sơ nông hộ mà tài khoản đăng nhập liên kết tới, hay `null` |
@@ -71,5 +62,3 @@ Card của các tài nguyên thuộc module dự án, tách khỏi card Core đ�
 | [`document-attachments.md`](document-attachments.md) | `nong-nghiep` | Tệp đính kèm của chín chứng từ kho và phiếu thu mua: purpose và giới hạn theo loại, tải lên lúc Lưu qua `/core/files`, `attachmentIds` trong `POST`/`PUT`, `attachments` ở chi tiết, quyền tải về theo bản ghi chủ, khoá theo trạng thái |
 | [`home.md`](home.md) | `nong-nghiep` | Trang chủ nông nghiệp (pha 6, chỉ đọc): dashboard đơn vị mười một chỉ số một lượt (bảy thẻ, ba biểu đồ, bảng công việc quá hạn) và trang của tài khoản Nông hộ; không chọn tháng; mỗi khối `null` khi người gọi thiếu quyền Xem nguồn; không khoá quyền của trang |
 | [`staff-options.md`](staff-options.md) | `nong-nghiep` | Ô chọn người phụ trách: tra cứu người dùng Hoạt động của đơn vị (id, tên), tìm chữ, tối đa 20; cổng Thêm hoặc Sửa của kho, kế hoạch thu mua, kế hoạch kiểm soát; thay lối `GET /core/users` đòi `core.user.read` |
-
-**Tệp xuất của module `trung-tam` bằng tiếng Việt, cả tiêu đề cột lẫn giá trị** — nhãn trạng thái, ngày `dd/MM/yyyy`, tháng `MM/yyyy`; người dùng chốt 21/11/2026, chỉ cho module này (spec [`../../../spec/trung-tam-day-them/README.md`](../../../spec/trung-tam-day-them/README.md) CH-BR-05, Q-40). Khoá `columns` trên dây vẫn là khoá kỹ thuật. Khung xuất chung của Core để tài nguyên tự chọn tiêu đề ([`../exports.md`](../exports.md) §1 Ghi chú); tệp xuất của Core giữ khoá kỹ thuật. Chữ của tệp nằm ở `src/BE/Modules/TrungTam/CoreAndSkill.Modules.TrungTam.Application/Exports/ViExportText.cs`, chuỗi `internal static class ViExportText` — ngoài tầm quét của ArchTest luật R8 ([`../../RULES-BE.md`](../../RULES-BE.md)), vốn chỉ quét project Core.

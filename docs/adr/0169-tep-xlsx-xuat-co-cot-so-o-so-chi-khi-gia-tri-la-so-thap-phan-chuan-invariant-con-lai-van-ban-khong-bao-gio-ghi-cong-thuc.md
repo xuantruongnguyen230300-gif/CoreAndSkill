@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0169 — Tệp `.xlsx` xuất có cột số: Core thêm `TabularColumnFormat.Number`; ô ghi kiểu số chỉ khi giá trị là số thập phân chuẩn dạng invariant, mọi giá trị khác vẫn là văn bản, không bao giờ ghi công thức
 
-> **Trạng thái:** Đã chấp nhận (2026-11-22)
+> **Trạng thái:** Đã chấp nhận (2026-11-22) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 
 ## Bối cảnh
 

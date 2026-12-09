@@ -371,7 +371,7 @@ verified: chua-doi-chieu
 ### P4-Q10 🔴 — "Số tiền còn nợ": nhập tay hay hệ thống tính?
 - **Hỏi:** Form có ô nhập **Số tiền còn nợ** (bắt buộc) bên cạnh Tổng tiền (hệ thống tính), không có ô "đã trả". Còn nợ do người dùng nhập tay? Đã trả = tổng − còn nợ?
 - **Giả định chọn (đề xuất mặc định):** **Nhập tay** lúc lập phiếu, `0 ≤ còn nợ ≤ tổng tiền`; đã trả = tổng − còn nợ. Tiền là đồng, số nguyên, không âm. Căn cứ: đúng form nguồn.
-- **Phương án khác:** còn nợ = tổng − tổng các lần trả (bảng thanh toán như `Giao dịch thu` của `spec/trung-tam-day-them/hoc-phi/`); phiếu lập với đã trả = 0.
+- **Phương án khác:** còn nợ = tổng − tổng các lần trả (bảng thanh toán như `Giao dịch thu` của dự án mẫu `trung-tam-day-them`, spec đã gỡ khỏi cây — bản cuối ở `ea5f502:spec/trung-tam-day-them/hoc-phi/`); phiếu lập với đã trả = 0.
 - **Chặn:** PTM-US-01, PTM-BR-04; mô hình công nợ.
 
 ### P4-Q11 🔴 — Công nợ nông hộ trả thế nào?

@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0167 — Module BE đầu tiên dùng một khoá viết ba kiểu (`trung-tam`, `trung_tam`, `TrungTam`); bốn project dưới `src/BE/Modules/TrungTam/`; schema `trung_tam` và bảng `class` giữ tên (Q-29); khoá quyền cả module trong migration đầu, menu qua nguồn seed, không seed vai trò; API `/api/v1/trung-tam/<tài nguyên>`; FE `modules/trung-tam/` gọi HTTP và gỡ module ví dụ; không ArchTest mới; chừa chỗ ngân hàng bằng cột sẵn và mã tham chiếu ngẫu nhiên
 
-> **Trạng thái:** Đã chấp nhận (2026-11-21)
+> **Trạng thái:** Đã chấp nhận (2026-11-21) · Sửa một phần bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 >
 > **Sửa tại chỗ cùng ngày, trước khi có dòng mã nào của module:** người dùng trả lời năm câu hỏi của bản đầu. Quyết định 3, 7, 10 và mục *Câu hỏi đã chốt* theo các câu trả lời; câu 2 khác đề xuất của kiến trúc sư. Bản đầu và lý do sửa tại chỗ thay vì viết ADR mới: dòng 2026-11-21 *Năm câu của ADR-0167* ở [`nhat-ky-quyet-dinh.md`](nhat-ky-quyet-dinh.md).
 >

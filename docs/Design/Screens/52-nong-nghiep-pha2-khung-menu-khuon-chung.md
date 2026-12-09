@@ -79,7 +79,7 @@ Trạng thái lưới trên URL do `ListStateStore` giữ như Pha 1 (`page`, `p
 
 ### C2. Dải tổng (thẻ số ở đầu màn)
 
-Bốn màn nguồn có thẻ tổng ở đầu: Mùa vụ, Kế hoạch sản xuất, Kế hoạch chi phí, Dự báo sản lượng. `DataGrid` chưa có khe dải tổng, nên **dải đặt ngoài, phía trên khối danh sách**, đúng tiền lệ Ngoại lệ 2 của màn Học phí ([42-trung-tam-diem-danh-hoc-phi-bao-cao.md](./42-trung-tam-diem-danh-hoc-phi-bao-cao.md)) — ghi ở bảng *Ngoại lệ so với khuôn danh sách* cuối tệp.
+Bốn màn nguồn có thẻ tổng ở đầu: Mùa vụ, Kế hoạch sản xuất, Kế hoạch chi phí, Dự báo sản lượng. `DataGrid` chưa có khe dải tổng, nên **dải đặt ngoài, phía trên khối danh sách**, đúng tiền lệ Ngoại lệ 2 của màn Học phí của module `trung-tam` đã gỡ (`ea5f502:docs/Design/Screens/42-trung-tam-diem-danh-hoc-phi-bao-cao.md`) — ghi ở bảng *Ngoại lệ so với khuôn danh sách* cuối tệp.
 
 ```text
 - dải tổng — core-card (không title, không link) role="group" aria-label = nhãn phạm vi
@@ -216,7 +216,7 @@ Không thêm component và không đổi khuôn sáu vùng. **Hai ngoại lệ c
 
 | # | Chỗ | Khuôn danh sách của Core | Pha 2 | Lý do | Vì sao |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Dải tổng | Vùng 5 của [ListScreen.md](../Templates/ListScreen.md) §2: dải tổng trong khối danh sách, trước Pagination | Dải `core-stat` nằm **ngoài, phía trên** khối danh sách ở Mùa vụ, Kế hoạch sản xuất, Kế hoạch chi phí, Dự báo sản lượng | `nghiep-vu` | Nguồn có thẻ tổng ở đầu màn (`MV-AC-06.1`, `KHSX-AC-01.1`, `KHCP-AC-01.1`, `DBSL-AC-03.1`). `DataGrid` chưa có khe dải tổng; đặt ngoài giữ luật "không chèn vùng nào giữa Toolbar và lưới". Cùng ngoại lệ 2 của màn Học phí. Tổng vẫn do máy chủ tính và mang nhãn phạm vi |
+| 1 | Dải tổng | Vùng 5 của [ListScreen.md](../Templates/ListScreen.md) §2: dải tổng trong khối danh sách, trước Pagination | Dải `core-stat` nằm **ngoài, phía trên** khối danh sách ở Mùa vụ, Kế hoạch sản xuất, Kế hoạch chi phí, Dự báo sản lượng | `nghiep-vu` | Nguồn có thẻ tổng ở đầu màn (`MV-AC-06.1`, `KHSX-AC-01.1`, `KHCP-AC-01.1`, `DBSL-AC-03.1`). `DataGrid` chưa có khe dải tổng; đặt ngoài giữ luật "không chèn vùng nào giữa Toolbar và lưới". Cùng ngoại lệ 2 của màn Học phí của module `trung-tam` đã gỡ (`ea5f502`). Tổng vẫn do máy chủ tính và mang nhãn phạm vi |
 | 2 | Dải bộ lọc nhanh trên danh sách Công việc | Không có vùng nào giữa `PageHeader` và khối danh sách ngoài `Alert` | `Segmented` (nguồn công việc) và `Tabs` tab lọc có số đếm (trạng thái) đặt **trên** khối danh sách của màn Công việc ([57](./57-nong-nghiep-cong-viec.md)) | `nghiep-vu` | Nguồn có hai tab nguồn công việc và năm thẻ trạng thái kèm số đếm (`CV-AC-01.1`, `CV-AC-01.4`); số đếm theo bộ lọc nên không gộp vào panel lọc |
 
 ## Điểm mở rộng cho dự án hạ nguồn

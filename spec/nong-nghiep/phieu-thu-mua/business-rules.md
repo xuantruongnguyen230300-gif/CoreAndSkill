@@ -115,7 +115,7 @@ Nguồn chỉ cho thấy tên phần `Kiểm tra chất lượng sản phẩm` v
 | --- | --- | --- | --- |
 | PTM-BR-01 | Bắt buộc: tên phiếu, nhóm SX, mùa vụ, nông hộ, đợt, lần thu hoạch, số lượng, giá, hạn sử dụng, còn nợ | CH-TB-04 | Nguồn (`*`); riêng đợt/lần — P4-Q12 |
 | PTM-BR-02 | **Tổng tiền = số lượng × giá thu mua**, hệ thống tính | — | Nguồn ("hệ thống hiển thị tổng tiền theo số lượng và giá thu mua") |
-| PTM-BR-03 | Tiền: đồng VN, số nguyên, **không âm** (CH-BR-01 kiểu `trung-tam-day-them`); `0` là hợp lệ (xem PTM-BR-16) | PTM-TB-01, CH-TB-07 | Theo mẫu dự án mẫu — cần xác nhận P4-Q10; giữ nguyên "không âm" (khuyến nghị phiên chính theo uỷ quyền người dùng, 2026-12-07) |
+| PTM-BR-03 | Tiền: đồng VN, số nguyên, **không âm** (kiểu CH-BR-01 của dự án mẫu `trung-tam-day-them`, spec đã gỡ khỏi cây — bản cuối ở `ea5f502:spec/trung-tam-day-them/README.md`; luật tương ứng của spec này: CH-BR-11 ở README); `0` là hợp lệ (xem PTM-BR-16) | PTM-TB-01, CH-TB-07 | Theo mẫu dự án mẫu — cần xác nhận P4-Q10; giữ nguyên "không âm" (khuyến nghị phiên chính theo uỷ quyền người dùng, 2026-12-07) |
 | PTM-BR-04 ⏳ P4-Q10 | `0 ≤ còn nợ ≤ tổng tiền` | PTM-TB-01 | Giả định |
 | PTM-BR-05 ⏳ P4-Q03, P4-Q23 | Giá thu mua điền sẵn bằng đơn giá kế hoạch của đợt, **sửa được**, không chặn lệch. Đợt của kế hoạch đã chốt trước 04/12/2026 có đơn giá `0` (P4-Q21) thì **điền sẵn `0`**, người dùng sửa được | — | Giả định; phần đợt giá `0`: khuyến nghị phiên chính theo uỷ quyền người dùng, 2026-12-07 (người dùng chưa xác nhận) |
 | PTM-BR-06 ⏳ P4-Q13 | Phiếu `Hoàn thành` không sửa, không xoá; phiếu nháp sửa, xoá được | KHO-TB-03 kiểu | Giả định |

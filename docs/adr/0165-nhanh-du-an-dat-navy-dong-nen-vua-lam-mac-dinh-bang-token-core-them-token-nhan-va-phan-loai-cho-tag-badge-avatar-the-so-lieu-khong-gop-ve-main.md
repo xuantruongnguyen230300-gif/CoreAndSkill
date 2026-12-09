@@ -6,7 +6,7 @@ verified: chua-doi-chieu
 
 # ADR-0165 — Nhánh dự án `projects/trung-tam-day-them/dev` đặt bộ màu Navy + Đồng, nền mức Vừa thẳng vào giá trị mặc định của bảng token Core, nền trung tính suy ra từ một token gốc nội bộ; Core trên nhánh thêm token nhấn và dải sáu màu phân loại cho Tag, Badge, Avatar, thẻ số liệu; nhánh không gộp về `main`
 
-> **Trạng thái:** Đã chấp nhận (2026-11-19) · Sửa một phần bởi [ADR-0170](0170-nhanh-du-an-thay-navy-dong-bang-bo-pastel-hai-che-do-nen-chu-trang-6e4efb-nen-trang-co-trang-tri-thanh-ben-chuyen-sac-vien-thuoc-component-giu-api.md) (2026-11-23)
+> **Trạng thái:** Đã chấp nhận (2026-11-19) · Sửa một phần bởi [ADR-0170](0170-nhanh-du-an-thay-navy-dong-bang-bo-pastel-hai-che-do-nen-chu-trang-6e4efb-nen-trang-co-trang-tri-thanh-ben-chuyen-sac-vien-thuoc-component-giu-api.md) (2026-11-23) · Bổ sung bởi [ADR-0176](0176-nhanh-du-an-manager-green-mot-module-nong-nghiep-go-trung-tam-sau-khi-commit-db-dev-rieng-mau-xanh-la-qua-bang-token-sau-pha.md) (2026-11-28)
 
 ## Bối cảnh
 

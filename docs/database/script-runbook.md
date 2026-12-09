@@ -809,7 +809,7 @@ EF Npgsql bọc cả tên collation trong một cặp nháy kép: cột mang `Us
 PostgreSQL đọc chuỗi trong nháy kép là **một** định danh có dấu chấm bên trong, không phải collation `vi_vn` của schema `core`,
 nên không tìm thấy collation và script dừng. Sửa thành `COLLATE core.vi_vn` — cách script Core `0009` viết — trước bước 3 của
 §4.2, vì checksum tính sau mọi sửa đổi. Gặp ở mọi script sinh từ migration có cột mang collation đó, của Core hay của module.
-Bằng chứng: `database/scripts/modules/trung-tam/0002__trung-tam__them-bang-hoc-sinh.sql`, chuỗi `COLLATE "core.vi_vn" -> COLLATE core.vi_vn`;
+Bằng chứng: `database/scripts/modules/nong-nghiep/0003__nong-nghiep__them-bang-danh-muc-nuoi-trong.sql`, chuỗi `COLLATE "core.vi_vn" -> COLLATE core.vi_vn`;
 `database/scripts/core/0009__core__add-collation-vi-vn-and-unaccent.sql`, chuỗi `COLLATE core.vi_vn;`.
 
 Dò trên tệp vừa sinh — PASS khi lệnh không in dòng nào; dòng chú thích `--` được bỏ qua:

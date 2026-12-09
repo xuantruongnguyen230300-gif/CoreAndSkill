@@ -393,7 +393,7 @@ Câu không ghi nguồn là câu đã duyệt ở màn ma trận cũ hay ở m�
 | Tiêu đề cột đầu · cột "Khác" | Màn hình · Khác | `vaiTro.quyen.cotManHinh` · `vaiTro.quyen.cotKhac` |
 | Tiêu đề sáu cột chuẩn — khoá chung của card [permissions.md](../../contracts/permissions.md) §1, không khoá riêng của màn | Xem · Thêm · Sửa · Xoá · Xuất · Nhập | `permission.action.read` · `.create` · `.update` · `.delete` · `.export` · `.import` |
 | Nhãn nhóm Core | Quản trị — chữ của mẫu đã duyệt cho nhóm các màn Core | `permission.group.core` |
-| Nhãn nhóm của module, nhãn hàng, nhãn ô riêng | Bản dịch khoá **đến từ dữ liệu**: `permission.group.<moduleKey>`, `nameKey` của màn, `nameKey` của thao tác; thiếu bản dịch thì hiện `moduleKey`, `resourceKey`, `code`. Module `trung-tam-day-them` không còn hàng tài nguyên `trung-tam.reports` (quyền gỡ hẳn 2026-11-27, người dùng đổi Q-53 — [43-trung-tam-trang-chu-doanh-thu.md](./43-trung-tam-trang-chu-doanh-thu.md)) | `permission.*`, `resource.*` |
+| Nhãn nhóm của module, nhãn hàng, nhãn ô riêng | Bản dịch khoá **đến từ dữ liệu**: `permission.group.<moduleKey>`, `nameKey` của màn, `nameKey` của thao tác; thiếu bản dịch thì hiện `moduleKey`, `resourceKey`, `code` | `permission.*`, `resource.*` |
 | `Alert` chỉ đọc | Bạn đang xem bảng quyền ở chế độ chỉ đọc. Cần quyền sửa phân quyền để thay đổi. | `vaiTro.quyen.chiXem` |
 | Lý do ô khoá — thiếu quyền sửa | Cần quyền sửa phân quyền để thay đổi ô này. | `vaiTro.quyen.lyDoChiXem` |
 | Lý do ô khoá — vai trò hệ thống | Vai trò hệ thống luôn giữ quyền sửa phân quyền. | `vaiTro.quyen.lyDoKhoaHeThong` |

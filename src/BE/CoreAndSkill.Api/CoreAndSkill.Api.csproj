@@ -7,7 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\CoreAndSkill.Core.Web\CoreAndSkill.Core.Web.csproj" />
-    <ProjectReference Include="..\Modules\TrungTam\CoreAndSkill.Modules.TrungTam.Endpoints\CoreAndSkill.Modules.TrungTam.Endpoints.csproj" />
     <ProjectReference Include="..\Modules\NongNghiep\CoreAndSkill.Modules.NongNghiep.Endpoints\CoreAndSkill.Modules.NongNghiep.Endpoints.csproj" />
   </ItemGroup>
 

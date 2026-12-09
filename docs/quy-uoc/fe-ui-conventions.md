@@ -400,7 +400,7 @@ Hai thứ quanh lớp nổi **không** là CSS toàn cục của repo:
 - **CSS cấu trúc của lớp nổi CDK** — khung chứa, pane, nền che — không có tệp trong repo. CDK tự nạp lúc chạy, vào lớp `cdk-overlay` mà câu khai `@layer` đặt đầu: `src/FE/src/styles/sinh-lop.css`, chuỗi `@layer cdk-overlay, core.reset`.
 - **Nhịp chuyển động dùng chung của lớp nổi neo** nằm ở `src/FE/src/app/shared/components/_lop-noi-neo.scss`. Đó là một partial SCSS chỉ chứa mixin, tự nó không phát ra CSS. Stylesheet của từng lớp nổi — menu, ô chọn, popover, bảng chọn ngày — `@include` mixin vào luật của chính mình, nên CSS sinh ra thuộc stylesheet component và theo luật F55 như mọi luật khác của stylesheet đó.
 
-Chỉ trên nhánh `projects/trung-tam-day-them/dev`, danh sách thêm hai tệp ([ADR-0173](../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md)). Cả hai không thuộc luật F55 — luật đó chỉ cho stylesheet của component:
+Chỉ trên hai nhánh `projects/trung-tam-day-them/dev`, `projects/manager-green/dev`, danh sách thêm hai tệp ([ADR-0173](../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md)). Cả hai không thuộc luật F55 — luật đó chỉ cho stylesheet của component:
 
 - **CSS của chuyển trang** ở `_chuyen-trang.scss`, quyết định 5 — phương án F, chỉ chiều vào, không View Transitions, không phần tử giả `::view-transition-*`. Gồm phần trượt của phần tử chủ của màn mà router chèn sau `<router-outlet>` trong vùng nội dung của khung, chọn bằng `.core-app-shell__main > router-outlet ~ *`, và phần mờ lần lượt của khối mang dấu `data-core-khoi-vao` — §4.6. Phần tử chủ của màn nằm ngoài tầm stylesheet đóng gói của mọi component. Đổi lớp `core-app-shell__main` hay chỗ đặt `<router-outlet>` thì sửa tệp này cùng lượt.
 - **Mờ chéo khung chờ → nội dung** ở `_mo-cheo.scss`, vai *Skeleton → nội dung* của `DESIGN.md` §7. Gồm keyframe dùng chung `core-mo-cheo-ra`, `core-mo-cheo-vao`, chỉ chạy `opacity`, và luật trên hai dấu `data-core-skeleton-ra`, `data-core-mo-vao` — §4.6. Hàm gắn dấu nằm ở `src/FE/src/app/shared/components/skeleton/src/chieu-ra.ts`; dấu gắn được lên phần tử của bất kỳ component hay màn nào, nên luật trên dấu không có chủ là một stylesheet component.
@@ -502,7 +502,7 @@ Chỉ báo chờ lặp — icon quay của nút đang tải, hàng giữ chỗ, 
 
 > 📖 Lý do, bẫy, ví dụ mở rộng: [`fe-ui-conventions.md`](../wiki-core/fe/ly-do/fe-ui-conventions.md) §4.5
 
-### 4.6 Dấu chuyển động của ADR-0173 — chỉ trên nhánh `projects/trung-tam-day-them/dev`
+### 4.6 Dấu chuyển động của ADR-0173 — chỉ trên hai nhánh `projects/trung-tam-day-them/dev`, `projects/manager-green/dev`
 
 Năm dấu của [`../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md`](../adr/0173-nhanh-du-an-chuyen-dong-muc-ro-tran-350-ms-chieu-ra-theo-duong-dong-cua-cdk-chuyen-trang-view-transitions-goc-do-tren-gpu-vuot-ngan-sach-thi-giam-dung-cho.md). Hai dấu đầu sống trong lớp `core.reset` của `src/FE/src/styles/styles.scss`; hai dấu mờ chéo sống ở `src/FE/src/styles/_mo-cheo.scss`, dấu khối chuyển trang ở `src/FE/src/styles/_chuyen-trang.scss` — §4.1.
 

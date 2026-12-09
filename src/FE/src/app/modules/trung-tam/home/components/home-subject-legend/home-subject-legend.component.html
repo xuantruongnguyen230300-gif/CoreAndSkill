@@ -1,8 +1,0 @@
-<ul class="home-legend" [attr.aria-label]="'chung.chart.chuGiai.nhan' | translate">
-  @for (subject of subjects(); track subject.name) {
-    <li class="home-legend__item">
-      <span class="home-legend__dot" [attr.data-tone]="subject.tone" aria-hidden="true"></span>
-      <span>{{ subject.name }}</span>
-    </li>
-  }
-</ul>

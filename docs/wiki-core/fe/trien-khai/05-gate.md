@@ -707,7 +707,7 @@ Mỗi dòng FAIL nêu `tệp:dòng`; vế 3 nêu thêm tên hằng, biến, số
 
 ### 8.17 F79 — miễn trừ kính ở bề mặt thẻ, chỉ trên nhánh dự án
 
-**Chỉ trên nhánh dự án `projects/trung-tam-day-them/dev`** ([ADR-0171](../../../adr/0171-nhanh-du-an-backdrop-filter-chi-o-core-card-tru-the-so-lieu-nen-dac-du-phong-do-cuon-tren-gpu-theo-adr-0146-va-thu-tay-khong-dat-thi-lui-cong-f79-chi-mien-card.md) quyết định 6); trên `main` section F79 không miễn trừ. Câu luật, phạm vi: dòng F79 ở [`../../../RULES-FE.md`](../../../RULES-FE.md) §7. Ở đây giữ đầu vào, phép bóc, ba vế, canary.
+**Chỉ trên hai nhánh dự án `projects/trung-tam-day-them/dev`, `projects/manager-green/dev`** ([ADR-0171](../../../adr/0171-nhanh-du-an-backdrop-filter-chi-o-core-card-tru-the-so-lieu-nen-dac-du-phong-do-cuon-tren-gpu-theo-adr-0146-va-thu-tay-khong-dat-thi-lui-cong-f79-chi-mien-card.md) quyết định 6); trên `main` section F79 không miễn trừ. Câu luật, phạm vi: dòng F79 ở [`../../../RULES-FE.md`](../../../RULES-FE.md) §7. Ở đây giữ đầu vào, phép bóc, ba vế, canary.
 
 > ✅ **CÓ THẬT** (đọc mã 2026-11-23; canary `bash scripts/tests/fe-gate-f79.test.sh` PASS cùng ngày, CI chưa chạy):
 > section khai thư mục kính một lần ở đầu — `scripts/fe-gate.sh`, chuỗi `F79_KINH=(src/app/shared/components/card/)` —

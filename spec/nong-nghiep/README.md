@@ -117,7 +117,7 @@ Menu của VNPT **không thuộc pha nào đã giao**: *Cấu hình tham số h�
 
 ## 4. Luật chung và thông báo chung
 
-Áp cho mọi menu của Pha 1 và Pha 6 (tệp menu nêu menu nào áp điều nào). Khuôn nhập/xuất tệp và danh mục bám dự án mẫu `trung-tam-day-them` và khuôn nhập tệp dùng chung của Core ([ADR-0158](../../docs/adr/0158-nhap-tep-dung-chung-dinh-nghia-anh-xa-dong-sang-lenh-tao-co-san-them-tep-mau-va-kiem-truoc-khong-ghi-thuc-hien-van-chay-nen-chi-them-moi-hop-nhap-chung-nhan-nguon-qua-ham.md)).
+Áp cho mọi menu của Pha 1 và Pha 6 (tệp menu nêu menu nào áp điều nào). Khuôn nhập/xuất tệp và danh mục bám dự án mẫu `trung-tam-day-them` (spec đã gỡ khỏi cây; bản cuối đọc bằng `git show` ở `ea5f502:spec/trung-tam-day-them/`) và khuôn nhập tệp dùng chung của Core ([ADR-0158](../../docs/adr/0158-nhap-tep-dung-chung-dinh-nghia-anh-xa-dong-sang-lenh-tao-co-san-them-tep-mau-va-kiem-truoc-khong-ghi-thuc-hien-van-chay-nen-chi-them-moi-hop-nhap-chung-nhan-nguon-qua-ham.md)).
 
 ### Luật
 

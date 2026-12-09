@@ -1,9 +1,0 @@
-// Đổi tháng: dải giữ số cũ, mờ `--core-opacity-busy` tới khi số mới về (Screens/43, *Trạng thái*, đổi tháng).
-:host {
-  display: block;
-  transition: opacity var(--core-motion-duration-normal);
-}
-
-:host([data-busy]) {
-  opacity: var(--core-opacity-busy);
-}
